@@ -1,0 +1,10 @@
+bicycle
+cat
+umbrella
+apple
+airplane
+fish
+flower
+house
+tree
+car

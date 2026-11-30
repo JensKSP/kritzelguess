@@ -1,0 +1,200 @@
+The Eiffel Tower
+airplane
+alarm clock
+ambulance
+angel
+anvil
+apple
+axe
+backpack
+banana
+bandage
+barn
+baseball
+baseball bat
+bat
+beach
+bee
+belt
+bench
+bicycle
+binoculars
+book
+boomerang
+bowtie
+broom
+bucket
+bulldozer
+butterfly
+cactus
+cake
+calculator
+camel
+camera
+campfire
+cannon
+car
+carrot
+castle
+cat
+ceiling fan
+cell phone
+chair
+chandelier
+church
+circle
+clock
+cloud
+compass
+couch
+crown
+cruise ship
+diamond
+dog
+donut
+door
+dragon
+drill
+ear
+elephant
+envelope
+eye
+eyeglasses
+face
+fan
+fire hydrant
+firetruck
+fish
+flashlight
+flip flops
+floor lamp
+flower
+flying saucer
+foot
+fork
+frying pan
+giraffe
+golf club
+grapes
+hamburger
+hammer
+hand
+harp
+headphones
+helicopter
+horse
+hospital
+hot air balloon
+hot dog
+hourglass
+house
+house plant
+ice cream
+jacket
+jail
+kangaroo
+key
+keyboard
+ladder
+laptop
+leaf
+lighter
+lighthouse
+lion
+lipstick
+lollipop
+map
+megaphone
+microphone
+microwave
+moon
+mouth
+mushroom
+nail
+necklace
+octopus
+onion
+owl
+pants
+paper clip
+parachute
+pencil
+penguin
+pickup truck
+picture frame
+pig
+pineapple
+pizza
+pond
+power outlet
+purse
+rabbit
+rain
+rainbow
+rake
+remote control
+rhinoceros
+rifle
+rollerskates
+sailboat
+sandwich
+saxophone
+school bus
+scissors
+scorpion
+screwdriver
+sea turtle
+see saw
+sheep
+shoe
+shorts
+shovel
+sink
+skateboard
+skull
+skyscraper
+snail
+snake
+snowflake
+snowman
+soccer ball
+sock
+spider
+square
+squirrel
+stairs
+star
+stitches
+stop sign
+stove
+strawberry
+submarine
+suitcase
+sun
+swan
+swing set
+sword
+syringe
+table
+teapot
+teddy-bear
+tennis racquet
+tent
+toaster
+toilet
+toothbrush
+traffic light
+train
+tree
+triangle
+umbrella
+underwear
+vase
+washing machine
+waterslide
+wheel
+windmill
+wine bottle
+wine glass
+zebra
+zigzag

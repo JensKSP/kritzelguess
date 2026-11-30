@@ -1,0 +1,49 @@
+# Copyright (c) 2026 Jens Köhler <jens+turbodoodle@koehler-speyer.de>
+# SPDX-License-Identifier: MIT
+# See LICENSE in the project root for the full license text.
+
+config:
+  validation: true
+  warningsAsErrors: true
+
+complexity:
+  CyclomaticComplexMethod:
+    allowedComplexity: 18
+  LongMethod:
+    allowedLines: 130
+  TooManyFunctions:
+    allowedFunctionsPerClass: 30
+
+exceptions:
+  TooGenericExceptionCaught:
+    allowedExceptionNameRegex: '_|(ignore|expected|failure).*'
+
+naming:
+  FunctionNaming:
+    ignoreAnnotated: ['Composable']
+
+style:
+  MagicNumber:
+    excludes: ['**/ui/**', '**/test/**', '**/androidTest/**']
+    ignoreEnums: true
+    ignoreRanges: true
+    ignoreLocalVariableDeclaration: true
+  MaxLineLength:
+    maxLineLength: 160
+  ReturnCount:
+    max: 3
+    excludeGuardClauses: true
+  WildcardImport:
+    excludeImports:
+      - 'android.graphics.*'
+      - 'androidx.compose.foundation.*'
+      - 'androidx.compose.foundation.layout.*'
+      - 'androidx.compose.material3.*'
+      - 'androidx.compose.runtime.*'
+      - 'androidx.navigation.compose.*'
+      - 'com.turbodoodle.game.drawing.*'
+      - 'com.turbodoodle.game.game.*'
+      - 'com.turbodoodle.game.ml.*'
+      - 'kotlinx.coroutines.*'
+      - 'kotlinx.coroutines.test.*'
+      - 'org.junit.Assert.*'
