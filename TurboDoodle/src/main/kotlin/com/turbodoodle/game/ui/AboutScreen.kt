@@ -5,14 +5,27 @@
  */
 package com.turbodoodle.game.ui
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -22,7 +35,7 @@ import com.turbodoodle.game.BuildConfig
 import com.turbodoodle.game.R
 
 @Composable
-fun AboutScreen(onBack: () -> Unit) {
+internal fun AboutScreen(onBack: () -> Unit) {
     // The outer column scrolls across the full width; the inner one keeps lines at a readable length.
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
@@ -35,6 +48,7 @@ fun AboutScreen(onBack: () -> Unit) {
                 Text(stringResource(R.string.back))
             }
             Text(stringResource(R.string.about_title), style = MaterialTheme.typography.headlineLarge)
+            PrivacyPolicyButton()
             Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
                 Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineSmall)
@@ -59,11 +73,20 @@ fun AboutScreen(onBack: () -> Unit) {
             }
             Text(stringResource(R.string.oss_title), style = MaterialTheme.typography.headlineSmall)
             Text(stringResource(R.string.oss_intro), style = MaterialTheme.typography.bodyLarge)
-            NoticeCard(stringResource(R.string.libraries_title), stringResource(R.string.oss_components))
-            NoticeCard(stringResource(R.string.models_title), stringResource(R.string.oss_models))
-            NoticeCard(stringResource(R.string.font_license_title), stringResource(R.string.font_license_notice))
-            NoticeCard(stringResource(R.string.sketchformer_license_title), stringResource(R.string.oss_sketchformer))
-            NoticeCard(stringResource(R.string.dataset_license_title), stringResource(R.string.dataset_attribution))
+            NoticeCard(title = stringResource(R.string.libraries_title), body = stringResource(R.string.oss_components))
+            NoticeCard(title = stringResource(R.string.models_title), body = stringResource(R.string.oss_models))
+            NoticeCard(
+                title = stringResource(R.string.font_license_title),
+                body = stringResource(R.string.font_license_notice),
+            )
+            NoticeCard(
+                title = stringResource(R.string.sketchformer_license_title),
+                body = stringResource(R.string.oss_sketchformer),
+            )
+            NoticeCard(
+                title = stringResource(R.string.dataset_license_title),
+                body = stringResource(R.string.dataset_attribution),
+            )
             OpenSourceLicenses()
             Spacer(Modifier.height(20.dp))
         }

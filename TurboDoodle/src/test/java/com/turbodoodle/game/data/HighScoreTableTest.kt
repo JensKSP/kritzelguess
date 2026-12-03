@@ -5,8 +5,10 @@
  */
 package com.turbodoodle.game.data
 
+import com.turbodoodle.game.game.GameState
 import com.turbodoodle.game.game.RoundOutcome
 import com.turbodoodle.game.game.RoundResult
+import com.turbodoodle.game.game.ScoreCalculator
 import com.turbodoodle.game.ml.DoodleModel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -18,34 +20,32 @@ class HighScoreTableTest {
     private val defaults = HighScoreTable.starterEntries(starterNames)
 
     @Test
-    fun refreshesUntouchedStartersButPreservesEarnedScores() {
-        val oldNames =
-            listOf(
-                "Doodle Dana",
-                "Pixel Pete",
-                "Mira Marker",
-                "Sketchy Sam",
-                "Inky Ivy",
-                "Noodle Nina",
-                "Scribble Sid",
-                "Pencil Paul",
-                "Crayon Kim",
-                "Chalk Charlie",
-            )
-        val oldTable = HighScoreTable.starterEntries(oldNames)
-        assertEquals(defaults, HighScoreTable.refreshStarterNames(oldTable, starterNames))
-        val played = HighScoreTable.insert(oldTable, "Ada", 5000, "Difficult")
-        assertEquals(played, HighScoreTable.refreshStarterNames(played, starterNames))
-        assertEquals(emptyList<HighScoreEntry>(), HighScoreTable.refreshStarterNames(emptyList(), starterNames))
+    fun starterScoresAttainable() {
+        assertEquals(starterNames, defaults.map { it.name })
+        assertEquals(10, defaults.size)
+        assertEquals(defaults.sortedByDescending { it.score }, defaults)
+        defaults.forEachIndexed { index, entry ->
+            val model =
+                when (index) {
+                    0 -> DoodleModel.QUICK_DRAW_345
+                    1 -> DoodleModel.QUICK_DRAW_200
+                    else -> DoodleModel.QUICK_DRAW_100
+                }
+            val bestRound =
+                ScoreCalculator(model.maximumScore, model.defaultRoundDurationMs, model.defaultRoundDurationMs)
+                    .calculate(model.defaultFirstGuessDelayMs)
+            assertTrue(entry.score in 1 until bestRound * 3)
+            assertTrue(entry.details.endsWith("${entry.score} game pts"))
+        }
     }
 
     @Test
     fun insertsInOrderAndKeepsTen() {
-        val updated = HighScoreTable.insert(defaults, "New Player", 2500, "Easy")
+        val updated = HighScoreTable.insert(entries = defaults, name = "New Player", score = 2500, details = "Easy")
         assertEquals(10, updated.size)
-        assertEquals("New Player", updated[3].name)
-        assertEquals(2500, updated[3].score)
-        assertFalse(updated.any { it.score == 600 })
+        assertEquals("New Player", updated[2].name)
+        assertEquals(2500, updated[2].score)
+        assertFalse(updated.any { it.score == 300 })
     }
 
     @Test
@@ -56,25 +56,71 @@ class HighScoreTableTest {
     }
 
     @Test
-    fun qualificationUsesCurrentTenthPlace() {
-        assertTrue(HighScoreTable.qualifies(defaults, 600))
-        assertFalse(HighScoreTable.qualifies(defaults, 599))
+    fun tenthPlaceQualification() {
+        assertTrue(HighScoreTable.qualifies(defaults, 300))
+        assertFalse(HighScoreTable.qualifies(defaults, 299))
     }
 
     @Test
-    fun normalizesRoundsAndOnlyPenalizesExtraTime() {
-        val standard =
-            RoundResult(
-                "cat",
-                1000,
-                1500,
-                RoundOutcome.RECOGNIZED,
-                model = DoodleModel.QUICK_DRAW_200,
-                timeLimitMs = 45000,
+    fun refreshOnlyUntouchedStarters() {
+        val previousScores = listOf(4300, 3500, 2700, 2400, 2100, 1800, 1500, 1200, 900, 600)
+        val previous =
+            defaults.zip(previousScores) { entry, score ->
+                entry.copy(
+                    score = score,
+                    details = entry.details.replace(oldValue = "${entry.score} game pts", newValue = "$score game pts"),
+                )
+            }
+        assertEquals(defaults, HighScoreTable.refreshStarters(previous, starterNames))
+        assertEquals(defaults, HighScoreTable.refreshStarters(defaults, starterNames))
+
+        // A player can use a preset name; the full table must match before it is replaced.
+        val played =
+            HighScoreTable.insert(entries = previous, name = starterNames[0], score = 5000, details = "Difficult")
+        assertEquals(played, HighScoreTable.refreshStarters(played, starterNames))
+        val partial = previous.dropLast(1)
+        assertEquals(partial, HighScoreTable.refreshStarters(partial, starterNames))
+        assertTrue(HighScoreTable.refreshStarters(emptyList(), starterNames).isEmpty())
+    }
+
+    @Test
+    fun earnedScoreSavedUnchanged() {
+        val rounds =
+            listOf(
+                RoundResult(
+                    target = "cat",
+                    elapsedMilliseconds = 10_000,
+                    points = 417,
+                    outcome = RoundOutcome.RECOGNIZED,
+                    model = DoodleModel.QUICK_DRAW_100,
+                    timeLimitMs = 60_000,
+                ),
+                RoundResult(
+                    target = "dog",
+                    elapsedMilliseconds = 20_000,
+                    points = 583,
+                    outcome = RoundOutcome.RECOGNIZED,
+                    model = DoodleModel.QUICK_DRAW_200,
+                    timeLimitMs = 90_000,
+                ),
+                RoundResult(
+                    target = "fish",
+                    elapsedMilliseconds = 120_000,
+                    points = 0,
+                    outcome = RoundOutcome.TIMED_OUT,
+                    model = DoodleModel.QUICK_DRAW_345,
+                    timeLimitMs = 120_000,
+                ),
             )
-        assertEquals(4500, HighScoreTable.normalizedScore(listOf(standard)))
-        assertEquals(4500, HighScoreTable.normalizedScore(List(3) { standard }))
-        assertEquals(2250, HighScoreTable.normalizedScore(listOf(standard.copy(timeLimitMs = 90000))))
-        assertEquals(4500, HighScoreTable.normalizedScore(listOf(standard.copy(timeLimitMs = 30000))))
+        val state = GameState(players = listOf("Ada"), roundResults = rounds)
+        assertEquals(1000, HighScoreTable.completedPlayerEntries(state).single().score)
+        assertEquals(state.currentPlayerScore, HighScoreTable.completedPlayerEntries(state).single().score)
+        assertEquals(
+            417,
+            HighScoreTable.completedPlayerEntries(state.copy(totalRounds = 1, roundResults = rounds.take(1)))
+                .single()
+                .score,
+        )
+        assertTrue(HighScoreTable.completedPlayerEntries(state.copy(roundResults = rounds.take(2))).isEmpty())
     }
 }

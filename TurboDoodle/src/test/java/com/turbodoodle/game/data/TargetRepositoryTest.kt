@@ -6,25 +6,26 @@
 package com.turbodoodle.game.data
 
 import kotlin.random.Random
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TargetRepositoryTest {
     @Test
-    fun fiveRoundGameNeverRepeatsAnyOfTheHundredTargets() {
+    fun fiveDistinctTargets() {
         val labels = List(100) { "target_$it" }
         repeat(100) { seed ->
-            val gameTargets =
-                TargetRepository(labels, Random(seed)).let { repository ->
-                    List(5) { repository.nextTarget() }
-                }
+            val repository = TargetRepository(labels, Random(seed))
+            val gameTargets = List(5) { repository.nextTarget() }
             assertEquals(5, gameTargets.distinct().size)
             assertTrue(gameTargets.all(labels::contains))
         }
     }
 
     @Test
-    fun seededBagCoversCatalogWithoutBoundaryRepeats() {
+    fun catalogBagAvoidsBoundaryRepeat() {
         val labels = listOf("cat", "fish", "tree")
         val a = TargetRepository(labels, Random(7))
         val b = TargetRepository(labels, Random(7))
@@ -42,8 +43,9 @@ class TargetRepositoryTest {
     }
 
     @Test
-    fun labelsPreserveOrderDisplayAndCanonicalize() {
-        val catalog = LabelCatalog.parse("\uFEFF  Tree\r\nCAT\r\nfish\r\n")
+    fun labelsKeepOrderAndDisplay() {
+        val source = '\uFEFF' + listOf("  Tree", "CAT", "fish", "").joinToString("\r\n")
+        val catalog = LabelCatalog.parse(source)
         assertEquals(listOf("tree", "cat", "fish"), catalog.ids)
         assertEquals("CAT", catalog.displayName("cat"))
         listOf("", "cat\n\nfish", "cat\n CAT ").forEach {

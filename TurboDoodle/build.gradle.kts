@@ -99,7 +99,9 @@ abstract class GenerateGitBuildInfoTask : DefaultTask() {
 }
 
 abstract class VerifyPackagedModelsTask : DefaultTask() {
-    @get:InputFile @get:PathSensitive(PathSensitivity.RELATIVE) abstract val apkFile: RegularFileProperty
+    @get:InputFile @get:PathSensitive(PathSensitivity.RELATIVE) abstract val archiveFile: RegularFileProperty
+    @get:Input abstract val assetPrefix: Property<String>
+    @get:Input abstract val requireUncompressed: Property<Boolean>
 
     @get:InputDirectory
     @get:PathSensitive(PathSensitivity.RELATIVE)
@@ -126,23 +128,23 @@ abstract class VerifyPackagedModelsTask : DefaultTask() {
             "No .tflite model assets were found in $assetDirectory"
         }
 
-        ZipFile(apkFile.get().asFile).use { apk ->
+        ZipFile(archiveFile.get().asFile).use { archive ->
             val invalidAssets = requiredAssets.mapNotNull { asset ->
                 val relativePath = asset.relativeTo(assetDirectory).invariantSeparatorsPath
-                val packagedPath = "assets/ml/$relativePath"
-                val entry = apk.getEntry(packagedPath)
+                val packagedPath = "${assetPrefix.get()}/$relativePath"
+                val entry = archive.getEntry(packagedPath)
                 when {
                     entry == null -> "$packagedPath is missing"
                     entry.isDirectory -> "$packagedPath is not a file"
                     entry.size != asset.length() -> "$packagedPath has the wrong size"
                     entry.crc != crc32(asset) -> "$packagedPath does not match its source asset"
-                    asset.extension == "tflite" && entry.method != ZipEntry.STORED ->
+                    requireUncompressed.get() && asset.extension == "tflite" && entry.method != ZipEntry.STORED ->
                         "$packagedPath is compressed and cannot be memory-mapped"
                     else -> null
                 }
             }
             check(invalidAssets.isEmpty()) {
-                "Release APK model verification failed:\n${invalidAssets.joinToString("\n") { "- $it" }}"
+                "Release model verification failed:\n${invalidAssets.joinToString("\n") { "- $it" }}"
             }
         }
     }
@@ -191,13 +193,59 @@ val verifyReleaseModelAssets =
         group = "verification"
         description = "Verifies that every model asset is present and intact in the release APK."
         dependsOn("packageRelease")
-        apkFile.set(layout.buildDirectory.file("outputs/apk/release/TurboDoodle-release.apk"))
+        archiveFile.set(layout.buildDirectory.file("outputs/apk/release/TurboDoodle-release.apk"))
+        assetPrefix.set("assets/ml")
+        requireUncompressed.set(true)
         modelAssetsDirectory.set(layout.projectDirectory.dir("src/main/assets/ml"))
+    }
+
+val verifyReleaseBundleAssets =
+    tasks.register<VerifyPackagedModelsTask>("verifyReleaseBundleAssets") {
+        group = "verification"
+        description = "Verifies that every model asset is present and intact in the Play bundle."
+        dependsOn("signReleaseBundle")
+        archiveFile.set(layout.buildDirectory.file("outputs/bundle/release/TurboDoodle-release.aab"))
+        assetPrefix.set("base/assets/ml")
+        // AAB ZIP compression is independent of the installed APK's noCompress settings.
+        requireUncompressed.set(false)
+        modelAssetsDirectory.set(layout.projectDirectory.dir("src/main/assets/ml"))
+    }
+
+val validateUploadSigning =
+    tasks.register("validateUploadSigning") {
+        group = "verification"
+        description = "Prevents producing an unsigned Play upload bundle."
+        doLast {
+            check(signingPropertiesFile.isFile) {
+                "Missing keystore.properties. Run python3 tools/create_upload_key.py for a new app, " +
+                    "or configure your existing upload key using keystore.properties.example."
+            }
+            listOf("storeFile", "storePassword", "keyAlias", "keyPassword").forEach { name ->
+                check(!signingProperties.getProperty(name).isNullOrBlank()) { "Missing signing property: $name" }
+            }
+            check(rootProject.file(signingProperties.getProperty("storeFile")).isFile) {
+                "The configured upload keystore does not exist."
+            }
+        }
     }
 
 detekt {
     config.setFrom(file("config/detekt/detekt.yml"))
     buildUponDefaultConfig = true
+    allRules = true
+    ignoreFailures = false
+    failOnSeverity = dev.detekt.gradle.extensions.FailOnSeverity.Info
+    source.setFrom(fileTree("src") { include("**/*.kt", "**/*.kts") })
+    baseline.unsetConvention()
+}
+
+// AGP generates BuildConfig in Java; Detekt's Kotlin compilation classpath omits it.
+tasks.withType<dev.detekt.gradle.Detekt>().configureEach {
+    if (name == "detektDebug" || name == "detektRelease") {
+        val variantName = name.removePrefix("detekt")
+        val javaCompile = tasks.named<JavaCompile>("compile${variantName}JavaWithJavac")
+        classpath.setFrom(javaCompile.map { it.classpath }, javaCompile.flatMap { it.destinationDirectory })
+    }
 }
 
 android {
@@ -291,23 +339,40 @@ androidComponents {
 
 kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
 
-// Producing an APK is a quality-gated operation, even when assemble is invoked directly.
+// APKs and Play bundles use the same quality gates, even when invoked directly.
 tasks.configureEach {
-    if (name == "check" || name == "assembleDebug" || name == "assembleRelease") {
+    if (name == "check" || name == "assembleDebug" || name == "assembleRelease" || name == "bundleRelease") {
         dependsOn(rootProject.tasks.named("spotlessCheck"))
     }
     if (name == "check" || name == "detekt") {
         dependsOn(rootProject.tasks.named("checkSourceFileSize"))
     }
+    if (name == "check") {
+        dependsOn("detektMain", "detektTest")
+    }
     if (name == "assembleDebug") {
-        dependsOn(rootProject.tasks.named("checkSourceFileSize"), "detekt", "lintDebug")
+        dependsOn(rootProject.tasks.named("checkSourceFileSize"), "detekt", "detektDebug", "lintDebug")
     }
     if (name == "assembleRelease") {
         dependsOn(
             rootProject.tasks.named("checkSourceFileSize"),
             verifyReleaseModelAssets,
             "detekt",
+            "detektRelease",
             "lintRelease",
+        )
+    }
+    if (name == "signReleaseBundle") {
+        dependsOn(validateUploadSigning)
+    }
+    if (name == "bundleRelease") {
+        dependsOn(
+            rootProject.tasks.named("checkSourceFileSize"),
+            verifyReleaseBundleAssets,
+            "detekt",
+            "detektRelease",
+            "lintRelease",
+            "testDebugUnitTest",
         )
     }
 }

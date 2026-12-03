@@ -7,27 +7,42 @@ package com.turbodoodle.game.game
 
 import androidx.lifecycle.ViewModelStore
 import com.turbodoodle.game.data.LabelCatalog
-import com.turbodoodle.game.ml.*
+import com.turbodoodle.game.ml.AnalysisEngine
+import com.turbodoodle.game.ml.AnalysisRequest
+import com.turbodoodle.game.ml.AnalysisResult
+import com.turbodoodle.game.ml.ClassifierInfo
+import com.turbodoodle.game.ml.DoodleModel
+import com.turbodoodle.game.ml.WritingDetection
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.test.*
-import org.junit.Assert.*
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class MultiplayerViewModelTest {
     @Test
-    fun defaultGameProgressesFromEasyThroughMediumToDifficult() = runTest {
+    fun difficultyProgression() = runTest {
         val dispatcher = StandardTestDispatcher(testScheduler)
         Dispatchers.setMain(dispatcher)
         val store = ViewModelStore()
         try {
             val vm =
                 GameViewModel(
-                    GameConfig(),
-                    MonotonicClock { testScheduler.currentTime },
-                    { _, _ -> EmptyEngine() },
-                    { dispatcher },
+                    config = GameConfig(),
+                    clock = MonotonicClock { testScheduler.currentTime },
+                    createEngine = { _, _ ->
+                        // The coordinator owns this factory result.
+                        @Suppress("MissingUseCall") EmptyEngine()
+                    },
+                    workerDispatcherFactory = { dispatcher },
                 )
             store.put("game", vm)
             runCurrent()
@@ -54,7 +69,7 @@ class MultiplayerViewModelTest {
     }
 
     @Test
-    fun modelChangesOnlyAfterEveryoneHasDrawnAndHandoffsKeepClockStopped() = runTest {
+    fun modelChangesAfterAllPlayers() = runTest {
         val dispatcher = StandardTestDispatcher(testScheduler)
         Dispatchers.setMain(dispatcher)
         try {
@@ -63,10 +78,13 @@ class MultiplayerViewModelTest {
                 try {
                     val vm =
                         GameViewModel(
-                            GameConfig(),
-                            MonotonicClock { testScheduler.currentTime },
-                            { _, _ -> EmptyEngine() },
-                            { dispatcher },
+                            config = GameConfig(),
+                            clock = MonotonicClock { testScheduler.currentTime },
+                            createEngine = { _, _ ->
+                                // The coordinator owns this factory result.
+                                @Suppress("MissingUseCall") EmptyEngine()
+                            },
+                            workerDispatcherFactory = { dispatcher },
                         )
                     store.put("game", vm)
                     runCurrent()
@@ -78,28 +96,7 @@ class MultiplayerViewModelTest {
                     val prompts = mutableSetOf<String>()
                     val models = mutableListOf<DoodleModel>()
                     repeat(12) { turn ->
-                        val waiting = vm.state.value
-                        assertEquals(GamePhase.WaitingToDraw, waiting.phase)
-                        assertEquals(turn % 4, waiting.currentPlayerIndex)
-                        assertEquals(turn / 4 + 1, waiting.currentRound)
-                        assertTrue(prompts.add(waiting.target))
-                        if (turn % 4 == 0) models += waiting.selectedModel
-                        assertEquals(models.last(), waiting.selectedModel)
-                        assertTrue(vm.document.isEmpty)
-                        assertTrue(waiting.guessHistory.isEmpty())
-                        advanceTimeBy(2000)
-                        runCurrent()
-                        assertEquals(0L, vm.state.value.elapsedMilliseconds)
-                        assertEquals(waiting.roundDurationMs, vm.state.value.roundTimeLeftMs)
-                        vm.startRound()
-                        vm.begin(1f, 1f)
-                        vm.finish()
-                        if (turn == 0) {
-                            advanceTimeBy(waiting.roundDurationMs)
-                            runCurrent()
-                        } else vm.skip()
-                        vm.nextRound()
-                        runCurrent()
+                        playMultiplayerTurn(vm = vm, turn = turn, prompts = prompts, models = models)
                     }
                     assertEquals(GamePhase.GameComplete, vm.state.value.phase)
                     assertEquals(12, vm.state.value.roundResults.size)
@@ -124,6 +121,38 @@ class MultiplayerViewModelTest {
         } finally {
             Dispatchers.resetMain()
         }
+    }
+
+    private fun TestScope.playMultiplayerTurn(
+        vm: GameViewModel,
+        turn: Int,
+        prompts: MutableSet<String>,
+        models: MutableList<DoodleModel>,
+    ) {
+        val waiting = vm.state.value
+        assertEquals(GamePhase.WaitingToDraw, waiting.phase)
+        assertEquals(turn % 4, waiting.currentPlayerIndex)
+        assertEquals(turn / 4 + 1, waiting.currentRound)
+        assertTrue(prompts.add(waiting.target))
+        if (turn % 4 == 0) models += waiting.selectedModel
+        assertEquals(models.last(), waiting.selectedModel)
+        assertTrue(vm.document.isEmpty)
+        assertTrue(waiting.guessHistory.isEmpty())
+        advanceTimeBy(2000)
+        runCurrent()
+        assertEquals(0L, vm.state.value.elapsedMilliseconds)
+        assertEquals(waiting.roundDurationMs, vm.state.value.roundTimeLeftMs)
+        vm.startRound()
+        vm.begin(1f, 1f)
+        vm.finish()
+        if (turn == 0) {
+            advanceTimeBy(waiting.roundDurationMs)
+            runCurrent()
+        } else {
+            vm.skip()
+        }
+        vm.nextRound()
+        runCurrent()
     }
 
     private class EmptyEngine : AnalysisEngine {

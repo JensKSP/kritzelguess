@@ -15,13 +15,11 @@ import com.turbodoodle.game.game.GamePhase
 import com.turbodoodle.game.game.GameState
 import com.turbodoodle.game.game.RoundOutcome
 
+private const val AMBIENT_VOLUME = .32f
+private const val EVENT_VOLUME = .58f
+
 /** Owns one background loop and one round-result cue. All calls are made on main. */
 internal class GameMusicController(context: Context) : AutoCloseable {
-    companion object {
-        private val ownershipLock = Any()
-        private var activeController: GameMusicController? = null
-    }
-
     private val appContext = context.applicationContext
     private val attributes =
         AudioAttributes.Builder()
@@ -39,15 +37,18 @@ internal class GameMusicController(context: Context) : AutoCloseable {
         val hasNewResult = state.roundResults.isNotEmpty() && resultMarker != observedResult
         observedResult = resultMarker
 
-        if (!enabled || state.paused) {
+        if (!enabled || state.isPaused) {
             stopAll()
             return
         }
         if (state.route == AppRoute.Game && hasNewResult) {
             stopLoop()
             playCue(
-                if (state.roundResults.last().outcome == RoundOutcome.RECOGNIZED) R.raw.round_success
-                else R.raw.round_failure,
+                if (state.roundResults.last().outcome == RoundOutcome.RECOGNIZED) {
+                    R.raw.round_success
+                } else {
+                    R.raw.round_failure
+                },
             )
             return
         }
@@ -65,11 +66,11 @@ internal class GameMusicController(context: Context) : AutoCloseable {
         if (loopResource == resource && loop != null) return
         stopLoop()
         loop =
-            create(resource).also {
+            create(resource).also { player ->
                 loopResource = resource
-                it.isLooping = true
-                it.setVolume(0.32f, 0.32f)
-                it.start()
+                player.isLooping = true
+                player.setVolume(AMBIENT_VOLUME, AMBIENT_VOLUME)
+                player.start()
             }
     }
 
@@ -77,10 +78,10 @@ internal class GameMusicController(context: Context) : AutoCloseable {
         stopCue()
         cue =
             create(resource).also { player ->
-                player.setVolume(0.58f, 0.58f)
-                player.setOnCompletionListener {
-                    it.release()
-                    if (cue === it) cue = null
+                player.setVolume(EVENT_VOLUME, EVENT_VOLUME)
+                player.setOnCompletionListener { completed ->
+                    completed.release()
+                    if (cue === completed) cue = null
                 }
                 player.start()
             }
@@ -144,4 +145,9 @@ internal class GameMusicController(context: Context) : AutoCloseable {
                 stopAll()
             }
         }
+
+    companion object {
+        private val ownershipLock = Any()
+        private var activeController: GameMusicController? = null
+    }
 }

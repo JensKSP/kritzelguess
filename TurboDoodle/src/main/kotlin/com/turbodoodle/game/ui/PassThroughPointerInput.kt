@@ -14,7 +14,7 @@ import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.unit.IntSize
 
 /** Keeps a visual overlay in hit testing while sharing every event with the drawing canvas below it. */
-fun Modifier.passThroughPointerInput(): Modifier = this then PassThroughPointerElement
+internal fun Modifier.passThroughPointerInput(): Modifier = this then PassThroughPointerElement
 
 private data object PassThroughPointerElement : ModifierNodeElement<PassThroughPointerNode>() {
     override fun create() = PassThroughPointerNode()

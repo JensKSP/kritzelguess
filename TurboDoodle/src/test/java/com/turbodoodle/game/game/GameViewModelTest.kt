@@ -7,21 +7,42 @@ package com.turbodoodle.game.game
 
 import androidx.lifecycle.ViewModelStore
 import com.turbodoodle.game.data.LabelCatalog
-import com.turbodoodle.game.ml.*
-import kotlinx.coroutines.*
-import kotlinx.coroutines.test.*
-import org.junit.Assert.*
+import com.turbodoodle.game.ml.AnalysisEngine
+import com.turbodoodle.game.ml.AnalysisRequest
+import com.turbodoodle.game.ml.AnalysisResult
+import com.turbodoodle.game.ml.ClassifierInfo
+import com.turbodoodle.game.ml.DoodleModel
+import com.turbodoodle.game.ml.Prediction
+import com.turbodoodle.game.ml.WritingDetection
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestCoroutineScheduler
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class GameViewModelTest {
     @Test
-    fun liftingFingerWithoutNewInkDoesNotChargeAgain() = runTest {
+    fun scoreDecreasesWithoutInk() = runTest {
         val dispatcher = StandardTestDispatcher(testScheduler)
         Dispatchers.setMain(dispatcher)
         val store = ViewModelStore()
         try {
             var calls = 0
+            // InferenceCoordinator owns this engine until the ViewModelStore is cleared.
+            @Suppress("MissingUseCall")
             val engine =
                 object : AnalysisEngine {
                     override val info = ClassifierInfo(LabelCatalog.parse("cat"), false)
@@ -35,10 +56,10 @@ class GameViewModelTest {
                 }
             val vm =
                 GameViewModel(
-                    GameConfig(),
-                    MonotonicClock { testScheduler.currentTime },
-                    { _, _ -> engine },
-                    { dispatcher },
+                    config = GameConfig(),
+                    clock = MonotonicClock { testScheduler.currentTime },
+                    createEngine = { _, _ -> engine },
+                    workerDispatcherFactory = { dispatcher },
                 )
             store.put("game", vm)
             vm.setGameMode(GameMode.DIFFICULT)
@@ -58,16 +79,16 @@ class GameViewModelTest {
             runCurrent()
             assertEquals(1, calls)
             assertEquals(1, vm.state.value.guessAttempts)
-            assertEquals(1950, vm.state.value.remainingScore)
+            assertEquals(1727, vm.state.value.remainingScore)
             // Actual new ink remains eligible after a completed stroke.
             vm.begin(300f, 300f)
             vm.finish()
             advanceTimeBy(300)
             runCurrent()
             assertEquals(2, calls)
-            // The new ink is analyzed, but the already-published label is not charged twice.
+            // Repeated labels are suppressed, while time continues to reduce points.
             assertEquals(1, vm.state.value.guessAttempts)
-            assertEquals(1950, vm.state.value.remainingScore)
+            assertEquals(1717, vm.state.value.remainingScore)
         } finally {
             store.clear()
             runCurrent()
@@ -76,7 +97,7 @@ class GameViewModelTest {
     }
 
     @Test
-    fun retryExcludesLoadingAndUsesLatestLifecycleState() = runTest {
+    fun retryUsesLatestLifecycle() = runTest {
         val dispatcher = StandardTestDispatcher(testScheduler)
         Dispatchers.setMain(dispatcher)
         try {
@@ -94,22 +115,24 @@ class GameViewModelTest {
                 try {
                     val vm =
                         GameViewModel(
-                            GameConfig(),
-                            MonotonicClock { testScheduler.currentTime },
-                            { _, _ ->
-                                val failAnalysis = ++loads == 1
+                            config = GameConfig(),
+                            clock = MonotonicClock { testScheduler.currentTime },
+                            createEngine = { _, _ ->
+                                val isAnalysisFailure = ++loads == 1
+                                // The coordinator owns this factory result.
+                                @Suppress("MissingUseCall")
                                 object : AnalysisEngine {
                                     override val info = ClassifierInfo(LabelCatalog.parse("cat"), false)
 
                                     override suspend fun analyze(request: AnalysisRequest): AnalysisResult {
-                                        if (failAnalysis) error("Inference failed")
+                                        if (isAnalysisFailure) error("Inference failed")
                                         return AnalysisResult(emptyList(), WritingDetection.Unavailable)
                                     }
 
                                     override fun close() = Unit
                                 }
                             },
-                            { worker },
+                            workerDispatcherFactory = { worker },
                         )
                     store.put("game", vm)
                     vm.setGameMode(GameMode.DIFFICULT)
@@ -130,27 +153,14 @@ class GameViewModelTest {
                     // Hold the worker to simulate a slow model reload while UI ticks continue.
                     advanceTimeBy(5000)
                     runCurrent()
-                    assertTrue(vm.state.value.loading)
-                    assertTrue(vm.state.value.paused)
-                    assertFalse(vm.state.value.drawingEnabled)
-                    assertEquals(elapsed, vm.state.value.elapsedMilliseconds)
+                    assertReloadPending(vm, elapsed)
                     pumpWorker()
-                    assertFalse(vm.state.value.loading)
-                    assertNull(vm.state.value.error)
-                    assertEquals(lifecycle == "background", vm.state.value.paused)
-                    assertEquals(elapsed, vm.state.value.elapsedMilliseconds)
-                    if (lifecycle == "background") {
-                        advanceTimeBy(5000)
-                        runCurrent()
-                        assertEquals(elapsed, vm.state.value.elapsedMilliseconds)
-                        vm.setResumed(true)
-                    }
-                    assertTrue(vm.state.value.drawingEnabled)
-                    advanceTimeBy(1000)
-                    runCurrent()
-                    pumpWorker()
-                    assertEquals(elapsed + 1000, vm.state.value.elapsedMilliseconds)
-                    assertEquals(vm.state.value.roundDurationMs - elapsed - 1000, vm.state.value.roundTimeLeftMs)
+                    verifyRetryResumed(
+                        vm = vm,
+                        lifecycle = lifecycle,
+                        elapsed = elapsed,
+                        pumpWorker = ::pumpWorker,
+                    )
                 } finally {
                     store.clear()
                     pumpWorker()
@@ -161,66 +171,99 @@ class GameViewModelTest {
         }
     }
 
+    private fun assertReloadPending(vm: GameViewModel, elapsed: Long) {
+        assertTrue(vm.state.value.isLoading)
+        assertTrue(vm.state.value.isPaused)
+        assertFalse(vm.state.value.isDrawingEnabled)
+        assertEquals(elapsed, vm.state.value.elapsedMilliseconds)
+    }
+
+    private fun TestScope.verifyRetryResumed(
+        vm: GameViewModel,
+        lifecycle: String,
+        elapsed: Long,
+        pumpWorker: () -> Unit,
+    ) {
+        assertFalse(vm.state.value.isLoading)
+        assertNull(vm.state.value.error)
+        assertEquals(lifecycle == "background", vm.state.value.isPaused)
+        assertEquals(elapsed, vm.state.value.elapsedMilliseconds)
+        if (lifecycle == "background") {
+            advanceTimeBy(5000)
+            runCurrent()
+            assertEquals(elapsed, vm.state.value.elapsedMilliseconds)
+            vm.setResumed(true)
+        }
+        assertTrue(vm.state.value.isDrawingEnabled)
+        advanceTimeBy(1000)
+        runCurrent()
+        pumpWorker()
+        assertEquals(elapsed + 1000, vm.state.value.elapsedMilliseconds)
+        assertEquals(vm.state.value.roundDurationMs - elapsed - 1000, vm.state.value.roundTimeLeftMs)
+    }
+
     private class FakeEngine(
         private val delayMs: Long = 500,
         private val writing: WritingDetection = WritingDetection.Unavailable,
     ) : AnalysisEngine {
         override val info = ClassifierInfo(LabelCatalog.parse("cat"), true)
         var calls = 0
-        var running = false
-        var closed = false
+        var isRunning = false
+        var isClosed = false
 
         override suspend fun analyze(request: AnalysisRequest): AnalysisResult {
-            assertFalse(running)
-            running = true
+            assertFalse(isRunning)
+            isRunning = true
             calls++
             delay(delayMs)
-            running = false
+            isRunning = false
             return AnalysisResult(listOf(Prediction("cat", .85f)), writing)
         }
 
         override fun close() {
-            assertFalse(running)
-            closed = true
+            assertFalse(isRunning)
+            isClosed = true
         }
     }
 
     @Test
-    fun modelSelectionSwapsAndRemembersItsTimingProfile() = runTest {
+    fun modelsRememberTiming() = runTest {
         val dispatcher = StandardTestDispatcher(testScheduler)
         Dispatchers.setMain(dispatcher)
         val store = ViewModelStore()
         try {
             val vm =
                 GameViewModel(
-                    GameConfig(),
-                    MonotonicClock { testScheduler.currentTime },
-                    { _, _ -> FakeEngine() },
-                    { dispatcher },
+                    config = GameConfig(),
+                    clock = MonotonicClock { testScheduler.currentTime },
+                    createEngine = { _, _ ->
+                        // The coordinator owns this factory result.
+                        @Suppress("MissingUseCall") FakeEngine()
+                    },
+                    workerDispatcherFactory = { dispatcher },
                 )
             store.put("game", vm)
             runCurrent()
             assertEquals(GameMode.INCREASING, vm.state.value.gameMode)
             assertEquals(DoodleModel.QUICK_DRAW_100, vm.state.value.selectedModel)
             assertEquals(3000L, vm.state.value.firstGuessDelayMs)
-            assertEquals(30000L, vm.state.value.roundDurationMs)
+            assertEquals(30_000L, vm.state.value.roundDurationMs)
             vm.setModel(DoodleModel.QUICK_DRAW_100)
             runCurrent()
             assertEquals(3000L, vm.state.value.firstGuessDelayMs)
             assertEquals(3000L, vm.state.value.guessIntervalMs)
-            assertEquals(30000L, vm.state.value.roundDurationMs)
-            vm.setGuessTiming(4000, 5000)
-            vm.setRoundDuration(45000)
+            assertEquals(30_000L, vm.state.value.roundDurationMs)
+            vm.setRoundDuration(45_000)
             vm.setModel(DoodleModel.QUICK_DRAW_345)
             runCurrent()
             assertEquals(5000L, vm.state.value.firstGuessDelayMs)
             assertEquals(3000L, vm.state.value.guessIntervalMs)
-            assertEquals(60000L, vm.state.value.roundDurationMs)
+            assertEquals(60_000L, vm.state.value.roundDurationMs)
             vm.setModel(DoodleModel.QUICK_DRAW_100)
             runCurrent()
-            assertEquals(4000L, vm.state.value.firstGuessDelayMs)
-            assertEquals(5000L, vm.state.value.guessIntervalMs)
-            assertEquals(45000L, vm.state.value.roundDurationMs)
+            assertEquals(3000L, vm.state.value.firstGuessDelayMs)
+            assertEquals(3000L, vm.state.value.guessIntervalMs)
+            assertEquals(45_000L, vm.state.value.roundDurationMs)
         } finally {
             store.clear()
             runCurrent()
@@ -229,18 +272,19 @@ class GameViewModelTest {
     }
 
     @Test
-    fun continuousDrawingDoesNotStarveRecognitionAndTimeDoesNotReduceScore() = runTest {
+    fun continuousDrawingRecognized() = runTest {
         val dispatcher = StandardTestDispatcher(testScheduler)
         Dispatchers.setMain(dispatcher)
         val store = ViewModelStore()
         try {
-            val engine = FakeEngine()
+            // InferenceCoordinator owns this engine until the ViewModelStore is cleared.
+            @Suppress("MissingUseCall") val engine = FakeEngine()
             val vm =
                 GameViewModel(
-                    GameConfig(firstGuessDelayMs = 0),
-                    MonotonicClock { testScheduler.currentTime },
-                    { _, _ -> engine },
-                    { dispatcher },
+                    config = GameConfig(firstGuessDelayMs = 0),
+                    clock = MonotonicClock { testScheduler.currentTime },
+                    createEngine = { _, _ -> engine },
+                    workerDispatcherFactory = { dispatcher },
                 )
             store.put("game", vm)
             vm.setGameMode(GameMode.DIFFICULT)
@@ -249,16 +293,16 @@ class GameViewModelTest {
             vm.playAgain()
             vm.startRound()
             vm.begin(10f, 10f)
-            repeat(11) {
+            repeat(11) { pointIndex ->
                 advanceTimeBy(50)
                 runCurrent()
-                vm.point(20f + it, 20f)
+                vm.point(x = 20f + pointIndex, y = 20f)
             }
             assertEquals(GamePhase.Recognized, vm.state.value.phase)
             assertEquals(550L, vm.state.value.elapsedMilliseconds)
-            assertEquals(2000, vm.state.value.totalScore)
+            assertEquals(1982, vm.state.value.totalScore)
             assertEquals(1, engine.calls)
-            assertTrue(vm.state.value.writingUnavailable)
+            assertTrue(vm.state.value.isWritingUnavailable)
         } finally {
             store.clear()
             advanceTimeBy(1000)
@@ -268,12 +312,14 @@ class GameViewModelTest {
     }
 
     @Test
-    fun finalStrokeAnalyzedOnceAndResumeReanalyzesUnchangedInk() = runTest {
+    fun finalStrokeAndResume() = runTest {
         val dispatcher = StandardTestDispatcher(testScheduler)
         Dispatchers.setMain(dispatcher)
         val store = ViewModelStore()
         try {
             var calls = 0
+            // InferenceCoordinator owns this engine until the ViewModelStore is cleared.
+            @Suppress("MissingUseCall")
             val engine =
                 object : AnalysisEngine {
                     override val info = ClassifierInfo(LabelCatalog.parse("cat"), true)
@@ -287,10 +333,10 @@ class GameViewModelTest {
                 }
             val vm =
                 GameViewModel(
-                    GameConfig(firstGuessDelayMs = 0),
-                    MonotonicClock { testScheduler.currentTime },
-                    { _, _ -> engine },
-                    { dispatcher },
+                    config = GameConfig(firstGuessDelayMs = 0),
+                    clock = MonotonicClock { testScheduler.currentTime },
+                    createEngine = { _, _ -> engine },
+                    workerDispatcherFactory = { dispatcher },
                 )
             store.put("game", vm)
             vm.setGameMode(GameMode.DIFFICULT)
@@ -324,18 +370,19 @@ class GameViewModelTest {
     }
 
     @Test
-    fun writingOutcomeAndFreshReplayTokens() = runTest {
+    fun writingAndReplayTokens() = runTest {
         val dispatcher = StandardTestDispatcher(testScheduler)
         Dispatchers.setMain(dispatcher)
         val store = ViewModelStore()
         try {
-            val engine = FakeEngine(100, WritingDetection.Detected)
+            // InferenceCoordinator owns this engine until the ViewModelStore is cleared.
+            @Suppress("MissingUseCall") val engine = FakeEngine(100, WritingDetection.Detected)
             val vm =
                 GameViewModel(
-                    GameConfig(rounds = 1, firstGuessDelayMs = 0),
-                    MonotonicClock { testScheduler.currentTime },
-                    { _, _ -> engine },
-                    { dispatcher },
+                    config = GameConfig(rounds = 1, firstGuessDelayMs = 0),
+                    clock = MonotonicClock { testScheduler.currentTime },
+                    createEngine = { _, _ -> engine },
+                    workerDispatcherFactory = { dispatcher },
                 )
             store.put("game", vm)
             vm.setGameMode(GameMode.DIFFICULT)
@@ -364,7 +411,7 @@ class GameViewModelTest {
     }
 
     @Test
-    fun runtimeFailureRetryPreservesSessionAndDoesNotSwitchToDemo() = runTest {
+    fun retryPreservesRealSession() = runTest {
         val dispatcher = StandardTestDispatcher(testScheduler)
         Dispatchers.setMain(dispatcher)
         val store = ViewModelStore()
@@ -373,11 +420,13 @@ class GameViewModelTest {
             var loads = 0
             val vm =
                 GameViewModel(
-                    GameConfig(inferenceMode = InferenceMode.REAL, firstGuessDelayMs = 0),
-                    MonotonicClock { testScheduler.currentTime },
-                    { mode, _ ->
+                    config = GameConfig(inferenceMode = InferenceMode.REAL, firstGuessDelayMs = 0),
+                    clock = MonotonicClock { testScheduler.currentTime },
+                    createEngine = { mode, _ ->
                         modes.add(mode)
                         loads++
+                        // The coordinator owns this factory result.
+                        @Suppress("MissingUseCall")
                         object : AnalysisEngine {
                             override val info = ClassifierInfo(LabelCatalog.parse("cat"), false)
 
@@ -389,7 +438,7 @@ class GameViewModelTest {
                             override fun close() = Unit
                         }
                     },
-                    { dispatcher },
+                    workerDispatcherFactory = { dispatcher },
                 )
             store.put("game", vm)
             vm.setGameMode(GameMode.DIFFICULT)
@@ -403,7 +452,7 @@ class GameViewModelTest {
             advanceTimeBy(100)
             runCurrent()
             assertEquals("Failed inference", vm.state.value.error)
-            assertFalse(vm.state.value.allowDemo)
+            assertFalse(vm.state.value.isDemoAllowed)
             vm.retry()
             runCurrent()
             advanceTimeBy(100)

@@ -9,17 +9,31 @@ import com.turbodoodle.game.data.LabelCatalog
 import com.turbodoodle.game.drawing.DrawingSnapshot
 import com.turbodoodle.game.game.AnalysisToken
 import java.util.concurrent.atomic.AtomicBoolean
-import kotlinx.coroutines.*
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Inference deliberately has no target/prompt field: the model receives drawing pixels only. */
-data class AnalysisRequest(val token: AnalysisToken, val drawing: DrawingSnapshot)
+internal data class AnalysisRequest(val token: AnalysisToken, val drawing: DrawingSnapshot)
 
-data class AnalysisResult(val predictions: List<Prediction>, val writing: WritingDetection)
+internal data class AnalysisResult(val predictions: List<Prediction>, val writing: WritingDetection)
 
-data class ClassifierInfo(val catalog: LabelCatalog, val demo: Boolean)
+internal data class ClassifierInfo(val catalog: LabelCatalog, val isDemo: Boolean)
 
-interface AnalysisEngine : AutoCloseable {
+internal data class InferenceCallbacks(
+    val onReady: (ClassifierInfo) -> Unit,
+    val onResult: (AnalysisRequest, AnalysisResult) -> Unit,
+    val onError: (Throwable) -> Unit,
+)
+
+internal interface AnalysisEngine : AutoCloseable {
     val info: ClassifierInfo
 
     suspend fun analyze(request: AnalysisRequest): AnalysisResult
@@ -29,13 +43,11 @@ interface AnalysisEngine : AutoCloseable {
  * One worker owns initialization, render/ML calls and close. No cancelled ViewModel scope is needed for cleanup. Stop
  * invalidates delivery immediately but lets native work finish.
  */
-class InferenceCoordinator(
+internal class InferenceCoordinator(
     workerDispatcher: CoroutineDispatcher,
     private val callbackDispatcher: CoroutineDispatcher,
     create: suspend () -> AnalysisEngine,
-    onReady: (ClassifierInfo) -> Unit,
-    onResult: (AnalysisRequest, AnalysisResult) -> Unit,
-    onError: (Throwable) -> Unit,
+    callbacks: InferenceCallbacks,
     releaseDispatcher: () -> Unit = {},
 ) {
     private val stopping = AtomicBoolean(false)
@@ -44,40 +56,7 @@ class InferenceCoordinator(
     private val scope = CoroutineScope(SupervisorJob() + workerDispatcher)
     val completion: Job =
         scope
-            .launch {
-                var engine: AnalysisEngine? = null
-                try {
-                    if (stopping.get()) return@launch
-                    engine = create()
-                    withContext(callbackDispatcher) {
-                        if (!stopping.get()) {
-                            onReady(engine.info)
-                            busy.set(false)
-                        }
-                    }
-                    for (request in requests) {
-                        if (stopping.get()) break
-                        val result = engine.analyze(request)
-                        withContext(callbackDispatcher) {
-                            if (!stopping.get()) onResult(request, result)
-                            busy.set(false)
-                        }
-                    }
-                } catch (cancelled: CancellationException) {
-                    throw cancelled
-                } catch (failure: Throwable) {
-                    if (failure is VirtualMachineError || failure is ThreadDeath) throw failure
-                    if (!stopping.get()) withContext(callbackDispatcher) { onError(failure) }
-                } finally {
-                    stopping.set(true)
-                    requests.close()
-                    try {
-                        engine?.close()
-                    } finally {
-                        busy.set(false)
-                    }
-                }
-            }
+            .launch { runEngine(create, callbacks) }
             .also { job ->
                 job.invokeOnCompletion {
                     scope.cancel()
@@ -85,24 +64,71 @@ class InferenceCoordinator(
                 }
             }
 
+    val isBusy
+        get() = busy.get()
+
+    // This worker boundary reports recoverable engine failures; cancellation and fatal JVM errors propagate.
+    @Suppress("TooGenericExceptionCaught")
+    private suspend fun runEngine(create: suspend () -> AnalysisEngine, callbacks: InferenceCallbacks) {
+        var engine: AnalysisEngine? = null
+        try {
+            if (!stopping.get()) {
+                engine = create()
+                withContext(callbackDispatcher) {
+                    if (!stopping.get()) {
+                        callbacks.onReady(engine.info)
+                        busy.set(false)
+                    }
+                }
+                processRequests(engine, callbacks)
+            }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (failure: Exception) {
+            reportFailure(failure, callbacks)
+        } catch (failure: LinkageError) {
+            reportFailure(failure, callbacks)
+        } finally {
+            stopping.set(true)
+            requests.close()
+            try {
+                engine?.close()
+            } finally {
+                busy.set(false)
+            }
+        }
+    }
+
+    private suspend fun processRequests(engine: AnalysisEngine, callbacks: InferenceCallbacks) {
+        for (request in requests) {
+            if (stopping.get()) break
+            val result = engine.analyze(request)
+            withContext(callbackDispatcher) {
+                if (!stopping.get()) callbacks.onResult(request, result)
+                busy.set(false)
+            }
+        }
+    }
+
+    private suspend fun reportFailure(failure: Throwable, callbacks: InferenceCallbacks) {
+        if (!stopping.get()) withContext(callbackDispatcher) { callbacks.onError(failure) }
+    }
+
     fun submit(request: AnalysisRequest): Boolean {
         if (stopping.get() || !busy.compareAndSet(false, true)) return false
-        if (requests.trySend(request).isSuccess) return true
-        busy.set(false)
-        return false
+        val isSubmitted = requests.trySend(request).isSuccess
+        if (!isSubmitted) busy.set(false)
+        return isSubmitted
     }
 
     fun stop() {
         stopping.set(true)
         requests.close()
     }
-
-    val isBusy
-        get() = busy.get()
 }
 
 /** Sample time, not debounce. Only the latest dirty version is captured by the caller. */
-class InferenceSampler(private val intervalMs: Long) {
+internal class InferenceSampler(private val intervalMs: Long) {
     private var lastSampleMs = Long.MIN_VALUE
     private var lastToken: AnalysisToken? = null
 

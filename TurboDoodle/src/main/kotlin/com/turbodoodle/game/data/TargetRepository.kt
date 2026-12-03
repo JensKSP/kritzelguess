@@ -7,7 +7,7 @@ package com.turbodoodle.game.data
 
 import kotlin.random.Random
 
-class TargetRepository(private val labels: List<String>, private val random: Random = Random.Default) {
+internal class TargetRepository(private val labels: List<String>, private val random: Random = Random.Default) {
     private val bag = mutableListOf<String>()
     private var last: String? = null
 

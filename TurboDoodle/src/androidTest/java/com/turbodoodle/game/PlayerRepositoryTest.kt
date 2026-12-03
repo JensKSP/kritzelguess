@@ -8,12 +8,12 @@ package com.turbodoodle.game
 import androidx.test.platform.app.InstrumentationRegistry
 import com.turbodoodle.game.data.PlayerRepository
 import com.turbodoodle.game.game.PlayerSetup
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class PlayerRepositoryTest {
     @Test
-    fun savesCountAndAllNamesAcrossRepositoryInstances() {
+    fun playerSetupPersists() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val preferences = context.getSharedPreferences("players", 0)
         preferences.edit().clear().commit()

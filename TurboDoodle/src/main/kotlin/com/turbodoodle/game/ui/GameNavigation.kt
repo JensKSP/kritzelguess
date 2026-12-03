@@ -1,0 +1,24 @@
+/*
+ * Copyright (c) 2026 Jens Köhler <jens+turbodoodle@koehler-speyer.de>
+ * SPDX-License-Identifier: MIT
+ * See LICENSE in the project root for the full license text.
+ */
+package com.turbodoodle.game.ui
+
+internal data class GameNavigation(
+    val onExit: () -> Unit,
+    val onHighScores: () -> Unit,
+)
+
+internal data class ResultsNavigation(
+    val onReplay: () -> Unit,
+    val onHome: () -> Unit,
+    val onHighScores: () -> Unit,
+)
+
+internal data class HistoryActions(
+    val displayName: (String) -> String,
+    val onHistory: (Int) -> Unit,
+)
+
+internal data class AppActions(val onPlay: () -> Unit, val onHighScores: () -> Unit, val onExit: () -> Unit)

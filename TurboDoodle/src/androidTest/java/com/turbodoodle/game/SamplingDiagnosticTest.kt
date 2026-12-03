@@ -11,18 +11,30 @@ import android.util.Log
 import androidx.lifecycle.ViewModelStore
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.turbodoodle.game.game.*
-import com.turbodoodle.game.ml.*
-import kotlinx.coroutines.*
+import com.turbodoodle.game.game.GameConfig
+import com.turbodoodle.game.game.GameMode
+import com.turbodoodle.game.game.GameViewModel
+import com.turbodoodle.game.game.MonotonicClock
+import com.turbodoodle.game.ml.AnalysisEngine
+import com.turbodoodle.game.ml.AnalysisRequest
+import com.turbodoodle.game.ml.AnalysisResult
+import com.turbodoodle.game.ml.ClassifierFactory
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
-import org.junit.Assert.*
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class SamplingDiagnosticTest {
     @Test
-    fun realBitmapPipelineRunsSequentiallyOffMainAtSampledCadence() = runBlocking {
+    fun sampledBitmapInference() = runBlocking {
         val assets = InstrumentationRegistry.getInstrumentation().targetContext.assets
         val times = mutableListOf<Long>()
         var inFlight = 0
@@ -35,34 +47,38 @@ class SamplingDiagnosticTest {
                         MonotonicClock { SystemClock.elapsedRealtime() },
                         { mode, model ->
                             assertNotEquals(Looper.getMainLooper(), Looper.myLooper())
-                            val delegate = ClassifierFactory(assets).create(mode, model)
-                            object : AnalysisEngine {
-                                override val info = delegate.info
+                            // The returned wrapper owns the delegate; InferenceCoordinator closes the wrapper.
+                            @Suppress("MissingUseCall") val delegate = ClassifierFactory(assets).create(mode, model)
+                            @Suppress("MissingUseCall")
+                            val engine =
+                                object : AnalysisEngine {
+                                    override val info = delegate.info
 
-                                override suspend fun analyze(request: AnalysisRequest): AnalysisResult {
-                                    assertNotEquals(Looper.getMainLooper(), Looper.myLooper())
-                                    inFlight++
-                                    maximumInFlight = maxOf(maximumInFlight, inFlight)
-                                    times.add(SystemClock.elapsedRealtime())
-                                    return try {
-                                        delegate.analyze(request)
-                                    } finally {
-                                        inFlight--
+                                    override suspend fun analyze(request: AnalysisRequest): AnalysisResult {
+                                        assertNotEquals(Looper.getMainLooper(), Looper.myLooper())
+                                        inFlight++
+                                        maximumInFlight = maxOf(a = maximumInFlight, b = inFlight)
+                                        times.add(SystemClock.elapsedRealtime())
+                                        return try {
+                                            delegate.analyze(request)
+                                        } finally {
+                                            inFlight--
+                                        }
+                                    }
+
+                                    override fun close() {
+                                        assertEquals(0, inFlight)
+                                        delegate.close()
                                     }
                                 }
-
-                                override fun close() {
-                                    assertEquals(0, inFlight)
-                                    delegate.close()
-                                }
-                            }
+                            engine
                         },
                     )
                     .also { store.put("game", it) }
             }
         try {
             withContext(Dispatchers.Main) { vm.setGameMode(GameMode.DIFFICULT) }
-            withTimeout(10000) { vm.state.first { !it.loading } }
+            withTimeout(10_000) { vm.state.first { !it.isLoading } }
             withContext(Dispatchers.Main) {
                 vm.setResumed(true)
                 vm.playAgain()
@@ -71,7 +87,7 @@ class SamplingDiagnosticTest {
             }
             repeat(100) { index ->
                 delay(20)
-                withContext(Dispatchers.Main) { vm.point(30f + index * 5, 100f + index % 20 * 10) }
+                withContext(Dispatchers.Main) { vm.point(x = 30f + index * 5, y = 100f + index % 20 * 10) }
             }
             withContext(Dispatchers.Main) { vm.finish() }
             delay(250)
@@ -81,13 +97,15 @@ class SamplingDiagnosticTest {
             val span = (times.last() - times.first()) / 1000.0
             Log.i(
                 "TurboDoodleDiagnostic",
-                "calls=${times.size}; analysesPerSecond=${(times.size-1)/span}; maxInFlight=$maximumInFlight; render=512x512; thread=worker",
+                "calls=${times.size}; analysesPerSecond=${(times.size-1)/span}; " +
+                    "maxInFlight=$maximumInFlight; render=512x512; thread=worker",
             )
             val finalCount = times.size
             delay(500)
             assertEquals(finalCount, times.size)
         } finally {
-            withContext(Dispatchers.Main) { store.clear() }
+            // Synchronous teardown still runs if the test coroutine has been cancelled.
+            InstrumentationRegistry.getInstrumentation().runOnMainSync { store.clear() }
         }
     }
 }

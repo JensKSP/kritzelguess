@@ -15,12 +15,12 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class LabelComparatorAndroidTest {
     @Test
-    fun androidCollatorForgivesPresentationDifferencesOnly() {
+    fun collatorIgnoresPresentation() {
         listOf("Sunglasses", "sun glasses", "SUN_GLASSES", "Sün-Glässes").forEach {
-            assertTrue(LabelComparator.equivalent("Sun-Glasses", it))
+            assertTrue(LabelComparator.equivalent(first = "Sun-Glasses", second = it))
         }
-        assertTrue(LabelComparator.equivalent("STRASSE", "Straße"))
-        assertTrue(LabelComparator.equivalent("coeur", "cœur"))
-        assertFalse(LabelComparator.equivalent("sunglasses", "sun"))
+        assertTrue(LabelComparator.equivalent(first = "STRASSE", second = "Straße"))
+        assertTrue(LabelComparator.equivalent(first = "coeur", second = "cœur"))
+        assertFalse(LabelComparator.equivalent(first = "sunglasses", second = "sun"))
     }
 }

@@ -9,11 +9,10 @@ import android.content.Context
 import com.turbodoodle.game.R
 import org.json.JSONObject
 
-data class OpenSourceNotice(val id: String, val title: String, val attribution: String, val text: String)
+internal data class OpenSourceNotice(val id: String, val title: String, val attribution: String, val text: String)
 
 /** Reads the build's dependency metadata and the original notices bundled with the APK. */
-fun loadOpenSourceNotices(context: Context): List<OpenSourceNotice> {
-    fun asset(path: String) = context.assets.open(path).bufferedReader().use { it.readText() }
+internal fun loadOpenSourceNotices(context: Context): List<OpenSourceNotice> {
     val bundled =
         listOf(
                 "licenses/TurboDoodle-MIT.txt" to R.string.app_license_title,
@@ -25,53 +24,74 @@ fun loadOpenSourceNotices(context: Context): List<OpenSourceNotice> {
                 "fonts/quicksand-license.txt" to R.string.quicksand_license_title,
                 "fonts/noto-sans-license.txt" to R.string.noto_license_title,
             )
-            .map { (path, title) -> OpenSourceNotice(path, context.getString(title), "", asset(path)) }
+            .map { (path, title) ->
+                OpenSourceNotice(
+                    id = path,
+                    title = context.getString(title),
+                    attribution = "",
+                    text = asset(context, path),
+                )
+            }
+    return bundled + dependencyNotices(context) + originalNotices(context)
+}
+
+private fun dependencyNotices(context: Context): List<OpenSourceNotice> {
     val metadata =
         JSONObject(context.resources.openRawResource(R.raw.aboutlibraries).bufferedReader().use { it.readText() })
     val licenses = metadata.getJSONObject("licenses")
     val libraries = metadata.getJSONArray("libraries")
-    val dependencies =
-        List(libraries.length()) { index ->
-                val library = libraries.getJSONObject(index)
-                val ids = library.getJSONArray("licenses")
-                val developers = library.optJSONArray("developers")
-                val authors =
-                    if (developers == null) emptyList()
-                    else
-                        List(developers.length()) {
-                            developers.getJSONObject(it).optString("name")
-                        }
-                val text =
-                    List(ids.length()) { licenseIndex ->
-                            val id = ids.getString(licenseIndex)
-                            val license = licenses.getJSONObject(id)
-                            val content =
-                                when (id) {
-                                    "ASDKL" -> asset("licenses/Android-SDK-terms.txt")
-                                    "PCSDKToS" -> asset("licenses/Play-Core-terms.txt")
-                                    else -> license.getString("content")
-                                }
-                            listOf(license.getString("name"), license.optString("url"), content).joinToString("\n\n")
-                        }
-                        .joinToString("\n\n")
-                val id = library.getString("uniqueId")
-                OpenSourceNotice(
-                    id,
-                    "${library.getString("name")} ${library.optString("artifactVersion")}",
-                    (listOf(id) + authors + library.optString("website")).filter { it.isNotBlank() }.joinToString("\n"),
-                    text,
-                )
-            }
-            .sortedBy { it.title.lowercase() }
-    val originalNotices =
-        context.assets.list("licenses/dependencies").orEmpty().sorted().map { filename ->
-            val path = "licenses/dependencies/$filename"
+    return List(libraries.length()) { index ->
+            val library = libraries.getJSONObject(index)
+            val ids = library.getJSONArray("licenses")
+            val developers = library.optJSONArray("developers")
+            val authors =
+                if (developers == null) {
+                    emptyList()
+                } else {
+                    List(developers.length()) {
+                        developers.getJSONObject(it).optString("name")
+                    }
+                }
+            val text =
+                List(ids.length()) { licenseIndex ->
+                        val id = ids.getString(licenseIndex)
+                        val license = licenses.getJSONObject(id)
+                        val content =
+                            when (id) {
+                                "ASDKL" -> asset(context, "licenses/Android-SDK-terms.txt")
+                                "PCSDKToS" -> asset(context, "licenses/Play-Core-terms.txt")
+                                else -> license.getString("content")
+                            }
+                        listOf(license.getString("name"), license.optString("url"), content).joinToString("\n\n")
+                    }
+                    .joinToString("\n\n")
+            val id = library.getString("uniqueId")
             OpenSourceNotice(
-                path,
-                filename.removeSuffix(".txt"),
-                context.getString(R.string.original_dependency_notices),
-                asset(path),
+                id = id,
+                title = "${library.getString("name")} ${library.optString("artifactVersion")}",
+                attribution =
+                    (listOf(id) + authors + library.optString("website")).filter { it.isNotBlank() }.joinToString("\n"),
+                text = text,
             )
         }
-    return bundled + dependencies + originalNotices
+        .sortedBy { it.title.lowercase() }
 }
+
+private fun originalNotices(context: Context): List<OpenSourceNotice> {
+    val filenames = context.assets.list("licenses/dependencies").orEmpty()
+    return filenames
+        .asSequence()
+        .sorted()
+        .map { filename ->
+            val path = "licenses/dependencies/$filename"
+            OpenSourceNotice(
+                id = path,
+                title = filename.removeSuffix(".txt"),
+                attribution = context.getString(R.string.original_dependency_notices),
+                text = asset(context, path),
+            )
+        }
+        .toList()
+}
+
+private fun asset(context: Context, path: String) = context.assets.open(path).bufferedReader().use { it.readText() }

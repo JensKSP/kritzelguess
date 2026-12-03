@@ -5,22 +5,34 @@
  */
 package com.turbodoodle.game
 
-import android.graphics.*
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.turbodoodle.game.drawing.*
-import com.turbodoodle.game.ml.*
-import org.junit.Assert.*
+import com.turbodoodle.game.drawing.DrawingBitmapRenderer
+import com.turbodoodle.game.drawing.DrawingDocument
+import com.turbodoodle.game.ml.DrawingPreprocessor
+import com.turbodoodle.game.ml.ModelSpec
+import com.turbodoodle.game.ml.PreprocessedDrawing
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.sin
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class PreprocessingTest {
-    private fun bitmap(draw: (Canvas, Paint) -> Unit = { _, _ -> }): Bitmap =
-        Bitmap.createBitmap(128, 128, Bitmap.Config.ARGB_8888).also {
-            val canvas = Canvas(it)
-            canvas.drawColor(Color.WHITE)
-            draw(canvas, Paint().apply { color = Color.BLACK })
-        }
+    private fun bitmap(draw: (Canvas, Paint) -> Unit = { _, _ -> }): Bitmap {
+        val bitmap = Bitmap.createBitmap(128, 128, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        canvas.drawColor(Color.WHITE)
+        val paint = Paint().apply { color = Color.BLACK }
+        draw(canvas, paint)
+        return bitmap
+    }
 
     private fun values(bitmap: Bitmap, spec: ModelSpec = ModelSpec()): FloatArray {
         val result = DrawingPreprocessor(spec).preprocess(bitmap) as PreprocessedDrawing.Tensor
@@ -39,14 +51,14 @@ class PreprocessingTest {
         assertTrue(normal.all { it in 0f..1f })
         assertTrue(normal.max() > .9f)
         assertEquals(0f, normal.first(), .01f)
-        val inverted = values(tap, ModelSpec(invert = false))
+        val inverted = values(tap, ModelSpec(isInverted = false))
         normal.indices.forEach { assertEquals(1f, normal[it] + inverted[it], .0001f) }
         assertEquals(4096, values(tap, ModelSpec(64, 64)).size)
         tap.recycle()
     }
 
     @Test
-    fun borderPaddingAndWideTallPreserveAspectRatio() {
+    fun paddingPreservesAspectRatio() {
         val wide = bitmap { c, p -> c.drawRect(0f, 0f, 120f, 12f, p) }
         val tall = bitmap { c, p -> c.drawRect(0f, 0f, 12f, 120f, p) }
         val w = values(wide)
@@ -61,7 +73,7 @@ class PreprocessingTest {
     }
 
     @Test
-    fun asymmetricFixtureCatchesMirrorsAndTransposition() {
+    fun asymmetricPixelsPreserved() {
         val source = bitmap { c, p ->
             c.drawRect(20f, 20f, 30f, 100f, p)
             c.drawRect(20f, 90f, 100f, 100f, p)
@@ -70,17 +82,17 @@ class PreprocessingTest {
         fun sum(xRange: IntRange, yRange: IntRange) = yRange.sumOf { y ->
             xRange.sumOf { x -> data[y * 28 + x].toDouble() }
         }
-        assertTrue(sum(0..13, 0..13) > sum(14..27, 0..13))
-        assertTrue(sum(14..27, 14..27) > sum(14..27, 0..13))
+        assertTrue(sum(0..13, 0..13) > sum(xRange = 14..27, yRange = 0..13))
+        assertTrue(sum(14..27, 14..27) > sum(xRange = 14..27, yRange = 0..13))
         source.recycle()
     }
 
     @Test
-    fun sharedStrokeRendererIsDeterministicClippedAndBounded() {
+    fun strokeRenderingDeterministic() {
         val doc = DrawingDocument()
         doc.begin(0f, 0f, 0)
-        doc.append(300f, 800f, 1)
-        doc.append(1024f, 0f, 2)
+        doc.append(x = 300f, y = 800f, time = 1)
+        doc.append(x = 1024f, y = 0f, time = 2)
         doc.finish()
         val a = DrawingBitmapRenderer.render(doc.snapshot())
         val b = DrawingBitmapRenderer.render(doc.snapshot())
@@ -93,16 +105,16 @@ class PreprocessingTest {
     }
 
     @Test
-    fun rectangularScreenInkOutsideReferenceSquareIsRetainedWithoutStretching() {
+    fun wideViewportKeepsInk() {
         val doc = DrawingDocument()
         // A circle beyond the original square must survive the fixed-resolution renderer.
-        doc.begin(-600f, 512f, 0)
+        doc.begin(x = -600f, y = 512f, time = 0)
         for (i in 1..40) {
             val angle = i * 2 * Math.PI / 40
             doc.append(
-                (-700 + 100 * kotlin.math.cos(angle)).toFloat(),
-                (512 + 100 * kotlin.math.sin(angle)).toFloat(),
-                i.toLong(),
+                x = (-700 + 100 * cos(angle)).toFloat(),
+                y = (512 + 100 * sin(angle)).toFloat(),
+                time = i.toLong(),
             )
         }
         doc.finish()
@@ -113,14 +125,14 @@ class PreprocessingTest {
         var maxY = -1
         for (y in 0 until 512) for (x in 0 until 512) {
             if (Color.red(rendered.getPixel(x, y)) < 128) {
-                minX = minOf(minX, x)
-                maxX = maxOf(maxX, x)
-                minY = minOf(minY, y)
-                maxY = maxOf(maxY, y)
+                minX = minOf(a = minX, b = x)
+                maxX = maxOf(a = maxX, b = x)
+                minY = minOf(a = minY, b = y)
+                maxY = maxOf(a = maxY, b = y)
             }
         }
         assertTrue(maxX > minX)
-        assertTrue(kotlin.math.abs((maxX - minX) - (maxY - minY)) <= 2)
+        assertTrue(abs(maxX - minX - (maxY - minY)) <= 2)
         assertTrue(DrawingPreprocessor().preprocess(rendered) is PreprocessedDrawing.Tensor)
         rendered.recycle()
     }

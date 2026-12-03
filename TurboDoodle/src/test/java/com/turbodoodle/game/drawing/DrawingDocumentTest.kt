@@ -5,21 +5,23 @@
  */
 package com.turbodoodle.game.drawing
 
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class DrawingDocumentTest {
     @Test
-    fun finishingNotifiesControlsWithoutChangingInferenceSnapshot() {
+    fun finishPreservesSnapshot() {
         val doc = DrawingDocument()
-        doc.begin(10f, 20f, 0)
+        doc.begin(x = 10f, y = 20f, time = 0)
         val snapshot = doc.snapshot()
         val uiVersion = doc.version.value
-        assertFalse(doc.canUndo)
+        assertFalse(doc.isUndoAvailable)
         doc.finish()
         assertEquals(snapshot, doc.snapshot())
         assertTrue(doc.version.value > uiVersion)
-        assertTrue(doc.canUndo)
+        assertTrue(doc.isUndoAvailable)
         assertFalse(doc.hasActiveStroke)
         val finishedVersion = doc.version.value
         doc.finish()
@@ -27,29 +29,32 @@ class DrawingDocumentTest {
     }
 
     @Test
-    fun snapshotsAreDeepAndTapCancellationPreservesInk() {
+    fun snapshotAndTapCancellation() {
         val doc = DrawingDocument()
-        doc.begin(10f, 20f, 1)
+        doc.begin(x = 10f, y = 20f, time = 1)
         val captured = doc.snapshot()
-        doc.append(30f, 40f, 2)
+        doc.append(x = 30f, y = 40f, time = 2)
         doc.finish()
         assertEquals(1, captured.strokes.single().points.size)
-        assertEquals(2, doc.snapshot().strokes.single().points.size)
-        doc.begin(50f, 60f, 3)
+        val finished = doc.snapshot()
+        assertEquals(2, finished.strokes.single().points.size)
+        doc.begin(x = 50f, y = 60f, time = 3)
         doc.finish()
-        assertEquals(1, doc.snapshot().strokes.last().points.size)
+        val withTap = doc.snapshot()
+        assertEquals(1, withTap.strokes.last().points.size)
         assertFalse(doc.hasActiveStroke)
     }
 
     @Test
-    fun edgeClampingActiveControlsUndoAndClear() {
+    fun clampUndoAndClear() {
         val doc = DrawingDocument()
-        val viewport = ViewportTransform(400f, 800f, DrawingBounds())
-        doc.begin(viewport.logicalX(-10f), viewport.logicalY(2000f), 0)
+        val viewport = ViewportTransform(screenWidth = 400f, screenHeight = 800f, bounds = DrawingBounds())
+        doc.begin(x = viewport.toLogicalX(-10f), y = viewport.toLogicalY(2000f), time = 0)
         assertFalse(doc.undo())
         assertFalse(doc.clear())
         assertFalse(doc.begin(1f, 1f, 1))
-        val point = doc.snapshot().strokes.single().points.single()
+        val snapshot = doc.snapshot()
+        val point = snapshot.strokes.single().points.single()
         assertEquals(0f, point.x)
         assertEquals(1536f, point.y)
         doc.finish()
@@ -65,30 +70,31 @@ class DrawingDocumentTest {
     }
 
     @Test
-    fun viewportUsesWholeRectangleAndNeverStretchesInk() {
-        val portrait = ViewportTransform(400f, 800f, DrawingBounds())
-        assertEquals(256f, portrait.logicalX(200f) - portrait.logicalX(100f), .001f)
-        assertEquals(256f, portrait.logicalY(200f) - portrait.logicalY(100f), .001f)
-        assertTrue(portrait.logicalY(0f) < 0)
-        assertTrue(portrait.logicalY(800f) > LOGICAL_SIZE)
+    fun viewportPreservesAspectRatio() {
+        val portrait = ViewportTransform(screenWidth = 400f, screenHeight = 800f, bounds = DrawingBounds())
+        assertEquals(256f, portrait.toLogicalX(200f) - portrait.toLogicalX(100f), .001f)
+        assertEquals(256f, portrait.toLogicalY(200f) - portrait.toLogicalY(100f), .001f)
+        assertTrue(portrait.toLogicalY(0f) < 0)
+        assertTrue(portrait.toLogicalY(800f) > LOGICAL_SIZE)
         val doc = DrawingDocument()
-        doc.begin(portrait.logicalX(0f), portrait.logicalY(0f), 0)
-        doc.append(portrait.logicalX(400f), portrait.logicalY(800f), 1)
+        doc.begin(x = portrait.toLogicalX(0f), y = portrait.toLogicalY(0f), time = 0)
+        doc.append(x = portrait.toLogicalX(400f), y = portrait.toLogicalY(800f), time = 1)
         doc.finish()
-        val rotated = ViewportTransform(800f, 400f, doc.bounds())
-        doc.snapshot().strokes.single().points.forEach {
-            val x = it.x * rotated.scale + rotated.offsetX
-            val y = it.y * rotated.scale + rotated.offsetY
+        val rotated = ViewportTransform(screenWidth = 800f, screenHeight = 400f, bounds = doc.bounds())
+        val snapshot = doc.snapshot()
+        snapshot.strokes.single().points.forEach { point ->
+            val x = point.x * rotated.scale + rotated.offsetX
+            val y = point.y * rotated.scale + rotated.offsetY
             assertTrue(x in 0f..800f && y in 0f..400f)
         }
     }
 
     @Test
-    fun rapidStrokesAndInvalidCoordinates() {
+    fun rapidAndInvalidStrokes() {
         val doc = DrawingDocument()
-        assertFalse(doc.begin(Float.NaN, 0f, 0))
-        repeat(100) {
-            doc.begin(it.toFloat(), 1f, it.toLong())
+        assertFalse(doc.begin(x = Float.NaN, y = 0f, time = 0))
+        repeat(100) { index ->
+            doc.begin(x = index.toFloat(), y = 1f, time = index.toLong())
             doc.finish()
         }
         assertEquals(100, doc.snapshot().strokes.size)

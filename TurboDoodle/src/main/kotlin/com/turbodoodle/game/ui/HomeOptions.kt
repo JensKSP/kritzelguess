@@ -6,11 +6,26 @@
 package com.turbodoodle.game.ui
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material3.*
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -21,6 +36,10 @@ import androidx.compose.ui.unit.dp
 import com.turbodoodle.game.R
 import com.turbodoodle.game.game.GameMode
 import com.turbodoodle.game.game.GameState
+import kotlin.math.round
+
+private const val DURATION_STEP_SECONDS = 15
+private const val DURATION_STEP_MS = 15_000L
 
 /** The Options button; [inlineContent] unfolds below it on narrow screens. */
 @Composable
@@ -68,27 +87,32 @@ internal fun OptionsPanel(onClose: () -> Unit, modifier: Modifier = Modifier, co
 }
 
 @Composable
-@Suppress("LongParameterList")
 internal fun OptionsContent(
     state: GameState,
-    onTiming: (Long, Long) -> Unit,
-    onDuration: (Long) -> Unit,
-    onMode: (GameMode) -> Unit,
-    autoAdvanceSeconds: Int,
-    onAutoAdvance: (Int) -> Unit,
     twoColumns: Boolean,
+    preferences: HomePreferences,
 ) {
     if (twoColumns) {
         Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) {
-            Column(Modifier.weight(1f)) { ModeSettings(state, onMode) }
+            Column(Modifier.weight(1f)) { ModeSettings(state, preferences.onMode) }
             Column(Modifier.weight(1f)) {
-                TimingSettings(state, onTiming, onDuration, autoAdvanceSeconds, onAutoAdvance)
+                TimingSettings(
+                    state = state,
+                    onDuration = preferences.onDuration,
+                    autoAdvanceSeconds = preferences.autoAdvanceSeconds,
+                    onAutoAdvance = preferences.onAutoAdvance,
+                )
             }
         }
     } else {
         Column {
-            ModeSettings(state, onMode)
-            TimingSettings(state, onTiming, onDuration, autoAdvanceSeconds, onAutoAdvance)
+            ModeSettings(state, preferences.onMode)
+            TimingSettings(
+                state = state,
+                onDuration = preferences.onDuration,
+                autoAdvanceSeconds = preferences.autoAdvanceSeconds,
+                onAutoAdvance = preferences.onAutoAdvance,
+            )
         }
     }
 }
@@ -98,13 +122,13 @@ private fun ModeSettings(state: GameState, onMode: (GameMode) -> Unit) {
     Text(stringResource(R.string.game_mode_setting))
     GameMode.entries.forEach { mode ->
         Row(
-            Modifier.fillMaxWidth().clickable(enabled = !state.loading) { onMode(mode) }.heightIn(min = 44.dp),
+            Modifier.fillMaxWidth().clickable(enabled = !state.isLoading) { onMode(mode) }.heightIn(min = 44.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             RadioButton(
                 selected = state.gameMode == mode,
                 onClick = { onMode(mode) },
-                enabled = !state.loading,
+                enabled = !state.isLoading,
             )
             Column {
                 Text(modeName(mode), style = MaterialTheme.typography.bodyLarge)
@@ -118,8 +142,8 @@ private fun ModeSettings(state: GameState, onMode: (GameMode) -> Unit) {
     }
     Text(
         pluralStringResource(
-            R.plurals.model_catalogue_note,
-            state.selectedModel.classCount,
+            id = R.plurals.model_catalogue_note,
+            count = state.selectedModel.classCount,
             state.selectedModel.classCount,
         ),
         style = MaterialTheme.typography.bodySmall,
@@ -129,38 +153,24 @@ private fun ModeSettings(state: GameState, onMode: (GameMode) -> Unit) {
 @Composable
 private fun TimingSettings(
     state: GameState,
-    onTiming: (Long, Long) -> Unit,
     onDuration: (Long) -> Unit,
     autoAdvanceSeconds: Int,
     onAutoAdvance: (Int) -> Unit,
 ) {
-    Text(stringResource(R.string.first_guess_setting, (state.firstGuessDelayMs / 1000).toInt()))
+    Text(stringResource(R.string.first_guess_setting, (state.firstGuessDelayMs / MILLIS_PER_SECOND).toInt()))
+    Text(stringResource(R.string.guess_interval_setting, (state.guessIntervalMs / MILLIS_PER_SECOND).toInt()))
+    Text(stringResource(R.string.round_duration_setting, (state.roundDurationMs / MILLIS_PER_SECOND).toInt()))
     Slider(
-        value = state.firstGuessDelayMs / 1000f,
-        onValueChange = { onTiming(kotlin.math.round(it).toLong() * 1000, state.guessIntervalMs) },
-        valueRange = 0f..15f,
-        steps = 14,
-        modifier = Modifier.testTag("first_guess_delay"),
-    )
-    Text(stringResource(R.string.guess_interval_setting, (state.guessIntervalMs / 1000).toInt()))
-    Slider(
-        value = state.guessIntervalMs / 1000f,
-        onValueChange = { onTiming(state.firstGuessDelayMs, kotlin.math.round(it).toLong() * 1000) },
-        valueRange = 1f..10f,
-        steps = 8,
-        modifier = Modifier.testTag("guess_interval"),
-    )
-    Text(stringResource(R.string.round_duration_setting, (state.roundDurationMs / 1000).toInt()))
-    Slider(
-        value = state.roundDurationMs / 1000f,
-        onValueChange = { onDuration(kotlin.math.round(it / 15).toLong() * 15000) },
+        value = state.roundDurationMs / MILLIS_PER_SECOND.toFloat(),
+        onValueChange = { onDuration(round(it / DURATION_STEP_SECONDS).toLong() * DURATION_STEP_MS) },
         valueRange = 30f..120f,
         steps = 5,
         modifier = Modifier.testTag("round_duration"),
     )
+    Text(stringResource(R.string.starting_points_setting, state.roundMaximumScore))
     Text(stringResource(R.string.auto_advance_setting))
     Column(Modifier.fillMaxWidth()) {
-        listOf(0, 3, 5).forEach { seconds ->
+        AUTO_ADVANCE_DELAYS.forEach { seconds ->
             Row(
                 Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { onAutoAdvance(seconds) },
                 verticalAlignment = Alignment.CenterVertically,

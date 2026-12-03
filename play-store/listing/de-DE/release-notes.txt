@@ -1,0 +1,6 @@
+Die erste Version von TurboDoodle!
+• Zeichne gegen die Zeit mit lokaler KI-Erkennung.
+• Spiele allein oder mit bis zu vier Personen an einem Gerät.
+• Drei Schwierigkeitsgrade und lokale Bestenlisten.
+• Beispielzeichnungen nach Ablauf der Zeit.
+• Keine Werbung, Käufe oder Online-Konten.

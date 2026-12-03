@@ -16,8 +16,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 // Shared with the vector mark and Android launch theme.
-val InkNavy = Color(0xFF17213C)
-val AccentLime = Color(0xFFD8F568)
+internal val InkNavy = Color(0xFF17213C)
+internal val AccentLime = Color(0xFFD8F568)
 
 private val LightColors =
     lightColorScheme(
@@ -105,7 +105,7 @@ private val DoodleShapes =
     )
 
 @Composable
-fun TurboDoodleTheme(
+internal fun TurboDoodleTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {

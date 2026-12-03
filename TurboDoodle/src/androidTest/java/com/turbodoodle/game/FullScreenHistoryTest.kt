@@ -7,13 +7,26 @@ package com.turbodoodle.game
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.test.*
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.turbodoodle.game.game.GameMode
+import com.turbodoodle.game.game.GamePhase
 import com.turbodoodle.game.game.GameViewModel
 import java.util.Locale
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -23,11 +36,11 @@ class FullScreenHistoryTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
 
     @Test
-    fun largeStatusAndTimestampedHistoryRemainAvailableInFullScreenAndResults() {
+    fun fullScreenHistory() {
         val vm = ViewModelProvider(compose.activity)[GameViewModel::class.java]
-        compose.waitUntil(10000) { !vm.state.value.loading }
-        compose.runOnIdle { vm.setGameMode(com.turbodoodle.game.game.GameMode.DIFFICULT) }
-        compose.waitUntil(10000) { !vm.state.value.loading }
+        compose.waitUntil(10_000) { !vm.state.value.isLoading }
+        compose.runOnIdle { vm.setGameMode(GameMode.DIFFICULT) }
+        compose.waitUntil(10_000) { !vm.state.value.isLoading }
         compose.onNodeWithTag("play").performScrollTo().performClick()
         compose.onNodeWithTag("player_count_1").performClick()
         compose.onNodeWithTag("confirm_players").performClick()
@@ -35,12 +48,12 @@ class FullScreenHistoryTest {
         compose.onNodeWithTag("fullscreen_time").assertIsDisplayed()
         compose.onNodeWithTag("fullscreen_points").assertIsDisplayed()
         compose.runOnIdle {
-            assertTrue(vm.state.value.roundTimeLeftMs in 1L..60000L)
+            assertTrue(vm.state.value.roundTimeLeftMs in 1L..60_000L)
             assertTrue(vm.state.value.remainingScore in 1..vm.state.value.roundMaximumScore)
         }
         compose.onNodeWithTag("fullscreen_guess").assertIsDisplayed().assertTextEquals("No guess yet")
-        compose.onNodeWithTag("drawing_canvas").performTouchInput { click(Offset(width * .2f, height * .7f)) }
-        compose.waitUntil(10000) { vm.state.value.guessHistory.isNotEmpty() }
+        compose.onNodeWithTag("drawing_canvas").performTouchInput { click(Offset(x = width * .2f, y = height * .7f)) }
+        compose.waitUntil(10_000) { vm.state.value.guessHistory.isNotEmpty() }
         val first = vm.state.value.guessHistory.single()
         assertTrue(first.elapsedMilliseconds >= 5000)
         compose.onNodeWithTag("fullscreen_guess").assertTextEquals(vm.catalog!!.displayName(first.label))
@@ -52,15 +65,20 @@ class FullScreenHistoryTest {
             .assertIsDisplayed()
         compose.onNodeWithText("Close history").performClick()
         compose.onNodeWithTag("drawing_canvas").performTouchInput {
-            swipe(Offset(width * .1f, height * .7f), Offset(width * .8f, height * .7f), 300)
+            swipe(
+                start = Offset(x = width * .1f, y = height * .7f),
+                end = Offset(x = width * .8f, y = height * .7f),
+                durationMillis = 300,
+            )
         }
-        compose.waitUntil(10000) { vm.state.value.guessHistory.size >= 2 }
+        compose.waitUntil(10_000) { vm.state.value.guessHistory.size >= 2 }
         compose.onNodeWithText("Skip").performClick()
         compose.onNodeWithTag("result_history").performClick()
         compose.waitUntil(5000) { compose.onAllNodesWithTag("guess_history_1").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("guess_history_1").performScrollTo().assertIsDisplayed()
         compose.runOnIdle {
-            val history = vm.state.value.roundResults.single().guessHistory
+            val results = vm.state.value.roundResults
+            val history = results.single().guessHistory
             assertEquals(2, history.size)
             assertTrue(history[1].elapsedMilliseconds - history[0].elapsedMilliseconds >= 3000)
         }
@@ -69,26 +87,20 @@ class FullScreenHistoryTest {
         compose.onNodeWithTag("fullscreen_time").assertIsDisplayed()
         compose.onNodeWithTag("fullscreen_guess").assertTextEquals("No guess yet")
         compose.runOnIdle {
-            assertTrue(vm.state.value.roundTimeLeftMs in 1L..60000L)
+            assertTrue(vm.state.value.roundTimeLeftMs in 1L..60_000L)
             assertTrue(vm.state.value.guessHistory.isEmpty())
         }
     }
 
     @Test
-    fun homeTimingControlsConfigureSubsequentDrawings() {
+    fun homeTimingAffectsRounds() {
         val vm = ViewModelProvider(compose.activity)[GameViewModel::class.java]
-        compose.waitUntil(10000) { !vm.state.value.loading }
-        compose.runOnIdle { vm.setGameMode(com.turbodoodle.game.game.GameMode.DIFFICULT) }
-        compose.waitUntil(10000) { !vm.state.value.loading }
+        compose.waitUntil(10_000) { !vm.state.value.isLoading }
+        compose.runOnIdle { vm.setGameMode(GameMode.DIFFICULT) }
+        compose.waitUntil(10_000) { !vm.state.value.isLoading }
         compose.onNodeWithText("Options").performScrollTo().performClick()
-        compose.onNodeWithTag("first_guess_delay").performScrollTo().performSemanticsAction(
-            SemanticsActions.SetProgress,
-        ) {
-            it(10f)
-        }
-        compose.onNodeWithTag("guess_interval").performScrollTo().performSemanticsAction(SemanticsActions.SetProgress) {
-            it(4f)
-        }
+        compose.onNodeWithTag("first_guess_delay").assertDoesNotExist()
+        compose.onNodeWithTag("guess_interval").assertDoesNotExist()
         compose.onNodeWithTag("round_duration").performScrollTo().performSemanticsAction(SemanticsActions.SetProgress) {
             it(90f)
         }
@@ -97,16 +109,17 @@ class FullScreenHistoryTest {
         compose.onNodeWithTag("confirm_players").performClick()
         compose.onNodeWithTag("start_round").performClick()
         compose.runOnIdle {
-            assertEquals(10000L, vm.state.value.firstGuessDelayMs)
-            assertEquals(4000L, vm.state.value.guessIntervalMs)
-            assertTrue(vm.state.value.roundTimeLeftMs in 1L..90000L)
+            assertEquals(1333, vm.state.value.roundMaximumScore)
+            assertEquals(5000L, vm.state.value.firstGuessDelayMs)
+            assertEquals(3000L, vm.state.value.guessIntervalMs)
+            assertTrue(vm.state.value.roundTimeLeftMs in 1L..90_000L)
         }
         compose.onNodeWithText("Skip").performClick()
         compose.onNodeWithText("Next Round").performClick()
         compose.runOnIdle {
-            assertEquals(10000L, vm.state.value.nextGuessAtMs)
-            assertTrue(vm.state.value.roundTimeLeftMs in 1L..90000L)
-            assertEquals(com.turbodoodle.game.game.GamePhase.Drawing, vm.state.value.phase)
+            assertEquals(5000L, vm.state.value.nextGuessAtMs)
+            assertTrue(vm.state.value.roundTimeLeftMs in 1L..90_000L)
+            assertEquals(GamePhase.Drawing, vm.state.value.phase)
         }
     }
 }

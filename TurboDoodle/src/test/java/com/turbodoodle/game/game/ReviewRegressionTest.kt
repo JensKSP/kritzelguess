@@ -29,11 +29,13 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class ReviewRegressionTest {
     @Test
-    fun liftingFingerWithoutNewInkMustNotChargeAgain() = runTest {
+    fun fingerLiftCannotRepeatGuess() = runTest {
         val dispatcher = StandardTestDispatcher(testScheduler)
         Dispatchers.setMain(dispatcher)
         val store = ViewModelStore()
         try {
+            // InferenceCoordinator owns this engine until the ViewModelStore is cleared.
+            @Suppress("MissingUseCall")
             val engine =
                 object : AnalysisEngine {
                     override val info = ClassifierInfo(LabelCatalog.parse("cat"), false)
@@ -45,10 +47,10 @@ class ReviewRegressionTest {
                 }
             val vm =
                 GameViewModel(
-                    GameConfig(),
-                    MonotonicClock { testScheduler.currentTime },
-                    { _, _ -> engine },
-                    { dispatcher },
+                    config = GameConfig(),
+                    clock = MonotonicClock { testScheduler.currentTime },
+                    createEngine = { _, _ -> engine },
+                    workerDispatcherFactory = { dispatcher },
                 )
             store.put("game", vm)
             vm.setGameMode(GameMode.DIFFICULT)
@@ -66,7 +68,7 @@ class ReviewRegressionTest {
             assertEquals(inkBefore, vm.document.snapshot().strokes)
             advanceTimeBy(3100)
             runCurrent()
-            assertEquals("Unchanged ink must not produce a second penalty", 1, vm.state.value.guessAttempts)
+            assertEquals("Unchanged ink must not produce a repeated guess", 1, vm.state.value.guessAttempts)
         } finally {
             store.clear()
             runCurrent()
@@ -75,7 +77,7 @@ class ReviewRegressionTest {
     }
 
     @Test
-    fun retryMustExcludeModelLoadingFromRoundBudget() = runTest {
+    fun retryExcludesLoadingTime() = runTest {
         val dispatcher = StandardTestDispatcher(testScheduler)
         Dispatchers.setMain(dispatcher)
         val store = ViewModelStore()
@@ -84,11 +86,13 @@ class ReviewRegressionTest {
         try {
             val vm =
                 GameViewModel(
-                    GameConfig(),
-                    MonotonicClock { now },
-                    { _, _ ->
+                    config = GameConfig(),
+                    clock = MonotonicClock { now },
+                    createEngine = { _, _ ->
                         loads++
                         if (loads == 2) now += 5000
+                        // The coordinator owns this factory result.
+                        @Suppress("MissingUseCall")
                         object : AnalysisEngine {
                             override val info = ClassifierInfo(LabelCatalog.parse("cat"), false)
 
@@ -100,7 +104,7 @@ class ReviewRegressionTest {
                             override fun close() = Unit
                         }
                     },
-                    { dispatcher },
+                    workerDispatcherFactory = { dispatcher },
                 )
             store.put("game", vm)
             vm.setGameMode(GameMode.DIFFICULT)

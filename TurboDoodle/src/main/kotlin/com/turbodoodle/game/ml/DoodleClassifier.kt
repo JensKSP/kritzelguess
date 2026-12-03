@@ -8,7 +8,7 @@ package com.turbodoodle.game.ml
 import android.graphics.Bitmap
 import com.turbodoodle.game.data.LabelCatalog
 
-interface DoodleClassifier : AutoCloseable {
+internal interface DoodleClassifier : AutoCloseable {
     val catalog: LabelCatalog
     val labels
         get() = catalog.ids

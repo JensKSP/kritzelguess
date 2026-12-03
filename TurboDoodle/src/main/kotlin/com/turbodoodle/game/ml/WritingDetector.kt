@@ -8,18 +8,18 @@ package com.turbodoodle.game.ml
 import android.graphics.Bitmap
 import com.turbodoodle.game.drawing.DrawingSnapshot
 
-enum class WritingDetection {
+internal enum class WritingDetection {
     Detected,
     NotDetected,
     Unavailable,
 }
 
-interface WritingDetector : AutoCloseable {
+internal interface WritingDetector : AutoCloseable {
     suspend fun detect(snapshot: DrawingSnapshot, originalBitmap: Bitmap): WritingDetection
 
     override fun close() = Unit
 }
 
-class NoOpWritingDetector : WritingDetector {
+internal class NoOpWritingDetector : WritingDetector {
     override suspend fun detect(snapshot: DrawingSnapshot, originalBitmap: Bitmap) = WritingDetection.Unavailable
 }

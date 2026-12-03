@@ -5,18 +5,36 @@
  */
 package com.turbodoodle.game.ui
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.turbodoodle.game.R
-import com.turbodoodle.game.game.*
+import com.turbodoodle.game.game.GameState
+import com.turbodoodle.game.game.MAX_PLAYERS
+import com.turbodoodle.game.game.MAX_PLAYER_NAME_LENGTH
+import com.turbodoodle.game.game.PlayerSetup
+import com.turbodoodle.game.game.resultsForPlayer
 
 @Composable
 internal fun PlayerSetupDialog(initial: PlayerSetup, onConfirm: (PlayerSetup) -> Unit, onDismiss: () -> Unit) {

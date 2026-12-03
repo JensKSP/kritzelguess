@@ -5,11 +5,26 @@
  */
 package com.turbodoodle.game.ui
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -22,7 +37,14 @@ import com.turbodoodle.game.data.HighScoreEntry
 
 /** Shows the leaderboard; [twoColumns] splits it into ranks 1–5 and 6–10 so wide screens need no scrolling. */
 @Composable
-fun HighScoresDialog(entries: List<HighScoreEntry>, twoColumns: Boolean, onClose: () -> Unit) {
+internal fun HighScoresDialog(
+    entries: List<HighScoreEntry>,
+    legacyEntries: List<HighScoreEntry>,
+    twoColumns: Boolean,
+    onClose: () -> Unit,
+) {
+    var isShowLegacy by rememberSaveable { mutableStateOf(false) }
+    val displayedEntries = if (isShowLegacy) legacyEntries else entries
     AlertDialog(
         onDismissRequest = onClose,
         modifier = if (twoColumns) Modifier.width(800.dp) else Modifier,
@@ -33,16 +55,24 @@ fun HighScoresDialog(entries: List<HighScoreEntry>, twoColumns: Boolean, onClose
                 Modifier.fillMaxWidth().heightIn(max = 520.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Text(stringResource(R.string.high_score_explanation), style = MaterialTheme.typography.bodySmall)
+                if (legacyEntries.isNotEmpty()) {
+                    ScoreTableSelector(isShowLegacy) { isShowLegacy = it }
+                }
+                Text(
+                    stringResource(
+                        if (isShowLegacy) R.string.legacy_score_explanation else R.string.high_score_explanation,
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                )
                 if (twoColumns) {
-                    val half = ((entries.size + 1) / 2).coerceAtLeast(1)
+                    val half = ((displayedEntries.size + 1) / 2).coerceAtLeast(1)
                     Row(
                         Modifier.fillMaxWidth().weight(1f, fill = false),
                         horizontalArrangement = Arrangement.spacedBy(32.dp),
                     ) {
-                        entries.chunked(half).forEachIndexed { column, chunk ->
+                        displayedEntries.chunked(half).forEachIndexed { column, chunk ->
                             HighScoreList(
-                                chunk,
+                                entries = chunk,
                                 compact = false,
                                 firstRank = column * half + 1,
                                 modifier = Modifier.weight(1f),
@@ -51,7 +81,7 @@ fun HighScoresDialog(entries: List<HighScoreEntry>, twoColumns: Boolean, onClose
                     }
                 } else {
                     HighScoreList(
-                        entries,
+                        displayedEntries,
                         compact = false,
                         modifier = Modifier.fillMaxWidth().weight(1f),
                     )
@@ -63,7 +93,7 @@ fun HighScoresDialog(entries: List<HighScoreEntry>, twoColumns: Boolean, onClose
 }
 
 @Composable
-fun HighScoreList(
+internal fun HighScoreList(
     entries: List<HighScoreEntry>,
     compact: Boolean,
     modifier: Modifier = Modifier,
@@ -99,5 +129,25 @@ fun HighScoreList(
             }
             if (!compact) HorizontalDivider()
         }
+    }
+}
+
+@Composable
+private fun ScoreTableSelector(isShowLegacy: Boolean, onLegacy: (Boolean) -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FilterChip(
+            selected = !isShowLegacy,
+            onClick = { onLegacy(false) },
+            label = {
+                Text(stringResource(R.string.current_scores))
+            },
+        )
+        FilterChip(
+            selected = isShowLegacy,
+            onClick = { onLegacy(true) },
+            label = {
+                Text(stringResource(R.string.previous_scores))
+            },
+        )
     }
 }

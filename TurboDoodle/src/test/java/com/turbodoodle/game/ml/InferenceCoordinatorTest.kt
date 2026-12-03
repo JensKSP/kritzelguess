@@ -6,37 +6,48 @@
 package com.turbodoodle.game.ml
 
 import com.turbodoodle.game.data.LabelCatalog
-import com.turbodoodle.game.drawing.*
+import com.turbodoodle.game.drawing.DrawingSnapshot
+import com.turbodoodle.game.drawing.Stroke
+import com.turbodoodle.game.drawing.StrokePoint
 import com.turbodoodle.game.game.AnalysisToken
-import kotlinx.coroutines.*
-import kotlinx.coroutines.test.*
-import org.junit.Assert.*
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class InferenceCoordinatorTest {
     private fun request(revision: Long = 1) =
         AnalysisRequest(
-            AnalysisToken(1, 1, 1, revision),
+            AnalysisToken(sessionId = 1, roundId = 1, editEpoch = 1, drawingRevision = revision),
             DrawingSnapshot(listOf(Stroke(listOf(StrokePoint(1f, 1f, 0)), 24f)), revision, 1),
         )
 
     @Test
-    fun slowWorkNeverOverlapsAndDisposalClosesAfterRun() = runTest {
+    fun sequentialWorkAndDisposal() = runTest {
         val dispatcher = StandardTestDispatcher(testScheduler)
         var running = 0
         var maxRunning = 0
         var calls = 0
-        var closed = false
+        var isClosed = false
         var delivered = 0
         val events = mutableListOf<String>()
+        // InferenceCoordinator owns the engine; these tests verify its disposal timing.
+        @Suppress("MissingUseCall")
         val engine =
             object : AnalysisEngine {
                 override val info = ClassifierInfo(LabelCatalog.parse("cat\nfish"), true)
 
                 override suspend fun analyze(request: AnalysisRequest): AnalysisResult {
                     running++
-                    maxRunning = maxOf(maxRunning, running)
+                    maxRunning = maxOf(a = maxRunning, b = running)
                     calls++
                     events.add("run")
                     delay(500)
@@ -47,18 +58,29 @@ class InferenceCoordinatorTest {
 
                 override fun close() {
                     assertEquals(0, running)
-                    closed = true
+                    isClosed = true
                     events.add("close")
                 }
             }
-        val worker = InferenceCoordinator(dispatcher, dispatcher, { engine }, {}, { _, _ -> delivered++ }, { throw it })
+        val worker =
+            InferenceCoordinator(
+                workerDispatcher = dispatcher,
+                callbackDispatcher = dispatcher,
+                create = { engine },
+                callbacks =
+                    InferenceCallbacks(
+                        onReady = {},
+                        onResult = { _, _ -> delivered++ },
+                        onError = { throw it },
+                    ),
+            )
         runCurrent()
         assertTrue(worker.submit(request()))
         repeat(20) { assertFalse(worker.submit(request(it + 2L))) }
         runCurrent()
         worker.stop()
         assertFalse(worker.submit(request(30)))
-        assertFalse(closed)
+        assertFalse(isClosed)
         advanceUntilIdle()
         assertEquals(1, maxRunning)
         assertEquals(1, calls)
@@ -67,7 +89,7 @@ class InferenceCoordinatorTest {
     }
 
     @Test
-    fun samplerTakesLatestFinalDirtyVersionButNeverRepeatsCleanInput() {
+    fun samplerUsesLatestDirtyInput() {
         val sampler = InferenceSampler(150)
         val first = request().token
         assertTrue(sampler.due(0, first))
@@ -82,10 +104,12 @@ class InferenceCoordinatorTest {
     }
 
     @Test
-    fun runtimeFailureStopsAndClosesWithoutFakeSuccess() = runTest {
+    fun failureStopsAndCloses() = runTest {
         val dispatcher = StandardTestDispatcher(testScheduler)
         var errors = 0
-        var closed = false
+        var isClosed = false
+        // InferenceCoordinator owns the engine; these tests verify its disposal timing.
+        @Suppress("MissingUseCall")
         val engine =
             object : AnalysisEngine {
                 override val info = ClassifierInfo(LabelCatalog.parse("cat"), false)
@@ -93,49 +117,56 @@ class InferenceCoordinatorTest {
                 override suspend fun analyze(request: AnalysisRequest): AnalysisResult = error("Native failure")
 
                 override fun close() {
-                    closed = true
+                    isClosed = true
                 }
             }
         val worker =
             InferenceCoordinator(
-                dispatcher,
-                dispatcher,
-                { engine },
-                {},
-                { _, _ -> fail("No fake success") },
-                { errors++ },
+                workerDispatcher = dispatcher,
+                callbackDispatcher = dispatcher,
+                create = { engine },
+                callbacks =
+                    InferenceCallbacks(
+                        onReady = {},
+                        onResult = { _, _ -> fail("No fake success") },
+                        onError = { errors++ },
+                    ),
             )
         runCurrent()
         worker.submit(request())
         advanceUntilIdle()
         assertEquals(1, errors)
-        assertTrue(closed)
+        assertTrue(isClosed)
         assertFalse(worker.submit(request(2)))
     }
 
     @Test
-    fun initializationFailureIsReportedAndDispatcherReleased() = runTest {
+    fun initFailureReleasesDispatcher() = runTest {
         val dispatcher = StandardTestDispatcher(testScheduler)
         var message = ""
-        var released = false
+        var isReleased = false
         InferenceCoordinator(
-            dispatcher,
-            dispatcher,
-            { error("bad assets") },
-            {},
-            { _, _ -> fail() },
-            { message = it.message.orEmpty() },
-            { released = true },
+            workerDispatcher = dispatcher,
+            callbackDispatcher = dispatcher,
+            create = { error("bad assets") },
+            releaseDispatcher = { isReleased = true },
+            callbacks =
+                InferenceCallbacks(
+                    onReady = {},
+                    onResult = { _, _ -> fail() },
+                    onError = { message = it.message.orEmpty() },
+                ),
         )
         advanceUntilIdle()
         assertEquals("bad assets", message)
-        assertTrue(released)
+        assertTrue(isReleased)
     }
 
     @Test
-    fun missingModelDemoNeverReceivesTargetOrFabricatesPredictions() = runTest {
-        val catalog = LabelCatalog.parse("cat\nfish\ntree\napple")
-        val demo = MockDoodleClassifier(catalog)
-        assertTrue(demo.predictions().isEmpty())
+    fun demoCannotFabricatePredictions() = runTest {
+        val catalog = LabelCatalog.parse(listOf("cat", "fish", "tree", "apple").joinToString("\n"))
+        MockDoodleClassifier(catalog).use { demo ->
+            assertTrue(demo.predictions().isEmpty())
+        }
     }
 }

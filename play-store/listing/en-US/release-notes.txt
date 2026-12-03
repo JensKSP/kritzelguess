@@ -1,0 +1,6 @@
+First release of TurboDoodle!
+• Draw against the clock with offline AI recognition.
+• Play solo or take turns with up to four players on one device.
+• Explore three difficulty levels and local high scores.
+• See example doodles after a timeout.
+• No ads, purchases or online accounts.

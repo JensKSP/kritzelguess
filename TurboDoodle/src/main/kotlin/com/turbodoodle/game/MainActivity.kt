@@ -9,9 +9,11 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.turbodoodle.game.ui.TurboDoodleApp
 import com.turbodoodle.game.ui.theme.TurboDoodleTheme
 
+/** Android entry point that hosts the game and its Compose theme. */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -19,7 +21,7 @@ class MainActivity : ComponentActivity() {
         val container = AppContainer(applicationContext)
         setContent {
             TurboDoodleTheme {
-                TurboDoodleApp(androidx.lifecycle.viewmodel.compose.viewModel(factory = container.viewModelFactory))
+                TurboDoodleApp(viewModel(factory = container.viewModelFactory))
             }
         }
     }

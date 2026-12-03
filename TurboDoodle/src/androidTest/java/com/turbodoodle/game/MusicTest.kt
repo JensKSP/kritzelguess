@@ -5,13 +5,14 @@
  */
 package com.turbodoodle.game
 
-import android.content.pm.ActivityInfo
-import android.content.res.Configuration
+import android.app.UiAutomation
 import android.media.AudioAttributes
 import android.media.MediaPlayer
+import android.provider.Settings
+import android.view.Surface
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.core.content.edit
@@ -28,7 +29,7 @@ class MusicTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
 
     @Test
-    fun allFourTracksDecodeAndHaveContent() {
+    fun tracksDecode() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val attributes =
             AudioAttributes.Builder()
@@ -43,7 +44,7 @@ class MusicTest {
     }
 
     @Test
-    fun musicSwitchPersistsAcrossActivityRecreation() {
+    fun musicSettingSurvivesRecreation() {
         compose.activity.getSharedPreferences("audio", 0).edit(commit = true) {
             putBoolean("music_enabled", false)
         }
@@ -54,16 +55,28 @@ class MusicTest {
     }
 
     @Test
-    fun orientationChangeKeepsActivityAndMusicControllerAlive() {
+    fun orientationKeepsMusic() {
         val original = compose.activity
         val orientation = original.resources.configuration.orientation
-        original.requestedOrientation =
-            if (orientation == Configuration.ORIENTATION_LANDSCAPE) ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-            else ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
-        compose.waitUntil(5000) {
-            original.resources.configuration.orientation != orientation
+        val rotation = requireNotNull(original.display).rotation
+        val isRotationLocked =
+            Settings.System.getInt(original.contentResolver, Settings.System.ACCELEROMETER_ROTATION, 0) == 0
+        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+        val targetRotation =
+            when (rotation) {
+                Surface.ROTATION_0,
+                Surface.ROTATION_180 -> UiAutomation.ROTATION_FREEZE_90
+                else -> UiAutomation.ROTATION_FREEZE_0
+            }
+        // Modern Android ignores requestedOrientation on tablets; rotate the actual display instead.
+        try {
+            assertTrue(automation.setRotation(targetRotation))
+            compose.waitUntil(5000) {
+                original.resources.configuration.orientation != orientation
+            }
+            compose.runOnIdle { assertSame(original, compose.activity) }
+        } finally {
+            automation.setRotation(if (isRotationLocked) rotation else UiAutomation.ROTATION_UNFREEZE)
         }
-        compose.runOnIdle { assertSame(original, compose.activity) }
-        original.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
     }
 }

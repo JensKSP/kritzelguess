@@ -1,0 +1,186 @@
+/*
+ * Copyright (c) 2026 Jens Köhler <jens+turbodoodle@koehler-speyer.de>
+ * SPDX-License-Identifier: MIT
+ * See LICENSE in the project root for the full license text.
+ */
+package com.turbodoodle.game.ui
+
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import com.turbodoodle.game.R
+import com.turbodoodle.game.game.GameState
+import com.turbodoodle.game.game.RoundOutcome
+import com.turbodoodle.game.game.RoundResult
+import com.turbodoodle.game.ml.DoodleModel
+import kotlinx.coroutines.delay
+
+private const val RESULT_COUNTDOWN_INTERVAL_MS = 1000L
+
+@Composable
+internal fun RoundResultContent(
+    state: GameState,
+    autoAdvanceSeconds: Int,
+    onNext: () -> Unit,
+    onExit: () -> Unit,
+    onHistory: () -> Unit,
+) {
+    val result = state.roundResults.last()
+    val isRecognized = result.outcome == RoundOutcome.RECOGNIZED
+    val isAutoAdvanceAvailable = isRecognized && !state.areAllTurnsFinished && autoAdvanceSeconds > 0
+    var isAutoAdvance by remember(result, autoAdvanceSeconds) { mutableStateOf(isAutoAdvanceAvailable) }
+    var secondsLeft by remember(result, autoAdvanceSeconds) { mutableIntStateOf(autoAdvanceSeconds) }
+    var isShown by remember(result) { mutableStateOf(false) }
+    LaunchedEffect(result) { isShown = true }
+    LaunchedEffect(result, isAutoAdvance) {
+        if (isAutoAdvance) {
+            while (secondsLeft > 0) {
+                delay(RESULT_COUNTDOWN_INTERVAL_MS)
+                secondsLeft--
+            }
+            onNext()
+        }
+    }
+    val scale by animateFloatAsState(if (isShown) 1f else .85f, spring(), label = "success")
+    Dialog(onDismissRequest = onExit) {
+        Surface(
+            shape = RoundedCornerShape(32.dp),
+            modifier =
+                Modifier.widthIn(max = 460.dp).graphicsLayer {
+                    scaleX = scale
+                    scaleY = scale
+                },
+        ) {
+            Column(
+                Modifier.verticalScroll(rememberScrollState()).padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                RoundResultTitle(state, result)
+                RoundResultScore(state, result)
+                if (isAutoAdvance) {
+                    Text(
+                        stringResource(R.string.auto_advance_countdown, secondsLeft),
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.testTag("auto_advance_countdown"),
+                    )
+                    TextButton(
+                        onClick = { isAutoAdvance = false },
+                        modifier = Modifier.testTag("cancel_auto_advance"),
+                    ) {
+                        Text(stringResource(R.string.cancel_auto_advance))
+                    }
+                }
+                RoundResultNavigation(state, onNext, onHistory)
+            }
+        }
+    }
+}
+
+@Composable
+private fun RoundResultTitle(state: GameState, result: RoundResult) {
+    val isRecognized = result.outcome == RoundOutcome.RECOGNIZED
+    Text(
+        stringResource(R.string.result_caption),
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.primary,
+    )
+    if (state.isMultiplayer) {
+        Text(state.players[result.playerIndex], style = MaterialTheme.typography.titleLarge)
+    }
+    if (isRecognized) {
+        Icon(
+            imageVector = Icons.Rounded.CheckCircle,
+            contentDescription = null,
+            modifier = Modifier.size(56.dp),
+            tint = MaterialTheme.colorScheme.primary,
+        )
+    }
+    Text(
+        outcomeText(result.outcome),
+        style = MaterialTheme.typography.headlineLarge,
+        modifier = Modifier.testTag("result_title"),
+    )
+    Text(humanizeLabel(result.target), style = MaterialTheme.typography.titleLarge)
+    if (result.outcome == RoundOutcome.TIMED_OUT) {
+        ExpectedDoodle(result.target, if (state.isDemo) DoodleModel.QUICK_DRAW_345 else state.selectedModel)
+    }
+}
+
+@Composable
+private fun RoundResultScore(state: GameState, result: RoundResult) {
+    val isRecognized = result.outcome == RoundOutcome.RECOGNIZED
+    Text(
+        text = stringResource(R.string.floating_points, result.points),
+        style = MaterialTheme.typography.displaySmall,
+        color = MaterialTheme.colorScheme.primary,
+        fontWeight = FontWeight.Bold,
+        modifier = Modifier.testTag("round_points_awarded"),
+    )
+    Text(stringResource(R.string.result_time_points, timeText(result.elapsedMilliseconds), result.points))
+    Text(
+        stringResource(
+            if (state.isDemo && isRecognized) {
+                R.string.demo_result_note
+            } else if (isRecognized) {
+                R.string.recognized_note
+            } else {
+                R.string.zero_note
+            },
+        ),
+        style = MaterialTheme.typography.bodyMedium,
+    )
+}
+
+@Composable
+private fun RoundResultNavigation(state: GameState, onNext: () -> Unit, onHistory: () -> Unit) {
+    TextButton(onClick = onHistory, modifier = Modifier.testTag("result_history")) {
+        Text(stringResource(R.string.guess_history))
+    }
+    Button(
+        onClick = onNext,
+        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("next_round_button"),
+    ) {
+        Text(
+            stringResource(
+                when {
+                    state.areAllTurnsFinished -> R.string.view_summary
+                    state.isMultiplayer -> R.string.next_player
+                    else -> R.string.next_round
+                },
+            ),
+        )
+    }
+}

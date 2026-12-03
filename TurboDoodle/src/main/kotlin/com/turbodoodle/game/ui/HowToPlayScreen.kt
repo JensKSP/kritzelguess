@@ -6,13 +6,30 @@
 package com.turbodoodle.game.ui
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material3.*
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -24,23 +41,23 @@ private data class HelpStep(val number: String, @param:StringRes val title: Int,
 
 private val helpSteps =
     listOf(
-        HelpStep("01", R.string.help_setup_title, R.string.help_setup),
-        HelpStep("02", R.string.help_draw_title, R.string.help_draw),
-        HelpStep("03", R.string.help_points_title, R.string.help_points),
-        HelpStep("04", R.string.help_turns_title, R.string.help_turns),
+        HelpStep(number = "01", title = R.string.help_setup_title, body = R.string.help_setup),
+        HelpStep(number = "02", title = R.string.help_draw_title, body = R.string.help_draw),
+        HelpStep(number = "03", title = R.string.help_points_title, body = R.string.help_points),
+        HelpStep(number = "04", title = R.string.help_turns_title, body = R.string.help_turns),
     )
 
 @Composable
-internal fun HowToPlayScreen(demo: Boolean, onBack: () -> Unit) {
+internal fun HowToPlayScreen(isDemo: Boolean, onBack: () -> Unit) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         // Landscape screens show the steps as a 2 × 2 grid so the whole guide fits without scrolling.
-        val twoColumns = maxWidth >= 900.dp
+        val isTwoColumns = maxWidth >= 900.dp
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Column(
-                Modifier.widthIn(max = if (twoColumns) 1120.dp else 720.dp).fillMaxWidth(),
+                Modifier.widthIn(max = if (isTwoColumns) 1120.dp else 720.dp).fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(20.dp),
             ) {
                 TextButton(onClick = onBack, modifier = Modifier.heightIn(min = 48.dp)) {
@@ -55,7 +72,7 @@ internal fun HowToPlayScreen(demo: Boolean, onBack: () -> Unit) {
                 )
                 Text(stringResource(R.string.how_to_play), style = MaterialTheme.typography.headlineLarge)
                 Text(stringResource(R.string.help_intro), style = MaterialTheme.typography.titleLarge)
-                if (twoColumns) {
+                if (isTwoColumns) {
                     helpSteps.chunked(2).forEach { row ->
                         Row(
                             Modifier.fillMaxWidth().height(IntrinsicSize.Max),
@@ -67,7 +84,7 @@ internal fun HowToPlayScreen(demo: Boolean, onBack: () -> Unit) {
                 } else {
                     helpSteps.forEach { Instruction(it, Modifier.fillMaxWidth()) }
                 }
-                if (demo) Text(stringResource(R.string.help_demo), color = MaterialTheme.colorScheme.primary)
+                if (isDemo) Text(stringResource(R.string.help_demo), color = MaterialTheme.colorScheme.primary)
                 Text(stringResource(R.string.help_lifecycle), style = MaterialTheme.typography.bodyMedium)
             }
         }

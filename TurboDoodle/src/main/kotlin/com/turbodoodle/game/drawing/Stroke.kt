@@ -8,21 +8,21 @@ package com.turbodoodle.game.drawing
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-const val LOGICAL_SIZE = 1024f
+internal const val LOGICAL_SIZE = 1024f
 
-data class StrokePoint(val x: Float, val y: Float, val timestampMs: Long)
+internal data class StrokePoint(val x: Float, val y: Float, val timestampMs: Long)
 
-data class Stroke(val points: List<StrokePoint>, val width: Float)
+internal data class Stroke(val points: List<StrokePoint>, val width: Float)
 
-data class DrawingSnapshot(val strokes: List<Stroke>, val revision: Long, val editEpoch: Long) {
+internal data class DrawingSnapshot(val strokes: List<Stroke>, val revision: Long, val editEpoch: Long) {
     val isEmpty
         get() = strokes.all { it.points.isEmpty() }
 }
 
 /** Main-thread owned. UI reads live geometry; background readers receive a deep snapshot. */
-class DrawingDocument(private val brushWidth: Float = 24f) {
+internal class DrawingDocument(private val brushWidth: Float = 24f) {
     private val completed = mutableListOf<Stroke>()
-    private var active: MutableList<StrokePoint>? = null
+    private val active = mutableListOf<StrokePoint>()
     private val mutableVersion = MutableStateFlow(0L)
     val version = mutableVersion.asStateFlow()
     // UI notifications include stroke completion; inference revisions only track ink/invalidation.
@@ -33,12 +33,12 @@ class DrawingDocument(private val brushWidth: Float = 24f) {
         private set
 
     val hasActiveStroke
-        get() = active != null
+        get() = active.isNotEmpty()
 
     val isEmpty
-        get() = completed.isEmpty() && active.isNullOrEmpty()
+        get() = completed.isEmpty() && active.isEmpty()
 
-    val canUndo
+    val isUndoAvailable
         get() = completed.isNotEmpty() && !hasActiveStroke
 
     private fun changed(inkChanged: Boolean = true) {
@@ -46,35 +46,35 @@ class DrawingDocument(private val brushWidth: Float = 24f) {
         mutableVersion.value++
     }
 
-    private fun point(x: Float, y: Float, time: Long) = StrokePoint(x, y, time)
-
     fun begin(x: Float, y: Float, time: Long): Boolean {
         if (hasActiveStroke || !x.isFinite() || !y.isFinite()) return false
-        active = mutableListOf(point(x, y, time))
+        active.add(StrokePoint(x = x, y = y, timestampMs = time))
         changed()
         return true
     }
 
     fun append(x: Float, y: Float, time: Long): Boolean {
-        val points = active ?: return false
-        if (!x.isFinite() || !y.isFinite()) return false
-        val next = point(x, y, time)
-        if (points.last().x == next.x && points.last().y == next.y) return false
-        points.add(next)
-        changed()
-        return true
+        val previous = active.lastOrNull()
+        if (previous == null || !x.isFinite() || !y.isFinite()) return false
+        return if (previous.x == x && previous.y == y) {
+            false
+        } else {
+            active.add(StrokePoint(x = x, y = y, timestampMs = time))
+            changed()
+            true
+        }
     }
 
     /** Cancellation preserves ink, including a tap. */
     fun finish() {
-        val points = active ?: return
-        completed.add(Stroke(points.toList(), brushWidth))
-        active = null
+        if (!hasActiveStroke) return
+        completed.add(Stroke(active.toList(), brushWidth))
+        active.clear()
         changed(inkChanged = false)
     }
 
     fun undo(): Boolean {
-        if (!canUndo) return false
+        if (!isUndoAvailable) return false
         completed.removeAt(completed.lastIndex)
         invalidate()
         return true
@@ -88,7 +88,7 @@ class DrawingDocument(private val brushWidth: Float = 24f) {
     }
 
     fun reset() {
-        active = null
+        active.clear()
         completed.clear()
         invalidate()
     }
@@ -100,7 +100,7 @@ class DrawingDocument(private val brushWidth: Float = 24f) {
 
     fun forEachStroke(block: (List<StrokePoint>, Float) -> Unit) {
         completed.forEach { block(it.points, it.width) }
-        active?.let { block(it, brushWidth) }
+        if (hasActiveStroke) block(active, brushWidth)
     }
 
     fun bounds(): DrawingBounds = drawingBounds { block -> forEachStroke(block) }
@@ -113,7 +113,7 @@ class DrawingDocument(private val brushWidth: Float = 24f) {
 }
 
 /** Shared quadratic midpoint geometry for screen and bitmap renderers. */
-interface StrokePath {
+internal interface StrokePath {
     fun move(x: Float, y: Float)
 
     fun quadratic(cx: Float, cy: Float, x: Float, y: Float)
@@ -121,19 +121,24 @@ interface StrokePath {
     fun line(x: Float, y: Float)
 }
 
-fun traceStroke(points: List<StrokePoint>, path: StrokePath) {
+internal fun traceStroke(points: List<StrokePoint>, path: StrokePath) {
     if (points.isEmpty()) return
-    path.move(points.first().x, points.first().y)
+    path.move(x = points.first().x, y = points.first().y)
     for (i in 1 until points.size) {
         val previous = points[i - 1]
         val current = points[i]
-        path.quadratic(previous.x, previous.y, (previous.x + current.x) / 2, (previous.y + current.y) / 2)
+        path.quadratic(
+            cx = previous.x,
+            cy = previous.y,
+            x = (previous.x + current.x) / 2,
+            y = (previous.y + current.y) / 2,
+        )
     }
-    path.line(points.last().x, points.last().y)
+    path.line(x = points.last().x, y = points.last().y)
 }
 
 /** An aspect-independent world; touch bounds are clamped by the viewport, not to a square. */
-data class DrawingBounds(
+internal data class DrawingBounds(
     val left: Float = 0f,
     val top: Float = 0f,
     val right: Float = LOGICAL_SIZE,
@@ -146,7 +151,7 @@ data class DrawingBounds(
         get() = bottom - top
 }
 
-fun drawingBounds(strokes: ((List<StrokePoint>, Float) -> Unit) -> Unit): DrawingBounds {
+internal fun drawingBounds(strokes: ((List<StrokePoint>, Float) -> Unit) -> Unit): DrawingBounds {
     var left = 0f
     var top = 0f
     var right = LOGICAL_SIZE
@@ -154,21 +159,22 @@ fun drawingBounds(strokes: ((List<StrokePoint>, Float) -> Unit) -> Unit): Drawin
     strokes { points, width ->
         points.forEach { p ->
             val margin = width / 2 + 1
-            left = minOf(left, p.x - margin)
-            top = minOf(top, p.y - margin)
-            right = maxOf(right, p.x + margin)
-            bottom = maxOf(bottom, p.y + margin)
+            left = minOf(a = left, b = p.x - margin)
+            top = minOf(a = top, b = p.y - margin)
+            right = maxOf(a = right, b = p.x + margin)
+            bottom = maxOf(a = bottom, b = p.y + margin)
         }
     }
-    return DrawingBounds(left, top, right, bottom)
+    return DrawingBounds(left = left, top = top, right = right, bottom = bottom)
 }
 
-data class ViewportTransform(val screenWidth: Float, val screenHeight: Float, val bounds: DrawingBounds) {
-    val scale = minOf(screenWidth / bounds.width, screenHeight / bounds.height).coerceAtLeast(.001f)
+internal data class ViewportTransform(val screenWidth: Float, val screenHeight: Float, val bounds: DrawingBounds) {
+    val scale = minOf(a = screenWidth / bounds.width, b = screenHeight / bounds.height).coerceAtLeast(.001f)
     val offsetX = (screenWidth - bounds.width * scale) / 2 - bounds.left * scale
     val offsetY = (screenHeight - bounds.height * scale) / 2 - bounds.top * scale
 
-    fun logicalX(screenX: Float) = (screenX.coerceIn(0f, screenWidth) - offsetX) / scale
+    fun toLogicalX(screenX: Float) = (screenX.coerceIn(minimumValue = 0f, maximumValue = screenWidth) - offsetX) / scale
 
-    fun logicalY(screenY: Float) = (screenY.coerceIn(0f, screenHeight) - offsetY) / scale
+    fun toLogicalY(screenY: Float) =
+        (screenY.coerceIn(minimumValue = 0f, maximumValue = screenHeight) - offsetY) / scale
 }

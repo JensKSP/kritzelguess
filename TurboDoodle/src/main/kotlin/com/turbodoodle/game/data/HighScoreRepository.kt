@@ -6,40 +6,81 @@
 package com.turbodoodle.game.data
 
 import android.content.Context
+import android.content.SharedPreferences
 import androidx.core.content.edit
 import com.turbodoodle.game.R
+import com.turbodoodle.game.game.GameConfig
 import com.turbodoodle.game.game.GameState
+import com.turbodoodle.game.game.RoundOutcome
 import com.turbodoodle.game.game.RoundResult
-import kotlin.math.roundToInt
+import com.turbodoodle.game.game.ScoreCalculator
+import com.turbodoodle.game.game.resultsForPlayer
+import com.turbodoodle.game.ml.DoodleModel
 
-data class HighScoreEntry(val name: String, val score: Int, val details: String = "")
+internal data class HighScoreEntry(val name: String, val score: Int, val details: String = "")
 
-object HighScoreTable {
+internal object HighScoreTable {
     const val MAX_ENTRIES = 10
     const val MAX_NAME_LENGTH = 16
 
-    private val legacyStarters =
+    // Keep the original table solely to recognize an untouched installation.
+    private val previousStarterTemplates =
         listOf(
-            HighScoreEntry("Doodle Dana", 4300, "Difficult · 60 s · 4300 game pts"),
-            HighScoreEntry("Pixel Pete", 3500, "Medium · 45 s · 3500 game pts"),
-            HighScoreEntry("Mira Marker", 3000, "Easy · 30 s · 3000 game pts"),
-            HighScoreEntry("Sketchy Sam", 2400, "Easy · 30 s · 2400 game pts"),
-            HighScoreEntry("Inky Ivy", 2100, "Easy · 30 s · 2100 game pts"),
-            HighScoreEntry("Noodle Nina", 1800, "Easy · 30 s · 1800 game pts"),
-            HighScoreEntry("Scribble Sid", 1500, "Easy · 30 s · 1500 game pts"),
-            HighScoreEntry("Pencil Paul", 1200, "Easy · 30 s · 1200 game pts"),
-            HighScoreEntry("Crayon Kim", 900, "Easy · 30 s · 900 game pts"),
-            HighScoreEntry("Chalk Charlie", 600, "Easy · 30 s · 600 game pts"),
+            HighScoreEntry("", 4300, "Difficult · 60 s · 4300 game pts"),
+            HighScoreEntry("", 3500, "Medium · 45 s · 3500 game pts"),
+            HighScoreEntry("", 2700, "Easy · 30 s · 2700 game pts"),
+            HighScoreEntry("", 2400, "Easy · 30 s · 2400 game pts"),
+            HighScoreEntry("", 2100, "Easy · 30 s · 2100 game pts"),
+            HighScoreEntry("", 1800, "Easy · 30 s · 1800 game pts"),
+            HighScoreEntry("", 1500, "Easy · 30 s · 1500 game pts"),
+            HighScoreEntry("", 1200, "Easy · 30 s · 1200 game pts"),
+            HighScoreEntry("", 900, "Easy · 30 s · 900 game pts"),
+            HighScoreEntry("", 600, "Easy · 30 s · 600 game pts"),
         )
 
-    fun starterEntries(names: List<String>): List<HighScoreEntry> {
-        require(names.size == legacyStarters.size)
-        return legacyStarters.mapIndexed { index, entry -> entry.copy(name = names[index]) }
+    // Three rounds at the standard time limit, with progressively slower recognition.
+    // Even the best starter leaves room for a faster player to take first place.
+    private val starterTemplates =
+        listOf(
+            starterEntry(DoodleModel.QUICK_DRAW_345, 18_000),
+            starterEntry(DoodleModel.QUICK_DRAW_200, 12_000),
+            starterEntry(DoodleModel.QUICK_DRAW_100, 6_000),
+            starterEntry(DoodleModel.QUICK_DRAW_100, 9_000),
+            starterEntry(DoodleModel.QUICK_DRAW_100, 12_000),
+            starterEntry(DoodleModel.QUICK_DRAW_100, 15_000),
+            starterEntry(DoodleModel.QUICK_DRAW_100, 18_000),
+            starterEntry(DoodleModel.QUICK_DRAW_100, 21_000),
+            starterEntry(DoodleModel.QUICK_DRAW_100, 24_000),
+            starterEntry(DoodleModel.QUICK_DRAW_100, 27_000),
+        )
+
+    private fun starterEntry(model: DoodleModel, elapsedMs: Long): HighScoreEntry {
+        val points =
+            ScoreCalculator(model.maximumScore, model.defaultRoundDurationMs, model.defaultRoundDurationMs)
+                .calculate(elapsedMs)
+        val rounds =
+            List(GameConfig().rounds) {
+                RoundResult(
+                    target = "",
+                    elapsedMilliseconds = elapsedMs,
+                    points = points,
+                    outcome = RoundOutcome.RECOGNIZED,
+                    model = model,
+                )
+            }
+        return HighScoreEntry("", rounds.sumOf { it.points }, details(rounds))
     }
 
-    /** Refresh only an untouched starter table; never rewrite a table containing earned scores. */
-    fun refreshStarterNames(entries: List<HighScoreEntry>, names: List<String>): List<HighScoreEntry> =
-        if (entries == legacyStarters) starterEntries(names) else entries
+    fun starterEntries(names: List<String>): List<HighScoreEntry> {
+        require(names.size == starterTemplates.size)
+        return starterTemplates.mapIndexed { index, entry -> entry.copy(name = names[index]) }
+    }
+
+    /** Refresh only the complete original preset table; preserve every table containing earned scores. */
+    fun refreshStarters(entries: List<HighScoreEntry>, names: List<String>): List<HighScoreEntry> {
+        val previous = previousStarterTemplates.mapIndexed { index, entry -> entry.copy(name = names[index]) }
+        return if (entries == previous) starterEntries(names) else entries
+    }
 
     fun insert(entries: List<HighScoreEntry>, name: String, score: Int, details: String = ""): List<HighScoreEntry> {
         val cleanName = name.trim().take(MAX_NAME_LENGTH)
@@ -54,27 +95,20 @@ object HighScoreTable {
     fun completedPlayerEntries(state: GameState): List<HighScoreEntry> =
         state.players.mapIndexedNotNull { index, name ->
             val rounds = state.resultsForPlayer(index)
-            if (name.isBlank() || rounds.size != state.totalRounds) null
-            else HighScoreEntry(name, normalizedScore(rounds), details(rounds))
+            if (name.isBlank() || rounds.size != state.totalRounds) {
+                null
+            } else {
+                HighScoreEntry(name, rounds.sumOf { it.points }, details(rounds))
+            }
         }
-
-    /** Equivalent three-round score at each model's standard time limit. */
-    fun normalizedScore(rounds: List<RoundResult>, standardRounds: Int = 3): Int {
-        if (rounds.isEmpty()) return 0
-        val adjusted = rounds.sumOf { round ->
-            val timeFactor = (round.model.defaultRoundDurationMs.toDouble() / round.timeLimitMs).coerceAtMost(1.0)
-            round.points * timeFactor
-        }
-        return (adjusted / rounds.size * standardRounds).roundToInt()
-    }
 
     fun details(rounds: List<RoundResult>): String {
         val models =
             rounds
                 .map { it.model }
                 .distinct()
-                .joinToString(" / ") {
-                    when (it.classCount) {
+                .joinToString(" / ") { model ->
+                    when (model.classCount) {
                         100 -> "Easy"
                         200 -> "Medium"
                         else -> "Difficult"
@@ -85,32 +119,40 @@ object HighScoreTable {
     }
 }
 
-class HighScoreRepository(context: Context) {
-    private val preferences = context.applicationContext.getSharedPreferences("high_scores", 0)
+internal class HighScoreRepository(context: Context) {
+
+    private val preferences = context.applicationContext.getSharedPreferences(PREFERENCES_NAME, 0)
+    private val legacyPreferences = context.applicationContext.getSharedPreferences("high_scores", 0)
     private val starterNames = context.resources.getStringArray(R.array.high_score_starter_names).toList()
 
     fun load(): List<HighScoreEntry> {
         if (!preferences.getBoolean("initialized", false)) {
             save(HighScoreTable.starterEntries(starterNames))
         }
-        val entries =
-            (0 until HighScoreTable.MAX_ENTRIES)
-                .mapNotNull { index ->
-                    val name = preferences.getString("name_$index", null) ?: return@mapNotNull null
-                    HighScoreEntry(
-                        name,
-                        preferences.getInt("score_$index", 0),
-                        preferences.getString("details_$index", "") ?: "",
-                    )
-                }
-                .sortedByDescending { it.score }
-        return HighScoreTable.refreshStarterNames(entries, starterNames).also { updated ->
-            if (updated != entries) save(updated)
-        }
+        val entries = readEntries(preferences)
+        val refreshed = HighScoreTable.refreshStarters(entries, starterNames)
+        if (refreshed != entries) save(refreshed)
+        return refreshed
     }
 
+    /** Read the original scoring table without migrating, replacing, or deleting its entries. */
+    fun loadLegacy(): List<HighScoreEntry> = readEntries(legacyPreferences)
+
+    private fun readEntries(source: SharedPreferences): List<HighScoreEntry> =
+        (0 until HighScoreTable.MAX_ENTRIES)
+            .mapNotNull { index ->
+                source.getString("name_$index", null)?.let { name ->
+                    HighScoreEntry(
+                        name,
+                        source.getInt("score_$index", 0),
+                        source.getString("details_$index", "").orEmpty(),
+                    )
+                }
+            }
+            .sortedByDescending { it.score }
+
     fun submit(name: String, score: Int, details: String): List<HighScoreEntry> =
-        HighScoreTable.insert(load(), name, score, details).also(::save)
+        HighScoreTable.insert(entries = load(), name = name, score = score, details = details).also(::save)
 
     private fun save(entries: List<HighScoreEntry>) {
         preferences.edit {
@@ -122,5 +164,9 @@ class HighScoreRepository(context: Context) {
                 putString("details_$index", entry.details)
             }
         }
+    }
+
+    companion object {
+        const val PREFERENCES_NAME = "high_scores_time_v1"
     }
 }

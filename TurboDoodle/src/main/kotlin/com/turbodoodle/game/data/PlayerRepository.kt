@@ -11,12 +11,12 @@ import com.turbodoodle.game.game.MAX_PLAYERS
 import com.turbodoodle.game.game.MAX_PLAYER_NAME_LENGTH
 import com.turbodoodle.game.game.PlayerSetup
 
-class PlayerRepository(context: Context) {
+internal class PlayerRepository(context: Context) {
     private val preferences = context.applicationContext.getSharedPreferences("players", 0)
 
     fun load() =
         PlayerSetup(
-            count = preferences.getInt("count", 1).coerceIn(1, MAX_PLAYERS),
+            count = preferences.getInt("count", 1).coerceIn(minimumValue = 1, maximumValue = MAX_PLAYERS),
             names =
                 List(MAX_PLAYERS) { index ->
                     preferences.getString("name_$index", "").orEmpty().trim().take(MAX_PLAYER_NAME_LENGTH)

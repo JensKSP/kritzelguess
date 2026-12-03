@@ -7,17 +7,26 @@ package com.turbodoodle.game.game
 
 import com.turbodoodle.game.data.HighScoreTable
 import com.turbodoodle.game.ml.Prediction
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MultiplayerReducerTest {
     private val reducer = GameReducer(GameConfig(firstGuessDelayMs = 0))
 
     @Test
-    fun everyPlayerGetsThreeTurnsInOrderWithSeparateScores() {
+    fun orderedPlayerTurns() {
         for (count in 1..MAX_PLAYERS) {
             val players = List(count) { "Player $it" }
-            var state = reducer.startGame(GameState(paused = false, players = players), "cat", roundDurationMs = 30000)
+            var state =
+                reducer.startGame(
+                    GameState(isPaused = false, players = players),
+                    "cat",
+                    timing = reducer.defaultTiming.copy(durationMs = 30_000),
+                )
             repeat(3 * count) { turn ->
                 assertEquals(turn % count, state.currentPlayerIndex)
                 assertEquals(turn / count + 1, state.currentRound)
@@ -25,10 +34,18 @@ class MultiplayerReducerTest {
                 state = reducer.drawingChanged(reducer.startRound(state, 0), 0)
                 state =
                     if (state.currentPlayerIndex == 0) {
-                        reducer.analysis(state, state.token, listOf(Prediction("cat", 1f)), false, 1)
-                    } else reducer.skip(state, 1)
+                        reducer.analysis(
+                            state = state,
+                            token = state.token,
+                            predictions = listOf(Prediction("cat", 1f)),
+                            writingDetected = false,
+                            now = 1,
+                        )
+                    } else {
+                        reducer.skip(state, 1)
+                    }
                 assertEquals(turn % count, state.roundResults.last().playerIndex)
-                assertEquals(turn == 3 * count - 1, state.allTurnsFinished)
+                assertEquals(turn == 3 * count - 1, state.areAllTurnsFinished)
                 state = reducer.nextRound(state, "cat")
             }
             assertEquals(GamePhase.GameComplete, state.phase)
@@ -45,55 +62,71 @@ class MultiplayerReducerTest {
     }
 
     @Test
-    fun timeoutOrLateSkipOrInferenceEndsOnlyOneTurn() {
-        val waiting = reducer.startGame(GameState(paused = false, players = listOf("Ada", "Ben")), "cat")
+    fun turnEndsIndependently() {
+        val waiting = reducer.startGame(GameState(isPaused = false, players = listOf("Ada", "Ben")), "cat")
         val drawing = reducer.drawingChanged(reducer.startRound(waiting, 0), 0)
         val ended =
             listOf(
-                reducer.tick(drawing, 60000),
-                reducer.skip(drawing, 60000),
-                reducer.analysis(drawing, drawing.token, listOf(Prediction("cat", 1f)), true, 60000),
+                reducer.tick(drawing, 60_000),
+                reducer.skip(drawing, 60_000),
+                reducer.analysis(
+                    state = drawing,
+                    token = drawing.token,
+                    predictions = listOf(Prediction("cat", 1f)),
+                    writingDetected = true,
+                    now = 60_000,
+                ),
             )
         ended.forEach { state ->
             assertEquals(GamePhase.TurnFailed, state.phase)
             assertEquals(RoundOutcome.TIMED_OUT, state.roundResults.single().outcome)
             assertEquals(0, state.totalScore)
-            assertSame(state, reducer.skip(state, 61000))
-            assertSame(state, reducer.tick(state, 61000))
+            assertSame(state, reducer.skip(state, 61_000))
+            assertSame(state, reducer.tick(state, 61_000))
             val next = reducer.nextRound(state, "dog")
             assertEquals(1, next.currentPlayerIndex)
             assertEquals(1, next.currentRound)
-            assertFalse(next.timedOut)
+            assertFalse(next.isTimedOut)
             assertNull(next.startedAtMillis)
-            assertEquals(60000L, next.roundTimeLeftMs)
-            assertEquals(GamePhase.WaitingToDraw, reducer.tick(next, 90000).phase)
-            assertFalse(reducer.accepts(reducer.startRound(next, 90000), drawing.token))
+            assertEquals(60_000L, next.roundTimeLeftMs)
+            assertEquals(GamePhase.WaitingToDraw, reducer.tick(next, 90_000).phase)
+            assertFalse(RoundTransitions.accepts(reducer.startRound(next, 90_000), drawing.token))
         }
     }
 
     @Test
-    fun outOfPointsAndWritingDetectionStillAllowTheNextPlayer() {
-        val expensive = GameReducer(GameConfig(firstGuessDelayMs = 0, wrongGuessPenalty = 1000))
-        val waiting = expensive.startGame(GameState(paused = false, players = listOf("Ada", "Ben")), "cat")
-        val drawing = expensive.drawingChanged(expensive.startRound(waiting, 0), 0)
-        for (writing in listOf(false, true)) {
-            val ended = expensive.analysis(drawing, drawing.token, listOf(Prediction("dog", 1f)), writing, 0)
-            assertTrue(ended.terminal)
-            assertEquals(
-                if (writing) RoundOutcome.WRITING_DETECTED else RoundOutcome.OUT_OF_POINTS,
-                ended.roundResults.single().outcome,
+    fun writingAllowsNextPlayer() {
+        val waiting = reducer.startGame(GameState(isPaused = false, players = listOf("Ada", "Ben")), "cat")
+        val drawing = reducer.drawingChanged(reducer.startRound(waiting, 0), 0)
+        val ended =
+            reducer.analysis(
+                state = drawing,
+                token = drawing.token,
+                predictions = listOf(Prediction("dog", 1f)),
+                writingDetected = true,
+                now = 0,
             )
-            assertEquals(1, expensive.nextRound(ended, "dog").currentPlayerIndex)
-        }
+        assertEquals(RoundOutcome.WRITING_DETECTED, ended.roundResults.single().outcome)
+        assertEquals(0, ended.totalScore)
+        assertEquals(1, reducer.nextRound(ended, "dog").currentPlayerIndex)
     }
 
     @Test
-    fun duplicateNamesKeepDistinctScoresAndIncompletePlayersDoNotEnterLeaderboard() {
+    fun duplicateNamesKeepScores() {
         val state =
             GameState(
                 players = listOf("Sam", "Sam"),
                 totalRounds = 1,
-                roundResults = listOf(RoundResult("cat", 1000, 900, RoundOutcome.RECOGNIZED, playerIndex = 0)),
+                roundResults =
+                    listOf(
+                        RoundResult(
+                            target = "cat",
+                            elapsedMilliseconds = 1000,
+                            points = 900,
+                            outcome = RoundOutcome.RECOGNIZED,
+                            playerIndex = 0,
+                        ),
+                    ),
             )
         assertEquals(900, state.currentPlayerScore)
         assertEquals(0, state.copy(currentPlayerIndex = 1).currentPlayerScore)

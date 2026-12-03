@@ -12,7 +12,7 @@ import android.graphics.Paint
 import android.graphics.Path
 import androidx.core.graphics.createBitmap
 
-object DrawingBitmapRenderer {
+internal object DrawingBitmapRenderer {
     const val SIZE = 512
 
     fun render(snapshot: DrawingSnapshot): Bitmap = render(snapshot, null)
@@ -27,7 +27,7 @@ object DrawingBitmapRenderer {
         if (points.isEmpty()) return render(snapshot)
         val width = (points.maxOf { it.x } - points.minOf { it.x }).coerceAtLeast(0f)
         val height = (points.maxOf { it.y } - points.minOf { it.y }).coerceAtLeast(0f)
-        val inferenceWidth = (maxOf(width, height) * (16f / 255f)).coerceAtLeast(4f)
+        val inferenceWidth = (maxOf(a = width, b = height) * (16f / 255f)).coerceAtLeast(4f)
         return render(snapshot, inferenceWidth)
     }
 
@@ -40,7 +40,7 @@ object DrawingBitmapRenderer {
                 block(it.points, widthOverride ?: it.width)
             }
         }
-        val side = maxOf(bounds.width, bounds.height)
+        val side = maxOf(a = bounds.width, b = bounds.height)
         canvas.scale(SIZE / side, SIZE / side)
         canvas.translate((side - bounds.width) / 2 - bounds.left, (side - bounds.height) / 2 - bounds.top)
         snapshot.strokes.forEach { drawStroke(canvas, it.points, widthOverride ?: it.width) }

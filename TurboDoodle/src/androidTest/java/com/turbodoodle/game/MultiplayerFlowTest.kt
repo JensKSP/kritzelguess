@@ -5,14 +5,26 @@
  */
 package com.turbodoodle.game
 
-import androidx.compose.ui.test.*
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.ViewModelProvider
 import com.turbodoodle.game.data.HighScoreRepository
 import com.turbodoodle.game.data.PlayerRepository
-import com.turbodoodle.game.game.*
+import com.turbodoodle.game.game.AppRoute
+import com.turbodoodle.game.game.GameMode
+import com.turbodoodle.game.game.GameViewModel
+import com.turbodoodle.game.game.PlayerSetup
 import org.junit.After
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -20,33 +32,43 @@ import org.junit.Test
 class MultiplayerFlowTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
 
-    private fun vm() = ViewModelProvider(compose.activity)[GameViewModel::class.java]
+    private fun viewModel() = ViewModelProvider(compose.activity)[GameViewModel::class.java]
 
     @Before
     fun resetSetupAndLeaderboard() {
-        compose.activity.getSharedPreferences("players", 0).edit().clear().commit()
+        clearPreferences("players")
         // An empty leaderboard lets even a skipped game verify automatic name submission.
-        compose.activity.getSharedPreferences("high_scores", 0).edit().clear().putBoolean("initialized", true).commit()
+        compose.activity
+            .getSharedPreferences(HighScoreRepository.PREFERENCES_NAME, 0)
+            .edit()
+            .clear()
+            .putBoolean("initialized", true)
+            .commit()
         compose.activityRule.scenario.recreate()
-        compose.waitUntil(10000) { !vm().state.value.loading }
+        compose.waitUntil(10_000) { !viewModel().state.value.isLoading }
     }
 
     @After
     fun clearPreferences() {
-        compose.activity.getSharedPreferences("players", 0).edit().clear().commit()
-        compose.activity.getSharedPreferences("high_scores", 0).edit().clear().commit()
+        clearPreferences("players")
+        clearPreferences(HighScoreRepository.PREFERENCES_NAME)
+    }
+
+    private fun clearPreferences(name: String) {
+        val preferences = compose.activity.getSharedPreferences(name, 0)
+        preferences.edit().clear().commit()
     }
 
     @Test
-    fun defaultSoloSetupCanBeConfirmedAndScoreUsesTheSavedName() {
+    fun soloSetupUsesSavedName() {
         compose.onNodeWithTag("play").performScrollTo().performClick()
         compose.onNodeWithTag("player_count_1").assertIsSelected()
         compose.onNodeWithTag("player_name_1").assertDoesNotExist()
         compose.onNodeWithTag("confirm_players").performClick()
-        compose.waitUntil(10000) { vm().state.value.roundStartEnabled }
+        compose.waitUntil(10_000) { viewModel().state.value.isRoundStartEnabled }
         compose.onNodeWithTag("start_round").performClick()
         repeat(3) { round ->
-            compose.waitUntil(10000) { vm().state.value.drawingEnabled }
+            compose.waitUntil(10_000) { viewModel().state.value.isDrawingEnabled }
             compose.onNodeWithText("Skip").performClick()
             compose.onNodeWithText(if (round == 2) "View Summary" else "Next Round").performClick()
         }
@@ -57,9 +79,9 @@ class MultiplayerFlowTest {
     }
 
     @Test
-    fun fourPlayersTakeTwelveTurnsAndReplayRestoresAllNames() {
-        compose.runOnIdle { vm().setGameMode(GameMode.EASY) }
-        compose.waitUntil(10000) { !vm().state.value.loading }
+    fun fourPlayersAndReplay() {
+        compose.runOnIdle { viewModel().setGameMode(GameMode.EASY) }
+        compose.waitUntil(10_000) { !viewModel().state.value.isLoading }
         compose.onNodeWithTag("play").performScrollTo().performClick()
         compose.onNodeWithTag("player_count_4").performClick()
         val names = listOf("Ada", "Ben", "Cleo", "Dan")
@@ -74,14 +96,14 @@ class MultiplayerFlowTest {
         }
         compose.onNodeWithTag("confirm_players").performClick()
         repeat(12) { turn ->
-            compose.waitUntil(10000) { vm().state.value.roundStartEnabled }
+            compose.waitUntil(10_000) { viewModel().state.value.isRoundStartEnabled }
             val name = names[turn % 4]
             compose.onNodeWithTag("player_handoff").assertTextEquals("Pass the device to $name")
             compose.onNodeWithTag("target").assertTextEquals("Hidden until Start")
             compose.runOnIdle {
-                assertEquals(turn / 4 + 1, vm().state.value.currentRound)
-                assertEquals(0L, vm().state.value.elapsedMilliseconds)
-                assertTrue(vm().document.isEmpty)
+                assertEquals(turn / 4 + 1, viewModel().state.value.currentRound)
+                assertEquals(0L, viewModel().state.value.elapsedMilliseconds)
+                assertTrue(viewModel().document.isEmpty)
             }
             compose.onNodeWithTag("start_round").performClick()
             compose.onNodeWithText("Skip").performClick()
@@ -91,7 +113,7 @@ class MultiplayerFlowTest {
             compose.onNodeWithTag("player_score_$index").performScrollTo().assertExists()
         }
         compose.runOnIdle {
-            assertEquals(12, vm().state.value.roundResults.size)
+            assertEquals(12, viewModel().state.value.roundResults.size)
             assertEquals(names, HighScoreRepository(compose.activity).load().map { it.name })
         }
         compose.onNodeWithText("Play Again").performScrollTo().performClick()
@@ -101,12 +123,12 @@ class MultiplayerFlowTest {
         }
         compose.onNodeWithTag("player_count_1").performScrollTo().performClick()
         compose.onNodeWithTag("confirm_players").performClick()
-        compose.runOnIdle { assertEquals(listOf("Ada"), vm().state.value.players) }
+        compose.runOnIdle { assertEquals(listOf("Ada"), viewModel().state.value.players) }
         assertEquals(names, PlayerRepository(compose.activity).load().names)
     }
 
     @Test
-    fun setupRejectsBlankNamesAndCancelDoesNotSaveEdits() {
+    fun invalidSetupAndCancel() {
         compose.onNodeWithTag("play").performScrollTo().performClick()
         compose.onNodeWithTag("player_name_0").performTextReplacement("   ")
         compose.onNodeWithTag("confirm_players").assertIsNotEnabled()
@@ -114,7 +136,7 @@ class MultiplayerFlowTest {
         compose.onNodeWithTag("player_name_0").assertTextContains("abcdefghijklmnop")
         compose.onNodeWithText("Cancel").performClick()
         compose.runOnIdle {
-            assertEquals(AppRoute.Home, vm().state.value.route)
+            assertEquals(AppRoute.Home, viewModel().state.value.route)
             assertEquals(PlayerSetup(), PlayerRepository(compose.activity).load())
         }
     }

@@ -9,7 +9,7 @@ import java.text.Collator
 import java.util.Locale
 
 /** Locale-aware comparison backed by Android's ICU implementation at runtime. */
-object LabelComparator {
+internal object LabelComparator {
     fun equivalent(first: String, second: String): Boolean {
         val left = comparableText(first)
         val right = comparableText(second)

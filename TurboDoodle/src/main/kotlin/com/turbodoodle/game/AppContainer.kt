@@ -9,10 +9,12 @@ import android.content.Context
 import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
-import com.turbodoodle.game.game.*
+import com.turbodoodle.game.game.GameConfig
+import com.turbodoodle.game.game.GameViewModel
+import com.turbodoodle.game.game.MonotonicClock
 import com.turbodoodle.game.ml.ClassifierFactory
 
-class AppContainer(context: Context) {
+internal class AppContainer(context: Context) {
     val config = GameConfig()
     private val classifierFactory = ClassifierFactory(context.applicationContext.assets)
     val viewModelFactory =

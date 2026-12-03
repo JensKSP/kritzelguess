@@ -13,7 +13,7 @@ import java.nio.channels.FileChannel
 import org.tensorflow.lite.Interpreter
 
 /** Construct, call, and close exclusively on the coordinator's owned worker. */
-class TFLiteDoodleClassifier(
+internal class TFLiteDoodleClassifier(
     assetManager: AssetManager,
     private val modelCatalog: LabelCatalog,
     private val spec: ModelSpec = ModelSpec(),
@@ -33,21 +33,24 @@ class TFLiteDoodleClassifier(
                 }
             }
         val runtime = Interpreter(model, Interpreter.Options().setNumThreads(2))
+        var isValidated = false
         try {
             spec.validate(
-                runtime.inputTensorCount,
-                runtime.outputTensorCount,
-                runtime.getInputTensor(0).shape(),
-                runtime.getOutputTensor(0).shape(),
-                runtime.getInputTensor(0).dataType().name,
-                runtime.getOutputTensor(0).dataType().name,
-                modelCatalog.ids.size,
+                TensorContract(
+                    inputCount = runtime.inputTensorCount,
+                    outputCount = runtime.outputTensorCount,
+                    inputShape = runtime.getInputTensor(0).shape(),
+                    outputShape = runtime.getOutputTensor(0).shape(),
+                    inputType = runtime.getInputTensor(0).dataType().name,
+                    outputType = runtime.getOutputTensor(0).dataType().name,
+                    labels = modelCatalog.ids.size,
+                ),
             )
             require(catalog.ids.all { it in modelCatalog.ids })
+            isValidated = true
             return runtime
-        } catch (failure: Exception) {
-            runtime.close()
-            throw failure
+        } finally {
+            if (!isValidated) runtime.close()
         }
     }
 

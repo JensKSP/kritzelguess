@@ -16,7 +16,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.click
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
@@ -29,13 +29,13 @@ class PassThroughOverlayTest {
     @get:Rule val compose = createComposeRule()
 
     @Test
-    fun visualOverlaySharesTouchesWithCanvasBelow() {
-        var canvasReceivedTap = false
+    fun overlayPassesTouches() {
+        var hasCanvasReceivedTap = false
         compose.setContent {
             Box(Modifier.size(240.dp)) {
                 Box(
                     Modifier.fillMaxSize().pointerInput(Unit) {
-                        detectTapGestures { canvasReceivedTap = true }
+                        detectTapGestures { hasCanvasReceivedTap = true }
                     },
                 )
                 Box(
@@ -48,6 +48,6 @@ class PassThroughOverlayTest {
             }
         }
         compose.onNodeWithTag("overlay").performTouchInput { click() }
-        compose.runOnIdle { assertTrue(canvasReceivedTap) }
+        compose.runOnIdle { assertTrue(hasCanvasReceivedTap) }
     }
 }

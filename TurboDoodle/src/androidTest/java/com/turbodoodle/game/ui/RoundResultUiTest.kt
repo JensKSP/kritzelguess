@@ -5,17 +5,27 @@
  */
 package com.turbodoodle.game.ui
 
+import android.graphics.Bitmap
 import androidx.activity.compose.setContent
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.assertContentDescriptionEquals
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import com.turbodoodle.game.MainActivity
 import com.turbodoodle.game.game.GamePhase
 import com.turbodoodle.game.game.GameState
 import com.turbodoodle.game.game.RoundOutcome
 import com.turbodoodle.game.game.RoundResult
+import com.turbodoodle.game.ml.DoodleModel
 import com.turbodoodle.game.ui.theme.TurboDoodleTheme
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -28,16 +38,85 @@ class RoundResultUiTest {
             phase = GamePhase.Recognized,
             currentRound = 1,
             totalRounds = 3,
-            roundResults = listOf(RoundResult("cat", 4200, 950, RoundOutcome.RECOGNIZED)),
+            roundResults =
+                listOf(
+                    RoundResult(
+                        target = "cat",
+                        elapsedMilliseconds = 4200,
+                        points = 950,
+                        outcome = RoundOutcome.RECOGNIZED,
+                    ),
+                ),
         )
 
     @Test
-    fun recognizedRoundAdvancesAfterConfiguredCountdown() {
+    fun timeoutExampleAndContinue() {
+        var advances = 0
+        val timedOut =
+            recognized.copy(
+                phase = GamePhase.TurnFailed,
+                target = "dog",
+                selectedModel = DoodleModel.QUICK_DRAW_100,
+                roundResults =
+                    listOf(
+                        RoundResult(
+                            target = "alarm_clock",
+                            elapsedMilliseconds = 30_000,
+                            points = 0,
+                            outcome = RoundOutcome.TIMED_OUT,
+                        ),
+                    ),
+            )
+        compose.activity.setContent {
+            TurboDoodleTheme {
+                RoundResultContent(
+                    state = timedOut,
+                    autoAdvanceSeconds = 3,
+                    onNext = { advances++ },
+                    onExit = {},
+                    onHistory = {},
+                )
+            }
+        }
+        compose.waitUntil(10_000) {
+            compose.onAllNodes(hasTestTag("expected_doodle")).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose
+            .onNodeWithTag("expected_doodle")
+            .assertIsDisplayed()
+            .assertContentDescriptionEquals("Example drawing of Alarm clock")
+        compose.onNodeWithTag("auto_advance_countdown").assertDoesNotExist()
+        val screenshot = compose.onNode(isDialog()).captureToImage().asAndroidBitmap()
+        File(compose.activity.getExternalFilesDir("test-screenshots"), "timeout-example.png").outputStream().use {
+            screenshot.compress(Bitmap.CompressFormat.PNG, 100, it)
+        }
+        compose.onNodeWithTag("next_round_button").performScrollTo().performClick()
+        compose.runOnIdle { assertEquals(1, advances) }
+    }
+
+    @Test
+    fun successHasNoExample() {
+        compose.activity.setContent {
+            TurboDoodleTheme {
+                RoundResultContent(state = recognized, autoAdvanceSeconds = 0, onNext = {}, onExit = {}, onHistory = {})
+            }
+        }
+        compose.onNodeWithTag("expected_doodle").assertDoesNotExist()
+    }
+
+    @Test
+    fun configuredAutoAdvance() {
         var advances = 0
         compose.mainClock.autoAdvance = false
         compose.activity.setContent {
             TurboDoodleTheme {
-                RoundResultContent(recognized, 3, { advances++ }, {}, {})
+                RoundResultContent(
+                    state = recognized,
+                    autoAdvanceSeconds = 3,
+                    onNext = { advances++ },
+                    onExit = {},
+                    onHistory = {},
+                )
             }
         }
         compose.mainClock.advanceTimeByFrame()
@@ -49,12 +128,18 @@ class RoundResultUiTest {
     }
 
     @Test
-    fun playerCanCancelAutomaticAdvance() {
+    fun cancelAutoAdvance() {
         var advances = 0
         compose.mainClock.autoAdvance = false
         compose.activity.setContent {
             TurboDoodleTheme {
-                RoundResultContent(recognized, 3, { advances++ }, {}, {})
+                RoundResultContent(
+                    state = recognized,
+                    autoAdvanceSeconds = 3,
+                    onNext = { advances++ },
+                    onExit = {},
+                    onHistory = {},
+                )
             }
         }
         compose.mainClock.advanceTimeByFrame()

@@ -6,19 +6,34 @@
 package com.turbodoodle.game.ml
 
 import com.turbodoodle.game.game.InferenceMode
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ModelContractTest {
     @Test
-    fun validatesOnlyExactDeclaredFloatTensors() {
+    fun validateFloatTensors() {
         fun validate(
             i: IntArray = intArrayOf(1, 28, 28, 1),
             o: IntArray = intArrayOf(1, 10),
             type: String = "FLOAT32",
             ins: Int = 1,
             outs: Int = 1,
-        ) = ModelSpec().validate(ins, outs, i, o, type, "FLOAT32", 10)
+        ) =
+            ModelSpec()
+                .validate(
+                    TensorContract(
+                        inputCount = ins,
+                        outputCount = outs,
+                        inputShape = i,
+                        outputShape = o,
+                        inputType = type,
+                        outputType = "FLOAT32",
+                        labels = 10,
+                    ),
+                )
         validate()
         listOf(
                 intArrayOf(),
@@ -34,15 +49,26 @@ class ModelContractTest {
         assertThrows(IllegalArgumentException::class.java) { validate(o = intArrayOf(1, 11)) }
         assertThrows(IllegalArgumentException::class.java) { validate(ins = 2) }
         assertThrows(IllegalArgumentException::class.java) { validate(outs = 2) }
-        listOf("UINT8", "INT8", "FLOAT16").forEach {
-            val error = assertThrows(IllegalArgumentException::class.java) { validate(type = it) }
+        listOf("UINT8", "INT8", "FLOAT16").forEach { type ->
+            val error = assertThrows(IllegalArgumentException::class.java) { validate(type = type) }
             assertTrue(error.message!!.contains("scale/zero-point"))
         }
-        ModelSpec(64, 64).validate(1, 1, intArrayOf(1, 64, 64, 1), intArrayOf(1, 1), "FLOAT32", "FLOAT32", 1)
+        ModelSpec(64, 64)
+            .validate(
+                TensorContract(
+                    inputCount = 1,
+                    outputCount = 1,
+                    inputShape = intArrayOf(1, 64, 64, 1),
+                    outputShape = intArrayOf(1, 1),
+                    inputType = "FLOAT32",
+                    outputType = "FLOAT32",
+                    labels = 1,
+                ),
+            )
     }
 
     @Test
-    fun probabilitiesAreNotSoftmaxedAndFullVectorIsNormalized() {
+    fun normalizeProbabilityVector() {
         val result = OutputMath.probabilities(floatArrayOf(.7f, .2f, .05f, .05f), ModelSpec())
         assertEquals(.7f, result[0], .00001f)
         assertEquals(1f, result.sum(), .00001f)
@@ -52,7 +78,7 @@ class ModelContractTest {
     }
 
     @Test
-    fun invalidProbabilityDistributionsRejected() {
+    fun invalidProbabilitiesRejected() {
         listOf(
                 floatArrayOf(),
                 floatArrayOf(Float.NaN),
@@ -71,7 +97,7 @@ class ModelContractTest {
     fun logitsUseStableSoftmaxOnce() {
         val result =
             OutputMath.probabilities(
-                floatArrayOf(10000f, 10000f, 9999f),
+                floatArrayOf(10_000f, 10_000f, 9999f),
                 ModelSpec(output = OutputInterpretation.LOGITS),
             )
         assertEquals(1f, result.sum(), .00001f)
@@ -80,17 +106,22 @@ class ModelContractTest {
     }
 
     @Test
-    fun assetModesNeverSilentlyMaskInvalidRealConfiguration() {
+    fun invalidAssetsNotMasked() {
         assertTrue(AssetPolicy.useDemo(InferenceMode.AUTO, false, false))
         assertFalse(AssetPolicy.useDemo(InferenceMode.AUTO, true, true))
         for (model in listOf(false, true)) for (labels in listOf(false, true)) {
-            assertTrue(AssetPolicy.useDemo(InferenceMode.MOCK, model, labels))
-            if (!model || !labels)
+            assertTrue(AssetPolicy.useDemo(mode = InferenceMode.MOCK, modelExists = model, labelsExist = labels))
+            if (!model || !labels) {
                 assertThrows(IllegalArgumentException::class.java) {
-                    AssetPolicy.useDemo(InferenceMode.REAL, model, labels)
+                    AssetPolicy.useDemo(mode = InferenceMode.REAL, modelExists = model, labelsExist = labels)
                 }
+            }
         }
-        assertThrows(IllegalArgumentException::class.java) { AssetPolicy.useDemo(InferenceMode.AUTO, true, false) }
-        assertThrows(IllegalArgumentException::class.java) { AssetPolicy.useDemo(InferenceMode.AUTO, false, true) }
+        assertThrows(IllegalArgumentException::class.java) {
+            AssetPolicy.useDemo(mode = InferenceMode.AUTO, modelExists = true, labelsExist = false)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            AssetPolicy.useDemo(mode = InferenceMode.AUTO, modelExists = false, labelsExist = true)
+        }
     }
 }

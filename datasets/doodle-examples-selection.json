@@ -1,0 +1,2588 @@
+{
+  "QUICK_DRAW_100": {
+    "airplane": {
+      "confidence": 1,
+      "key_id": "5152802093400064"
+    },
+    "alarm clock": {
+      "confidence": 1,
+      "key_id": "5159910851477504"
+    },
+    "anvil": {
+      "confidence": 1,
+      "key_id": "5355190515400704"
+    },
+    "apple": {
+      "confidence": 1,
+      "key_id": "4986110117675008"
+    },
+    "axe": {
+      "confidence": 1,
+      "key_id": "5344373355053056"
+    },
+    "baseball": {
+      "confidence": 1,
+      "key_id": "5001461287092224"
+    },
+    "baseball bat": {
+      "confidence": 1,
+      "key_id": "5424111452946432"
+    },
+    "basketball": {
+      "confidence": 1,
+      "key_id": "5753754068451328"
+    },
+    "beard": {
+      "confidence": 1,
+      "key_id": "5943952282746880"
+    },
+    "bed": {
+      "confidence": 1,
+      "key_id": "4897919444451328"
+    },
+    "bench": {
+      "confidence": 1,
+      "key_id": "5709670389907456"
+    },
+    "bicycle": {
+      "confidence": 1,
+      "key_id": "6426650621247488"
+    },
+    "bird": {
+      "confidence": 1,
+      "key_id": "4926006882205696"
+    },
+    "book": {
+      "confidence": 1,
+      "key_id": "6181511223050240"
+    },
+    "bread": {
+      "confidence": 1,
+      "key_id": "5320206433910784"
+    },
+    "bridge": {
+      "confidence": 1,
+      "key_id": "5505601176076288"
+    },
+    "broom": {
+      "confidence": 1,
+      "key_id": "5614306529902592"
+    },
+    "butterfly": {
+      "confidence": 1,
+      "key_id": "4817223078117376"
+    },
+    "camera": {
+      "confidence": 1,
+      "key_id": "6188402061869056"
+    },
+    "candle": {
+      "confidence": 1,
+      "key_id": "5871980177784832"
+    },
+    "car": {
+      "confidence": 1,
+      "key_id": "4819414685843456"
+    },
+    "cat": {
+      "confidence": 1,
+      "key_id": "5201136883597312"
+    },
+    "ceiling fan": {
+      "confidence": 1,
+      "key_id": "4804127957712896"
+    },
+    "cell phone": {
+      "confidence": 1,
+      "key_id": "5633848211668992"
+    },
+    "chair": {
+      "confidence": 1,
+      "key_id": "5376039981154304"
+    },
+    "circle": {
+      "confidence": 1,
+      "key_id": "5064695922819072"
+    },
+    "clock": {
+      "confidence": 1,
+      "key_id": "4636626430984192"
+    },
+    "cloud": {
+      "confidence": 1,
+      "key_id": "4746105067667456"
+    },
+    "coffee cup": {
+      "confidence": 1,
+      "key_id": "4843464070004736"
+    },
+    "cookie": {
+      "confidence": 1,
+      "key_id": "5546319412199424"
+    },
+    "cup": {
+      "confidence": 1,
+      "key_id": "4792342953328640"
+    },
+    "diving board": {
+      "confidence": 1,
+      "key_id": "5584815887745024"
+    },
+    "donut": {
+      "confidence": 1,
+      "key_id": "5367618439479296"
+    },
+    "door": {
+      "confidence": 1,
+      "key_id": "4997612614713344"
+    },
+    "drums": {
+      "confidence": 1,
+      "key_id": "4587224731484160"
+    },
+    "dumbbell": {
+      "confidence": 1,
+      "key_id": "4999362444787712"
+    },
+    "envelope": {
+      "confidence": 1,
+      "key_id": "6708848645636096"
+    },
+    "eye": {
+      "confidence": 1,
+      "key_id": "5594014336155648"
+    },
+    "eyeglasses": {
+      "confidence": 1,
+      "key_id": "6723443917586432"
+    },
+    "face": {
+      "confidence": 1,
+      "key_id": "5797653046624256"
+    },
+    "fan": {
+      "confidence": 1,
+      "key_id": "6090246389235712"
+    },
+    "flower": {
+      "confidence": 1,
+      "key_id": "5042339162619904"
+    },
+    "frying pan": {
+      "confidence": 1,
+      "key_id": "5981875233357824"
+    },
+    "grapes": {
+      "confidence": 1,
+      "key_id": "6617529151651840"
+    },
+    "hammer": {
+      "confidence": 1,
+      "key_id": "6384088971739136"
+    },
+    "hat": {
+      "confidence": 1,
+      "key_id": "5026092974866432"
+    },
+    "headphones": {
+      "confidence": 1,
+      "key_id": "6169414611238912"
+    },
+    "helmet": {
+      "confidence": 0.99971783,
+      "key_id": "5370032479535104"
+    },
+    "hot dog": {
+      "confidence": 1,
+      "key_id": "6635661295616000"
+    },
+    "ice cream": {
+      "confidence": 1,
+      "key_id": "5869313103757312"
+    },
+    "key": {
+      "confidence": 1,
+      "key_id": "5924545036812288"
+    },
+    "knife": {
+      "confidence": 1,
+      "key_id": "5463836041674752"
+    },
+    "ladder": {
+      "confidence": 1,
+      "key_id": "4656152342167552"
+    },
+    "laptop": {
+      "confidence": 1,
+      "key_id": "5976384520323072"
+    },
+    "light bulb": {
+      "confidence": 1,
+      "key_id": "4999702888054784"
+    },
+    "lightning": {
+      "confidence": 1,
+      "key_id": "5331986870697984"
+    },
+    "line": {
+      "confidence": 1,
+      "key_id": "5859843703308288"
+    },
+    "lollipop": {
+      "confidence": 1,
+      "key_id": "6719995243397120"
+    },
+    "microphone": {
+      "confidence": 1,
+      "key_id": "6414432445923328"
+    },
+    "moon": {
+      "confidence": 1,
+      "key_id": "5431885159202816"
+    },
+    "mountain": {
+      "confidence": 1,
+      "key_id": "4785433525354496"
+    },
+    "moustache": {
+      "confidence": 1,
+      "key_id": "6486691831349248"
+    },
+    "mushroom": {
+      "confidence": 1,
+      "key_id": "6510912930316288"
+    },
+    "pants": {
+      "confidence": 1,
+      "key_id": "6587965952229376"
+    },
+    "paper clip": {
+      "confidence": 1,
+      "key_id": "5199936960331776"
+    },
+    "pencil": {
+      "confidence": 1,
+      "key_id": "5086034817712128"
+    },
+    "pillow": {
+      "confidence": 1,
+      "key_id": "5259208716976128"
+    },
+    "pizza": {
+      "confidence": 1,
+      "key_id": "5481218780954624"
+    },
+    "power outlet": {
+      "confidence": 1,
+      "key_id": "6697943455236096"
+    },
+    "radio": {
+      "confidence": 1,
+      "key_id": "5469270618144768"
+    },
+    "rainbow": {
+      "confidence": 1,
+      "key_id": "4773497005932544"
+    },
+    "rifle": {
+      "confidence": 1,
+      "key_id": "5077756704456704"
+    },
+    "saw": {
+      "confidence": 1,
+      "key_id": "5213773029703680"
+    },
+    "scissors": {
+      "confidence": 1,
+      "key_id": "4537994709041152"
+    },
+    "screwdriver": {
+      "confidence": 1,
+      "key_id": "5429199747678208"
+    },
+    "shorts": {
+      "confidence": 1,
+      "key_id": "6527602535694336"
+    },
+    "shovel": {
+      "confidence": 1,
+      "key_id": "5362408782561280"
+    },
+    "smiley face": {
+      "confidence": 1,
+      "key_id": "5330433904476160"
+    },
+    "snake": {
+      "confidence": 1,
+      "key_id": "4731112209252352"
+    },
+    "sock": {
+      "confidence": 1,
+      "key_id": "6470393923633152"
+    },
+    "spider": {
+      "confidence": 1,
+      "key_id": "6405633735655424"
+    },
+    "spoon": {
+      "confidence": 1,
+      "key_id": "6004678405914624"
+    },
+    "square": {
+      "confidence": 1,
+      "key_id": "4944402344574976"
+    },
+    "star": {
+      "confidence": 1,
+      "key_id": "5260413706960896"
+    },
+    "stop sign": {
+      "confidence": 1,
+      "key_id": "6344968564113408"
+    },
+    "suitcase": {
+      "confidence": 1,
+      "key_id": "6242220283789312"
+    },
+    "sun": {
+      "confidence": 1,
+      "key_id": "5712076074909696"
+    },
+    "sword": {
+      "confidence": 1,
+      "key_id": "5081784691720192"
+    },
+    "syringe": {
+      "confidence": 1,
+      "key_id": "6022970503856128"
+    },
+    "t-shirt": {
+      "confidence": 1,
+      "key_id": "6743221721890816"
+    },
+    "table": {
+      "confidence": 1,
+      "key_id": "5847856856432640"
+    },
+    "tennis racquet": {
+      "confidence": 1,
+      "key_id": "4939011221094400"
+    },
+    "tent": {
+      "confidence": 1,
+      "key_id": "6107946884792320"
+    },
+    "tooth": {
+      "confidence": 1,
+      "key_id": "6721672851750912"
+    },
+    "traffic light": {
+      "confidence": 1,
+      "key_id": "6516695600463872"
+    },
+    "tree": {
+      "confidence": 1,
+      "key_id": "6718527320883200"
+    },
+    "triangle": {
+      "confidence": 1,
+      "key_id": "5424826783105024"
+    },
+    "umbrella": {
+      "confidence": 1,
+      "key_id": "5060802019065856"
+    },
+    "wheel": {
+      "confidence": 1,
+      "key_id": "4508224340361216"
+    },
+    "wristwatch": {
+      "confidence": 1,
+      "key_id": "5213187655860224"
+    }
+  },
+  "QUICK_DRAW_200": {
+    "airplane": {
+      "confidence": 0.84979886,
+      "key_id": "5643224746033152"
+    },
+    "alarm clock": {
+      "confidence": 0.95979244,
+      "key_id": "5159910851477504"
+    },
+    "ambulance": {
+      "confidence": 0.91433704,
+      "key_id": "5731655589298176"
+    },
+    "angel": {
+      "confidence": 0.99993217,
+      "key_id": "6665588124418048"
+    },
+    "anvil": {
+      "confidence": 0.93241155,
+      "key_id": "5355190515400704"
+    },
+    "apple": {
+      "confidence": 0.99076194,
+      "key_id": "4663477023014912"
+    },
+    "axe": {
+      "confidence": 0.9978544,
+      "key_id": "5344373355053056"
+    },
+    "backpack": {
+      "confidence": 0.9869931,
+      "key_id": "5043035513552896"
+    },
+    "banana": {
+      "confidence": 0.95728457,
+      "key_id": "6000115791691776"
+    },
+    "bandage": {
+      "confidence": 0.9932786,
+      "key_id": "5599995782758400"
+    },
+    "barn": {
+      "confidence": 0.89633965,
+      "key_id": "6342878122999808"
+    },
+    "baseball": {
+      "confidence": 0.97067475,
+      "key_id": "5001461287092224"
+    },
+    "baseball bat": {
+      "confidence": 0.81551397,
+      "key_id": "5442464557039616"
+    },
+    "bat": {
+      "confidence": 0.987843,
+      "key_id": "6589479475216384"
+    },
+    "beach": {
+      "confidence": 0.92965513,
+      "key_id": "5978303166939136"
+    },
+    "bee": {
+      "confidence": 0.9998223,
+      "key_id": "4558220662145024"
+    },
+    "belt": {
+      "confidence": 0.8528703,
+      "key_id": "6267244369674240"
+    },
+    "bench": {
+      "confidence": 0.8331549,
+      "key_id": "5570004864991232"
+    },
+    "bicycle": {
+      "confidence": 0.99839133,
+      "key_id": "6426650621247488"
+    },
+    "binoculars": {
+      "confidence": 0.97668725,
+      "key_id": "5652401094656000"
+    },
+    "book": {
+      "confidence": 0.8445844,
+      "key_id": "6181511223050240"
+    },
+    "boomerang": {
+      "confidence": 0.93102944,
+      "key_id": "6571075527770112"
+    },
+    "bowtie": {
+      "confidence": 0.99975395,
+      "key_id": "6041848546066432"
+    },
+    "broom": {
+      "confidence": 0.81625247,
+      "key_id": "5613327394799616"
+    },
+    "bucket": {
+      "confidence": 0.93734676,
+      "key_id": "4550654909480960"
+    },
+    "bulldozer": {
+      "confidence": 0.954962,
+      "key_id": "5129552277798912"
+    },
+    "butterfly": {
+      "confidence": 0.9963386,
+      "key_id": "4817223078117376"
+    },
+    "cactus": {
+      "confidence": 0.9996208,
+      "key_id": "6115656804073472"
+    },
+    "cake": {
+      "confidence": 0.99964595,
+      "key_id": "5545479414743040"
+    },
+    "calculator": {
+      "confidence": 0.99892616,
+      "key_id": "5022512045883392"
+    },
+    "camel": {
+      "confidence": 0.9897259,
+      "key_id": "6581602622636032"
+    },
+    "camera": {
+      "confidence": 0.852745,
+      "key_id": "6188402061869056"
+    },
+    "campfire": {
+      "confidence": 0.98562884,
+      "key_id": "4987164532146176"
+    },
+    "cannon": {
+      "confidence": 0.9991897,
+      "key_id": "5429533144514560"
+    },
+    "car": {
+      "confidence": 0.99273485,
+      "key_id": "4819414685843456"
+    },
+    "carrot": {
+      "confidence": 0.96344966,
+      "key_id": "5801895438319616"
+    },
+    "castle": {
+      "confidence": 0.9337698,
+      "key_id": "6454722158395392"
+    },
+    "cat": {
+      "confidence": 0.97089064,
+      "key_id": "5201136883597312"
+    },
+    "ceiling fan": {
+      "confidence": 0.8013327,
+      "key_id": "6604252203974656"
+    },
+    "cell phone": {
+      "confidence": 0.96559393,
+      "key_id": "5633848211668992"
+    },
+    "chair": {
+      "confidence": 0.99242145,
+      "key_id": "5659341594034176"
+    },
+    "chandelier": {
+      "confidence": 0.9988002,
+      "key_id": "4702216621391872"
+    },
+    "church": {
+      "confidence": 0.9955397,
+      "key_id": "4890301275570176"
+    },
+    "circle": {
+      "confidence": 0.37337056,
+      "key_id": "6175027131056128"
+    },
+    "clock": {
+      "confidence": 0.9060243,
+      "key_id": "4636626430984192"
+    },
+    "cloud": {
+      "confidence": 0.91975933,
+      "key_id": "4791745197899776"
+    },
+    "compass": {
+      "confidence": 0.9469944,
+      "key_id": "4983512635539456"
+    },
+    "couch": {
+      "confidence": 0.99118596,
+      "key_id": "6458812712091648"
+    },
+    "crown": {
+      "confidence": 0.9727952,
+      "key_id": "6650947604316160"
+    },
+    "cruise ship": {
+      "confidence": 0.98538935,
+      "key_id": "5910687496798208"
+    },
+    "diamond": {
+      "confidence": 0.90642107,
+      "key_id": "5166820468195328"
+    },
+    "dog": {
+      "confidence": 0.868226,
+      "key_id": "6718004173733888"
+    },
+    "donut": {
+      "confidence": 0.8146658,
+      "key_id": "5506373230002176"
+    },
+    "door": {
+      "confidence": 0.98809326,
+      "key_id": "4769317700763648"
+    },
+    "dragon": {
+      "confidence": 0.88398546,
+      "key_id": "4881144086528000"
+    },
+    "drill": {
+      "confidence": 0.9796881,
+      "key_id": "5140225019871232"
+    },
+    "ear": {
+      "confidence": 0.96888924,
+      "key_id": "6546034337513472"
+    },
+    "elephant": {
+      "confidence": 0.9142242,
+      "key_id": "6203124249264128"
+    },
+    "envelope": {
+      "confidence": 0.961931,
+      "key_id": "4983724129124352"
+    },
+    "eye": {
+      "confidence": 0.9926171,
+      "key_id": "5594014336155648"
+    },
+    "eyeglasses": {
+      "confidence": 0.8860358,
+      "key_id": "4516559093497856"
+    },
+    "face": {
+      "confidence": 0.91113627,
+      "key_id": "5797653046624256"
+    },
+    "fan": {
+      "confidence": 0.9901378,
+      "key_id": "6090246389235712"
+    },
+    "fire hydrant": {
+      "confidence": 0.9998648,
+      "key_id": "6603897344884736"
+    },
+    "firetruck": {
+      "confidence": 0.9730279,
+      "key_id": "5116370842812416"
+    },
+    "fish": {
+      "confidence": 0.8891884,
+      "key_id": "5385703221362688"
+    },
+    "flashlight": {
+      "confidence": 0.9953242,
+      "key_id": "5005830493569024"
+    },
+    "flip flops": {
+      "confidence": 0.928407,
+      "key_id": "6538133376073728"
+    },
+    "floor lamp": {
+      "confidence": 0.9996841,
+      "key_id": "5619908815618048"
+    },
+    "flower": {
+      "confidence": 0.8713077,
+      "key_id": "5042339162619904"
+    },
+    "flying saucer": {
+      "confidence": 0.9977316,
+      "key_id": "4910366695882752"
+    },
+    "foot": {
+      "confidence": 0.9953486,
+      "key_id": "5395310748631040"
+    },
+    "fork": {
+      "confidence": 0.91436946,
+      "key_id": "4972229035032576"
+    },
+    "frying pan": {
+      "confidence": 0.94521874,
+      "key_id": "6357268096352256"
+    },
+    "giraffe": {
+      "confidence": 0.9982462,
+      "key_id": "5747753718120448"
+    },
+    "golf club": {
+      "confidence": 0.98575026,
+      "key_id": "5074834952290304"
+    },
+    "grapes": {
+      "confidence": 0.98001456,
+      "key_id": "6306636417204224"
+    },
+    "hamburger": {
+      "confidence": 0.8829063,
+      "key_id": "5489371572600832"
+    },
+    "hammer": {
+      "confidence": 0.944096,
+      "key_id": "5790955917541376"
+    },
+    "hand": {
+      "confidence": 0.9920254,
+      "key_id": "5903859719340032"
+    },
+    "harp": {
+      "confidence": 0.9850376,
+      "key_id": "6118411513888768"
+    },
+    "headphones": {
+      "confidence": 0.99732536,
+      "key_id": "6169414611238912"
+    },
+    "helicopter": {
+      "confidence": 0.99871314,
+      "key_id": "5262373503893504"
+    },
+    "horse": {
+      "confidence": 0.98875463,
+      "key_id": "5717083633483776"
+    },
+    "hospital": {
+      "confidence": 0.93733984,
+      "key_id": "4689297024221184"
+    },
+    "hot air balloon": {
+      "confidence": 0.9604736,
+      "key_id": "4851319263199232"
+    },
+    "hot dog": {
+      "confidence": 0.8309193,
+      "key_id": "4833906962464768"
+    },
+    "hourglass": {
+      "confidence": 0.9999164,
+      "key_id": "4922317173948416"
+    },
+    "house": {
+      "confidence": 0.95824933,
+      "key_id": "5180077299990528"
+    },
+    "house plant": {
+      "confidence": 0.9611178,
+      "key_id": "5546137161302016"
+    },
+    "ice cream": {
+      "confidence": 0.87340283,
+      "key_id": "6168769023967232"
+    },
+    "jacket": {
+      "confidence": 0.9507863,
+      "key_id": "5577310759550976"
+    },
+    "jail": {
+      "confidence": 0.8966676,
+      "key_id": "5210613196259328"
+    },
+    "kangaroo": {
+      "confidence": 0.9012387,
+      "key_id": "5544332939493376"
+    },
+    "key": {
+      "confidence": 0.9999718,
+      "key_id": "5924545036812288"
+    },
+    "keyboard": {
+      "confidence": 0.9036624,
+      "key_id": "4540566803054592"
+    },
+    "ladder": {
+      "confidence": 0.9933117,
+      "key_id": "4656152342167552"
+    },
+    "laptop": {
+      "confidence": 0.9829679,
+      "key_id": "5976384520323072"
+    },
+    "leaf": {
+      "confidence": 0.9989959,
+      "key_id": "5308841862365184"
+    },
+    "lighter": {
+      "confidence": 0.9876662,
+      "key_id": "6472948342849536"
+    },
+    "lighthouse": {
+      "confidence": 0.9188057,
+      "key_id": "4515536253747200"
+    },
+    "lion": {
+      "confidence": 0.9967779,
+      "key_id": "5119240698855424"
+    },
+    "lipstick": {
+      "confidence": 0.9615623,
+      "key_id": "6100521775529984"
+    },
+    "lollipop": {
+      "confidence": 0.97681695,
+      "key_id": "5361063753154560"
+    },
+    "map": {
+      "confidence": 0.99876785,
+      "key_id": "5812237551796224"
+    },
+    "megaphone": {
+      "confidence": 0.9747543,
+      "key_id": "6111940801724416"
+    },
+    "microphone": {
+      "confidence": 0.98645085,
+      "key_id": "6414432445923328"
+    },
+    "microwave": {
+      "confidence": 0.90107286,
+      "key_id": "6351208228847616"
+    },
+    "moon": {
+      "confidence": 0.9729231,
+      "key_id": "6565937819942912"
+    },
+    "mouth": {
+      "confidence": 0.9610291,
+      "key_id": "5362868608303104"
+    },
+    "mushroom": {
+      "confidence": 0.9882164,
+      "key_id": "6546656201801728"
+    },
+    "nail": {
+      "confidence": 0.97814935,
+      "key_id": "4571667114229760"
+    },
+    "necklace": {
+      "confidence": 0.9998152,
+      "key_id": "5542184314994688"
+    },
+    "octopus": {
+      "confidence": 0.909909,
+      "key_id": "5419213730611200"
+    },
+    "onion": {
+      "confidence": 0.81005013,
+      "key_id": "6627484600631296"
+    },
+    "owl": {
+      "confidence": 0.9116045,
+      "key_id": "6301413091049472"
+    },
+    "pants": {
+      "confidence": 0.9715533,
+      "key_id": "6587965952229376"
+    },
+    "paper clip": {
+      "confidence": 0.98266345,
+      "key_id": "6121990521880576"
+    },
+    "parachute": {
+      "confidence": 0.9961396,
+      "key_id": "6439590887948288"
+    },
+    "pencil": {
+      "confidence": 0.9875092,
+      "key_id": "5259285556625408"
+    },
+    "penguin": {
+      "confidence": 0.98222667,
+      "key_id": "5515150985527296"
+    },
+    "pickup truck": {
+      "confidence": 0.9871925,
+      "key_id": "5772744522203136"
+    },
+    "picture frame": {
+      "confidence": 0.9527267,
+      "key_id": "5865059341303808"
+    },
+    "pig": {
+      "confidence": 0.94808453,
+      "key_id": "6225622663692288"
+    },
+    "pineapple": {
+      "confidence": 0.9161196,
+      "key_id": "5445337957269504"
+    },
+    "pizza": {
+      "confidence": 0.9911154,
+      "key_id": "5481218780954624"
+    },
+    "pond": {
+      "confidence": 0.81414694,
+      "key_id": "4895970212970496"
+    },
+    "power outlet": {
+      "confidence": 0.9990326,
+      "key_id": "4958302087675904"
+    },
+    "purse": {
+      "confidence": 0.8969589,
+      "key_id": "6188230531612672"
+    },
+    "rabbit": {
+      "confidence": 0.988619,
+      "key_id": "6529761427849216"
+    },
+    "rain": {
+      "confidence": 0.999645,
+      "key_id": "5897326906310656"
+    },
+    "rainbow": {
+      "confidence": 0.87350875,
+      "key_id": "4600770617933824"
+    },
+    "rake": {
+      "confidence": 0.8635632,
+      "key_id": "5682184599896064"
+    },
+    "remote control": {
+      "confidence": 0.8843076,
+      "key_id": "4674110070194176"
+    },
+    "rhinoceros": {
+      "confidence": 0.8621031,
+      "key_id": "5456453932417024"
+    },
+    "rifle": {
+      "confidence": 0.89929205,
+      "key_id": "6441573271207936"
+    },
+    "rollerskates": {
+      "confidence": 0.8073268,
+      "key_id": "6296041190064128"
+    },
+    "sailboat": {
+      "confidence": 0.8712078,
+      "key_id": "4866143812583424"
+    },
+    "sandwich": {
+      "confidence": 0.9199397,
+      "key_id": "5801650402885632"
+    },
+    "saxophone": {
+      "confidence": 0.9992519,
+      "key_id": "4933946280247296"
+    },
+    "school bus": {
+      "confidence": 0.8384531,
+      "key_id": "5548302009368576"
+    },
+    "scissors": {
+      "confidence": 0.991559,
+      "key_id": "5563975552991232"
+    },
+    "scorpion": {
+      "confidence": 0.9874604,
+      "key_id": "5212908118081536"
+    },
+    "screwdriver": {
+      "confidence": 0.86174285,
+      "key_id": "5429199747678208"
+    },
+    "sea turtle": {
+      "confidence": 0.9556059,
+      "key_id": "6207224751849472"
+    },
+    "see saw": {
+      "confidence": 0.8587031,
+      "key_id": "6372388910399488"
+    },
+    "sheep": {
+      "confidence": 0.999539,
+      "key_id": "4609015428415488"
+    },
+    "shoe": {
+      "confidence": 0.80927557,
+      "key_id": "4520343513333760"
+    },
+    "shorts": {
+      "confidence": 0.90040284,
+      "key_id": "6527602535694336"
+    },
+    "shovel": {
+      "confidence": 0.9851242,
+      "key_id": "6438675590152192"
+    },
+    "sink": {
+      "confidence": 0.99600834,
+      "key_id": "5936601857261568"
+    },
+    "skateboard": {
+      "confidence": 0.99900484,
+      "key_id": "5489666394423296"
+    },
+    "skull": {
+      "confidence": 0.90292287,
+      "key_id": "4539639392108544"
+    },
+    "skyscraper": {
+      "confidence": 0.9812022,
+      "key_id": "6606458672119808"
+    },
+    "snail": {
+      "confidence": 0.806638,
+      "key_id": "5657097159049216"
+    },
+    "snake": {
+      "confidence": 0.85978544,
+      "key_id": "4831287015636992"
+    },
+    "snowflake": {
+      "confidence": 0.988612,
+      "key_id": "5101307587198976"
+    },
+    "snowman": {
+      "confidence": 0.933453,
+      "key_id": "4649154502459392"
+    },
+    "soccer ball": {
+      "confidence": 0.9994332,
+      "key_id": "5042698195042304"
+    },
+    "sock": {
+      "confidence": 0.96571976,
+      "key_id": "4510394745880576"
+    },
+    "spider": {
+      "confidence": 0.8344866,
+      "key_id": "6405633735655424"
+    },
+    "square": {
+      "confidence": 0.8147365,
+      "key_id": "4849415737049088"
+    },
+    "squirrel": {
+      "confidence": 0.98545986,
+      "key_id": "6030230005219328"
+    },
+    "stairs": {
+      "confidence": 0.99985635,
+      "key_id": "4749971221905408"
+    },
+    "star": {
+      "confidence": 0.85517865,
+      "key_id": "4624556264259584"
+    },
+    "stitches": {
+      "confidence": 0.9999346,
+      "key_id": "4707748220502016"
+    },
+    "stop sign": {
+      "confidence": 0.88209635,
+      "key_id": "6344968564113408"
+    },
+    "stove": {
+      "confidence": 0.81203854,
+      "key_id": "5769854625775616"
+    },
+    "strawberry": {
+      "confidence": 0.9979077,
+      "key_id": "5245454184873984"
+    },
+    "submarine": {
+      "confidence": 0.9907582,
+      "key_id": "5818402708914176"
+    },
+    "suitcase": {
+      "confidence": 0.8858435,
+      "key_id": "6087742855315456"
+    },
+    "sun": {
+      "confidence": 0.9830795,
+      "key_id": "5712076074909696"
+    },
+    "swan": {
+      "confidence": 0.97655886,
+      "key_id": "5771933759045632"
+    },
+    "swing set": {
+      "confidence": 0.8519658,
+      "key_id": "4527001002049536"
+    },
+    "sword": {
+      "confidence": 0.96044415,
+      "key_id": "5041545646440448"
+    },
+    "syringe": {
+      "confidence": 0.91511387,
+      "key_id": "6607497718661120"
+    },
+    "table": {
+      "confidence": 0.9512775,
+      "key_id": "5166460039069696"
+    },
+    "teapot": {
+      "confidence": 0.92629015,
+      "key_id": "4699508627734528"
+    },
+    "teddy-bear": {
+      "confidence": 0.9988075,
+      "key_id": "5483398543966208"
+    },
+    "tennis racquet": {
+      "confidence": 0.892715,
+      "key_id": "4939011221094400"
+    },
+    "tent": {
+      "confidence": 0.9917685,
+      "key_id": "5718676957298688"
+    },
+    "the eiffel tower": {
+      "confidence": 0.8217376,
+      "key_id": "5027286841556992"
+    },
+    "toaster": {
+      "confidence": 0.8900778,
+      "key_id": "4834327785373696"
+    },
+    "toilet": {
+      "confidence": 0.99977505,
+      "key_id": "4976801799471104"
+    },
+    "toothbrush": {
+      "confidence": 0.99671036,
+      "key_id": "6476590856798208"
+    },
+    "traffic light": {
+      "confidence": 0.8355185,
+      "key_id": "5610554544619520"
+    },
+    "train": {
+      "confidence": 0.95074993,
+      "key_id": "4975345788780544"
+    },
+    "tree": {
+      "confidence": 0.9988561,
+      "key_id": "6718527320883200"
+    },
+    "triangle": {
+      "confidence": 0.9112356,
+      "key_id": "5283763971948544"
+    },
+    "umbrella": {
+      "confidence": 0.8693872,
+      "key_id": "4916738481192960"
+    },
+    "underwear": {
+      "confidence": 0.9739714,
+      "key_id": "5526296048173056"
+    },
+    "vase": {
+      "confidence": 0.8301971,
+      "key_id": "6743101227925504"
+    },
+    "washing machine": {
+      "confidence": 0.87942564,
+      "key_id": "5853800701100032"
+    },
+    "waterslide": {
+      "confidence": 0.9834933,
+      "key_id": "5958693180932096"
+    },
+    "wheel": {
+      "confidence": 0.85054237,
+      "key_id": "6717663613026304"
+    },
+    "windmill": {
+      "confidence": 0.9373711,
+      "key_id": "5505485887242240"
+    },
+    "wine bottle": {
+      "confidence": 0.87585354,
+      "key_id": "5344588942278656"
+    },
+    "wine glass": {
+      "confidence": 0.9938118,
+      "key_id": "4768718955479040"
+    },
+    "zebra": {
+      "confidence": 0.9991381,
+      "key_id": "6240213758115840"
+    },
+    "zigzag": {
+      "confidence": 0.81454337,
+      "key_id": "6534770248908800"
+    }
+  },
+  "QUICK_DRAW_345": {
+    "aircraft carrier": {
+      "confidence": 0.89140046,
+      "key_id": "5642375248478208"
+    },
+    "airplane": {
+      "confidence": 0.88049006,
+      "key_id": "5643224746033152"
+    },
+    "alarm clock": {
+      "confidence": 0.99315536,
+      "key_id": "5159910851477504"
+    },
+    "ambulance": {
+      "confidence": 0.9883299,
+      "key_id": "4579179817336832"
+    },
+    "angel": {
+      "confidence": 0.9999451,
+      "key_id": "6665588124418048"
+    },
+    "animal migration": {
+      "confidence": 0.80895185,
+      "key_id": "4975017072787456"
+    },
+    "ant": {
+      "confidence": 0.9985483,
+      "key_id": "5421013154136064"
+    },
+    "anvil": {
+      "confidence": 0.999562,
+      "key_id": "5355190515400704"
+    },
+    "apple": {
+      "confidence": 0.9988629,
+      "key_id": "4663477023014912"
+    },
+    "arm": {
+      "confidence": 0.99616474,
+      "key_id": "5065871099691008"
+    },
+    "asparagus": {
+      "confidence": 0.9804989,
+      "key_id": "5797751038148608"
+    },
+    "axe": {
+      "confidence": 0.9998853,
+      "key_id": "5344373355053056"
+    },
+    "backpack": {
+      "confidence": 0.999083,
+      "key_id": "5043035513552896"
+    },
+    "banana": {
+      "confidence": 0.96124196,
+      "key_id": "4950117624840192"
+    },
+    "bandage": {
+      "confidence": 0.9973299,
+      "key_id": "5599995782758400"
+    },
+    "barn": {
+      "confidence": 0.8288607,
+      "key_id": "5499328493780992"
+    },
+    "baseball": {
+      "confidence": 0.92967755,
+      "key_id": "5001461287092224"
+    },
+    "baseball bat": {
+      "confidence": 0.99783653,
+      "key_id": "5442464557039616"
+    },
+    "basket": {
+      "confidence": 0.99661237,
+      "key_id": "5328028487909376"
+    },
+    "basketball": {
+      "confidence": 0.99423385,
+      "key_id": "5753754068451328"
+    },
+    "bat": {
+      "confidence": 0.91843355,
+      "key_id": "6589479475216384"
+    },
+    "bathtub": {
+      "confidence": 0.8207154,
+      "key_id": "5595740464218112"
+    },
+    "beach": {
+      "confidence": 0.99476284,
+      "key_id": "6151363501228032"
+    },
+    "bear": {
+      "confidence": 0.8441584,
+      "key_id": "5769537922269184"
+    },
+    "beard": {
+      "confidence": 0.89496297,
+      "key_id": "6481366256451584"
+    },
+    "bed": {
+      "confidence": 0.9797095,
+      "key_id": "6744954825080832"
+    },
+    "bee": {
+      "confidence": 0.9971476,
+      "key_id": "4558220662145024"
+    },
+    "belt": {
+      "confidence": 0.9223494,
+      "key_id": "6267244369674240"
+    },
+    "bench": {
+      "confidence": 0.94631314,
+      "key_id": "5906426784382976"
+    },
+    "bicycle": {
+      "confidence": 0.96855754,
+      "key_id": "6426650621247488"
+    },
+    "binoculars": {
+      "confidence": 0.99992436,
+      "key_id": "5652401094656000"
+    },
+    "bird": {
+      "confidence": 0.8257228,
+      "key_id": "5373221698273280"
+    },
+    "birthday cake": {
+      "confidence": 0.81667674,
+      "key_id": "5320056122638336"
+    },
+    "blackberry": {
+      "confidence": 0.9852082,
+      "key_id": "6706825900589056"
+    },
+    "blueberry": {
+      "confidence": 0.80587393,
+      "key_id": "6382699784699904"
+    },
+    "book": {
+      "confidence": 0.91380763,
+      "key_id": "6181511223050240"
+    },
+    "boomerang": {
+      "confidence": 0.99970126,
+      "key_id": "6571075527770112"
+    },
+    "bottlecap": {
+      "confidence": 0.9817726,
+      "key_id": "5328341601091584"
+    },
+    "bowtie": {
+      "confidence": 0.9945135,
+      "key_id": "6041848546066432"
+    },
+    "bracelet": {
+      "confidence": 0.8134429,
+      "key_id": "5129794490466304"
+    },
+    "brain": {
+      "confidence": 0.9565975,
+      "key_id": "6357631893504000"
+    },
+    "bread": {
+      "confidence": 0.9641252,
+      "key_id": "6004991254855680"
+    },
+    "bridge": {
+      "confidence": 0.98701507,
+      "key_id": "5168157343875072"
+    },
+    "broccoli": {
+      "confidence": 0.9434467,
+      "key_id": "6631718196871168"
+    },
+    "broom": {
+      "confidence": 0.9488296,
+      "key_id": "5613327394799616"
+    },
+    "bucket": {
+      "confidence": 0.87678134,
+      "key_id": "4550654909480960"
+    },
+    "bulldozer": {
+      "confidence": 0.91877365,
+      "key_id": "4545113697026048"
+    },
+    "bus": {
+      "confidence": 0.8501398,
+      "key_id": "6382505303212032"
+    },
+    "bush": {
+      "confidence": 0.8920397,
+      "key_id": "5119310693400576"
+    },
+    "butterfly": {
+      "confidence": 0.9999894,
+      "key_id": "4817223078117376"
+    },
+    "cactus": {
+      "confidence": 0.9997207,
+      "key_id": "6115656804073472"
+    },
+    "cake": {
+      "confidence": 0.8880499,
+      "key_id": "5148935284850688"
+    },
+    "calculator": {
+      "confidence": 0.99493665,
+      "key_id": "5022512045883392"
+    },
+    "calendar": {
+      "confidence": 0.8825209,
+      "key_id": "5627062452748288"
+    },
+    "camel": {
+      "confidence": 0.9999827,
+      "key_id": "6581602622636032"
+    },
+    "camera": {
+      "confidence": 0.9877157,
+      "key_id": "6188402061869056"
+    },
+    "camouflage": {
+      "confidence": 0.9847196,
+      "key_id": "4994950099894272"
+    },
+    "campfire": {
+      "confidence": 0.9987645,
+      "key_id": "4987164532146176"
+    },
+    "candle": {
+      "confidence": 0.9794635,
+      "key_id": "5858136034377728"
+    },
+    "cannon": {
+      "confidence": 0.99982893,
+      "key_id": "5429533144514560"
+    },
+    "canoe": {
+      "confidence": 0.95666444,
+      "key_id": "4875488352796672"
+    },
+    "car": {
+      "confidence": 0.94313055,
+      "key_id": "6557111481794560"
+    },
+    "carrot": {
+      "confidence": 0.8711412,
+      "key_id": "5801895438319616"
+    },
+    "castle": {
+      "confidence": 0.9814957,
+      "key_id": "6454722158395392"
+    },
+    "cat": {
+      "confidence": 0.98998916,
+      "key_id": "5201136883597312"
+    },
+    "ceiling fan": {
+      "confidence": 0.8085939,
+      "key_id": "6050081411170304"
+    },
+    "cell phone": {
+      "confidence": 0.8211653,
+      "key_id": "5633848211668992"
+    },
+    "cello": {
+      "confidence": 0.85034454,
+      "key_id": "4851547756298240"
+    },
+    "chair": {
+      "confidence": 0.8449915,
+      "key_id": "5659341594034176"
+    },
+    "chandelier": {
+      "confidence": 0.994519,
+      "key_id": "4702216621391872"
+    },
+    "church": {
+      "confidence": 0.93439674,
+      "key_id": "4890301275570176"
+    },
+    "circle": {
+      "confidence": 0.90852123,
+      "key_id": "6175027131056128"
+    },
+    "clarinet": {
+      "confidence": 0.83144814,
+      "key_id": "6125622386491392"
+    },
+    "clock": {
+      "confidence": 0.9947834,
+      "key_id": "4636626430984192"
+    },
+    "cloud": {
+      "confidence": 0.9706287,
+      "key_id": "4791745197899776"
+    },
+    "coffee cup": {
+      "confidence": 0.9042474,
+      "key_id": "5312588634128384"
+    },
+    "compass": {
+      "confidence": 0.96935797,
+      "key_id": "4983512635539456"
+    },
+    "computer": {
+      "confidence": 0.82664186,
+      "key_id": "5917416368373760"
+    },
+    "cookie": {
+      "confidence": 0.9266646,
+      "key_id": "5546319412199424"
+    },
+    "cooler": {
+      "confidence": 0.8762754,
+      "key_id": "5113144919719936"
+    },
+    "couch": {
+      "confidence": 0.8661179,
+      "key_id": "6458812712091648"
+    },
+    "cow": {
+      "confidence": 0.88842326,
+      "key_id": "5347693347995648"
+    },
+    "crab": {
+      "confidence": 0.999451,
+      "key_id": "4988853075050496"
+    },
+    "crayon": {
+      "confidence": 0.83730453,
+      "key_id": "6396771322298368"
+    },
+    "crocodile": {
+      "confidence": 0.97078407,
+      "key_id": "5358777853280256"
+    },
+    "crown": {
+      "confidence": 0.99920475,
+      "key_id": "6650947604316160"
+    },
+    "cruise ship": {
+      "confidence": 0.8042435,
+      "key_id": "5910687496798208"
+    },
+    "cup": {
+      "confidence": 0.84982693,
+      "key_id": "4792342953328640"
+    },
+    "diamond": {
+      "confidence": 0.99905795,
+      "key_id": "5166820468195328"
+    },
+    "dishwasher": {
+      "confidence": 0.93423176,
+      "key_id": "5149630729814016"
+    },
+    "diving board": {
+      "confidence": 0.892188,
+      "key_id": "5584815887745024"
+    },
+    "dog": {
+      "confidence": 0.91023755,
+      "key_id": "6718004173733888"
+    },
+    "dolphin": {
+      "confidence": 0.99876255,
+      "key_id": "5274183623770112"
+    },
+    "donut": {
+      "confidence": 0.9984317,
+      "key_id": "5506373230002176"
+    },
+    "door": {
+      "confidence": 0.99528927,
+      "key_id": "4769317700763648"
+    },
+    "dragon": {
+      "confidence": 0.90723187,
+      "key_id": "6289533857431552"
+    },
+    "dresser": {
+      "confidence": 0.9985482,
+      "key_id": "6320925102309376"
+    },
+    "drill": {
+      "confidence": 0.9960782,
+      "key_id": "4712860473098240"
+    },
+    "drums": {
+      "confidence": 0.99799013,
+      "key_id": "4587224731484160"
+    },
+    "duck": {
+      "confidence": 0.839496,
+      "key_id": "4624651256856576"
+    },
+    "dumbbell": {
+      "confidence": 0.99860895,
+      "key_id": "4999362444787712"
+    },
+    "ear": {
+      "confidence": 0.9999053,
+      "key_id": "6546034337513472"
+    },
+    "elbow": {
+      "confidence": 0.933651,
+      "key_id": "6540890107543552"
+    },
+    "elephant": {
+      "confidence": 0.9954885,
+      "key_id": "6203124249264128"
+    },
+    "envelope": {
+      "confidence": 0.94762874,
+      "key_id": "4983724129124352"
+    },
+    "eraser": {
+      "confidence": 0.98905134,
+      "key_id": "5974761022685184"
+    },
+    "eye": {
+      "confidence": 0.9998856,
+      "key_id": "5594014336155648"
+    },
+    "eyeglasses": {
+      "confidence": 0.9995174,
+      "key_id": "4516559093497856"
+    },
+    "face": {
+      "confidence": 0.8022236,
+      "key_id": "5152530285723648"
+    },
+    "fan": {
+      "confidence": 0.98405105,
+      "key_id": "6090246389235712"
+    },
+    "feather": {
+      "confidence": 0.82289153,
+      "key_id": "5136567419011072"
+    },
+    "fence": {
+      "confidence": 0.9919126,
+      "key_id": "6465072190717952"
+    },
+    "finger": {
+      "confidence": 0.8890157,
+      "key_id": "5647081626664960"
+    },
+    "fire hydrant": {
+      "confidence": 0.9987285,
+      "key_id": "6603897344884736"
+    },
+    "fireplace": {
+      "confidence": 0.99866086,
+      "key_id": "5700059716911104"
+    },
+    "firetruck": {
+      "confidence": 0.9962626,
+      "key_id": "5116370842812416"
+    },
+    "fish": {
+      "confidence": 0.9953441,
+      "key_id": "5385703221362688"
+    },
+    "flamingo": {
+      "confidence": 0.9916602,
+      "key_id": "5920408584847360"
+    },
+    "flashlight": {
+      "confidence": 0.9913392,
+      "key_id": "5005830493569024"
+    },
+    "flip flops": {
+      "confidence": 0.9992311,
+      "key_id": "6538133376073728"
+    },
+    "floor lamp": {
+      "confidence": 0.9965336,
+      "key_id": "5619908815618048"
+    },
+    "flower": {
+      "confidence": 0.8455921,
+      "key_id": "5229761800437760"
+    },
+    "flying saucer": {
+      "confidence": 0.9866319,
+      "key_id": "4910366695882752"
+    },
+    "foot": {
+      "confidence": 0.9183499,
+      "key_id": "5395310748631040"
+    },
+    "fork": {
+      "confidence": 0.9998755,
+      "key_id": "4972229035032576"
+    },
+    "frog": {
+      "confidence": 0.9852215,
+      "key_id": "5835124874674176"
+    },
+    "frying pan": {
+      "confidence": 0.97300476,
+      "key_id": "6357268096352256"
+    },
+    "garden": {
+      "confidence": 0.9997275,
+      "key_id": "6601689580699648"
+    },
+    "garden hose": {
+      "confidence": 0.8972748,
+      "key_id": "6001579704451072"
+    },
+    "giraffe": {
+      "confidence": 0.9965499,
+      "key_id": "5747753718120448"
+    },
+    "goatee": {
+      "confidence": 0.99439585,
+      "key_id": "6253287890223104"
+    },
+    "golf club": {
+      "confidence": 0.87147427,
+      "key_id": "6515822719664128"
+    },
+    "grapes": {
+      "confidence": 0.8320104,
+      "key_id": "6617529151651840"
+    },
+    "grass": {
+      "confidence": 0.9982622,
+      "key_id": "5982873142165504"
+    },
+    "guitar": {
+      "confidence": 0.90654016,
+      "key_id": "6676810307731456"
+    },
+    "hamburger": {
+      "confidence": 0.93887174,
+      "key_id": "5489371572600832"
+    },
+    "hammer": {
+      "confidence": 0.91040397,
+      "key_id": "6312195262513152"
+    },
+    "hand": {
+      "confidence": 0.98364556,
+      "key_id": "5903859719340032"
+    },
+    "harp": {
+      "confidence": 0.9970177,
+      "key_id": "6118411513888768"
+    },
+    "hat": {
+      "confidence": 0.9965772,
+      "key_id": "5026092974866432"
+    },
+    "headphones": {
+      "confidence": 0.9999334,
+      "key_id": "6169414611238912"
+    },
+    "hedgehog": {
+      "confidence": 0.99978566,
+      "key_id": "6330100159086592"
+    },
+    "helicopter": {
+      "confidence": 0.99734724,
+      "key_id": "5262373503893504"
+    },
+    "helmet": {
+      "confidence": 0.9968005,
+      "key_id": "5869333232222208"
+    },
+    "hexagon": {
+      "confidence": 0.94871664,
+      "key_id": "4509550780612608"
+    },
+    "hockey puck": {
+      "confidence": 0.8719675,
+      "key_id": "4825202707922944"
+    },
+    "hockey stick": {
+      "confidence": 0.95625263,
+      "key_id": "5889283091070976"
+    },
+    "horse": {
+      "confidence": 0.92485124,
+      "key_id": "5717083633483776"
+    },
+    "hospital": {
+      "confidence": 0.9844994,
+      "key_id": "4689297024221184"
+    },
+    "hot air balloon": {
+      "confidence": 0.9981175,
+      "key_id": "4851319263199232"
+    },
+    "hot dog": {
+      "confidence": 0.9254057,
+      "key_id": "4833906962464768"
+    },
+    "hot tub": {
+      "confidence": 0.91777253,
+      "key_id": "5352332600541184"
+    },
+    "hourglass": {
+      "confidence": 0.9998391,
+      "key_id": "4922317173948416"
+    },
+    "house": {
+      "confidence": 0.99936765,
+      "key_id": "5180077299990528"
+    },
+    "house plant": {
+      "confidence": 0.9972497,
+      "key_id": "5546137161302016"
+    },
+    "hurricane": {
+      "confidence": 0.9729521,
+      "key_id": "5106520381456384"
+    },
+    "ice cream": {
+      "confidence": 0.9996718,
+      "key_id": "6168769023967232"
+    },
+    "jacket": {
+      "confidence": 0.9877401,
+      "key_id": "5577310759550976"
+    },
+    "jail": {
+      "confidence": 0.92403144,
+      "key_id": "4620620249694208"
+    },
+    "kangaroo": {
+      "confidence": 0.99979395,
+      "key_id": "5544332939493376"
+    },
+    "key": {
+      "confidence": 0.97505087,
+      "key_id": "5924545036812288"
+    },
+    "keyboard": {
+      "confidence": 0.8450054,
+      "key_id": "5071936751140864"
+    },
+    "knee": {
+      "confidence": 0.89095825,
+      "key_id": "5490708884488192"
+    },
+    "knife": {
+      "confidence": 0.991188,
+      "key_id": "6666260605566976"
+    },
+    "ladder": {
+      "confidence": 0.9962675,
+      "key_id": "4656152342167552"
+    },
+    "lantern": {
+      "confidence": 0.9438827,
+      "key_id": "6347477596766208"
+    },
+    "laptop": {
+      "confidence": 0.90437305,
+      "key_id": "4914177502085120"
+    },
+    "leaf": {
+      "confidence": 0.97272867,
+      "key_id": "6346088359395328"
+    },
+    "leg": {
+      "confidence": 0.91119397,
+      "key_id": "5438469880938496"
+    },
+    "light bulb": {
+      "confidence": 0.98774314,
+      "key_id": "4999702888054784"
+    },
+    "lighter": {
+      "confidence": 0.99976116,
+      "key_id": "6472948342849536"
+    },
+    "lighthouse": {
+      "confidence": 0.9995278,
+      "key_id": "4515536253747200"
+    },
+    "lightning": {
+      "confidence": 0.9935311,
+      "key_id": "5331986870697984"
+    },
+    "line": {
+      "confidence": 0.99998343,
+      "key_id": "5859843703308288"
+    },
+    "lion": {
+      "confidence": 0.99886346,
+      "key_id": "5119240698855424"
+    },
+    "lipstick": {
+      "confidence": 0.9916598,
+      "key_id": "6100521775529984"
+    },
+    "lobster": {
+      "confidence": 0.99184644,
+      "key_id": "5210007572316160"
+    },
+    "lollipop": {
+      "confidence": 0.99927765,
+      "key_id": "5361063753154560"
+    },
+    "mailbox": {
+      "confidence": 0.9918602,
+      "key_id": "5152118656729088"
+    },
+    "map": {
+      "confidence": 0.990108,
+      "key_id": "5812237551796224"
+    },
+    "marker": {
+      "confidence": 0.832333,
+      "key_id": "5208193565196288"
+    },
+    "matches": {
+      "confidence": 0.9785418,
+      "key_id": "5720223413960704"
+    },
+    "megaphone": {
+      "confidence": 0.8835833,
+      "key_id": "6111940801724416"
+    },
+    "mermaid": {
+      "confidence": 0.9999253,
+      "key_id": "5347241738895360"
+    },
+    "microphone": {
+      "confidence": 0.99076647,
+      "key_id": "6414432445923328"
+    },
+    "microwave": {
+      "confidence": 0.9904401,
+      "key_id": "5736884426768384"
+    },
+    "monkey": {
+      "confidence": 0.981744,
+      "key_id": "5566648650039296"
+    },
+    "moon": {
+      "confidence": 0.92452365,
+      "key_id": "5431885159202816"
+    },
+    "mosquito": {
+      "confidence": 0.98606575,
+      "key_id": "5232112221290496"
+    },
+    "motorbike": {
+      "confidence": 0.87965256,
+      "key_id": "5528787292782592"
+    },
+    "mountain": {
+      "confidence": 0.9308773,
+      "key_id": "4785433525354496"
+    },
+    "mouse": {
+      "confidence": 0.8198371,
+      "key_id": "5598062376386560"
+    },
+    "moustache": {
+      "confidence": 0.99618834,
+      "key_id": "6431477963161600"
+    },
+    "mouth": {
+      "confidence": 0.8833662,
+      "key_id": "5362868608303104"
+    },
+    "mug": {
+      "confidence": 0.8973346,
+      "key_id": "4627608597692416"
+    },
+    "mushroom": {
+      "confidence": 0.9904667,
+      "key_id": "6546656201801728"
+    },
+    "nail": {
+      "confidence": 0.99889886,
+      "key_id": "4571667114229760"
+    },
+    "necklace": {
+      "confidence": 0.99995977,
+      "key_id": "5542184314994688"
+    },
+    "nose": {
+      "confidence": 0.96555865,
+      "key_id": "6094501456117760"
+    },
+    "ocean": {
+      "confidence": 0.8434432,
+      "key_id": "5858891499831296"
+    },
+    "octagon": {
+      "confidence": 0.8528921,
+      "key_id": "5040862427873280"
+    },
+    "octopus": {
+      "confidence": 0.97758645,
+      "key_id": "5419213730611200"
+    },
+    "onion": {
+      "confidence": 0.98221755,
+      "key_id": "6627484600631296"
+    },
+    "oven": {
+      "confidence": 0.93850636,
+      "key_id": "6239208718991360"
+    },
+    "owl": {
+      "confidence": 0.94484633,
+      "key_id": "6329943778656256"
+    },
+    "paint can": {
+      "confidence": 0.9350619,
+      "key_id": "5165563800190976"
+    },
+    "paintbrush": {
+      "confidence": 0.9999069,
+      "key_id": "4661443515383808"
+    },
+    "palm tree": {
+      "confidence": 0.9899763,
+      "key_id": "6571731718242304"
+    },
+    "panda": {
+      "confidence": 0.9992673,
+      "key_id": "5453565080371200"
+    },
+    "pants": {
+      "confidence": 0.9931897,
+      "key_id": "6587965952229376"
+    },
+    "paper clip": {
+      "confidence": 0.9996218,
+      "key_id": "6121990521880576"
+    },
+    "parachute": {
+      "confidence": 0.9999941,
+      "key_id": "6439590887948288"
+    },
+    "parrot": {
+      "confidence": 0.8785386,
+      "key_id": "4842827324325888"
+    },
+    "passport": {
+      "confidence": 0.97355855,
+      "key_id": "4555110086606848"
+    },
+    "peanut": {
+      "confidence": 0.9447643,
+      "key_id": "5168642721316864"
+    },
+    "pear": {
+      "confidence": 0.97603184,
+      "key_id": "5696968749744128"
+    },
+    "peas": {
+      "confidence": 0.9949276,
+      "key_id": "6713666005106688"
+    },
+    "pencil": {
+      "confidence": 0.80161,
+      "key_id": "5259285556625408"
+    },
+    "penguin": {
+      "confidence": 0.9961522,
+      "key_id": "5515150985527296"
+    },
+    "piano": {
+      "confidence": 0.9819599,
+      "key_id": "5098027201069056"
+    },
+    "pickup truck": {
+      "confidence": 0.80923796,
+      "key_id": "6058061682704384"
+    },
+    "picture frame": {
+      "confidence": 0.8078807,
+      "key_id": "4742230101196800"
+    },
+    "pig": {
+      "confidence": 0.9964132,
+      "key_id": "6225622663692288"
+    },
+    "pillow": {
+      "confidence": 0.89297885,
+      "key_id": "4837249373962240"
+    },
+    "pineapple": {
+      "confidence": 0.99990934,
+      "key_id": "5445337957269504"
+    },
+    "pizza": {
+      "confidence": 0.9964246,
+      "key_id": "5383644388524032"
+    },
+    "pliers": {
+      "confidence": 0.928291,
+      "key_id": "5223739232878592"
+    },
+    "police car": {
+      "confidence": 0.9932271,
+      "key_id": "6057988500488192"
+    },
+    "pond": {
+      "confidence": 0.9324346,
+      "key_id": "4895970212970496"
+    },
+    "pool": {
+      "confidence": 0.83786887,
+      "key_id": "4842694855622656"
+    },
+    "popsicle": {
+      "confidence": 0.9991788,
+      "key_id": "5267945372516352"
+    },
+    "postcard": {
+      "confidence": 0.99638253,
+      "key_id": "6087031316807680"
+    },
+    "potato": {
+      "confidence": 0.9975361,
+      "key_id": "6103779269148672"
+    },
+    "power outlet": {
+      "confidence": 0.999965,
+      "key_id": "4958302087675904"
+    },
+    "purse": {
+      "confidence": 0.99342424,
+      "key_id": "6188230531612672"
+    },
+    "rabbit": {
+      "confidence": 0.9965017,
+      "key_id": "6529761427849216"
+    },
+    "raccoon": {
+      "confidence": 0.9393905,
+      "key_id": "6720846401896448"
+    },
+    "radio": {
+      "confidence": 0.93167436,
+      "key_id": "4862377948348416"
+    },
+    "rain": {
+      "confidence": 0.9978255,
+      "key_id": "5897326906310656"
+    },
+    "rainbow": {
+      "confidence": 0.9981546,
+      "key_id": "4600770617933824"
+    },
+    "rake": {
+      "confidence": 0.99187934,
+      "key_id": "5682184599896064"
+    },
+    "remote control": {
+      "confidence": 0.941729,
+      "key_id": "4674110070194176"
+    },
+    "rhinoceros": {
+      "confidence": 0.9987724,
+      "key_id": "5456453932417024"
+    },
+    "rifle": {
+      "confidence": 0.95149064,
+      "key_id": "6719699326861312"
+    },
+    "river": {
+      "confidence": 0.9791498,
+      "key_id": "6070764249808896"
+    },
+    "roller coaster": {
+      "confidence": 0.8584137,
+      "key_id": "6538378709303296"
+    },
+    "rollerskates": {
+      "confidence": 0.99925596,
+      "key_id": "6296041190064128"
+    },
+    "sailboat": {
+      "confidence": 0.9968524,
+      "key_id": "4866143812583424"
+    },
+    "sandwich": {
+      "confidence": 0.8758273,
+      "key_id": "5801650402885632"
+    },
+    "saw": {
+      "confidence": 0.98457515,
+      "key_id": "5213773029703680"
+    },
+    "saxophone": {
+      "confidence": 0.99177027,
+      "key_id": "4933946280247296"
+    },
+    "school bus": {
+      "confidence": 0.80306184,
+      "key_id": "5548302009368576"
+    },
+    "scissors": {
+      "confidence": 0.9987715,
+      "key_id": "5563975552991232"
+    },
+    "scorpion": {
+      "confidence": 0.98645276,
+      "key_id": "5212908118081536"
+    },
+    "screwdriver": {
+      "confidence": 0.8823175,
+      "key_id": "5429199747678208"
+    },
+    "sea turtle": {
+      "confidence": 0.99716496,
+      "key_id": "6207224751849472"
+    },
+    "see saw": {
+      "confidence": 0.9949097,
+      "key_id": "6372388910399488"
+    },
+    "shark": {
+      "confidence": 0.96861964,
+      "key_id": "6493305409896448"
+    },
+    "sheep": {
+      "confidence": 0.99083155,
+      "key_id": "5221191063175168"
+    },
+    "shoe": {
+      "confidence": 0.9457267,
+      "key_id": "4520343513333760"
+    },
+    "shorts": {
+      "confidence": 0.91507137,
+      "key_id": "6527602535694336"
+    },
+    "shovel": {
+      "confidence": 0.9927687,
+      "key_id": "5441239484727296"
+    },
+    "sink": {
+      "confidence": 0.9941982,
+      "key_id": "5799373600456704"
+    },
+    "skateboard": {
+      "confidence": 0.9998614,
+      "key_id": "5489666394423296"
+    },
+    "skull": {
+      "confidence": 0.9994677,
+      "key_id": "4539639392108544"
+    },
+    "skyscraper": {
+      "confidence": 0.8848648,
+      "key_id": "5158592195854336"
+    },
+    "sleeping bag": {
+      "confidence": 0.88882214,
+      "key_id": "6219723643551744"
+    },
+    "smiley face": {
+      "confidence": 0.9874882,
+      "key_id": "5330433904476160"
+    },
+    "snail": {
+      "confidence": 0.99940354,
+      "key_id": "5657097159049216"
+    },
+    "snake": {
+      "confidence": 0.9753257,
+      "key_id": "5821025994407936"
+    },
+    "snorkel": {
+      "confidence": 0.9990922,
+      "key_id": "4551917948633088"
+    },
+    "snowflake": {
+      "confidence": 0.9939787,
+      "key_id": "5101307587198976"
+    },
+    "snowman": {
+      "confidence": 0.9902708,
+      "key_id": "4649154502459392"
+    },
+    "soccer ball": {
+      "confidence": 0.9853078,
+      "key_id": "5640145120264192"
+    },
+    "sock": {
+      "confidence": 0.99295676,
+      "key_id": "4510394745880576"
+    },
+    "speedboat": {
+      "confidence": 0.9509908,
+      "key_id": "4580887406575616"
+    },
+    "spider": {
+      "confidence": 0.9566841,
+      "key_id": "6405633735655424"
+    },
+    "spoon": {
+      "confidence": 0.89856344,
+      "key_id": "6004678405914624"
+    },
+    "spreadsheet": {
+      "confidence": 0.8907242,
+      "key_id": "6165039314632704"
+    },
+    "square": {
+      "confidence": 0.9944054,
+      "key_id": "4849415737049088"
+    },
+    "squiggle": {
+      "confidence": 0.95526,
+      "key_id": "5937841320230912"
+    },
+    "squirrel": {
+      "confidence": 0.9998981,
+      "key_id": "6030230005219328"
+    },
+    "stairs": {
+      "confidence": 0.99912304,
+      "key_id": "4749971221905408"
+    },
+    "star": {
+      "confidence": 0.99800336,
+      "key_id": "4624556264259584"
+    },
+    "steak": {
+      "confidence": 0.84541035,
+      "key_id": "6484192231686144"
+    },
+    "stereo": {
+      "confidence": 0.88284355,
+      "key_id": "4524426404036608"
+    },
+    "stethoscope": {
+      "confidence": 0.99332315,
+      "key_id": "5940792512217088"
+    },
+    "stitches": {
+      "confidence": 0.99987817,
+      "key_id": "4707748220502016"
+    },
+    "stop sign": {
+      "confidence": 0.99999696,
+      "key_id": "5703037202989056"
+    },
+    "stove": {
+      "confidence": 0.9020413,
+      "key_id": "5769854625775616"
+    },
+    "strawberry": {
+      "confidence": 0.9996488,
+      "key_id": "5245454184873984"
+    },
+    "streetlight": {
+      "confidence": 0.8591769,
+      "key_id": "5340539593424896"
+    },
+    "string bean": {
+      "confidence": 0.9774218,
+      "key_id": "5727116781944832"
+    },
+    "submarine": {
+      "confidence": 0.9968872,
+      "key_id": "5818402708914176"
+    },
+    "suitcase": {
+      "confidence": 0.99317175,
+      "key_id": "6087742855315456"
+    },
+    "sun": {
+      "confidence": 0.99214286,
+      "key_id": "5712076074909696"
+    },
+    "swan": {
+      "confidence": 0.99096406,
+      "key_id": "5771933759045632"
+    },
+    "sweater": {
+      "confidence": 0.9704059,
+      "key_id": "5959907197059072"
+    },
+    "swing set": {
+      "confidence": 0.99952334,
+      "key_id": "4527001002049536"
+    },
+    "sword": {
+      "confidence": 0.99985385,
+      "key_id": "5041545646440448"
+    },
+    "syringe": {
+      "confidence": 0.9872014,
+      "key_id": "6607497718661120"
+    },
+    "t-shirt": {
+      "confidence": 0.9518715,
+      "key_id": "6743221721890816"
+    },
+    "table": {
+      "confidence": 0.99484086,
+      "key_id": "5166460039069696"
+    },
+    "teapot": {
+      "confidence": 0.9887997,
+      "key_id": "4699508627734528"
+    },
+    "teddy-bear": {
+      "confidence": 0.9532949,
+      "key_id": "5483398543966208"
+    },
+    "telephone": {
+      "confidence": 0.999893,
+      "key_id": "5432090059341824"
+    },
+    "television": {
+      "confidence": 0.9881247,
+      "key_id": "6141147657273344"
+    },
+    "tennis racquet": {
+      "confidence": 0.99708456,
+      "key_id": "4939011221094400"
+    },
+    "tent": {
+      "confidence": 0.9991399,
+      "key_id": "5718676957298688"
+    },
+    "the eiffel tower": {
+      "confidence": 0.93589264,
+      "key_id": "5027286841556992"
+    },
+    "the great wall of china": {
+      "confidence": 0.9374234,
+      "key_id": "4943048578433024"
+    },
+    "the mona lisa": {
+      "confidence": 0.99866503,
+      "key_id": "4748921119178752"
+    },
+    "tiger": {
+      "confidence": 0.97155607,
+      "key_id": "5623037611212800"
+    },
+    "toaster": {
+      "confidence": 0.99751204,
+      "key_id": "4834327785373696"
+    },
+    "toe": {
+      "confidence": 0.98719186,
+      "key_id": "5832712264876032"
+    },
+    "toilet": {
+      "confidence": 0.98139393,
+      "key_id": "4976801799471104"
+    },
+    "tooth": {
+      "confidence": 0.99915946,
+      "key_id": "6721672851750912"
+    },
+    "toothbrush": {
+      "confidence": 0.8027801,
+      "key_id": "6476590856798208"
+    },
+    "toothpaste": {
+      "confidence": 0.80289555,
+      "key_id": "5271217747525632"
+    },
+    "tornado": {
+      "confidence": 0.8689867,
+      "key_id": "5020724370604032"
+    },
+    "tractor": {
+      "confidence": 0.99127924,
+      "key_id": "4543922971869184"
+    },
+    "traffic light": {
+      "confidence": 0.9984869,
+      "key_id": "5610554544619520"
+    },
+    "train": {
+      "confidence": 0.87208045,
+      "key_id": "4710782715559936"
+    },
+    "tree": {
+      "confidence": 0.99527353,
+      "key_id": "6718527320883200"
+    },
+    "triangle": {
+      "confidence": 0.99115413,
+      "key_id": "5283763971948544"
+    },
+    "trombone": {
+      "confidence": 0.94660664,
+      "key_id": "5020720214048768"
+    },
+    "truck": {
+      "confidence": 0.81342566,
+      "key_id": "4809148812230656"
+    },
+    "trumpet": {
+      "confidence": 0.807565,
+      "key_id": "5160372006813696"
+    },
+    "umbrella": {
+      "confidence": 0.9615868,
+      "key_id": "4916738481192960"
+    },
+    "underwear": {
+      "confidence": 0.9993879,
+      "key_id": "5526296048173056"
+    },
+    "van": {
+      "confidence": 0.8374094,
+      "key_id": "4584597650145280"
+    },
+    "vase": {
+      "confidence": 0.99638873,
+      "key_id": "5263944287518720"
+    },
+    "violin": {
+      "confidence": 0.8905438,
+      "key_id": "4916791035822080"
+    },
+    "washing machine": {
+      "confidence": 0.84122384,
+      "key_id": "5853800701100032"
+    },
+    "watermelon": {
+      "confidence": 0.9998519,
+      "key_id": "6075244605341696"
+    },
+    "waterslide": {
+      "confidence": 0.97238696,
+      "key_id": "5597536431636480"
+    },
+    "whale": {
+      "confidence": 0.96720415,
+      "key_id": "5139168395001856"
+    },
+    "wheel": {
+      "confidence": 0.9993272,
+      "key_id": "6717663613026304"
+    },
+    "windmill": {
+      "confidence": 0.99938786,
+      "key_id": "5505485887242240"
+    },
+    "wine bottle": {
+      "confidence": 0.99736005,
+      "key_id": "5344588942278656"
+    },
+    "wine glass": {
+      "confidence": 0.9991918,
+      "key_id": "4768718955479040"
+    },
+    "wristwatch": {
+      "confidence": 0.99970317,
+      "key_id": "5213187655860224"
+    },
+    "yoga": {
+      "confidence": 0.89436895,
+      "key_id": "6615486626267136"
+    },
+    "zebra": {
+      "confidence": 0.98477185,
+      "key_id": "6240213758115840"
+    },
+    "zigzag": {
+      "confidence": 0.99611187,
+      "key_id": "6534770248908800"
+    }
+  }
+}

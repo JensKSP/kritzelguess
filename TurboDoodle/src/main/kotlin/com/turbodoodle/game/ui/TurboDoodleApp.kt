@@ -6,173 +6,100 @@
 package com.turbodoodle.game.ui
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.*
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.colorResource
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.core.content.edit
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation.compose.*
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.rememberNavController
 import com.turbodoodle.game.R
 import com.turbodoodle.game.data.HighScoreRepository
-import com.turbodoodle.game.data.HighScoreTable
 import com.turbodoodle.game.data.PlayerRepository
-import com.turbodoodle.game.game.*
+import com.turbodoodle.game.game.AppRoute
+import com.turbodoodle.game.game.GameState
+import com.turbodoodle.game.game.GameViewModel
 
 @Composable
-fun TurboDoodleApp(gameViewModel: GameViewModel) {
+internal fun TurboDoodleApp(gameViewModel: GameViewModel) {
     val state by gameViewModel.state.collectAsStateWithLifecycle()
-    val owner = LocalLifecycleOwner.current
     val context = LocalContext.current
-    val musicPreferences = remember { context.getSharedPreferences("audio", 0) }
-    val experiencePreferences = remember { context.getSharedPreferences("experience", 0) }
+    val preferences = rememberHomePreferences(gameViewModel)
     val highScoreRepository = remember { HighScoreRepository(context) }
     val playerRepository = remember { PlayerRepository(context) }
-    var showPlayerSetup by rememberSaveable { mutableStateOf(false) }
-    var highScores by remember { mutableStateOf(highScoreRepository.load()) }
-    var showHighScores by rememberSaveable { mutableStateOf(false) }
-    var handledSession by rememberSaveable { mutableLongStateOf(-1L) }
-    var musicEnabled by remember { mutableStateOf(musicPreferences.getBoolean("music_enabled", true)) }
-    var autoAdvanceSeconds by remember {
-        mutableIntStateOf(experiencePreferences.getInt("auto_advance_seconds", 0).takeIf { it in setOf(0, 3, 5) } ?: 0)
-    }
-    val music = remember { GameMusicController(context) }
+    var isShowPlayerSetup by rememberSaveable { mutableStateOf(false) }
+    val highScores = rememberGameScores(state, highScoreRepository)
+    val legacyScores = remember { highScoreRepository.loadLegacy() }
+    var isShowHighScores by rememberSaveable { mutableStateOf(false) }
     val nav = rememberNavController()
-    DisposableEffect(music) { onDispose { music.close() } }
-    LaunchedEffect(
-        state.route,
-        state.phase,
-        state.paused,
-        state.sessionId,
-        state.roundResults.size,
-        musicEnabled,
-    ) {
-        music.update(state, musicEnabled)
-    }
-    LaunchedEffect(state.phase, state.sessionId) {
-        if (state.phase == GamePhase.GameComplete && state.sessionId != handledSession) {
-            HighScoreTable.completedPlayerEntries(state).forEach { entry ->
-                if (HighScoreTable.qualifies(highScores, entry.score)) {
-                    highScores = highScoreRepository.submit(entry.name, entry.score, entry.details)
-                }
-            }
-            handledSession = state.sessionId
-        }
-    }
-    DisposableEffect(owner) {
-        fun update() = gameViewModel.setResumed(owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))
-        val observer = LifecycleEventObserver { _, _ -> update() }
-        owner.lifecycle.addObserver(observer)
-        update()
-        onDispose {
-            owner.lifecycle.removeObserver(observer)
-            gameViewModel.setResumed(false)
-        }
-    }
-    LaunchedEffect(state.route) {
-        if (nav.currentDestination?.route != state.route.name) {
-            nav.navigate(state.route.name) {
-                popUpTo(nav.graph.id) { inclusive = true }
-                launchSingleTop = true
-            }
-        }
-    }
-    var confirm by remember { mutableStateOf(false) }
+    GameMusicEffect(state, preferences.isMusicEnabled)
+    GameLifecycleEffect(gameViewModel)
+    GameNavigationEffect(state.route, nav)
+    var isConfirm by remember { mutableStateOf(false) }
     // Measured here rather than with BoxWithConstraints: subcomposing the NavHost would let the
     // route effect above run before the navigation graph exists.
     var rootSize by remember { mutableStateOf(IntSize.Zero) }
-    val wideDialogs =
-        with(LocalDensity.current) {
-            val width = rootSize.width.toDp()
-            val height = rootSize.height.toDp()
-            width >= 900.dp && height >= 560.dp && width > height
-        }
+    val isWideDialogs = useWideDialogs(rootSize)
     Surface(Modifier.fillMaxSize().onSizeChanged { rootSize = it }, color = MaterialTheme.colorScheme.background) {
         NavHost(nav, startDestination = AppRoute.Home.name, modifier = Modifier.safeDrawingPadding()) {
-            composable(AppRoute.Home.name) {
-                HomeScreen(
-                    state,
-                    { showPlayerSetup = true },
-                    gameViewModel::help,
-                    gameViewModel::about,
-                    { showHighScores = true },
-                    gameViewModel::setGuessTiming,
-                    gameViewModel::setRoundDuration,
-                    gameViewModel::setGameMode,
-                    musicEnabled,
-                    { enabled ->
-                        musicEnabled = enabled
-                        musicPreferences.edit { putBoolean("music_enabled", enabled) }
-                    },
-                    autoAdvanceSeconds,
-                    { seconds ->
-                        autoAdvanceSeconds = seconds
-                        experiencePreferences.edit { putInt("auto_advance_seconds", seconds) }
-                    },
-                )
-            }
-            composable(AppRoute.Help.name) { HowToPlayScreen(state.demo, gameViewModel::home) }
-            composable(AppRoute.About.name) { AboutScreen(gameViewModel::home) }
-            composable(AppRoute.Game.name) {
-                GameScreen(
-                    gameViewModel,
-                    highScores,
-                    autoAdvanceSeconds,
-                    onExit = { confirm = true },
-                    onHighScores = { showHighScores = true },
-                    onReplay = { showPlayerSetup = true },
-                )
-            }
+            gameRoutes(
+                state = state,
+                gameViewModel = gameViewModel,
+                highScores = highScores,
+                preferences = preferences,
+                actions =
+                    AppActions(
+                        onPlay = { isShowPlayerSetup = true },
+                        onHighScores = { isShowHighScores = true },
+                        onExit = { isConfirm = true },
+                    ),
+            )
         }
     }
     // Register after NavHost so Back always follows the session's explicit policy.
     BackHandler(state.route != AppRoute.Home) {
-        if (state.route == AppRoute.Game) confirm = true else gameViewModel.home()
+        if (state.route == AppRoute.Game) isConfirm = true else gameViewModel.home()
     }
-    if (confirm)
+    if (isConfirm) {
         EndGameDialog(
-            onDismiss = { confirm = false },
+            onDismiss = { isConfirm = false },
             onConfirm = {
-                confirm = false
+                isConfirm = false
                 gameViewModel.home()
             },
         )
-    if (state.error != null) ModelErrorDialog(state, gameViewModel)
-    if (showPlayerSetup) {
-        PlayerSetupDialog(
-            initial = playerRepository.load(),
-            onConfirm = { setup ->
-                playerRepository.save(setup)
-                showPlayerSetup = false
-                gameViewModel.playAgain(setup.activeNames)
-            },
-            onDismiss = { showPlayerSetup = false },
-        )
     }
-    if (showHighScores) {
-        HighScoresDialog(highScores, twoColumns = wideDialogs) { showHighScores = false }
+    if (state.error != null) ModelErrorDialog(state, gameViewModel)
+    if (isShowPlayerSetup) {
+        SavedPlayerSetup(playerRepository, onDismiss = { isShowPlayerSetup = false }) { names ->
+            isShowPlayerSetup = false
+            gameViewModel.playAgain(names)
+        }
+    }
+    if (isShowHighScores) {
+        HighScoresDialog(entries = highScores, legacyEntries = legacyScores, twoColumns = isWideDialogs) {
+            isShowHighScores = false
+        }
     }
 }
 
@@ -196,10 +123,11 @@ private fun ModelErrorDialog(state: GameState, gameViewModel: GameViewModel) {
         confirmButton = {
             Column {
                 TextButton(onClick = gameViewModel::retry) { Text(stringResource(R.string.retry)) }
-                if (state.allowDemo)
+                if (state.isDemoAllowed) {
                     TextButton(onClick = gameViewModel::continueInDemo) {
                         Text(stringResource(R.string.continue_demo))
                     }
+                }
             }
         },
         dismissButton = { TextButton(onClick = gameViewModel::home) { Text(stringResource(R.string.home)) } },
@@ -207,234 +135,32 @@ private fun ModelErrorDialog(state: GameState, gameViewModel: GameViewModel) {
 }
 
 @Composable
-private fun HomeScreen(
-    state: GameState,
-    onPlay: () -> Unit,
-    onHelp: () -> Unit,
-    onAbout: () -> Unit,
-    onHighScores: () -> Unit,
-    onTiming: (Long, Long) -> Unit,
-    onDuration: (Long) -> Unit,
-    onMode: (GameMode) -> Unit,
-    musicEnabled: Boolean,
-    onMusicEnabled: (Boolean) -> Unit,
-    autoAdvanceSeconds: Int,
-    onAutoAdvance: (Int) -> Unit,
-) {
-    var optionsOpen by rememberSaveable { mutableStateOf(false) }
-    val toggleOptions = { optionsOpen = !optionsOpen }
-    val options: @Composable (Boolean) -> Unit = { twoColumns ->
-        OptionsContent(state, onTiming, onDuration, onMode, autoAdvanceSeconds, onAutoAdvance, twoColumns)
-    }
-    BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        val expanded = maxWidth >= 840.dp && maxWidth > maxHeight
-        if (expanded) {
-            // Hero and controls each own half of a centred band and share one centre line.
-            // Open options replace the hero, so the buttons never move.
-            Row(
-                Modifier.widthIn(max = HOME_MAX_WIDTH).fillMaxHeight().padding(horizontal = 28.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(48.dp),
-            ) {
-                if (optionsOpen) OptionsPanel(toggleOptions, Modifier.weight(1f).fillMaxHeight()) { options(true) }
-                else HomeHero(state, large = true, modifier = Modifier.weight(1f))
-                FillingScrollColumn(
-                    Modifier.weight(1f).fillMaxHeight(),
-                    contentPadding = PaddingValues(vertical = 28.dp),
-                ) {
-                    HomeControls(
-                        state,
-                        onPlay,
-                        onHelp,
-                        onAbout,
-                        onHighScores,
-                        musicEnabled,
-                        onMusicEnabled,
-                        { OptionsSettings(optionsOpen, toggleOptions, inlineContent = null) },
-                        Modifier.widthIn(max = HOME_CONTROLS_MAX_WIDTH).fillMaxWidth(),
-                    )
-                }
-            }
-        } else {
-            Column(
-                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(28.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                HomeHero(state, large = false)
-                HomeControls(
-                    state,
-                    onPlay,
-                    onHelp,
-                    onAbout,
-                    onHighScores,
-                    musicEnabled,
-                    onMusicEnabled,
-                    { OptionsSettings(optionsOpen, toggleOptions) { options(false) } },
-                    Modifier.widthIn(max = HOME_CONTROLS_MAX_WIDTH).fillMaxWidth(),
-                )
-            }
-        }
-    }
+internal fun CapabilityNote(isDemo: Boolean, centered: Boolean = false) {
+    Text(
+        text = stringResource(if (isDemo) R.string.demo_notice else R.string.real_notice),
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.primary,
+        textAlign = if (centered) TextAlign.Center else TextAlign.Start,
+    )
 }
 
-private val HOME_MAX_WIDTH = 1440.dp
-private val HOME_CONTROLS_MAX_WIDTH = 480.dp
-
 @Composable
-private fun HomeHero(state: GameState, large: Boolean, modifier: Modifier = Modifier) {
-    Column(
-        modifier.padding(vertical = 12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        DoodleMark(Modifier.padding(bottom = 12.dp).size(if (large) 152.dp else 108.dp))
-        Text(
-            stringResource(R.string.app_name),
-            style =
-                MaterialTheme.typography.displayLarge.copy(
-                    fontSize = if (large) 56.sp else 40.sp,
-                    lineHeight = if (large) 62.sp else 46.sp,
-                ),
-            color = MaterialTheme.colorScheme.onBackground,
-            textAlign = TextAlign.Center,
-        )
-        Text(
-            stringResource(R.string.tagline),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
-        Surface(
-            shape = MaterialTheme.shapes.small,
-            color = MaterialTheme.colorScheme.secondaryContainer,
-            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-        ) {
-            Text(
-                stringResource(R.string.rounds_blurb, state.totalRounds),
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-                style = MaterialTheme.typography.labelMedium,
-                textAlign = TextAlign.Center,
-            )
-        }
+private fun useWideDialogs(rootSize: IntSize): Boolean {
+    return with(LocalDensity.current) {
+        val width = rootSize.width.toDp()
+        val height = rootSize.height.toDp()
+        width >= 900.dp && height >= 560.dp && width > height
     }
 }
 
 @Composable
-@Suppress("LongParameterList")
-private fun HomeControls(
-    state: GameState,
-    onPlay: () -> Unit,
-    onHelp: () -> Unit,
-    onAbout: () -> Unit,
-    onHighScores: () -> Unit,
-    musicEnabled: Boolean,
-    onMusicEnabled: (Boolean) -> Unit,
-    options: @Composable () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Surface(
-        modifier,
-        shape = MaterialTheme.shapes.extraLarge,
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-    ) {
-        Column(
-            Modifier.padding(20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Button(
-                onClick = onPlay,
-                enabled = !state.loading && state.error == null,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp).testTag("play"),
-                shape = MaterialTheme.shapes.medium,
-            ) {
-                Icon(Icons.Rounded.PlayArrow, null, Modifier.size(28.dp))
-                Spacer(Modifier.width(10.dp))
-                Text(stringResource(R.string.play), style = MaterialTheme.typography.titleMedium)
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedButton(
-                    onClick = onHelp,
-                    modifier = Modifier.weight(1f).heightIn(min = 52.dp),
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 12.dp),
-                    shape = MaterialTheme.shapes.medium,
-                ) {
-                    Text(stringResource(R.string.how_to_play), textAlign = TextAlign.Center)
-                }
-                OutlinedButton(
-                    onClick = onHighScores,
-                    modifier = Modifier.weight(1f).heightIn(min = 52.dp).testTag("high_scores"),
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 12.dp),
-                    shape = MaterialTheme.shapes.medium,
-                ) {
-                    Text(stringResource(R.string.high_scores), textAlign = TextAlign.Center)
-                }
-            }
-            Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerLow) {
-                Row(
-                    Modifier.fillMaxWidth()
-                        .heightIn(min = 56.dp)
-                        .clickable { onMusicEnabled(!musicEnabled) }
-                        .padding(horizontal = 16.dp, vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Text(
-                        stringResource(R.string.music),
-                        modifier = Modifier.weight(1f),
-                        style = MaterialTheme.typography.titleSmall,
-                    )
-                    Switch(
-                        checked = musicEnabled,
-                        onCheckedChange = onMusicEnabled,
-                        modifier = Modifier.testTag("music_toggle"),
-                    )
-                }
-            }
-            options()
-            if (state.loading) {
-                LinearProgressIndicator(Modifier.fillMaxWidth())
-                Text(stringResource(R.string.loading), style = MaterialTheme.typography.bodySmall)
-            }
-            TextButton(onClick = onAbout, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("about")) {
-                Text(stringResource(R.string.about), textAlign = TextAlign.Center)
-            }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            CapabilityNote(state.demo, centered = true)
-        }
-    }
-}
-
-@Composable
-fun CapabilityNote(demo: Boolean, centered: Boolean = false) {
-    Column(horizontalAlignment = if (centered) Alignment.CenterHorizontally else Alignment.Start) {
-        Text(
-            stringResource(if (demo) R.string.demo_notice else R.string.real_notice),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.primary,
-            textAlign = if (centered) TextAlign.Center else TextAlign.Start,
-        )
-        Text(
-            stringResource(R.string.writing_inactive),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
-
-@Composable
-private fun DoodleMark(modifier: Modifier) {
-    Surface(
-        modifier.rotate(-8f),
-        shape = RoundedCornerShape(28.dp),
-        color = colorResource(R.color.icon_background),
-    ) {
-        Image(
-            painterResource(R.drawable.ic_launcher_foreground),
-            contentDescription = null,
-            modifier = Modifier.fillMaxSize().scale(1.35f),
-        )
-    }
+private fun SavedPlayerSetup(repository: PlayerRepository, onDismiss: () -> Unit, onStart: (List<String>) -> Unit) {
+    PlayerSetupDialog(
+        initial = repository.load(),
+        onConfirm = { setup ->
+            repository.save(setup)
+            onStart(setup.activeNames)
+        },
+        onDismiss = onDismiss,
+    )
 }

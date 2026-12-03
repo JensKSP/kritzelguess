@@ -5,7 +5,7 @@
  */
 package com.turbodoodle.game.ml
 
-data class Prediction(
+internal data class Prediction(
     val label: String,
     val confidence: Float,
 )

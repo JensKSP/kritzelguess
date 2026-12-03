@@ -15,12 +15,27 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.*
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -31,39 +46,50 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.turbodoodle.game.R
-import com.turbodoodle.game.game.*
+import com.turbodoodle.game.game.GamePhase
+import com.turbodoodle.game.game.GameState
 import com.turbodoodle.game.ui.theme.AccentLime
 import com.turbodoodle.game.ui.theme.InkNavy
 import kotlinx.coroutines.delay
 
+private const val WRONG_GUESS_BEEP_MS = 140
+private const val WRONG_GUESS_FLASH_MS = 1800L
+private const val BANNER_FADE_MS = 160
+private const val BANNER_SLIDE_MS = 200
+private const val BANNER_SLIDE_DIVISOR = 4
+
 @Composable
 internal fun rememberWrongGuessFlash(state: GameState): Boolean {
     var announcedAttempt by rememberSaveable(state.sessionId, state.roundId) { mutableIntStateOf(0) }
-    var visible by remember(state.sessionId, state.roundId) { mutableStateOf(false) }
+    var isVisible by remember(key1 = state.sessionId, key2 = state.roundId) { mutableStateOf(false) }
     val tone = remember { ToneGenerator(AudioManager.STREAM_MUSIC, 80) }
     DisposableEffect(tone) { onDispose { tone.release() } }
     LaunchedEffect(state.sessionId, state.roundId, state.phase, state.guessAttempts) {
-        visible = false
+        isVisible = false
         if (state.phase == GamePhase.Drawing && state.guessAttempts > announcedAttempt) {
             announcedAttempt = state.guessAttempts
             if (state.guessHistory.isNotEmpty()) {
-                tone.startTone(ToneGenerator.TONE_PROP_BEEP, 140)
-                visible = true
-                delay(1800)
-                visible = false
+                tone.startTone(ToneGenerator.TONE_PROP_BEEP, WRONG_GUESS_BEEP_MS)
+                isVisible = true
+                delay(WRONG_GUESS_FLASH_MS)
+                isVisible = false
             }
         }
     }
-    return visible && state.drawingEnabled
+    return isVisible && state.isDrawingEnabled
 }
 
 @Composable
-internal fun WrongGuessFlash(visible: Boolean, label: String, penalty: Int, modifier: Modifier = Modifier) {
+internal fun WrongGuessFlash(isVisible: Boolean, label: String, modifier: Modifier = Modifier) {
     AnimatedVisibility(
-        visible = visible,
+        visible = isVisible,
         modifier = modifier.passThroughPointerInput(),
-        enter = fadeIn(tween(160)) + slideInVertically(tween(200)) { -it / 4 } + scaleIn(initialScale = .94f),
-        exit = fadeOut(tween(160)) + slideOutVertically(tween(160)) { -it / 4 },
+        enter =
+            fadeIn(tween(BANNER_FADE_MS)) +
+                slideInVertically(tween(BANNER_SLIDE_MS)) { -it / BANNER_SLIDE_DIVISOR } +
+                scaleIn(initialScale = .94f),
+        exit =
+            fadeOut(tween(BANNER_FADE_MS)) + slideOutVertically(tween(BANNER_FADE_MS)) { -it / BANNER_SLIDE_DIVISOR },
     ) {
         Surface(
             modifier = Modifier.fillMaxWidth().testTag("wrong_guess_overlay"),
@@ -81,21 +107,12 @@ internal fun WrongGuessFlash(visible: Boolean, label: String, penalty: Int, modi
                 Column(Modifier.weight(1f)) {
                     Text(stringResource(R.string.model_guessed), style = MaterialTheme.typography.labelMedium)
                     Text(
-                        label,
+                        text = label,
                         modifier = Modifier.testTag("wrong_guess_label"),
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                Surface(color = InkNavy, contentColor = Color.White, shape = RoundedCornerShape(10.dp)) {
-                    Text(
-                        stringResource(R.string.wrong_guess_points, penalty),
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp).testTag("wrong_guess_points"),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
                     )
                 }
             }
@@ -104,9 +121,9 @@ internal fun WrongGuessFlash(visible: Boolean, label: String, penalty: Int, modi
 }
 
 @Composable
-internal fun PromptFlash(visible: Boolean, target: String, modifier: Modifier = Modifier) {
+internal fun PromptFlash(isVisible: Boolean, target: String, modifier: Modifier = Modifier) {
     AnimatedVisibility(
-        visible = visible,
+        visible = isVisible,
         modifier = modifier.padding(24.dp).passThroughPointerInput(),
         enter = fadeIn() + scaleIn(initialScale = .82f),
         exit = fadeOut() + scaleOut(targetScale = 1.08f),
@@ -129,7 +146,7 @@ internal fun PromptFlash(visible: Boolean, target: String, modifier: Modifier = 
                     color = AccentLime,
                 )
                 Text(
-                    humanizePrompt(target),
+                    text = humanizePrompt(target),
                     style = MaterialTheme.typography.displayLarge,
                     color = Color.White,
                     fontWeight = FontWeight.Bold,
@@ -142,4 +159,5 @@ internal fun PromptFlash(visible: Boolean, target: String, modifier: Modifier = 
     }
 }
 
-private fun humanizePrompt(label: String): String = label.replace('_', ' ').replaceFirstChar { it.titlecase() }
+private fun humanizePrompt(label: String): String =
+    label.replace(oldChar = '_', newChar = ' ').replaceFirstChar { it.titlecase() }

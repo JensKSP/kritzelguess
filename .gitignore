@@ -23,6 +23,7 @@ keystore.properties
 .signing/
 *.jks
 *.keystore
+*.p12
 
 # Local device files and JVM crash reports
 .device/

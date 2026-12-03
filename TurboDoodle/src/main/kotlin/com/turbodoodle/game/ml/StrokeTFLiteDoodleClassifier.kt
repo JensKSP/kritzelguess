@@ -6,6 +6,7 @@
 package com.turbodoodle.game.ml
 
 import android.content.res.AssetManager
+import android.os.Looper
 import com.turbodoodle.game.data.LabelCatalog
 import com.turbodoodle.game.drawing.DrawingSnapshot
 import com.turbodoodle.game.drawing.StrokePoint
@@ -26,17 +27,19 @@ private const val FLOAT_BYTES = 4
 private const val BATCH_SIZE = 1
 
 /** Exact continuous-stroke preprocessing used by the published Sketchformer checkpoint. */
-object SketchformerPreprocessor {
+internal object SketchformerPreprocessor {
     fun preprocess(drawing: DrawingSnapshot): ByteBuffer {
         val allPoints = drawing.strokes.flatMap { it.points }
         val span =
-            if (allPoints.isEmpty()) 1f
-            else
+            if (allPoints.isEmpty()) {
+                1f
+            } else {
                 max(
-                        allPoints.maxOf { it.x } - allPoints.minOf { it.x },
-                        allPoints.maxOf { it.y } - allPoints.minOf { it.y },
+                        a = allPoints.maxOf { it.x } - allPoints.minOf { it.x },
+                        b = allPoints.maxOf { it.y } - allPoints.minOf { it.y },
                     )
                     .coerceAtLeast(1f)
+            }
         val tolerance = span * SIMPLIFICATION_GRID_UNITS / SOURCE_GRID_SIZE
         val lines =
             drawing.strokes.mapNotNull { stroke ->
@@ -49,30 +52,33 @@ object SketchformerPreprocessor {
                 previous?.let { old ->
                     relative +=
                         floatArrayOf(
-                            (point.x - old.x).coerceIn(-MAX_MOVEMENT, MAX_MOVEMENT),
-                            (point.y - old.y).coerceIn(-MAX_MOVEMENT, MAX_MOVEMENT),
+                            (point.x - old.x).coerceIn(minimumValue = -MAX_MOVEMENT, maximumValue = MAX_MOVEMENT),
+                            (point.y - old.y).coerceIn(minimumValue = -MAX_MOVEMENT, maximumValue = MAX_MOVEMENT),
                             if (index == line.lastIndex) 1f else 0f,
                         )
                 }
                 previous = point
             }
         }
-        val retained = relative.take(MAX_SEQUENCE_LENGTH)
+        return packSequence(relative.take(MAX_SEQUENCE_LENGTH))
+    }
+
+    private fun packSequence(retained: List<FloatArray>): ByteBuffer {
         var x = 0f
         var y = 0f
         var minX = 0f
         var maxX = 0f
         var minY = 0f
         var maxY = 0f
-        retained.forEach {
-            x += it[0]
-            y += it[1]
-            minX = minOf(minX, x)
-            maxX = maxOf(maxX, x)
-            minY = minOf(minY, y)
-            maxY = maxOf(maxY, y)
+        retained.forEach { point ->
+            x += point[0]
+            y += point[1]
+            minX = minOf(a = minX, b = x)
+            maxX = maxOf(a = maxX, b = x)
+            minY = minOf(a = minY, b = y)
+            maxY = maxOf(a = maxY, b = y)
         }
-        val scale = max(maxX - minX, maxY - minY).coerceAtLeast(1f)
+        val scale = max(a = maxX - minX, b = maxY - minY).coerceAtLeast(1f)
         val buffer =
             ByteBuffer.allocateDirect(MAX_SEQUENCE_LENGTH * STROKE_FEATURES * FLOAT_BYTES)
                 .order(ByteOrder.nativeOrder())
@@ -106,7 +112,7 @@ object SketchformerPreprocessor {
             var greatest = -1f
             var candidate = -1
             for (index in first + 1 until last) {
-                val distance = segmentDistance(points[index], points[first], points[last])
+                val distance = segmentDistance(point = points[index], start = points[first], end = points[last])
                 if (distance > greatest) {
                     greatest = distance
                     candidate = index
@@ -118,18 +124,23 @@ object SketchformerPreprocessor {
                 visit(candidate, last)
             }
         }
-        visit(0, points.lastIndex)
+        visit(first = 0, last = points.lastIndex)
         return points.filterIndexed { index, _ -> keep[index] }
     }
 
     private fun segmentDistance(point: StrokePoint, start: StrokePoint, end: StrokePoint): Float {
         val dx = end.x - start.x
         val dy = end.y - start.y
-        if (dx == 0f && dy == 0f)
+        if (dx == 0f && dy == 0f) {
             return sqrt(
                 (point.x - start.x) * (point.x - start.x) + (point.y - start.y) * (point.y - start.y),
             )
-        val ratio = (((point.x - start.x) * dx + (point.y - start.y) * dy) / (dx * dx + dy * dy)).coerceIn(0f, 1f)
+        }
+        val ratio =
+            (((point.x - start.x) * dx + (point.y - start.y) * dy) / (dx * dx + dy * dy)).coerceIn(
+                minimumValue = 0f,
+                maximumValue = 1f,
+            )
         return sqrt(
             (point.x - (start.x + ratio * dx)) * (point.x - (start.x + ratio * dx)) +
                 (point.y - (start.y + ratio * dy)) * (point.y - (start.y + ratio * dy)),
@@ -137,28 +148,29 @@ object SketchformerPreprocessor {
     }
 }
 
-class StrokeTFLiteDoodleClassifier(
+internal class StrokeTFLiteDoodleClassifier(
     assets: AssetManager,
     private val modelCatalog: LabelCatalog,
     val catalog: LabelCatalog = modelCatalog,
     modelPath: String = "ml/sketchformer-345.tflite",
 ) : AutoCloseable {
-    private val interpreter: Interpreter
+    private val interpreter = loadValidated(assets, modelPath)
     private val output = Array(1) { FloatArray(modelCatalog.ids.size) }
     private val included = catalog.ids.toHashSet()
 
-    init {
+    private fun loadValidated(assets: AssetManager, modelPath: String): Interpreter {
         val model =
             assets.openFd(modelPath).use { descriptor ->
                 FileInputStream(descriptor.fileDescriptor).channel.use { channel ->
                     channel.map(FileChannel.MapMode.READ_ONLY, descriptor.startOffset, descriptor.declaredLength)
                 }
             }
-        interpreter = Interpreter(model, Interpreter.Options().setNumThreads(2))
+        val runtime = Interpreter(model, Interpreter.Options().setNumThreads(2))
+        var isValidated = false
         try {
-            require(interpreter.inputTensorCount == 1 && interpreter.outputTensorCount == 1)
+            require(runtime.inputTensorCount == 1 && runtime.outputTensorCount == 1)
             require(
-                interpreter
+                runtime
                     .getInputTensor(0)
                     .shape()
                     .contentEquals(
@@ -166,7 +178,7 @@ class StrokeTFLiteDoodleClassifier(
                     ),
             )
             require(
-                interpreter
+                runtime
                     .getOutputTensor(0)
                     .shape()
                     .contentEquals(
@@ -174,13 +186,14 @@ class StrokeTFLiteDoodleClassifier(
                     ),
             )
             require(
-                interpreter.getInputTensor(0).dataType().name == "FLOAT32" &&
-                    interpreter.getOutputTensor(0).dataType().name == "FLOAT32",
+                runtime.getInputTensor(0).dataType().name == "FLOAT32" &&
+                    runtime.getOutputTensor(0).dataType().name == "FLOAT32",
             )
             require(catalog.ids.all { it in modelCatalog.ids })
-        } catch (failure: Exception) {
-            interpreter.close()
-            throw failure
+            isValidated = true
+            return runtime
+        } finally {
+            if (!isValidated) runtime.close()
         }
     }
 
@@ -199,12 +212,12 @@ class StrokeTFLiteDoodleClassifier(
     override fun close() = interpreter.close()
 }
 
-class StrokeAnalysisEngine(
+internal class StrokeAnalysisEngine(
     override val info: ClassifierInfo,
     private val classifier: StrokeTFLiteDoodleClassifier,
 ) : AnalysisEngine {
     override suspend fun analyze(request: AnalysisRequest): AnalysisResult {
-        check(android.os.Looper.myLooper() != android.os.Looper.getMainLooper())
+        check(Looper.myLooper() != Looper.getMainLooper())
         return AnalysisResult(classifier.classify(request.drawing), WritingDetection.Unavailable)
     }
 

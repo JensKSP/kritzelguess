@@ -14,7 +14,7 @@ import com.turbodoodle.game.data.LabelCatalog
  * It deliberately emits no predictions. A target-aware simulator made the game appear to recognize arbitrary ink, which
  * is misleading and also leaks the answer into inference.
  */
-class MockDoodleClassifier(override val catalog: LabelCatalog) : DoodleClassifier {
+internal class MockDoodleClassifier(override val catalog: LabelCatalog) : DoodleClassifier {
     override suspend fun classify(bitmap: Bitmap): List<Prediction> = predictions()
 
     internal fun predictions(): List<Prediction> = emptyList()

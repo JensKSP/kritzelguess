@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500" viewBox="0 0 1024 500">
+<rect width="1024" height="500" fill="#F7F8F2"/>
+<path d="M700 0H1024V500H785Q625 410 696 280Q765 150 700 0" fill="#254EDB"/>
+<g stroke="#D8DEEA" stroke-width="1" opacity="0.7">
+<path d="M0 80H660M0 120H660M0 160H660M0 200H660M0 240H660M0 280H660M0 320H660M0 360H660M0 400H660M0 440H660"/>
+</g>
+<rect x="55" y="72" width="318" height="35" rx="17" fill="#D8F568"/>
+<text x="72" y="96" font-family="DejaVu Sans" font-size="17" font-weight="bold" fill="#17213C">THE OFFLINE DRAWING GAME</text>
+<text x="52" y="208" font-family="DejaVu Sans" font-size="76" font-weight="bold" letter-spacing="-4" fill="#17213C">TurboDoodle</text>
+<text x="57" y="269" font-family="DejaVu Sans" font-size="31" fill="#254EDB">Big ideas. Wobbly lines.</text>
+<text x="58" y="351" font-family="DejaVu Sans" font-size="24" fill="#17213C">Draw. Let the AI guess.</text>
+<text x="58" y="387" font-family="DejaVu Sans" font-size="24" fill="#17213C">Pass it on to the next player.</text>
+<text x="58" y="452" font-family="DejaVu Sans" font-size="18" fill="#525C72">1–4 players · One device · Works offline</text>
+<g transform="translate(713 67) rotate(7 110 175)">
+<rect x="8" y="10" width="230" height="345" rx="20" fill="#17213C" opacity="0.2"/>
+<rect width="230" height="345" rx="20" fill="#FFFFFF"/>
+<path d="M28 52H200M28 94H200M28 136H200M28 178H200M28 220H200M28 262H200M28 304H200" stroke="#E6E9F0"/>
+<g fill="none" stroke="#17213C" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M50 153L49 76L82 100Q113 87 143 100L177 73L177 151Q172 195 113 198Q56 194 50 153Z"/>
+<path d="M79 133l1 1M145 133l1 1M104 152L117 161L129 151M117 161L117 174M117 174Q101 182 91 172M117 174Q134 183 145 171"/>
+<path d="M40 143L16 139M42 157L15 163M183 143L209 137M182 157L209 163"/>
+<path d="M59 276Q77 233 116 242Q159 247 165 279Q142 309 107 306Q74 304 59 276Z"/>
+<path d="M41 292Q70 263 177 255Q197 252 192 263Q178 285 91 297Q38 308 41 292Z" stroke="#254EDB"/>
+</g>
+</g>
+<path d="M926 31L933 49L953 53L936 64L937 85L921 72L902 80L909 60L895 45L916 45Z" fill="#D8F568"/>
+<path d="M704 403L709 420L726 426L710 433L706 452L699 434L680 431L697 421Z" fill="#D8F568"/>
+</svg>

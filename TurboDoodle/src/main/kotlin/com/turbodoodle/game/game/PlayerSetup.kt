@@ -5,11 +5,11 @@
  */
 package com.turbodoodle.game.game
 
-const val MAX_PLAYERS = 4
-const val MAX_PLAYER_NAME_LENGTH = 16
+internal const val MAX_PLAYERS = 4
+internal const val MAX_PLAYER_NAME_LENGTH = 16
 
 /** Keep all four slots so lowering the count never discards a saved name. */
-data class PlayerSetup(val count: Int = 1, val names: List<String> = List(MAX_PLAYERS) { "" }) {
+internal data class PlayerSetup(val count: Int = 1, val names: List<String> = List(MAX_PLAYERS) { "" }) {
     init {
         require(count in 1..MAX_PLAYERS && names.size == MAX_PLAYERS)
     }

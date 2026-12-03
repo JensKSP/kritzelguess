@@ -5,46 +5,153 @@
  */
 package com.turbodoodle.game.ui
 
+import android.content.pm.ActivityInfo
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.test.*
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.height
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.width
 import androidx.lifecycle.ViewModelStore
 import com.turbodoodle.game.MainActivity
 import com.turbodoodle.game.data.LabelCatalog
-import com.turbodoodle.game.game.*
-import com.turbodoodle.game.ml.*
+import com.turbodoodle.game.game.GameConfig
+import com.turbodoodle.game.game.GameMode
+import com.turbodoodle.game.game.GameViewModel
+import com.turbodoodle.game.game.MonotonicClock
+import com.turbodoodle.game.ml.AnalysisEngine
+import com.turbodoodle.game.ml.AnalysisRequest
+import com.turbodoodle.game.ml.AnalysisResult
+import com.turbodoodle.game.ml.ClassifierInfo
+import com.turbodoodle.game.ml.Prediction
+import com.turbodoodle.game.ml.WritingDetection
 import com.turbodoodle.game.ui.theme.TurboDoodleTheme
 import java.io.File
 import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.AtomicReference
 import org.junit.After
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+
+private const val LARGE_SCREEN_SMALLEST_WIDTH_DP = 600
 
 class GuessFeedbackTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
     private val store = ViewModelStore()
+    private var initialOrientation: Int? = null
 
     @After
     fun releaseViewModel() {
-        compose.runOnIdle { store.clear() }
+        compose.runOnIdle {
+            store.clear()
+            initialOrientation?.let { compose.activity.requestedOrientation = it }
+        }
     }
 
-    @Test fun portraitGuessBannerStaysAtEdgeWhileDrawingContinues() = verifyUninterruptedDrawing(landscape = false)
+    @Test fun portraitBannerAllowsDrawing() = verifyUninterruptedDrawing(landscape = false)
 
-    @Test fun landscapeGuessBannerStaysAtEdgeWhileDrawingContinues() = verifyUninterruptedDrawing(landscape = true)
+    @Test fun landscapeBannerAllowsDrawing() = verifyUninterruptedDrawing(landscape = true)
 
     private fun verifyUninterruptedDrawing(landscape: Boolean) {
+        if (landscape) useLandscapeWindow()
         val now = AtomicLong(0)
         val prediction = AtomicReference("dog")
+        val vm = prepareGame(landscape, now, prediction)
+        val canvas = compose.onNodeWithTag("drawing_canvas")
+        val panel = compose.onNodeWithTag("guess_panel")
+        val canvasBounds = canvas.fetchSemanticsNode().boundsInRoot
+        val panelBounds = panel.fetchSemanticsNode().boundsInRoot
+        val inkWidth = if (landscape) (panelBounds.left - canvasBounds.left) / 2 else canvasBounds.width
+        canvas.performTouchInput {
+            down(Offset(x = inkWidth * .15f, y = height * .55f))
+            moveTo(Offset(x = inkWidth * .25f, y = height * .55f))
+        }
+        compose.runOnIdle {
+            assertTrue(vm.document.hasActiveStroke)
+            now.set(5000)
+        }
+        compose.waitUntil(5000) { vm.state.value.guessAttempts == 1 }
+        compose.mainClock.advanceTimeBy(400)
+        compose.onNodeWithTag("fullscreen_guess").assertTextEquals("dog")
+        compose.onNodeWithTag("wrong_guess_label").assertTextEquals("dog")
+        compose.onNodeWithTag("wrong_guess_points").assertDoesNotExist()
+        assertBannerAtEdge(landscape, canvasBounds, panelBounds)
+        assertEquals(canvasBounds, canvas.fetchSemanticsNode().boundsInRoot)
+        assertEquals(panelBounds, panel.fetchSemanticsNode().boundsInRoot)
+        compose.mainClock.advanceTimeBy(2000)
+        compose.onNodeWithTag("wrong_guess_overlay").assertDoesNotExist()
+        compose.runOnIdle {
+            assertTrue(vm.document.hasActiveStroke)
+            prediction.set("the great wall of china")
+            now.set(8000)
+        }
+        canvas.performTouchInput { moveTo(Offset(x = inkWidth * .35f, y = height * .55f)) }
+        compose.waitUntil(5000) { vm.state.value.guessAttempts == 2 }
+        compose.mainClock.advanceTimeBy(400)
+        compose.onNodeWithTag("fullscreen_guess").assertTextEquals("The Great Wall of China")
+        compose.onNodeWithTag("wrong_guess_label").assertTextEquals("The Great Wall of China")
+        val bannerBounds = assertBannerAtEdge(landscape, canvasBounds, panelBounds)
+        assertEquals(canvasBounds, canvas.fetchSemanticsNode().boundsInRoot)
+        assertEquals(panelBounds, panel.fetchSemanticsNode().boundsInRoot)
+        compose.runOnIdle { assertTrue(vm.document.hasActiveStroke) }
+        canvas.performTouchInput {
+            moveTo(Offset(x = inkWidth * .45f, y = height * .55f))
+            up()
+        }
+        compose.runOnIdle {
+            assertFalse(vm.document.hasActiveStroke)
+            val stroke = vm.document.snapshot().strokes.single()
+            assertTrue(stroke.points.size >= 4)
+            assertTrue(stroke.points.last().x > stroke.points.first().x)
+            assertEquals(1733, vm.state.value.remainingScore)
+        }
+        drawUnderBanner(vm, canvasBounds, bannerBounds)
+        captureFeedback(landscape)
+        compose.mainClock.advanceTimeBy(2000)
+        compose.onNodeWithTag("wrong_guess_overlay").assertDoesNotExist()
+        assertEquals(canvasBounds, canvas.fetchSemanticsNode().boundsInRoot)
+        assertEquals(panelBounds, panel.fetchSemanticsNode().boundsInRoot)
+    }
+
+    private fun useLandscapeWindow() {
+        // Large-screen Android versions may ignore orientation requests. The
+        // synthetic layout below already has enough width there.
+        if (compose.activity.resources.configuration.smallestScreenWidthDp >= LARGE_SCREEN_SMALLEST_WIDTH_DP) return
+        // A landscape box inside a portrait phone is only ~400 dp wide. Its first
+        // stroke then lands in Android's edge-navigation region, outside app input.
+        compose.runOnIdle {
+            initialOrientation = compose.activity.requestedOrientation
+            compose.activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+        }
+        compose.waitUntil(5000) {
+            compose.activity.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        }
+        compose.waitForIdle()
+    }
+
+    private fun prepareGame(landscape: Boolean, now: AtomicLong, prediction: AtomicReference<String>): GameViewModel {
+        // InferenceCoordinator closes this engine when @After clears the ViewModelStore.
+        @Suppress("MissingUseCall")
         val engine =
             object : AnalysisEngine {
                 override val info = ClassifierInfo(LabelCatalog.parse("cat\ndog\nThe Great Wall of China"), false)
@@ -62,17 +169,22 @@ class GuessFeedbackTest {
                 TurboDoodleTheme {
                     // Exercise both responsive layouts even on tablets that ignore orientation requests.
                     BoxWithConstraints(Modifier.fillMaxSize()) {
-                        val width = if (landscape) maxWidth else minOf(maxWidth, maxHeight * .6f)
-                        val height = if (landscape) minOf(maxHeight, maxWidth * .6f) else maxHeight
+                        val width = if (landscape) maxWidth else minOf(a = maxWidth, b = maxHeight * .6f)
+                        val height = if (landscape) minOf(a = maxHeight, b = maxWidth * .6f) else maxHeight
                         Box(Modifier.size(width, height).testTag("game_under_test")) {
-                            GameScreen(vm, emptyList(), 0, {}, {})
+                            GameScreen(
+                                viewModel = vm,
+                                highScores = emptyList(),
+                                autoAdvanceSeconds = 0,
+                                navigation = GameNavigation(onExit = {}, onHighScores = {}),
+                            )
                         }
                     }
                 }
             }
         }
         compose.runOnIdle { vm.setGameMode(GameMode.DIFFICULT) }
-        compose.waitUntil(5000) { !vm.state.value.loading }
+        compose.waitUntil(5000) { !vm.state.value.isLoading }
         compose.runOnIdle {
             vm.setResumed(true)
             vm.playAgain()
@@ -81,54 +193,11 @@ class GuessFeedbackTest {
         compose.mainClock.advanceTimeBy(1800)
         compose.onNodeWithTag("prompt_flash").assertDoesNotExist()
         compose.mainClock.autoAdvance = false
+        return vm
+    }
+
+    private fun drawUnderBanner(vm: GameViewModel, canvasBounds: Rect, bannerBounds: Rect) {
         val canvas = compose.onNodeWithTag("drawing_canvas")
-        val panel = compose.onNodeWithTag("guess_panel")
-        val canvasBounds = canvas.fetchSemanticsNode().boundsInRoot
-        val panelBounds = panel.fetchSemanticsNode().boundsInRoot
-        val inkWidth = if (landscape) (panelBounds.left - canvasBounds.left) / 2 else canvasBounds.width
-        canvas.performTouchInput {
-            down(Offset(inkWidth * .15f, height * .55f))
-            moveTo(Offset(inkWidth * .25f, height * .55f))
-        }
-        compose.runOnIdle {
-            assertTrue(vm.document.hasActiveStroke)
-            now.set(5000)
-        }
-        compose.waitUntil(5000) { vm.state.value.guessAttempts == 1 }
-        compose.mainClock.advanceTimeBy(400)
-        compose.onNodeWithTag("fullscreen_guess").assertTextEquals("dog")
-        compose.onNodeWithTag("wrong_guess_label").assertTextEquals("dog")
-        compose.onNodeWithTag("wrong_guess_points").assertTextEquals("−50 pts")
-        assertBannerAtEdge(landscape, canvasBounds, panelBounds)
-        assertEquals(canvasBounds, canvas.fetchSemanticsNode().boundsInRoot)
-        assertEquals(panelBounds, panel.fetchSemanticsNode().boundsInRoot)
-        compose.mainClock.advanceTimeBy(2000)
-        compose.onNodeWithTag("wrong_guess_overlay").assertDoesNotExist()
-        compose.runOnIdle {
-            assertTrue(vm.document.hasActiveStroke)
-            prediction.set("the great wall of china")
-            now.set(8000)
-        }
-        canvas.performTouchInput { moveTo(Offset(inkWidth * .35f, height * .55f)) }
-        compose.waitUntil(5000) { vm.state.value.guessAttempts == 2 }
-        compose.mainClock.advanceTimeBy(400)
-        compose.onNodeWithTag("fullscreen_guess").assertTextEquals("The Great Wall of China")
-        compose.onNodeWithTag("wrong_guess_label").assertTextEquals("The Great Wall of China")
-        val bannerBounds = assertBannerAtEdge(landscape, canvasBounds, panelBounds)
-        assertEquals(canvasBounds, canvas.fetchSemanticsNode().boundsInRoot)
-        assertEquals(panelBounds, panel.fetchSemanticsNode().boundsInRoot)
-        compose.runOnIdle { assertTrue(vm.document.hasActiveStroke) }
-        canvas.performTouchInput {
-            moveTo(Offset(inkWidth * .45f, height * .55f))
-            up()
-        }
-        compose.runOnIdle {
-            assertFalse(vm.document.hasActiveStroke)
-            val stroke = vm.document.snapshot().strokes.single()
-            assertTrue(stroke.points.size >= 4)
-            assertTrue(stroke.points.last().x > stroke.points.first().x)
-            assertEquals(vm.state.value.roundMaximumScore - 100, vm.state.value.remainingScore)
-        }
         // A new gesture beginning under the visible banner must reach the canvas too.
         canvas.performTouchInput {
             val point = bannerBounds.center - canvasBounds.topLeft
@@ -140,15 +209,14 @@ class GuessFeedbackTest {
             assertEquals(2, vm.document.snapshot().strokes.size)
             assertFalse(vm.document.hasActiveStroke)
         }
+    }
+
+    private fun captureFeedback(landscape: Boolean) {
         val screenshot = compose.onNodeWithTag("game_under_test").captureToImage().asAndroidBitmap()
         val name = if (landscape) "guess-feedback-landscape.png" else "guess-feedback-portrait.png"
         File(compose.activity.getExternalFilesDir("test-screenshots"), name).outputStream().use {
             screenshot.compress(Bitmap.CompressFormat.PNG, 100, it)
         }
-        compose.mainClock.advanceTimeBy(2000)
-        compose.onNodeWithTag("wrong_guess_overlay").assertDoesNotExist()
-        assertEquals(canvasBounds, canvas.fetchSemanticsNode().boundsInRoot)
-        assertEquals(panelBounds, panel.fetchSemanticsNode().boundsInRoot)
     }
 
     private fun assertBannerAtEdge(landscape: Boolean, canvasBounds: Rect, panelBounds: Rect): Rect {
@@ -160,7 +228,7 @@ class GuessFeedbackTest {
             assertTrue("Banner must leave the status panel accessible", banner.right < panelBounds.left)
         } else {
             val header = compose.onNodeWithTag("game_header_panel").fetchSemanticsNode().boundsInRoot
-            assertTrue("Banner must sit just below the header", banner.top - header.bottom in 0f..(8 * density))
+            assertTrue("Banner must sit just below the header", banner.top - header.bottom in 0f..8 * density)
             assertTrue("Banner must leave the drawing tools accessible", banner.bottom < panelBounds.top)
         }
         return banner

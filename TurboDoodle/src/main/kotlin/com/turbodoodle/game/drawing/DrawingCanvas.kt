@@ -9,7 +9,11 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
@@ -17,9 +21,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke as DrawStroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.testTag
@@ -30,12 +36,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.turbodoodle.game.R
 
 @Composable
-fun DrawingCanvas(
+internal fun DrawingCanvas(
     document: DrawingDocument,
     enabled: Boolean,
-    onBegin: (Float, Float) -> Unit,
-    onPoint: (Float, Float) -> Unit,
-    onFinish: () -> Unit,
+    callbacks: DrawingCallbacks,
     modifier: Modifier = Modifier,
 ) {
     val revision by document.version.collectAsStateWithLifecycle()
@@ -47,55 +51,73 @@ fun DrawingCanvas(
             .background(Color.White)
             .testTag("drawing_canvas")
             .semantics { contentDescription = description }
-            .onSizeChanged { viewport = ViewportTransform(it.width.toFloat(), it.height.toFloat(), document.bounds()) }
+            .onSizeChanged { size ->
+                viewport =
+                    ViewportTransform(
+                        screenWidth = size.width.toFloat(),
+                        screenHeight = size.height.toFloat(),
+                        bounds = document.bounds(),
+                    )
+            }
             .pointerInput(enabled, viewport) {
-                if (!enabled) return@pointerInput
-                try {
-                    awaitEachGesture {
-                        val down = awaitFirstDown(requireUnconsumed = false)
-                        down.consume()
-                        onBegin(viewport.logicalX(down.position.x), viewport.logicalY(down.position.y))
-                        do {
-                            val event = awaitPointerEvent()
-                            val change = event.changes.firstOrNull { it.id == down.id }
-                            if (change == null || !change.pressed) break
-                            if (change.position != change.previousPosition) {
-                                onPoint(viewport.logicalX(change.position.x), viewport.logicalY(change.position.y))
-                            }
-                            event.changes.forEach { it.consume() }
-                        } while (true)
-                        onFinish()
-                    }
-                } finally {
-                    onFinish()
-                }
+                if (enabled) collectDrawingGestures(viewport, callbacks)
             },
     ) {
         // Read revision in draw scope; timer ticks never duplicate the stroke lists.
         @Suppress("UNUSED_VARIABLE") val observedRevision = revision
-        translate(viewport.offsetX, viewport.offsetY) {
-            scale(viewport.scale, viewport.scale, pivot = Offset.Zero) {
-                document.forEachStroke { points, width ->
-                    if (points.size == 1) drawCircle(Color.Black, width / 2, Offset(points[0].x, points[0].y))
-                    else {
-                        val path = Path()
-                        traceStroke(
-                            points,
-                            object : StrokePath {
-                                override fun move(x: Float, y: Float) = path.moveTo(x, y)
+        drawDocument(document, viewport)
+    }
+}
 
-                                override fun quadratic(cx: Float, cy: Float, x: Float, y: Float) =
-                                    path.quadraticTo(cx, cy, x, y)
+private suspend fun PointerInputScope.collectDrawingGestures(
+    viewport: ViewportTransform,
+    callbacks: DrawingCallbacks,
+) {
+    try {
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false)
+            down.consume()
+            callbacks.onBegin(viewport.toLogicalX(down.position.x), viewport.toLogicalY(down.position.y))
+            do {
+                val event = awaitPointerEvent()
+                val change = event.changes.firstOrNull { it.id == down.id }
+                if (change == null || !change.pressed) break
+                if (change.position != change.previousPosition) {
+                    callbacks.onPoint(viewport.toLogicalX(change.position.x), viewport.toLogicalY(change.position.y))
+                }
+                event.changes.forEach { it.consume() }
+            } while (true)
+            callbacks.onFinish()
+        }
+    } finally {
+        callbacks.onFinish()
+    }
+}
 
-                                override fun line(x: Float, y: Float) = path.lineTo(x, y)
-                            },
-                        )
-                        drawPath(
-                            path,
-                            Color.Black,
-                            style = DrawStroke(width, cap = StrokeCap.Round, join = StrokeJoin.Round),
-                        )
-                    }
+private fun DrawScope.drawDocument(document: DrawingDocument, viewport: ViewportTransform) {
+    translate(left = viewport.offsetX, top = viewport.offsetY) {
+        scale(viewport.scale, viewport.scale, pivot = Offset.Zero) {
+            document.forEachStroke { points, width ->
+                if (points.size == 1) {
+                    drawCircle(Color.Black, width / 2, Offset(x = points[0].x, y = points[0].y))
+                } else {
+                    val path = Path()
+                    traceStroke(
+                        points,
+                        object : StrokePath {
+                            override fun move(x: Float, y: Float) = path.moveTo(x, y)
+
+                            override fun quadratic(cx: Float, cy: Float, x: Float, y: Float) =
+                                path.quadraticTo(x1 = cx, y1 = cy, x2 = x, y2 = y)
+
+                            override fun line(x: Float, y: Float) = path.lineTo(x, y)
+                        },
+                    )
+                    drawPath(
+                        path,
+                        Color.Black,
+                        style = DrawStroke(width, cap = StrokeCap.Round, join = StrokeJoin.Round),
+                    )
                 }
             }
         }
