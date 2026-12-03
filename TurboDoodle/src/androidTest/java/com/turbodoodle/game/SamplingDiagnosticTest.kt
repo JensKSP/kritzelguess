@@ -61,9 +61,9 @@ class SamplingDiagnosticTest {
                     .also { store.put("game", it) }
             }
         try {
+            withContext(Dispatchers.Main) { vm.setGameMode(GameMode.DIFFICULT) }
             withTimeout(10000) { vm.state.first { !it.loading } }
             withContext(Dispatchers.Main) {
-                vm.setGameMode(GameMode.DIFFICULT)
                 vm.setResumed(true)
                 vm.playAgain()
                 vm.startRound()

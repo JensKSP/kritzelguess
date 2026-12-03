@@ -209,8 +209,8 @@ android {
         applicationId = "com.turbodoodle.game"
         minSdk = 31
         targetSdk = 37
-        versionCode = 5
-        versionName = "1.0.4"
+        versionCode = 6
+        versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

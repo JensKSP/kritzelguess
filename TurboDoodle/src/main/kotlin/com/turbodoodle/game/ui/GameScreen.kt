@@ -5,8 +5,6 @@
  */
 package com.turbodoodle.game.ui
 
-import android.media.AudioManager
-import android.media.ToneGenerator
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -21,6 +19,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -41,18 +41,15 @@ fun GameScreen(
     autoAdvanceSeconds: Int,
     onExit: () -> Unit,
     onHighScores: () -> Unit,
+    onReplay: () -> Unit = { viewModel.playAgain() },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val revision by viewModel.document.version.collectAsStateWithLifecycle()
     var historyOpen by rememberSaveable(state.sessionId, state.roundId) { mutableStateOf(false) }
     var feedbackCount by rememberSaveable(state.sessionId) { mutableIntStateOf(0) }
-    var announcedAttempt by rememberSaveable(state.sessionId, state.roundId) { mutableIntStateOf(0) }
-    var wrongGuessOverlay by remember(state.sessionId, state.roundId) { mutableStateOf<String?>(null) }
-    var showWrongGuess by remember(state.sessionId, state.roundId) { mutableStateOf(false) }
     var promptShown by rememberSaveable(state.sessionId, state.roundId) { mutableStateOf(false) }
     var showPrompt by remember(state.sessionId, state.roundId) { mutableStateOf(false) }
-    val guessTone = remember { ToneGenerator(AudioManager.STREAM_MUSIC, 80) }
-    DisposableEffect(guessTone) { onDispose { guessTone.release() } }
+    val showWrongGuess = rememberWrongGuessFlash(state)
     val haptics = LocalHapticFeedback.current
     LaunchedEffect(state.roundResults.size) {
         if (
@@ -63,24 +60,6 @@ fun GameScreen(
         }
         feedbackCount = state.roundResults.size
     }
-    LaunchedEffect(state.roundId, state.guessAttempts) {
-        // A committed attempt that leaves the round active is necessarily wrong.
-        if (state.phase == GamePhase.Drawing && state.guessAttempts > announcedAttempt) {
-            announcedAttempt = state.guessAttempts
-            wrongGuessOverlay =
-                state.guessHistory.lastOrNull()?.label?.let {
-                    viewModel.catalog?.displayName(it) ?: it.replace('_', ' ')
-                }
-            if (wrongGuessOverlay != null) {
-                guessTone.startTone(ToneGenerator.TONE_PROP_BEEP, 140)
-                showWrongGuess = true
-                delay(1800)
-                showWrongGuess = false
-                delay(250)
-                wrongGuessOverlay = null
-            }
-        }
-    }
     LaunchedEffect(state.roundId, state.phase) {
         if (state.phase == GamePhase.Drawing && !promptShown) {
             promptShown = true
@@ -90,7 +69,7 @@ fun GameScreen(
         }
     }
     if (state.phase == GamePhase.GameComplete) {
-        GameSummaryContent(state, highScores, viewModel::playAgain, viewModel::home, onHighScores) {
+        GameSummaryContent(state, highScores, onReplay, viewModel::home, onHighScores) {
             viewModel.catalog?.displayName(it) ?: it
         }
         return
@@ -101,7 +80,6 @@ fun GameScreen(
         revision,
         showPrompt,
         showWrongGuess,
-        wrongGuessOverlay,
         onExit,
         { historyOpen = true },
     )
@@ -123,6 +101,13 @@ fun GameScreen(
 @Composable
 private fun GameHeader(state: GameState, onExit: () -> Unit, promptMaxLines: Int) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (state.multiplayer) {
+            Text(
+                stringResource(R.string.player_turn, state.players[state.currentPlayerIndex]),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.testTag("current_player"),
+            )
+        }
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onExit, modifier = Modifier.size(48.dp)) {
                 Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.exit_game))
@@ -146,8 +131,8 @@ private fun GameHeader(state: GameState, onExit: () -> Unit, promptMaxLines: Int
         Text(
             stringResource(
                 R.string.banked_progress,
-                state.roundResults.count { it.outcome == RoundOutcome.RECOGNIZED },
-                state.totalScore,
+                state.currentPlayerResults.count { it.outcome == RoundOutcome.RECOGNIZED },
+                state.currentPlayerScore,
             ),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -234,7 +219,11 @@ private fun DrawingTools(vm: GameViewModel, state: GameState, revision: Long) {
 
 @Composable
 private fun GuessPanel(state: GameState, vm: GameViewModel, onHistory: () -> Unit) {
-    Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerLow) {
+    Surface(
+        modifier = Modifier.testTag("guess_panel"),
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
         Column(
             Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -253,6 +242,7 @@ private fun GuessPanel(state: GameState, vm: GameViewModel, onHistory: () -> Uni
                 Text(
                     stringResource(R.string.attempt_count, state.guessAttempts),
                     style = MaterialTheme.typography.bodySmall,
+                    maxLines = 1,
                 )
             }
             val remaining = (state.nextGuessAtMs - state.elapsedMilliseconds).coerceAtLeast(0)
@@ -264,9 +254,12 @@ private fun GuessPanel(state: GameState, vm: GameViewModel, onHistory: () -> Uni
                     )
                 else stringResource(R.string.waiting_new_ink),
                 style = MaterialTheme.typography.bodySmall,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
+            // Reserve the same row for empty status and predictions so feedback never moves the drawing tools.
             Row(
-                Modifier.fillMaxWidth(),
+                Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
@@ -280,9 +273,9 @@ private fun GuessPanel(state: GameState, vm: GameViewModel, onHistory: () -> Uni
                             },
                         ),
                         Modifier.weight(1f).testTag("fullscreen_guess"),
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 2,
+                        maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                 state.guessHistory.lastOrNull()?.let { prediction ->
@@ -324,7 +317,6 @@ private fun GamePlayContent(
     revision: Long,
     showPrompt: Boolean,
     showWrongGuess: Boolean,
-    wrongGuessOverlay: String?,
     onExit: () -> Unit,
     onHistory: () -> Unit,
 ) {
@@ -332,6 +324,10 @@ private fun GamePlayContent(
         val landscape = maxWidth > maxHeight
         val expandedLandscape = landscape && maxWidth >= 840.dp
         val panelWidth = if (expandedLandscape) 340.dp else 310.dp
+        var headerHeight by remember { mutableIntStateOf(0) }
+        val headerOffset = with(LocalDensity.current) { headerHeight.toDp() } + 18.dp
+        val guessLabel =
+            state.guessHistory.lastOrNull()?.label?.let { viewModel.catalog?.displayName(it) ?: it }.orEmpty()
         val playArea =
             if (expandedLandscape) Modifier.fillMaxSize().padding(end = panelWidth + 16.dp) else Modifier.fillMaxSize()
         Box(playArea) {
@@ -347,13 +343,17 @@ private fun GamePlayContent(
             }
             if (state.phase == GamePhase.WaitingToDraw) ReadyCard(state, viewModel, Modifier.align(Alignment.Center))
             PromptFlash(showPrompt && state.phase == GamePhase.Drawing, state.target, Modifier.align(Alignment.Center))
-            WrongGuessFlash(
-                showWrongGuess && wrongGuessOverlay != null,
-                wrongGuessOverlay,
-                viewModel.config.wrongGuessPenalty,
-                landscape,
-                Modifier.align(Alignment.TopCenter),
-            )
+            if (landscape) {
+                WrongGuessFlash(
+                    showWrongGuess,
+                    guessLabel,
+                    viewModel.config.wrongGuessPenalty,
+                    Modifier.align(Alignment.TopStart)
+                        .padding(start = 12.dp, top = 12.dp, end = if (expandedLandscape) 12.dp else panelWidth + 24.dp)
+                        .widthIn(max = 360.dp)
+                        .fillMaxWidth(),
+                )
+            }
         }
         if (landscape) {
             // The panel never grows into the canvas: status and guesses on top, the drawing tools
@@ -379,7 +379,12 @@ private fun GamePlayContent(
             }
         } else {
             Surface(
-                Modifier.align(Alignment.TopCenter).padding(12.dp).widthIn(max = 600.dp).fillMaxWidth(),
+                Modifier.align(Alignment.TopCenter)
+                    .padding(12.dp)
+                    .widthIn(max = 600.dp)
+                    .fillMaxWidth()
+                    .onSizeChanged { headerHeight = it.height }
+                    .testTag("game_header_panel"),
                 shape = RoundedCornerShape(24.dp),
                 color = MaterialTheme.colorScheme.surface,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
@@ -390,6 +395,17 @@ private fun GamePlayContent(
                     CapabilityNote(state.demo)
                 }
             }
+            // Keep the banner beside the canvas in hit testing so new strokes pass through it.
+            WrongGuessFlash(
+                showWrongGuess,
+                guessLabel,
+                viewModel.config.wrongGuessPenalty,
+                Modifier.align(Alignment.TopCenter)
+                    .offset(y = headerOffset)
+                    .padding(horizontal = 12.dp)
+                    .widthIn(max = 360.dp)
+                    .fillMaxWidth(),
+            )
             Surface(
                 Modifier.align(Alignment.BottomCenter).padding(12.dp).widthIn(max = 600.dp).fillMaxWidth(),
                 shape = RoundedCornerShape(24.dp),
@@ -420,6 +436,13 @@ private fun ReadyCard(state: GameState, viewModel: GameViewModel, modifier: Modi
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(stringResource(R.string.ready_title), style = MaterialTheme.typography.headlineLarge)
+            if (state.multiplayer) {
+                Text(
+                    stringResource(R.string.pass_to_player, state.players[state.currentPlayerIndex]),
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.testTag("player_handoff"),
+                )
+            }
             Text(stringResource(R.string.start_hint), style = MaterialTheme.typography.bodyLarge)
             Button(
                 onClick = viewModel::startRound,

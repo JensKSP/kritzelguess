@@ -20,6 +20,8 @@ class DrawingFlowTest {
     fun startThreeRealModelRoundsReplayAndSkip() {
         compose.waitUntil(10000) { compose.onAllNodesWithText("Play").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Play").performScrollTo().performClick()
+        compose.onNodeWithTag("player_count_1").performClick()
+        compose.onNodeWithTag("confirm_players").performClick()
         compose.onNodeWithTag("target").assertTextEquals("Hidden until Start")
         compose.onNodeWithTag("start_round").performClick()
         repeat(3) { round ->
@@ -27,6 +29,8 @@ class DrawingFlowTest {
             compose.onNodeWithText(if (round == 2) "View Summary" else "Next Round").performClick()
         }
         compose.onNodeWithText("Play Again").performClick()
+        compose.onNodeWithTag("player_count_1").performClick()
+        compose.onNodeWithTag("confirm_players").performClick()
         compose.onNodeWithTag("start_round").performClick()
         compose.onNodeWithText("Skip").performClick()
         compose.onNodeWithText("Skipped").assertExists()
@@ -36,6 +40,8 @@ class DrawingFlowTest {
     fun drawingPromptFlashesAfterStart() {
         compose.waitUntil(10000) { compose.onAllNodesWithText("Play").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Play").performScrollTo().performClick()
+        compose.onNodeWithTag("player_count_1").performClick()
+        compose.onNodeWithTag("confirm_players").performClick()
         compose.waitUntil(10000) { compose.onAllNodesWithTag("start_round").fetchSemanticsNodes().isNotEmpty() }
         compose.mainClock.autoAdvance = false
         compose.onNodeWithTag("start_round").performClick()

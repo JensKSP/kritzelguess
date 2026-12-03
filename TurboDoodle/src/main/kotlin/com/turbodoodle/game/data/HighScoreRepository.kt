@@ -7,6 +7,8 @@ package com.turbodoodle.game.data
 
 import android.content.Context
 import androidx.core.content.edit
+import com.turbodoodle.game.R
+import com.turbodoodle.game.game.GameState
 import com.turbodoodle.game.game.RoundResult
 import kotlin.math.roundToInt
 
@@ -16,7 +18,7 @@ object HighScoreTable {
     const val MAX_ENTRIES = 10
     const val MAX_NAME_LENGTH = 16
 
-    val defaults =
+    private val legacyStarters =
         listOf(
             HighScoreEntry("Doodle Dana", 4300, "Difficult · 60 s · 4300 game pts"),
             HighScoreEntry("Pixel Pete", 3500, "Medium · 45 s · 3500 game pts"),
@@ -30,6 +32,15 @@ object HighScoreTable {
             HighScoreEntry("Chalk Charlie", 600, "Easy · 30 s · 600 game pts"),
         )
 
+    fun starterEntries(names: List<String>): List<HighScoreEntry> {
+        require(names.size == legacyStarters.size)
+        return legacyStarters.mapIndexed { index, entry -> entry.copy(name = names[index]) }
+    }
+
+    /** Refresh only an untouched starter table; never rewrite a table containing earned scores. */
+    fun refreshStarterNames(entries: List<HighScoreEntry>, names: List<String>): List<HighScoreEntry> =
+        if (entries == legacyStarters) starterEntries(names) else entries
+
     fun insert(entries: List<HighScoreEntry>, name: String, score: Int, details: String = ""): List<HighScoreEntry> {
         val cleanName = name.trim().take(MAX_NAME_LENGTH)
         if (cleanName.isEmpty() || score < 0) return entries.sortedByDescending { it.score }.take(MAX_ENTRIES)
@@ -38,6 +49,14 @@ object HighScoreTable {
 
     fun qualifies(entries: List<HighScoreEntry>, score: Int): Boolean =
         entries.size < MAX_ENTRIES || score >= entries.minOf { it.score }
+
+    /** Each player earns a leaderboard entry from their own completed set of rounds. */
+    fun completedPlayerEntries(state: GameState): List<HighScoreEntry> =
+        state.players.mapIndexedNotNull { index, name ->
+            val rounds = state.resultsForPlayer(index)
+            if (name.isBlank() || rounds.size != state.totalRounds) null
+            else HighScoreEntry(name, normalizedScore(rounds), details(rounds))
+        }
 
     /** Equivalent three-round score at each model's standard time limit. */
     fun normalizedScore(rounds: List<RoundResult>, standardRounds: Int = 3): Int {
@@ -68,21 +87,26 @@ object HighScoreTable {
 
 class HighScoreRepository(context: Context) {
     private val preferences = context.applicationContext.getSharedPreferences("high_scores", 0)
+    private val starterNames = context.resources.getStringArray(R.array.high_score_starter_names).toList()
 
     fun load(): List<HighScoreEntry> {
         if (!preferences.getBoolean("initialized", false)) {
-            save(HighScoreTable.defaults)
+            save(HighScoreTable.starterEntries(starterNames))
         }
-        return (0 until HighScoreTable.MAX_ENTRIES)
-            .mapNotNull { index ->
-                val name = preferences.getString("name_$index", null) ?: return@mapNotNull null
-                HighScoreEntry(
-                    name,
-                    preferences.getInt("score_$index", 0),
-                    preferences.getString("details_$index", "") ?: "",
-                )
-            }
-            .sortedByDescending { it.score }
+        val entries =
+            (0 until HighScoreTable.MAX_ENTRIES)
+                .mapNotNull { index ->
+                    val name = preferences.getString("name_$index", null) ?: return@mapNotNull null
+                    HighScoreEntry(
+                        name,
+                        preferences.getInt("score_$index", 0),
+                        preferences.getString("details_$index", "") ?: "",
+                    )
+                }
+                .sortedByDescending { it.score }
+        return HighScoreTable.refreshStarterNames(entries, starterNames).also { updated ->
+            if (updated != entries) save(updated)
+        }
     }
 
     fun submit(name: String, score: Int, details: String): List<HighScoreEntry> =

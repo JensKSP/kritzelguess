@@ -51,9 +51,9 @@ class ReviewRegressionTest {
                     { dispatcher },
                 )
             store.put("game", vm)
+            vm.setGameMode(GameMode.DIFFICULT)
             runCurrent()
             vm.setResumed(true)
-            vm.setGameMode(GameMode.DIFFICULT)
             vm.playAgain()
             vm.startRound()
             vm.begin(100f, 100f)
@@ -103,9 +103,9 @@ class ReviewRegressionTest {
                     { dispatcher },
                 )
             store.put("game", vm)
+            vm.setGameMode(GameMode.DIFFICULT)
             runCurrent()
             vm.setResumed(true)
-            vm.setGameMode(GameMode.DIFFICULT)
             vm.playAgain()
             vm.startRound()
             vm.begin(100f, 100f)

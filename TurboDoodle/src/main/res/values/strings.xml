@@ -6,10 +6,20 @@ See LICENSE in the project root for the full license text.
 <resources>
     <string name="app_name">TurboDoodle</string>
     <string name="canvas_description">Drawing canvas. Draw the object with your finger.</string>
-    <string name="tagline">Draw fast. Get recognized. Score big.</string>
+    <string name="tagline">Big ideas. Wobbly lines.</string>
     <string name="play">Play</string>
+    <string name="player_setup_title">Who is playing?</string>
+    <string name="player_setup_hint">Choose 1–4 players and confirm their names. Take turns on this device, with three rounds per player. Names and player count are saved for next time.</string>
+    <string name="player_count">Number of players</string>
+    <string name="player_number">Player %1$d</string>
+    <string name="confirm_players">Confirm players</string>
+    <string name="cancel_player_setup">Cancel</string>
+    <string name="player_turn">Drawing: %1$s</string>
+    <string name="pass_to_player">Pass the device to %1$s</string>
+    <string name="next_player">Next Player</string>
+    <string name="player_scores">Player scores</string>
     <string name="how_to_play">How to Play</string>
-    <string name="about">About &amp; open-source notices</string>
+    <string name="about">About</string>
     <string name="about_title">About TurboDoodle</string>
     <string name="version">Version %1$s (%2$d)</string>
     <string name="build_source">Build: %1$s · %2$s · %3$s</string>
@@ -28,17 +38,17 @@ See LICENSE in the project root for the full license text.
     <string name="writing_inactive">Writing detection inactive</string>
     <string name="rounds_blurb">Rounds: %1$d. One playful challenge.</string>
     <string name="round_model_label">Round %1$d of %2$d · %3$s</string>
-    <string name="help_intro">You win by drawing the requested object clearly and quickly enough for the AI to recognize it before time runs out.</string>
-    <string name="help_prompt_title">See what to draw</string>
-    <string name="help_prompt">Press Start when you are ready. You will see an object. The timer starts at the same moment. Draw the object with your finger.</string>
-    <string name="help_guesses_title">Let the model guess</string>
-    <string name="help_guesses">Keep drawing while the model makes guesses. Some guesses may be silly. When it guesses your object correctly, the round is over.</string>
-    <string name="help_speed_title">Keep your points</string>
-    <string name="help_speed">Easy rounds begin with 1000 points, Medium with 1500, and Difficult with 2000. A wrong guess costs 50 points. Your points do not fall while time passes. If time runs out, you get zero points for that round. You can press Skip to try the next object.</string>
-    <string name="help_writing_title">Draw the object</string>
-    <string name="help_writing">Please draw a picture instead of writing the answer. The app cannot check this rule yet, so everyone needs to play fairly.</string>
-    <string name="help_demo">The drawing model is not available in Demo mode. You can still try the controls and press Skip to move to the next round.</string>
-    <string name="help_lifecycle">Need a short break? Leaving the app pauses the round. Turning the screen keeps your drawing.</string>
+    <string name="help_intro">Draw the mystery object and get the AI to guess it before time runs out. Play solo or take turns with up to four players on one device.</string>
+    <string name="help_setup_title">Pick your players</string>
+    <string name="help_setup">Tap Play, choose 1–4 players, and confirm everyone’s names. You can edit the saved names and player count before each game. Increasing difficulty is the default: Easy, then Medium, then Difficult. Choose another mode in Options.</string>
+    <string name="help_draw_title">Make your mark</string>
+    <string name="help_draw">Tap Start to reveal the object and start the clock. Draw a picture—no words or letters. Keep adding details as the AI guesses. Use Undo or Clear to change your sketch, or Skip to score zero and move on.</string>
+    <string name="help_points_title">Make every guess count</string>
+    <string name="help_points">Start with 1000 points on Easy, 1500 on Medium, or 2000 on Difficult. Each wrong guess costs 50 points; a correct guess banks what is left. Time alone costs no points. Running out of time or points scores zero and ends a solo game. In multiplayer, only that turn ends.</string>
+    <string name="help_turns_title">Pass it on. Aim high.</string>
+    <string name="help_turns">With friends, pass the device after each drawing. The next player taps Start when ready, and everyone gets three turns. Compare your totals at the end. Qualifying scores are saved automatically under your confirmed names, with no extra name entry.</string>
+    <string name="help_demo">Demo mode uses simulated guesses. Try the drawing tools and turn-taking, but do not expect real recognition.</string>
+    <string name="help_lifecycle">Taking a break? Leaving the app pauses the clock. Rotating the screen keeps your drawing. All recognition happens on your device, even offline.</string>
     <string name="draw_label">DRAW THIS</string>
     <string name="points_label">%1$d pts</string>
     <string name="time_value">%1$.1f s</string>
@@ -84,8 +94,7 @@ See LICENSE in the project root for the full license text.
     <string name="retry">Retry</string>
     <string name="continue_demo">Continue in Demo</string>
     <string name="error_title">Recognition unavailable</string>
-    <string name="offline_note">No account. No connection. Just draw.</string>
-    <string name="help_caption">THE QUICK GUIDE</string>
+    <string name="help_caption">YOUR NEXT GREAT DOODLE STARTS HERE</string>
     <string name="result_caption">ROUND COMPLETE</string>
     <string name="summary_caption">SESSION COMPLETE</string>
     <string name="options">Options</string>
@@ -107,7 +116,7 @@ See LICENSE in the project root for the full license text.
     </plurals>
     <string name="first_guess_setting">First guess after %1$d s</string>
     <string name="guess_interval_setting">Then at most one try every %1$d s</string>
-    <string name="guess_timing_note">Start reveals the prompt and begins the timer. The first model attempt is delayed by the configured amount; each wrong guess costs 50 points. Timeout ends the game.</string>
+    <string name="guess_timing_note">Start reveals the prompt and begins the timer. The first model attempt is delayed by the configured amount; each wrong guess costs 50 points. Timeout ends a solo game. In multiplayer, it ends the current turn.</string>
     <string name="first_guess_countdown">First try in %1$.1f s</string>
     <string name="next_guess_countdown">Next try in %1$.1f s</string>
     <string name="waiting_new_ink">Ready for your next stroke</string>
@@ -131,11 +140,6 @@ See LICENSE in the project root for the full license text.
     <string name="banked_progress">Recognized: %1$d · Banked: %2$d pts</string>
     <string name="high_scores">High Scores</string>
     <string name="high_score_explanation">Scores are shown as an equivalent three-round game. Extra drawing time lowers the leaderboard score; shorter time does not add a bonus.</string>
-    <string name="new_high_score">You made the high scores!</string>
-    <string name="high_score_earned">Leaderboard score: %1$d. Enter your name.</string>
-    <string name="player_name">Player name</string>
-    <string name="save_high_score">Save</string>
-    <string name="skip_name">Not now</string>
     <string name="font_license_title">SIL Open Font License 1.1</string>
     <string name="font_license_notice">Headings use Quicksand by the Quicksand Project Authors. Body text uses Noto Sans by Google. Both fonts are bundled with the app under the SIL Open Font License 1.1.</string>
     <string name="author_email" translatable="false">jens+turbodoodle@koehler-speyer.de</string>
@@ -153,4 +157,16 @@ See LICENSE in the project root for the full license text.
     <string name="original_dependency_notices">Original dependency license and attribution notices</string>
     <string name="licenses_title">Licenses and notices</string>
     <string name="show_licenses">View licenses and notices</string>
+    <string-array name="high_score_starter_names" translatable="false">
+        <item>Captain Squiggle</item>
+        <item>Sir Scribbles</item>
+        <item>Count Crayon</item>
+        <item>Professor Blob</item>
+        <item>Inkognito</item>
+        <item>Lady Loop</item>
+        <item>Doodle Goblin</item>
+        <item>Wobbly Wizard</item>
+        <item>Noodle Knight</item>
+        <item>Dotzilla</item>
+    </string-array>
 </resources>

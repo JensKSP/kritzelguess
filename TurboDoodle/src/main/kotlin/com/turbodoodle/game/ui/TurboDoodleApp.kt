@@ -38,6 +38,7 @@ import androidx.navigation.compose.*
 import com.turbodoodle.game.R
 import com.turbodoodle.game.data.HighScoreRepository
 import com.turbodoodle.game.data.HighScoreTable
+import com.turbodoodle.game.data.PlayerRepository
 import com.turbodoodle.game.game.*
 
 @Composable
@@ -48,9 +49,10 @@ fun TurboDoodleApp(gameViewModel: GameViewModel) {
     val musicPreferences = remember { context.getSharedPreferences("audio", 0) }
     val experiencePreferences = remember { context.getSharedPreferences("experience", 0) }
     val highScoreRepository = remember { HighScoreRepository(context) }
+    val playerRepository = remember { PlayerRepository(context) }
+    var showPlayerSetup by rememberSaveable { mutableStateOf(false) }
     var highScores by remember { mutableStateOf(highScoreRepository.load()) }
     var showHighScores by rememberSaveable { mutableStateOf(false) }
-    var pendingHighScore by rememberSaveable { mutableStateOf<Int?>(null) }
     var handledSession by rememberSaveable { mutableLongStateOf(-1L) }
     var musicEnabled by remember { mutableStateOf(musicPreferences.getBoolean("music_enabled", true)) }
     var autoAdvanceSeconds by remember {
@@ -71,10 +73,12 @@ fun TurboDoodleApp(gameViewModel: GameViewModel) {
     }
     LaunchedEffect(state.phase, state.sessionId) {
         if (state.phase == GamePhase.GameComplete && state.sessionId != handledSession) {
-            val score = HighScoreTable.normalizedScore(state.roundResults)
-            if (state.roundResults.size == state.totalRounds && HighScoreTable.qualifies(highScores, score)) {
-                pendingHighScore = score
-            } else handledSession = state.sessionId
+            HighScoreTable.completedPlayerEntries(state).forEach { entry ->
+                if (HighScoreTable.qualifies(highScores, entry.score)) {
+                    highScores = highScoreRepository.submit(entry.name, entry.score, entry.details)
+                }
+            }
+            handledSession = state.sessionId
         }
     }
     DisposableEffect(owner) {
@@ -110,7 +114,7 @@ fun TurboDoodleApp(gameViewModel: GameViewModel) {
             composable(AppRoute.Home.name) {
                 HomeScreen(
                     state,
-                    gameViewModel::playAgain,
+                    { showPlayerSetup = true },
                     gameViewModel::help,
                     gameViewModel::about,
                     { showHighScores = true },
@@ -138,6 +142,7 @@ fun TurboDoodleApp(gameViewModel: GameViewModel) {
                     autoAdvanceSeconds,
                     onExit = { confirm = true },
                     onHighScores = { showHighScores = true },
+                    onReplay = { showPlayerSetup = true },
                 )
             }
         }
@@ -155,22 +160,18 @@ fun TurboDoodleApp(gameViewModel: GameViewModel) {
             },
         )
     if (state.error != null) ModelErrorDialog(state, gameViewModel)
-    pendingHighScore?.let { score ->
-        HighScoreNameDialog(
-            score,
-            onSubmit = { name ->
-                highScores = highScoreRepository.submit(name, score, HighScoreTable.details(state.roundResults))
-                pendingHighScore = null
-                handledSession = state.sessionId
-                showHighScores = false
+    if (showPlayerSetup) {
+        PlayerSetupDialog(
+            initial = playerRepository.load(),
+            onConfirm = { setup ->
+                playerRepository.save(setup)
+                showPlayerSetup = false
+                gameViewModel.playAgain(setup.activeNames)
             },
-            onSkip = {
-                pendingHighScore = null
-                handledSession = state.sessionId
-            },
+            onDismiss = { showPlayerSetup = false },
         )
     }
-    if (showHighScores && pendingHighScore == null) {
+    if (showHighScores) {
         HighScoresDialog(highScores, twoColumns = wideDialogs) { showHighScores = false }
     }
 }
@@ -402,12 +403,6 @@ private fun HomeControls(
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             CapabilityNote(state.demo, centered = true)
-            Text(
-                stringResource(R.string.offline_note),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
         }
     }
 }

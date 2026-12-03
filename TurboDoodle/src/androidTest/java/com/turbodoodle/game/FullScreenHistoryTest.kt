@@ -27,7 +27,10 @@ class FullScreenHistoryTest {
         val vm = ViewModelProvider(compose.activity)[GameViewModel::class.java]
         compose.waitUntil(10000) { !vm.state.value.loading }
         compose.runOnIdle { vm.setGameMode(com.turbodoodle.game.game.GameMode.DIFFICULT) }
+        compose.waitUntil(10000) { !vm.state.value.loading }
         compose.onNodeWithTag("play").performScrollTo().performClick()
+        compose.onNodeWithTag("player_count_1").performClick()
+        compose.onNodeWithTag("confirm_players").performClick()
         compose.onNodeWithTag("start_round").performClick()
         compose.onNodeWithTag("fullscreen_time").assertIsDisplayed()
         compose.onNodeWithTag("fullscreen_points").assertIsDisplayed()
@@ -41,7 +44,6 @@ class FullScreenHistoryTest {
         val first = vm.state.value.guessHistory.single()
         assertTrue(first.elapsedMilliseconds >= 5000)
         compose.onNodeWithTag("fullscreen_guess").assertTextEquals(vm.catalog!!.displayName(first.label))
-        compose.waitUntil(5000) { compose.onAllNodesWithTag("wrong_guess_overlay").fetchSemanticsNodes().isEmpty() }
         compose.onNodeWithText("History").performClick()
         compose.waitUntil(5000) { compose.onAllNodesWithTag("guess_history_0").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("guess_history_0").performScrollTo().assertIsDisplayed()
@@ -77,6 +79,7 @@ class FullScreenHistoryTest {
         val vm = ViewModelProvider(compose.activity)[GameViewModel::class.java]
         compose.waitUntil(10000) { !vm.state.value.loading }
         compose.runOnIdle { vm.setGameMode(com.turbodoodle.game.game.GameMode.DIFFICULT) }
+        compose.waitUntil(10000) { !vm.state.value.loading }
         compose.onNodeWithText("Options").performScrollTo().performClick()
         compose.onNodeWithTag("first_guess_delay").performScrollTo().performSemanticsAction(
             SemanticsActions.SetProgress,
@@ -90,6 +93,8 @@ class FullScreenHistoryTest {
             it(90f)
         }
         compose.onNodeWithTag("play").performScrollTo().performClick()
+        compose.onNodeWithTag("player_count_1").performClick()
+        compose.onNodeWithTag("confirm_players").performClick()
         compose.onNodeWithTag("start_round").performClick()
         compose.runOnIdle {
             assertEquals(10000L, vm.state.value.firstGuessDelayMs)

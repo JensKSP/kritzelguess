@@ -5,16 +5,22 @@
  */
 package com.turbodoodle.game.ui
 
+import android.media.AudioManager
+import android.media.ToneGenerator
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -24,11 +30,78 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.turbodoodle.game.R
 import com.turbodoodle.game.game.*
 import com.turbodoodle.game.ui.theme.AccentLime
 import com.turbodoodle.game.ui.theme.InkNavy
+import kotlinx.coroutines.delay
+
+@Composable
+internal fun rememberWrongGuessFlash(state: GameState): Boolean {
+    var announcedAttempt by rememberSaveable(state.sessionId, state.roundId) { mutableIntStateOf(0) }
+    var visible by remember(state.sessionId, state.roundId) { mutableStateOf(false) }
+    val tone = remember { ToneGenerator(AudioManager.STREAM_MUSIC, 80) }
+    DisposableEffect(tone) { onDispose { tone.release() } }
+    LaunchedEffect(state.sessionId, state.roundId, state.phase, state.guessAttempts) {
+        visible = false
+        if (state.phase == GamePhase.Drawing && state.guessAttempts > announcedAttempt) {
+            announcedAttempt = state.guessAttempts
+            if (state.guessHistory.isNotEmpty()) {
+                tone.startTone(ToneGenerator.TONE_PROP_BEEP, 140)
+                visible = true
+                delay(1800)
+                visible = false
+            }
+        }
+    }
+    return visible && state.drawingEnabled
+}
+
+@Composable
+internal fun WrongGuessFlash(visible: Boolean, label: String, penalty: Int, modifier: Modifier = Modifier) {
+    AnimatedVisibility(
+        visible = visible,
+        modifier = modifier.passThroughPointerInput(),
+        enter = fadeIn(tween(160)) + slideInVertically(tween(200)) { -it / 4 } + scaleIn(initialScale = .94f),
+        exit = fadeOut(tween(160)) + slideOutVertically(tween(160)) { -it / 4 },
+    ) {
+        Surface(
+            modifier = Modifier.fillMaxWidth().testTag("wrong_guess_overlay"),
+            shape = RoundedCornerShape(18.dp),
+            color = AccentLime,
+            contentColor = InkNavy,
+            border = BorderStroke(2.dp, InkNavy),
+            shadowElevation = 4.dp,
+        ) {
+            Row(
+                Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.model_guessed), style = MaterialTheme.typography.labelMedium)
+                    Text(
+                        label,
+                        modifier = Modifier.testTag("wrong_guess_label"),
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                Surface(color = InkNavy, contentColor = Color.White, shape = RoundedCornerShape(10.dp)) {
+                    Text(
+                        stringResource(R.string.wrong_guess_points, penalty),
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp).testTag("wrong_guess_points"),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                    )
+                }
+            }
+        }
+    }
+}
 
 @Composable
 internal fun PromptFlash(visible: Boolean, target: String, modifier: Modifier = Modifier) {
@@ -63,58 +136,6 @@ internal fun PromptFlash(visible: Boolean, target: String, modifier: Modifier = 
                     textAlign = TextAlign.Center,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-internal fun WrongGuessFlash(
-    visible: Boolean,
-    label: String?,
-    penalty: Int,
-    landscape: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    AnimatedVisibility(
-        visible = visible,
-        modifier =
-            modifier
-                .padding(
-                    start = 24.dp,
-                    top = if (!landscape) 190.dp else 72.dp,
-                    end = 24.dp,
-                )
-                .passThroughPointerInput(),
-        enter = fadeIn() + scaleIn(initialScale = .75f),
-        exit = fadeOut() + scaleOut(targetScale = 1.15f),
-    ) {
-        Surface(
-            shape = RoundedCornerShape(32.dp),
-            color = MaterialTheme.colorScheme.primaryContainer,
-            shadowElevation = 10.dp,
-            modifier = Modifier.widthIn(max = 520.dp).testTag("wrong_guess_overlay"),
-        ) {
-            Column(
-                Modifier.padding(horizontal = 32.dp, vertical = 20.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                Text(stringResource(R.string.model_guessed), style = MaterialTheme.typography.titleLarge)
-                Text(
-                    label.orEmpty(),
-                    style = MaterialTheme.typography.displayLarge.copy(fontSize = 52.sp, lineHeight = 58.sp),
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    stringResource(R.string.wrong_guess_points, penalty),
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = MaterialTheme.colorScheme.error,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.testTag("wrong_guess_points"),
                 )
             }
         }

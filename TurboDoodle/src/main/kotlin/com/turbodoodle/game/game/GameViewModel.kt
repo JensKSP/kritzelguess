@@ -48,10 +48,6 @@ class GameViewModel(
         MutableStateFlow(
             GameState(
                 totalRounds = config.rounds,
-                firstGuessDelayMs = config.firstGuessDelayMs,
-                guessIntervalMs = config.guessIntervalMs,
-                roundDurationMs = config.roundDurationMs,
-                remainingScore = config.maximumScore,
             ),
         )
     val state = mutableState.asStateFlow()
@@ -187,9 +183,11 @@ class GameViewModel(
         retry()
     }
 
-    fun playAgain() {
+    fun playAgain(players: List<String> = state.value.players) {
         if (state.value.loading || (state.value.route == AppRoute.Game && state.value.phase != GamePhase.GameComplete))
             return
+        require(players.size in 1..MAX_PLAYERS)
+        mutableState.value = state.value.copy(players = players.toList())
         roundModels =
             when (state.value.gameMode) {
                 GameMode.EASY -> List(config.rounds) { DoodleModel.QUICK_DRAW_100 }
@@ -237,12 +235,12 @@ class GameViewModel(
     }
 
     fun nextRound() {
-        if (!state.value.terminal) return
-        if (state.value.currentRound >= config.rounds) {
+        if (!state.value.terminal || state.value.loading || state.value.error != null) return
+        if (state.value.allTurnsFinished) {
             advanceRound()
             return
         }
-        val model = roundModels.getOrElse(state.value.currentRound) { state.value.selectedModel }
+        val model = roundModels.getOrElse(state.value.nextRoundNumber - 1) { state.value.selectedModel }
         if (model != state.value.selectedModel) {
             pendingAdvance = true
             activateModel(model)
@@ -250,11 +248,10 @@ class GameViewModel(
     }
 
     private fun advanceRound() {
-        val model = roundModels.getOrElse(state.value.currentRound) { state.value.selectedModel }
+        val model = roundModels.getOrElse(state.value.nextRoundNumber - 1) { state.value.selectedModel }
         val candidates = availableTargetIds.filter { it !in usedTargets }
         val target =
-            if (state.value.currentRound < config.rounds) TargetRepository(candidates).nextTarget()
-            else state.value.target
+            if (!state.value.allTurnsFinished) TargetRepository(candidates).nextTarget() else state.value.target
         usedTargets += target
         document.reset()
         sampler.reset()
@@ -270,7 +267,8 @@ class GameViewModel(
                 model.maximumScore,
             )
         mutableState.value =
-            if (next.phase == GamePhase.WaitingToDraw) reducer.startRound(next, clock.nowMs()) else next
+            if (next.phase == GamePhase.WaitingToDraw && !next.multiplayer) reducer.startRound(next, clock.nowMs())
+            else next
         syncDocument()
     }
 

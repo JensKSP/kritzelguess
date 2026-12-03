@@ -29,6 +29,7 @@ enum class GamePhase {
     Recognized,
     CheatingDetected,
     Skipped,
+    TurnFailed,
     GameComplete,
 }
 
@@ -50,18 +51,21 @@ data class RoundResult(
     val guessHistory: List<GuessAttempt> = emptyList(),
     val model: DoodleModel = DoodleModel.QUICK_DRAW_100,
     val timeLimitMs: Long = model.defaultRoundDurationMs,
+    val playerIndex: Int = 0,
 )
 
 data class AnalysisToken(val sessionId: Long, val roundId: Long, val editEpoch: Long, val drawingRevision: Long)
 
 data class GameState(
-    val selectedModel: DoodleModel = DoodleModel.QUICK_DRAW_345,
-    val gameMode: GameMode = GameMode.RANDOM,
+    val selectedModel: DoodleModel = DoodleModel.QUICK_DRAW_100,
+    val gameMode: GameMode = GameMode.INCREASING,
     val route: AppRoute = AppRoute.Home,
     val target: String = "",
     val phase: GamePhase = GamePhase.WaitingToDraw,
     val currentRound: Int = 1,
     val totalRounds: Int = 3,
+    val players: List<String> = listOf(""),
+    val currentPlayerIndex: Int = 0,
     val elapsedMilliseconds: Long = 0,
     val accumulatedMs: Long = 0,
     val startedAtMillis: Long? = null,
@@ -74,15 +78,15 @@ data class GameState(
     val guesses: List<Prediction> = emptyList(),
     val pendingGuesses: List<Prediction> = emptyList(),
     val pendingToken: AnalysisToken? = null,
-    val firstGuessDelayMs: Long = 5000,
-    val guessIntervalMs: Long = 3000,
+    val firstGuessDelayMs: Long = selectedModel.defaultFirstGuessDelayMs,
+    val guessIntervalMs: Long = selectedModel.defaultGuessIntervalMs,
     val nextGuessAtMs: Long = firstGuessDelayMs,
     val guessAttempts: Int = 0,
     val guessHistory: List<GuessAttempt> = emptyList(),
-    val roundDurationMs: Long = 60000,
+    val roundDurationMs: Long = selectedModel.defaultRoundDurationMs,
     val firstGuessAtMs: Long? = null,
-    val roundMaximumScore: Int = 1000,
-    val remainingScore: Int = 1000,
+    val roundMaximumScore: Int = selectedModel.maximumScore,
+    val remainingScore: Int = roundMaximumScore,
     val roundTimeLeftMs: Long = roundDurationMs,
     val timedOut: Boolean = false,
     val roundResults: List<RoundResult> = emptyList(),
@@ -92,11 +96,29 @@ data class GameState(
     val error: String? = null,
     val allowDemo: Boolean = false,
 ) {
+    val multiplayer
+        get() = players.size > 1
+
+    val currentPlayerResults
+        get() = resultsForPlayer(currentPlayerIndex)
+
+    val currentPlayerScore
+        get() = currentPlayerResults.sumOf { it.points }
+
+    val allTurnsFinished
+        get() = roundResults.size >= totalRounds * players.size
+
+    val nextRoundNumber
+        get() = roundResults.size / players.size + 1
+
+    fun resultsForPlayer(index: Int) = roundResults.filter { it.playerIndex == index }
+
     val totalScore
         get() = roundResults.sumOf { it.points }
 
     val terminal
-        get() = phase in setOf(GamePhase.Recognized, GamePhase.CheatingDetected, GamePhase.Skipped)
+        get() =
+            phase in setOf(GamePhase.Recognized, GamePhase.CheatingDetected, GamePhase.Skipped, GamePhase.TurnFailed)
 
     val roundStartEnabled
         get() = route == AppRoute.Game && phase == GamePhase.WaitingToDraw && !paused && !loading && error == null
@@ -132,6 +154,7 @@ class GameReducer(private val config: GameConfig = GameConfig()) {
             route = AppRoute.Game,
             target = target,
             totalRounds = config.rounds,
+            players = previous.players,
             sessionId = previous.sessionId + 1,
             roundId = previous.roundId + 1,
             editEpoch = previous.editEpoch + 1,
@@ -233,7 +256,7 @@ class GameReducer(private val config: GameConfig = GameConfig()) {
     ): GameState {
         if (!accepts(state, token)) return state
         val current = updateBudget(state, now)
-        if (current.phase == GamePhase.GameComplete) return current
+        if (current.phase != GamePhase.Drawing) return current
         val updated = current.copy(lastAcceptedRevision = token.drawingRevision)
         // Anti-writing detection is independent of the object-guess budget and wins immediately.
         if (writingDetected) return finish(updated, RoundOutcome.WRITING_DETECTED, now)
@@ -303,7 +326,7 @@ class GameReducer(private val config: GameConfig = GameConfig()) {
     fun skip(state: GameState, now: Long): GameState {
         if (!state.drawingEnabled) return state
         val current = updateBudget(state, now)
-        return if (current.phase == GamePhase.GameComplete) current else finish(current, RoundOutcome.SKIPPED, now)
+        return if (current.phase != GamePhase.Drawing) current else finish(current, RoundOutcome.SKIPPED, now)
     }
 
     private fun finish(state: GameState, outcome: RoundOutcome, now: Long): GameState {
@@ -317,6 +340,7 @@ class GameReducer(private val config: GameConfig = GameConfig()) {
                 state.guessHistory.toList(),
                 state.selectedModel,
                 state.roundDurationMs,
+                state.currentPlayerIndex,
             )
         return state.copy(
             phase =
@@ -324,8 +348,9 @@ class GameReducer(private val config: GameConfig = GameConfig()) {
                     RoundOutcome.RECOGNIZED -> GamePhase.Recognized
                     RoundOutcome.WRITING_DETECTED -> GamePhase.CheatingDetected
                     RoundOutcome.SKIPPED -> GamePhase.Skipped
-                    RoundOutcome.TIMED_OUT -> GamePhase.GameComplete
-                    RoundOutcome.OUT_OF_POINTS -> GamePhase.GameComplete
+                    RoundOutcome.TIMED_OUT,
+                    RoundOutcome.OUT_OF_POINTS ->
+                        if (state.multiplayer) GamePhase.TurnFailed else GamePhase.GameComplete
                 },
             elapsedMilliseconds = elapsed,
             accumulatedMs = elapsed,
@@ -348,7 +373,7 @@ class GameReducer(private val config: GameConfig = GameConfig()) {
         maximumScore: Int = state.roundMaximumScore,
     ): GameState {
         if (!state.terminal) return state
-        if (state.roundResults.size == state.totalRounds)
+        if (state.allTurnsFinished)
             return state.copy(
                 phase = GamePhase.GameComplete,
                 editEpoch = state.editEpoch + 1,
@@ -361,7 +386,8 @@ class GameReducer(private val config: GameConfig = GameConfig()) {
             roundDurationMs = roundDurationMs,
             roundTimeLeftMs = roundDurationMs,
             phase = GamePhase.WaitingToDraw,
-            currentRound = state.currentRound + 1,
+            currentRound = state.nextRoundNumber,
+            currentPlayerIndex = state.roundResults.size % state.players.size,
             roundId = state.roundId + 1,
             editEpoch = state.editEpoch + 1,
             drawingRevision = 0,
@@ -376,6 +402,7 @@ class GameReducer(private val config: GameConfig = GameConfig()) {
             guessAttempts = 0,
             guessHistory = emptyList(),
             firstGuessAtMs = null,
+            timedOut = false,
             roundMaximumScore = maximumScore,
             remainingScore = maximumScore,
         )
@@ -396,5 +423,6 @@ class GameReducer(private val config: GameConfig = GameConfig()) {
             remainingScore = state.selectedModel.maximumScore,
             selectedModel = state.selectedModel,
             gameMode = state.gameMode,
+            players = state.players,
         )
 }

@@ -2,6 +2,8 @@
 
 TurboDoodle ist ein Offline-Zeichenspiel für Android-Smartphones und -Tablets. Zeichne den gesuchten Begriff, bevor die Zeit abläuft. Die App wertet deine Skizze direkt auf dem Gerät aus und beendet die Runde, sobald sie den Begriff richtig errät. Falsche Tipps kosten Punkte.
 
+Vor jedem Spiel bestätigst du die Namen von einem bis vier Spielern. Anzahl und Namen bleiben lokal gespeichert und lassen sich gemeinsam ändern. Im Mehrspielermodus zeichnet ihr abwechselnd auf demselben Gerät; jeder bekommt drei Runden und einen eigenen Punktestand. Bei der Übergabe bleibt die Uhr bis zum nächsten Start stehen. Ein Zeitablauf beendet nur den aktuellen Zug. Qualifizierende Highscores werden automatisch unter den bestätigten Namen gespeichert.
+
 | Schwierigkeit | Begriffe | Erkennung |
 | --- | ---: | --- |
 | Einfach | 100 | Rastermodell |

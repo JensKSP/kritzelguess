@@ -24,10 +24,10 @@ private data class HelpStep(val number: String, @param:StringRes val title: Int,
 
 private val helpSteps =
     listOf(
-        HelpStep("01", R.string.help_prompt_title, R.string.help_prompt),
-        HelpStep("02", R.string.help_guesses_title, R.string.help_guesses),
-        HelpStep("03", R.string.help_speed_title, R.string.help_speed),
-        HelpStep("04", R.string.help_writing_title, R.string.help_writing),
+        HelpStep("01", R.string.help_setup_title, R.string.help_setup),
+        HelpStep("02", R.string.help_draw_title, R.string.help_draw),
+        HelpStep("03", R.string.help_points_title, R.string.help_points),
+        HelpStep("04", R.string.help_turns_title, R.string.help_turns),
     )
 
 @Composable

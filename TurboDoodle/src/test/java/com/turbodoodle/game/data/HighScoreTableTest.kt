@@ -14,9 +14,34 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class HighScoreTableTest {
+    private val starterNames = List(10) { "Starter $it" }
+    private val defaults = HighScoreTable.starterEntries(starterNames)
+
+    @Test
+    fun refreshesUntouchedStartersButPreservesEarnedScores() {
+        val oldNames =
+            listOf(
+                "Doodle Dana",
+                "Pixel Pete",
+                "Mira Marker",
+                "Sketchy Sam",
+                "Inky Ivy",
+                "Noodle Nina",
+                "Scribble Sid",
+                "Pencil Paul",
+                "Crayon Kim",
+                "Chalk Charlie",
+            )
+        val oldTable = HighScoreTable.starterEntries(oldNames)
+        assertEquals(defaults, HighScoreTable.refreshStarterNames(oldTable, starterNames))
+        val played = HighScoreTable.insert(oldTable, "Ada", 5000, "Difficult")
+        assertEquals(played, HighScoreTable.refreshStarterNames(played, starterNames))
+        assertEquals(emptyList<HighScoreEntry>(), HighScoreTable.refreshStarterNames(emptyList(), starterNames))
+    }
+
     @Test
     fun insertsInOrderAndKeepsTen() {
-        val updated = HighScoreTable.insert(HighScoreTable.defaults, "New Player", 2500, "Easy")
+        val updated = HighScoreTable.insert(defaults, "New Player", 2500, "Easy")
         assertEquals(10, updated.size)
         assertEquals("New Player", updated[3].name)
         assertEquals(2500, updated[3].score)
@@ -32,8 +57,8 @@ class HighScoreTableTest {
 
     @Test
     fun qualificationUsesCurrentTenthPlace() {
-        assertTrue(HighScoreTable.qualifies(HighScoreTable.defaults, 600))
-        assertFalse(HighScoreTable.qualifies(HighScoreTable.defaults, 599))
+        assertTrue(HighScoreTable.qualifies(defaults, 600))
+        assertFalse(HighScoreTable.qualifies(defaults, 599))
     }
 
     @Test

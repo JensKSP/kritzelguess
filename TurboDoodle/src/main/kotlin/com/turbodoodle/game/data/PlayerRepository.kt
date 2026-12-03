@@ -1,0 +1,35 @@
+/*
+ * Copyright (c) 2026 Jens Köhler <jens+turbodoodle@koehler-speyer.de>
+ * SPDX-License-Identifier: MIT
+ * See LICENSE in the project root for the full license text.
+ */
+package com.turbodoodle.game.data
+
+import android.content.Context
+import androidx.core.content.edit
+import com.turbodoodle.game.game.MAX_PLAYERS
+import com.turbodoodle.game.game.MAX_PLAYER_NAME_LENGTH
+import com.turbodoodle.game.game.PlayerSetup
+
+class PlayerRepository(context: Context) {
+    private val preferences = context.applicationContext.getSharedPreferences("players", 0)
+
+    fun load() =
+        PlayerSetup(
+            count = preferences.getInt("count", 1).coerceIn(1, MAX_PLAYERS),
+            names =
+                List(MAX_PLAYERS) { index ->
+                    preferences.getString("name_$index", "").orEmpty().trim().take(MAX_PLAYER_NAME_LENGTH)
+                },
+        )
+
+    fun save(setup: PlayerSetup) {
+        require(setup.activeNames.all { it.isNotBlank() })
+        preferences.edit {
+            putInt("count", setup.count)
+            setup.names.forEachIndexed { index, name ->
+                putString("name_$index", name.trim().take(MAX_PLAYER_NAME_LENGTH))
+            }
+        }
+    }
+}

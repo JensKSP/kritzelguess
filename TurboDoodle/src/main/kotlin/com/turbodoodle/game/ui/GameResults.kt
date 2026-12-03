@@ -39,7 +39,7 @@ internal fun RoundResultContent(
 ) {
     val result = state.roundResults.last()
     val recognized = result.outcome == RoundOutcome.RECOGNIZED
-    val canAutoAdvance = recognized && state.currentRound < state.totalRounds && autoAdvanceSeconds > 0
+    val canAutoAdvance = recognized && !state.allTurnsFinished && autoAdvanceSeconds > 0
     var autoAdvance by remember(result, autoAdvanceSeconds) { mutableStateOf(canAutoAdvance) }
     var secondsLeft by remember(result, autoAdvanceSeconds) { mutableIntStateOf(autoAdvanceSeconds) }
     var shown by remember(result) { mutableStateOf(false) }
@@ -72,6 +72,8 @@ internal fun RoundResultContent(
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary,
                 )
+                if (state.multiplayer)
+                    Text(state.players[result.playerIndex], style = MaterialTheme.typography.titleLarge)
                 if (recognized)
                     Icon(
                         Icons.Rounded.CheckCircle,
@@ -119,7 +121,11 @@ internal fun RoundResultContent(
                 Button(onClick = onNext, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
                     Text(
                         stringResource(
-                            if (state.currentRound == state.totalRounds) R.string.view_summary else R.string.next_round,
+                            when {
+                                state.allTurnsFinished -> R.string.view_summary
+                                state.multiplayer -> R.string.next_player
+                                else -> R.string.next_round
+                            },
                         ),
                     )
                 }
@@ -215,24 +221,33 @@ private fun SummaryPanel(
             color = MaterialTheme.colorScheme.primary,
         )
         Text(summaryTitle(state), style = MaterialTheme.typography.headlineLarge)
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            SummaryMetric(state.totalScore.toString(), stringResource(R.string.total_points))
-            SummaryMetric(
-                state.roundResults.count { it.outcome == RoundOutcome.RECOGNIZED }.toString(),
-                stringResource(R.string.recognized_objects),
-            )
-            SummaryMetric(
-                state.averageRecognitionMs?.let { timeText(it) }
-                    ?: stringResource(R.string.recognition_time_unavailable),
-                stringResource(R.string.average_label),
-            )
-        }
+        if (state.multiplayer) PlayerScores(state)
+        else
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                SummaryMetric(state.totalScore.toString(), stringResource(R.string.total_points))
+                SummaryMetric(
+                    state.roundResults.count { it.outcome == RoundOutcome.RECOGNIZED }.toString(),
+                    stringResource(R.string.recognized_objects),
+                )
+                SummaryMetric(
+                    state.averageRecognitionMs?.let { timeText(it) }
+                        ?: stringResource(R.string.recognition_time_unavailable),
+                    stringResource(R.string.average_label),
+                )
+            }
         state.roundResults.forEachIndexed { index, result ->
-            RoundSummaryRow(index, result, displayName, onHistory)
+            RoundSummaryRow(
+                index,
+                result,
+                displayName,
+                onHistory,
+                roundNumber = index / state.players.size + 1,
+                playerName = if (state.multiplayer) state.players[result.playerIndex] else null,
+            )
         }
         if (compact) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -277,6 +292,8 @@ private fun RoundSummaryRow(
     result: RoundResult,
     displayName: (String) -> String,
     onHistory: (Int) -> Unit,
+    roundNumber: Int,
+    playerName: String?,
 ) {
     Surface(
         Modifier.fillMaxWidth(),
@@ -289,11 +306,12 @@ private fun RoundSummaryRow(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                (index + 1).toString(),
+                roundNumber.toString(),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.primary,
             )
             Column(Modifier.weight(1f)) {
+                if (playerName != null) Text(playerName, style = MaterialTheme.typography.labelLarge)
                 Text(displayName(result.target).replaceFirstChar { it.titlecase() }, fontWeight = FontWeight.Bold)
                 Text(
                     stringResource(
@@ -382,6 +400,7 @@ internal fun GuessHistoryDialog(
 private fun summaryTitle(state: GameState): String =
     stringResource(
         when {
+            state.multiplayer -> R.string.summary_title
             state.timedOut -> R.string.time_up
             state.roundResults.lastOrNull()?.outcome == RoundOutcome.OUT_OF_POINTS -> R.string.out_of_points
             else -> R.string.summary_title

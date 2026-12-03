@@ -19,7 +19,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.turbodoodle.game.R
 import com.turbodoodle.game.data.HighScoreEntry
-import com.turbodoodle.game.data.HighScoreTable
 
 /** Shows the leaderboard; [twoColumns] splits it into ranks 1–5 and 6–10 so wide screens need no scrolling. */
 @Composable
@@ -101,36 +100,4 @@ fun HighScoreList(
             if (!compact) HorizontalDivider()
         }
     }
-}
-
-@Composable
-fun HighScoreNameDialog(score: Int, onSubmit: (String) -> Unit, onSkip: () -> Unit) {
-    var name by remember { mutableStateOf("") }
-    AlertDialog(
-        onDismissRequest = {},
-        title = { Text(stringResource(R.string.new_high_score)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(R.string.high_score_earned, score))
-                OutlinedTextField(
-                    value = name,
-                    onValueChange = { name = it.take(HighScoreTable.MAX_NAME_LENGTH) },
-                    label = { Text(stringResource(R.string.player_name)) },
-                    supportingText = { Text("${name.length}/${HighScoreTable.MAX_NAME_LENGTH}") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth().testTag("high_score_name"),
-                )
-            }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = { onSubmit(name) },
-                enabled = name.isNotBlank(),
-                modifier = Modifier.testTag("save_high_score"),
-            ) {
-                Text(stringResource(R.string.save_high_score))
-            }
-        },
-        dismissButton = { TextButton(onClick = onSkip) { Text(stringResource(R.string.skip_name)) } },
-    )
 }

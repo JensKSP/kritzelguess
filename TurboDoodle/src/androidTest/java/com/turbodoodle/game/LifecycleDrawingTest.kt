@@ -25,6 +25,8 @@ class LifecycleDrawingTest {
     private fun play() {
         compose.waitUntil(10000) { !vm().state.value.loading }
         compose.onNodeWithTag("play").performScrollTo().performClick()
+        compose.onNodeWithTag("player_count_1").performClick()
+        compose.onNodeWithTag("confirm_players").performClick()
         compose.onNodeWithTag("start_round").performClick()
         compose.onNodeWithTag("drawing_canvas").assertExists()
     }
@@ -40,7 +42,7 @@ class LifecycleDrawingTest {
         compose.onNodeWithText("Libraries, models & licenses").assertExists()
         compose.onNodeWithText("Back").performScrollTo().performClick()
         compose.onNodeWithText("How to Play").performClick()
-        compose.onNodeWithText("See what to draw").assertExists()
+        compose.onNodeWithText(compose.activity.getString(R.string.help_setup_title)).assertExists()
         compose.onNodeWithText("Back").performScrollTo().performClick()
         play()
         val model = vm()
