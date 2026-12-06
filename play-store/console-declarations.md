@@ -8,7 +8,7 @@ Use the wording currently shown by Play Console; do not guess an age rating.
 | Field | Prepared value |
 | --- | --- |
 | App name | KritzelGuess |
-| Package | `com.kritzelguess.game` |
+| Package | `de.koehlerspeyer.games.kritzelguess` |
 | Default language | English (United States), `en-US` |
 | Type | Game |
 | Suggested category | Casual |

@@ -1,8 +1,10 @@
 # Screenshot provenance
 
 All eight images were captured on 2026-12-06 from the redesigned `1.0.0 (6)` debug
-APK, package `com.kritzelguess.game`, showing the white-blue sketchbook design and
-the pretzel mark. They replace every earlier capture. The debug and release builds
+APK, showing the white-blue sketchbook design and the pretzel mark. That build still
+used the package `com.kritzelguess.game`; the later change to
+`de.koehlerspeyer.games.kritzelguess` altered no screen. They replace every earlier
+capture. The debug and release builds
 share all resources, layouts and model pipelines; only signing and R8 differ.
 Images show the actual app UI; no mock interface or simulated recognition was added.
 Only PNG format was normalized to 24-bit RGB for Play's upload requirements.

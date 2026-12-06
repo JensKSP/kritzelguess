@@ -1,0 +1,160 @@
+/*
+ * Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+ * SPDX-License-Identifier: MIT
+ * See LICENSE in the project root for the full license text.
+ */
+package de.koehlerspeyer.games.kritzelguess.game
+
+import de.koehlerspeyer.games.kritzelguess.ml.DoodleModel
+import de.koehlerspeyer.games.kritzelguess.ml.ModelTiming
+import de.koehlerspeyer.games.kritzelguess.ml.Prediction
+
+internal enum class AppRoute {
+    Home,
+    Help,
+    About,
+    Game,
+}
+
+internal enum class GameMode {
+    EASY,
+    MEDIUM,
+    DIFFICULT,
+    INCREASING,
+    RANDOM,
+}
+
+internal enum class GamePhase {
+    WaitingToDraw,
+    Drawing,
+    Recognized,
+    CheatingDetected,
+    Skipped,
+    TurnFailed,
+    GameComplete,
+}
+
+internal enum class RoundOutcome {
+    RECOGNIZED,
+    WRITING_DETECTED,
+    SKIPPED,
+    TIMED_OUT,
+}
+
+internal data class GuessAttempt(val label: String, val confidence: Float, val elapsedMilliseconds: Long)
+
+internal data class RoundResult(
+    val target: String,
+    val elapsedMilliseconds: Long,
+    val points: Int,
+    val outcome: RoundOutcome,
+    val guessHistory: List<GuessAttempt> = emptyList(),
+    val model: DoodleModel = DoodleModel.QUICK_DRAW_100,
+    val timeLimitMs: Long = model.defaultRoundDurationMs,
+    val playerIndex: Int = 0,
+)
+
+internal data class AnalysisToken(
+    val sessionId: Long,
+    val roundId: Long,
+    val editEpoch: Long,
+    val drawingRevision: Long,
+)
+
+internal data class GameState(
+    val selectedModel: DoodleModel = DoodleModel.QUICK_DRAW_100,
+    val gameMode: GameMode = GameMode.INCREASING,
+    val route: AppRoute = AppRoute.Home,
+    val target: String = "",
+    val phase: GamePhase = GamePhase.WaitingToDraw,
+    val currentRound: Int = 1,
+    val totalRounds: Int = 3,
+    val players: List<String> = listOf(""),
+    val currentPlayerIndex: Int = 0,
+    val elapsedMilliseconds: Long = 0,
+    val accumulatedMs: Long = 0,
+    val startedAtMillis: Long? = null,
+    val isPaused: Boolean = true,
+    val sessionId: Long = 0,
+    val roundId: Long = 0,
+    val editEpoch: Long = 0,
+    val drawingRevision: Long = 0,
+    val lastAcceptedRevision: Long = -1,
+    val guesses: List<Prediction> = emptyList(),
+    val pendingGuesses: List<Prediction> = emptyList(),
+    val pendingToken: AnalysisToken? = null,
+    val firstGuessDelayMs: Long = selectedModel.defaultFirstGuessDelayMs,
+    val guessIntervalMs: Long = selectedModel.defaultGuessIntervalMs,
+    val nextGuessAtMs: Long = firstGuessDelayMs,
+    val guessAttempts: Int = 0,
+    val guessHistory: List<GuessAttempt> = emptyList(),
+    val roundDurationMs: Long = selectedModel.defaultRoundDurationMs,
+    val firstGuessAtMs: Long? = null,
+    val roundBaseScore: Int = selectedModel.maximumScore,
+    val remainingScore: Int =
+        ScoreCalculator(roundBaseScore, selectedModel.defaultRoundDurationMs, roundDurationMs).calculate(0),
+    val roundTimeLeftMs: Long = roundDurationMs,
+    val isTimedOut: Boolean = false,
+    val roundResults: List<RoundResult> = emptyList(),
+    val isLoading: Boolean = false,
+    val isDemo: Boolean = true,
+    val isWritingUnavailable: Boolean = true,
+    val error: String? = null,
+    val isDemoAllowed: Boolean = false,
+) {
+
+    val roundMaximumScore
+        get() = scoreAt(0)
+
+    val isMultiplayer
+        get() = players.size > 1
+
+    val currentPlayerResults
+        get() = resultsForPlayer(currentPlayerIndex)
+
+    val currentPlayerScore
+        get() = currentPlayerResults.sumOf { it.points }
+
+    val areAllTurnsFinished
+        get() = roundResults.size >= totalRounds * players.size
+
+    val nextRoundNumber
+        get() = roundResults.size / players.size + 1
+
+    val totalScore
+        get() = roundResults.sumOf { it.points }
+
+    val isTerminal
+        get() =
+            phase in setOf(GamePhase.Recognized, GamePhase.CheatingDetected, GamePhase.Skipped, GamePhase.TurnFailed)
+
+    val isRoundStartEnabled
+        get() = route == AppRoute.Game && phase == GamePhase.WaitingToDraw && !isPaused && !isLoading && error == null
+
+    val isDrawingEnabled
+        get() = route == AppRoute.Game && !isPaused && !isLoading && error == null && phase == GamePhase.Drawing
+
+    val token
+        get() =
+            AnalysisToken(
+                sessionId = sessionId,
+                roundId = roundId,
+                editEpoch = editEpoch,
+                drawingRevision = drawingRevision,
+            )
+
+    val averageRecognitionMs: Long?
+        get() =
+            roundResults
+                .filter { it.outcome == RoundOutcome.RECOGNIZED }
+                .takeIf { it.isNotEmpty() }
+                ?.run { map { it.elapsedMilliseconds.toDouble() }.average().toLong() }
+}
+
+internal fun GameState.scoreAt(elapsedMs: Long): Int =
+    ScoreCalculator(roundBaseScore, selectedModel.defaultRoundDurationMs, roundDurationMs).calculate(elapsedMs)
+
+internal fun GameState.resultsForPlayer(index: Int) = roundResults.filter { it.playerIndex == index }
+
+internal val GameState.roundTiming: ModelTiming
+    get() = ModelTiming(firstDelayMs = firstGuessDelayMs, intervalMs = guessIntervalMs, durationMs = roundDurationMs)

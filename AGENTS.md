@@ -2,7 +2,7 @@
 
 ## Projekt
 
-- KritzelGuess ist eine Android-App mit Kotlin, Jetpack Compose und LiteRT. Das Gradle-Modul heißt `:KritzelGuess`, die App-ID und der Namespace lauten `com.kritzelguess.game`.
+- KritzelGuess ist eine Android-App mit Kotlin, Jetpack Compose und LiteRT. Das Gradle-Modul heißt `:KritzelGuess`, die App-ID und der Namespace lauten `de.koehlerspeyer.games.kritzelguess`.
 - Halte Spiellogik, Darstellung, Zeichenverarbeitung und Modellauswertung in ihren bestehenden Paketen. Lege sichtbare Texte in den Android-String-Ressourcen ab.
 - Prüfe bei Modelländerungen Eingabeformat, Vorverarbeitung und Reihenfolge der Ausgabeklassen gemeinsam. Herkunft und Modellvertrag stehen in der [Modelldokumentation](KritzelGuess/src/main/assets/ml/README.md). Die Erkennung läuft lokal und die Modelle werden mit der App ausgeliefert.
 

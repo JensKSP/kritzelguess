@@ -40,12 +40,12 @@ Run from the repository root with an Android device connected:
 ```sh
 python3 tools/doodle_examples.py fetch --count 80
 bash gradlew :KritzelGuess:installDebug :KritzelGuess:installDebugAndroidTest
-adb shell run-as com.kritzelguess.game mkdir -p files
-adb shell "run-as com.kritzelguess.game sh -c 'cat > files/doodle-candidates.json.gz'" < build/doodle-examples/candidates.json.gz
-adb shell am instrument -w -r -e class com.kritzelguess.game.DoodleExampleCurationTest -e curateExamples true com.kritzelguess.game.test/androidx.test.runner.AndroidJUnitRunner
-adb exec-out run-as com.kritzelguess.game cat files/doodle-selection.json > build/doodle-examples/selection.json
+adb shell run-as de.koehlerspeyer.games.kritzelguess mkdir -p files
+adb shell "run-as de.koehlerspeyer.games.kritzelguess sh -c 'cat > files/doodle-candidates.json.gz'" < build/doodle-examples/candidates.json.gz
+adb shell am instrument -w -r -e class de.koehlerspeyer.games.kritzelguess.DoodleExampleCurationTest -e curateExamples true de.koehlerspeyer.games.kritzelguess.test/androidx.test.runner.AndroidJUnitRunner
+adb exec-out run-as de.koehlerspeyer.games.kritzelguess cat files/doodle-selection.json > build/doodle-examples/selection.json
 python3 tools/doodle_examples.py pack build/doodle-examples/selection.json
-bash gradlew :KritzelGuess:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.kritzelguess.game.DoodleExamplesTest,com.kritzelguess.game.ui.RoundResultUiTest
+bash gradlew :KritzelGuess:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=de.koehlerspeyer.games.kritzelguess.DoodleExamplesTest,de.koehlerspeyer.games.kritzelguess.ui.RoundResultUiTest
 ```
 
 The opt-in curator seeks a correctly recognized example with at least 80%

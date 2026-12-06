@@ -11,7 +11,7 @@ import java.util.zip.ZipFile;
 
 /** Reads the actual bundle's protobuf manifest/config, using the Gradle toolchain jars. */
 public class InspectPlayBundle {
-    private static final String APP_ID = "com.kritzelguess.game";
+    private static final String APP_ID = "de.koehlerspeyer.games.kritzelguess";
 
     private static String attribute(XmlElement element, String name) {
         return element.getAttributeList().stream()

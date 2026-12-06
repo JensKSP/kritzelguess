@@ -91,7 +91,7 @@ the final protobuf manifest and bundle configuration, rather than only source XM
 2. Confirm pricing, target audience, countries and required identity/trader disclosures.
 3. Host `privacy/index.html` publicly over HTTPS, without sign-in or geographic
    restrictions. Verify it from an incognito browser. Add that exact URL in Console.
-4. Create KritzelGuess as a game, default language English, package `com.kritzelguess.game`.
+4. Create KritzelGuess as a game, default language English, package `de.koehlerspeyer.games.kritzelguess`.
 5. Add the listing text, icon, feature graphic, screenshots and support email.
 6. Complete the app-content forms using `console-declarations.md`, reviewing each answer.
 7. Enroll in Play App Signing and upload **KritzelGuess-release.aab**, not the ZIP or APK.

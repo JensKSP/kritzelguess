@@ -1,7 +1,20 @@
 # Local release validation
 
-Current source: `com.kritzelguess.game`, version `1.0.0`, version code `6`, min SDK `31`, target SDK `37`.
+Current source: `de.koehlerspeyer.games.kritzelguess`, version `1.0.0`, version code `6`, min SDK `31`, target SDK `37`.
 This record describes local testing; it is not evidence of Play approval or a completed closed test.
+
+## Package change verification — 2026-12-06
+
+The application ID, namespace and Kotlin packages changed from `com.kritzelguess.game`
+to `de.koehlerspeyer.games.kritzelguess`, before any Play upload or upload key existed.
+No code, resource or asset content changed.
+
+- `bash gradlew checkSourceFileSize check :KritzelGuess:assembleDebug :KritzelGuess:assembleDebugAndroidTest`: passed.
+- The debug APK's manifest reports application ID `de.koehlerspeyer.games.kritzelguess`.
+- JVM unit tests: **73 passed**, no failures or skipped tests.
+- `:KritzelGuess:connectedDebugAndroidTest` on the Android 17 (API 37) x86_64 phone
+  emulator: **44 passed**, one intentional curator skip, including all 645
+  label/model example combinations.
 
 ## Redesign verification — 2026-12-06
 

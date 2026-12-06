@@ -91,7 +91,7 @@ def vector_svg(name):
     return convert(ET.parse(ROOT / f"KritzelGuess/src/main/res/drawable/{name}.xml").getroot())
 
 
-# Brand colours from KritzelGuess/src/main/kotlin/com/kritzelguess/game/ui/theme/Palette.kt and Theme.kt.
+# Brand colours from KritzelGuess/src/main/kotlin/de/koehlerspeyer/games/kritzelguess/ui/theme/Palette.kt and Theme.kt.
 INK, PAPER, SKY, SENF, PRIMARY, MUTED = "#1C2740", "#FBF6EA", "#2F8FDB", "#FFC93C", "#0B62AD", "#5A5243"
 
 

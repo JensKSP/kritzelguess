@@ -249,12 +249,12 @@ tasks.withType<dev.detekt.gradle.Detekt>().configureEach {
 }
 
 android {
-    namespace = "com.kritzelguess.game"
+    namespace = "de.koehlerspeyer.games.kritzelguess"
     compileSdk = 37
     buildToolsVersion = "37.0.0"
 
     defaultConfig {
-        applicationId = "com.kritzelguess.game"
+        applicationId = "de.koehlerspeyer.games.kritzelguess"
         minSdk = 31
         targetSdk = 37
         versionCode = 6

@@ -16,7 +16,7 @@ Die Standardbudgets sind 1000 Punkte / 30 Sekunden (Einfach), 1500 / 45 (Mittel)
 
 Öffne das Repository in Android Studio oder verwende den mitgelieferten Gradle Wrapper. Für den Build brauchst du ein mit dem Wrapper kompatibles JDK und das Android SDK mit Plattform 37. Die App läuft ab Android 12 (API 31).
 
-Die App-ID lautet `com.kritzelguess.game`. Durch die Umbenennung hat sich auch die
+Die App-ID lautet `de.koehlerspeyer.games.kritzelguess`. Durch die Umbenennung hat sich auch die
 App-ID geändert: Android installiert die App separat von früheren Entwicklungsversionen.
 Deren lokale Spielstände und Einstellungen werden nicht automatisch übernommen.
 
@@ -79,6 +79,6 @@ Details zu Herkunft und Pflege stehen in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NO
 
 ## Projektstruktur
 
-- `KritzelGuess/src/main/kotlin/com/kritzelguess/game/` enthält Spiellogik, Zeichenfläche, Modellauswertung und Compose-Oberfläche.
+- `KritzelGuess/src/main/kotlin/de/koehlerspeyer/games/kritzelguess/` enthält Spiellogik, Zeichenfläche, Modellauswertung und Compose-Oberfläche.
 - `KritzelGuess/src/test/` enthält lokale Unit-Tests, `KritzelGuess/src/androidTest/` die Gerätetests.
 - Die [Modelldokumentation](KritzelGuess/src/main/assets/ml/README.md) beschreibt Herkunft, Prüfsummen, Lizenzen und Eingabeformate der mitgelieferten Modelle.
