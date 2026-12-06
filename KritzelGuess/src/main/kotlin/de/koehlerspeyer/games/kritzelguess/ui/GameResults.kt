@@ -5,6 +5,7 @@
  */
 package de.koehlerspeyer.games.kritzelguess.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -15,13 +16,18 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.History
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -34,9 +40,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.data.HighScoreEntry
@@ -92,9 +103,10 @@ internal fun GameSummaryContent(
                 LeaderboardPanel(highScores, Modifier.weight(1f).padding(vertical = 24.dp))
             }
         } else {
-            Column(
-                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
+            // Phones get one centred page; scrolling remains only as a fallback.
+            FillingScrollColumn(
+                Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp),
             ) {
                 SummaryPanel(
                     state = state,
@@ -124,7 +136,7 @@ private fun SummaryPanel(
     Column(
         modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(if (compact) 10.dp else 16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Text(
             stringResource(R.string.summary_caption),
@@ -132,15 +144,13 @@ private fun SummaryPanel(
             color = MaterialTheme.colorScheme.primary,
         )
         Text(stringResource(R.string.summary_title), style = MaterialTheme.typography.headlineLarge)
-        SummaryStatistics(state)
-        state.roundResults.forEachIndexed { index, result ->
-            RoundSummaryRow(
-                index = index,
-                result = result,
-                roundNumber = index / state.players.size + 1,
-                playerName = if (state.isMultiplayer) state.players[result.playerIndex] else null,
-                historyActions = historyActions,
-            )
+        if (state.isMultiplayer) {
+            PlayerScores(state, historyActions)
+        } else {
+            SummaryStatistics(state)
+            state.roundResults.forEachIndexed { index, result ->
+                RoundSummaryRow(index = index, result = result, historyActions = historyActions)
+            }
         }
         if (compact) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -163,71 +173,88 @@ private fun SummaryPanel(
             ) {
                 Text(stringResource(R.string.play_again))
             }
-            OutlinedButton(onClick = navigation.onHighScores, Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
-                Text(stringResource(R.string.high_scores))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedButton(onClick = navigation.onHighScores, Modifier.weight(1f).heightIn(min = 52.dp)) {
+                    Text(stringResource(R.string.high_scores))
+                }
+                OutlinedButton(onClick = navigation.onHome, Modifier.weight(1f).heightIn(min = 52.dp)) {
+                    Text(stringResource(R.string.home))
+                }
             }
-            OutlinedButton(onClick = navigation.onHome, Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
-                Text(stringResource(R.string.home))
-            }
-            CapabilityNote(state.isDemo, centered = true)
+            DemoNotice(state.isDemo, centered = true)
         }
     }
 }
 
 @Composable
-private fun SummaryMetric(value: String, label: String) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+private fun SummaryMetric(value: String, label: String, modifier: Modifier) {
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             text = value,
             style = MaterialTheme.typography.headlineLarge,
             color = MaterialTheme.colorScheme.primary,
             fontWeight = FontWeight.Bold,
+            maxLines = 1,
         )
-        Text(label, style = MaterialTheme.typography.labelMedium)
+        // Each label owns a third of the width; long compounds such as German ones break by syllable.
+        Text(
+            label,
+            style = MaterialTheme.typography.labelSmall.copy(hyphens = Hyphens.Auto, lineBreak = LineBreak.Heading),
+            textAlign = TextAlign.Center,
+        )
     }
 }
 
 @Composable
-private fun RoundSummaryRow(
-    index: Int,
-    result: RoundResult,
-    roundNumber: Int,
-    playerName: String?,
-    historyActions: HistoryActions,
-) {
+private fun RoundSummaryRow(index: Int, result: RoundResult, historyActions: HistoryActions) {
+    val shape = RoundedCornerShape(16.dp)
+    // The whole row opens the guess history, which leaves the object's name the full middle width.
     Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        modifier =
+            Modifier.fillMaxWidth().clip(shape).clickable(onClickLabel = stringResource(R.string.guess_history)) {
+                historyActions.onHistory(index)
+            },
+        shape = shape,
         color = MaterialTheme.colorScheme.surfaceContainer,
         border = inkBorder(1.5.dp),
     ) {
         Row(
-            Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+            Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text(
-                roundNumber.toString(),
+                (index + 1).toString(),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.primary,
             )
             Column(Modifier.weight(1f)) {
-                if (playerName != null) Text(playerName, style = MaterialTheme.typography.labelLarge)
                 Text(
-                    historyActions.displayName(result.target).replaceFirstChar { it.titlecase() },
+                    text = historyActions.displayName(result.target).replaceFirstChar { it.titlecase() },
                     fontWeight = FontWeight.Bold,
+                    style = LocalTextStyle.current.copy(hyphens = Hyphens.Auto),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    stringResource(
-                        R.string.round_outcome,
-                        outcomeText(result.outcome),
-                        timeText(result.elapsedMilliseconds),
-                    ),
+                    text =
+                        stringResource(
+                            R.string.round_outcome,
+                            outcomeText(result.outcome),
+                            timeText(result.elapsedMilliseconds),
+                        ),
                     style = MaterialTheme.typography.bodySmall,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
-            TextButton(onClick = { historyActions.onHistory(index) }) { Text(stringResource(R.string.history_short)) }
-            Text(stringResource(R.string.points_label, result.points), fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.points_label, result.points), fontWeight = FontWeight.Bold, maxLines = 1)
+            Icon(
+                imageVector = Icons.Rounded.History,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+                tint = MaterialTheme.colorScheme.primary,
+            )
         }
     }
 }
@@ -322,30 +349,31 @@ internal fun outcomeText(outcome: RoundOutcome): String =
         },
     )
 
-internal fun humanizeLabel(label: String): String =
-    label.replace(oldChar = '_', newChar = ' ').replaceFirstChar { it.titlecase() }
+@Composable internal fun humanizeLabel(label: String): String = doodleName(label)
 
 @Composable
 private fun SummaryStatistics(state: GameState) {
-    if (state.isMultiplayer) {
-        PlayerScores(state)
-    } else {
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            SummaryMetric(value = state.totalScore.toString(), label = stringResource(R.string.total_points))
-            SummaryMetric(
-                value = state.roundResults.count { it.outcome == RoundOutcome.RECOGNIZED }.toString(),
-                label = stringResource(R.string.recognized_objects),
-            )
-            SummaryMetric(
-                value =
-                    state.averageRecognitionMs?.let { timeText(it) }
-                        ?: stringResource(R.string.recognition_time_unavailable),
-                label = stringResource(R.string.average_label),
-            )
-        }
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.Top,
+    ) {
+        SummaryMetric(
+            value = state.totalScore.toString(),
+            label = stringResource(R.string.total_points),
+            modifier = Modifier.weight(1f),
+        )
+        SummaryMetric(
+            value = state.roundResults.count { it.outcome == RoundOutcome.RECOGNIZED }.toString(),
+            label = stringResource(R.string.recognized_objects),
+            modifier = Modifier.weight(1f),
+        )
+        SummaryMetric(
+            value =
+                state.averageRecognitionMs?.let { timeText(it) }
+                    ?: stringResource(R.string.recognition_time_unavailable),
+            label = stringResource(R.string.average_label),
+            modifier = Modifier.weight(1f),
+        )
     }
 }

@@ -139,9 +139,9 @@ private fun LandscapePanel(
             horizontalAlignment = Alignment.Start,
         ) {
             GameHeader(presentation.state, onExit, promptMaxLines = 2)
-            GuessPanel(presentation.state, presentation.viewModel, onHistory)
+            GuessPanel(presentation.state, onHistory)
             Spacer(Modifier.weight(1f))
-            CapabilityNote(presentation.state.isDemo)
+            DemoNotice(presentation.state.isDemo)
             DrawingTools(presentation.viewModel, presentation.state, presentation.revision)
         }
     }
@@ -167,7 +167,7 @@ private fun BoxScope.PortraitPanels(presentation: GamePresentation, onExit: () -
     ) {
         Column(Modifier.padding(8.dp)) {
             GameHeader(presentation.state, onExit, promptMaxLines = 1)
-            CapabilityNote(presentation.state.isDemo)
+            DemoNotice(presentation.state.isDemo)
         }
     }
     // Keep the banner beside the canvas in hit testing so new strokes pass through it.
@@ -192,16 +192,17 @@ private fun BoxScope.PortraitPanels(presentation: GamePresentation, onExit: () -
         border = inkBorder(),
     ) {
         Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            GuessPanel(presentation.state, presentation.viewModel, onHistory)
+            GuessPanel(presentation.state, onHistory)
             DrawingTools(presentation.viewModel, presentation.state, presentation.revision)
         }
     }
 }
 
+@Composable
 private fun latestGuessLabel(presentation: GamePresentation): String =
     presentation.state.guessHistory
         .lastOrNull()
         ?.let { guess ->
-            presentation.viewModel.catalog?.displayName(guess.label) ?: guess.label
+            doodleName(guess.label)
         }
         .orEmpty()

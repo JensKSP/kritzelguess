@@ -15,12 +15,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class GameReducerTest {
-    private val reducer = GameReducer(GameConfig(firstGuessDelayMs = 0))
+    private val reducer = GameReducer(GameConfig(firstGuessDelayMs = 0, roundDurationMs = 60_000))
     private var time = 1000L
     private val clock = MonotonicClock { time }
 
     private fun waiting() =
-        reducer.startGame(GameState(isPaused = false, selectedModel = DoodleModel.QUICK_DRAW_345), "cat")
+        reducer.startGame(GameState(isPaused = false, selectedModel = DoodleModel.QUICK_DRAW_100), "cat")
 
     private fun start() = reducer.startRound(waiting(), time)
 

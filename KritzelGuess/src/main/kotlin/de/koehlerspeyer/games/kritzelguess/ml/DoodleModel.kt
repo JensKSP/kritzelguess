@@ -19,7 +19,7 @@ internal enum class DoodleModel(
         classCount = 100,
         maximumScore = 1000,
         recognitionThreshold = .80f,
-        timing = ModelTiming(firstDelayMs = 3000, intervalMs = 3000, durationMs = 30_000),
+        timing = ModelTiming(firstDelayMs = 3000, intervalMs = 3000, durationMs = 60_000),
     ),
     QUICK_DRAW_200(
         displayName = "Quick Draw 200",
@@ -33,7 +33,7 @@ internal enum class DoodleModel(
         classCount = 345,
         maximumScore = 2000,
         recognitionThreshold = .25f,
-        timing = ModelTiming(firstDelayMs = 5000, intervalMs = 3000, durationMs = 60_000),
+        timing = ModelTiming(firstDelayMs = 5000, intervalMs = 3000, durationMs = 30_000),
     );
 
     val defaultFirstGuessDelayMs: Long

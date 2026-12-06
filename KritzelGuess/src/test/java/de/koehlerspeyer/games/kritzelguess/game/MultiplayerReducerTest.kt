@@ -15,7 +15,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MultiplayerReducerTest {
-    private val reducer = GameReducer(GameConfig(firstGuessDelayMs = 0))
+    private val reducer = GameReducer(GameConfig(firstGuessDelayMs = 0, roundDurationMs = 60_000))
 
     @Test
     fun orderedPlayerTurns() {

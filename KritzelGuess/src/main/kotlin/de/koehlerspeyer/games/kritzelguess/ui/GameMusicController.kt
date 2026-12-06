@@ -54,8 +54,8 @@ internal class GameMusicController(context: Context) : AutoCloseable {
         }
         val desiredLoop =
             when {
-                state.route != AppRoute.Game -> R.raw.menu_music
-                state.phase == GamePhase.WaitingToDraw || state.phase == GamePhase.Drawing -> R.raw.gameplay_music
+                state.route != AppRoute.Game || state.phase == GamePhase.WaitingToDraw -> R.raw.menu_music
+                state.phase == GamePhase.Drawing -> R.raw.gameplay_music
                 else -> null
             }
         if (desiredLoop == null) stopLoop() else playLoop(desiredLoop)

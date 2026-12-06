@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -36,6 +37,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -52,40 +54,43 @@ internal fun DrawingTools(vm: GameViewModel, state: GameState, revision: Long) {
     val isEditable = state.isDrawingEnabled && !vm.document.hasActiveStroke
     val isUndoEnabled = isEditable && vm.document.isUndoAvailable
     val isClearEnabled = isEditable && !vm.document.isEmpty
-    Row(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        OutlinedButton(
-            onClick = vm::undo,
+    // Three equal tools with the label under the icon, so long labels such as "Überspringen"
+    // never squeeze their neighbours on a narrow phone.
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ToolButton(
+            icon = Icons.AutoMirrored.Rounded.Undo,
+            label = stringResource(R.string.undo),
             enabled = isUndoEnabled,
-            modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-            contentPadding = PaddingValues(8.dp),
-            border = toolBorder(isUndoEnabled),
-        ) {
-            Icon(Icons.AutoMirrored.Rounded.Undo, null, Modifier.size(18.dp))
-            Spacer(Modifier.width(4.dp))
-            Text(stringResource(R.string.undo), maxLines = 1)
-        }
-        OutlinedButton(
-            onClick = vm::clear,
+            onClick = vm::undo,
+        )
+        ToolButton(
+            icon = Icons.Rounded.DeleteOutline,
+            label = stringResource(R.string.clear),
             enabled = isClearEnabled,
-            modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-            contentPadding = PaddingValues(8.dp),
-            border = toolBorder(isClearEnabled),
-        ) {
-            Icon(Icons.Rounded.DeleteOutline, null, Modifier.size(18.dp))
-            Spacer(Modifier.width(4.dp))
-            Text(stringResource(R.string.clear), maxLines = 1)
-        }
-        TextButton(
-            onClick = vm::skip,
+            onClick = vm::clear,
+        )
+        ToolButton(
+            icon = Icons.Rounded.SkipNext,
+            label = stringResource(R.string.skip),
             enabled = state.isDrawingEnabled,
-            modifier = Modifier.heightIn(min = 48.dp),
-            contentPadding = PaddingValues(8.dp),
-        ) {
-            Text(stringResource(R.string.skip), maxLines = 1)
+            onClick = vm::skip,
+        )
+    }
+}
+
+@Composable
+private fun RowScope.ToolButton(icon: ImageVector, label: String, enabled: Boolean, onClick: () -> Unit) {
+    OutlinedButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier.weight(1f).heightIn(min = 52.dp),
+        shape = MaterialTheme.shapes.medium,
+        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp),
+        border = toolBorder(enabled),
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
+            Text(text = label, style = MaterialTheme.typography.labelMedium, maxLines = 1, softWrap = false)
         }
     }
 }
@@ -96,7 +101,7 @@ private fun toolBorder(enabled: Boolean): BorderStroke =
     if (enabled) inkBorder(1.5.dp) else ButtonDefaults.outlinedButtonBorder(enabled = false)
 
 @Composable
-internal fun GuessPanel(state: GameState, vm: GameViewModel, onHistory: () -> Unit) {
+internal fun GuessPanel(state: GameState, onHistory: () -> Unit) {
     Surface(
         modifier = Modifier.testTag("guess_panel"),
         shape = MaterialTheme.shapes.medium,
@@ -124,7 +129,7 @@ internal fun GuessPanel(state: GameState, vm: GameViewModel, onHistory: () -> Un
                 )
             }
             GuessCountdown(state)
-            LatestGuess(state, vm, onHistory)
+            LatestGuess(state, onHistory)
         }
     }
 }
@@ -196,7 +201,7 @@ private fun GuessCountdown(state: GameState) {
 }
 
 @Composable
-private fun LatestGuess(state: GameState, vm: GameViewModel, onHistory: () -> Unit) {
+private fun LatestGuess(state: GameState, onHistory: () -> Unit) {
     // Reserve the same row for empty status and predictions so feedback never moves the drawing tools.
     Row(
         Modifier.fillMaxWidth().heightIn(min = 48.dp),
@@ -222,7 +227,7 @@ private fun LatestGuess(state: GameState, vm: GameViewModel, onHistory: () -> Un
         }
         state.guessHistory.lastOrNull()?.let { prediction ->
             Text(
-                text = vm.catalog?.displayName(prediction.label) ?: prediction.label,
+                text = doodleName(prediction.label),
                 modifier = Modifier.weight(1f).testTag("fullscreen_guess"),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

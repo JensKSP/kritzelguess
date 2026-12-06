@@ -5,7 +5,6 @@
  */
 package de.koehlerspeyer.games.kritzelguess.ui
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -25,13 +24,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.Button
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -58,14 +54,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.GameState
-import de.koehlerspeyer.games.kritzelguess.ui.theme.Ink
 import de.koehlerspeyer.games.kritzelguess.ui.theme.LocalDoodlePalette
-import de.koehlerspeyer.games.kritzelguess.ui.theme.Senf
 
 private const val DOODLE_TILT_DEGREES = -8f
 private const val DOODLE_MARK_SCALE = 1.35f
 private const val HEART_TILT_DEGREES = 12f
-private const val BLURB_TILT_DEGREES = -2f
 private val HEART_OFFSET_X = 78.dp
 private val HEART_OFFSET_Y = (-20).dp
 
@@ -97,7 +90,7 @@ internal fun HomeScreen(
                 if (isOptionsOpen) {
                     OptionsPanel(toggleOptions, Modifier.weight(1f).fillMaxHeight()) { options(true) }
                 } else {
-                    HomeHero(state, large = true, modifier = Modifier.weight(1f))
+                    HomeHero(large = true, modifier = Modifier.weight(1f))
                 }
                 FillingScrollColumn(
                     Modifier.weight(1f).fillMaxHeight(),
@@ -105,7 +98,7 @@ internal fun HomeScreen(
                 ) {
                     HomeControls(
                         state = state,
-                        options = { OptionsSettings(isOptionsOpen, toggleOptions, inlineContent = null) },
+                        optionsButton = { OptionsButton(isOptionsOpen, toggleOptions, it) },
                         modifier = Modifier.widthIn(max = HOME_CONTROLS_MAX_WIDTH).fillMaxWidth(),
                         actions = actions,
                         preferences = preferences,
@@ -113,20 +106,25 @@ internal fun HomeScreen(
                 }
             }
         } else {
-            Column(
-                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(28.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+            // Portrait tablets get the big logo; phones the compact one.
+            val isLargeHero = maxWidth >= 600.dp
+            // Phones get one page: hero and controls share the height, and scrolling remains only
+            // as a fallback for very small screens or large font sizes.
+            FillingScrollColumn(
+                Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.SpaceEvenly,
             ) {
-                HomeHero(state, large = false)
+                HomeHero(large = isLargeHero)
                 HomeControls(
                     state = state,
-                    options = { OptionsSettings(isOptionsOpen, toggleOptions) { options(false) } },
+                    optionsButton = { OptionsButton(isOptionsOpen, toggleOptions, it) },
                     modifier = Modifier.widthIn(max = HOME_CONTROLS_MAX_WIDTH).fillMaxWidth(),
                     actions = actions,
                     preferences = preferences,
                 )
             }
+            if (isOptionsOpen) OptionsDialog(onClose = toggleOptions) { options(false) }
         }
     }
 }
@@ -135,14 +133,14 @@ private val HOME_MAX_WIDTH = 1440.dp
 private val HOME_CONTROLS_MAX_WIDTH = 480.dp
 
 @Composable
-private fun HomeHero(state: GameState, large: Boolean, modifier: Modifier = Modifier) {
+private fun HomeHero(large: Boolean, modifier: Modifier = Modifier) {
     Column(
-        modifier.padding(vertical = 12.dp),
+        modifier.padding(vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(if (large) 12.dp else 8.dp),
     ) {
         Bunting(Modifier.widthIn(max = if (large) 520.dp else 400.dp))
-        Box(Modifier.padding(bottom = 12.dp)) {
+        Box(Modifier.padding(bottom = 8.dp)) {
             DoodleMark(Modifier.size(if (large) 152.dp else 108.dp))
             GingerbreadHeart(
                 text = stringResource(R.string.home_greeting),
@@ -164,36 +162,13 @@ private fun HomeHero(state: GameState, large: Boolean, modifier: Modifier = Modi
             color = MaterialTheme.colorScheme.onBackground,
             textAlign = TextAlign.Center,
         )
-        Text(
-            text = stringResource(R.string.tagline),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
-        Surface(
-            modifier =
-                Modifier.padding(top = 4.dp)
-                    .rotate(BLURB_TILT_DEGREES)
-                    .comicShadow(MaterialTheme.shapes.small, LocalDoodlePalette.current.shadow, 3.dp),
-            shape = MaterialTheme.shapes.small,
-            color = Senf,
-            contentColor = Ink,
-            border = BorderStroke(2.dp, Ink),
-        ) {
-            Text(
-                text = stringResource(R.string.rounds_blurb, state.totalRounds),
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-                style = MaterialTheme.typography.labelLarge,
-                textAlign = TextAlign.Center,
-            )
-        }
     }
 }
 
 @Composable
 private fun HomeControls(
     state: GameState,
-    options: @Composable () -> Unit,
+    optionsButton: @Composable (Modifier) -> Unit,
     modifier: Modifier = Modifier,
     actions: HomeActions,
     preferences: HomePreferences,
@@ -208,13 +183,15 @@ private fun HomeControls(
         Column {
             RautenBand()
             Column(
-                Modifier.padding(20.dp),
+                Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 PlayButtons(isPlayEnabled, actions)
-                MusicToggle(preferences)
-                options()
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    MusicToggle(preferences, Modifier.weight(1f))
+                    optionsButton(Modifier.weight(1f))
+                }
                 if (state.isLoading) {
                     LinearProgressIndicator(
                         modifier = Modifier.fillMaxWidth(),
@@ -228,8 +205,7 @@ private fun HomeControls(
                 ) {
                     Text(stringResource(R.string.about), textAlign = TextAlign.Center)
                 }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                CapabilityNote(state.isDemo, centered = true)
+                DemoNotice(state.isDemo, centered = true)
             }
         }
     }
@@ -243,7 +219,7 @@ private fun PlayButtons(isPlayEnabled: Boolean, actions: HomeActions) {
         enabled = isPlayEnabled,
         modifier =
             Modifier.fillMaxWidth()
-                .heightIn(min = 64.dp)
+                .heightIn(min = 60.dp)
                 .comicShadow(MaterialTheme.shapes.medium, palette.shadow, visible = isPlayEnabled)
                 .testTag("play"),
         shape = MaterialTheme.shapes.medium,
@@ -299,15 +275,15 @@ private fun DoodleMark(modifier: Modifier) {
 }
 
 @Composable
-private fun MusicToggle(preferences: HomePreferences) {
-    Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerLow) {
+private fun MusicToggle(preferences: HomePreferences, modifier: Modifier = Modifier) {
+    Surface(modifier, shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerLow) {
         Row(
             Modifier.fillMaxWidth()
-                .heightIn(min = 56.dp)
+                .heightIn(min = 52.dp)
                 .clickable { preferences.onMusicEnabled(!preferences.isMusicEnabled) }
-                .padding(horizontal = 16.dp, vertical = 4.dp),
+                .padding(start = 14.dp, end = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
                 stringResource(R.string.music),

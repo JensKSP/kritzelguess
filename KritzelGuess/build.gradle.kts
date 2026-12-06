@@ -291,6 +291,9 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    // Every language ships offline; the in-app picker never needs a Play language download.
+    bundle { language { enableSplit = false } }
+
     buildFeatures {
         compose = true
         buildConfig = true

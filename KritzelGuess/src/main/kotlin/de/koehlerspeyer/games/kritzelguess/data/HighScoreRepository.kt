@@ -42,16 +42,16 @@ internal object HighScoreTable {
     // Even the best starter leaves room for a faster player to take first place.
     private val starterTemplates =
         listOf(
-            starterEntry(DoodleModel.QUICK_DRAW_345, 18_000),
+            starterEntry(DoodleModel.QUICK_DRAW_345, 9_000),
             starterEntry(DoodleModel.QUICK_DRAW_200, 12_000),
-            starterEntry(DoodleModel.QUICK_DRAW_100, 6_000),
-            starterEntry(DoodleModel.QUICK_DRAW_100, 9_000),
             starterEntry(DoodleModel.QUICK_DRAW_100, 12_000),
-            starterEntry(DoodleModel.QUICK_DRAW_100, 15_000),
             starterEntry(DoodleModel.QUICK_DRAW_100, 18_000),
-            starterEntry(DoodleModel.QUICK_DRAW_100, 21_000),
             starterEntry(DoodleModel.QUICK_DRAW_100, 24_000),
-            starterEntry(DoodleModel.QUICK_DRAW_100, 27_000),
+            starterEntry(DoodleModel.QUICK_DRAW_100, 30_000),
+            starterEntry(DoodleModel.QUICK_DRAW_100, 36_000),
+            starterEntry(DoodleModel.QUICK_DRAW_100, 42_000),
+            starterEntry(DoodleModel.QUICK_DRAW_100, 48_000),
+            starterEntry(DoodleModel.QUICK_DRAW_100, 54_000),
         )
 
     private fun starterEntry(model: DoodleModel, elapsedMs: Long): HighScoreEntry {

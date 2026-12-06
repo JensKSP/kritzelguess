@@ -170,5 +170,4 @@ internal fun PromptFlash(isVisible: Boolean, target: String, modifier: Modifier 
     }
 }
 
-private fun humanizePrompt(label: String): String =
-    label.replace(oldChar = '_', newChar = ' ').replaceFirstChar { it.titlecase() }
+@Composable private fun humanizePrompt(label: String): String = doodleName(label)

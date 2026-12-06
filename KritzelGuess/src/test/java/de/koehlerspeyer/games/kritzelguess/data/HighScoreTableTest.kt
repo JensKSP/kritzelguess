@@ -68,7 +68,11 @@ class HighScoreTableTest {
             defaults.zip(previousScores) { entry, score ->
                 entry.copy(
                     score = score,
-                    details = entry.details.replace(oldValue = "${entry.score} game pts", newValue = "$score game pts"),
+                    details =
+                        entry.details
+                            .replace(oldValue = "Difficult · 30 s", newValue = "Difficult · 60 s")
+                            .replace(oldValue = "Easy · 60 s", newValue = "Easy · 30 s")
+                            .replace(oldValue = "${entry.score} game pts", newValue = "$score game pts"),
                 )
             }
         assertEquals(defaults, HighScoreTable.refreshStarters(previous, starterNames))

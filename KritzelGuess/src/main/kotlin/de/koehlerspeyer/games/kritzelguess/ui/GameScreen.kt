@@ -25,6 +25,7 @@ internal fun GameScreen(
     onReplay: () -> Unit = { viewModel.playAgain() },
     navigation: GameNavigation,
 ) {
+    val names = rememberDoodleNames()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val revision by viewModel.document.version.collectAsStateWithLifecycle()
     var isHistoryOpen by rememberSaveable(state.sessionId, state.roundId) { mutableStateOf(false) }
@@ -35,7 +36,7 @@ internal fun GameScreen(
             state = state,
             highScores = highScores,
             displayName = {
-                viewModel.catalog?.displayName(it) ?: it
+                names.displayName(it)
             },
             navigation =
                 ResultsNavigation(
@@ -73,7 +74,7 @@ internal fun GameScreen(
             history = state.guessHistory,
             isDemo = state.isDemo,
             onClose = { isHistoryOpen = false },
-            displayName = { label -> viewModel.catalog?.displayName(label) ?: label },
+            displayName = { label -> names.displayName(label) },
             state = state,
         )
     }

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT
+See LICENSE in the project root for the full license text.
+-->
+<resources>
+    <string-array name="supported_language_tags" translatable="false">
+        <item>en</item>
+        <item>de</item>
+        <item>es</item>
+        <item>fr</item>
+        <item>ja</item>
+        <item>zh-Hans</item>
+    </string-array>
+    <string-array name="supported_language_names" translatable="false">
+        <item>English</item>
+        <item>Deutsch</item>
+        <item>Español</item>
+        <item>Français</item>
+        <item>日本語</item>
+        <item>简体中文</item>
+    </string-array>
+</resources>

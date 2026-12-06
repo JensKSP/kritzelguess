@@ -3,6 +3,33 @@
 Current source: `de.koehlerspeyer.games.kritzelguess`, version `1.0.0`, version code `6`, min SDK `31`, target SDK `37`.
 This record describes local testing; it is not evidence of Play approval or a completed closed test.
 
+## One-screen layout verification — 2026-12-06
+
+Every screen must fit without scrolling on a Samsung Galaxy S25 (1080 × 2340 px, 480 dpi,
+three-button navigation) and on a HONOR tablet ELN2-W29 (1504 × 2508 px, 360 dpi) in portrait
+and landscape, in all six app languages. The checks ran on the combined working tree,
+including the six-language localization.
+
+- A script walked home, options, all four How to Play cards, About, high scores, the
+  four-player setup, the ready card, drawing, a round result and the one- and
+  four-player summaries per language, and failed on any accessibility node Android
+  reports as scrollable beyond the help pager itself.
+- S25 profile on an Android 17 emulator: **108 checks, no overflow** in English, German,
+  Spanish, French, Japanese and Simplified Chinese; after the last layout changes, the
+  affected screens passed **38 rechecks** on the final build.
+- HONOR tablet profile on an Android 16 emulator, portrait and landscape: **176 checks,
+  no overflow** in all six languages, including German and French four-player games.
+- German portrait run on the physical HONOR tablet: home, options, help, About, high
+  scores, setup, drawing, result and summary fit. The device's lock screen stopped the
+  automated landscape run there; the emulator covered landscape at the same size and density.
+- Long legal texts (privacy policy, licenses, library and model credits) open in dialogs
+  that scroll by design. Scrolling elsewhere remains only as a fallback for very small
+  screens or large font sizes.
+- `bash gradlew checkSourceFileSize check :KritzelGuess:assembleDebugAndroidTest`: passed;
+  JVM unit tests: **73 passed**.
+- `:KritzelGuess:connectedDebugAndroidTest` on the S25-profile emulator: **94 tests, no
+  failures**, two skips including the intentional curator.
+
 ## Package change verification — 2026-12-06
 
 The application ID, namespace and Kotlin packages changed from `com.kritzelguess.game`

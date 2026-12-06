@@ -1,0 +1,355 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT
+See LICENSE in the project root for the full license text.
+-->
+<resources>
+    <string-array name="doodle_names">
+        <item>Torre Eiffel</item>
+        <item>Gran Muralla China</item>
+        <item>Mona Lisa</item>
+        <item>Portaaviones</item>
+        <item>Avión</item>
+        <item>Despertador</item>
+        <item>Ambulancia</item>
+        <item>Ángel</item>
+        <item>Migración animal</item>
+        <item>Hormiga</item>
+        <item>Yunque</item>
+        <item>Manzana</item>
+        <item>Brazo</item>
+        <item>Espárragos</item>
+        <item>Hacha</item>
+        <item>Mochila</item>
+        <item>Plátano</item>
+        <item>Venda</item>
+        <item>Granero</item>
+        <item>Pelota de béisbol</item>
+        <item>Bate de béisbol</item>
+        <item>Cesta</item>
+        <item>Balón de baloncesto</item>
+        <item>Murciélago</item>
+        <item>Bañera</item>
+        <item>Playa</item>
+        <item>Oso</item>
+        <item>Barba</item>
+        <item>Cama</item>
+        <item>Abeja</item>
+        <item>Cinturón</item>
+        <item>Banco</item>
+        <item>Bicicleta</item>
+        <item>Prismáticos</item>
+        <item>Pájaro</item>
+        <item>Tarta de cumpleaños</item>
+        <item>Mora</item>
+        <item>Arándano</item>
+        <item>Libro</item>
+        <item>Bumerán</item>
+        <item>Tapón de botella</item>
+        <item>Pajarita</item>
+        <item>Pulsera</item>
+        <item>Cerebro</item>
+        <item>Pan</item>
+        <item>Puente</item>
+        <item>Brócoli</item>
+        <item>Escoba</item>
+        <item>Cubo</item>
+        <item>Bulldócer</item>
+        <item>Autobús</item>
+        <item>Arbusto</item>
+        <item>Mariposa</item>
+        <item>Cactus</item>
+        <item>Pastel</item>
+        <item>Calculadora</item>
+        <item>Calendario</item>
+        <item>Camello</item>
+        <item>Cámara</item>
+        <item>Camuflaje</item>
+        <item>Hoguera</item>
+        <item>Vela</item>
+        <item>Cañón</item>
+        <item>Canoa</item>
+        <item>Coche</item>
+        <item>Zanahoria</item>
+        <item>Castillo</item>
+        <item>Gato</item>
+        <item>Ventilador de techo</item>
+        <item>Teléfono móvil</item>
+        <item>Violonchelo</item>
+        <item>Silla</item>
+        <item>Lámpara de araña</item>
+        <item>Iglesia</item>
+        <item>Círculo</item>
+        <item>Clarinete</item>
+        <item>Reloj</item>
+        <item>Nube</item>
+        <item>Taza de café</item>
+        <item>Brújula</item>
+        <item>Ordenador</item>
+        <item>Galleta</item>
+        <item>Nevera portátil</item>
+        <item>Sofá</item>
+        <item>Vaca</item>
+        <item>Cangrejo</item>
+        <item>Cera de colores</item>
+        <item>Cocodrilo</item>
+        <item>Corona</item>
+        <item>Crucero</item>
+        <item>Vaso</item>
+        <item>Diamante</item>
+        <item>Lavavajillas</item>
+        <item>Trampolín</item>
+        <item>Perro</item>
+        <item>Delfín</item>
+        <item>Dónut</item>
+        <item>Puerta</item>
+        <item>Dragón</item>
+        <item>Cómoda</item>
+        <item>Taladro</item>
+        <item>Batería</item>
+        <item>Pato</item>
+        <item>Mancuerna</item>
+        <item>Oreja</item>
+        <item>Codo</item>
+        <item>Elefante</item>
+        <item>Sobre</item>
+        <item>Goma de borrar</item>
+        <item>Ojo</item>
+        <item>Gafas</item>
+        <item>Cara</item>
+        <item>Ventilador</item>
+        <item>Pluma</item>
+        <item>Valla</item>
+        <item>Dedo</item>
+        <item>Boca de incendios</item>
+        <item>Chimenea</item>
+        <item>Camión de bomberos</item>
+        <item>Pez</item>
+        <item>Flamenco</item>
+        <item>Linterna</item>
+        <item>Chanclas</item>
+        <item>Lámpara de pie</item>
+        <item>Flor</item>
+        <item>Platillo volante</item>
+        <item>Pie</item>
+        <item>Tenedor</item>
+        <item>Rana</item>
+        <item>Sartén</item>
+        <item>Jardín</item>
+        <item>Manguera</item>
+        <item>Jirafa</item>
+        <item>Perilla</item>
+        <item>Palo de golf</item>
+        <item>Uvas</item>
+        <item>Hierba</item>
+        <item>Guitarra</item>
+        <item>Hamburguesa</item>
+        <item>Martillo</item>
+        <item>Mano</item>
+        <item>Arpa</item>
+        <item>Sombrero</item>
+        <item>Auriculares</item>
+        <item>Erizo</item>
+        <item>Helicóptero</item>
+        <item>Casco</item>
+        <item>Hexágono</item>
+        <item>Disco de hockey</item>
+        <item>Palo de hockey</item>
+        <item>Caballo</item>
+        <item>Hospital</item>
+        <item>Globo aerostático</item>
+        <item>Perrito caliente</item>
+        <item>Bañera de hidromasaje</item>
+        <item>Reloj de arena</item>
+        <item>Casa</item>
+        <item>Planta de interior</item>
+        <item>Huracán</item>
+        <item>Helado</item>
+        <item>Chaqueta</item>
+        <item>Cárcel</item>
+        <item>Canguro</item>
+        <item>Llave</item>
+        <item>Teclado</item>
+        <item>Rodilla</item>
+        <item>Cuchillo</item>
+        <item>Escalera de mano</item>
+        <item>Farol</item>
+        <item>Portátil</item>
+        <item>Hoja</item>
+        <item>Pierna</item>
+        <item>Bombilla</item>
+        <item>Mechero</item>
+        <item>Faro</item>
+        <item>Rayo</item>
+        <item>Línea</item>
+        <item>León</item>
+        <item>Pintalabios</item>
+        <item>Langosta</item>
+        <item>Piruleta</item>
+        <item>Buzón</item>
+        <item>Mapa</item>
+        <item>Rotulador</item>
+        <item>Cerillas</item>
+        <item>Megáfono</item>
+        <item>Sirena</item>
+        <item>Micrófono</item>
+        <item>Microondas</item>
+        <item>Mono</item>
+        <item>Luna</item>
+        <item>Mosquito</item>
+        <item>Motocicleta</item>
+        <item>Montaña</item>
+        <item>Ratón</item>
+        <item>Bigote</item>
+        <item>Boca</item>
+        <item>Taza con asa</item>
+        <item>Seta</item>
+        <item>Clavo</item>
+        <item>Collar</item>
+        <item>Nariz</item>
+        <item>Océano</item>
+        <item>Octágono</item>
+        <item>Pulpo</item>
+        <item>Cebolla</item>
+        <item>Horno</item>
+        <item>Búho</item>
+        <item>Bote de pintura</item>
+        <item>Pincel</item>
+        <item>Palmera</item>
+        <item>Panda</item>
+        <item>Pantalones</item>
+        <item>Clip</item>
+        <item>Paracaídas</item>
+        <item>Loro</item>
+        <item>Pasaporte</item>
+        <item>Cacahuete</item>
+        <item>Pera</item>
+        <item>Guisantes</item>
+        <item>Lápiz</item>
+        <item>Pingüino</item>
+        <item>Piano</item>
+        <item>Camioneta</item>
+        <item>Marco de fotos</item>
+        <item>Cerdo</item>
+        <item>Almohada</item>
+        <item>Piña</item>
+        <item>Pizza</item>
+        <item>Alicates</item>
+        <item>Coche de policía</item>
+        <item>Estanque</item>
+        <item>Piscina</item>
+        <item>Polo de helado</item>
+        <item>Postal</item>
+        <item>Patata</item>
+        <item>Enchufe</item>
+        <item>Bolso</item>
+        <item>Conejo</item>
+        <item>Mapache</item>
+        <item>Radio</item>
+        <item>Lluvia</item>
+        <item>Arcoíris</item>
+        <item>Rastrillo</item>
+        <item>Mando a distancia</item>
+        <item>Rinoceronte</item>
+        <item>Rifle</item>
+        <item>Río</item>
+        <item>Montaña rusa</item>
+        <item>Patines</item>
+        <item>Velero</item>
+        <item>Sándwich</item>
+        <item>Sierra</item>
+        <item>Saxofón</item>
+        <item>Autobús escolar</item>
+        <item>Tijeras</item>
+        <item>Escorpión</item>
+        <item>Destornillador</item>
+        <item>Tortuga marina</item>
+        <item>Balancín</item>
+        <item>Tiburón</item>
+        <item>Oveja</item>
+        <item>Zapato</item>
+        <item>Pantalones cortos</item>
+        <item>Pala</item>
+        <item>Lavabo</item>
+        <item>Monopatín</item>
+        <item>Calavera</item>
+        <item>Rascacielos</item>
+        <item>Saco de dormir</item>
+        <item>Cara sonriente</item>
+        <item>Caracol</item>
+        <item>Serpiente</item>
+        <item>Tubo de buceo</item>
+        <item>Copo de nieve</item>
+        <item>Muñeco de nieve</item>
+        <item>Balón de fútbol</item>
+        <item>Calcetín</item>
+        <item>Lancha rápida</item>
+        <item>Araña</item>
+        <item>Cuchara</item>
+        <item>Hoja de cálculo</item>
+        <item>Cuadrado</item>
+        <item>Garabato</item>
+        <item>Ardilla</item>
+        <item>Escaleras</item>
+        <item>Estrella</item>
+        <item>Filete</item>
+        <item>Equipo de música</item>
+        <item>Estetoscopio</item>
+        <item>Puntos de sutura</item>
+        <item>Señal de stop</item>
+        <item>Cocina</item>
+        <item>Fresa</item>
+        <item>Farola</item>
+        <item>Judía verde</item>
+        <item>Submarino</item>
+        <item>Maleta</item>
+        <item>Sol</item>
+        <item>Cisne</item>
+        <item>Jersey</item>
+        <item>Columpios</item>
+        <item>Espada</item>
+        <item>Jeringa</item>
+        <item>Camiseta</item>
+        <item>Mesa</item>
+        <item>Tetera</item>
+        <item>Osito de peluche</item>
+        <item>Teléfono</item>
+        <item>Televisor</item>
+        <item>Raqueta de tenis</item>
+        <item>Tienda de campaña</item>
+        <item>Tigre</item>
+        <item>Tostadora</item>
+        <item>Dedo del pie</item>
+        <item>Inodoro</item>
+        <item>Diente</item>
+        <item>Cepillo de dientes</item>
+        <item>Pasta de dientes</item>
+        <item>Tornado</item>
+        <item>Tractor</item>
+        <item>Semáforo</item>
+        <item>Tren</item>
+        <item>Árbol</item>
+        <item>Triángulo</item>
+        <item>Trombón</item>
+        <item>Camión</item>
+        <item>Trompeta</item>
+        <item>Paraguas</item>
+        <item>Ropa interior</item>
+        <item>Furgoneta</item>
+        <item>Jarrón</item>
+        <item>Violín</item>
+        <item>Lavadora</item>
+        <item>Sandía</item>
+        <item>Tobogán acuático</item>
+        <item>Ballena</item>
+        <item>Rueda</item>
+        <item>Molino de viento</item>
+        <item>Botella de vino</item>
+        <item>Copa de vino</item>
+        <item>Reloj de pulsera</item>
+        <item>Yoga</item>
+        <item>Cebra</item>
+        <item>Zigzag</item>
+    </string-array>
+</resources>

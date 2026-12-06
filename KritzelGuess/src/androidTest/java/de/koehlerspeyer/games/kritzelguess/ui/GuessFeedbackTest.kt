@@ -92,8 +92,8 @@ class GuessFeedbackTest {
         }
         compose.waitUntil(5000) { vm.state.value.guessAttempts == 1 }
         compose.mainClock.advanceTimeBy(400)
-        compose.onNodeWithTag("fullscreen_guess").assertTextEquals("dog")
-        compose.onNodeWithTag("wrong_guess_label").assertTextEquals("dog")
+        compose.onNodeWithTag("fullscreen_guess").assertTextEquals("Dog")
+        compose.onNodeWithTag("wrong_guess_label").assertTextEquals("Dog")
         compose.onNodeWithTag("wrong_guess_points").assertDoesNotExist()
         assertBannerAtEdge(landscape, canvasBounds, panelBounds)
         assertEquals(canvasBounds, canvas.fetchSemanticsNode().boundsInRoot)
@@ -123,7 +123,7 @@ class GuessFeedbackTest {
             val stroke = vm.document.snapshot().strokes.single()
             assertTrue(stroke.points.size >= 4)
             assertTrue(stroke.points.last().x > stroke.points.first().x)
-            assertEquals(1733, vm.state.value.remainingScore)
+            assertEquals(1467, vm.state.value.remainingScore)
         }
         drawUnderBanner(vm, canvasBounds, bannerBounds)
         captureFeedback(landscape)

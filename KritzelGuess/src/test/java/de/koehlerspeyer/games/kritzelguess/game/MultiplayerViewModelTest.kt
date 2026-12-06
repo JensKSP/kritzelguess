@@ -49,11 +49,12 @@ class MultiplayerViewModelTest {
             vm.setResumed(true)
             vm.playAgain(listOf("Ada"))
             val models = listOf(DoodleModel.QUICK_DRAW_100, DoodleModel.QUICK_DRAW_200, DoodleModel.QUICK_DRAW_345)
-            models.forEach { model ->
+            val durations = listOf(60_000L, 45_000L, 30_000L)
+            models.forEachIndexed { index, model ->
                 runCurrent()
                 assertEquals(GameMode.INCREASING, vm.state.value.gameMode)
                 assertEquals(model, vm.state.value.selectedModel)
-                assertEquals(model.defaultRoundDurationMs, vm.state.value.roundDurationMs)
+                assertEquals(durations[index], vm.state.value.roundDurationMs)
                 assertEquals(model.maximumScore, vm.state.value.remainingScore)
                 vm.startRound()
                 vm.skip()

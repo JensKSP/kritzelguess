@@ -5,6 +5,7 @@
  */
 package de.koehlerspeyer.games.kritzelguess
 
+import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -32,7 +33,7 @@ class DrawingFlowTest {
         compose.onNodeWithText("Play").performScrollTo().performClick()
         compose.onNodeWithTag("player_count_1").performClick()
         compose.onNodeWithTag("confirm_players").performClick()
-        compose.onNodeWithTag("target").assertTextEquals("Hidden until Start")
+        compose.onNodeWithTag("target").assertContentDescriptionEquals("Hidden until Start")
         compose.onNodeWithTag("start_round").performClick()
         val difficulties = listOf(R.string.mode_easy, R.string.mode_medium, R.string.mode_difficult)
         val models = listOf(R.string.model_quick_draw_100, R.string.model_se_resnet, R.string.model_sketchformer)

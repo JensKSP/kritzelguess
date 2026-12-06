@@ -5,6 +5,7 @@
  */
 package de.koehlerspeyer.games.kritzelguess
 
+import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
@@ -67,8 +68,14 @@ class MultiplayerFlowTest {
         compose.onNodeWithTag("confirm_players").performClick()
         compose.waitUntil(10_000) { viewModel().state.value.isRoundStartEnabled }
         compose.onNodeWithTag("start_round").performClick()
+        val durations = listOf(60_000L, 45_000L, 30_000L)
+        val classes = listOf(100, 200, 345)
         repeat(3) { round ->
             compose.waitUntil(10_000) { viewModel().state.value.isDrawingEnabled }
+            compose.runOnIdle {
+                assertEquals(durations[round], viewModel().state.value.roundDurationMs)
+                assertEquals(classes[round], viewModel().catalog?.run { ids.size })
+            }
             compose.onNodeWithText("Skip").performClick()
             compose.onNodeWithText(if (round == 2) "View Summary" else "Next Round").performClick()
         }
@@ -99,7 +106,7 @@ class MultiplayerFlowTest {
             compose.waitUntil(10_000) { viewModel().state.value.isRoundStartEnabled }
             val name = names[turn % 4]
             compose.onNodeWithTag("player_handoff").assertTextEquals("Pass the device to $name")
-            compose.onNodeWithTag("target").assertTextEquals("Hidden until Start")
+            compose.onNodeWithTag("target").assertContentDescriptionEquals("Hidden until Start")
             compose.runOnIdle {
                 assertEquals(turn / 4 + 1, viewModel().state.value.currentRound)
                 assertEquals(0L, viewModel().state.value.elapsedMilliseconds)

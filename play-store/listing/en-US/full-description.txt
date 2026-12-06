@@ -6,7 +6,7 @@ DRAW, GUESS, PASS IT ON
 Play on your own or take turns with up to four players on one phone or tablet. Everyone gets three rounds. Draw the object, watch the guesses and earn more points by getting it recognized sooner.
 
 THREE LEVELS OF CHALLENGE
-Start with 100 objects on Easy, try a selected set of 200 on Medium, or take on 345 on Difficult. Choose a fixed difficulty or play through increasing difficulty. Recognition is playful and imperfect: a different shape or a few extra details can help.
+Start with 100 objects on Easy, try a selected set of 200 on Medium, or take on 345 on Difficult. Choose a fixed difficulty or increase it each round: 100, 200, then 345 objects, with 60, 45, then 30 seconds. Menus and drawing prompts support English, German, Spanish, French, Japanese and Simplified Chinese. Recognition is playful and imperfect: a different shape or a few extra details can help.
 
 MAKE EVERY SECOND COUNT
 Use Undo or Clear to rethink a sketch, or Skip to move on. Adjust the round duration to suit your group. After a timeout, see an example of one way to draw the object. Review the round results and aim for a place on the local high-score table.

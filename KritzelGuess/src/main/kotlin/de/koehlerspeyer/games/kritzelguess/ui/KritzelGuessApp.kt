@@ -134,14 +134,17 @@ private fun ModelErrorDialog(state: GameState, gameViewModel: GameViewModel) {
     )
 }
 
+/** Only demo mode needs a note: without a model the guesses are simulated. */
 @Composable
-internal fun CapabilityNote(isDemo: Boolean, centered: Boolean = false) {
-    Text(
-        text = stringResource(if (isDemo) R.string.demo_notice else R.string.real_notice),
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.primary,
-        textAlign = if (centered) TextAlign.Center else TextAlign.Start,
-    )
+internal fun DemoNotice(isDemo: Boolean, centered: Boolean = false) {
+    if (isDemo) {
+        Text(
+            text = stringResource(R.string.demo_notice),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.primary,
+            textAlign = if (centered) TextAlign.Center else TextAlign.Start,
+        )
+    }
 }
 
 @Composable

@@ -15,12 +15,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class GuessTimingTest {
-    private val reducer = GameReducer()
+    private val reducer = GameReducer(GameConfig(roundDurationMs = 60_000))
 
     private fun drawing(target: String = "cat") =
         reducer.drawingChanged(
             reducer.startRound(
-                reducer.startGame(GameState(isPaused = false, selectedModel = DoodleModel.QUICK_DRAW_345), target),
+                reducer.startGame(GameState(isPaused = false, selectedModel = DoodleModel.QUICK_DRAW_100), target),
                 1000,
             ),
             1000,
@@ -175,9 +175,9 @@ class GuessTimingTest {
                 assertEquals(GamePhase.Recognized, won.phase)
                 val expected =
                     when (model) {
-                        DoodleModel.QUICK_DRAW_100 -> 433
+                        DoodleModel.QUICK_DRAW_100 -> 867
                         DoodleModel.QUICK_DRAW_200 -> 650
-                        DoodleModel.QUICK_DRAW_345 -> 867
+                        DoodleModel.QUICK_DRAW_345 -> 433
                     }
                 assertEquals(expected, won.totalScore)
                 assertEquals(2, won.guessAttempts)
@@ -222,7 +222,7 @@ class GuessTimingTest {
     fun settingsAndWritingBudget() {
         val s =
             reducer.startGame(
-                previous = GameState(isPaused = false, selectedModel = DoodleModel.QUICK_DRAW_345),
+                previous = GameState(isPaused = false, selectedModel = DoodleModel.QUICK_DRAW_100),
                 target = "cat",
                 timing = reducer.defaultTiming.copy(firstDelayMs = 7500, intervalMs = 4500),
             )

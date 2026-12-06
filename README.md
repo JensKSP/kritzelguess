@@ -4,7 +4,7 @@ KritzelGuess ist ein Offline-Zeichenspiel für Android-Smartphones und -Tablets.
 
 Vor jedem Spiel bestätigst du die Namen von einem bis vier Spielern. Anzahl und Namen bleiben lokal gespeichert und lassen sich gemeinsam ändern. Im Mehrspielermodus zeichnet ihr abwechselnd auf demselben Gerät; jeder bekommt drei Runden und einen eigenen Punktestand. Bei der Übergabe bleibt die Uhr bis zum nächsten Start stehen. Ein Zeitablauf oder Überspringen zählt null Punkte und beendet nur die aktuelle Runde, auch im Einzelspiel. Qualifizierende Highscores werden automatisch unter den bestätigten Namen gespeichert.
 
-Die Standardbudgets sind 1000 Punkte / 30 Sekunden (Einfach), 1500 / 45 (Mittel) und 2000 / 60 (Schwierig). Die Startpunkte sind `Basispunkte × min(1, Standardzeit / gewählte Zeit)`. Bei Erkennung wird dieser Wert mit dem verbleibenden Zeitanteil multipliziert und auf ganze Punkte gerundet. Pausen zählen nicht mit. Die Highscore-Tabelle übernimmt die Summe der drei Runden unverändert; frühere Ergebnisse bleiben unter „Previous scores“ separat erhalten. Erstverzögerung und Abstand der Modelltipps sind je Schwierigkeit fest.
+Die Standardbudgets sind 1000 Punkte / 60 Sekunden (Einfach), 1500 / 45 (Mittel) und 2000 / 30 (Schwierig). Die Startpunkte sind `Basispunkte × min(1, Standardzeit / gewählte Zeit)`. Bei Erkennung wird dieser Wert mit dem verbleibenden Zeitanteil multipliziert und auf ganze Punkte gerundet. Pausen zählen nicht mit. Die Highscore-Tabelle übernimmt die Summe der drei Runden unverändert; frühere Ergebnisse bleiben unter „Previous scores“ separat erhalten. Erstverzögerung und Abstand der Modelltipps sind je Schwierigkeit fest.
 
 | Schwierigkeit | Begriffe | Erkennung |
 | --- | ---: | --- |
@@ -29,6 +29,17 @@ Unter Windows verwende `gradlew.bat` anstelle von `bash gradlew`. Die Debug-APK 
 ```bash
 adb install -r KritzelGuess/build/outputs/apk/debug/KritzelGuess-debug.apk
 ```
+
+## Sprachen und Schwierigkeit
+
+Menüs, Hilfe, Datenschutzerklärung, Zeichenbegriffe und Modelltipps sind auf Deutsch,
+Englisch, Spanisch, Französisch, Japanisch und vereinfachtem Chinesisch verfügbar.
+Die Sprache folgt zunächst dem System und lässt sich in den Optionen ändern.
+Ab Android 13 kann sie auch in den Android-App-Einstellungen gewählt werden.
+Modell-IDs und die Reihenfolge der Ausgabeklassen bleiben sprachunabhängig.
+
+Im Modus „Steigernd“ wachsen die Begriffskataloge von 100 über 200 auf 345, während
+die Standardzeiten von 60 über 45 auf 30 Sekunden sinken.
 
 ## Prüfungen
 

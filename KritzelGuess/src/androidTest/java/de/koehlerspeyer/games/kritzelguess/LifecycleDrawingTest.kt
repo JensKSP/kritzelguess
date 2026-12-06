@@ -53,7 +53,8 @@ class LifecycleDrawingTest {
         compose.onNodeWithText("Back").performScrollTo().performClick()
         compose.onNodeWithText("How to Play").performClick()
         compose.onNodeWithText(compose.activity.getString(R.string.help_setup_title)).assertExists()
-        compose.onNodeWithText("Back").performScrollTo().performClick()
+        // Phones page through the guide instead of scrolling, so Back is always on screen.
+        compose.onNodeWithText("Back").performClick()
         play()
         val model = viewModel()
         compose.onNodeWithTag("drawing_canvas").performTouchInput {

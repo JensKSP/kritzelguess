@@ -79,7 +79,7 @@ class GameViewModelTest {
             runCurrent()
             assertEquals(1, calls)
             assertEquals(1, vm.state.value.guessAttempts)
-            assertEquals(1727, vm.state.value.remainingScore)
+            assertEquals(1453, vm.state.value.remainingScore)
             // Actual new ink remains eligible after a completed stroke.
             vm.begin(300f, 300f)
             vm.finish()
@@ -88,7 +88,7 @@ class GameViewModelTest {
             assertEquals(2, calls)
             // Repeated labels are suppressed, while time continues to reduce points.
             assertEquals(1, vm.state.value.guessAttempts)
-            assertEquals(1717, vm.state.value.remainingScore)
+            assertEquals(1433, vm.state.value.remainingScore)
         } finally {
             store.clear()
             runCurrent()
@@ -247,18 +247,18 @@ class GameViewModelTest {
             assertEquals(GameMode.INCREASING, vm.state.value.gameMode)
             assertEquals(DoodleModel.QUICK_DRAW_100, vm.state.value.selectedModel)
             assertEquals(3000L, vm.state.value.firstGuessDelayMs)
-            assertEquals(30_000L, vm.state.value.roundDurationMs)
+            assertEquals(60_000L, vm.state.value.roundDurationMs)
             vm.setModel(DoodleModel.QUICK_DRAW_100)
             runCurrent()
             assertEquals(3000L, vm.state.value.firstGuessDelayMs)
             assertEquals(3000L, vm.state.value.guessIntervalMs)
-            assertEquals(30_000L, vm.state.value.roundDurationMs)
+            assertEquals(60_000L, vm.state.value.roundDurationMs)
             vm.setRoundDuration(45_000)
             vm.setModel(DoodleModel.QUICK_DRAW_345)
             runCurrent()
             assertEquals(5000L, vm.state.value.firstGuessDelayMs)
             assertEquals(3000L, vm.state.value.guessIntervalMs)
-            assertEquals(60_000L, vm.state.value.roundDurationMs)
+            assertEquals(30_000L, vm.state.value.roundDurationMs)
             vm.setModel(DoodleModel.QUICK_DRAW_100)
             runCurrent()
             assertEquals(3000L, vm.state.value.firstGuessDelayMs)
@@ -300,7 +300,7 @@ class GameViewModelTest {
             }
             assertEquals(GamePhase.Recognized, vm.state.value.phase)
             assertEquals(550L, vm.state.value.elapsedMilliseconds)
-            assertEquals(1982, vm.state.value.totalScore)
+            assertEquals(1963, vm.state.value.totalScore)
             assertEquals(1, engine.calls)
             assertTrue(vm.state.value.isWritingUnavailable)
         } finally {

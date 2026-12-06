@@ -66,16 +66,16 @@ class TimeScoringFlowTest {
         compose.waitUntil(10_000) { !vm.state.value.isLoading }
         compose.runOnIdle {
             vm.setGameMode(GameMode.EASY)
-            vm.setRoundDuration(60_000)
+            vm.setRoundDuration(120_000)
             vm.playAgain(listOf("Ada"))
         }
         compose.waitUntil(10_000) { vm.state.value.isRoundStartEnabled }
         compose.onNodeWithTag("fullscreen_points").assertTextEquals("500 pts")
         compose.onNodeWithTag("start_round").performClick()
-        now.set(30_000)
+        now.set(60_000)
         compose.waitUntil(5000) { vm.state.value.remainingScore == 250 }
         compose.onNodeWithTag("fullscreen_points").assertTextEquals("250 pts")
-        now.set(60_000)
+        now.set(120_000)
         compose.waitUntil(5000) { vm.state.value.phase == GamePhase.TurnFailed }
         compose.onNodeWithTag("round_points_awarded").assertTextEquals("+0 pts")
         compose.onNodeWithText("Next Round").performClick()
@@ -83,7 +83,7 @@ class TimeScoringFlowTest {
             assertEquals(2, vm.state.value.currentRound)
             assertEquals(GamePhase.Drawing, vm.state.value.phase)
             prediction.set(vm.state.value.target)
-            now.set(90_000)
+            now.set(180_000)
             vm.begin(100f, 100f)
             vm.point(200f, 200f)
             vm.finish()
@@ -91,7 +91,7 @@ class TimeScoringFlowTest {
         compose.waitUntil(5000) { vm.state.value.phase == GamePhase.Recognized }
         compose.onNodeWithTag("round_points_awarded").assertTextEquals("+250 pts")
         compose.onNodeWithText("Next Round").performClick()
-        now.set(150_000)
+        now.set(300_000)
         compose.waitUntil(5000) { vm.state.value.phase == GamePhase.TurnFailed }
         compose.onNodeWithText("View Summary").performClick()
         compose.onNodeWithText("That’s a wrap!").assertIsDisplayed()

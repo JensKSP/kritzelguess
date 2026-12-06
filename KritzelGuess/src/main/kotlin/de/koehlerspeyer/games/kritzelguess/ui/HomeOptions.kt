@@ -5,23 +5,29 @@
  */
 package de.koehlerspeyer.games.kritzelguess.ui
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -30,7 +36,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import de.koehlerspeyer.games.kritzelguess.R
@@ -42,20 +47,34 @@ import kotlin.math.round
 private const val DURATION_STEP_SECONDS = 15
 private const val DURATION_STEP_MS = 15_000L
 
-/** The Options button; [inlineContent] unfolds below it on narrow screens. */
+/** The Options button; it shares a row with the music switch, so it is as tall. */
 @Composable
-internal fun OptionsSettings(open: Boolean, onToggle: () -> Unit, inlineContent: (@Composable () -> Unit)?) {
+internal fun OptionsButton(open: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) {
     Surface(
+        modifier = modifier,
         shape = MaterialTheme.shapes.medium,
         color = if (open) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-            TextButton(onClick = onToggle, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                Text(stringResource(R.string.options))
-            }
-            if (open && inlineContent != null) inlineContent()
+        TextButton(onClick = onToggle, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+            Text(stringResource(R.string.options))
         }
     }
+}
+
+/** Phones show the options as a dialog, so opening them never pushes the home screen past one page. */
+@Composable
+internal fun OptionsDialog(onClose: () -> Unit, content: @Composable () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text(stringResource(R.string.options)) },
+        // Scrolling is only a fallback for very small screens or large font sizes.
+        text = { Column(Modifier.verticalScroll(rememberScrollState())) { content() } },
+        confirmButton = {
+            TextButton(onClick = onClose, modifier = Modifier.testTag("close_options")) {
+                Text(stringResource(R.string.close))
+            }
+        },
+    )
 }
 
 /** Wide screens show the options as a card in place of the logo, next to the unchanged buttons. */
@@ -90,106 +109,89 @@ internal fun OptionsPanel(onClose: () -> Unit, modifier: Modifier = Modifier, co
 }
 
 @Composable
-internal fun OptionsContent(
-    state: GameState,
-    twoColumns: Boolean,
-    preferences: HomePreferences,
-) {
+internal fun OptionsContent(state: GameState, twoColumns: Boolean, preferences: HomePreferences) {
     if (twoColumns) {
         Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) {
-            Column(Modifier.weight(1f)) { ModeSettings(state, preferences.onMode) }
-            Column(Modifier.weight(1f)) {
-                TimingSettings(
-                    state = state,
-                    onDuration = preferences.onDuration,
-                    autoAdvanceSeconds = preferences.autoAdvanceSeconds,
-                    onAutoAdvance = preferences.onAutoAdvance,
-                )
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                ModeSettings(state, preferences.onMode)
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                TimingSettings(state, preferences)
             }
         }
     } else {
-        Column {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             ModeSettings(state, preferences.onMode)
-            TimingSettings(
-                state = state,
-                onDuration = preferences.onDuration,
-                autoAdvanceSeconds = preferences.autoAdvanceSeconds,
-                onAutoAdvance = preferences.onAutoAdvance,
-            )
+            TimingSettings(state, preferences)
         }
     }
 }
 
 @Composable
 private fun ModeSettings(state: GameState, onMode: (GameMode) -> Unit) {
-    Text(stringResource(R.string.game_mode_setting))
-    GameMode.entries.forEach { mode ->
-        Row(
-            Modifier.fillMaxWidth().clickable(enabled = !state.isLoading) { onMode(mode) }.heightIn(min = 44.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            RadioButton(
+    LanguageSettings()
+    Text(stringResource(R.string.game_mode_setting), style = MaterialTheme.typography.titleSmall)
+    // Chips keep all five modes within two short rows; the chosen mode's description follows.
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        GameMode.entries.forEach { mode ->
+            FilterChip(
                 selected = state.gameMode == mode,
                 onClick = { onMode(mode) },
+                label = { Text(modeName(mode)) },
                 enabled = !state.isLoading,
+                modifier = Modifier.testTag("mode_${mode.name.lowercase()}"),
             )
-            Column {
-                Text(modeName(mode), style = MaterialTheme.typography.bodyLarge)
-                Text(
-                    modeDescription(mode),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
         }
     }
     Text(
-        pluralStringResource(
-            id = R.plurals.model_catalogue_note,
-            count = state.selectedModel.classCount,
-            state.selectedModel.classCount,
-        ),
+        modeDescription(state.gameMode),
         style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
 
 @Composable
-private fun TimingSettings(
-    state: GameState,
-    onDuration: (Long) -> Unit,
-    autoAdvanceSeconds: Int,
-    onAutoAdvance: (Int) -> Unit,
-) {
-    Text(stringResource(R.string.first_guess_setting, (state.firstGuessDelayMs / MILLIS_PER_SECOND).toInt()))
-    Text(stringResource(R.string.guess_interval_setting, (state.guessIntervalMs / MILLIS_PER_SECOND).toInt()))
-    Text(stringResource(R.string.round_duration_setting, (state.roundDurationMs / MILLIS_PER_SECOND).toInt()))
+private fun TimingSettings(state: GameState, preferences: HomePreferences) {
+    Text(
+        stringResource(R.string.round_duration_setting, (state.roundDurationMs / MILLIS_PER_SECOND).toInt()),
+        modifier = Modifier.padding(top = 8.dp),
+        style = MaterialTheme.typography.titleSmall,
+    )
     Slider(
         value = state.roundDurationMs / MILLIS_PER_SECOND.toFloat(),
-        onValueChange = { onDuration(round(it / DURATION_STEP_SECONDS).toLong() * DURATION_STEP_MS) },
+        onValueChange = { preferences.onDuration(round(it / DURATION_STEP_SECONDS).toLong() * DURATION_STEP_MS) },
         valueRange = 30f..120f,
         steps = 5,
         modifier = Modifier.testTag("round_duration"),
     )
-    Text(stringResource(R.string.starting_points_setting, state.roundMaximumScore))
-    Text(stringResource(R.string.auto_advance_setting))
-    Column(Modifier.fillMaxWidth()) {
-        AUTO_ADVANCE_DELAYS.forEach { seconds ->
-            Row(
-                Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { onAutoAdvance(seconds) },
-                verticalAlignment = Alignment.CenterVertically,
+    Text(
+        listOf(
+                stringResource(R.string.starting_points_setting, state.roundMaximumScore),
+                stringResource(R.string.first_guess_setting, (state.firstGuessDelayMs / MILLIS_PER_SECOND).toInt()),
+                stringResource(R.string.guess_interval_setting, (state.guessIntervalMs / MILLIS_PER_SECOND).toInt()),
+            )
+            .joinToString(" · "),
+        style = MaterialTheme.typography.bodySmall,
+    )
+    Text(
+        stringResource(R.string.auto_advance_setting),
+        modifier = Modifier.padding(top = 8.dp),
+        style = MaterialTheme.typography.titleSmall,
+    )
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        AUTO_ADVANCE_DELAYS.forEachIndexed { index, seconds ->
+            SegmentedButton(
+                selected = preferences.autoAdvanceSeconds == seconds,
+                onClick = { preferences.onAutoAdvance(seconds) },
+                shape = SegmentedButtonDefaults.itemShape(index = index, count = AUTO_ADVANCE_DELAYS.size),
+                modifier = Modifier.testTag("auto_advance_$seconds"),
             ) {
-                RadioButton(
-                    selected = autoAdvanceSeconds == seconds,
-                    onClick = { onAutoAdvance(seconds) },
-                    modifier = Modifier.testTag("auto_advance_$seconds"),
-                )
                 Text(
                     if (seconds == 0) stringResource(R.string.off) else stringResource(R.string.seconds_short, seconds),
                 )
             }
         }
     }
-    Text(stringResource(R.string.guess_timing_note), style = MaterialTheme.typography.bodySmall)
 }
 
 @Composable

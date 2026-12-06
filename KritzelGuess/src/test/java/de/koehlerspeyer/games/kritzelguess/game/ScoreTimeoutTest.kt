@@ -15,12 +15,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ScoreTimeoutTest {
-    private val reducer = GameReducer()
+    private val reducer = GameReducer(GameConfig(roundDurationMs = 60_000))
 
     private fun drawing() =
         reducer.drawingChanged(
             reducer.startRound(
-                reducer.startGame(GameState(isPaused = false, selectedModel = DoodleModel.QUICK_DRAW_345), "cat"),
+                reducer.startGame(GameState(isPaused = false, selectedModel = DoodleModel.QUICK_DRAW_100), "cat"),
                 0,
             ),
             0,
@@ -111,7 +111,7 @@ class ScoreTimeoutTest {
     fun lateInferenceCannotWin() {
         val waiting =
             reducer.startGame(
-                previous = GameState(isPaused = false, selectedModel = DoodleModel.QUICK_DRAW_345),
+                previous = GameState(isPaused = false, selectedModel = DoodleModel.QUICK_DRAW_100),
                 target = "cat",
                 timing = reducer.defaultTiming.copy(firstDelayMs = 5000, intervalMs = 3000, durationMs = 30_000),
             )

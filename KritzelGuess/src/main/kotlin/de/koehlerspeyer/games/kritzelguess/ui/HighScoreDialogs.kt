@@ -16,7 +16,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -101,7 +100,8 @@ internal fun HighScoreList(
 ) {
     Column(
         modifier.verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(if (compact) 5.dp else 10.dp),
+        // Ten entries with details fit a phone dialog without scrolling; the scroll is a fallback.
+        verticalArrangement = Arrangement.spacedBy(if (compact) 5.dp else 7.dp),
     ) {
         entries.forEachIndexed { index, entry ->
             val rank = firstRank + index
@@ -115,7 +115,7 @@ internal fun HighScoreList(
                     Text(entry.name, fontWeight = FontWeight.Bold, maxLines = 1)
                     if (!compact && entry.details.isNotBlank()) {
                         Text(
-                            entry.details,
+                            localizedScoreDetails(entry.details),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -127,7 +127,6 @@ internal fun HighScoreList(
                     color = MaterialTheme.colorScheme.primary,
                 )
             }
-            if (!compact) HorizontalDivider()
         }
     }
 }

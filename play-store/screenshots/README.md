@@ -8,6 +8,9 @@ capture. The debug and release builds
 share all resources, layouts and model pipelines; only signing and R8 differ.
 Images show the actual app UI; no mock interface or simulated recognition was added.
 Only PNG format was normalized to 24-bit RGB for Play's upload requirements.
+These captures precede the one-screen phone layout, the illustrated help cards, the
+covered prompt and the six-language localization, which changed the home screen,
+options, help, game header and summary. Refresh them from the final build before publishing.
 
 - Phone: 1080 × 2400 captures from an Android 17 (API 37) x86_64 emulator with the
   Pixel 7 profile at 420 dpi.

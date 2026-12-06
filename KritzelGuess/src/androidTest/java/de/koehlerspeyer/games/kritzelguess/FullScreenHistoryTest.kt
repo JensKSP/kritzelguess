@@ -21,6 +21,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import de.koehlerspeyer.games.kritzelguess.data.DoodleNames
 import de.koehlerspeyer.games.kritzelguess.game.GameMode
 import de.koehlerspeyer.games.kritzelguess.game.GamePhase
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
@@ -48,7 +49,7 @@ class FullScreenHistoryTest {
         compose.onNodeWithTag("fullscreen_time").assertIsDisplayed()
         compose.onNodeWithTag("fullscreen_points").assertIsDisplayed()
         compose.runOnIdle {
-            assertTrue(vm.state.value.roundTimeLeftMs in 1L..60_000L)
+            assertTrue(vm.state.value.roundTimeLeftMs in 1L..30_000L)
             assertTrue(vm.state.value.remainingScore in 1..vm.state.value.roundMaximumScore)
         }
         compose.onNodeWithTag("fullscreen_guess").assertIsDisplayed().assertTextEquals("No guess yet")
@@ -56,7 +57,9 @@ class FullScreenHistoryTest {
         compose.waitUntil(10_000) { vm.state.value.guessHistory.isNotEmpty() }
         val first = vm.state.value.guessHistory.single()
         assertTrue(first.elapsedMilliseconds >= 5000)
-        compose.onNodeWithTag("fullscreen_guess").assertTextEquals(vm.catalog!!.displayName(first.label))
+        compose
+            .onNodeWithTag("fullscreen_guess")
+            .assertTextEquals(DoodleNames(compose.activity).displayName(first.label))
         compose.onNodeWithText("History").performClick()
         compose.waitUntil(5000) { compose.onAllNodesWithTag("guess_history_0").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("guess_history_0").performScrollTo().assertIsDisplayed()
@@ -87,7 +90,7 @@ class FullScreenHistoryTest {
         compose.onNodeWithTag("fullscreen_time").assertIsDisplayed()
         compose.onNodeWithTag("fullscreen_guess").assertTextEquals("No guess yet")
         compose.runOnIdle {
-            assertTrue(vm.state.value.roundTimeLeftMs in 1L..60_000L)
+            assertTrue(vm.state.value.roundTimeLeftMs in 1L..30_000L)
             assertTrue(vm.state.value.guessHistory.isEmpty())
         }
     }
@@ -104,12 +107,16 @@ class FullScreenHistoryTest {
         compose.onNodeWithTag("round_duration").performScrollTo().performSemanticsAction(SemanticsActions.SetProgress) {
             it(90f)
         }
+        // Phones show the options as a dialog; wide screens keep them beside the buttons.
+        if (compose.onAllNodesWithTag("close_options").fetchSemanticsNodes().isNotEmpty()) {
+            compose.onNodeWithTag("close_options").performClick()
+        }
         compose.onNodeWithTag("play").performScrollTo().performClick()
         compose.onNodeWithTag("player_count_1").performClick()
         compose.onNodeWithTag("confirm_players").performClick()
         compose.onNodeWithTag("start_round").performClick()
         compose.runOnIdle {
-            assertEquals(1333, vm.state.value.roundMaximumScore)
+            assertEquals(667, vm.state.value.roundMaximumScore)
             assertEquals(5000L, vm.state.value.firstGuessDelayMs)
             assertEquals(3000L, vm.state.value.guessIntervalMs)
             assertTrue(vm.state.value.roundTimeLeftMs in 1L..90_000L)

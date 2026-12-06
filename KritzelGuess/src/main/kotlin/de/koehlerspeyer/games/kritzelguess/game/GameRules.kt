@@ -26,7 +26,7 @@ internal data class GameConfig(
     val brushWidth: Float = 24f,
     val firstGuessDelayMs: Long = 5000,
     val guessIntervalMs: Long = 3000,
-    val roundDurationMs: Long = 60_000,
+    val roundDurationMs: Long = 30_000,
     val maximumScore: Int = 1000,
     val targetAllowlist: Set<String>? = null,
     val inferenceMode: InferenceMode = InferenceMode.AUTO,

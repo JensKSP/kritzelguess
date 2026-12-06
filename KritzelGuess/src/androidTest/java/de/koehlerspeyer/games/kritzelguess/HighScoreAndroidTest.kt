@@ -32,7 +32,10 @@ class HighScoreAndroidTest {
                 putInt("score_$index", score)
                 putString(
                     "details_$index",
-                    entry.details.replace(oldValue = "${entry.score} game pts", newValue = "$score game pts"),
+                    entry.details
+                        .replace(oldValue = "Difficult · 30 s", newValue = "Difficult · 60 s")
+                        .replace(oldValue = "Easy · 60 s", newValue = "Easy · 30 s")
+                        .replace(oldValue = "${entry.score} game pts", newValue = "$score game pts"),
                 )
             }
             commit()
