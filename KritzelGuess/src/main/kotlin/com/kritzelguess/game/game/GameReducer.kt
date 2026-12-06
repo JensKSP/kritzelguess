@@ -1,0 +1,210 @@
+/*
+ * Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+ * SPDX-License-Identifier: MIT
+ * See LICENSE in the project root for the full license text.
+ */
+package com.kritzelguess.game.game
+
+import com.kritzelguess.game.game.RoundTransitions.accepts
+import com.kritzelguess.game.game.RoundTransitions.attempt
+import com.kritzelguess.game.game.RoundTransitions.elapsed
+import com.kritzelguess.game.game.RoundTransitions.finish
+import com.kritzelguess.game.game.RoundTransitions.updateBudget
+import com.kritzelguess.game.ml.DoodleModel
+import com.kritzelguess.game.ml.ModelTiming
+import com.kritzelguess.game.ml.Prediction
+
+/** Session and lifecycle transitions; round inference is handled by [RoundTransitions]. */
+/** Pure transitions. The caller serializes events and injects monotonic acceptance time. */
+internal class GameReducer(private val config: GameConfig = GameConfig()) {
+    val defaultTiming =
+        ModelTiming(
+            firstDelayMs = config.firstGuessDelayMs,
+            intervalMs = config.guessIntervalMs,
+            durationMs = config.roundDurationMs,
+        )
+
+    fun startGame(
+        previous: GameState,
+        target: String,
+        timing: ModelTiming = defaultTiming,
+        maximumScore: Int = config.maximumScore,
+    ): GameState {
+        val (firstGuessDelayMs, guessIntervalMs, roundDurationMs) = timing
+        return GameState(
+            route = AppRoute.Game,
+            target = target,
+            totalRounds = config.rounds,
+            players = previous.players,
+            sessionId = previous.sessionId + 1,
+            roundId = previous.roundId + 1,
+            editEpoch = previous.editEpoch + 1,
+            isPaused = previous.isPaused,
+            isDemo = previous.isDemo,
+            selectedModel = previous.selectedModel,
+            gameMode = previous.gameMode,
+            firstGuessDelayMs = firstGuessDelayMs,
+            guessIntervalMs = guessIntervalMs,
+            nextGuessAtMs = firstGuessDelayMs,
+            roundDurationMs = roundDurationMs,
+            roundBaseScore = maximumScore,
+            roundTimeLeftMs = roundDurationMs,
+        )
+    }
+
+    /** Reveals the prompt and starts the round clock with the duration-adjusted starting score. */
+    fun startRound(state: GameState, now: Long): GameState {
+        if (!state.isRoundStartEnabled) return state
+        return state.copy(
+            phase = GamePhase.Drawing,
+            startedAtMillis = now,
+            accumulatedMs = 0,
+            elapsedMilliseconds = 0,
+            firstGuessAtMs = 0,
+            remainingScore = state.roundMaximumScore,
+            roundTimeLeftMs = state.roundDurationMs,
+            nextGuessAtMs = state.firstGuessDelayMs,
+        )
+    }
+
+    fun drawingChanged(state: GameState, now: Long): GameState {
+        if (!state.isDrawingEnabled) return state
+        return state.copy(
+            drawingRevision = state.drawingRevision + 1,
+            elapsedMilliseconds = elapsed(state, now),
+        )
+    }
+
+    fun edit(state: GameState, now: Long): GameState {
+        if (!state.isDrawingEnabled) return state
+        return state.copy(
+            editEpoch = state.editEpoch + 1,
+            drawingRevision = state.drawingRevision + 1,
+            guesses = emptyList(),
+            pendingGuesses = emptyList(),
+            pendingToken = null,
+            elapsedMilliseconds = elapsed(state, now),
+        )
+    }
+
+    fun tick(state: GameState, now: Long): GameState =
+        if (state.phase == GamePhase.Drawing && !state.isPaused) {
+            attempt(updateBudget(state.copy(elapsedMilliseconds = elapsed(state, now)), now), now)
+        } else {
+            state
+        }
+
+    fun pause(state: GameState, now: Long): GameState {
+        if (state.isPaused) return state
+        val current = updateBudget(state, now)
+        val elapsed = elapsed(current, now)
+        return current.copy(
+            isPaused = true,
+            accumulatedMs = elapsed,
+            startedAtMillis = null,
+            elapsedMilliseconds = elapsed,
+            editEpoch = current.editEpoch + 1,
+            guesses = emptyList(),
+            pendingGuesses = emptyList(),
+            pendingToken = null,
+        )
+    }
+
+    fun resume(state: GameState, now: Long): GameState {
+        if (!state.isPaused) return state
+        return state.copy(
+            isPaused = false,
+            startedAtMillis = if (state.phase == GamePhase.Drawing && state.error == null) now else null,
+            editEpoch = state.editEpoch + 1,
+        )
+    }
+
+    fun analysis(
+        state: GameState,
+        token: AnalysisToken,
+        predictions: List<Prediction>,
+        writingDetected: Boolean,
+        now: Long,
+    ): GameState {
+        if (!accepts(state, token)) return state
+        val current = updateBudget(state, now)
+        val updated = current.copy(lastAcceptedRevision = token.drawingRevision)
+        return when {
+            current.phase != GamePhase.Drawing -> current
+            // Anti-writing detection is independent of the object-guess budget and wins immediately.
+            writingDetected -> finish(updated, RoundOutcome.WRITING_DETECTED, now)
+            // Internal analysis cannot publish or win until a try is due.
+            else -> attempt(updated.copy(pendingGuesses = predictions, pendingToken = token), now)
+        }
+    }
+
+    fun skip(state: GameState, now: Long): GameState {
+        if (!state.isDrawingEnabled) return state
+        val current = updateBudget(state, now)
+        return if (current.phase != GamePhase.Drawing) current else finish(current, RoundOutcome.SKIPPED, now)
+    }
+
+    fun nextRound(
+        state: GameState,
+        target: String,
+        model: DoodleModel = state.selectedModel,
+        timing: ModelTiming = state.roundTiming,
+        maximumScore: Int = state.roundBaseScore,
+    ): GameState {
+        val (firstGuessDelayMs, guessIntervalMs, roundDurationMs) = timing
+        if (!state.isTerminal) return state
+        return if (state.areAllTurnsFinished) {
+            state.copy(
+                phase = GamePhase.GameComplete,
+                editEpoch = state.editEpoch + 1,
+            )
+        } else {
+            state.copy(
+                target = target,
+                selectedModel = model,
+                firstGuessDelayMs = firstGuessDelayMs,
+                guessIntervalMs = guessIntervalMs,
+                roundDurationMs = roundDurationMs,
+                roundTimeLeftMs = roundDurationMs,
+                phase = GamePhase.WaitingToDraw,
+                currentRound = state.nextRoundNumber,
+                currentPlayerIndex = state.roundResults.size % state.players.size,
+                roundId = state.roundId + 1,
+                editEpoch = state.editEpoch + 1,
+                drawingRevision = 0,
+                lastAcceptedRevision = -1,
+                elapsedMilliseconds = 0,
+                accumulatedMs = 0,
+                startedAtMillis = null,
+                guesses = emptyList(),
+                pendingGuesses = emptyList(),
+                pendingToken = null,
+                nextGuessAtMs = firstGuessDelayMs,
+                guessAttempts = 0,
+                guessHistory = emptyList(),
+                firstGuessAtMs = null,
+                isTimedOut = false,
+                roundBaseScore = maximumScore,
+                remainingScore =
+                    ScoreCalculator(maximumScore, model.defaultRoundDurationMs, roundDurationMs).calculate(0),
+            )
+        }
+    }
+
+    fun endGame(state: GameState): GameState =
+        GameState(
+            sessionId = state.sessionId,
+            roundId = state.roundId,
+            editEpoch = state.editEpoch + 1,
+            isPaused = state.isPaused,
+            isDemo = state.isDemo,
+            firstGuessDelayMs = state.firstGuessDelayMs,
+            guessIntervalMs = state.guessIntervalMs,
+            totalRounds = config.rounds,
+            roundDurationMs = state.roundDurationMs,
+            roundBaseScore = state.selectedModel.maximumScore,
+            selectedModel = state.selectedModel,
+            gameMode = state.gameMode,
+            players = state.players,
+        )
+}

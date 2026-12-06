@@ -1,6 +1,6 @@
-# TurboDoodle
+# KritzelGuess
 
-TurboDoodle ist ein Offline-Zeichenspiel für Android-Smartphones und -Tablets. Zeichne den gesuchten Begriff, bevor die Zeit abläuft. Die App wertet deine Skizze direkt auf dem Gerät aus und beendet die Runde, sobald sie den Begriff richtig errät. Die Punkte sinken mit der aktiven Zeichenzeit; falsche Tipps ziehen keine zusätzlichen Punkte ab.
+KritzelGuess ist ein Offline-Zeichenspiel für Android-Smartphones und -Tablets. Zeichne den gesuchten Begriff, bevor die Zeit abläuft. Die App wertet deine Skizze direkt auf dem Gerät aus und beendet die Runde, sobald sie den Begriff richtig errät. Die Punkte sinken mit der aktiven Zeichenzeit; falsche Tipps ziehen keine zusätzlichen Punkte ab.
 
 Vor jedem Spiel bestätigst du die Namen von einem bis vier Spielern. Anzahl und Namen bleiben lokal gespeichert und lassen sich gemeinsam ändern. Im Mehrspielermodus zeichnet ihr abwechselnd auf demselben Gerät; jeder bekommt drei Runden und einen eigenen Punktestand. Bei der Übergabe bleibt die Uhr bis zum nächsten Start stehen. Ein Zeitablauf oder Überspringen zählt null Punkte und beendet nur die aktuelle Runde, auch im Einzelspiel. Qualifizierende Highscores werden automatisch unter den bestätigten Namen gespeichert.
 
@@ -16,14 +16,18 @@ Die Standardbudgets sind 1000 Punkte / 30 Sekunden (Einfach), 1500 / 45 (Mittel)
 
 Öffne das Repository in Android Studio oder verwende den mitgelieferten Gradle Wrapper. Für den Build brauchst du ein mit dem Wrapper kompatibles JDK und das Android SDK mit Plattform 37. Die App läuft ab Android 12 (API 31).
 
+Die App-ID lautet `com.kritzelguess.game`. Durch die Umbenennung hat sich auch die
+App-ID geändert: Android installiert die App separat von früheren Entwicklungsversionen.
+Deren lokale Spielstände und Einstellungen werden nicht automatisch übernommen.
+
 ```bash
-bash gradlew :TurboDoodle:assembleDebug
+bash gradlew :KritzelGuess:assembleDebug
 ```
 
-Unter Windows verwende `gradlew.bat` anstelle von `bash gradlew`. Die Debug-APK liegt unter `TurboDoodle/build/outputs/apk/debug/TurboDoodle-debug.apk` und kann auf einem Gerät oder Emulator installiert werden:
+Unter Windows verwende `gradlew.bat` anstelle von `bash gradlew`. Die Debug-APK liegt unter `KritzelGuess/build/outputs/apk/debug/KritzelGuess-debug.apk` und kann auf einem Gerät oder Emulator installiert werden:
 
 ```bash
-adb install -r TurboDoodle/build/outputs/apk/debug/TurboDoodle-debug.apk
+adb install -r KritzelGuess/build/outputs/apk/debug/KritzelGuess-debug.apk
 ```
 
 ## Prüfungen
@@ -31,7 +35,7 @@ adb install -r TurboDoodle/build/outputs/apk/debug/TurboDoodle-debug.apk
 ```bash
 bash gradlew spotlessCheck
 bash gradlew checkSourceFileSize check
-bash gradlew :TurboDoodle:connectedDebugAndroidTest
+bash gradlew :KritzelGuess:connectedDebugAndroidTest
 ```
 
 Für `connectedDebugAndroidTest` muss ein Android-Gerät oder Emulator verbunden sein.
@@ -68,13 +72,13 @@ bash gradlew spotlessApply
 ## Lizenz
 
 Der eigene Quellcode steht unter der [MIT-Lizenz](LICENSE).
-Autor: Jens Köhler <jens+turbodoodle@koehler-speyer.de>.
+Autor: Jens Köhler <jens+kritzelguess@koehler-speyer.de>.
 Bibliotheken, Modelle, Datensätze und Schriftarten behalten ihre jeweiligen
 Lizenzen und Urheberangaben; die Hinweise sind in der App unter „About“ enthalten.
 Details zu Herkunft und Pflege stehen in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Projektstruktur
 
-- `TurboDoodle/src/main/kotlin/com/turbodoodle/game/` enthält Spiellogik, Zeichenfläche, Modellauswertung und Compose-Oberfläche.
-- `TurboDoodle/src/test/` enthält lokale Unit-Tests, `TurboDoodle/src/androidTest/` die Gerätetests.
-- Die [Modelldokumentation](TurboDoodle/src/main/assets/ml/README.md) beschreibt Herkunft, Prüfsummen, Lizenzen und Eingabeformate der mitgelieferten Modelle.
+- `KritzelGuess/src/main/kotlin/com/kritzelguess/game/` enthält Spiellogik, Zeichenfläche, Modellauswertung und Compose-Oberfläche.
+- `KritzelGuess/src/test/` enthält lokale Unit-Tests, `KritzelGuess/src/androidTest/` die Gerätetests.
+- Die [Modelldokumentation](KritzelGuess/src/main/assets/ml/README.md) beschreibt Herkunft, Prüfsummen, Lizenzen und Eingabeformate der mitgelieferten Modelle.

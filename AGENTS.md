@@ -2,9 +2,9 @@
 
 ## Projekt
 
-- TurboDoodle ist eine Android-App mit Kotlin, Jetpack Compose und LiteRT. Das Gradle-Modul heißt `:TurboDoodle`, die App-ID und der Namespace lauten `com.turbodoodle.game`.
+- KritzelGuess ist eine Android-App mit Kotlin, Jetpack Compose und LiteRT. Das Gradle-Modul heißt `:KritzelGuess`, die App-ID und der Namespace lauten `com.kritzelguess.game`.
 - Halte Spiellogik, Darstellung, Zeichenverarbeitung und Modellauswertung in ihren bestehenden Paketen. Lege sichtbare Texte in den Android-String-Ressourcen ab.
-- Prüfe bei Modelländerungen Eingabeformat, Vorverarbeitung und Reihenfolge der Ausgabeklassen gemeinsam. Herkunft und Modellvertrag stehen in der [Modelldokumentation](TurboDoodle/src/main/assets/ml/README.md). Die Erkennung läuft lokal und die Modelle werden mit der App ausgeliefert.
+- Prüfe bei Modelländerungen Eingabeformat, Vorverarbeitung und Reihenfolge der Ausgabeklassen gemeinsam. Herkunft und Modellvertrag stehen in der [Modelldokumentation](KritzelGuess/src/main/assets/ml/README.md). Die Erkennung läuft lokal und die Modelle werden mit der App ausgeliefert.
 
 ## Dateigröße
 
@@ -13,5 +13,5 @@ Halte handgepflegte Quell-, Konfigurations- und Dokumentationsdateien innerhalb 
 ## Prüfen
 
 - Führe nach Änderungen an Quellcode, Konfiguration oder Dokumentation `bash gradlew checkSourceFileSize` aus. Unter Windows verwende `gradlew.bat checkSourceFileSize`.
-- Führe bei Verhaltensänderungen die betroffenen Tests und `bash gradlew check` aus. Für Änderungen an Geräteverhalten, Touch-Eingabe oder realer Modellinferenz nutze die passenden Instrumentierungstests mit `:TurboDoodle:connectedDebugAndroidTest` auf einem Gerät oder Emulator.
+- Führe bei Verhaltensänderungen die betroffenen Tests und `bash gradlew check` aus. Für Änderungen an Geräteverhalten, Touch-Eingabe oder realer Modellinferenz nutze die passenden Instrumentierungstests mit `:KritzelGuess:connectedDebugAndroidTest` auf einem Gerät oder Emulator.
 - Halte lokale Signaturdaten wie `keystore.properties` und private Keystores aus Git heraus. Als Vorlage dient `keystore.properties.example`.

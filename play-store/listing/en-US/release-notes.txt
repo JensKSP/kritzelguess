@@ -1,4 +1,4 @@
-First release of TurboDoodle!
+First release of KritzelGuess!
 • Draw against the clock with offline AI recognition.
 • Play solo or take turns with up to four players on one device.
 • Explore three difficulty levels and local high scores.

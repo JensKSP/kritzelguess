@@ -7,14 +7,14 @@ Use the wording currently shown by Play Console; do not guess an age rating.
 
 | Field | Prepared value |
 | --- | --- |
-| App name | TurboDoodle |
-| Package | `com.turbodoodle.game` |
+| App name | KritzelGuess |
+| Package | `com.kritzelguess.game` |
 | Default language | English (United States), `en-US` |
 | Type | Game |
 | Suggested category | Casual |
 | Price | Pending owner decision; listing draft assumes free |
 | Countries | Owner chooses distribution countries in Console |
-| Support email | jens+turbodoodle@koehler-speyer.de |
+| Support email | jens+kritzelguess@koehler-speyer.de |
 | Privacy policy URL | Pending public hosting of `privacy/index.html` |
 | Advertising | No ads; no advertising SDK or advertising ID permission |
 | App access | All functionality available without credentials or membership |
@@ -32,7 +32,7 @@ Use the wording currently shown by Play Console; do not guess an age rating.
 - Android backup and device transfer are excluded. Other people sharing the device can
   see the local player names and scores through the game UI.
 - No account-deletion URL is required for local nicknames. Explain local deletion in
-  the privacy policy: Android Settings → Apps → TurboDoodle → Storage → Clear storage.
+  the privacy policy: Android Settings → Apps → KritzelGuess → Storage → Clear storage.
 - Do not claim encryption-in-transit, an independent security audit or a security badge.
   Follow Console's branches for an app that does not collect/share data.
 - Voluntary support email is described separately in the policy. There is no in-app

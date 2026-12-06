@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright (c) 2026 Jens Köhler <jens+turbodoodle@koehler-speyer.de>
+# Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
 # SPDX-License-Identifier: MIT
 # See LICENSE in the project root for the full license text.
 """Create a local Google Play upload key for a new app; never replaces existing keys."""
@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def main():
     properties = ROOT / "keystore.properties"
     directory = ROOT / ".signing"
-    keystore = directory / "turbodoodle-upload.p12"
+    keystore = directory / "kritzelguess-upload.p12"
     certificate = directory / "upload-certificate.pem"
     if properties.exists() or keystore.exists() or certificate.exists():
         raise SystemExit("Signing material already exists. Reuse it; do not generate a replacement.")
@@ -31,29 +31,29 @@ def main():
     os.umask(0o077)
     directory.mkdir(mode=0o700, exist_ok=True)
     password = secrets.token_urlsafe(36)
-    environment = dict(os.environ, TURBODOODLE_UPLOAD_PASSWORD=password)
+    environment = dict(os.environ, KRITZELGUESS_UPLOAD_PASSWORD=password)
     subprocess.run(
         [
             "keytool", "-genkeypair", "-keystore", str(keystore), "-storetype", "PKCS12",
-            "-alias", "turbodoodle-upload", "-keyalg", "RSA", "-keysize", "3072",
+            "-alias", "kritzelguess-upload", "-keyalg", "RSA", "-keysize", "3072",
             "-sigalg", "SHA256withRSA", "-validity", "10000",
-            "-dname", "CN=TurboDoodle Upload, OU=Android, O=TurboDoodle",
-            "-storepass:env", "TURBODOODLE_UPLOAD_PASSWORD",
-            "-keypass:env", "TURBODOODLE_UPLOAD_PASSWORD",
+            "-dname", "CN=KritzelGuess Upload, OU=Android, O=KritzelGuess",
+            "-storepass:env", "KRITZELGUESS_UPLOAD_PASSWORD",
+            "-keypass:env", "KRITZELGUESS_UPLOAD_PASSWORD",
         ], env=environment, check=True, stdout=subprocess.DEVNULL,
     )
     subprocess.run(
         [
             "keytool", "-exportcert", "-rfc", "-keystore", str(keystore),
-            "-alias", "turbodoodle-upload", "-storepass:env", "TURBODOODLE_UPLOAD_PASSWORD",
+            "-alias", "kritzelguess-upload", "-storepass:env", "KRITZELGUESS_UPLOAD_PASSWORD",
             "-file", str(certificate),
         ], env=environment, check=True, stdout=subprocess.DEVNULL,
     )
     with properties.open("x", encoding="utf-8") as output:
         output.write(
             "# Private local upload credentials. Never commit or include in the release ZIP.\n"
-            "storeFile=.signing/turbodoodle-upload.p12\n"
-            f"storePassword={password}\nkeyAlias=turbodoodle-upload\nkeyPassword={password}\n"
+            "storeFile=.signing/kritzelguess-upload.p12\n"
+            f"storePassword={password}\nkeyAlias=kritzelguess-upload\nkeyPassword={password}\n"
         )
     print("Created the upload key and keystore.properties with owner-only permissions.")
     print("Back up .signing/ and keystore.properties securely outside this checkout.")

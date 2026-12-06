@@ -18,7 +18,7 @@ and [track setup](https://support.google.com/googleplay/android-developer/answer
 
 ## Invitation draft — send after the track is ready
 
-> I’m testing TurboDoodle, an offline drawing game for Android 12 or later.
+> I’m testing KritzelGuess, an offline drawing game for Android 12 or later.
 > Would you try it and tell me what works and what feels confusing?
 > Please send me the Google-account email you use with the Play Store so I can
 > invite you. After I send the test link, join the test, install the app from

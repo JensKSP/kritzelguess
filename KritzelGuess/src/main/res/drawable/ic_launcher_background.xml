@@ -1,0 +1,37 @@
+<!--
+Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT
+See LICENSE in the project root for the full license text.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- White-blue Bavarian lozenges; the launcher mask shows only the centre. -->
+    <path android:fillColor="#F6FAFF" android:pathData="M0,0h108v108h-108z" />
+    <path android:fillColor="#2F8FDB"
+        android:pathData="M-7,-10l7,-5l7,5l-7,5zM7,-10l7,-5l7,5l-7,5zM21,-10l7,-5l7,5l-7,5zM35,-10l7,-5l7,5l-7,5zM49,-10l7,-5l7,5l-7,5zM63,-10l7,-5l7,5l-7,5zM77,-10l7,-5l7,5l-7,5zM91,-10l7,-5l7,5l-7,5zM105,-10l7,-5l7,5l-7,5z" />
+    <path android:fillColor="#2F8FDB"
+        android:pathData="M-7,0l7,-5l7,5l-7,5zM7,0l7,-5l7,5l-7,5zM21,0l7,-5l7,5l-7,5zM35,0l7,-5l7,5l-7,5zM49,0l7,-5l7,5l-7,5zM63,0l7,-5l7,5l-7,5zM77,0l7,-5l7,5l-7,5zM91,0l7,-5l7,5l-7,5zM105,0l7,-5l7,5l-7,5z" />
+    <path android:fillColor="#2F8FDB"
+        android:pathData="M-7,10l7,-5l7,5l-7,5zM7,10l7,-5l7,5l-7,5zM21,10l7,-5l7,5l-7,5zM35,10l7,-5l7,5l-7,5zM49,10l7,-5l7,5l-7,5zM63,10l7,-5l7,5l-7,5zM77,10l7,-5l7,5l-7,5zM91,10l7,-5l7,5l-7,5zM105,10l7,-5l7,5l-7,5z" />
+    <path android:fillColor="#2F8FDB"
+        android:pathData="M-7,20l7,-5l7,5l-7,5zM7,20l7,-5l7,5l-7,5zM21,20l7,-5l7,5l-7,5zM35,20l7,-5l7,5l-7,5zM49,20l7,-5l7,5l-7,5zM63,20l7,-5l7,5l-7,5zM77,20l7,-5l7,5l-7,5zM91,20l7,-5l7,5l-7,5zM105,20l7,-5l7,5l-7,5z" />
+    <path android:fillColor="#2F8FDB"
+        android:pathData="M-7,30l7,-5l7,5l-7,5zM7,30l7,-5l7,5l-7,5zM21,30l7,-5l7,5l-7,5zM35,30l7,-5l7,5l-7,5zM49,30l7,-5l7,5l-7,5zM63,30l7,-5l7,5l-7,5zM77,30l7,-5l7,5l-7,5zM91,30l7,-5l7,5l-7,5zM105,30l7,-5l7,5l-7,5z" />
+    <path android:fillColor="#2F8FDB"
+        android:pathData="M-7,40l7,-5l7,5l-7,5zM7,40l7,-5l7,5l-7,5zM21,40l7,-5l7,5l-7,5zM35,40l7,-5l7,5l-7,5zM49,40l7,-5l7,5l-7,5zM63,40l7,-5l7,5l-7,5zM77,40l7,-5l7,5l-7,5zM91,40l7,-5l7,5l-7,5zM105,40l7,-5l7,5l-7,5z" />
+    <path android:fillColor="#2F8FDB"
+        android:pathData="M-7,50l7,-5l7,5l-7,5zM7,50l7,-5l7,5l-7,5zM21,50l7,-5l7,5l-7,5zM35,50l7,-5l7,5l-7,5zM49,50l7,-5l7,5l-7,5zM63,50l7,-5l7,5l-7,5zM77,50l7,-5l7,5l-7,5zM91,50l7,-5l7,5l-7,5zM105,50l7,-5l7,5l-7,5z" />
+    <path android:fillColor="#2F8FDB"
+        android:pathData="M-7,60l7,-5l7,5l-7,5zM7,60l7,-5l7,5l-7,5zM21,60l7,-5l7,5l-7,5zM35,60l7,-5l7,5l-7,5zM49,60l7,-5l7,5l-7,5zM63,60l7,-5l7,5l-7,5zM77,60l7,-5l7,5l-7,5zM91,60l7,-5l7,5l-7,5zM105,60l7,-5l7,5l-7,5z" />
+    <path android:fillColor="#2F8FDB"
+        android:pathData="M-7,70l7,-5l7,5l-7,5zM7,70l7,-5l7,5l-7,5zM21,70l7,-5l7,5l-7,5zM35,70l7,-5l7,5l-7,5zM49,70l7,-5l7,5l-7,5zM63,70l7,-5l7,5l-7,5zM77,70l7,-5l7,5l-7,5zM91,70l7,-5l7,5l-7,5zM105,70l7,-5l7,5l-7,5z" />
+    <path android:fillColor="#2F8FDB"
+        android:pathData="M-7,80l7,-5l7,5l-7,5zM7,80l7,-5l7,5l-7,5zM21,80l7,-5l7,5l-7,5zM35,80l7,-5l7,5l-7,5zM49,80l7,-5l7,5l-7,5zM63,80l7,-5l7,5l-7,5zM77,80l7,-5l7,5l-7,5zM91,80l7,-5l7,5l-7,5zM105,80l7,-5l7,5l-7,5z" />
+    <path android:fillColor="#2F8FDB"
+        android:pathData="M-7,90l7,-5l7,5l-7,5zM7,90l7,-5l7,5l-7,5zM21,90l7,-5l7,5l-7,5zM35,90l7,-5l7,5l-7,5zM49,90l7,-5l7,5l-7,5zM63,90l7,-5l7,5l-7,5zM77,90l7,-5l7,5l-7,5zM91,90l7,-5l7,5l-7,5zM105,90l7,-5l7,5l-7,5z" />
+    <path android:fillColor="#2F8FDB"
+        android:pathData="M-7,100l7,-5l7,5l-7,5zM7,100l7,-5l7,5l-7,5zM21,100l7,-5l7,5l-7,5zM35,100l7,-5l7,5l-7,5zM49,100l7,-5l7,5l-7,5zM63,100l7,-5l7,5l-7,5zM77,100l7,-5l7,5l-7,5zM91,100l7,-5l7,5l-7,5zM105,100l7,-5l7,5l-7,5z" />
+    <path android:fillColor="#2F8FDB"
+        android:pathData="M-7,110l7,-5l7,5l-7,5zM7,110l7,-5l7,5l-7,5zM21,110l7,-5l7,5l-7,5zM35,110l7,-5l7,5l-7,5zM49,110l7,-5l7,5l-7,5zM63,110l7,-5l7,5l-7,5zM77,110l7,-5l7,5l-7,5zM91,110l7,-5l7,5l-7,5zM105,110l7,-5l7,5l-7,5z" />
+</vector>

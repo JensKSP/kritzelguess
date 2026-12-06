@@ -1,6 +1,6 @@
 Big ideas. Wobbly lines.
 
-Can you draw it before the clock runs out? TurboDoodle gives you an object to sketch and tries to recognize your drawing right on your Android device.
+Can you draw it before the clock runs out? KritzelGuess gives you an object to sketch and tries to recognize your drawing right on your Android device.
 
 DRAW, GUESS, PASS IT ON
 Play on your own or take turns with up to four players on one phone or tablet. Everyone gets three rounds. Draw the object, watch the guesses and earn more points by getting it recognized sooner.

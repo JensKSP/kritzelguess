@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright (c) 2026 Jens Köhler <jens+turbodoodle@koehler-speyer.de>
+# Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
 # SPDX-License-Identifier: MIT
 # See LICENSE in the project root for the full license text.
 """Rebuild Play artwork from the app's vector mark and the public policy from Android strings.
@@ -57,50 +57,99 @@ def render_svg(source, output, width, height, png_format):
     subprocess.run(["magick", str(output), "-strip", f"{png_format}:{output}"], check=True)
 
 
-def icon_paths():
-    vector = ET.parse(ROOT / "TurboDoodle/src/main/res/drawable/ic_launcher_foreground.xml")
-    return "\n".join(
-        f'<path fill="{p.get(ANDROID + "fillColor")}" d="{p.get(ANDROID + "pathData")}"/>'
-        for p in vector.getroot().findall("path")
+def vector_svg(name):
+    """Translate an Android vector drawable, including its groups and strokes, into SVG markup."""
+    attributes = {
+        "fillColor": "fill",
+        "strokeColor": "stroke",
+        "strokeWidth": "stroke-width",
+        "strokeLineCap": "stroke-linecap",
+        "strokeLineJoin": "stroke-linejoin",
+        "fillType": "fill-rule",
+    }
+
+    def convert(node):
+        parts = []
+        for child in node:
+            if child.tag == "group":
+                value = lambda key, default="0": child.get(ANDROID + key, default)
+                # Android applies the pivoted rotation first and the translation last.
+                transform = (
+                    f'translate({value("translateX")} {value("translateY")}) '
+                    f'rotate({value("rotation")} {value("pivotX")} {value("pivotY")})'
+                )
+                parts.append(f'<g transform="{transform}">{convert(child)}</g>')
+            elif child.tag == "path":
+                styles = {"fill": "none"}
+                for key, svg_key in attributes.items():
+                    if child.get(ANDROID + key):
+                        styles[svg_key] = child.get(ANDROID + key).replace("evenOdd", "evenodd")
+                style = " ".join(f'{key}="{value}"' for key, value in styles.items())
+                parts.append(f'<path {style} d="{child.get(ANDROID + "pathData")}"/>')
+        return "".join(parts)
+
+    return convert(ET.parse(ROOT / f"KritzelGuess/src/main/res/drawable/{name}.xml").getroot())
+
+
+# Brand colours from KritzelGuess/src/main/kotlin/com/kritzelguess/game/ui/theme/Palette.kt and Theme.kt.
+INK, PAPER, SKY, SENF, PRIMARY, MUTED = "#1C2740", "#FBF6EA", "#2F8FDB", "#FFC93C", "#0B62AD", "#5A5243"
+
+
+def lozenges(width, height, w=28, h=20):
+    """White-blue Bavarian lozenges as one SVG path, matching the launcher background's proportions."""
+    return "".join(
+        f"M{x - w / 2:g} {y:g}l{w / 2:g} {-h / 2:g}l{w / 2:g} {h / 2:g}l{-w / 2:g} {h / 2:g}z"
+        for y in range(0, height + h, h)
+        for x in range(0, width + w, w)
     )
 
 
 def write_artwork():
     target = STORE / "graphics"
     target.mkdir(parents=True, exist_ok=True)
-    mark = icon_paths()
-    icon = f'''<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 108 108">
-<rect width="108" height="108" fill="#254EDB"/>
+    mark = vector_svg("ic_launcher_background") + vector_svg("ic_launcher_foreground")
+    icon = f"""<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 108 108">
 <g transform="translate(-13.5,-13.5) scale(1.25)">{mark}</g>
-</svg>'''
-    feature = '''<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500" viewBox="0 0 1024 500">
-<rect width="1024" height="500" fill="#F7F8F2"/>
-<path d="M700 0H1024V500H785Q625 410 696 280Q765 150 700 0" fill="#254EDB"/>
-<g stroke="#D8DEEA" stroke-width="1" opacity="0.7">
-<path d="M0 80H660M0 120H660M0 160H660M0 200H660M0 240H660M0 280H660M0 320H660M0 360H660M0 400H660M0 440H660"/>
+</svg>"""
+    grid = "".join(f"M0 {y}H700" for y in range(20, 500, 30)) + "".join(f"M{x} 0V500" for x in range(20, 700, 30))
+    feature = f"""<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500" viewBox="0 0 1024 500">
+<defs><clipPath id="hill"><path d="M700 0H1024V500H785Q625 410 696 280Q765 150 700 0"/></clipPath></defs>
+<rect width="1024" height="500" fill="{PAPER}"/>
+<path d="{grid}" stroke="#DCE7F3" stroke-width="1.2"/>
+<g clip-path="url(#hill)"><rect x="600" width="424" height="500" fill="#F6FAFF"/>
+<path d="{lozenges(1024, 500)}" fill="{SKY}"/></g>
+<path d="M700 0Q765 150 696 280Q625 410 785 500" fill="none" stroke="{INK}" stroke-width="5"/>
+<g transform="rotate(-2 214 89)">
+<rect x="59" y="76" width="318" height="38" rx="10" fill="{INK}"/>
+<rect x="55" y="72" width="318" height="38" rx="10" fill="{SENF}" stroke="{INK}" stroke-width="3"/>
+<text x="72" y="98" font-family="DejaVu Sans" font-size="17" font-weight="bold" fill="{INK}">THE OFFLINE DRAWING GAME</text>
 </g>
-<rect x="55" y="72" width="318" height="35" rx="17" fill="#D8F568"/>
-<text x="72" y="96" font-family="DejaVu Sans" font-size="17" font-weight="bold" fill="#17213C">THE OFFLINE DRAWING GAME</text>
-<text x="52" y="208" font-family="DejaVu Sans" font-size="76" font-weight="bold" letter-spacing="-4" fill="#17213C">TurboDoodle</text>
-<text x="57" y="269" font-family="DejaVu Sans" font-size="31" fill="#254EDB">Big ideas. Wobbly lines.</text>
-<text x="58" y="351" font-family="DejaVu Sans" font-size="24" fill="#17213C">Draw. Let the AI guess.</text>
-<text x="58" y="387" font-family="DejaVu Sans" font-size="24" fill="#17213C">Pass it on to the next player.</text>
-<text x="58" y="452" font-family="DejaVu Sans" font-size="18" fill="#525C72">1–4 players · One device · Works offline</text>
+<path d="M58 216Q300 236 540 200" fill="none" stroke="{SENF}" stroke-width="17" stroke-linecap="round"/>
+<text x="52" y="208" font-family="DejaVu Sans" font-size="76" font-weight="bold" letter-spacing="-4" fill="{INK}">KritzelGuess</text>
+<text x="57" y="275" font-family="DejaVu Sans" font-size="31" fill="{PRIMARY}">Big ideas. Wobbly lines.</text>
+<text x="58" y="351" font-family="DejaVu Sans" font-size="24" fill="{INK}">Draw. Let the AI guess.</text>
+<text x="58" y="387" font-family="DejaVu Sans" font-size="24" fill="{INK}">Pass it on to the next player.</text>
+<text x="58" y="452" font-family="DejaVu Sans" font-size="18" fill="{MUTED}">1–4 players · One device · Works offline</text>
 <g transform="translate(713 67) rotate(7 110 175)">
-<rect x="8" y="10" width="230" height="345" rx="20" fill="#17213C" opacity="0.2"/>
-<rect width="230" height="345" rx="20" fill="#FFFFFF"/>
-<path d="M28 52H200M28 94H200M28 136H200M28 178H200M28 220H200M28 262H200M28 304H200" stroke="#E6E9F0"/>
-<g fill="none" stroke="#17213C" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<rect x="9" y="9" width="230" height="345" rx="20" fill="{INK}"/>
+<rect width="230" height="345" rx="20" fill="#FFFDF7" stroke="{INK}" stroke-width="4"/>
+<path d="M28 52H200M28 94H200M28 136H200M28 178H200M28 220H200M28 262H200M28 304H200" stroke="#DCE7F3"/>
+<g fill="none" stroke="{INK}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
 <path d="M50 153L49 76L82 100Q113 87 143 100L177 73L177 151Q172 195 113 198Q56 194 50 153Z"/>
 <path d="M79 133l1 1M145 133l1 1M104 152L117 161L129 151M117 161L117 174M117 174Q101 182 91 172M117 174Q134 183 145 171"/>
 <path d="M40 143L16 139M42 157L15 163M183 143L209 137M182 157L209 163"/>
 <path d="M59 276Q77 233 116 242Q159 247 165 279Q142 309 107 306Q74 304 59 276Z"/>
-<path d="M41 292Q70 263 177 255Q197 252 192 263Q178 285 91 297Q38 308 41 292Z" stroke="#254EDB"/>
+<path d="M41 292Q70 263 177 255Q197 252 192 263Q178 285 91 297Q38 308 41 292Z" stroke="{SKY}"/>
 </g>
 </g>
-<path d="M926 31L933 49L953 53L936 64L937 85L921 72L902 80L909 60L895 45L916 45Z" fill="#D8F568"/>
-<path d="M704 403L709 420L726 426L710 433L706 452L699 434L680 431L697 421Z" fill="#D8F568"/>
-</svg>'''
+<g transform="translate(598 300) rotate(-12 55 48)">
+<path transform="translate(4 4)" d="M55 18C55 6 41 0 28 0C11 0 0 11 0 28C0 53 29 71 55 92C81 71 110 53 110 28C110 11 99 0 82 0C69 0 55 6 55 18Z" fill="{INK}"/>
+<path d="M55 18C55 6 41 0 28 0C11 0 0 11 0 28C0 53 29 71 55 92C81 71 110 53 110 28C110 11 99 0 82 0C69 0 55 6 55 18Z" fill="#A6532A"/>
+<path transform="translate(8.8 7.4) scale(0.84)" d="M55 18C55 6 41 0 28 0C11 0 0 11 0 28C0 53 29 71 55 92C81 71 110 53 110 28C110 11 99 0 82 0C69 0 55 6 55 18Z" fill="none" stroke="#FFF7EC" stroke-width="3.5" stroke-dasharray="8 6" stroke-linecap="round"/>
+<text x="55" y="44" text-anchor="middle" font-family="DejaVu Sans" font-size="17" font-weight="bold" fill="#FFF7EC">Servus!</text>
+</g>
+<path d="M926 31L933 49L953 53L936 64L937 85L921 72L902 80L909 60L895 45L916 45Z" fill="{SENF}" stroke="{INK}" stroke-width="3" stroke-linejoin="round"/>
+</svg>"""
     for name, svg, png_format, width, height in (
         ("icon-512", icon, "PNG32", 512, 512),
         ("feature-1024x500", feature, "PNG24", 1024, 500),
@@ -111,7 +160,7 @@ def write_artwork():
 
 
 def write_privacy():
-    resource = ET.parse(ROOT / "TurboDoodle/src/main/res/values/privacy.xml").getroot()
+    resource = ET.parse(ROOT / "KritzelGuess/src/main/res/values/privacy.xml").getroot()
     policy = resource.find("string[@name='privacy_policy']").text.replace("\\n", "\n")
     sections = []
     for index, paragraph in enumerate(policy.split("\n\n")):
@@ -125,21 +174,21 @@ def write_privacy():
     target.joinpath("index.html").write_text(
         '''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TurboDoodle privacy policy</title>
-<meta name="description" content="How TurboDoodle handles drawings, player nicknames and scores on your device.">
+<title>KritzelGuess privacy policy</title>
+<meta name="description" content="How KritzelGuess handles drawings, player nicknames and scores on your device.">
 <style>
-body{margin:0;background:#f7f8f2;color:#17213c;font:18px/1.65 system-ui,sans-serif}
+body{margin:0;background:#fbf6ea;color:#1c2740;font:18px/1.65 system-ui,sans-serif}
 main{max-width:760px;margin:0 auto;padding:48px 24px 80px}
-.brand{color:#254edb;font-weight:800;letter-spacing:-.03em;font-size:26px}
+.brand{color:#0b62ad;font-weight:800;letter-spacing:-.03em;font-size:26px}
 h1{font-size:clamp(32px,6vw,48px);line-height:1.15;letter-spacing:-.04em;margin:28px 0}
 h2{font-size:23px;margin:36px 0 8px}p{margin:12px 0;overflow-wrap:anywhere}
-footer{border-top:1px solid #d0d7e5;margin-top:40px;padding-top:20px;font-size:15px}
-a{color:#254edb}
-</style></head><body><main><div class="brand">TurboDoodle</div><h1>Privacy policy</h1>
+footer{border-top:1px solid #d8ceb9;margin-top:40px;padding-top:20px;font-size:15px}
+a{color:#0b62ad}
+</style></head><body><main><div class="brand">KritzelGuess</div><h1>Privacy policy</h1>
 '''
         + "\n".join(sections)
         + '''
-<footer>Contact: <a href="mailto:jens+turbodoodle@koehler-speyer.de">jens+turbodoodle@koehler-speyer.de</a></footer>
+<footer>Contact: <a href="mailto:jens+kritzelguess@koehler-speyer.de">jens+kritzelguess@koehler-speyer.de</a></footer>
 </main></body></html>
 ''', encoding="utf-8",
     )

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Jens Köhler <jens+turbodoodle@koehler-speyer.de>
+ * Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
  * SPDX-License-Identifier: MIT
  * See LICENSE in the project root for the full license text.
  */
@@ -11,7 +11,7 @@ import java.util.zip.ZipFile;
 
 /** Reads the actual bundle's protobuf manifest/config, using the Gradle toolchain jars. */
 public class InspectPlayBundle {
-    private static final String APP_ID = "com.turbodoodle.game";
+    private static final String APP_ID = "com.kritzelguess.game";
 
     private static String attribute(XmlElement element, String name) {
         return element.getAttributeList().stream()

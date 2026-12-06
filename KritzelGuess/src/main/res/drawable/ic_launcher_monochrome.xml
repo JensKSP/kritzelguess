@@ -1,0 +1,22 @@
+<!--
+Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT
+See LICENSE in the project root for the full license text.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Outlines only, so the launcher's single-colour tint keeps the pretzel readable. -->
+    <group android:translateX="-2" android:translateY="-2">
+        <group android:rotation="-7" android:pivotX="54" android:pivotY="54">
+            <path android:strokeColor="#FFFFFF" android:strokeWidth="2.6" android:pathData="M36,31H72A5,5 0,0 1,77 36V72A5,5 0,0 1,72 77H36A5,5 0,0 1,31 72V36A5,5 0,0 1,36 31Z" />
+            <path android:strokeColor="#FFFFFF" android:strokeWidth="4.2" android:strokeLineCap="round"
+                android:strokeLineJoin="round" android:pathData="M62.5,66C58.5,60 51,54 49.5,48.5C48,43 41,43 39.5,49.5C38,58 46,67 55,67C64,67 72,58 70.5,49.5C69,43 62,43 60.5,48.5C59,54 51.5,60 47.5,66" />
+        </group>
+        <group android:rotation="-45" android:pivotX="70" android:pivotY="70"
+            android:translateX="3.4" android:translateY="3.4">
+            <path android:fillColor="#FFFFFF"
+                android:pathData="M70,51L74,60V77.4Q74,79.2 72.2,79.2H67.8Q66,79.2 66,77.4V60Z" />
+        </group>
+    </group>
+</vector>

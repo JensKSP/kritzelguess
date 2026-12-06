@@ -1,0 +1,62 @@
+[
+  {
+    "name": "01_menue_gemuetlicher_walzer",
+    "title": "Menü – Gemütlicher Kritzelwalzer",
+    "duration": 32,
+    "bpm": 90,
+    "key": "F major",
+    "meter": "3/4",
+    "seed": 202612061,
+    "caption": "Instrumental cozy Bavarian folk waltz for a humorous drawing game. A small acoustic Bavarian village band: prominent soft round tuba bass playing a gentle oom-pah-pah, warm button accordion and a sweet woody clarinet sharing a simple playful melody, delicate zither plucks, brushed snare barely audible. Relaxed, unhurried, calm, affectionate, slightly clumsy cartoon charm, warm intimate acoustic recording, plenty of space between phrases, restrained dynamics. F major, 90 BPM, three-quarter waltz time. Immediately recognizable Bavarian folk character, not a party anthem. Purely instrumental, no vocals, no yodeling, no speech.",
+    "file": "01_menue_gemuetlicher_walzer.mp3",
+    "engine": "ACE-Step 1.5 XL SFT",
+    "inference_steps": 50,
+    "guidance_scale": 7.0,
+    "elapsed_seconds": 0.0
+  },
+  {
+    "name": "02_spiel_noch_fuenf_striche",
+    "title": "Spiel – Noch fünf Striche!",
+    "duration": 32,
+    "bpm": 112,
+    "key": "D minor",
+    "meter": "4/4",
+    "seed": 202612062,
+    "caption": "Instrumental suspenseful Bavarian acoustic game soundtrack about drawing against a ticking clock. Prominent short staccato tuba bass ostinato, tight accordion offbeats, nimble nervous clarinet phrases, pizzicato strings and a very clear steady ticking woodblock, softly brushed snare rolls. D minor, 112 BPM, four-quarter time. Gentle controlled volume but insistent pulse and palpable time pressure, playful cartoon chase tension, accumulating rhythmic layers and rising harmonic suspense. Small Bavarian brass band meets a mischievous pencil race. No big loud party beat, no rock or electronic dance sounds. No vocals, no singing, no yodeling, no speech.",
+    "file": "02_spiel_noch_fuenf_striche.mp3",
+    "engine": "ACE-Step 1.5 XL SFT",
+    "inference_steps": 50,
+    "guidance_scale": 7.0,
+    "elapsed_seconds": 33.8
+  },
+  {
+    "name": "03_sieg_der_goldene_buntstift",
+    "title": "Sieg – Der goldene Buntstift",
+    "duration": 12,
+    "bpm": 120,
+    "key": "Bb major",
+    "meter": "4/4",
+    "seed": 202612063,
+    "caption": "A short complete instrumental Bavarian brass band victory fanfare for a funny drawing game. An absurdly grand magnificent triumph, joyous swaggering prominent tuba, brilliant soaring trumpets and French horns, jubilant trombone counterlines, festive accordion flourishes, proud snare rolls and cymbal sparkle. B-flat major, 120 BPM. Start immediately with a victorious brass pickup, build into an extravagantly heroic celebratory melody as though a humble doodle has won the world championship, then a huge emphatic final major chord with a clean natural ringing ending. Warm acoustic instruments, funny and affectionate, not aggressive. No vocals, no singing, no cheering or crowd, no speech.",
+    "file": "03_sieg_der_goldene_buntstift.mp3",
+    "engine": "ACE-Step 1.5 XL SFT",
+    "inference_steps": 50,
+    "guidance_scale": 7.0,
+    "elapsed_seconds": 16.2
+  },
+  {
+    "name": "04_niederlage_oh_weh_die_brezn",
+    "title": "Niederlage – Oh weh, die Brezn!",
+    "duration": 15,
+    "bpm": 66,
+    "key": "D minor",
+    "meter": "4/4",
+    "seed": 202612064,
+    "caption": "A short complete instrumental comic catastrophe cue played by a Bavarian brass band. Catastrophically exaggerated tragic defeat for a humorous drawing game. Open immediately with a dramatic dissonant brass crash and a timpani roll, then deep prominent tuba and sliding descending trombone groans, a mournful quivering accordion lament and a tiny defeated clarinet reply. D minor, slow 66 BPM. Melodramatic end-of-the-world disaster with lovable cartoon slapstick humor rather than real horror. A huge falling brass phrase collapses into an embarrassingly low final tuba note, followed by a clean natural quiet ending. Acoustic village brass band, no electronic sounds, no vocals, no singing, no yodeling, no speech.",
+    "file": "04_niederlage_oh_weh_die_brezn.mp3",
+    "engine": "ACE-Step 1.5 XL SFT",
+    "inference_steps": 50,
+    "guidance_scale": 7.0,
+    "elapsed_seconds": 17.9
+  }
+]

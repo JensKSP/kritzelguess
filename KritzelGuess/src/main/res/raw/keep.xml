@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT
+See LICENSE in the project root for the full license text.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@raw/menu_music,@raw/gameplay_music,@raw/round_success,@raw/round_failure" />

@@ -1,0 +1,38 @@
+<!--
+Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT
+See LICENSE in the project root for the full license text.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- A pretzel doodle on a tilted sheet, with the pencil still on the paper.
+         Everything stays inside the adaptive icon's 66 dp safe circle. -->
+    <group android:translateX="-2" android:translateY="-2">
+        <group android:rotation="-7" android:pivotX="54" android:pivotY="54">
+            <group android:translateX="2.2" android:translateY="2.2">
+                <path android:fillColor="#1C2740" android:pathData="M36,31H72A5,5 0,0 1,77 36V72A5,5 0,0 1,72 77H36A5,5 0,0 1,31 72V36A5,5 0,0 1,36 31Z" />
+            </group>
+            <path android:fillColor="#FFFBF0" android:strokeColor="#1C2740" android:strokeWidth="1.6"
+                android:pathData="M36,31H72A5,5 0,0 1,77 36V72A5,5 0,0 1,72 77H36A5,5 0,0 1,31 72V36A5,5 0,0 1,36 31Z" />
+            <path android:strokeColor="#1C2740" android:strokeWidth="6.4" android:strokeLineCap="round"
+                android:strokeLineJoin="round" android:pathData="M62.5,66C58.5,60 51,54 49.5,48.5C48,43 41,43 39.5,49.5C38,58 46,67 55,67C64,67 72,58 70.5,49.5C69,43 62,43 60.5,48.5C59,54 51.5,60 47.5,66" />
+            <path android:strokeColor="#C47A35" android:strokeWidth="3.6" android:strokeLineCap="round"
+                android:strokeLineJoin="round" android:pathData="M62.5,66C58.5,60 51,54 49.5,48.5C48,43 41,43 39.5,49.5C38,58 46,67 55,67C64,67 72,58 70.5,49.5C69,43 62,43 60.5,48.5C59,54 51.5,60 47.5,66" />
+            <path android:fillColor="#FFFFFF" android:pathData="M42.1,53a0.9,0.9 0,1 0,1.8,0a0.9,0.9 0,1 0,-1.8,0zM54.1,63.5a0.9,0.9 0,1 0,1.8,0a0.9,0.9 0,1 0,-1.8,0zM65.1,51a0.9,0.9 0,1 0,1.8,0a0.9,0.9 0,1 0,-1.8,0zM49.2,61a0.8,0.8 0,1 0,1.6,0a0.8,0.8 0,1 0,-1.6,0zM60.2,61a0.8,0.8 0,1 0,1.6,0a0.8,0.8 0,1 0,-1.6,0z" />
+        </group>
+        <group android:rotation="-45" android:pivotX="70" android:pivotY="70"
+            android:translateX="3.4" android:translateY="3.4">
+            <path android:fillColor="#FFC93C" android:strokeColor="#1C2740" android:strokeWidth="1.6"
+                android:strokeLineJoin="round" android:pathData="M66,60h8v13h-8z" />
+            <path android:fillColor="#C9D2DE" android:strokeColor="#1C2740" android:strokeWidth="1.6"
+                android:strokeLineJoin="round" android:pathData="M66,73h8v2.6h-8z" />
+            <path android:fillColor="#F28BA0" android:strokeColor="#1C2740" android:strokeWidth="1.6"
+                android:strokeLineJoin="round"
+                android:pathData="M66,75.6h8v1.4a1.6,1.6 0,0 1,-1.6 1.6h-4.8a1.6,1.6 0,0 1,-1.6 -1.6z" />
+            <path android:fillColor="#F2D2A2" android:strokeColor="#1C2740" android:strokeWidth="1.6"
+                android:strokeLineJoin="round" android:pathData="M66,60L70,51L74,60Z" />
+            <path android:fillColor="#1C2740" android:pathData="M68.6,54.2L70,51L71.4,54.2Z" />
+        </group>
+    </group>
+</vector>

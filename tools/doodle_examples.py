@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fetch candidate vectors, then pack the selections made by the Android curator.
 
-Copyright (c) 2026 Jens Köhler <jens+turbodoodle@koehler-speyer.de>
+Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
 SPDX-License-Identifier: MIT
 """
 
@@ -15,7 +15,7 @@ import urllib.parse
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSETS = ROOT / "TurboDoodle/src/main/assets"
+ASSETS = ROOT / "KritzelGuess/src/main/assets"
 WORK = ROOT / "build/doodle-examples"
 SOURCE = "https://storage.googleapis.com/quickdraw_dataset/full/simplified/"
 MODELS = {"QUICK_DRAW_100": 1, "QUICK_DRAW_200": 2, "QUICK_DRAW_345": 4}

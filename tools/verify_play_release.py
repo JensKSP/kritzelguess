@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright (c) 2026 Jens Köhler <jens+turbodoodle@koehler-speyer.de>
+# Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
 # SPDX-License-Identifier: MIT
 # See LICENSE in the project root for the full license text.
 """Verify the signed AAB, model bytes, 64-bit ELF alignment and Play listing assets."""
@@ -14,7 +14,7 @@ import subprocess
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-AAB = ROOT / "TurboDoodle/build/outputs/bundle/release/TurboDoodle-release.aab"
+AAB = ROOT / "KritzelGuess/build/outputs/bundle/release/KritzelGuess-release.aab"
 
 
 def require(condition, message):
@@ -69,7 +69,7 @@ def inspect_native(bundle):
 def inspect_assets(bundle):
     count = 0
     for folder in ("ml", "examples"):
-        directory = ROOT / "TurboDoodle/src/main/assets" / folder
+        directory = ROOT / "KritzelGuess/src/main/assets" / folder
         for asset in directory.rglob("*"):
             if asset.is_file():
                 name = "base/assets/" + folder + "/" + asset.relative_to(directory).as_posix()
@@ -109,10 +109,10 @@ def inspect_listing():
 def inspect_apk():
     properties = dict(line.split("=", 1) for line in (ROOT / "local.properties").read_text().splitlines()
                       if "=" in line and not line.startswith("#"))
-    build = (ROOT / "TurboDoodle/build.gradle.kts").read_text()
+    build = (ROOT / "KritzelGuess/build.gradle.kts").read_text()
     tools_version = re.search(r'buildToolsVersion = "([^"]+)"', build).group(1)
     sdk_tools = Path(properties["sdk.dir"]) / "build-tools" / tools_version
-    apk = ROOT / "TurboDoodle/build/outputs/apk/release/TurboDoodle-release.apk"
+    apk = ROOT / "KritzelGuess/build/outputs/apk/release/KritzelGuess-release.apk"
     for command in ([str(sdk_tools / "apksigner"), "verify", str(apk)],
                     [str(sdk_tools / "zipalign"), "-c", "-P", "16", "4", str(apk)]):
         subprocess.run(command, check=True, capture_output=True, text=True)
@@ -120,7 +120,7 @@ def inspect_apk():
 
 
 def main():
-    require(AAB.is_file(), "Build :TurboDoodle:bundleRelease first")
+    require(AAB.is_file(), "Build :KritzelGuess:bundleRelease first")
     signature = subprocess.run(
         ["jarsigner", "-J-Duser.language=en", "-verify", str(AAB)], text=True, capture_output=True, check=True,
     )

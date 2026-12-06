@@ -1,0 +1,42 @@
+[
+  {
+    "name": "01_menue",
+    "source": "01_menue_froehlicher_kritzelwalzer_v2.mp3",
+    "source_sha256": "f00836a01afceff9470047fba7ed4483fe1ec21a71c4f02ecf3aa2bea2ffbc28",
+    "sample_rate": 48000,
+    "channels": 2,
+    "source_start_sample": 120864,
+    "source_end_sample": 1402944,
+    "loop_samples": 1282080,
+    "loop_seconds": 26.71,
+    "bars": 16,
+    "meter": 3,
+    "wrap_crossfade_samples": 4800,
+    "wrap_crossfade_curve": "raised cosine, equal gain",
+    "loop_boundary_step_peak": 0.00037514232099056244,
+    "ogg_loop_boundary_step_peak": 0.0008880258537828922,
+    "preview": "01_menue_loop_2x_hoerprobe.mp3",
+    "wav": "01_menue_loop.wav",
+    "ogg": "01_menue_loop.ogg"
+  },
+  {
+    "name": "02_spiel",
+    "source": "02_spiel_noch_fuenf_striche.mp3",
+    "source_sha256": "a61c9b73bfebd07e01ffff0ed681db70401ca46a0c52e495c0e1ac8506f21075",
+    "sample_rate": 48000,
+    "channels": 2,
+    "source_start_sample": 103584,
+    "source_end_sample": 1337664,
+    "loop_samples": 1234080,
+    "loop_seconds": 25.71,
+    "bars": 12,
+    "meter": 4,
+    "wrap_crossfade_samples": 4800,
+    "wrap_crossfade_curve": "raised cosine, equal gain",
+    "loop_boundary_step_peak": 0.0036051496863365173,
+    "ogg_loop_boundary_step_peak": 0.006166674196720123,
+    "preview": "02_spiel_loop_2x_hoerprobe.mp3",
+    "wav": "02_spiel_loop.wav",
+    "ogg": "02_spiel_loop.ogg"
+  }
+]

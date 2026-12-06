@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Jens Köhler <jens+turbodoodle@koehler-speyer.de>
+ * Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
  * SPDX-License-Identifier: MIT
  * See LICENSE in the project root for the full license text.
  */
@@ -70,12 +70,12 @@ plugins {
 
 spotless {
     kotlin {
-        target("TurboDoodle/src/**/*.kt")
+        target("KritzelGuess/src/**/*.kt")
         licenseHeaderFile(rootProject.file("config/license-header.txt"))
         ktfmt("0.65.1").kotlinlangStyle().configure { it.setMaxWidth(120) }
     }
     kotlinGradle {
-        target("*.gradle.kts", "TurboDoodle/*.gradle.kts")
+        target("*.gradle.kts", "KritzelGuess/*.gradle.kts")
         licenseHeaderFile(rootProject.file("config/license-header.txt"), "(import|plugins|pluginManagement)\\b")
         ktfmt("0.65.1").kotlinlangStyle().configure { it.setMaxWidth(120) }
     }
@@ -121,5 +121,5 @@ val checkSourceFileSize =
 
 tasks.named("check") {
     dependsOn(checkSourceFileSize)
-    dependsOn(":TurboDoodle:check")
+    dependsOn(":KritzelGuess:check")
 }

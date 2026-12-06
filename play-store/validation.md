@@ -1,13 +1,46 @@
-# Local release validation — 2026-12-03
+# Local release validation
 
-App: `com.turbodoodle.game`, version `1.0.0`, version code `6`, min SDK `31`, target SDK `37`.
+Current source: `com.kritzelguess.game`, version `1.0.0`, version code `6`, min SDK `31`, target SDK `37`.
 This record describes local testing; it is not evidence of Play approval or a completed closed test.
+
+## Redesign verification — 2026-12-06
+
+The white-blue sketchbook redesign changed the theme, decorative UI, drawing paper,
+launcher icon and store artwork. Recognition, preprocessing, models and game rules
+are unchanged; the classifier still renders strokes on its own white bitmap.
+
+- `bash gradlew checkSourceFileSize check :KritzelGuess:assembleDebug :KritzelGuess:assembleDebugAndroidTest`: passed.
+- JVM unit tests: **73 passed**, no failures or skipped tests.
+- `:KritzelGuess:connectedDebugAndroidTest` on an Android 17 (API 37) x86_64 phone
+  emulator: **44 passed**, one intentional curator skip, including all 645
+  label/model example combinations. The same suite also passed on an Android 16
+  (API 36) phone emulator.
+- `tools/build_store_assets.py` regenerated the icon, feature graphic and privacy
+  page; the verifier's listing and PNG format checks pass. All eight store
+  screenshots were recaptured from this build (see `screenshots/README.md`).
+- Signed release checks still need the upload key and must be repeated before publishing.
+
+## Rename verification — 2026-12-06
+
+These checks verified the rename before the redesign.
+
+- `bash gradlew checkSourceFileSize check :KritzelGuess:assembleDebug :KritzelGuess:assembleDebugAndroidTest`: passed.
+- JVM unit tests: **73 passed**, no failures or skipped tests.
+- `:KritzelGuess:connectedDebugAndroidTest`: **44 passed**, one intentional curator
+  skip on an Android 17 phone emulator, including all 645 label/model example combinations.
+- All three model weight files retain their original SHA-256 checksums.
+- Case-insensitive `grep -i` finds no remaining references to the previous project
+  name in project files, excluding Git internals and generated build/cache files.
+
+The release and device results below were recorded on 2026-12-03, before the
+project and package were renamed. They apply to those earlier binaries; signed
+release checks must be repeated for the current package before publishing.
 
 ## Automated checks
 
 - `bash gradlew checkSourceFileSize check`: passed, including Spotless, Detekt and Android lint.
 - JVM unit tests: **73 passed**, no failures or skipped tests.
-- `:TurboDoodle:assembleRelease :TurboDoodle:bundleRelease`: passed with release shrinking and upload signing.
+- `:KritzelGuess:assembleRelease :KritzelGuess:bundleRelease`: passed with release shrinking and upload signing.
 - APK and AAB model packaging checks: all bundled model assets match their source files.
 - Final bundle protobuf checks: production package ID, backup disabled, transfer rules
   present, no Internet/advertising/background-download permissions, not debuggable.
@@ -22,7 +55,7 @@ This record describes local testing; it is not evidence of Play approval or a co
 
 ## Device tests
 
-`bash gradlew :TurboDoodle:connectedDebugAndroidTest` passed on all three devices:
+`bash gradlew :KritzelGuess:connectedDebugAndroidTest` passed on all three devices:
 
 | Device | Result |
 | --- | --- |
@@ -54,8 +87,8 @@ On the 16 KB emulator, all three real models recognized touch-replayed examples:
 | Difficult / Sketchformer | Face | Recognized, 1833 points |
 
 The tablet-sized release run also recognized Map (Medium) and Garden (Difficult).
-The UI, local multiplayer setup, drawing and result screens were captured directly
-from the release app. These smoke tests do not establish recognition accuracy for
+Store screenshots from that run were later replaced by captures from the redesigned
+debug build. These smoke tests do not establish recognition accuracy for
 arbitrary human drawings. Some replayed examples produced incorrect guesses, as the
 listing's explanation of imperfect recognition anticipates.
 

@@ -1,7 +1,7 @@
 # Third-party notices
 
-TurboDoodle's own source code is Copyright (c) 2026 Jens Köhler
-<jens+turbodoodle@koehler-speyer.de> and licensed under [MIT](LICENSE).
+KritzelGuess's own source code is Copyright (c) 2026 Jens Köhler
+<jens+kritzelguess@koehler-speyer.de> and licensed under [MIT](LICENSE).
 The MIT license does not replace the terms of third-party libraries, models,
 datasets, fonts, or generated Gradle wrapper code.
 
@@ -27,7 +27,7 @@ Sources: [Android SDK terms](https://developer.android.com/studio/terms.html),
 [Play Core terms](https://developer.android.com/guide/playcore#play-core-sdk-terms-of-service),
 [Google APIs terms](https://developers.google.com/terms).
 
-After dependency updates, run `bash gradlew check :TurboDoodle:assembleDebug`
+After dependency updates, run `bash gradlew check :KritzelGuess:assembleDebug`
 and the AboutScreen instrumentation tests. Review the generated inventory for
 new terms and missing text; license metadata alone does not grant additional rights.
 
@@ -35,7 +35,7 @@ new terms and missing text; license metadata alone does not grant additional rig
 
 | Asset | Origin and attribution | Terms |
 | --- | --- | --- |
-| `ml/turbodoodle.tflite` | [PikkaPikkachu/quick-draw-app](https://github.com/PikkaPikkachu/quick-draw-app), commit `5b0a03931d332b1e4a9a9fd44e4ca86ff3919917` | Apache-2.0 |
+| `ml/kritzelguess.tflite` | [PikkaPikkachu/quick-draw-app](https://github.com/PikkaPikkachu/quick-draw-app), commit `5b0a03931d332b1e4a9a9fd44e4ca86ff3919917` | Apache-2.0 |
 | `ml/quickdraw-raster-345.tflite` | [Zarqan Khan / zarqankhn](https://huggingface.co/zarqankhn/quickdraw-345-tflite) | Apache-2.0 |
 | `ml/sketchformer-345.tflite` | [Sketchformer](https://github.com/leosampaio/sketchformer), Leo Sampaio Ferraz Ribeiro, Tu Bui, John Collomosse, and Moacir Ponti | MIT |
 | Quick, Draw! training data and instrumentation samples | [Google, Inc.](https://github.com/googlecreativelab/quickdraw-dataset) | CC BY 4.0 |
@@ -46,16 +46,35 @@ notice were compared byte-for-byte with upstream on 2026-11-30.
 The Medium model's current model card declares Apache-2.0; its published weight
 SHA-256 matches the bundled model documented in `assets/ml/README.md`.
 
-The raster model weights are unchanged. TurboDoodle supplies drawing
+The raster model weights are unchanged. KritzelGuess supplies drawing
 preprocessing and restricts Medium predictions to a selected 200-class catalogue.
 The Sketchformer asset is a classifier-only LiteRT conversion of the upstream
 continuous `ckpt-12` checkpoint. These adaptations are described in About and
-the [model documentation](TurboDoodle/src/main/assets/ml/README.md).
+the [model documentation](KritzelGuess/src/main/assets/ml/README.md).
 
 The dataset attribution and full CC BY 4.0 text are packaged under
 `assets/licenses/`. The attribution comes from Google's dataset LICENSE;
 the legal text comes from the [SPDX license list](https://github.com/spdx/license-list-data/blob/main/text/CC-BY-4.0.txt).
 The test fixtures are selected/processed Quick, Draw! samples, not MIT-licensed code.
+
+## Music
+
+The four instrumental tracks were generated locally with ACE-Step 1.5 XL SFT
+and selected on 2026-12-06 for the drawing, Bavaria and humor theme:
+
+| App resource | Selected recording |
+| --- | --- |
+| `menu_music.ogg` | Fröhlicher Kritzelwalzer, revision 2; 26.71-second loop |
+| `gameplay_music.ogg` | Noch fünf Striche!; 25.71-second loop |
+| `round_success.mp3` | Die große bayerische Fanfare, revision 2 |
+| `round_failure.mp3` | Oh weh, die Brezn!, original approved version |
+
+Original renders, prompts and seeds are retained in `music-previews/2026-12-06/`.
+Loop masters and edit metadata are in its `revision-2/` folder. The loops use
+musically aligned excerpts with a 100 ms wrap crossfade; OGG exports preserve
+their exact duration. Two-pass MP3 previews are for listening, not app playback.
+The result cues use the approved MP3 files unchanged. All music is bundled and
+played locally; ACE-Step is used only to create the audio assets.
 
 ## Fonts and build tooling
 

@@ -1,0 +1,32 @@
+[
+  {
+    "name": "01_menue_froehlicher_kritzelwalzer_v2",
+    "title": "Menü – Fröhlicher Kritzelwalzer",
+    "duration": 40,
+    "bpm": 108,
+    "key": "F major",
+    "meter": "3/4",
+    "seed": 202612071,
+    "caption": "Purely instrumental sunny cheerful Bavarian folk waltz for a humorous drawing game. A warm acoustic village brass and woodwind band with prominent bouncy round tuba oom-pah-pah bass, lively dancing button accordion, cheeky smiling clarinet melody, little bright trumpet answers, light zither plucks and soft brushed snare. F major, 108 BPM, steady three-quarter waltz. Noticeably joyful, buoyant and more energetic than a sleepy waltz, charming and welcoming with playful cartoon humor, still comfortable relaxed background listening and moderate dynamics, no rowdy party sound. A continuous repeating 24-bar waltz passage with clear regular downbeats and stable arrangement from the first beat to the last. No introduction, no ending, no final cadence, no slowdown and no fade. Return naturally to the opening musical phrase for a looping game menu. Absolutely no vocals, no yodeling, no speech, no crowd.",
+    "file": "01_menue_froehlicher_kritzelwalzer_v2.mp3",
+    "engine": "ACE-Step 1.5 XL SFT",
+    "inference_steps": 50,
+    "guidance_scale": 7.0,
+    "elapsed_seconds": 41.0
+  },
+  {
+    "name": "03_sieg_grosse_bayerische_fanfare_v2",
+    "title": "Sieg – Die große bayerische Fanfare",
+    "duration": 12,
+    "bpm": 120,
+    "key": "Bb major",
+    "meter": "4/4",
+    "seed": 202612073,
+    "caption": "A short complete spectacular ceremonial brass victory FANFARE, purely instrumental, played by a grand Bavarian brass band. Trumpets and cornets are the clear dominant lead, brilliant punchy articulated repeated trumpet calls: ta-ta-ta-TAAA, answered by noble French horns and broad triumphant trombone chords above a very deep proud tuba bass. The sound of winning a gold medal and a royal coronation combined, comically oversized for winning a drawing game. B-flat major, 120 BPM. Immediately start with a bold brass fanfare call and snare drum roll, repeat the triumphant brass response higher and grander, add timpani and sparkling cymbal crashes, culminate in an extravagantly glorious emphatic final major brass chord and let it ring out naturally. Real acoustic brass instruments, warm and celebratory. FANFARE rather than a dance tune: no accordion melody, no waltz, no polka groove, no soft wandering woodwind lead. No singing, no vocals, no cheering or crowd, no speech, no synthesizers.",
+    "file": "03_sieg_grosse_bayerische_fanfare_v2.mp3",
+    "engine": "ACE-Step 1.5 XL SFT",
+    "inference_steps": 50,
+    "guidance_scale": 7.0,
+    "elapsed_seconds": 15.1
+  }
+]
