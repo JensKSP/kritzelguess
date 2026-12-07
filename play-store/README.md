@@ -8,7 +8,7 @@ worksheet. It does not publish the app, create a Google account or submit declar
 | File/folder | Use |
 | --- | --- |
 | `listing/en-US/` | Default title, short/full descriptions and release notes |
-| `listing/de-DE/` | German store translation; the app itself offers six languages |
+| `listing/de-DE/` | German store translation; the app itself offers nine languages |
 | `graphics/icon-512.png` | 512 × 512 RGBA Play icon derived from the app's vector |
 | `graphics/feature-1024x500.png` | 1024 × 500 RGB feature graphic |
 | `graphics/*.svg` | Editable vector sources for the exported artwork |

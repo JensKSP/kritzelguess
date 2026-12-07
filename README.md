@@ -34,7 +34,7 @@ ViTamin-S compares the sketch with all 950 possible answers, on every difficulty
 
 The app includes one complete example drawing per prompt and reveals it when time runs out. On the 950 selected references, the correct answer always appeared among the first five guesses. On a separate set of 234 phone drawings, it appeared among the first five in 98 cases. [Recognition results](datasets/catalog-950/top5/README.md) · [Model inputs, weights and licenses](KritzelGuess/src/main/assets/ml/README.md)
 
-Menus, instructions, prompts, guesses and privacy information are available in English, German, Spanish, French, Japanese and Simplified Chinese. The app starts in the device language. Change it in **Options** or, on Android 13 and later, in Android's per-app language settings. All languages share the same model IDs and text vectors.
+Menus, instructions, prompts, guesses and privacy information are available in English, German, Spanish, French, Japanese, Simplified Chinese, Korean, Filipino and Swedish. The app starts in the device language. Change it in **Options** or, on Android 13 and later, in Android's per-app language settings. All languages share the same model IDs and text vectors.
 
 ## Download and build
 

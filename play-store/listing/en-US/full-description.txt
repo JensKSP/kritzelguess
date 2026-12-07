@@ -15,6 +15,6 @@ READY WHEN YOU ARE
 The next player starts when they are ready, and leaving the app pauses the clock. Choose music on or off and whether rounds advance automatically.
 
 OFFLINE FROM THE FIRST DRAWING
-The included ViTamin-S model runs offline. Menus and drawing prompts support English, German, Spanish, French, Japanese and Simplified Chinese. Your drawings are processed on your device and are not uploaded or used to train models. There are no ads, in-app purchases or online accounts. Nicknames, high scores and preferences stay on your device; clearing app storage removes them.
+The included ViTamin-S model runs offline. Menus and drawing prompts support English, German, Spanish, French, Japanese, Simplified Chinese, Korean, Filipino and Swedish. Your drawings are processed on your device and are not uploaded or used to train models. There are no ads, in-app purchases or online accounts. Nicknames, high scores and preferences stay on your device; clearing app storage removes them.
 
 Requires Android 12 or later. Multiplayer means taking turns on the same device.
