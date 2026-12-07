@@ -263,8 +263,8 @@ android {
         applicationId = "de.koehlerspeyer.games.kritzelguess"
         minSdk = 31
         targetSdk = 37
-        versionCode = 6
-        versionName = "1.0.0"
+        versionCode = providers.gradleProperty("distributionVersionCode").map(String::toInt).getOrElse(6)
+        versionName = "1.0.0" + providers.gradleProperty("nightlyNumber").map { "-nightly.$it" }.getOrElse("")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

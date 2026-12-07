@@ -10,6 +10,10 @@ Die Standardbudgets der Punktechallenge sind 1000 Punkte / 60 Sekunden (Einfach)
 
 Auf der Startseite öffnet „So geht’s“ die Anleitung für den ausgewählten Spielmodus. In beiden Modi wird mit dem Finger und ohne Schrift gezeichnet. ViTamin-S bewertet jede Skizze gegen alle 950 Begriffe. Die Zeichenaufträge verteilen sich auf drei getrennte Mengen mit 150 leichten, 300 mittleren und 500 schweren Begriffen. Der erste Tipp ist je nach Stufe frühestens nach drei, vier oder fünf Sekunden möglich. Nach jedem sichtbaren Tipp vergehen mindestens drei Sekunden bis zum nächsten. Bei unveränderter Zeichnung folgt der nächste ungenannte Vorschlag. Nach einem neuen Strich entscheidet die aktualisierte Rangfolge. Ist ein Tipp fällig und liegt noch kein Vorschlag vor, darf die App sofort raten, sobald einer vorliegt.
 
+## Downloads und Mitarbeit
+
+Die [GitHub-Releases](https://github.com/JensKSP/kritzelguess/releases) enthalten signierte Nightly-APKs für Android 12 und neuer. Der nächtliche Lauf startet um 02:17 UTC. Anleitung zur Signaturprüfung und zur späteren Play-Veröffentlichung stehen im [Release-Leitfaden](play-store/github-releases.md). Fehler und Vorschläge sind unter [Issues](https://github.com/JensKSP/kritzelguess/issues) willkommen. [Beitragen](CONTRIBUTING.md) · [Verhaltenskodex](CODE_OF_CONDUCT.md) · [Sicherheit](SECURITY.md)
+
 ## Lokal bauen und starten
 
 Öffne das Repository in Android Studio oder verwende den mitgelieferten Gradle Wrapper. Für den Build brauchst du ein mit dem Wrapper kompatibles JDK und das Android SDK mit Plattform 37. Die App läuft ab Android 12 (API 31).

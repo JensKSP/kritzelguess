@@ -57,7 +57,7 @@ def main():
         )
     print("Created the upload key and keystore.properties with owner-only permissions.")
     print("Back up .signing/ and keystore.properties securely outside this checkout.")
-    print("Choose Google-generated app signing in Play Console; this key is for uploads.")
+    print("Register this upload certificate in Play Console. The existing app signing key signs distributed APKs.")
 
 
 if __name__ == "__main__":

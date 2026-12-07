@@ -27,19 +27,9 @@ may maintain access logs; choose and disclose hosting practices before publishin
 
 ## Signing
 
-For this first Play release a dedicated upload key is stored under `.signing/` and
-configured by `keystore.properties`. These private files are ignored by Git and
-restricted to the local user. **Back up both securely outside this checkout**, for
-example in an encrypted backup or password manager. Never commit or email the key.
-The release ZIP contains only the public upload certificate, never the private key
-or passwords. `python3 tools/create_upload_key.py` creates a key only if none exists;
-do not rerun it to replace a key already used with Play.
+GitHub APKs use the KritzelGuess app signing key. When enrolling in Play App Signing, provide that existing key using the Play Console encrypted export flow. Register a separate upload certificate for subsequent Play bundles. The public certificate identifies the app. Updates require its matching private key. [GitHub release and KeePassXC backup guide](github-releases.md)
 
-Choose Google-generated **Play App Signing** when enrolling the app. Google signs
-distributed APKs with the app-signing key; the local key signs upload bundles.
-If the package is already registered elsewhere, use its existing upload key instead.
-The application ID is permanent after publication. Increase `versionCode` for each
-new uploaded build; current source values are in `KritzelGuess/build.gradle.kts`.
+The local Play upload credentials belong in the ignored `.signing/` directory and `keystore.properties`. The helper `python3 tools/create_upload_key.py` creates a separate upload key for first-time setup. Restore existing upload credentials when continuing an enrolled application.
 
 ## Build the upload package
 
