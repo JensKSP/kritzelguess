@@ -1,0 +1,4 @@
+/.github/workflows/ @JensKSP
+/.github/actions/ @JensKSP
+/.github/CODEOWNERS @JensKSP
+/gradle/wrapper/ @JensKSP

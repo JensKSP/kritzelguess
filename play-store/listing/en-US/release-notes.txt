@@ -1,6 +1,6 @@
 First release of KritzelGuess!
 • Draw against the clock with offline AI recognition.
-• Play solo or take turns with up to four players on one device.
-• Explore three difficulty levels and local high scores.
+• Play Points challenge with 1–4 players, or build a solo streak in All you can draw.
+• Draw from 950 prompts across three difficulties and compete for local high scores.
 • See example doodles after a timeout.
 • No ads, purchases or online accounts.

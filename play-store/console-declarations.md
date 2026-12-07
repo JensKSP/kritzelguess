@@ -8,7 +8,7 @@ Use the wording currently shown by Play Console; do not guess an age rating.
 | Field | Prepared value |
 | --- | --- |
 | App name | KritzelGuess |
-| Package | `com.kritzelguess.game` |
+| Package | `de.koehlerspeyer.games.kritzelguess` |
 | Default language | English (United States), `en-US` |
 | Type | Game |
 | Suggested category | Casual |
@@ -46,8 +46,8 @@ The final declaration must reflect all distributed builds and the owner's actual
 ## Target audience and content rating
 
 **Audience is pending the owner's decision.** Do not select every age group merely
-because the game is broadly accessible. Prompts are written in English and the game
-requires reading and timed drawing. If children are included, review the
+because the game is broadly accessible. Prompts are available in six languages and the
+game requires reading and timed drawing. If children are included, review the
 [Families requirements](https://support.google.com/googleplay/android-developer/answer/9893335).
 The prepared app has no ads, social messaging, outbound web navigation or data upload.
 
@@ -56,8 +56,8 @@ Answer the IARC questionnaire from the actual content:
 - No combat, depiction of injury, sexual content, gambling, cash prizes or purchases.
 - No online interaction or sharing of player-created drawings. Multiplayer is local
   turn-taking on one device. Freehand drawing alone is not an online UGC service.
-- The 345-object catalogue includes neutral prompts/examples such as **axe, knife,
-  rifle, sword, skull, syringe, wine bottle and wine glass**. Read the questions about
+- The 950-object catalogue includes prompts such as **ice axe, knife,
+  rifle, sword, skull, syringe, beer stein and wine glass**. Read the questions about
   weapons, alcohol and disturbing content carefully; do not blindly answer every item "No".
 - There are no instructions encouraging violence, alcohol consumption or drug use.
 - Google/IARC determines the resulting age rating. Do not promise PEGI 3 or ESRB Everyone.
@@ -65,11 +65,9 @@ Answer the IARC questionnaire from the actual content:
 
 ## App access / reviewer instructions
 
-No login, subscription, payment or server connection is needed. Open the app, tap Play,
-choose one to four player nicknames, confirm, then tap Start to reveal the object.
-Draw the object without letters. Use Options on the home screen to select difficulty,
-round duration, music and automatic advancement. All three models are packaged.
-The privacy policy and third-party licenses are available offline under About.
+Choose a format on the home screen. In Points challenge, tap Play and confirm one to four nicknames. Each player gets three timed drawings. Scores from all difficulties share one local top ten. In All you can draw, choose a difficulty on the home screen, tap Play and confirm one nickname. Each correct guess extends the streak. A skip or timeout ends it. Each difficulty has its own local top ten.
+
+Tap Start to reveal the object, then draw it without letters. How to Play opens the guide for the selected format. Both formats use the bundled ViTamin-S model offline. The difficulty determines the drawing prompts. Each sketch is compared with all 950 objects. The privacy policy, model notice and artwork credits are available offline under About.
 
 ## Owner information
 

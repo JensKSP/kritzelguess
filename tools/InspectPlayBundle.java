@@ -6,12 +6,14 @@
 import com.android.aapt.Resources.XmlElement;
 import com.android.aapt.Resources.XmlNode;
 import com.android.bundle.Config.BundleConfig;
+import java.nio.file.FileSystems;
+import java.nio.file.Path;
 import java.util.Set;
 import java.util.zip.ZipFile;
 
 /** Reads the actual bundle's protobuf manifest/config, using the Gradle toolchain jars. */
 public class InspectPlayBundle {
-    private static final String APP_ID = "com.kritzelguess.game";
+    private static final String APP_ID = "de.koehlerspeyer.games.kritzelguess";
 
     private static String attribute(XmlElement element, String name) {
         return element.getAttributeList().stream()
@@ -57,8 +59,9 @@ public class InspectPlayBundle {
             var config = BundleConfig.parseFrom(zip.getInputStream(zip.getEntry("BundleConfig.pb")));
             require(config.toString().contains("PAGE_ALIGNMENT_16K"), "Missing 16 KB ZIP alignment");
             require(config.getCompression().getUncompressedGlobList().stream()
-                    .anyMatch(glob -> glob.toLowerCase().contains("[tt][ff][ll][ii][tt][ee]")),
-                    "Models must be uncompressed in delivered APKs");
+                    .anyMatch(glob -> FileSystems.getDefault().getPathMatcher("glob:" + glob)
+                            .matches(Path.of("assets/ml/vision.onnx"))),
+                    "ViTamin-S must be uncompressed in delivered APKs");
             inspect(XmlNode.parseFrom(zip.getInputStream(zip.getEntry("base/manifest/AndroidManifest.xml"))));
             System.out.println("manifestAndBundleConfig=PASS");
         }

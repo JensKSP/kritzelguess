@@ -1,0 +1,178 @@
+# Generated provisional selection, not the active game catalogue.
+# Model contract and counts: sketchformer-catalog-review.json
+the mona lisa
+airplane
+alarm clock
+angel
+ant
+apple
+arm
+backpack
+bandage
+baseball
+baseball bat
+basketball
+bat
+bathtub
+bee
+bicycle
+binoculars
+blueberry
+boomerang
+bowtie
+bracelet
+broccoli
+butterfly
+cactus
+calculator
+camel
+campfire
+candle
+cannon
+car
+carrot
+cat
+ceiling fan
+cell phone
+chair
+chandelier
+circle
+cookie
+couch
+crab
+crown
+diamond
+donut
+door
+drill
+drums
+ear
+envelope
+eye
+eyeglasses
+fence
+finger
+fire hydrant
+fireplace
+fish
+flashlight
+flip flops
+floor lamp
+flower
+flying saucer
+fork
+frying pan
+garden
+giraffe
+goatee
+grass
+guitar
+hamburger
+hammer
+hand
+harp
+hat
+headphones
+hedgehog
+helicopter
+hospital
+hot dog
+hourglass
+house
+house plant
+ice cream
+jail
+kangaroo
+key
+knee
+knife
+ladder
+laptop
+light bulb
+lighter
+lighthouse
+line
+lipstick
+lollipop
+matches
+mermaid
+microphone
+monkey
+mountain
+moustache
+mouth
+mug
+onion
+owl
+palm tree
+pants
+paper clip
+parachute
+peanut
+pear
+peas
+penguin
+picture frame
+pig
+pillow
+popsicle
+rabbit
+rain
+rainbow
+remote control
+rollerskates
+sailboat
+sandwich
+saw
+scissors
+screwdriver
+sea turtle
+see saw
+sheep
+shoe
+shovel
+sink
+skateboard
+skull
+smiley face
+snail
+snorkel
+snowflake
+snowman
+soccer ball
+spider
+spoon
+square
+stairs
+star
+stethoscope
+stove
+submarine
+sun
+swan
+sword
+syringe
+t-shirt
+table
+teapot
+teddy-bear
+television
+tennis racquet
+tent
+toaster
+toilet
+tooth
+toothbrush
+tornado
+traffic light
+triangle
+umbrella
+underwear
+vase
+washing machine
+wheel
+windmill
+wine bottle
+wine glass
+wristwatch
+zebra

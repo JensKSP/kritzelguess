@@ -4,8 +4,4 @@
 
 # Project-specific ProGuard rules.
 
-# Room locates its generated implementation by name and constructs it reflectively.
-# WorkManager is initialized by AndroidX Startup before our activity is created.
--keep class androidx.work.impl.WorkDatabase { *; }
--keep class androidx.work.impl.WorkDatabase_Impl { *; }
--keep class androidx.work.impl.WorkDatabase_Impl$* { *; }
+-keep class ai.onnxruntime.** { *; }

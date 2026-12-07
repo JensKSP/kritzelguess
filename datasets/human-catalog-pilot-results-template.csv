@@ -1,0 +1,1 @@
+participant_id,candidate_id,understood_prompt,drawing_seconds,finished_before_limit,drawing_file,blind_rater_1_answer,blind_rater_2_answer,app_top_guess,app_guess_time_ms,comments

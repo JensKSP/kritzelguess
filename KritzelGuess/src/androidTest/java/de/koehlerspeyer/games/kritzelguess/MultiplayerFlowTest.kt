@@ -1,0 +1,185 @@
+/*
+ * Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+ * SPDX-License-Identifier: MIT
+ * See LICENSE in the project root for the full license text.
+ */
+package de.koehlerspeyer.games.kritzelguess
+
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertContentDescriptionEquals
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.text.TextRange
+import androidx.lifecycle.ViewModelProvider
+import de.koehlerspeyer.games.kritzelguess.data.HighScoreRepository
+import de.koehlerspeyer.games.kritzelguess.data.PlayerRepository
+import de.koehlerspeyer.games.kritzelguess.game.AppRoute
+import de.koehlerspeyer.games.kritzelguess.game.GameMode
+import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
+import de.koehlerspeyer.games.kritzelguess.game.PlayerSetup
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+
+class MultiplayerFlowTest {
+    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+
+    private fun viewModel() = ViewModelProvider(compose.activity)[GameViewModel::class.java]
+
+    @Before
+    fun resetSetupAndLeaderboard() {
+        clearPreferences("players")
+        // An empty leaderboard lets even a skipped game verify automatic name submission.
+        compose.activity
+            .getSharedPreferences(HighScoreRepository.PREFERENCES_NAME, 0)
+            .edit()
+            .clear()
+            .putBoolean("initialized", true)
+            .commit()
+        compose.activityRule.scenario.recreate()
+        compose.waitUntil(10_000) { !viewModel().state.value.isLoading }
+    }
+
+    @After
+    fun clearPreferences() {
+        clearPreferences("players")
+        clearPreferences(HighScoreRepository.PREFERENCES_NAME)
+    }
+
+    private fun clearPreferences(name: String) {
+        val preferences = compose.activity.getSharedPreferences(name, 0)
+        preferences.edit().clear().commit()
+    }
+
+    @Test
+    fun soloSetupUsesSavedName() {
+        compose.onNodeWithTag("play").performScrollTo().performClick()
+        compose.onNodeWithTag("player_count_1").assertIsSelected()
+        compose.onNodeWithTag("player_name_1").assertDoesNotExist()
+        compose.onNodeWithTag("confirm_players").performClick()
+        compose.waitUntil(10_000) { viewModel().state.value.isRoundStartEnabled }
+        compose.onNodeWithTag("start_round").performClick()
+        val durations = listOf(60_000L, 45_000L, 30_000L)
+        val classes = listOf(150, 300, 500)
+        repeat(3) { round ->
+            compose.waitUntil(10_000) { viewModel().state.value.isDrawingEnabled }
+            compose.runOnIdle {
+                assertEquals(durations[round], viewModel().state.value.roundDurationMs)
+                assertEquals(classes[round], viewModel().catalog?.run { ids.size })
+            }
+            compose.onNodeWithText("Skip").performClick()
+            compose.onNodeWithText(if (round == 2) "View Summary" else "Next Round").performClick()
+        }
+        compose.onNodeWithText("Play Again").assertExists()
+        compose.runOnIdle {
+            assertEquals("Player 1", HighScoreRepository(compose.activity).load().single().name)
+        }
+    }
+
+    @Test
+    fun fourPlayersAndReplay() {
+        compose.runOnIdle { viewModel().setGameMode(GameMode.EASY) }
+        compose.waitUntil(10_000) { !viewModel().state.value.isLoading }
+        compose.onNodeWithTag("play").performScrollTo().performClick()
+        compose.onNodeWithTag("player_count_4").performClick()
+        val names = listOf("Ada", "Ben", "Cleo", "Dan")
+        names.forEachIndexed { index, name ->
+            compose.onNodeWithTag("player_name_$index").performScrollTo().performTextReplacement(name)
+        }
+        // Configuration changes must keep an unconfirmed setup draft.
+        compose.activityRule.scenario.recreate()
+        compose.onNodeWithTag("player_count_4").performScrollTo().assertIsSelected()
+        names.forEachIndexed { index, name ->
+            compose.onNodeWithTag("player_name_$index").performScrollTo().assertTextContains(name)
+        }
+        compose.onNodeWithTag("confirm_players").performClick()
+        repeat(12) { turn ->
+            compose.waitUntil(10_000) { viewModel().state.value.isRoundStartEnabled }
+            val name = names[turn % 4]
+            compose.onNodeWithTag("player_handoff").assertTextEquals("Pass the device to $name")
+            compose.onNodeWithTag("target").assertContentDescriptionEquals("Hidden until Start")
+            compose.runOnIdle {
+                assertEquals(turn / 4 + 1, viewModel().state.value.currentRound)
+                assertEquals(0L, viewModel().state.value.elapsedMilliseconds)
+                assertTrue(viewModel().document.isEmpty)
+            }
+            compose.onNodeWithTag("start_round").performClick()
+            compose.onNodeWithText("Skip").performClick()
+            compose.onNodeWithText(if (turn == 11) "View Summary" else "Next Player").performClick()
+        }
+        names.indices.forEach { index ->
+            compose.onNodeWithTag("player_score_$index").performScrollTo().assertExists()
+        }
+        compose.runOnIdle {
+            assertEquals(12, viewModel().state.value.roundResults.size)
+            assertEquals(names, HighScoreRepository(compose.activity).load().map { it.name })
+        }
+        compose.onNodeWithText("Play Again").performScrollTo().performClick()
+        compose.onNodeWithTag("player_count_4").assertIsSelected()
+        names.forEachIndexed { index, name ->
+            compose.onNodeWithTag("player_name_$index").performScrollTo().assertTextContains(name)
+        }
+        compose.onNodeWithTag("player_count_1").performScrollTo().performClick()
+        compose.onNodeWithTag("confirm_players").performClick()
+        compose.runOnIdle { assertEquals(listOf("Ada"), viewModel().state.value.players) }
+        assertEquals(names, PlayerRepository(compose.activity).load().names)
+    }
+
+    @Test
+    fun nameFocusSelectsAll() {
+        compose.onNodeWithTag("play").performScrollTo().performClick()
+        compose.onNodeWithTag("player_count_2").performClick()
+        val firstName = compose.onNodeWithTag("player_name_0")
+        firstName.performScrollTo().performTouchInput { click(center) }
+        firstName.assert(
+            SemanticsMatcher.expectValue(
+                SemanticsProperties.TextSelectionRange,
+                TextRange(start = 0, end = compose.activity.getString(R.string.player_number, 1).length),
+            ),
+        )
+        firstName.performTextInput("Ada")
+        compose.onNodeWithTag("player_name_1").performScrollTo().performTouchInput { click(center) }
+        compose.onNodeWithTag("player_name_1").performTextInput("Ben")
+        firstName.performScrollTo().performTouchInput { click(center) }
+        firstName.assert(
+            SemanticsMatcher.expectValue(SemanticsProperties.TextSelectionRange, TextRange(start = 0, end = 3)),
+        )
+        firstName.performTextInput("Cleo")
+        firstName.performTextInput("!")
+        compose.onNodeWithTag("confirm_players").performClick()
+        compose.runOnIdle {
+            assertEquals(listOf("Cleo!", "Ben"), viewModel().state.value.players)
+            assertEquals(listOf("Cleo!", "Ben"), PlayerRepository(compose.activity).load().names.take(2))
+        }
+    }
+
+    @Test
+    fun invalidSetupAndCancel() {
+        compose.onNodeWithTag("play").performScrollTo().performClick()
+        compose.onNodeWithTag("player_name_0").performTextReplacement("   ")
+        compose.onNodeWithTag("confirm_players").assertIsNotEnabled()
+        compose.onNodeWithTag("player_name_0").performTextReplacement("abcdefghijklmnopqrst")
+        compose.onNodeWithTag("player_name_0").assertTextContains("abcdefghijklmnop")
+        compose.onNodeWithText("Cancel").performClick()
+        compose.runOnIdle {
+            assertEquals(AppRoute.Home, viewModel().state.value.route)
+            assertEquals(PlayerSetup(), PlayerRepository(compose.activity).load())
+        }
+    }
+}

@@ -1,0 +1,179 @@
+/*
+ * Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+ * SPDX-License-Identifier: MIT
+ * See LICENSE in the project root for the full license text.
+ */
+package de.koehlerspeyer.games.kritzelguess.data
+
+import android.content.Context
+import android.content.SharedPreferences
+import androidx.core.content.edit
+import de.koehlerspeyer.games.kritzelguess.R
+import de.koehlerspeyer.games.kritzelguess.game.GameConfig
+import de.koehlerspeyer.games.kritzelguess.game.GameState
+import de.koehlerspeyer.games.kritzelguess.game.RoundOutcome
+import de.koehlerspeyer.games.kritzelguess.game.RoundResult
+import de.koehlerspeyer.games.kritzelguess.game.ScoreCalculator
+import de.koehlerspeyer.games.kritzelguess.game.resultsForPlayer
+import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
+
+internal data class HighScoreEntry(val name: String, val score: Int, val details: String = "")
+
+internal object HighScoreTable {
+    const val MAX_ENTRIES = 10
+    const val MAX_NAME_LENGTH = 16
+
+    // Keep the original table solely to recognize an untouched installation.
+    private val previousStarterTemplates =
+        listOf(
+            HighScoreEntry("", 4300, "Difficult · 60 s · 4300 game pts"),
+            HighScoreEntry("", 3500, "Medium · 45 s · 3500 game pts"),
+            HighScoreEntry("", 2700, "Easy · 30 s · 2700 game pts"),
+            HighScoreEntry("", 2400, "Easy · 30 s · 2400 game pts"),
+            HighScoreEntry("", 2100, "Easy · 30 s · 2100 game pts"),
+            HighScoreEntry("", 1800, "Easy · 30 s · 1800 game pts"),
+            HighScoreEntry("", 1500, "Easy · 30 s · 1500 game pts"),
+            HighScoreEntry("", 1200, "Easy · 30 s · 1200 game pts"),
+            HighScoreEntry("", 900, "Easy · 30 s · 900 game pts"),
+            HighScoreEntry("", 600, "Easy · 30 s · 600 game pts"),
+        )
+
+    // Three rounds at the standard time limit, with progressively slower recognition.
+    // Even the best starter leaves room for a faster player to take first place.
+    private val starterTemplates =
+        listOf(
+            starterEntry(DrawingDifficulty.HARD, 9_000),
+            starterEntry(DrawingDifficulty.MEDIUM, 12_000),
+            starterEntry(DrawingDifficulty.EASY, 12_000),
+            starterEntry(DrawingDifficulty.EASY, 18_000),
+            starterEntry(DrawingDifficulty.EASY, 24_000),
+            starterEntry(DrawingDifficulty.EASY, 30_000),
+            starterEntry(DrawingDifficulty.EASY, 36_000),
+            starterEntry(DrawingDifficulty.EASY, 42_000),
+            starterEntry(DrawingDifficulty.EASY, 48_000),
+            starterEntry(DrawingDifficulty.EASY, 54_000),
+        )
+
+    private fun starterEntry(model: DrawingDifficulty, elapsedMs: Long): HighScoreEntry {
+        val points =
+            ScoreCalculator(model.maximumScore, model.defaultRoundDurationMs, model.defaultRoundDurationMs)
+                .calculate(elapsedMs)
+        val rounds =
+            List(GameConfig().rounds) {
+                RoundResult(
+                    target = "",
+                    elapsedMilliseconds = elapsedMs,
+                    points = points,
+                    outcome = RoundOutcome.RECOGNIZED,
+                    model = model,
+                )
+            }
+        return HighScoreEntry("", rounds.sumOf { it.points }, details(rounds))
+    }
+
+    fun starterEntries(names: List<String>): List<HighScoreEntry> {
+        require(names.size == starterTemplates.size)
+        return starterTemplates.mapIndexed { index, entry -> entry.copy(name = names[index]) }
+    }
+
+    /** Refresh only the complete original preset table; preserve every table containing earned scores. */
+    fun refreshStarters(entries: List<HighScoreEntry>, names: List<String>): List<HighScoreEntry> {
+        val previous = previousStarterTemplates.mapIndexed { index, entry -> entry.copy(name = names[index]) }
+        return if (entries == previous) starterEntries(names) else entries
+    }
+
+    fun insert(entries: List<HighScoreEntry>, name: String, score: Int, details: String = ""): List<HighScoreEntry> {
+        val cleanName = name.trim().take(MAX_NAME_LENGTH)
+        if (cleanName.isEmpty() || score < 0) return entries.sortedByDescending { it.score }.take(MAX_ENTRIES)
+        return (entries + HighScoreEntry(cleanName, score, details)).sortedByDescending { it.score }.take(MAX_ENTRIES)
+    }
+
+    fun qualifies(entries: List<HighScoreEntry>, score: Int): Boolean =
+        entries.size < MAX_ENTRIES || score >= entries.minOf { it.score }
+
+    /** Each player earns a leaderboard entry from their own completed set of rounds. */
+    fun completedPlayerEntries(state: GameState): List<HighScoreEntry> =
+        state.players.mapIndexedNotNull { index, name ->
+            val rounds = state.resultsForPlayer(index)
+            val isFinished = if (state.isAllYouCanDraw) state.areAllTurnsFinished else rounds.size == state.totalRounds
+            if (name.isBlank() || !isFinished) {
+                null
+            } else {
+                HighScoreEntry(name, rounds.sumOf { it.points }, details(rounds))
+            }
+        }
+
+    fun details(rounds: List<RoundResult>): String {
+        val models =
+            rounds
+                .map { it.model }
+                .distinct()
+                .joinToString(" / ") { model ->
+                    when (model) {
+                        DrawingDifficulty.EASY -> "Easy"
+                        DrawingDifficulty.MEDIUM -> "Medium"
+                        DrawingDifficulty.HARD -> "Difficult"
+                    }
+                }
+        val times = rounds.map { it.timeLimitMs / 1000 }.distinct().joinToString(" / ")
+        return "$models · $times s · ${rounds.sumOf { it.points }} game pts"
+    }
+}
+
+internal class HighScoreRepository(context: Context, private val streakDifficulty: DrawingDifficulty? = null) {
+
+    private val preferences =
+        context.applicationContext.getSharedPreferences(
+            streakDifficulty?.let { "high_scores_all_you_can_draw_${it.preferenceKey}" } ?: PREFERENCES_NAME,
+            0,
+        )
+    private val legacyPreferences = context.applicationContext.getSharedPreferences("high_scores", 0)
+    private val starterNames = context.resources.getStringArray(R.array.high_score_starter_names).toList()
+
+    fun load(): List<HighScoreEntry> {
+        if (streakDifficulty != null) return readEntries(preferences)
+        if (!preferences.getBoolean("initialized", false)) {
+            save(HighScoreTable.starterEntries(starterNames))
+        }
+        val entries = readEntries(preferences)
+        val refreshed = HighScoreTable.refreshStarters(entries, starterNames)
+        if (refreshed != entries) save(refreshed)
+        return refreshed
+    }
+
+    /** Read the original scoring table without migrating, replacing, or deleting its entries. */
+    fun loadLegacy(): List<HighScoreEntry> =
+        if (streakDifficulty == null) readEntries(legacyPreferences) else emptyList()
+
+    private fun readEntries(source: SharedPreferences): List<HighScoreEntry> =
+        (0 until HighScoreTable.MAX_ENTRIES)
+            .mapNotNull { index ->
+                source.getString("name_$index", null)?.let { name ->
+                    HighScoreEntry(
+                        name,
+                        source.getInt("score_$index", 0),
+                        source.getString("details_$index", "").orEmpty(),
+                    )
+                }
+            }
+            .sortedByDescending { it.score }
+
+    fun submit(name: String, score: Int, details: String): List<HighScoreEntry> =
+        HighScoreTable.insert(entries = load(), name = name, score = score, details = details).also(::save)
+
+    private fun save(entries: List<HighScoreEntry>) {
+        preferences.edit {
+            clear()
+            putBoolean("initialized", true)
+            entries.take(HighScoreTable.MAX_ENTRIES).forEachIndexed { index, entry ->
+                putString("name_$index", entry.name)
+                putInt("score_$index", entry.score)
+                putString("details_$index", entry.details)
+            }
+        }
+    }
+
+    companion object {
+        const val PREFERENCES_NAME = "high_scores_time_v1"
+    }
+}

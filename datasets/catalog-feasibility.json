@@ -1,0 +1,33 @@
+{
+  "status": "vocabulary feasibility audit; not a validated game catalogue",
+  "source": {
+    "name": "THINGS concept metadata",
+    "url": "https://osf.io/download/um6a9/",
+    "sha256": "3f05b6b748d1e1b685e15130d2487bff63f86e1f4da94a2a5d9e7dec073a48eb"
+  },
+  "preferred_disjoint_pools": {
+    "easy": 150,
+    "medium": 300,
+    "hard": 600,
+    "total": 1050
+  },
+  "fallback_disjoint_pools": {
+    "easy": 100,
+    "medium": 250,
+    "hard": 500,
+    "total": 850
+  },
+  "concepts": 1854,
+  "distinct_english_names": 1823,
+  "known_at_least_0_95_and_concreteness_at_least_4_75": 1183,
+  "quickdraw_exact_name_matches": 258,
+  "human_playtesting_required": true,
+  "limits": [
+    "Concreteness and English familiarity are not sketchability or recognition scores.",
+    "Some concepts have similar outlines or ambiguous names and need merging or removal.",
+    "THINGS supplies vocabulary and photographs, not a sketch training corpus; no photographs were downloaded.",
+    "Exact name matching does not resolve synonyms or establish model coverage.",
+    "The current fixed 345-class model cannot represent all 850 or 1050 proposed classes.",
+    "150/300/600 and 100/250/500 are targets, not counts proven suitable by this audit."
+  ]
+}

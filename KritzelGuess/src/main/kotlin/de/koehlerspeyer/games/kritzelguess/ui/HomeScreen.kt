@@ -1,0 +1,277 @@
+/*
+ * Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+ * SPDX-License-Identifier: MIT
+ * See LICENSE in the project root for the full license text.
+ */
+package de.koehlerspeyer.games.kritzelguess.ui
+
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import de.koehlerspeyer.games.kritzelguess.R
+import de.koehlerspeyer.games.kritzelguess.game.GameFormat
+import de.koehlerspeyer.games.kritzelguess.game.GameState
+import de.koehlerspeyer.games.kritzelguess.ui.theme.LocalDoodlePalette
+
+@Composable
+internal fun HomeScreen(
+    state: GameState,
+    actions: HomeActions,
+    preferences: HomePreferences,
+) {
+    var isOptionsOpen by rememberSaveable { mutableStateOf(false) }
+    val toggleOptions = { isOptionsOpen = !isOptionsOpen }
+    val options: @Composable (Boolean) -> Unit = { twoColumns ->
+        OptionsContent(
+            state = state,
+            twoColumns = twoColumns,
+            preferences = preferences,
+        )
+    }
+    val selector: @Composable () -> Unit = { FormatSelector(state, preferences) }
+    val buttons: @Composable () -> Unit = {
+        HomeMenuButtons(
+            state = state,
+            optionsButton = { OptionsButton(isOptionsOpen, toggleOptions, it) },
+            actions = actions,
+            preferences = preferences,
+        )
+    }
+    BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        val isExpanded = maxWidth >= 840.dp && maxWidth > maxHeight
+        if (isExpanded) {
+            Row(
+                Modifier.widthIn(max = HOME_MAX_WIDTH).fillMaxHeight().padding(horizontal = 28.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(48.dp),
+            ) {
+                if (isOptionsOpen) {
+                    OptionsPanel(toggleOptions, Modifier.weight(1f).fillMaxHeight()) { options(true) }
+                } else {
+                    HomeHero(large = true, modifier = Modifier.weight(1f))
+                }
+                FillingScrollColumn(
+                    Modifier.weight(1f).fillMaxHeight(),
+                    contentPadding = PaddingValues(vertical = 28.dp),
+                ) {
+                    HomeControls(selector, buttons)
+                }
+            }
+        } else {
+            PortraitHome(
+                largeHero = maxWidth >= 600.dp,
+                compact = state.isAllYouCanDraw && maxWidth < 600.dp && maxHeight < 840.dp,
+                selector = selector,
+                buttons = buttons,
+            )
+        }
+        if (isOptionsOpen && !isExpanded) OptionsDialog(onClose = toggleOptions) { options(false) }
+    }
+}
+
+@Composable
+private fun PortraitHome(
+    largeHero: Boolean,
+    compact: Boolean,
+    selector: @Composable () -> Unit,
+    buttons: @Composable () -> Unit,
+) {
+    FillingScrollColumn(
+        Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = if (compact) 12.dp else 24.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.SpaceEvenly,
+    ) {
+        if (compact) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Bunting(Modifier.widthIn(max = 400.dp))
+                CompactHomeTitle()
+            }
+        } else {
+            HomeHero(large = largeHero)
+        }
+        HomeControls(selector, buttons, compact)
+    }
+}
+
+private val HOME_MAX_WIDTH = 1440.dp
+private val HOME_CONTROLS_MAX_WIDTH = 480.dp
+
+@Composable
+private fun HomeControls(selector: @Composable () -> Unit, buttons: @Composable () -> Unit, compact: Boolean = false) {
+    Surface(
+        modifier =
+            Modifier.widthIn(max = HOME_CONTROLS_MAX_WIDTH)
+                .fillMaxWidth()
+                .comicShadow(MaterialTheme.shapes.extraLarge, LocalDoodlePalette.current.shadow, 6.dp),
+        shape = MaterialTheme.shapes.extraLarge,
+        color = MaterialTheme.colorScheme.surface,
+        border = inkBorder(),
+    ) {
+        Column {
+            RautenBand()
+            Column(
+                Modifier.padding(horizontal = if (compact) 12.dp else 20.dp, vertical = if (compact) 12.dp else 16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 10.dp),
+            ) {
+                selector()
+                buttons()
+            }
+        }
+    }
+}
+
+@Composable
+private fun HomeMenuButtons(
+    state: GameState,
+    optionsButton: @Composable (Modifier) -> Unit,
+    actions: HomeActions,
+    preferences: HomePreferences,
+) {
+    PlayButtons(!state.isLoading && state.error == null, actions)
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        MusicToggle(preferences, Modifier.weight(1f))
+        optionsButton(Modifier.weight(1f))
+    }
+    if (state.isLoading) {
+        LinearProgressIndicator(
+            modifier = Modifier.fillMaxWidth(),
+            trackColor = MaterialTheme.colorScheme.surfaceVariant,
+        )
+        Text(stringResource(R.string.loading), style = MaterialTheme.typography.bodySmall)
+    }
+    TextButton(onClick = actions.onAbout, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("about")) {
+        Text(stringResource(R.string.about), textAlign = TextAlign.Center)
+    }
+    DemoNotice(state.isDemo, centered = true)
+}
+
+@Composable
+private fun FormatSelector(state: GameState, preferences: HomePreferences) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        GameFormat.entries.forEach { format ->
+            FilterChip(
+                selected = state.format == format,
+                onClick = { preferences.onFormat(format) },
+                enabled = !state.isLoading,
+                label = {
+                    Text(
+                        stringResource(
+                            if (format == GameFormat.ALL_YOU_CAN_DRAW) {
+                                R.string.all_you_can_draw
+                            } else {
+                                R.string.points_challenge
+                            },
+                        ),
+                    )
+                },
+            )
+        }
+    }
+    if (state.isAllYouCanDraw) {
+        DifficultySelector(state, preferences.onMode)
+        Text(stringResource(R.string.streak_rules), style = MaterialTheme.typography.bodySmall)
+    }
+}
+
+@Composable
+private fun PlayButtons(isPlayEnabled: Boolean, actions: HomeActions) {
+    val palette = LocalDoodlePalette.current
+    Button(
+        onClick = actions.onPlay,
+        enabled = isPlayEnabled,
+        modifier =
+            Modifier.fillMaxWidth()
+                .heightIn(min = 60.dp)
+                .comicShadow(MaterialTheme.shapes.medium, palette.shadow, visible = isPlayEnabled)
+                .testTag("play"),
+        shape = MaterialTheme.shapes.medium,
+        border = if (isPlayEnabled) inkBorder() else null,
+    ) {
+        Icon(Icons.Rounded.PlayArrow, null, Modifier.size(28.dp))
+        Spacer(Modifier.width(10.dp))
+        Text(stringResource(R.string.play), style = MaterialTheme.typography.titleMedium)
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        OutlinedButton(
+            onClick = actions.onHelp,
+            modifier = Modifier.weight(1f).heightIn(min = 52.dp),
+            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 12.dp),
+            shape = MaterialTheme.shapes.medium,
+            border = inkBorder(),
+        ) {
+            Text(stringResource(R.string.how_to_play), textAlign = TextAlign.Center)
+        }
+        OutlinedButton(
+            onClick = actions.onHighScores,
+            modifier = Modifier.weight(1f).heightIn(min = 52.dp).testTag("high_scores"),
+            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 12.dp),
+            shape = MaterialTheme.shapes.medium,
+            border = inkBorder(),
+        ) {
+            Text(stringResource(R.string.high_scores), textAlign = TextAlign.Center)
+        }
+    }
+}
+
+@Composable
+private fun MusicToggle(preferences: HomePreferences, modifier: Modifier = Modifier) {
+    Surface(modifier, shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerLow) {
+        Row(
+            Modifier.fillMaxWidth()
+                .heightIn(min = 52.dp)
+                .clickable { preferences.onMusicEnabled(!preferences.isMusicEnabled) }
+                .padding(start = 14.dp, end = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                stringResource(R.string.music),
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.titleSmall,
+            )
+            Switch(
+                checked = preferences.isMusicEnabled,
+                onCheckedChange = preferences.onMusicEnabled,
+                modifier = Modifier.testTag("music_toggle"),
+            )
+        }
+    }
+}

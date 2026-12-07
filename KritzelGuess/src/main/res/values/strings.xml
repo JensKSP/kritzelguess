@@ -4,9 +4,8 @@ SPDX-License-Identifier: MIT
 See LICENSE in the project root for the full license text.
 -->
 <resources>
-    <string name="app_name">KritzelGuess</string>
+    <string name="app_name" translatable="false">KritzelGuess</string>
     <string name="canvas_description">Drawing canvas. Draw the object with your finger.</string>
-    <string name="tagline">Big ideas. Wobbly lines.</string>
     <string name="home_greeting">Servus!</string>
     <string name="play">Play</string>
     <string name="player_setup_title">Who is playing?</string>
@@ -25,37 +24,32 @@ See LICENSE in the project root for the full license text.
     <string name="version">Version %1$s (%2$d)</string>
     <string name="build_source">Build: %1$s · %2$s · %3$s</string>
     <string name="author">Author: Jens Köhler</string>
-    <string name="copyright">© 2026 Jens Köhler</string>
+    <string name="copyright" translatable="false">© 2026 Jens Köhler</string>
     <string name="oss_title">Libraries, models &amp; licenses</string>
     <string name="oss_intro">KritzelGuess includes the components and model resources listed below. Their copyright remains with their respective owners.</string>
-    <string name="oss_components">KritzelGuess uses AndroidX and Jetpack Compose (Android Open Source Project), Kotlin and kotlinx.coroutines (JetBrains and contributors), and LiteRT (Google and contributors), under Apache License 2.0. Transitive Google Play libraries use their own SDK terms. The license browser lists each library and version with its authors, license text, and original notices, including LiteRT’s native dependencies.</string>
-    <string name="oss_models">Easy: Quick Draw 100-class weights from PikkaPikkachu/quick-draw-app, commit 5b0a03931d332b1e4a9a9fd44e4ca86ff3919917. Source: https://github.com/PikkaPikkachu/quick-draw-app\n\nMedium: SE-ResNet 345-class weights by Zarqan Khan (zarqankhn), used with a selected 200-label catalogue. Source: https://huggingface.co/zarqankhn/quickdraw-345-tflite\n\nBoth models are distributed under Apache License 2.0. The original weights are preserved; KritzelGuess applies its own drawing preprocessing and Medium class selection. Their license texts are included below.</string>
-    <string name="oss_sketchformer">Sketchformer continuous 345-class checkpoint and inference architecture by Leo Sampaio Ferraz Ribeiro, Tu Bui, John Collomosse, and Moacir Ponti. Source: leosampaio/sketchformer. The classifier-only LiteRT conversion bundled here is derived from the official ckpt-12 weights. The project declares the MIT License, included with the app.</string>
-    <string name="dataset_attribution">The models were trained from the Quick, Draw! dataset. Example doodles shown after a timeout also come from this dataset, made available by Google Inc. under the Creative Commons Attribution 4.0 International license. KritzelGuess selects, scales, smooths and compresses these drawings for display, and resizes and normalizes drawings for inference.\n\nDataset: github.com/googlecreativelab/quickdraw-dataset\nLicense: creativecommons.org/licenses/by/4.0/</string>
+    <string name="oss_components">ViTamin-S compares each sketch with all 950 objects on your device using ONNX Runtime (Microsoft, MIT).</string>
+    <string name="oss_models">ViTamin-S · Jieneng Chen, Qihang Yu, Xiaohui Shen, Alan Yuille, Liang-Chieh Chen. https://huggingface.co/jienengchen/ViTamin-S</string>
+    <string name="dataset_attribution">Sources, artists and licenses for all 950 drawings are listed in the license browser.</string>
     <string name="home">Home</string>
     <string name="back">Back</string>
     <string name="demo_notice">Demo mode — no recognition model installed</string>
-    <string name="real_notice">On-device recognition • works offline</string>
-    <string name="rounds_blurb">Rounds: %1$d. One playful challenge.</string>
     <string name="round_label">Round %1$d of %2$d</string>
     <string name="round_difficulty">Difficulty: %1$s</string>
     <string name="round_guessing_model">Model: %1$s</string>
-    <string name="model_quick_draw_100">Quick Draw 100</string>
-    <string name="model_se_resnet">SE-ResNet (200 doodles)</string>
-    <string name="model_sketchformer">Sketchformer 345</string>
     <string name="model_demo">Demo — no recognition model</string>
     <string name="model_loading">Loading…</string>
-    <string name="help_intro">Draw the mystery object and get the AI to guess it before time runs out. Play solo or take turns with up to four players on one device.</string>
+    <string name="help_intro">In Points challenge, play solo or take turns with up to four players on one device. Get your drawing recognized quickly to earn more points.</string>
     <string name="help_setup_title">Pick your players</string>
-    <string name="help_setup">Tap Play, choose 1–4 players, and confirm everyone’s names. You can edit the saved names and player count before each game. Increasing difficulty is the default: Easy, then Medium, then Difficult. Choose another mode in Options.</string>
+    <string name="help_setup">Tap Play, choose 1–4 players, and confirm everyone’s names. You can edit names and player count before each game. Increasing difficulty is the default: Easy, Medium, Difficult — 150, 300, 500 doodles with 60, 45, 30 seconds. Choose another mode in Options.</string>
     <string name="help_draw_title">Make your mark</string>
     <string name="help_draw">Tap Start to reveal the object and start the clock. Draw a picture—no words or letters. Keep adding details as the AI guesses. Use Undo or Clear to change your sketch, or Skip to score zero and move on.</string>
     <string name="help_points_title">Beat the clock</string>
-    <string name="help_points">At the standard time limits, start with 1000 points on Easy (30 s), 1500 on Medium (45 s), or 2000 on Difficult (60 s). Points fall steadily to zero as time runs out. A correct guess earns the points still showing; wrong guesses cost nothing extra. Skipping or timing out earns zero, and the game continues.</string>
+    <string name="help_points">At the standard time limits, start with 1000 points on Easy (60 s), 1500 on Medium (45 s), or 2000 on Difficult (30 s). Points fall steadily to zero as time runs out. A correct guess earns the points still showing; wrong guesses cost nothing extra. Skipping or timing out earns zero, and the game continues.</string>
     <string name="help_turns_title">Pass it on. Aim high.</string>
-    <string name="help_turns">Everyone gets three rounds. With friends, pass the device after each drawing; the next player taps Start when ready. Your total is the sum of your round scores. Longer time limits reduce the starting points proportionally; shorter limits give no bonus. Qualifying totals are saved automatically under your confirmed names.</string>
+    <string name="help_turns">Everyone gets three rounds. Pass the device after each drawing. The next player taps Start when ready. Each player’s total goes toward one top ten across all difficulties. Longer time limits reduce the starting points proportionally. Shorter limits give no bonus.</string>
     <string name="help_demo">Demo mode uses simulated guesses. Try the drawing tools and turn-taking, but do not expect real recognition.</string>
-    <string name="help_lifecycle">Taking a break? Leaving the app pauses the clock. Rotating the screen keeps your drawing. All recognition happens on your device, even offline.</string>
+    <string name="help_step_position">Tip %1$d of %2$d</string>
+    <string name="help_lifecycle">ViTamin-S guesses offline. Guesses are at least three seconds apart and never repeat within a drawing. Leaving the app pauses the clock.</string>
     <string name="draw_label">DRAW THIS</string>
     <string name="points_label">%1$d pts</string>
     <string name="time_value">%1$.1f s</string>
@@ -66,7 +60,7 @@ See LICENSE in the project root for the full license text.
     <string name="guesses">Model guess</string>
     <string name="model_guessed">The model guessed…</string>
     <string name="simulated_guesses">Demo guess</string>
-    <string name="guess_percentage">%1$d%%</string>
+    <string name="guess_percentage" translatable="false">%1$d%%</string>
     <string name="ready_title">Ready?</string>
     <string name="start_hint">Press Start when you are ready.</string>
     <string name="start_round">Start</string>
@@ -94,7 +88,7 @@ See LICENSE in the project root for the full license text.
     <string name="expected_doodle_description">Example drawing of %1$s</string>
     <string name="summary_title">That’s a wrap!</string>
     <string name="average_label">AVERAGE RECOGNIZED TIME</string>
-    <string name="recognition_time_unavailable">—</string>
+    <string name="recognition_time_unavailable" translatable="false">—</string>
     <string name="play_again">Play Again</string>
     <string name="round_outcome">%1$s • %2$s</string>
     <string name="result_time_points">%1$s • %2$d pts</string>
@@ -107,24 +101,28 @@ See LICENSE in the project root for the full license text.
     <string name="summary_caption">SESSION COMPLETE</string>
     <string name="options">Options</string>
     <string name="music">Music</string>
-    <string name="game_mode_setting">Three-round game mode</string>
+    <string name="game_mode_setting">Difficulty</string>
+    <string name="all_you_can_draw" translatable="false">All you can draw</string>
+    <string name="points_challenge">Points challenge</string>
+    <string name="streak_rules">Play solo. Each correct guess scores one point. Your streak ends if time runs out or you skip.</string>
+    <string name="solo_setup_hint">Confirm your nickname for the local leaderboard. Please use a nickname instead of your real name.</string>
+    <string name="streak_score">Drawings recognized: %1$d</string>
+    <string name="streak_leaderboard">All you can draw · %1$s. Ranked by the number of drawings recognized in a row.</string>
+    <string name="no_scores_yet">No scores yet.</string>
+    <string name="streak_help_setup">Choose Easy, Medium or Difficult on the home screen and confirm your nickname. Each difficulty has its own top ten.</string>
+    <string name="streak_help_draw">Tap Start to reveal the prompt. Draw with your finger and leave out words and letters. Add details as the guesses come in. Each correct guess unlocks the next drawing at the same difficulty.</string>
     <string name="mode_easy">Easy</string>
     <string name="mode_medium">Medium</string>
     <string name="mode_difficult">Difficult</string>
     <string name="mode_increasing">Increasing</string>
     <string name="mode_random">Random difficulty</string>
-    <string name="mode_easy_description">100-doodle model for every round</string>
-    <string name="mode_medium_description">200 carefully selected doodles</string>
-    <string name="mode_difficult_description">All 345 doodles</string>
-    <string name="mode_increasing_description">100, then 200, then 345 doodles</string>
-    <string name="mode_random_description">All three models, shuffled each game</string>
-    <plurals name="model_catalogue_note">
-        <item quantity="one">Prompts are chosen from the %1$d class this model recognizes.</item>
-        <item quantity="other">Prompts are chosen from all %1$d classes this model recognizes.</item>
-    </plurals>
+    <string name="mode_easy_description">150 doodles · 60 seconds</string>
+    <string name="mode_medium_description">300 carefully selected doodles · 45 seconds</string>
+    <string name="mode_difficult_description">All 500 doodles · 30 seconds</string>
+    <string name="mode_increasing_description">150 → 300 → 500 doodles · 60 → 45 → 30 s</string>
+    <string name="mode_random_description">The three difficulties in random order each game</string>
     <string name="first_guess_setting">First guess after %1$d s</string>
     <string name="guess_interval_setting">Then at most one try every %1$d s</string>
-    <string name="guess_timing_note">Guess timing is fixed for each difficulty. Points decrease with drawing time, even when the model has no new guess. Longer rounds start with fewer points; shorter rounds give no bonus. A timeout scores zero and the game continues.</string>
     <string name="first_guess_countdown">First try in %1$.1f s</string>
     <string name="next_guess_countdown">Next try in %1$.1f s</string>
     <string name="waiting_new_ink">Ready for your next stroke</string>
@@ -149,21 +147,17 @@ See LICENSE in the project root for the full license text.
     <string name="current_scores">Current scores</string>
     <string name="previous_scores">Previous scores</string>
     <string name="legacy_score_explanation">Saved scores from the previous guessing-based rules. These are kept separately and do not compete with time-based scores.</string>
-    <string name="high_score_explanation">Time-based scores: each total is the sum of three round scores, exactly as earned during play. Longer time limits already reduce the starting points.</string>
-    <string name="font_license_title">SIL Open Font License 1.1</string>
+    <string name="high_score_explanation">Points challenge has one top ten across all difficulties. Your score is the sum of your three rounds.</string>
+    <string name="font_license_title" translatable="false">SIL Open Font License 1.1</string>
     <string name="font_license_notice">Headings use Quicksand by the Quicksand Project Authors. Body text uses Noto Sans by Google. Both fonts are bundled with the app under the SIL Open Font License 1.1.</string>
     <string name="author_email" translatable="false">jens+kritzelguess@koehler-speyer.de</string>
     <string name="app_license_title">KritzelGuess · MIT License</string>
     <string name="app_license_notice">KritzelGuess’s own source code is licensed under the MIT License. Third-party components retain their original licenses and copyrights.</string>
     <string name="libraries_title">Software libraries</string>
-    <string name="models_title">Quick Draw raster models · Apache 2.0</string>
-    <string name="easy_model_license_title">Easy model · PikkaPikkachu · Apache 2.0</string>
-    <string name="medium_model_license_title">Medium model · Zarqan Khan · Apache 2.0</string>
-    <string name="sketchformer_license_title">Sketchformer · MIT License</string>
-    <string name="dataset_license_title">Quick, Draw! dataset · Google · CC BY 4.0</string>
-    <string name="dataset_terms_title">Creative Commons Attribution 4.0</string>
-    <string name="quicksand_license_title">Quicksand · SIL Open Font License 1.1</string>
-    <string name="noto_license_title">Noto Sans · SIL Open Font License 1.1</string>
+    <string name="models_title">ViTamin-S · MIT</string>
+    <string name="dataset_license_title">Drawing credits</string>
+    <string name="quicksand_license_title" translatable="false">Quicksand · SIL Open Font License 1.1</string>
+    <string name="noto_license_title" translatable="false">Noto Sans · SIL Open Font License 1.1</string>
     <string name="original_dependency_notices">Original dependency license and attribution notices</string>
     <string name="licenses_title">Licenses and notices</string>
     <string name="show_licenses">View licenses and notices</string>
@@ -179,4 +173,9 @@ See LICENSE in the project root for the full license text.
         <item>Noodle Knight</item>
         <item>Dotzilla</item>
     </string-array>
+    <string name="language_setting">Language: %1$s</string>
+    <string name="language_system">System language</string>
+    <string name="score_details">%1$s · %2$s s · %3$d pts</string>
+    <string name="vitamin_name" translatable="false">ViTamin-S</string>
+    <string name="onnx_notice_title" translatable="false">Microsoft ONNX Runtime 1.32.0 · ThirdPartyNotices</string>
 </resources>

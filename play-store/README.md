@@ -8,12 +8,13 @@ worksheet. It does not publish the app, create a Google account or submit declar
 | File/folder | Use |
 | --- | --- |
 | `listing/en-US/` | Default title, short/full descriptions and release notes |
-| `listing/de-DE/` | Optional German store translation; explicitly states the game is in English |
+| `listing/de-DE/` | German store translation; the app itself offers six languages |
 | `graphics/icon-512.png` | 512 × 512 RGBA Play icon derived from the app's vector |
 | `graphics/feature-1024x500.png` | 1024 × 500 RGB feature graphic |
 | `graphics/*.svg` | Editable vector sources for the exported artwork |
-| `screenshots/phone/` | Real app screenshots for the phone listing |
-| `screenshots/tablet/` | Real app screenshots for the tablet listing |
+| `screenshots/phone/` | Real English app screenshots for the phone listing |
+| `screenshots/tablet/` | Real English app screenshots for the tablet listing |
+| `screenshots/de-DE/` | The same screens in German for the German listing |
 | `privacy/index.html` | Static, responsive policy ready for public HTTPS hosting |
 | `console-declarations.md` | Evidence-based draft Console answers and pending owner decisions |
 | `testing-plan.md` | Closed-test setup, unsent invitation draft and test scenarios |
@@ -26,19 +27,9 @@ may maintain access logs; choose and disclose hosting practices before publishin
 
 ## Signing
 
-For this first Play release a dedicated upload key is stored under `.signing/` and
-configured by `keystore.properties`. These private files are ignored by Git and
-restricted to the local user. **Back up both securely outside this checkout**, for
-example in an encrypted backup or password manager. Never commit or email the key.
-The release ZIP contains only the public upload certificate, never the private key
-or passwords. `python3 tools/create_upload_key.py` creates a key only if none exists;
-do not rerun it to replace a key already used with Play.
+GitHub APKs use the KritzelGuess app signing key. When enrolling in Play App Signing, provide that existing key using the Play Console encrypted export flow. Register a separate upload certificate for subsequent Play bundles. The public certificate identifies the app. Updates require its matching private key. [GitHub release and KeePassXC backup guide](github-releases.md)
 
-Choose Google-generated **Play App Signing** when enrolling the app. Google signs
-distributed APKs with the app-signing key; the local key signs upload bundles.
-If the package is already registered elsewhere, use its existing upload key instead.
-The application ID is permanent after publication. Increase `versionCode` for each
-new uploaded build; current source values are in `KritzelGuess/build.gradle.kts`.
+The local Play upload credentials belong in the ignored `.signing/` directory and `keystore.properties`. The helper `python3 tools/create_upload_key.py` creates a separate upload key for first-time setup. Restore existing upload credentials when continuing an enrolled application.
 
 ## Build the upload package
 
@@ -60,7 +51,7 @@ For a fresh checkout:
 All app sources, model/audio/font assets, example doodles, store screenshots and
 release tools are tracked in Git. The large soundtrack working files under
 `artifacts/` and local emulator files under `.device/` are not needed for this build.
-Screenshots are committed release inputs; rebuilding the ZIP does not recapture them.
+The committed screenshots show the earlier three-model build. Capture both current game formats before submitting a listing. Rebuilding the ZIP reuses the saved images. [Screenshot provenance](screenshots/README.md)
 If starting a completely separate app with no existing upload key, the helper
 `python3 tools/create_upload_key.py` can create new local signing material.
 
@@ -91,7 +82,7 @@ the final protobuf manifest and bundle configuration, rather than only source XM
 2. Confirm pricing, target audience, countries and required identity/trader disclosures.
 3. Host `privacy/index.html` publicly over HTTPS, without sign-in or geographic
    restrictions. Verify it from an incognito browser. Add that exact URL in Console.
-4. Create KritzelGuess as a game, default language English, package `com.kritzelguess.game`.
+4. Create KritzelGuess as a game, default language English, package `de.koehlerspeyer.games.kritzelguess`.
 5. Add the listing text, icon, feature graphic, screenshots and support email.
 6. Complete the app-content forms using `console-declarations.md`, reviewing each answer.
 7. Enroll in Play App Signing and upload **KritzelGuess-release.aab**, not the ZIP or APK.

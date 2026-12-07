@@ -1,8 +1,0 @@
-This data made available by Google, Inc. under the Creative Commons Attribution 4.0 International license.
-https://creativecommons.org/licenses/by/4.0/
-
-Source: https://github.com/googlecreativelab/quickdraw-dataset
-The timeout examples are selected from the simplified Quick, Draw! drawings.
-KritzelGuess compresses their vector coordinates and scales and smooths them for
-display. Each example is selected and verified with the corresponding bundled
-model on an Android device. The example is one possible drawing of the object.

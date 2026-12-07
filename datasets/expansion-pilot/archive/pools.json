@@ -1,0 +1,32 @@
+{
+  "easy": [
+    "balloon",
+    "heart",
+    "mirror",
+    "volcano",
+    "cheese",
+    "corn_on_the_cob"
+  ],
+  "medium": [
+    "microscope",
+    "refrigerator",
+    "wardrobe",
+    "printer",
+    "pencil_sharpener",
+    "thermometer",
+    "avocado",
+    "wheelchair",
+    "pumpkin",
+    "grasshopper",
+    "chicken",
+    "goose",
+    "ostrich"
+  ],
+  "difficult": [
+    "wrench",
+    "banjo",
+    "eagle",
+    "forklift",
+    "tulip"
+  ]
+}

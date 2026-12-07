@@ -1,0 +1,18 @@
+{
+  "ID": "coral_reef",
+  "RGB_SHA256": "f06429d9668c80f5fc291276e49ab520402d5a36e510a991406d966511bfc89d",
+  "Rang": 3,
+  "Rang_ohne_Zeichnungsanpassung": 1,
+  "Identische_Top10_von_10": 10,
+  "Tipp_IDs": "aquarium|fish|coral_reef|ocean|coral|beach|ray_fish|cactus|grass|starfish",
+  "Tipp_1": "Aquarium",
+  "Tipp_2": "Fisch",
+  "Tipp_3": "Korallenriff",
+  "Tipp_4": "Meer",
+  "Tipp_5": "Koralle",
+  "Tipp_6": "Strand",
+  "Tipp_7": "Rochen",
+  "Tipp_8": "Kaktus",
+  "Tipp_9": "Gras",
+  "Tipp_10": "Seestern"
+}

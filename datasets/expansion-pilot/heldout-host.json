@@ -1,0 +1,1730 @@
+[
+  {
+    "label": "balloon",
+    "source": "complete/balloon/balloon (628).jpg",
+    "sha256": "1e280aaf95950c1023548a9eb96e418409467cbac067868fb6a36a1a7306ec0e",
+    "top3": [
+      "balloon",
+      "map",
+      "fish"
+    ],
+    "rank": 1,
+    "text_only_top1": "ufo"
+  },
+  {
+    "label": "balloon",
+    "source": "complete/balloon/balloon (766).jpg",
+    "sha256": "0254d74458bcb5d5036f85ff43f2603d30d2243eb9bfab4cd0d4180351f81d6f",
+    "top3": [
+      "car",
+      "map",
+      "book"
+    ],
+    "rank": 120,
+    "text_only_top1": "arrow"
+  },
+  {
+    "label": "balloon",
+    "source": "complete/balloon/balloon (270).jpg",
+    "sha256": "f383ff0a82e8394516f6133ef7c978938effd7a7427d2be8e3abb0d5ea312640",
+    "top3": [
+      "hat",
+      "balloon",
+      "book"
+    ],
+    "rank": 2,
+    "text_only_top1": "hat"
+  },
+  {
+    "label": "balloon",
+    "source": "complete/balloon/balloon (769).jpg",
+    "sha256": "ef2a74bed5ce7be34c0b5f10e3880609e75129216b771fc2b9b92c5defee5ecb",
+    "top3": [
+      "ufo",
+      "airplane",
+      "car"
+    ],
+    "rank": 17,
+    "text_only_top1": "ufo"
+  },
+  {
+    "label": "balloon",
+    "source": "complete/balloon/balloon (802).jpg",
+    "sha256": "9398ee8cc4a28595721ebedd98afc9b7e30a20d3c7efe5401aaefe07ebca2160",
+    "top3": [
+      "airplane",
+      "cloud",
+      "map"
+    ],
+    "rank": 4,
+    "text_only_top1": "arrow"
+  },
+  {
+    "label": "balloon",
+    "source": "complete/balloon/balloon (151).jpg",
+    "sha256": "c1c59cf2c13b62535ee2dc597feec801f7fdf19a6e0d253734f7096d9b69d77c",
+    "top3": [
+      "balloon",
+      "light_bulb",
+      "hot_air_balloon"
+    ],
+    "rank": 1,
+    "text_only_top1": "hot_air_balloon"
+  },
+  {
+    "label": "heart",
+    "source": "complete/heart/heart (589).jpg",
+    "sha256": "8ef97d0843c34c27f53579c314d309aff8ae46fc644ade3cd820c8d2d3d57fe4",
+    "top3": [
+      "heart",
+      "gingerbread_heart",
+      "tooth"
+    ],
+    "rank": 1,
+    "text_only_top1": "heart"
+  },
+  {
+    "label": "heart",
+    "source": "complete/heart/heart (311).jpg",
+    "sha256": "23572df45aeb2708ffc37fbf0f7eedcf782cc50fcde87e44c11d289cdf4a1ca8",
+    "top3": [
+      "thermometer",
+      "heart",
+      "book"
+    ],
+    "rank": 2,
+    "text_only_top1": "oscilloscope"
+  },
+  {
+    "label": "heart",
+    "source": "complete/heart/heart (799).jpg",
+    "sha256": "e0726be06a694e9e7079bc6caa2daa36e9d772af71999285dd5b8ceb73cccfc7",
+    "top3": [
+      "pumpkin",
+      "apple",
+      "goose"
+    ],
+    "rank": 74,
+    "text_only_top1": "apple"
+  },
+  {
+    "label": "heart",
+    "source": "complete/heart/heart (772).jpg",
+    "sha256": "473d9c595d0437d4cc3d1cfa659122d96f8bd9a625f505621071a0eca9cc780a",
+    "top3": [
+      "thermometer",
+      "heart",
+      "fence"
+    ],
+    "rank": 2,
+    "text_only_top1": "oscilloscope"
+  },
+  {
+    "label": "heart",
+    "source": "complete/heart/heart (381).jpg",
+    "sha256": "121e24d46acaf66e6c0eb378c8a8da4baf71d4c1d8da82bc81880e60010ea9b1",
+    "top3": [
+      "heart",
+      "map",
+      "lightning"
+    ],
+    "rank": 1,
+    "text_only_top1": "heart"
+  },
+  {
+    "label": "heart",
+    "source": "complete/heart/heart (841).jpg",
+    "sha256": "42a6872ab819747383e7aebf1ff4632cceb45b7a1d4bc0266a37401093f76c93",
+    "top3": [
+      "pumpkin",
+      "apple",
+      "bicycle"
+    ],
+    "rank": 94,
+    "text_only_top1": "onion"
+  },
+  {
+    "label": "mirror",
+    "source": "complete/mirror/mirror (64).jpg",
+    "sha256": "40a3d8c1f78e1ec6c5f9a0faab9ddd8c9ef4e466b5dd54907b30a9659764e23d",
+    "top3": [
+      "cookie",
+      "mirror",
+      "donut"
+    ],
+    "rank": 2,
+    "text_only_top1": "donut"
+  },
+  {
+    "label": "mirror",
+    "source": "complete/mirror/mirror (902).jpg",
+    "sha256": "92919a9187028b6b41be13503d4db098eae3544d9c9761ef303937fb4fdf821b",
+    "top3": [
+      "tennis_racket",
+      "squash_racket",
+      "spoon"
+    ],
+    "rank": 9,
+    "text_only_top1": "squash_racket"
+  },
+  {
+    "label": "mirror",
+    "source": "complete/mirror/mirror (929).jpg",
+    "sha256": "d841e6ba61a89aec56ab04330b5a7928b928f52463f5b0daf33d72f255348403",
+    "top3": [
+      "printer",
+      "book",
+      "car"
+    ],
+    "rank": 94,
+    "text_only_top1": "hole_punch"
+  },
+  {
+    "label": "mirror",
+    "source": "complete/mirror/mirror (280).jpg",
+    "sha256": "7d42338d09b6378e2184da5455514b7cb64f35191f7e38e9ad75256ec50dda9a",
+    "top3": [
+      "camera",
+      "handbag",
+      "book"
+    ],
+    "rank": 187,
+    "text_only_top1": "handbag"
+  },
+  {
+    "label": "mirror",
+    "source": "complete/mirror/mirror (760).jpg",
+    "sha256": "525326701eb9e1c44cde5957bc613fd0827ba9312a85c2bfec2dcac382a7a23d",
+    "top3": [
+      "drum",
+      "table",
+      "mirror"
+    ],
+    "rank": 3,
+    "text_only_top1": "table_tennis_table"
+  },
+  {
+    "label": "mirror",
+    "source": "complete/mirror/mirror (501).jpg",
+    "sha256": "d7fb99c6b7eb4995826f4605f40f1bf206fd094b34a9fa68017a276c094b2d38",
+    "top3": [
+      "avocado",
+      "potato",
+      "peanut"
+    ],
+    "rank": 77,
+    "text_only_top1": "peanut"
+  },
+  {
+    "label": "volcano",
+    "source": "complete/volcano/volcano (129).jpg",
+    "sha256": "c698b3942ddf5ba1448b02b9a4b61a685ec5841aa7e910bf443af8947499bc53",
+    "top3": [
+      "mountain",
+      "volcano",
+      "tent"
+    ],
+    "rank": 2,
+    "text_only_top1": "mountain"
+  },
+  {
+    "label": "volcano",
+    "source": "complete/volcano/volcano (801).jpg",
+    "sha256": "6a76152e4fd0d5eb2483f40aa798f8edc3fd88d93d6d794845b340b0f172d8ba",
+    "top3": [
+      "spider",
+      "ant",
+      "horse"
+    ],
+    "rank": 207,
+    "text_only_top1": "ant"
+  },
+  {
+    "label": "volcano",
+    "source": "complete/volcano/volcano (42).jpg",
+    "sha256": "bf99e3a048066415f7c0eebf6ad8d8fd5d80f7663f9add1e2a49d18ed782a1db",
+    "top3": [
+      "mountain",
+      "map",
+      "book"
+    ],
+    "rank": 4,
+    "text_only_top1": "cliff"
+  },
+  {
+    "label": "volcano",
+    "source": "complete/volcano/volcano (895).jpg",
+    "sha256": "c28fefd09dac82ec708030175cb13ed873190a6474b534cb04e0a322cabf9897",
+    "top3": [
+      "book",
+      "chair",
+      "horse"
+    ],
+    "rank": 274,
+    "text_only_top1": "crossbow"
+  },
+  {
+    "label": "volcano",
+    "source": "complete/volcano/volcano (708).jpg",
+    "sha256": "475a3875b11130af546a4006295541a30c2961b6e9d65eb2c12925a246506dfb",
+    "top3": [
+      "spider",
+      "dinosaur",
+      "dragon"
+    ],
+    "rank": 400,
+    "text_only_top1": "praying_mantis"
+  },
+  {
+    "label": "volcano",
+    "source": "complete/volcano/volcano (781).jpg",
+    "sha256": "2ea75d4e355b9fdfdd52ffeb7063d193be9b64d9c842f92a6484288eae94a695",
+    "top3": [
+      "tree",
+      "book",
+      "fish"
+    ],
+    "rank": 229,
+    "text_only_top1": "arrow"
+  },
+  {
+    "label": "cheese",
+    "source": "complete/cheese/cheese (455).jpg",
+    "sha256": "f1d4522fd6acfb2cdd255e102b7e810a9a503b5cb6327ff149513f889809eead",
+    "top3": [
+      "house",
+      "castle",
+      "doghouse"
+    ],
+    "rank": 19,
+    "text_only_top1": "doghouse"
+  },
+  {
+    "label": "cheese",
+    "source": "complete/cheese/cheese (919).jpg",
+    "sha256": "2ae873d5ea6989d9227d04e7dfa1848fdceba4853d384602cffd11e7b4b25816",
+    "top3": [
+      "house",
+      "book",
+      "church"
+    ],
+    "rank": 117,
+    "text_only_top1": "door"
+  },
+  {
+    "label": "cheese",
+    "source": "complete/cheese/cheese (884).jpg",
+    "sha256": "7c225d94d8e9162e0706372f4f719f61952684c5cc63fe333874a8f36d4221aa",
+    "top3": [
+      "cheese",
+      "book",
+      "cookie"
+    ],
+    "rank": 1,
+    "text_only_top1": "cheese"
+  },
+  {
+    "label": "cheese",
+    "source": "complete/cheese/cheese (95).jpg",
+    "sha256": "06caba4d8fc32c550d97ad5d5b3b7880acdfb64904759edab826894c9409abf6",
+    "top3": [
+      "map",
+      "cookie",
+      "book"
+    ],
+    "rank": 70,
+    "text_only_top1": "cookie"
+  },
+  {
+    "label": "cheese",
+    "source": "complete/cheese/cheese (720).jpg",
+    "sha256": "5eff2ff3eba981c15434ae3004af6ba763ff162d667d1355b1cce5053834a7f3",
+    "top3": [
+      "cheese",
+      "pizza",
+      "fish"
+    ],
+    "rank": 1,
+    "text_only_top1": "pizza"
+  },
+  {
+    "label": "cheese",
+    "source": "complete/cheese/cheese (801).jpg",
+    "sha256": "c9d2a01bef86751abf451a1d93a7e3d10c7c43a0bcaafaa2cf8c0eb20b37254f",
+    "top3": [
+      "cheese",
+      "pizza",
+      "cookie"
+    ],
+    "rank": 1,
+    "text_only_top1": "cheese"
+  },
+  {
+    "label": "corn_on_the_cob",
+    "source": "complete/corn/corn (165).jpg",
+    "sha256": "dbdf7bc18c27d61082759e54cb744a688d0eb524575b0c16dea6ae682313692a",
+    "top3": [
+      "spider",
+      "fish",
+      "butterfly"
+    ],
+    "rank": 10,
+    "text_only_top1": "corn_on_the_cob"
+  },
+  {
+    "label": "corn_on_the_cob",
+    "source": "complete/corn/corn (331).jpg",
+    "sha256": "3c013d49ac1a5068ad17437e166dca29b17c1f7ac0f76bfb92a987ff3d53aa1a",
+    "top3": [
+      "tooth",
+      "fish",
+      "flower"
+    ],
+    "rank": 602,
+    "text_only_top1": "garlic_press"
+  },
+  {
+    "label": "corn_on_the_cob",
+    "source": "complete/corn/corn (744).jpg",
+    "sha256": "b2bbbe7f2bd143622f251f68d454f8d0ba409ea22a84a9b8890cfb71e687eb34",
+    "top3": [
+      "chicken",
+      "microphone",
+      "duck"
+    ],
+    "rank": 415,
+    "text_only_top1": "chicken_drumstick"
+  },
+  {
+    "label": "corn_on_the_cob",
+    "source": "complete/corn/corn (275).jpg",
+    "sha256": "f2985009eebb4c19b85d2ea8bd75e80ca82dd097e680468c54baef0915d61162",
+    "top3": [
+      "chicken",
+      "duck",
+      "apple"
+    ],
+    "rank": 742,
+    "text_only_top1": "acorn"
+  },
+  {
+    "label": "corn_on_the_cob",
+    "source": "complete/corn/corn (929).jpg",
+    "sha256": "60749cd96a5e79c7709505b61033d02ae40f2d872c9db60fd9df2096b30cdff8",
+    "top3": [
+      "sausage",
+      "potato",
+      "finger"
+    ],
+    "rank": 47,
+    "text_only_top1": "corn_on_the_cob"
+  },
+  {
+    "label": "corn_on_the_cob",
+    "source": "complete/corn/corn (789).jpg",
+    "sha256": "4f994c6b1d8b98635b60641a94f8a33cf9237d72575d43201f621adff203e0ac",
+    "top3": [
+      "mushroom",
+      "chicken",
+      "duck"
+    ],
+    "rank": 551,
+    "text_only_top1": "cauliflower"
+  },
+  {
+    "label": "microscope",
+    "source": "complete/microscope/microscope (462).jpg",
+    "sha256": "f18e24c89075b7868f229c0ba6184533869771f610cc3ee5e9518ff711e9f9ec",
+    "top3": [
+      "microscope",
+      "salute_cannon",
+      "water_pistol"
+    ],
+    "rank": 1,
+    "text_only_top1": "salute_cannon"
+  },
+  {
+    "label": "microscope",
+    "source": "complete/microscope/microscope (386).jpg",
+    "sha256": "0cc733d890558437e813695cf366b238605fdcf77243c82aee519399a5bd16db",
+    "top3": [
+      "microscope",
+      "wrench",
+      "fish"
+    ],
+    "rank": 1,
+    "text_only_top1": "grass_trimmer"
+  },
+  {
+    "label": "microscope",
+    "source": "complete/microscope/microscope (137).jpg",
+    "sha256": "cfda31e1a6c0ae9ce896ec061853ddf095549096b0670aaacadcdfd6d600ad2c",
+    "top3": [
+      "microscope",
+      "teapot",
+      "coffee_maker"
+    ],
+    "rank": 1,
+    "text_only_top1": "mortar_and_pestle"
+  },
+  {
+    "label": "microscope",
+    "source": "complete/microscope/microscope (18).jpg",
+    "sha256": "8a5cb5f7d7a2d4a0d1e307616a6efd35d5fef2142e1d22d79d517de603acc2a4",
+    "top3": [
+      "microscope",
+      "submarine",
+      "airplane"
+    ],
+    "rank": 1,
+    "text_only_top1": "diving_board"
+  },
+  {
+    "label": "microscope",
+    "source": "complete/microscope/microscope (737).jpg",
+    "sha256": "778d0a629788e01b8791d1d354a0a56063ca3e81c9b76b3180b36b69ac213457",
+    "top3": [
+      "microscope",
+      "coffee_maker",
+      "robot"
+    ],
+    "rank": 1,
+    "text_only_top1": "moka_pot"
+  },
+  {
+    "label": "microscope",
+    "source": "complete/microscope/microscope (997).jpg",
+    "sha256": "9844cc357ba073b08162317aa9d05c4e0ace7a93a204727ccbb7224d886504cd",
+    "top3": [
+      "map",
+      "book",
+      "airplane"
+    ],
+    "rank": 13,
+    "text_only_top1": "snorkel"
+  },
+  {
+    "label": "refrigerator",
+    "source": "complete/fridge/fridge (291).jpg",
+    "sha256": "ee3cea91b5f79f5782664f812d72aa2461faec1ce8df7c3a88daa400f7617b02",
+    "top3": [
+      "book",
+      "printer",
+      "file_tool"
+    ],
+    "rank": 4,
+    "text_only_top1": "chocolate_bar"
+  },
+  {
+    "label": "refrigerator",
+    "source": "complete/fridge/fridge (638).jpg",
+    "sha256": "ab471235332d41424e8034b072b77b30b27efc7bbd8352ee3e71cb84aecea8b8",
+    "top3": [
+      "book",
+      "printer",
+      "gift"
+    ],
+    "rank": 32,
+    "text_only_top1": "chest_of_drawers"
+  },
+  {
+    "label": "refrigerator",
+    "source": "complete/fridge/fridge (511).jpg",
+    "sha256": "65958eda2e1725289d129fa9a7951602a0ef18ad2cf6cc078e9fef4f7e72ba30",
+    "top3": [
+      "printer",
+      "book",
+      "sandwich"
+    ],
+    "rank": 92,
+    "text_only_top1": "sandwich"
+  },
+  {
+    "label": "refrigerator",
+    "source": "complete/fridge/fridge (290).jpg",
+    "sha256": "56a20cd0e0ce2b0478334858f88097ae0506e7f19bd06b2db55f789ff1422496",
+    "top3": [
+      "book",
+      "calendar",
+      "spell_book"
+    ],
+    "rank": 19,
+    "text_only_top1": "wallet"
+  },
+  {
+    "label": "refrigerator",
+    "source": "complete/fridge/fridge (484).jpg",
+    "sha256": "3083071d501eb21fcde48d28ffc69a6eb64c63607cedfeb8a05151429bd03807",
+    "top3": [
+      "speedboat",
+      "car",
+      "book"
+    ],
+    "rank": 310,
+    "text_only_top1": "rowboat"
+  },
+  {
+    "label": "refrigerator",
+    "source": "complete/fridge/fridge (701).jpg",
+    "sha256": "70ecd7141fabccdc2ee96ccc6ada90fbe916113a754fc458776aec4dc4df582b",
+    "top3": [
+      "book",
+      "basket",
+      "car"
+    ],
+    "rank": 262,
+    "text_only_top1": "bowl"
+  },
+  {
+    "label": "wardrobe",
+    "source": "complete/wardrobe/wardrobe (121).jpg",
+    "sha256": "36964a617f18a40b366634394e2e6032a56d6d1f18bcd6db01c7d16b01d2795a",
+    "top3": [
+      "couch",
+      "printer",
+      "book"
+    ],
+    "rank": 140,
+    "text_only_top1": "couch"
+  },
+  {
+    "label": "wardrobe",
+    "source": "complete/wardrobe/wardrobe (807).jpg",
+    "sha256": "63585bb42f51412a7c24f90c9f131e3909c444339312fbb61772015dc471e045",
+    "top3": [
+      "book",
+      "piano",
+      "printer"
+    ],
+    "rank": 11,
+    "text_only_top1": "stove"
+  },
+  {
+    "label": "wardrobe",
+    "source": "complete/wardrobe/wardrobe (7).jpg",
+    "sha256": "eb6f4a3c88750792026aed1e64c0a210d394075e96e8671e1593682bf7df10ca",
+    "top3": [
+      "door",
+      "refrigerator",
+      "wardrobe"
+    ],
+    "rank": 3,
+    "text_only_top1": "door"
+  },
+  {
+    "label": "wardrobe",
+    "source": "complete/wardrobe/wardrobe (283).jpg",
+    "sha256": "c40766aa34fbbc0c810766e2cde5eb5525d6cdce577b20ce4fa5135679a81d4a",
+    "top3": [
+      "fence",
+      "glockenspiel",
+      "piano"
+    ],
+    "rank": 62,
+    "text_only_top1": "coat_rack"
+  },
+  {
+    "label": "wardrobe",
+    "source": "complete/wardrobe/wardrobe (201).jpg",
+    "sha256": "f60abc18ee0d04da6e59f712a133231e40a6e2bf4831ee5e4a003c4e32c464df",
+    "top3": [
+      "wardrobe",
+      "book",
+      "chair"
+    ],
+    "rank": 1,
+    "text_only_top1": "wardrobe"
+  },
+  {
+    "label": "wardrobe",
+    "source": "complete/wardrobe/wardrobe (744).jpg",
+    "sha256": "0bbe5e629154ed3431081213fc39ad4978eeccf91139fb8d174707be16b747ef",
+    "top3": [
+      "house",
+      "barn",
+      "book"
+    ],
+    "rank": 89,
+    "text_only_top1": "doghouse"
+  },
+  {
+    "label": "printer",
+    "source": "complete/printer/printer (684).jpg",
+    "sha256": "430450f66d7150ba3782c6f316981963cc3e00fc54b33aef10bb51177fce21da",
+    "top3": [
+      "printer",
+      "truck",
+      "camera"
+    ],
+    "rank": 1,
+    "text_only_top1": "joystick"
+  },
+  {
+    "label": "printer",
+    "source": "complete/printer/printer (950).jpg",
+    "sha256": "cb344119eb9938dbd59b19116bd6f7cdec4cac5543ca10d53cb2f8d6a6d8c187",
+    "top3": [
+      "printer",
+      "camera",
+      "truck"
+    ],
+    "rank": 1,
+    "text_only_top1": "mailbox"
+  },
+  {
+    "label": "printer",
+    "source": "complete/printer/printer (558).jpg",
+    "sha256": "6df844fabebe6ea89838739e16dc2c8418bb1cc6a52656daeeff31fb002cfe96",
+    "top3": [
+      "guitar",
+      "printer",
+      "truck"
+    ],
+    "rank": 2,
+    "text_only_top1": "axe"
+  },
+  {
+    "label": "printer",
+    "source": "complete/printer/printer (405).jpg",
+    "sha256": "bce0998c34b5ab8af37091143fd9c6d9bdcd9a58ce639982857eaefca30d1ee3",
+    "top3": [
+      "printer",
+      "couch",
+      "book"
+    ],
+    "rank": 1,
+    "text_only_top1": "couch"
+  },
+  {
+    "label": "printer",
+    "source": "complete/printer/printer (44).jpg",
+    "sha256": "faef99eea01856298713e4cf09ba21c3ac101c9aa83b5216f29cdc51bad20afa",
+    "top3": [
+      "airplane",
+      "wayside_cross",
+      "printer"
+    ],
+    "rank": 3,
+    "text_only_top1": "wayside_cross"
+  },
+  {
+    "label": "printer",
+    "source": "complete/printer/printer (907).jpg",
+    "sha256": "be706b3cc7c133dfa933ed8334dc6b528952a1eddbb3986820e876bc410f48c0",
+    "top3": [
+      "airplane",
+      "printer",
+      "truck"
+    ],
+    "rank": 2,
+    "text_only_top1": "anvil"
+  },
+  {
+    "label": "pencil_sharpener",
+    "source": "complete/pencilsharpener/pencilsharpener (48).jpg",
+    "sha256": "3ba3fc5761dd72f8574432d6e04d1a017e5812bb1500f508eb5fefa5e8eb4384",
+    "top3": [
+      "hat",
+      "cooking_pot",
+      "sandwich"
+    ],
+    "rank": 866,
+    "text_only_top1": "chef_hat"
+  },
+  {
+    "label": "pencil_sharpener",
+    "source": "complete/pencilsharpener/pencilsharpener (203).jpg",
+    "sha256": "4a4640dc18905807650d3dcb158d2430ba63625de39b7303b18b32ea1176b906",
+    "top3": [
+      "book",
+      "map",
+      "printer"
+    ],
+    "rank": 518,
+    "text_only_top1": "map"
+  },
+  {
+    "label": "pencil_sharpener",
+    "source": "complete/pencilsharpener/pencilsharpener (122).jpg",
+    "sha256": "3efbe2b7cdf523f20799200240de906a2206ca72f762e5e63220f82aa2445810",
+    "top3": [
+      "book",
+      "foot",
+      "map"
+    ],
+    "rank": 570,
+    "text_only_top1": "foot"
+  },
+  {
+    "label": "pencil_sharpener",
+    "source": "complete/pencilsharpener/pencilsharpener (970).jpg",
+    "sha256": "4b1a46fb934d30226b7587ba8a8a9579dd881b5877ea31671968616fec0eae98",
+    "top3": [
+      "printer",
+      "book",
+      "camera"
+    ],
+    "rank": 55,
+    "text_only_top1": "mailbox"
+  },
+  {
+    "label": "pencil_sharpener",
+    "source": "complete/pencilsharpener/pencilsharpener (597).jpg",
+    "sha256": "246762a32f02d26b88925c21ea17279e3c97827097acb1d606be251d8561233f",
+    "top3": [
+      "book",
+      "printer",
+      "map"
+    ],
+    "rank": 213,
+    "text_only_top1": "staple_gun"
+  },
+  {
+    "label": "pencil_sharpener",
+    "source": "complete/pencilsharpener/pencilsharpener (935).jpg",
+    "sha256": "3a493cedf804fba3ff146b77748f0130ac24f75245c419cee4890e73cde7bdea",
+    "top3": [
+      "book",
+      "boot",
+      "car"
+    ],
+    "rank": 600,
+    "text_only_top1": "rock_arch"
+  },
+  {
+    "label": "thermometer",
+    "source": "complete/thermometer/thermometer (291).jpg",
+    "sha256": "fba0f22298fc5e23475259594108bc25860248d4ecdbc42170e84f246bbcef0e",
+    "top3": [
+      "boot",
+      "thermometer",
+      "book"
+    ],
+    "rank": 2,
+    "text_only_top1": "boot"
+  },
+  {
+    "label": "thermometer",
+    "source": "complete/thermometer/thermometer (904).jpg",
+    "sha256": "4024ffb2028295464c6eea4603461679e3d7342dd05ead37b5120640ac77f363",
+    "top3": [
+      "water_pistol",
+      "drill",
+      "hair_dryer"
+    ],
+    "rank": 10,
+    "text_only_top1": "hair_dryer"
+  },
+  {
+    "label": "thermometer",
+    "source": "complete/thermometer/thermometer (87).jpg",
+    "sha256": "9a5e6f506c0e391ee62b44d15a4597324d3d6cc9e5a04b5bfd93009b3b91faff",
+    "top3": [
+      "bread",
+      "cookie",
+      "sausage"
+    ],
+    "rank": 35,
+    "text_only_top1": "baguette"
+  },
+  {
+    "label": "thermometer",
+    "source": "complete/thermometer/thermometer (806).jpg",
+    "sha256": "b12290e1aec9b3ab5d3569f6bae3b6edaa8f465537084c7c486834ad85cfc179",
+    "top3": [
+      "face",
+      "skull",
+      "fish"
+    ],
+    "rank": 87,
+    "text_only_top1": "nose"
+  },
+  {
+    "label": "thermometer",
+    "source": "complete/thermometer/thermometer (505).jpg",
+    "sha256": "5f5193948b62cf3ffabfd53bcafad4cc718feacff190c31448352261298a4809",
+    "top3": [
+      "water_pistol",
+      "drill",
+      "file_tool"
+    ],
+    "rank": 82,
+    "text_only_top1": "water_pistol"
+  },
+  {
+    "label": "thermometer",
+    "source": "complete/thermometer/thermometer (29).jpg",
+    "sha256": "7f93b1cba12681211638f37ba2091063a0054071bcde2180a821ddb4d5b5c772",
+    "top3": [
+      "bread",
+      "potato",
+      "peanut"
+    ],
+    "rank": 68,
+    "text_only_top1": "pea_pod"
+  },
+  {
+    "label": "avocado",
+    "source": "complete/avocardo/2021-04-30 15_56_59.jpg",
+    "sha256": "eadd4d378a2ab2b750d141009d73f101b2f0a23b31e4dcfd47e552c487177844",
+    "top3": [
+      "avocado",
+      "potato",
+      "donut"
+    ],
+    "rank": 1,
+    "text_only_top1": "avocado"
+  },
+  {
+    "label": "avocado",
+    "source": "complete/avocardo/2021-05-22 140702.jpg",
+    "sha256": "586f8f65c0c9aab854aa9b787f2b479028bb85c39d0a2b502aa73a80f34819c2",
+    "top3": [
+      "pear",
+      "apple",
+      "potato"
+    ],
+    "rank": 4,
+    "text_only_top1": "pear"
+  },
+  {
+    "label": "avocado",
+    "source": "complete/avocardo/2021-04-29 05_23_00.jpg",
+    "sha256": "d3dd8f7ffa3b09e0db88fca4bd47057b0f831697c9a93667679ad850b16e291f",
+    "top3": [
+      "rabbit",
+      "deer",
+      "dog"
+    ],
+    "rank": 177,
+    "text_only_top1": "hat"
+  },
+  {
+    "label": "avocado",
+    "source": "complete/avocardo/2021-06-28 122247.jpg",
+    "sha256": "a66ab54633f109ddcdb713e20dc3928a9f47ae2b9b8065fa040607360bcccebd",
+    "top3": [
+      "avocado",
+      "foot",
+      "tooth"
+    ],
+    "rank": 1,
+    "text_only_top1": "peanut"
+  },
+  {
+    "label": "avocado",
+    "source": "complete/avocardo/2021-05-11 092957.jpg",
+    "sha256": "21bfe96b39a1ab0ba8408eda403ba5abc26fdba56ce1ac7515e7acdd7cd906f7",
+    "top3": [
+      "guitar",
+      "violin",
+      "pear"
+    ],
+    "rank": 13,
+    "text_only_top1": "pear"
+  },
+  {
+    "label": "avocado",
+    "source": "complete/avocardo/2021-05-25 122503.jpg",
+    "sha256": "a3a87ea182a27cd4b73b224b56467a51725b6b791b5e343ec20af8d7bb5613c2",
+    "top3": [
+      "avocado",
+      "pear",
+      "apple"
+    ],
+    "rank": 1,
+    "text_only_top1": "pear"
+  },
+  {
+    "label": "wheelchair",
+    "source": "complete/wheelchair/wheelchair (310).jpg",
+    "sha256": "955005296743c9f5e3f7c767f36842a4052c98e150980b3285cf37bafce766cd",
+    "top3": [
+      "wheelchair",
+      "bicycle",
+      "tricycle"
+    ],
+    "rank": 1,
+    "text_only_top1": "wheelchair"
+  },
+  {
+    "label": "wheelchair",
+    "source": "complete/wheelchair/wheelchair (872).jpg",
+    "sha256": "0da390b1b2a146c08ddc6b725b03c8d1a9fd003f59e1b41499218130f6a09455",
+    "top3": [
+      "bicycle",
+      "wheelchair",
+      "motorcycle"
+    ],
+    "rank": 2,
+    "text_only_top1": "unicycle"
+  },
+  {
+    "label": "wheelchair",
+    "source": "complete/wheelchair/wheelchair (48).jpg",
+    "sha256": "540dde3da451f151b9157e4b81b574f32e46a4995b1ec229d251ce21c2d064a0",
+    "top3": [
+      "wheelchair",
+      "motorcycle",
+      "bicycle"
+    ],
+    "rank": 1,
+    "text_only_top1": "stethoscope"
+  },
+  {
+    "label": "wheelchair",
+    "source": "complete/wheelchair/wheelchair (170).jpg",
+    "sha256": "cda641698e2d00ff367d4ae3b5e33c9f92fd67eb588ca1ebb5c8b4c3cd81c4ef",
+    "top3": [
+      "book",
+      "vacuum_cleaner",
+      "bicycle"
+    ],
+    "rank": 17,
+    "text_only_top1": "snorkel"
+  },
+  {
+    "label": "wheelchair",
+    "source": "complete/wheelchair/wheelchair (857).jpg",
+    "sha256": "5772ba1a544877e89ccbc9c750d5b4d8fa79bf0fb95b0bbd829d112882686eda",
+    "top3": [
+      "wheelchair",
+      "bicycle",
+      "motorcycle"
+    ],
+    "rank": 1,
+    "text_only_top1": "leg"
+  },
+  {
+    "label": "wheelchair",
+    "source": "complete/wheelchair/wheelchair (928).jpg",
+    "sha256": "8576d30f22d30ce1ebc3432f3669bc596e56983f35a90e221ab4c944196024e9",
+    "top3": [
+      "bicycle",
+      "wheelchair",
+      "leg"
+    ],
+    "rank": 2,
+    "text_only_top1": "leg"
+  },
+  {
+    "label": "pumpkin",
+    "source": "complete/pumpkin/pumpkin (395).jpg",
+    "sha256": "44cb3f4167991eae216a01820b7992011bcb64ab280ccbe22de20a12d8509577",
+    "top3": [
+      "pumpkin",
+      "apple",
+      "onion"
+    ],
+    "rank": 1,
+    "text_only_top1": "pumpkin"
+  },
+  {
+    "label": "pumpkin",
+    "source": "complete/pumpkin/pumpkin (703).jpg",
+    "sha256": "eba84d5fc07e3101ef6673b174fd31f7d4565be618a03711e09b29a2430e795a",
+    "top3": [
+      "pumpkin",
+      "apple",
+      "onion"
+    ],
+    "rank": 1,
+    "text_only_top1": "pumpkin"
+  },
+  {
+    "label": "pumpkin",
+    "source": "complete/pumpkin/pumpkin (927).jpg",
+    "sha256": "63413f48f2e674adcad372712fb0a2b4a1b67eba9c786ebc6cdaa4ff1d385a0e",
+    "top3": [
+      "pumpkin",
+      "apple",
+      "strawberry"
+    ],
+    "rank": 1,
+    "text_only_top1": "pumpkin"
+  },
+  {
+    "label": "pumpkin",
+    "source": "complete/pumpkin/pumpkin (181).jpg",
+    "sha256": "423e05615d4f041d2c62dc8869f5f253ce7ffaee7846b72f9f4e80b294426458",
+    "top3": [
+      "pumpkin",
+      "apple",
+      "onion"
+    ],
+    "rank": 1,
+    "text_only_top1": "pumpkin"
+  },
+  {
+    "label": "pumpkin",
+    "source": "complete/pumpkin/pumpkin (274).jpg",
+    "sha256": "230b805d86e08662b0aabe9028b1a665134af268a8d77a30deacc82fea2e9d48",
+    "top3": [
+      "pumpkin",
+      "apple",
+      "onion"
+    ],
+    "rank": 1,
+    "text_only_top1": "pumpkin"
+  },
+  {
+    "label": "pumpkin",
+    "source": "complete/pumpkin/pumpkin (29).jpg",
+    "sha256": "805319b70903c2ac94ccdf1a952b02a37f4e93bffb83de5c7ca8126a974926d6",
+    "top3": [
+      "pumpkin",
+      "apple",
+      "bell_pepper"
+    ],
+    "rank": 1,
+    "text_only_top1": "pumpkin"
+  },
+  {
+    "label": "grasshopper",
+    "source": "complete/grasshopper/grasshopper (920).jpg",
+    "sha256": "087f0071264e44a4b59a7de11fe314c4995eecfb650979a6878731cc1d62e83c",
+    "top3": [
+      "horse",
+      "dog",
+      "deer"
+    ],
+    "rank": 215,
+    "text_only_top1": "climbing_harness"
+  },
+  {
+    "label": "grasshopper",
+    "source": "complete/grasshopper/grasshopper (321).jpg",
+    "sha256": "e2df34e3d333cf431752ffa2f36feb8f0da31f692c8b64ca59c64ea4b0f11a8c",
+    "top3": [
+      "airplane",
+      "book",
+      "helicopter"
+    ],
+    "rank": 54,
+    "text_only_top1": "crossbow"
+  },
+  {
+    "label": "grasshopper",
+    "source": "complete/grasshopper/grasshopper (617).jpg",
+    "sha256": "39ebbf016b56a84aceb2c0a6e97c12233195a5b2b9c9a2bc43a01266fe22953f",
+    "top3": [
+      "wheelchair",
+      "chair",
+      "horse"
+    ],
+    "rank": 393,
+    "text_only_top1": "chair"
+  },
+  {
+    "label": "grasshopper",
+    "source": "complete/grasshopper/grasshopper (594).jpg",
+    "sha256": "c726f6bace00a4b9de8eab683092a585a3ab22af41e3fb3671f31823d1fc31d3",
+    "top3": [
+      "airplane",
+      "fish",
+      "car"
+    ],
+    "rank": 170,
+    "text_only_top1": "glider_airplane"
+  },
+  {
+    "label": "grasshopper",
+    "source": "complete/grasshopper/grasshopper (596).jpg",
+    "sha256": "a05a32c9278910c40a13dd5667a7c2e283529dacb2c6025452fc13f0a13e964e",
+    "top3": [
+      "horse",
+      "cow",
+      "dog"
+    ],
+    "rank": 545,
+    "text_only_top1": "cow"
+  },
+  {
+    "label": "grasshopper",
+    "source": "complete/grasshopper/grasshopper (402).jpg",
+    "sha256": "0a1f8e62f417b274091f9694b731ea5a9f6ba66b46f5edd644643f6655377646",
+    "top3": [
+      "horse",
+      "chair",
+      "dog"
+    ],
+    "rank": 414,
+    "text_only_top1": "chair"
+  },
+  {
+    "label": "chicken",
+    "source": "complete/chicken/chicken (231).jpg",
+    "sha256": "075585b04db68cbed9aba77f6d0b5ef4992c2be37f51c3708bdc0bf33d096b5f",
+    "top3": [
+      "chicken",
+      "goose",
+      "dodo"
+    ],
+    "rank": 1,
+    "text_only_top1": "turkey"
+  },
+  {
+    "label": "chicken",
+    "source": "complete/chicken/chicken (515).jpg",
+    "sha256": "cca6c5006c80c87011c9d97e78ca07f1bee111ed28e331d26d057a4beb9e9b0f",
+    "top3": [
+      "chicken",
+      "goose",
+      "duck"
+    ],
+    "rank": 1,
+    "text_only_top1": "chicken_drumstick"
+  },
+  {
+    "label": "chicken",
+    "source": "complete/chicken/chicken (27).jpg",
+    "sha256": "f3757641583d87fbbd2093e056abd2dadbb5f015d86357337e86d272af215d85",
+    "top3": [
+      "chicken",
+      "goose",
+      "duck"
+    ],
+    "rank": 1,
+    "text_only_top1": "seagull"
+  },
+  {
+    "label": "chicken",
+    "source": "complete/chicken/chicken (996).jpg",
+    "sha256": "b5f7ab18a5c5f1ca4c7daee1547b48b61efe7b2b2ca46e3a0f8fae54117d60ab",
+    "top3": [
+      "chicken",
+      "duck",
+      "goose"
+    ],
+    "rank": 1,
+    "text_only_top1": "duck"
+  },
+  {
+    "label": "chicken",
+    "source": "complete/chicken/chicken (73).jpg",
+    "sha256": "b2b52999d56a1352ee22066809d727d83ebaa97b4a002ff2e12dd2da81b79389",
+    "top3": [
+      "goose",
+      "duck",
+      "chicken"
+    ],
+    "rank": 3,
+    "text_only_top1": "duck"
+  },
+  {
+    "label": "chicken",
+    "source": "complete/chicken/chicken (496).jpg",
+    "sha256": "8719a32061c68204bd608f31851b3f820d6ec2ca60b1704d0aaad18f21558499",
+    "top3": [
+      "goose",
+      "chicken",
+      "duck"
+    ],
+    "rank": 2,
+    "text_only_top1": "chicken"
+  },
+  {
+    "label": "goose",
+    "source": "complete/goose/goose (37).jpg",
+    "sha256": "e62cf312d2e80a9fee8ec2ea1491cb9e65d293b22d3947e20d90a4c20702a2bc",
+    "top3": [
+      "goose",
+      "duck",
+      "swan"
+    ],
+    "rank": 1,
+    "text_only_top1": "duck"
+  },
+  {
+    "label": "goose",
+    "source": "complete/goose/goose (111).jpg",
+    "sha256": "fd83ceb68fd106435efda571c388959550ef6ad21ed819bba45719cb93b04df4",
+    "top3": [
+      "goose",
+      "snake",
+      "duck"
+    ],
+    "rank": 1,
+    "text_only_top1": "snake"
+  },
+  {
+    "label": "goose",
+    "source": "complete/goose/goose (193).jpg",
+    "sha256": "40545bf63fe531b811b6c12d1441fef9b2af27f25efd1de74a93bf96b5a21fec",
+    "top3": [
+      "goose",
+      "duck",
+      "chicken"
+    ],
+    "rank": 1,
+    "text_only_top1": "goose"
+  },
+  {
+    "label": "goose",
+    "source": "complete/goose/goose (317).jpg",
+    "sha256": "ba3d6db21bba61084c9de9f8fa01ebdfb6719603bd340ab3cbff96b81eb6f6cc",
+    "top3": [
+      "goose",
+      "duck",
+      "swan"
+    ],
+    "rank": 1,
+    "text_only_top1": "duck"
+  },
+  {
+    "label": "goose",
+    "source": "complete/goose/goose (161).jpg",
+    "sha256": "25ba73f40503a0c50f9d8abb54308a3d49e273b018790683bdf7d4dd04295a54",
+    "top3": [
+      "snake",
+      "goose",
+      "dragon"
+    ],
+    "rank": 2,
+    "text_only_top1": "snake"
+  },
+  {
+    "label": "goose",
+    "source": "complete/goose/goose (819).jpg",
+    "sha256": "cdc7dec6db9f103be4aff5e08f79fca06bab4176746d6a5a47707a149456dc13",
+    "top3": [
+      "foot",
+      "boot",
+      "leg"
+    ],
+    "rank": 187,
+    "text_only_top1": "foot"
+  },
+  {
+    "label": "ostrich",
+    "source": "complete/ostrich/ostrich (216).jpg",
+    "sha256": "d71a9022f7036ba35bd9c315d9e24b4601ed873c5c9a3d756ae99cf8de7abeb2",
+    "top3": [
+      "goose",
+      "dodo",
+      "duck"
+    ],
+    "rank": 4,
+    "text_only_top1": "dodo"
+  },
+  {
+    "label": "ostrich",
+    "source": "complete/ostrich/ostrich (79).jpg",
+    "sha256": "c8ed61f68b67e53f087ce67dd8229545e0db6e7be464da20656017252ad8cc11",
+    "top3": [
+      "chicken",
+      "turtle",
+      "cat"
+    ],
+    "rank": 28,
+    "text_only_top1": "snail"
+  },
+  {
+    "label": "ostrich",
+    "source": "complete/ostrich/ostrich (235).jpg",
+    "sha256": "12aa220930bf010204d907162dfecaf2d470b91e89b22d08b633c287ce37048d",
+    "top3": [
+      "chicken",
+      "goose",
+      "duck"
+    ],
+    "rank": 23,
+    "text_only_top1": "dodo"
+  },
+  {
+    "label": "ostrich",
+    "source": "complete/ostrich/ostrich (737).jpg",
+    "sha256": "e037decc42848c6526d2800820b424b7bb70eb290862e8501afa4676d753479e",
+    "top3": [
+      "goose",
+      "duck",
+      "chicken"
+    ],
+    "rank": 18,
+    "text_only_top1": "goose"
+  },
+  {
+    "label": "ostrich",
+    "source": "complete/ostrich/ostrich (864).jpg",
+    "sha256": "9c8c2b75cdb540c872666c587f4a399d83cd109b5e64986d8f9b402de0ef49a8",
+    "top3": [
+      "chicken",
+      "fish",
+      "hand"
+    ],
+    "rank": 181,
+    "text_only_top1": "pork_knuckle"
+  },
+  {
+    "label": "ostrich",
+    "source": "complete/ostrich/ostrich (6).jpg",
+    "sha256": "2eed87835bfd692f852ddeb7cf2dd4714c58222e5b3ee68b5e3c57eb460b298c",
+    "top3": [
+      "fish",
+      "turtle",
+      "chicken"
+    ],
+    "rank": 52,
+    "text_only_top1": "shrimp"
+  },
+  {
+    "label": "wrench",
+    "source": "complete/wrench/wrench (384).jpg",
+    "sha256": "5a99e53301f7b1874acf362d5ad20808ecc4ce62b58d8d534e61fcd2c89a358f",
+    "top3": [
+      "wrench",
+      "anchor",
+      "knife"
+    ],
+    "rank": 1,
+    "text_only_top1": "wrench"
+  },
+  {
+    "label": "wrench",
+    "source": "complete/wrench/wrench (799).jpg",
+    "sha256": "f9dab8fc6ebec837af4f9f14a45423402d087c2074bf51575c36931f27246c61",
+    "top3": [
+      "car",
+      "bicycle",
+      "book"
+    ],
+    "rank": 52,
+    "text_only_top1": "windshield_wiper"
+  },
+  {
+    "label": "wrench",
+    "source": "complete/wrench/wrench (275).jpg",
+    "sha256": "f12a87c2c82390e9c9d4d937b67356f501aa8808796c84484645a1e9cfb4f95a",
+    "top3": [
+      "fish",
+      "dinosaur",
+      "snake"
+    ],
+    "rank": 59,
+    "text_only_top1": "gecko"
+  },
+  {
+    "label": "wrench",
+    "source": "complete/wrench/wrench (876).jpg",
+    "sha256": "552f500639c74c5be8f854e0dad733eb64c94ea10ce13d0951588cc487917571",
+    "top3": [
+      "key",
+      "wrench",
+      "guitar"
+    ],
+    "rank": 2,
+    "text_only_top1": "pitchfork"
+  },
+  {
+    "label": "wrench",
+    "source": "complete/wrench/wrench (15).jpg",
+    "sha256": "8b4c11e4c9f948c30b7330105a4e8f0d64a7542d83f86232239e29e1efbd79ef",
+    "top3": [
+      "wrench",
+      "dog",
+      "sword"
+    ],
+    "rank": 1,
+    "text_only_top1": "wrench"
+  },
+  {
+    "label": "wrench",
+    "source": "complete/wrench/wrench (612).jpg",
+    "sha256": "abc33f73825a11c8e942f51f838bc1d71c419a6840145bd0ff7066db60b94528",
+    "top3": [
+      "wrench",
+      "key",
+      "anchor"
+    ],
+    "rank": 1,
+    "text_only_top1": "wrench"
+  },
+  {
+    "label": "banjo",
+    "source": "complete/banjo/banjo (345).jpg",
+    "sha256": "bf57a1c6b543284f1019c6be3122cf592fa3b889df6e94584c19ddd02b4974bc",
+    "top3": [
+      "wrench",
+      "hammer",
+      "key"
+    ],
+    "rank": 22,
+    "text_only_top1": "pipe_wrench"
+  },
+  {
+    "label": "banjo",
+    "source": "complete/banjo/banjo (437).jpg",
+    "sha256": "422c6fe744508d4818be4133ee0c34fb4ae4104c2ef0e98298e4d662e2411887",
+    "top3": [
+      "sword",
+      "wrench",
+      "key"
+    ],
+    "rank": 51,
+    "text_only_top1": "steering_wheel"
+  },
+  {
+    "label": "banjo",
+    "source": "complete/banjo/banjo (920).jpg",
+    "sha256": "e39879634d8e97b5a4fed7f595a741982fe4addc1b190d52698216604df931ca",
+    "top3": [
+      "car",
+      "motorcycle",
+      "airplane"
+    ],
+    "rank": 789,
+    "text_only_top1": "jet_ski"
+  },
+  {
+    "label": "banjo",
+    "source": "complete/banjo/banjo (834).jpg",
+    "sha256": "434cd14c0e32062a94e678e3fc0a2ea3c466f0761b40cff4ae473fecceed2548",
+    "top3": [
+      "wheelchair",
+      "stethoscope",
+      "microscope"
+    ],
+    "rank": 24,
+    "text_only_top1": "basketball_hoop"
+  },
+  {
+    "label": "banjo",
+    "source": "complete/banjo/banjo (785).jpg",
+    "sha256": "89dfc38ba314f37e4372c9c844c80c63af4f0b983db9dad038cec1210d244d39",
+    "top3": [
+      "trumpet",
+      "guitar",
+      "megaphone"
+    ],
+    "rank": 102,
+    "text_only_top1": "trumpet"
+  },
+  {
+    "label": "banjo",
+    "source": "complete/banjo/banjo (966).jpg",
+    "sha256": "a5cf583dc56523f67a3b34dd920e0c76c3799510226fa9465a2013b707211cd5",
+    "top3": [
+      "printer",
+      "fountain",
+      "submarine"
+    ],
+    "rank": 596,
+    "text_only_top1": "lawn_sprinkler"
+  },
+  {
+    "label": "eagle",
+    "source": "complete/eagle/eagle (764).jpg",
+    "sha256": "a6a1a23838a27aa8bdaaf3b5699669aa827710fb35e4a1a7c604fb7a8fc12312",
+    "top3": [
+      "deer",
+      "cat",
+      "fox"
+    ],
+    "rank": 20,
+    "text_only_top1": "deer"
+  },
+  {
+    "label": "eagle",
+    "source": "complete/eagle/eagle (964).jpg",
+    "sha256": "e457d13f93330349d4fb69a111bff06f72e1a65dd3fda7eb711d54c758480873",
+    "top3": [
+      "eagle",
+      "griffin",
+      "owl"
+    ],
+    "rank": 1,
+    "text_only_top1": "kiwi_bird"
+  },
+  {
+    "label": "eagle",
+    "source": "complete/eagle/eagle (592).jpg",
+    "sha256": "c3b96099cc12919bea807d29c29114b25df887832f332a29a69fb55f36138773",
+    "top3": [
+      "goose",
+      "chicken",
+      "duck"
+    ],
+    "rank": 4,
+    "text_only_top1": "goose"
+  },
+  {
+    "label": "eagle",
+    "source": "complete/eagle/eagle (302).jpg",
+    "sha256": "29b94c5a76f60145cac0811c39dd3f98a3c9a766cef1e39fed8f7b5161cdc2f2",
+    "top3": [
+      "eagle",
+      "dragon",
+      "chicken"
+    ],
+    "rank": 1,
+    "text_only_top1": "griffin"
+  },
+  {
+    "label": "eagle",
+    "source": "complete/eagle/eagle (137).jpg",
+    "sha256": "0db06a4b3eccd85df71c7219d74a094a06a7d99f1d9b38ccb514dd79f9684f91",
+    "top3": [
+      "eagle",
+      "dragon",
+      "owl"
+    ],
+    "rank": 1,
+    "text_only_top1": "griffin"
+  },
+  {
+    "label": "eagle",
+    "source": "complete/eagle/eagle (826).jpg",
+    "sha256": "0c8e0e4fb31c62dc235ee5575dd5138e9616ed2ca16af3451cb16fd4985b7af9",
+    "top3": [
+      "eagle",
+      "penguin",
+      "dolphin"
+    ],
+    "rank": 1,
+    "text_only_top1": "kiwi_bird"
+  },
+  {
+    "label": "forklift",
+    "source": "complete/forklift/forklift (216).jpg",
+    "sha256": "f979dec378be2a2a2677d09ffb30526c444da234195f8368eeebe0f725cd3d8f",
+    "top3": [
+      "forklift",
+      "truck",
+      "tractor"
+    ],
+    "rank": 1,
+    "text_only_top1": "forklift"
+  },
+  {
+    "label": "forklift",
+    "source": "complete/forklift/forklift (161).jpg",
+    "sha256": "051ee50643a3f7ec071cfff31c5538cd2a0c4e900835d1d51b99e2d7f01352a9",
+    "top3": [
+      "forklift",
+      "truck",
+      "tractor"
+    ],
+    "rank": 1,
+    "text_only_top1": "hand_truck"
+  },
+  {
+    "label": "forklift",
+    "source": "complete/forklift/forklift (672).jpg",
+    "sha256": "e640ad99c13e1400a2e059844ca21879d0bd00072462a79e5c16bd44d965addd",
+    "top3": [
+      "forklift",
+      "wheelchair",
+      "truck"
+    ],
+    "rank": 1,
+    "text_only_top1": "baby_stroller"
+  },
+  {
+    "label": "forklift",
+    "source": "complete/forklift/forklift (905).jpg",
+    "sha256": "03adc3b4a799b23a605c6fc45a8807fb35afd9644ab6e9f678353f027b7cdb3d",
+    "top3": [
+      "truck",
+      "forklift",
+      "bus"
+    ],
+    "rank": 2,
+    "text_only_top1": "hand_truck"
+  },
+  {
+    "label": "forklift",
+    "source": "complete/forklift/forklift (79).jpg",
+    "sha256": "f07a2fad70b4453b98e0fb5fb5d7c42c230400013c756d5165528eee4fd42895",
+    "top3": [
+      "forklift",
+      "truck",
+      "excavator"
+    ],
+    "rank": 1,
+    "text_only_top1": "hand_truck"
+  },
+  {
+    "label": "forklift",
+    "source": "complete/forklift/forklift (338).jpg",
+    "sha256": "7bd946ff9de68ad17dc58894dcd828df4451a0e4c57347abb4ab0e96e2e96e54",
+    "top3": [
+      "forklift",
+      "truck",
+      "bus"
+    ],
+    "rank": 1,
+    "text_only_top1": "truck"
+  },
+  {
+    "label": "tulip",
+    "source": "complete/tulip/tulip (457).jpg",
+    "sha256": "7f869ec1df872e571df7e28664e936ff395d7d8ec39459f0dcc1bf4e5ba812b2",
+    "top3": [
+      "cat",
+      "tooth",
+      "fish"
+    ],
+    "rank": 39,
+    "text_only_top1": "mouth"
+  },
+  {
+    "label": "tulip",
+    "source": "complete/tulip/tulip (356).jpg",
+    "sha256": "d4a0f7fde9b335b74cffb5d9f7add7034706cf420b4911964104204a0e3ec303",
+    "top3": [
+      "sailboat",
+      "anchor",
+      "flower"
+    ],
+    "rank": 17,
+    "text_only_top1": "anchor"
+  },
+  {
+    "label": "tulip",
+    "source": "complete/tulip/tulip (968).jpg",
+    "sha256": "6f85f57850efe560248bfedb2eea896d779114066c79ee26f438a6133aa424b8",
+    "top3": [
+      "speedboat",
+      "whale",
+      "dolphin"
+    ],
+    "rank": 192,
+    "text_only_top1": "jet_ski"
+  },
+  {
+    "label": "tulip",
+    "source": "complete/tulip/tulip (58).jpg",
+    "sha256": "46ded471085cf0d28ed708f5f09d1e367de6c81bc473952d82538effaeceb612",
+    "top3": [
+      "mushroom",
+      "hamburger",
+      "sandwich"
+    ],
+    "rank": 191,
+    "text_only_top1": "mushroom"
+  },
+  {
+    "label": "tulip",
+    "source": "complete/tulip/tulip (974).jpg",
+    "sha256": "f7dcf13b8a5bcdf032d51420b6ce7125b5e675cd76dd084333963000ab46b0cc",
+    "top3": [
+      "whale",
+      "fish",
+      "airplane"
+    ],
+    "rank": 178,
+    "text_only_top1": "ufo"
+  },
+  {
+    "label": "tulip",
+    "source": "complete/tulip/tulip (171).jpg",
+    "sha256": "5d4e1b71254279ecdb995e7d78fa8516f2fafba8a7ed4deb3b29e1e2cb8541dd",
+    "top3": [
+      "flower",
+      "hat",
+      "tree"
+    ],
+    "rank": 5,
+    "text_only_top1": "hat"
+  }
+]

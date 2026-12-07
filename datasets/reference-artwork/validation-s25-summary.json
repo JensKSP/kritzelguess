@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-07",
+  "device": "Samsung Galaxy S25 (SM-S931B)",
+  "model_sha256": "36b584cbeedc2b1e56073ef35c5d79c5889d9cb6d734e25135ebbb9c61a6b461",
+  "artwork_sha256": "7d2469592e3836e5b80ff9cd979d4cbbafad2bc4e61c41f874723293614e8958",
+  "native_vectors_sha256": "b930b04e82ba82d56db4b6fc451d2503d266faf0a78c85e2046d8b7b77276416",
+  "threshold": 0.8,
+  "full_output_classes": 345,
+  "total": 1076,
+  "supported": 318,
+  "unsupported": 758,
+  "recognized": 158,
+  "correct_top1": 161,
+  "whole_model_inputs": 1040,
+  "too_complex_for_whole_model_input": 36,
+  "core_recognized": 149,
+  "human_quality_status": "not yet validated by human study",
+  "scope": "One frozen reference per concept; not player drawing accuracy."
+}

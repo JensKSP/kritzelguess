@@ -1,0 +1,157 @@
+# Experimental prompts for a 500-category TinyCLIP evaluation, not a validated game catalogue.
+# SPDX-License-Identifier: MIT
+accordion
+tuba
+pretzel
+lederhosen
+acorn
+anchor
+apron
+avocado
+baby bottle
+bagpipes
+baguette
+balcony
+ballerina
+balloon
+bamboo
+barbecue grill
+barrel
+bell
+blender
+bowling pin
+boxing glove
+bread roll
+bunk bed
+butter
+cable car
+camera tripod
+camping stove
+can opener
+caravan
+carousel
+cash register
+cauldron
+chain
+chainsaw
+cherry
+chessboard
+chess knight
+chimney
+circuit board
+clam
+coat hanger
+coffee machine
+corkscrew
+corn cob
+crane
+credit card
+croissant
+cupcake
+curtain
+desk
+dice
+doorknob
+doormat
+drawbridge
+electric kettle
+electric scooter
+escalator
+excavator
+ferris wheel
+fire extinguisher
+fireworks
+fishing rod
+fishing net
+flag
+flute
+fountain
+funnel
+garlic
+gas pump
+gear
+globe
+glove
+gong
+grater
+greenhouse
+hair dryer
+hammock
+handcuffs
+harmonica
+harvester
+hay bale
+horseshoe
+ice skates
+igloo
+ink bottle
+iron
+jackhammer
+jellyfish
+joystick
+jump rope
+kebab
+kite
+kiwi fruit
+ladybug
+lasso
+leek
+lemon
+lettuce
+lifebuoy
+light switch
+loupe
+mango
+maracas
+medal
+metronome
+microscope
+mixer
+mortar and pestle
+ninja
+nutcracker
+oar
+obelisk
+origami crane
+ostrich
+otter
+padlock
+palette
+paper plane
+peach
+peacock
+pelican
+pepper
+periscope
+phonograph
+pine cone
+pirate
+pirate hat
+piston
+planet
+pomegranate
+prism
+pyramid
+quill
+ravioli
+ribbon
+rice bowl
+rocket
+rolling pin
+rowing machine
+rubber duck
+saddle
+salt shaker
+samurai
+satellite
+scales
+screw
+sewing machine
+shield
+shopping cart
+shuttlecock
+ski lift
+sled
+slot machine
+snow globe
+soap

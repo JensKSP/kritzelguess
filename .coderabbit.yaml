@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: de-DE
+reviews:
+  profile: chill
+  auto_review:
+    enabled: true
+    drafts: true
+  path_filters:
+    - "!**/*.png"
+    - "!**/*.onnx"
+    - "!**/*.bin"
+    - "!**/*.xlsx"
+    - "!**/*.zip"

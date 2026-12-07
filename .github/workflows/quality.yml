@@ -1,0 +1,53 @@
+name: Language and security checks
+on: workflow_call
+permissions:
+  contents: read
+
+jobs:
+  language:
+    name: Translations and spelling
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 tools/check_translations.py
+      - name: Check spelling in all six languages
+        run: |
+          cd "$RUNNER_TEMP"
+          curl --retry 3 -fsSLo LanguageTool.zip https://languagetool.org/download/LanguageTool-6.6.zip
+          echo '53600506b399bb5ffe1e4c8dec794fd378212f14aaf38ccef9b6f89314d11631  LanguageTool.zip' | sha256sum --check
+          unzip -q LanguageTool.zip
+          python3 "$GITHUB_WORKSPACE/tools/check_spelling.py" "$RUNNER_TEMP/LanguageTool-6.6/languagetool-commandline.jar"
+
+  security:
+    name: CodeQL (${{ matrix.language }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [java-kotlin, actions, python]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - if: matrix.language == 'java-kotlin'
+        uses: ./.github/actions/android
+      - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.language == 'java-kotlin' && 'manual' || 'none' }}
+          queries: security-extended
+      - if: matrix.language == 'java-kotlin'
+        run: ./gradlew --no-daemon --no-build-cache :KritzelGuess:compileDebugKotlin
+      - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          category: /language:${{ matrix.language }}
+          output: ${{ runner.temp }}/codeql-results
+      - name: Enforce high and critical findings
+        run: python3 tools/check_security_results.py "$RUNNER_TEMP/codeql-results"

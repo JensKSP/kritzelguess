@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT
+See LICENSE in the project root for the full license text.
+-->
+<resources>
+    <string name="privacy_title">隐私政策</string>
+    <string name="privacy_policy">生效日期：2026年12月6日\n\nKritzelGuess由Jens Köhler开发。隐私与支持联系邮箱：jens+kritzelguess@koehler-speyer.de。\n\n离线游玩\n绘画通过应用内置的 ViTamin-S 识别模型在本机处理。绘画和预测不会发送给我们或其他公司，也不会用于训练模型。本应用没有联网权限、广告、分析或跟踪SDK、购买功能及在线账号。\n\n设备上的数据\nKritzelGuess在应用私有存储中保存昵称、玩家人数、排行榜、游戏详情以及音乐、语言和自动进入下一轮的设置。使用昵称即可，请勿输入真实姓名或其他个人信息。绘画及回合记录只在游戏会话内存中保留，不保存为图片。共用同一设备的人可以看到已保存的昵称和成绩。\n\n保存、备份与删除\n昵称、成绩及设置会保留至清除应用数据或卸载应用。删除时请打开Android设置、应用、KritzelGuess、存储，然后选择清除数据。这会重置本机进度和设置。放弃会话或应用进程结束时，临时绘画会消失。应用数据不参与Android云备份或设备迁移。我们没有可恢复或删除的服务器副本。\n\n儿童\n所有玩家均采用相同的离线数据处理方式。本应用不收集或传输儿童的绘画和姓名。家长或监护人可按上述方法删除本机数据。\n\n联系我们\n发送邮件时，邮件服务商会将你的地址及内容发送给我们。我们仅用于回复请求和解决问题。请勿发送敏感信息。除法律要求保留外，不再需要的支持邮件会被删除。\n\nGoogle Play与Android\nGoogle Play和Android可能按各自的隐私政策独立处理数据，以分发、更新和保护应用。本政策描述KritzelGuess自身的数据处理方式。\n\n变更\n如应用的数据处理方式发生变化，我们会更新本政策及生效日期。</string>
+</resources>

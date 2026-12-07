@@ -1,0 +1,474 @@
+{
+  "classes": 1050,
+  "pilot": [
+    "balloon",
+    "heart",
+    "mirror",
+    "volcano",
+    "cheese",
+    "corn_on_the_cob",
+    "microscope",
+    "refrigerator",
+    "wardrobe",
+    "printer",
+    "pencil_sharpener",
+    "thermometer",
+    "avocado",
+    "wheelchair",
+    "pumpkin",
+    "grasshopper",
+    "chicken",
+    "goose",
+    "ostrich",
+    "wrench",
+    "banjo",
+    "eagle",
+    "forklift",
+    "tulip"
+  ],
+  "groups": {
+    "easy": [
+      "balloon",
+      "heart",
+      "mirror",
+      "volcano",
+      "cheese",
+      "corn_on_the_cob"
+    ],
+    "medium": [
+      "microscope",
+      "refrigerator",
+      "wardrobe",
+      "printer",
+      "pencil_sharpener",
+      "thermometer",
+      "avocado",
+      "wheelchair",
+      "pumpkin",
+      "grasshopper",
+      "chicken",
+      "goose",
+      "ostrich"
+    ],
+    "difficult": [
+      "wrench",
+      "banjo",
+      "eagle",
+      "forklift",
+      "tulip"
+    ]
+  },
+  "development_symbols": [
+    {
+      "id": "balloon",
+      "source": "tabler/balloon",
+      "input_sha256": "5db1934c18733e465965ab2bfbcb5bfc94b0a5860c5da686b94e61b83efac8ec"
+    },
+    {
+      "id": "balloon",
+      "source": "lucide/balloon",
+      "input_sha256": "b15e21d173a881bc2bfe764cb938783f0413bdeb777af13e7cb6c3d63faf40b2"
+    },
+    {
+      "id": "balloon",
+      "source": "openmoji/balloon",
+      "input_sha256": "942e4e40d7be2ce9d84b52a842969c26f7f7807936aef1623235e9f152bfbe5b"
+    },
+    {
+      "id": "balloon",
+      "source": "mulberry/balloon",
+      "input_sha256": "5fc96b1178db05de9ea70cf23d75be1297373806fc16da99fd7119dcd2ccc001"
+    },
+    {
+      "id": "heart",
+      "source": "tabler/heart",
+      "input_sha256": "340d05577f1cb3e97a0e35154f3f2dd3c48406a28cec97aa3e4685c31f90a421"
+    },
+    {
+      "id": "heart",
+      "source": "lucide/heart",
+      "input_sha256": "84becfe6df5a00baa0a5a60634597191f2c28d9b4f78acbca6258079ee6eac8d"
+    },
+    {
+      "id": "heart",
+      "source": "mulberry/heart",
+      "input_sha256": "acc1625d7bcaa65039617164ab490543c262121134b72cd65116e300d27a546f"
+    },
+    {
+      "id": "mirror",
+      "source": "openmoji/mirror",
+      "input_sha256": "09603fba0c472918fe99d8372c95121ab5bb4f24b9913e842d6368d3c4f1805a"
+    },
+    {
+      "id": "mirror",
+      "source": "mulberry/mirror",
+      "input_sha256": "1ab104b1d24968c269b0863e639ef119b91086f453bafe86c5eadcbe68fd9f9c"
+    },
+    {
+      "id": "mirror",
+      "source": "lucide/mirror-round",
+      "input_sha256": "b3750a3577606720971b6d4bca0a44ac4a5229687e17058a5b7cd324460901df"
+    },
+    {
+      "id": "mirror",
+      "source": "lucide/mirror-rectangular",
+      "input_sha256": "0178b3b29ed969180c0b4177afa9221808afcefb938d077eb079b9877797feec"
+    },
+    {
+      "id": "mirror",
+      "source": "game-icons/mirror-mirror",
+      "input_sha256": "571dda6c220e8c501d9a2fcde306b399313ab0e4e1132c464ace6073c753b379"
+    },
+    {
+      "id": "volcano",
+      "source": "tabler/volcano",
+      "input_sha256": "6332aa8d1ecc9174beb9676ec233b7b4192d78eb76751fd58f9ff0702288058d"
+    },
+    {
+      "id": "volcano",
+      "source": "game-icons/volcano",
+      "input_sha256": "48f5736ceec5fba74a9f8e637628b33afa74afdaff54db1d5ab78f089c4145f2"
+    },
+    {
+      "id": "volcano",
+      "source": "openmoji/volcano",
+      "input_sha256": "3dfc57ad99a4cd6b802083d77bd29805fb6421f4d520ff16bcbe7c386e469ef6"
+    },
+    {
+      "id": "volcano",
+      "source": "game-icons/smoking-volcano",
+      "input_sha256": "8b3cd9159c995ddb243c29834da830d30b242882e7fa2d9290cf708e853e95e1"
+    },
+    {
+      "id": "cheese",
+      "source": "tabler/cheese",
+      "input_sha256": "d5147e750a9415ea43dde23708c72ec82b7e447d1860e4363934e34f10b992e7"
+    },
+    {
+      "id": "cheese",
+      "source": "lucide/cheese",
+      "input_sha256": "bf5538659c020c67c5641cf001cd52832c165bf8f7af1b112a41e85c12860043"
+    },
+    {
+      "id": "cheese",
+      "source": "mulberry/cheese",
+      "input_sha256": "d5be81b72d2ad5a5dbbae47e84014f31e72f102fbfa5885e906709ffe7ae6fb8"
+    },
+    {
+      "id": "cheese",
+      "source": "game-icons/cheese-wedge",
+      "input_sha256": "6fbe5f0bc9761cd3c6ffc2a3f5fd361ff67bc4d0ee5c64da34ff136f21e4b54d"
+    },
+    {
+      "id": "cheese",
+      "source": "openmoji/cheese-wedge",
+      "input_sha256": "ef9a3e08a7227502ec511227d0f9a3978aabac2f236ea758523de9ef631a62b6"
+    },
+    {
+      "id": "corn_on_the_cob",
+      "source": "openmoji/ear-of-corn",
+      "input_sha256": "9e9c80aac367f1e389bea6ec402ff7fd10b28842c3eab7fd6ecce2a94334d0ab"
+    },
+    {
+      "id": "corn_on_the_cob",
+      "source": "game-icons/corn",
+      "input_sha256": "12e3a93821982c7af53fd904a4b4564f1a44fee5e3f74726fccce9977f6f10c6"
+    },
+    {
+      "id": "microscope",
+      "source": "tabler/microscope",
+      "input_sha256": "d1fafbfc65e9ef6e1d4ad7dab65788077fd1d230fa7558e01f6fa8f80fc93e9c"
+    },
+    {
+      "id": "microscope",
+      "source": "lucide/microscope",
+      "input_sha256": "b14cb4c461152ef1232c112dcf38cec92fcebf505d4b9630351d15617a4b8c01"
+    },
+    {
+      "id": "microscope",
+      "source": "game-icons/microscope",
+      "input_sha256": "96ff73fc875de09af4c19d59f2cafd72ffc0e650c0efb5f843200534478677b8"
+    },
+    {
+      "id": "microscope",
+      "source": "openmoji/microscope",
+      "input_sha256": "2bd9dac82d8b9430b90c9ea331bf0d428ac9f558298c3e485e741babc510c5ed"
+    },
+    {
+      "id": "microscope",
+      "source": "mulberry/microscope",
+      "input_sha256": "182236e00e9342c1ce83cbd8b6fe54e7855aed744d66fe8e32abd51cbecca5e0"
+    },
+    {
+      "id": "refrigerator",
+      "source": "lucide/refrigerator",
+      "input_sha256": "754c5bea74b7a33fea94669b51b0d1d6d4f6ff5457c95a24abb2c5bb4e237a23"
+    },
+    {
+      "id": "refrigerator",
+      "source": "tabler/fridge",
+      "input_sha256": "0f32e49de5b8b8acf5891f57d57fdc1c189ab80c4a3d75f67c00665d8971fbcb"
+    },
+    {
+      "id": "refrigerator",
+      "source": "game-icons/fridge",
+      "input_sha256": "c25ed81eb80d4f7b483f2dcd5844921460fa22204156a4605f3bb435c886990e"
+    },
+    {
+      "id": "refrigerator",
+      "source": "mulberry/fridge",
+      "input_sha256": "12664a7253f6e13eb4785cb75a47d7274fad7bfef315a99ec55b86298c9f4e7e"
+    },
+    {
+      "id": "wardrobe",
+      "source": "mulberry/wardrobe",
+      "input_sha256": "316e4055075343b36abdeea01c1ee6ccabbac8a81f6ebf11519f69d2605a7be9"
+    },
+    {
+      "id": "printer",
+      "source": "tabler/printer",
+      "input_sha256": "e984eff80445a1f3e70805a740ca993783a490acb5e3796663b45903b6b5ff7b"
+    },
+    {
+      "id": "printer",
+      "source": "lucide/printer",
+      "input_sha256": "87fa0618ec7b0abeb6419550da63289e1546e2715fbc3da17c28ddb9eac26b5b"
+    },
+    {
+      "id": "printer",
+      "source": "openmoji/printer",
+      "input_sha256": "2a49335018b870399ddfae3ed890c768af7b9658761148e2509e9c19e44d1a3a"
+    },
+    {
+      "id": "printer",
+      "source": "mulberry/printer",
+      "input_sha256": "0ec382cdda1fc64db26b18d13db9f4c73d4a8a5dcb76c3cc19782eef458ef25e"
+    },
+    {
+      "id": "pencil_sharpener",
+      "source": "mulberry/pencil_sharpener",
+      "input_sha256": "a254c2393cb62f643e5f8e9922b995a4d950618bf9e583eb45d1e9a75ec09342"
+    },
+    {
+      "id": "pencil_sharpener",
+      "source": "mulberry/pencil_sharpener_2",
+      "input_sha256": "75b903002e763ac59b63dd3a02bf9ed6cfc68ccb73d43bd208cda93d68c17fb7"
+    },
+    {
+      "id": "thermometer",
+      "source": "tabler/thermometer",
+      "input_sha256": "3f55b5b377dbb431cd54726aacd816ab5f912dc8d73873f9768b6cb3d8cee3c6"
+    },
+    {
+      "id": "thermometer",
+      "source": "lucide/thermometer",
+      "input_sha256": "87f138cafff6e10297e154e66fd4f5eb85fba12ab3b56f7c7cd223bbe3bd407b"
+    },
+    {
+      "id": "thermometer",
+      "source": "openmoji/thermometer",
+      "input_sha256": "d927a0b585dc0a9cc22a82a54029ffd171007eab286ece637df39587016f6464"
+    },
+    {
+      "id": "thermometer",
+      "source": "mulberry/thermometer",
+      "input_sha256": "415c4b3698cfe191d6ef5ee9a425293f04243ef2d5e27a704dbcd12432920222"
+    },
+    {
+      "id": "thermometer",
+      "source": "openmoji/clinical-thermometer",
+      "input_sha256": "b1ad469dea47e521898b2a10da00e6ce729136f205c9d1129ebb92cfd5911ffa"
+    },
+    {
+      "id": "thermometer",
+      "source": "game-icons/medical-thermometer",
+      "input_sha256": "e7544812e655948ec10db2b6b5b3785f8fca7a0f974a681409a86cb67ebfc321"
+    },
+    {
+      "id": "avocado",
+      "source": "tabler/avocado",
+      "input_sha256": "0030b7c5fbe5dccbe5b22a256fc7caef8398611640b958c3b7b8362a705977c4"
+    },
+    {
+      "id": "avocado",
+      "source": "lucide/avocado",
+      "input_sha256": "821d8173f1bb240da606f7e3247cbcc9898512dfaeb644a4087c400f5e7f866e"
+    },
+    {
+      "id": "avocado",
+      "source": "game-icons/avocado",
+      "input_sha256": "80b3e8cae618faa7a14de85f07add03cbb597e2db7eb98b0f12715f3867e4ddf"
+    },
+    {
+      "id": "avocado",
+      "source": "openmoji/avocado",
+      "input_sha256": "b5a46dcbc1eadabc6cf8b53dc70bbcbcf3d23613fbd6c103db29764b4f7ed6dc"
+    },
+    {
+      "id": "avocado",
+      "source": "mulberry/avocado",
+      "input_sha256": "7d130dca99f2b58fc6f1bc0d8f3af3e2262b48dd1db9f79d4a1fb5d117d8d06b"
+    },
+    {
+      "id": "wheelchair",
+      "source": "tabler/wheelchair",
+      "input_sha256": "ac7082411fd7efa031e4bd144b3f94b3df555d1bbd36d34b5928c2fdd44bcbdd"
+    },
+    {
+      "id": "wheelchair",
+      "source": "mulberry/wheelchair",
+      "input_sha256": "0a4634f41509abccd5992a40894130119626f18e76a730abb46190a68d482d7b"
+    },
+    {
+      "id": "wheelchair",
+      "source": "openmoji/manual-wheelchair",
+      "input_sha256": "f4a5fa023c337d8e4eda1b7d3746a872d599b01d770e7d52d81dd020926e6bc7"
+    },
+    {
+      "id": "pumpkin",
+      "source": "game-icons/pumpkin",
+      "input_sha256": "a18a37a39c3901c405435c0444b9ab7269a63bb59c88444ef542efa3be15da45"
+    },
+    {
+      "id": "pumpkin",
+      "source": "mulberry/pumpkin",
+      "input_sha256": "8c3e4df85f6d0847417d4238af5b80374f3b999433650a1d09312a280757c9db"
+    },
+    {
+      "id": "pumpkin",
+      "source": "openmoji/jack-o-lantern",
+      "input_sha256": "0ebd47c8d5bdbaf36e9588ee22d34f3ba0ee4476476cbb2872c9d0e41a8646f0"
+    },
+    {
+      "id": "grasshopper",
+      "source": "original/grasshopper",
+      "input_sha256": "1c4305f180ef4ee40924932becaff73a368e26b2dd81ee870c90ed2ef0eb41e4"
+    },
+    {
+      "id": "chicken",
+      "source": "game-icons/chicken",
+      "input_sha256": "dc40118f81b527ceefcfe64bc2612bacc3df5ef279c31d296af0196047c7e3a0"
+    },
+    {
+      "id": "chicken",
+      "source": "openmoji/chicken",
+      "input_sha256": "26c8ceb37ebcad9ce41c0e240f7da225ddb740cb3845034346dd7f2c5be98565"
+    },
+    {
+      "id": "chicken",
+      "source": "mulberry/chicken",
+      "input_sha256": "ed814434c1b44a1dca1ef7d742135d12f2cbbaf8300247eb3e602e3f4beb919e"
+    },
+    {
+      "id": "goose",
+      "source": "game-icons/goose",
+      "input_sha256": "68a0ba8a194ef1a74875c34242a1d103843738f5282436f86164279bb2ff78af"
+    },
+    {
+      "id": "goose",
+      "source": "openmoji/goose",
+      "input_sha256": "d2acda6f0061b901b0145658c537b5bfa13f92020b76e14c9187da0eafb7e6cc"
+    },
+    {
+      "id": "goose",
+      "source": "mulberry/goose",
+      "input_sha256": "c891af1bb3765391e9d07e1ca4714dc03145515490e1d0d3f1017f0e7c98105b"
+    },
+    {
+      "id": "goose",
+      "source": "game-icons/canadian-goose",
+      "input_sha256": "4c128cc3d3ac6af170f96eb65c841d70d06c47f62ba625c80a93b018b6086999"
+    },
+    {
+      "id": "ostrich",
+      "source": "game-icons/ostrich",
+      "input_sha256": "1ca2bcf1adcd2d110089f98718c792b62a461d0be326f2749ca697cbb6061819"
+    },
+    {
+      "id": "ostrich",
+      "source": "mulberry/ostrich",
+      "input_sha256": "d44d9e56c6b3b9737a36f56700f6b088273ada9a89c3e9528df0441fbfb7a331"
+    },
+    {
+      "id": "wrench",
+      "source": "lucide/wrench",
+      "input_sha256": "749c9eea0b610b6e0f83fb3e2acae441a6b2a7d93ca746e7dcfce2bcfe15f004"
+    },
+    {
+      "id": "wrench",
+      "source": "game-icons/wrench",
+      "input_sha256": "75ab4fa692268d000270ad5084061b9cc34c8c5e24a5593011a1058145f4fe75"
+    },
+    {
+      "id": "wrench",
+      "source": "openmoji/wrench",
+      "input_sha256": "c4c80d688e881bb4a6dc562da30fdd84f765b08c8c26b33efa7bf6ceb8f2facd"
+    },
+    {
+      "id": "wrench",
+      "source": "mulberry/wrench",
+      "input_sha256": "121904976b85e9ed1b83dd49317e1fb1c0c2772061158572b0ec30d79c6470d6"
+    },
+    {
+      "id": "wrench",
+      "source": "game-icons/monkey-wrench",
+      "input_sha256": "6dc615e1cf702c469d2484f0b29a280fd8f826de066368d1bcacae5c9ff51c6a"
+    },
+    {
+      "id": "banjo",
+      "source": "game-icons/banjo",
+      "input_sha256": "ab2f8f588361cbe8def1f6a939652e681820472ba493d068f6d58c8d0de07766"
+    },
+    {
+      "id": "banjo",
+      "source": "openmoji/banjo",
+      "input_sha256": "243cd09436eec2d69d87cbcda78ccfe072371b4b57dfd83b48b680236ae33b39"
+    },
+    {
+      "id": "eagle",
+      "source": "openmoji/eagle",
+      "input_sha256": "31d86f2c6c0adc243979b5606cca82addbbd39c8a6834c4a34a9fc70211803d4"
+    },
+    {
+      "id": "eagle",
+      "source": "game-icons/eagle-head",
+      "input_sha256": "b86169985a90190dbb38ab425ef4575526c6e62d9a94833e99fa40ba13765c63"
+    },
+    {
+      "id": "forklift",
+      "source": "tabler/forklift",
+      "input_sha256": "892f3039331167edb0131b530d77e3aeab787341d5598b2bc72bf0d1419511a9"
+    },
+    {
+      "id": "forklift",
+      "source": "lucide/forklift",
+      "input_sha256": "6a716140282404fefc8be191bb060146326155f5bc24a35a35d539f0408d8f04"
+    },
+    {
+      "id": "forklift",
+      "source": "game-icons/forklift",
+      "input_sha256": "ffd0e69981997bf4ddca2ea4f23b8fa3a9333f8609617c38aa51b8d4dd1e839b"
+    },
+    {
+      "id": "tulip",
+      "source": "openmoji/tulip",
+      "input_sha256": "5dab22ac4eba3f8de2bf0d4bda80bef33b0e2bca630c7d6dc62b30bc993aa2f6"
+    },
+    {
+      "id": "tulip",
+      "source": "mulberry/tulip",
+      "input_sha256": "fb075ccf9cb08b32a5eba600e704eebfe678fba7de07b12640fdeb52ee0e37ff"
+    }
+  ],
+  "quickdraw_training": 2970,
+  "control_n": 2970,
+  "control_top1": 795,
+  "control_to_pilot": 248,
+  "control_text_only_top1": 637,
+  "hashes": {
+    "vision.onnx": "8fa56cf03648b938a3b97006edf3d74d5d5725191333b7ee3910d80318d30fc0",
+    "ids.txt": "dce386b8766209b01c7622dadde558f80f8b7eb4eacdefa982fa0e171d71ac23",
+    "weights.bin": "724ec3ef7e6344ff49d45fd451245b337fae7c65e7910b9e4b8bd5548e7fd101",
+    "bias.bin": "eb1444b93eeb999db98ebfad25824102b708fd42d8137599660b5ca2429bba9b"
+  }
+}
