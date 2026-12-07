@@ -10,6 +10,18 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  secrets-scan:
+    name: Nightly Gitleaks scan
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/gitleaks
+
   check:
     name: Nightly Android check
     if: github.ref == 'refs/heads/main'
@@ -66,7 +78,7 @@ jobs:
 
   sign:
     name: Sign and verify APK
-    needs: [check, device]
+    needs: [check, device, secrets-scan]
     runs-on: ubuntu-24.04
     environment: nightly-signing
     outputs:
