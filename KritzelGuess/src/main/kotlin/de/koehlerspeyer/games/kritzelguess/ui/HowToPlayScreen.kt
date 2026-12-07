@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -35,13 +36,20 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
@@ -63,69 +71,124 @@ private const val STEP_TILT_DEGREES = 6f
 private const val WIDE_CARD_RATIO = 1.4f
 private const val WIDE_DOODLE_SHARE = .4f
 
-private data class HelpStep(val number: String, @param:StringRes val title: Int, @param:StringRes val body: Int)
+private data class HelpStep(
+    val number: String,
+    @param:StringRes val title: Int,
+    @param:StringRes val body: Int,
+    val picture: HelpPicture,
+)
 
-private data class HelpGuide(@param:StringRes val intro: Int, val steps: List<HelpStep>)
+private data class Tip(@param:StringRes val title: Int, @param:StringRes val body: Int, val picture: HelpPicture)
+
+private data class HelpGuide(@param:StringRes val intro: Int, val steps: List<HelpStep>) {
+    // Tips are numbered in the order they are listed, as stickers "01", "02", …
+    constructor(
+        @StringRes intro: Int,
+        vararg tips: Tip,
+    ) : this(
+        intro,
+        tips.mapIndexed { index, tip ->
+            HelpStep(
+                number = (index + 1).toString().padStart(2, '0'),
+                title = tip.title,
+                body = tip.body,
+                picture = tip.picture,
+            )
+        },
+    )
+}
 
 private val pointsGuide =
     HelpGuide(
         R.string.help_intro,
-        listOf(
-            HelpStep(number = "01", title = R.string.help_setup_title, body = R.string.help_setup),
-            HelpStep(number = "02", title = R.string.help_draw_title, body = R.string.help_draw),
-            HelpStep(number = "03", title = R.string.help_points_title, body = R.string.help_points),
-            HelpStep(number = "04", title = R.string.help_turns_title, body = R.string.help_turns),
-        ),
+        Tip(title = R.string.help_setup_title, body = R.string.help_setup, picture = HelpPicture.Players),
+        Tip(title = R.string.help_draw_title, body = R.string.help_draw, picture = HelpPicture.Pencil),
+        Tip(title = R.string.help_points_title, body = R.string.help_points, picture = HelpPicture.Stopwatch),
+        Tip(title = R.string.help_turns_title, body = R.string.help_turns, picture = HelpPicture.Trophy),
     )
 
 private val streakGuide =
     HelpGuide(
         R.string.streak_rules,
-        listOf(
-            HelpStep(number = "01", title = R.string.game_mode_setting, body = R.string.streak_help_setup),
-            HelpStep(number = "02", title = R.string.help_draw_title, body = R.string.streak_help_draw),
+        Tip(title = R.string.streak_help_setup_title, body = R.string.streak_help_setup, picture = HelpPicture.Level),
+        Tip(title = R.string.help_draw_title, body = R.string.streak_help_draw, picture = HelpPicture.Pencil),
+        Tip(
+            title = R.string.streak_help_streak_title,
+            body = R.string.streak_help_streak,
+            picture = HelpPicture.Streak,
         ),
+        Tip(title = R.string.streak_help_end_title, body = R.string.streak_help_end, picture = HelpPicture.Trophy),
     )
+
+/** What the header needs to show and switch the rules of either game mode. */
+private class HelpMode(val guide: HelpGuide, val onMode: (isAllYouCanDraw: Boolean) -> Unit) {
+    val isAllYouCanDraw
+        get() = guide == streakGuide
+}
 
 @Composable
 internal fun HowToPlayScreen(isDemo: Boolean, isAllYouCanDraw: Boolean, onBack: () -> Unit) {
-    val guide = if (isAllYouCanDraw) streakGuide else pointsGuide
+    // Help opens on the selected mode's rules; the chips switch to the other mode without changing the game.
+    var isShowingStreak by rememberSaveable { mutableStateOf(isAllYouCanDraw) }
+    val mode = HelpMode(if (isShowingStreak) streakGuide else pointsGuide) { isShowingStreak = it }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         // Landscape screens show the steps as a 2 × 2 grid; phones swipe through one card per step.
         // Either way the whole guide fits one screen.
         // The grid needs real height; short landscape tablets page through wide cards instead.
         if (maxWidth >= 900.dp && maxHeight >= 760.dp) {
-            GridHelp(guide, isDemo, onBack)
+            GridHelp(mode, isDemo, onBack)
         } else {
-            PagedHelp(guide = guide, isDemo = isDemo, onBack = onBack, compact = maxWidth < 600.dp)
+            PagedHelp(mode = mode, isDemo = isDemo, onBack = onBack, compact = maxWidth < 600.dp)
         }
     }
 }
 
 @Composable
-private fun HelpHeader(onBack: () -> Unit, compact: Boolean, @StringRes intro: Int) {
-    TextButton(onClick = onBack, modifier = Modifier.heightIn(min = 48.dp)) {
-        Icon(Icons.AutoMirrored.Rounded.ArrowBack, null)
-        Spacer(Modifier.width(8.dp))
-        Text(stringResource(R.string.back))
-    }
-    // Phones skip the decorative caption so every language's longest tip still fits its card.
-    if (!compact) {
+private fun HelpHeader(mode: HelpMode, onBack: () -> Unit, compact: Boolean) {
+    if (compact) {
+        // Phones put the title next to the back arrow, leaving the height for the tips.
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onBack) {
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back))
+            }
+            Text(stringResource(R.string.how_to_play), style = MaterialTheme.typography.headlineMedium)
+        }
+    } else {
+        TextButton(onClick = onBack, modifier = Modifier.heightIn(min = 48.dp)) {
+            Icon(Icons.AutoMirrored.Rounded.ArrowBack, null)
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.back))
+        }
         Text(
             stringResource(R.string.help_caption),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.primary,
         )
+        Text(stringResource(R.string.how_to_play), style = MaterialTheme.typography.headlineLarge)
     }
-    Text(stringResource(R.string.how_to_play), style = MaterialTheme.typography.headlineLarge)
+    ModeChips(mode)
     Text(
-        stringResource(intro),
+        stringResource(mode.guide.intro),
         style = if (compact) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.titleLarge,
     )
 }
 
 @Composable
-private fun GridHelp(guide: HelpGuide, isDemo: Boolean, onBack: () -> Unit) {
+private fun ModeChips(mode: HelpMode) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf(false to R.string.points_challenge, true to R.string.all_you_can_draw).forEach { (isStreak, label) ->
+            FilterChip(
+                selected = mode.isAllYouCanDraw == isStreak,
+                onClick = { mode.onMode(isStreak) },
+                label = { Text(stringResource(label)) },
+                modifier = Modifier.testTag(if (isStreak) "help_all_you_can_draw" else "help_points_challenge"),
+            )
+        }
+    }
+}
+
+@Composable
+private fun GridHelp(mode: HelpMode, isDemo: Boolean, onBack: () -> Unit) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -134,12 +197,8 @@ private fun GridHelp(guide: HelpGuide, isDemo: Boolean, onBack: () -> Unit) {
             Modifier.widthIn(max = 1120.dp).fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(22.dp),
         ) {
-            HelpHeader(
-                onBack,
-                compact = false,
-                intro = guide.intro,
-            )
-            guide.steps.chunked(2).forEach { row ->
+            HelpHeader(mode, onBack, compact = false)
+            mode.guide.steps.chunked(2).forEach { row ->
                 Row(
                     Modifier.fillMaxWidth().height(IntrinsicSize.Max),
                     horizontalArrangement = Arrangement.spacedBy(20.dp),
@@ -154,17 +213,15 @@ private fun GridHelp(guide: HelpGuide, isDemo: Boolean, onBack: () -> Unit) {
 }
 
 @Composable
-private fun PagedHelp(guide: HelpGuide, isDemo: Boolean, onBack: () -> Unit, compact: Boolean) {
-    val pager = rememberPagerState { guide.steps.size }
+private fun PagedHelp(mode: HelpMode, isDemo: Boolean, onBack: () -> Unit, compact: Boolean) {
+    val steps = mode.guide.steps
+    // Switching modes starts the other guide at its first tip.
+    val pager = key(mode.guide) { rememberPagerState { steps.size } }
     Column(
         Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        HelpHeader(
-            onBack,
-            compact = compact,
-            intro = guide.intro,
-        )
+        HelpHeader(mode, onBack, compact = compact)
         HorizontalPager(
             state = pager,
             modifier = Modifier.fillMaxWidth().weight(1f).testTag("help_pager"),
@@ -180,7 +237,7 @@ private fun PagedHelp(guide: HelpGuide, isDemo: Boolean, onBack: () -> Unit, com
                         maxWidth >= 480.dp && maxHeight >= 420.dp -> CardLayout.Tall
                         else -> CardLayout.Compact
                     }
-                Instruction(guide.steps[page], Modifier.fillMaxSize(), layout)
+                Instruction(steps[page], Modifier.fillMaxSize(), layout)
             }
         }
         PageDots(pager)
@@ -278,7 +335,7 @@ private fun TextCard(step: HelpStep, compact: Boolean) {
 @Composable
 private fun TallCard(step: HelpStep) {
     Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        HelpIllustration(step.number.toInt() - 1, Modifier.fillMaxWidth().weight(1f))
+        HelpIllustration(step.picture, Modifier.fillMaxWidth().weight(1f))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             StepSticker(step.number)
             Text(stringResource(step.title), style = MaterialTheme.typography.headlineSmall)
@@ -298,7 +355,7 @@ private fun WideCard(step: HelpStep) {
         horizontalArrangement = Arrangement.spacedBy(24.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        HelpIllustration(step.number.toInt() - 1, Modifier.weight(WIDE_DOODLE_SHARE).fillMaxHeight())
+        HelpIllustration(step.picture, Modifier.weight(WIDE_DOODLE_SHARE).fillMaxHeight())
         Column(
             Modifier.weight(1f - WIDE_DOODLE_SHARE).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(10.dp),
