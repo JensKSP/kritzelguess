@@ -40,6 +40,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import de.koehlerspeyer.games.kritzelguess.R
@@ -141,7 +142,11 @@ private fun RoundResultTitle(state: GameState, result: RoundResult) {
         style = MaterialTheme.typography.headlineLarge,
         modifier = Modifier.testTag("result_title"),
     )
-    Text(humanizeLabel(result.target), style = MaterialTheme.typography.titleLarge)
+    Text(
+        humanizeLabel(result.target),
+        style = MaterialTheme.typography.titleLarge.syllableBreaks(),
+        textAlign = TextAlign.Center,
+    )
     if (result.outcome == RoundOutcome.TIMED_OUT) {
         ExpectedDoodle(result.target, if (state.isDemo) DoodleModel.QUICK_DRAW_345 else state.selectedModel)
     }

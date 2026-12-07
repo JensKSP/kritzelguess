@@ -22,6 +22,10 @@ including the six-language localization.
 - German portrait run on the physical HONOR tablet: home, options, help, About, high
   scores, setup, drawing, result and summary fit. The device's lock screen stopped the
   automated landscape run there; the emulator covered landscape at the same size and density.
+- On 2026-12-07 long object names such as "Geburtstagstorte" gained syllable breaks in
+  the game header, prompt flash and round result, after the store captures showed a
+  mid-word wrap in the German tablet panel. All sixteen English and German store
+  screenshots were then recaptured from that build.
 - Long legal texts (privacy policy, licenses, library and model credits) open in dialogs
   that scroll by design. Scrolling elsewhere remains only as a fallback for very small
   screens or large font sizes.

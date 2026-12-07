@@ -126,10 +126,9 @@ def write_artwork():
 </g>
 <path d="M58 216Q300 236 540 200" fill="none" stroke="{SENF}" stroke-width="17" stroke-linecap="round"/>
 <text x="52" y="208" font-family="DejaVu Sans" font-size="76" font-weight="bold" letter-spacing="-4" fill="{INK}">KritzelGuess</text>
-<text x="57" y="275" font-family="DejaVu Sans" font-size="31" fill="{PRIMARY}">Big ideas. Wobbly lines.</text>
-<text x="58" y="351" font-family="DejaVu Sans" font-size="24" fill="{INK}">Draw. Let the AI guess.</text>
-<text x="58" y="387" font-family="DejaVu Sans" font-size="24" fill="{INK}">Pass it on to the next player.</text>
-<text x="58" y="452" font-family="DejaVu Sans" font-size="18" fill="{MUTED}">1–4 players · One device · Works offline</text>
+<text x="58" y="300" font-family="DejaVu Sans" font-size="30" fill="{PRIMARY}">Draw. Let the AI guess.</text>
+<text x="58" y="344" font-family="DejaVu Sans" font-size="30" fill="{INK}">Pass it on to the next player.</text>
+<text x="58" y="440" font-family="DejaVu Sans" font-size="18" fill="{MUTED}">1–4 players · One device · Works offline</text>
 <g transform="translate(713 67) rotate(7 110 175)">
 <rect x="9" y="9" width="230" height="345" rx="20" fill="{INK}"/>
 <rect width="230" height="345" rx="20" fill="#FFFDF7" stroke="{INK}" stroke-width="4"/>

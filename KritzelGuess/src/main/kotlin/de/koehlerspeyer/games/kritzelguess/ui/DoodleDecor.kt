@@ -21,6 +21,9 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import de.koehlerspeyer.games.kritzelguess.ui.theme.Himmelblau
@@ -34,6 +37,12 @@ private const val MARKER_INSET = 0.03f
 private const val MARKER_LIFT = 0.5f
 private val RAUTEN_BAND_HEIGHT = 16.dp
 private val RAUTEN_BAND_RULE = 2.dp
+
+/**
+ * Lets long object names such as "Geburtstagstorte" break between syllables instead of mid-letter when a large prompt
+ * needs two lines.
+ */
+internal fun TextStyle.syllableBreaks(): TextStyle = copy(hyphens = Hyphens.Auto, lineBreak = LineBreak.Heading)
 
 /** The comic outline every sticker-style card shares: ink on paper, chalk on the slate. */
 @Composable

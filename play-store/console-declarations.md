@@ -46,8 +46,8 @@ The final declaration must reflect all distributed builds and the owner's actual
 ## Target audience and content rating
 
 **Audience is pending the owner's decision.** Do not select every age group merely
-because the game is broadly accessible. Prompts are written in English and the game
-requires reading and timed drawing. If children are included, review the
+because the game is broadly accessible. Prompts are available in six languages and the
+game requires reading and timed drawing. If children are included, review the
 [Families requirements](https://support.google.com/googleplay/android-developer/answer/9893335).
 The prepared app has no ads, social messaging, outbound web navigation or data upload.
 

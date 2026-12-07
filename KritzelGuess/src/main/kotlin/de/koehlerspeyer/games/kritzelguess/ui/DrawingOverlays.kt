@@ -157,7 +157,7 @@ internal fun PromptFlash(isVisible: Boolean, target: String, modifier: Modifier 
                     )
                     Text(
                         text = humanizePrompt(target),
-                        style = MaterialTheme.typography.displayLarge,
+                        style = MaterialTheme.typography.displayLarge.syllableBreaks(),
                         color = Paper,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center,

@@ -17,4 +17,4 @@ The next player starts when they are ready, and leaving the app pauses the clock
 OFFLINE FROM THE FIRST DRAWING
 All recognition models are included. Your drawings are processed on your device and are not uploaded or used to train models. There are no ads, in-app purchases or online accounts. Nicknames, high scores and preferences stay on your device; clearing app storage removes them.
 
-The game interface and drawing prompts are in English. Requires Android 12 or later. Multiplayer means taking turns on the same device.
+Requires Android 12 or later. Multiplayer means taking turns on the same device.

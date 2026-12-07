@@ -8,12 +8,13 @@ worksheet. It does not publish the app, create a Google account or submit declar
 | File/folder | Use |
 | --- | --- |
 | `listing/en-US/` | Default title, short/full descriptions and release notes |
-| `listing/de-DE/` | Optional German store translation; explicitly states the game is in English |
+| `listing/de-DE/` | German store translation; the app itself offers six languages |
 | `graphics/icon-512.png` | 512 × 512 RGBA Play icon derived from the app's vector |
 | `graphics/feature-1024x500.png` | 1024 × 500 RGB feature graphic |
 | `graphics/*.svg` | Editable vector sources for the exported artwork |
-| `screenshots/phone/` | Real app screenshots for the phone listing |
-| `screenshots/tablet/` | Real app screenshots for the tablet listing |
+| `screenshots/phone/` | Real English app screenshots for the phone listing |
+| `screenshots/tablet/` | Real English app screenshots for the tablet listing |
+| `screenshots/de-DE/` | The same screens in German for the German listing |
 | `privacy/index.html` | Static, responsive policy ready for public HTTPS hosting |
 | `console-declarations.md` | Evidence-based draft Console answers and pending owner decisions |
 | `testing-plan.md` | Closed-test setup, unsent invitation draft and test scenarios |

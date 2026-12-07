@@ -17,4 +17,4 @@ Die nächste Person startet, wenn sie bereit ist. Beim Verlassen der App pausier
 VON ANFANG AN OFFLINE
 Alle Erkennungsmodelle sind enthalten. Deine Zeichnungen werden auf deinem Gerät verarbeitet, nicht hochgeladen und nicht zum Trainieren von Modellen verwendet. Es gibt keine Werbung, In-App-Käufe oder Online-Konten. Spitznamen, Bestenlisten und Einstellungen bleiben auf deinem Gerät und werden beim Löschen der App-Daten entfernt.
 
-Die Spieloberfläche und die Zeichenbegriffe sind auf Englisch. Android 12 oder neuer erforderlich. Mehrspieler bedeutet abwechselndes Spielen am selben Gerät.
+Android 12 oder neuer erforderlich. Mehrspieler bedeutet abwechselndes Spielen am selben Gerät.

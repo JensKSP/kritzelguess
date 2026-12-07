@@ -155,7 +155,7 @@ private fun DrawingPrompt(state: GameState, promptMaxLines: Int) {
             } else {
                 Text(
                     text = doodleName(state.target),
-                    style = MaterialTheme.typography.headlineLarge,
+                    style = MaterialTheme.typography.headlineLarge.syllableBreaks(),
                     maxLines = promptMaxLines,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.testTag("target"),
