@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -22,6 +23,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.res.painterResource
@@ -43,12 +45,23 @@ private const val TICKS = 12
 private const val DEGREES_PER_TICK = 30f
 private const val QUARTER = 3
 private const val SPEED_LINES = 3
+private const val LEVELS = 3
 private val Rose = Color(0xFFF28BA0)
 
-/** A hand-drawn picture for each How to Play step; only large cards have room for it. */
+/** The doodle on a How to Play card; only large cards have room for one. */
+internal enum class HelpPicture {
+    Players,
+    Pencil,
+    Stopwatch,
+    Trophy,
+    Level,
+    Streak,
+}
+
+/** A hand-drawn picture for a How to Play step. */
 @Composable
-internal fun HelpIllustration(step: Int, modifier: Modifier = Modifier) {
-    if (step == 1) {
+internal fun HelpIllustration(picture: HelpPicture, modifier: Modifier = Modifier) {
+    if (picture == HelpPicture.Pencil) {
         // Drawing: the app's own pretzel sketch with the pencil still on the paper.
         Box(modifier, contentAlignment = Alignment.Center) {
             Image(
@@ -64,10 +77,13 @@ internal fun HelpIllustration(step: Int, modifier: Modifier = Modifier) {
         val fit = (size.width / SKETCH_WIDTH).coerceAtMost(size.height / SKETCH_HEIGHT)
         translate(left = (size.width - SKETCH_WIDTH * fit) / 2, top = (size.height - SKETCH_HEIGHT * fit) / 2) {
             scale(fit, pivot = Offset.Zero) {
-                when (step) {
-                    0 -> drawPlayers(outline)
-                    2 -> drawStopwatch(outline)
-                    else -> drawTrophy(outline)
+                when (picture) {
+                    HelpPicture.Players -> drawPlayers(outline)
+                    HelpPicture.Stopwatch -> drawStopwatch(outline)
+                    HelpPicture.Trophy -> drawTrophy(outline)
+                    HelpPicture.Level -> drawLevels(outline)
+                    HelpPicture.Streak -> drawStreak(outline)
+                    HelpPicture.Pencil -> Unit
                 }
             }
         }
@@ -75,6 +91,7 @@ internal fun HelpIllustration(step: Int, modifier: Modifier = Modifier) {
 }
 
 private val inkLine = Stroke(width = LINE, cap = StrokeCap.Round, join = StrokeJoin.Round)
+private val tickLine = Stroke(width = LINE + 2f, cap = StrokeCap.Round, join = StrokeJoin.Round)
 
 private fun DrawScope.outlined(path: Path, fill: Color, outline: Color) {
     drawPath(path, fill)
@@ -84,26 +101,79 @@ private fun DrawScope.outlined(path: Path, fill: Color, outline: Color) {
 // Four cheerful players taking turns, heads bobbing at different heights.
 private fun DrawScope.drawPlayers(outline: Color) {
     listOf(Himmelblau, Senf, Rose, RautenWeiss).forEachIndexed { index, color ->
-        val x = 34f + index * 44f
-        val y = if (index % 2 == 0) 80f else 70f
-        val shoulders =
-            Path().apply {
-                moveTo(x = x - 22f, y = 146f)
-                quadraticTo(x1 = x, y1 = y + 8f, x2 = x + 22f, y2 = 146f)
-                close()
-            }
-        outlined(shoulders, color, outline)
-        drawCircle(color = color, radius = 19f, center = Offset(x = x, y = y))
-        drawCircle(color = outline, radius = 19f, center = Offset(x = x, y = y), style = inkLine)
-        drawCircle(color = outline, radius = 2.5f, center = Offset(x = x - 6f, y = y - 3f))
-        drawCircle(color = outline, radius = 2.5f, center = Offset(x = x + 6f, y = y - 3f))
-        val smile =
-            Path().apply {
-                moveTo(x = x - 7f, y = y + 6f)
-                quadraticTo(x1 = x, y1 = y + 13f, x2 = x + 7f, y2 = y + 6f)
-            }
-        drawPath(smile, outline, style = inkLine)
+        drawPlayer(x = 34f + index * 44f, y = if (index % 2 == 0) 80f else 70f, color = color, outline = outline)
     }
+}
+
+// One smiling player whose head is centred on (x, y); the shoulders always rest on the baseline.
+private fun DrawScope.drawPlayer(x: Float, y: Float, color: Color, outline: Color) {
+    val shoulders =
+        Path().apply {
+            moveTo(x = x - 22f, y = 146f)
+            quadraticTo(x1 = x, y1 = y + 8f, x2 = x + 22f, y2 = 146f)
+            close()
+        }
+    outlined(shoulders, color, outline)
+    drawCircle(color = color, radius = 19f, center = Offset(x = x, y = y))
+    drawCircle(color = outline, radius = 19f, center = Offset(x = x, y = y), style = inkLine)
+    drawCircle(color = outline, radius = 2.5f, center = Offset(x = x - 6f, y = y - 3f))
+    drawCircle(color = outline, radius = 2.5f, center = Offset(x = x + 6f, y = y - 3f))
+    val smile =
+        Path().apply {
+            moveTo(x = x - 7f, y = y + 6f)
+            quadraticTo(x1 = x, y1 = y + 13f, x2 = x + 7f, y2 = y + 6f)
+        }
+    drawPath(smile, outline, style = inkLine)
+}
+
+// A lone player picks a level: three steps up, the chosen one in mustard and ticked off.
+private fun DrawScope.drawLevels(outline: Color) {
+    drawPlayer(x = 50f, y = 76f, color = Himmelblau, outline = outline)
+    repeat(LEVELS) { index ->
+        val left = 96f + index * 34f
+        val top = 106f - index * 26f
+        val step = Path().apply { addRect(Rect(left = left, top = top, right = left + 26f, bottom = 146f)) }
+        outlined(step, if (index == 1) Senf else Paper, outline)
+    }
+    val tick =
+        Path().apply {
+            moveTo(x = 134f, y = 58f)
+            lineTo(x = 141f, y = 66f)
+            lineTo(x = 154f, y = 46f)
+        }
+    drawPath(tick, Himmelblau, style = tickLine)
+}
+
+// A run of recognized drawings: sheet after sheet ticked off, with sparkles for the streak.
+private fun DrawScope.drawStreak(outline: Color) {
+    repeat(LEVELS) { index ->
+        // The middle sheet sits a little higher; the outer ones lean away from it.
+        val center = Offset(x = 46f + index * 54f, y = if (index == 1) 80f else 90f)
+        rotate(degrees = (index - 1) * 10f, pivot = center) {
+            val sheet =
+                Path().apply {
+                    addRoundRect(
+                        RoundRect(
+                            left = center.x - 26f,
+                            top = center.y - 34f,
+                            right = center.x + 26f,
+                            bottom = center.y + 34f,
+                            radiusX = 6f,
+                            radiusY = 6f,
+                        ),
+                    )
+                }
+            outlined(sheet, Paper, outline)
+            val tick =
+                Path().apply {
+                    moveTo(x = center.x - 13f, y = center.y + 2f)
+                    lineTo(x = center.x - 3f, y = center.y + 12f)
+                    lineTo(x = center.x + 15f, y = center.y - 12f)
+                }
+            drawPath(tick, Himmelblau, style = tickLine)
+        }
+    }
+    drawSparks(outline, listOf(Offset(x = 20f, y = 30f), Offset(x = 180f, y = 34f), Offset(x = 100f, y = 142f)))
 }
 
 // A stopwatch racing on: the mustard wedge is the time already gone, speed lines show the hurry.
@@ -200,16 +270,21 @@ private fun DrawScope.drawTrophy(outline: Color) {
             close()
         }
     outlined(star, RautenWeiss, outline)
-    listOf(Offset(x = 30f, y = 24f), Offset(x = 172f, y = 30f), Offset(x = 24f, y = 116f), Offset(x = 176f, y = 120f))
-        .forEach { spark ->
-            for (arm in listOf(Offset(x = 7f, y = 0f), Offset(x = 0f, y = 7f))) {
-                drawLine(
-                    color = outline,
-                    start = spark - arm,
-                    end = spark + arm,
-                    strokeWidth = 3f,
-                    cap = StrokeCap.Round,
-                )
-            }
+    val sparks =
+        listOf(
+            Offset(x = 30f, y = 24f),
+            Offset(x = 172f, y = 30f),
+            Offset(x = 24f, y = 116f),
+            Offset(x = 176f, y = 120f),
+        )
+    drawSparks(outline, sparks)
+}
+
+// Little four-armed sparkles around a happy moment.
+private fun DrawScope.drawSparks(outline: Color, sparks: List<Offset>) {
+    sparks.forEach { spark ->
+        for (arm in listOf(Offset(x = 7f, y = 0f), Offset(x = 0f, y = 7f))) {
+            drawLine(color = outline, start = spark - arm, end = spark + arm, strokeWidth = 3f, cap = StrokeCap.Round)
         }
+    }
 }

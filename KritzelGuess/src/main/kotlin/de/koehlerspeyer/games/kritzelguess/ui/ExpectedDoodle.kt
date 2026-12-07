@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import de.koehlerspeyer.games.kritzelguess.R
 import java.io.FileNotFoundException
@@ -34,7 +35,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 @Composable
-internal fun ExpectedDoodle(target: String, ioDispatcher: CoroutineDispatcher = Dispatchers.IO) {
+internal fun ExpectedDoodle(
+    target: String,
+    size: Dp = 120.dp,
+    ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+) {
     val assets = LocalContext.current.assets
     val bitmap by
         produceState<ImageBitmap?>(initialValue = null, key1 = target, key2 = assets to ioDispatcher) {
@@ -58,10 +63,7 @@ internal fun ExpectedDoodle(target: String, ioDispatcher: CoroutineDispatcher = 
             Image(
                 image,
                 stringResource(R.string.expected_doodle_description, humanizeLabel(target)),
-                Modifier.size(120.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(Color.White)
-                    .testTag("expected_doodle"),
+                Modifier.size(size).clip(RoundedCornerShape(16.dp)).background(Color.White).testTag("expected_doodle"),
             )
             Text(stringResource(R.string.expected_doodle_caption), style = MaterialTheme.typography.labelMedium)
         }

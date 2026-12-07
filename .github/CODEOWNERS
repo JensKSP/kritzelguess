@@ -2,3 +2,5 @@
 /.github/actions/ @JensKSP
 /.github/CODEOWNERS @JensKSP
 /gradle/wrapper/ @JensKSP
+/.github/scripts/ @JensKSP
+/.coderabbit.yaml @JensKSP

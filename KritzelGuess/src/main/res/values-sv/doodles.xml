@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string-array name="doodle_names">
+    <item>Sol</item><item>Äpple</item><item>Katt</item><item>Öga</item>
+    <item>Hatt</item><item>Kopp</item><item>Stol</item><item>Nyckel</item>
+    <item>Bil</item><item>Hus</item><item>Paraply</item><item>Ängel</item>
+    <item>Fisk</item><item>Öra</item><item>Shorts</item><item>Vinglas</item>
+    <item>Väckarklocka</item><item>Hjul</item><item>Buss</item><item>Vattenkanna</item>
+    <item>Staket</item><item>Hund</item><item>Mössa</item><item>Tallrik</item>
+    <item>Bord</item><item>Sax</item><item>Present</item><item>Cykel</item>
+    <item>Pil</item><item>Hink</item><item>Måne</item><item>Isglass</item>
+    <item>Bi</item><item>Mun</item><item>Underbyxor</item><item>Skål</item>
+    <item>Brevlåda</item><item>Hammare</item><item>Tärning</item><item>Flygplan</item>
+    <item>Hästsko</item><item>Blomma</item><item>Banan</item><item>Mus</item>
+    <item>Tand</item><item>Krona</item><item>Gaffel</item><item>Säng</item>
+    <item>Spik</item><item>Dominobricka</item><item>Flagga</item><item>Stege</item>
+    <item>Stjärna</item><item>Glasstrut</item><item>Spindel</item><item>Hand</item>
+    <item>T-shirt</item><item>Sked</item><item>Kudde</item><item>Pusselbit</item>
+    <item>Trafikljus</item><item>Tandborste</item><item>Löv</item><item>Kanin</item>
+    <item>Byxor</item><item>Kniv</item><item>Dörr</item><item>Gem</item>
+    <item>Pappersdrake</item><item>Kam</item><item>Moln</item><item>Päron</item>
+    <item>Fladdermus</item><item>Mustasch</item><item>Stekpanna</item><item>Fönster</item>
+    <item>Gunga</item><item>Glasögon</item><item>Pizza</item><item>Gris</item>
+    <item>Smiley</item><item>Strumpa</item><item>Flaska</item><item>Trappa</item>
+    <item>Suddgummi</item><item>Gungbräda</item><item>Ficklampa</item><item>Regnbåge</item>
+    <item>Körsbär</item><item>Sjöstjärna</item><item>Arm</item><item>Handske</item>
+    <item>Tekanna</item><item>Stearinljus</item><item>Kuvert</item><item>Kälke</item>
+    <item>Ryggsäck</item><item>Svamp</item><item>Munk</item><item>Orm</item>
+    <item>Slips</item><item>Klocka</item><item>Bok</item><item>Snögubbe</item>
+    <item>Regndroppe</item><item>Jordgubbe</item><item>Snigel</item><item>Ansikte</item>
+    <item>Fluga (slips)</item><item>Blixt</item><item>Slickepinne</item><item>Daggmask</item>
+    <item>Finger</item><item>Vas</item><item>Snöflinga</item><item>Vindruvor</item>
+    <item>Igelkott</item><item>Berg</item><item>Karamell</item><item>Ben</item>
+    <item>Dödskalle</item><item>Kaka</item><item>Morot</item><item>Saltkringla</item>
+    <item>Lök</item><item>Tårta</item><item>Ko</item><item>Ananas</item>
+    <item>Soffa</item><item>TV</item><item>Skolväska</item><item>Klänning</item>
+    <item>Motorcykel</item><item>Väderkvarn</item><item>Fotboll</item><item>Gitarr</item>
+    <item>Robot</item><item>Ölsejdel</item><item>Basketboll</item><item>Brandpost</item>
+    <item>Svärd</item><item>Hamburgare</item><item>Ugn</item><item>Tång</item>
+    <item>Telefon</item><item>Jacka</item><item>Ånglok</item><item>Basketkorg</item>
+    <item>Fiol</item><item>Teleskop</item><item>Spöke</item><item>Lederhosen</item>
+    <item>Cykelhjälm</item><item>Lägereld</item><item>Delfin</item><item>Björnbär</item>
+    <item>Vattenkokare</item><item>Parkbänk</item><item>Såg</item><item>Laptop</item>
+    <item>Rock</item><item>Skyskrapa</item><item>Tennisracket</item><item>Cello</item>
+    <item>Provrör</item><item>Häxa</item><item>Rutschkana</item><item>Groda</item>
+    <item>Citron</item><item>Kaffebryggare</item><item>Fåtölj</item><item>Borrmaskin</item>
+    <item>Datormus</item><item>Triangellinjal</item><item>Tröja</item><item>Moped</item>
+    <item>Hockeyklubba</item><item>Piano</item><item>Labbkolv</item><item>Snorkel</item>
+    <item>Björn</item><item>Varmkorv</item><item>Våg</item><item>Krukväxt</item>
+    <item>Tangentbord</item><item>Miniräknare</item><item>Linbana</item><item>Igloo</item>
+    <item>Basebollhandske</item><item>Trumpet</item><item>Magnet</item><item>Vitkorv i gryta</item>
+    <item>Häst</item><item>Garderob</item><item>Skyffel</item><item>Skrivare</item>
+    <item>Passare</item><item>Stövel</item><item>Sparkcykel</item><item>Tipi</item>
+    <item>Boxhandske</item><item>Batteri</item><item>Riddare</item><item>Pepparkakshjärta</item>
+    <item>Spis</item><item>Tavelram</item><item>Kratta</item><item>Mobiltelefon</item>
+    <item>Tuschpenna</item><item>Gympasko</item><item>Helikopter</item><item>Trädkoja</item>
+    <item>Hantel</item><item>Tuba</item><item>Glödlampa</item><item>Majstång</item>
+    <item>Pommes frites</item><item>Mikrovågsugn</item><item>Byrå</item><item>Skottkärra</item>
+    <item>Kamera</item><item>Flip-flops</item><item>Lastbil</item><item>Växthus</item>
+    <item>Pokal</item><item>Valthorn</item><item>Koskälla</item><item>Krokodil</item>
+    <item>Diskmaskin</item><item>Bokhylla</item><item>Hörlurar</item><item>Luftskepp</item>
+    <item>Skateboard</item><item>Saxofon</item><item>Stetoskop</item><item>Utomjording</item>
+    <item>Fjällstuga</item><item>Apa</item><item>Kastrull</item><item>Golvlampa</item>
+    <item>Sekatör</item><item>Högtalare</item><item>Hålslag</item><item>Traktor</item>
+    <item>Rullskridskor</item><item>Klarinett</item><item>Spruta</item><item>Ufo</item>
+    <item>Ölträdgårdsbänk</item><item>Får</item><item>Durkslag</item><item>Öppen spis</item>
+    <item>Trädgårdsslang</item><item>Radio</item><item>Pass</item><item>Handväska</item>
+    <item>Fallskärm</item><item>Tvärflöjt</item><item>Plåster</item><item>Dinosaurie</item>
+    <item>Tunna</item><item>Giraff</item><item>Korkskruv</item><item>Handfat</item>
+    <item>Blomkruka</item><item>Spelkonsol</item><item>Häftapparat</item><item>Plånbok</item>
+    <item>Fontän</item><item>Skidor</item><item>Trumma</item><item>Enhörning</item>
+    <item>Lykta</item><item>Haj</item><item>Badkar</item><item>Grill</item>
+    <item>Joystick</item><item>Vykort</item><item>Resväska</item><item>Hängglidare</item>
+    <item>Hundkoja</item><item>Snowboard</item><item>Dragspel</item><item>Rullstol</item>
+    <item>Karusell</item><item>Kameleont</item><item>Fågelholk</item><item>Tejprulle</item>
+    <item>Armbandsur</item><item>Ambulans</item><item>Surfbräda</item><item>Hjärna</item>
+    <item>Pariserhjul</item><item>Get</item><item>Persika</item><item>Toalett</item>
+    <item>Eluttag</item><item>Limstift</item><item>Ubåt</item><item>Lungor</item>
+    <item>Sockervadd</item><item>Tvättmaskin</item><item>Stickkontakt</item><item>Polisbil</item>
+    <item>Bläckfisk</item><item>Hallon</item><item>Färgpalett</item><item>Kanot</item>
+    <item>Myra</item><item>Strykjärn</item><item>Kalender</item><item>Grävmaskin</item>
+    <item>Åsna</item><item>Värmeelement</item><item>Roddbåt</item><item>Noshörning</item>
+    <item>Förstoringsglas</item><item>Krabba</item><item>Pumpa</item><item>Timglas</item>
+    <item>Kryssningsfartyg</item><item>Pepparkaksgubbe</item><item>Husvagn</item><item>Höna</item>
+    <item>Broccoli</item><item>Honungsburk</item><item>Dubbeldäckare</item><item>Sjöhäst</item>
+    <item>Blomkål</item><item>Skeppsratt</item><item>Trollslända</item><item>Fartygspropeller</item>
+    <item>Anka</item><item>Paprika</item><item>Kamel</item><item>Popcorn</item>
+    <item>Säl</item><item>Chili</item><item>Muffin</item><item>Gås</item>
+    <item>Vitlök</item><item>Känguru</item><item>Korv</item><item>Flamingo</item>
+    <item>Solros</item><item>Koala</item><item>Papegoja</item><item>Hjort</item>
+    <item>Panda</item><item>Uggla</item><item>Tvättbjörn</item><item>Struts</item>
+    <item>Ormbunke</item><item>Vildsvin</item><item>Kotte</item><item>Ekorre</item>
+    <item>Ekollon</item><item>Räv</item><item>Kaktus</item><item>Elefant</item>
+    <item>Skelett</item><item>Segelbåt</item><item>Slott</item><item>Mixer</item>
+    <item>Skruvnyckel</item><item>Pingisbord</item><item>Kontrabas</item><item>Basebollträ</item>
+    <item>Ljuskrona</item><item>Kronärtskocka</item><item>Hängselbyxor</item><item>Rustning</item>
+    <item>Hårtork</item><item>Skivspelare</item><item>Kentaur</item><item>Schuhplattlerdansare</item>
+    <item>Kylbox</item><item>Brandsläckare</item><item>Vattenfall</item><item>Fjäril</item>
+    <item>Skägg</item><item>Betongbil</item><item>Kyrka</item><item>Ostkupa</item>
+    <item>Harpa</item><item>Jojo</item><item>Bubbelpool</item><item>Regnponcho</item>
+    <item>Ringbrynja</item><item>Locktång</item><item>Kulram</item><item>Minotauros</item>
+    <item>Edelweiss</item><item>Kikare</item><item>Fjäderpenna</item><item>Gran</item>
+    <item>Gorilla</item><item>Spårvagn</item><item>Akvedukt</item><item>Potatisstöt</item>
+    <item>Skruvstäd</item><item>Flygel</item><item>Snurra</item><item>Symaskin</item>
+    <item>Jordnöt</item><item>Morgonrock</item><item>Jaktdolk</item><item>Grip</item>
+    <item>Wolpertinger</item><item>Kompass</item><item>Hummer</item><item>Pickup</item>
+    <item>Elvisp</item><item>Motorsåg</item><item>Badmintonracket</item><item>Fidget spinner</item>
+    <item>Takfläkt</item><item>Sparris</item><item>Kimono</item><item>Räknesticka</item>
+    <item>Fenix</item><item>Karnevalsmask</item><item>Palm</item><item>Tusenfoting</item>
+    <item>Sopbil</item><item>Cirkustält</item><item>Äggkopp</item><item>Squashracket</item>
+    <item>Gubben i lådan</item><item>Gungstol</item><item>Våffla</item><item>Nagelklippare</item>
+    <item>Kassettbandspelare</item><item>Pegasus</item><item>Krampus</item><item>Grävling</item>
+    <item>Dressin</item><item>Viadukt</item><item>Potatispress</item><item>Lövblås</item>
+    <item>Lacrosseklubba</item><item>Uppdragbar mus</item><item>Kontorsstol</item><item>Fransböjare</item>
+    <item>Salutkanon</item><item>Klöverblad</item><item>Fågelbur</item><item>Luftballong</item>
+    <item>Pyramid</item><item>Skjutmått</item><item>Golfklubba</item><item>Ukulele</item>
+    <item>Käpphäst</item><item>Barnstol</item><item>Tutu</item><item>Rullbandspelare</item>
+    <item>Sfinx</item><item>Vägkors</item><item>Örn</item><item>Gaffeltruck</item>
+    <item>Lada</item><item>Köttkvarn</item><item>Minigolfbana</item><item>Gunghäst</item>
+    <item>Solstol</item><item>Fänkål</item><item>Bikini</item><item>Sextant</item>
+    <item>Cyklop</item><item>Piska</item><item>Isyxa</item><item>Rocka</item>
+    <item>Skåpbil</item><item>Hängbro</item><item>Vattenpass</item><item>Bowlingkägla</item>
+    <item>Marionett</item><item>Hängmatta</item><item>Baddräkt</item><item>Läppstift</item>
+    <item>Trädgårdstomte</item><item>Karbinhake</item><item>Ekoxe</item><item>Sopmaskin</item>
+    <item>Fyr</item><item>Konservöppnare</item><item>Vattenspridare</item><item>Curlingsten</item>
+    <item>Våningssäng</item><item>Rädisa</item><item>Våtdräkt</item><item>Parfymflaska</item>
+    <item>Processionsfana</item><item>Klättersele</item><item>Glaciär</item><item>Nyckelpiga</item>
+    <item>Hönshus</item><item>Gradskiva</item><item>Säckpipa</item><item>Dockskåp</item>
+    <item>Kockmössa</item><item>Tvålpump</item><item>Filmprojektor</item><item>Yeti</item>
+    <item>Ölvagn</item><item>Grotta</item><item>Ankare</item><item>Slangvagn</item>
+    <item>Munspel</item><item>Kulbana</item><item>Vaskrensare</item><item>Newtons vagga</item>
+    <item>Ingång till öltält</item><item>Valross</item><item>Hästvagn</item><item>G-klav</item>
+    <item>Salladsslunga</item><item>Panflöjt</item><item>Rubiks kub</item><item>Skärmvägg</item>
+    <item>Petit-chou</item><item>Sombrero</item><item>Tandkräm</item><item>Zombie</item>
+    <item>Näckros</item><item>Kundvagn</item><item>Äggdelare</item><item>Kompost</item>
+    <item>Okarina</item><item>Klädhängare</item><item>Pipett</item><item>Oscilloskop</item>
+    <item>Vampyr</item><item>Ölkran</item><item>Strand</item><item>Utter</item>
+    <item>Boulekulor</item><item>Fagott</item><item>Plocklåda</item><item>Skohylla</item>
+    <item>Öronmuffar</item><item>Blodtrycksmätare</item><item>Videoprojektor</item><item>Ölunderlägg</item>
+    <item>Campingkök</item><item>Akvarium</item><item>Bärplansbåt</item><item>Regntunna</item>
+    <item>Frisbee</item><item>Såpbubbelflaska</item><item>Paraplyställ</item><item>Sovmask</item>
+    <item>Tandställning</item><item>Termos</item><item>Klippbåge</item><item>Gam</item>
+    <item>Barnvagn</item><item>Rivjärn</item><item>Alphorn</item><item>Vattenpistol</item>
+    <item>Torkställning</item><item>Monokel</item><item>Löständer</item><item>Webbkamera</item>
+    <item>Häxkittel</item><item>Rättikspiral</item><item>Fältflaska</item><item>Svärdfisk</item>
+    <item>Bärgningsbil</item><item>Mortel med stöt</item><item>Odlingslåda</item><item>Xylofon</item>
+    <item>Nalle</item><item>Strykbräda</item><item>Brosch</item><item>Multimeter</item>
+    <item>Kristallkula</item><item>Fickkniv</item><item>Klippa</item><item>Svävare</item>
+    <item>Vindkraftverk</item><item>Limpistol</item><item>Tvättkorg</item><item>Kanelbulle</item>
+    <item>Hörapparat</item><item>Övervakningskamera</item><item>Trollstav</item><item>Multiverktyg</item>
+    <item>Pingvin</item><item>Säckkärra</item><item>Oljeplattform</item><item>Slev</item>
+    <item>Spaljé</item><item>Triangel</item><item>Bumerang</item><item>Ärtskida</item>
+    <item>Droppställning</item><item>Trollbok</item><item>Ostspätzle i panna</item><item>Vätskeryggsäck</item>
+    <item>Bältdjur</item><item>Tankbil</item><item>Häftpistol</item><item>Pil och båge</item>
+    <item>Tamburin</item><item>Trehjuling</item><item>Flugsmälla</item><item>Bår</item>
+    <item>Polaroidkamera</item><item>Clownsko</item><item>Orkidé</item><item>Pelikan</item>
+    <item>Hjulångare</item><item>Gasklocka</item><item>Pergola</item><item>Armborst</item>
+    <item>Kastanjetter</item><item>Musfälla</item><item>Potatis</item><item>Transformator</item>
+    <item>Gummikyckling</item><item>Toppkors</item><item>Fiskkrok</item><item>Korallrev</item>
+    <item>Skunk</item><item>Motorbåt</item><item>Silo</item><item>Fogpistol</item>
+    <item>Räck</item><item>Maracas</item><item>Snöglob</item><item>Marshmallow på pinne</item>
+    <item>Kamerastativ</item><item>Målad bayersk fasad</item><item>Terrarium</item><item>Byggkran</item>
+    <item>Observatorium</item><item>Spritspåse</item><item>Barr</item><item>Gonggong</item>
+    <item>Nickande tax</item><item>Luftfuktare</item><item>Skämtglasögon med näsa</item><item>Håv</item>
+    <item>Hackspett</item><item>Gondol</item><item>Planetarium</item><item>Pepparkaksform</item>
+    <item>Rörtång</item><item>Hulahoppring</item><item>Notställ</item><item>Berg-och-dalbana</item>
+    <item>Fläkt</item><item>Ostfondue</item><item>Selfiepinne</item><item>Harpun</item>
+    <item>Bambu</item><item>Hammarhaj</item><item>Skylift</item><item>Springform</item>
+    <item>Gödselspridare</item><item>Trampolin</item><item>Taktpinne</item><item>Ångmaskin</item>
+    <item>Dykmask</item><item>Katamaran</item><item>Pagod</item><item>Sockerkaksform</item>
+    <item>Hovtång</item><item>Skrivmaskin</item><item>Kassaskåp</item><item>Raclettegrill</item>
+    <item>Ringlampa</item><item>Kaveldun</item><item>Manet</item><item>Vägvält</item>
+    <item>Tempel</item><item>Wok</item><item>Spade</item><item>Studsmatta</item>
+    <item>Gökur</item><item>Drakfrukt</item><item>Oas</item><item>Myrslok</item>
+    <item>Vattenskoter</item><item>Golvur</item><item>Mikrofon</item><item>Påfågel</item>
+    <item>Triumfbåge</item><item>Tryckkokare</item><item>Högaffel</item><item>Äggskal</item>
+    <item>Vattenpump</item><item>Piggsvin</item><item>Trampbåt</item><item>Obelisk</item>
+    <item>Kaffefilterhållare</item><item>Hyvel</item><item>Megafon</item><item>Fågelbad</item>
+    <item>Mokabryggare</item><item>Lie</item><item>Kebab i bröd</item><item>Talja</item>
+    <item>Tukan</item><item>Karuselldörr</item><item>Presskanna</item><item>Stämjärn</item>
+    <item>Fikon</item><item>Walkie-talkie</item><item>Blåsfisk</item><item>Snöskoter</item>
+    <item>Skära</item><item>Grillspett</item><item>Kugghjul</item><item>Hangarfartyg</item>
+    <item>Sköldpadda</item><item>Hacka</item><item>Kullager</item><item>Hav</item>
+    <item>Kycklingklubba</item><item>Wifi-router</item><item>Kolibri</item><item>Fyrhjuling</item>
+    <item>Planteringsspade</item><item>Spiralfjäder</item><item>Getingbo</item><item>Marulk</item>
+    <item>Biplan</item><item>Cirkelsåg</item><item>USB-minne</item><item>Mygga</item>
+    <item>Racerbil</item><item>Diskett</item><item>Spindelnät</item><item>Murmeldjur</item>
+    <item>Segelflygplan</item><item>Vinylskiva</item><item>Gokart</item><item>Städ</item>
+    <item>Vaniljstång</item><item>Solpanel</item><item>Rymdfärja</item><item>Ravioli</item>
+    <item>Husfluga</item><item>Tandemcykel</item><item>Tryckluftsborr</item><item>Hamster</item>
+    <item>Månbil</item><item>Svan</item><item>Höghjuling</item><item>Ål</item>
+    <item>Ratt</item><item>Tapir</item><item>Enhjuling</item><item>Stork</item>
+    <item>Clownfisk</item><item>Liggcykel</item><item>Bison</item><item>Tändstift</item>
+    <item>Nautilus</item><item>Riksha</item><item>Stenbock</item><item>Räka</item>
+    <item>Lådcykel</item><item>Kungsfiskare</item><item>Näbbdjur</item><item>Härfågel</item>
+    <item>Blåmussla</item><item>Ostron</item><item>Kivifågel</item><item>Korall</item>
+    <item>Dront</item><item>Axolotl</item><item>Salamander</item><item>Leguan</item>
+    <item>Lunnefågel</item><item>Gecko</item><item>Mås</item><item>Eiffeltornet</item>
+    <item>Kinesiska muren</item><item>Mona Lisa</item><item>Baseboll</item><item>Dator</item>
+    <item>Diamant</item><item>Hockeypuck</item><item>Pool</item><item>Gevär</item>
+    <item>Stereoanläggning</item><item>Stygn</item><item>Stoppskylt</item><item>Gatlykta</item>
+    <item>Vattenrutschbana</item><item>Tyrolerhatt</item><item>Veteölsglas</item><item>Bayersk keramikmugg</item>
+    <item>Väderhus</item><item>Mandel</item><item>Förkläde</item><item>Benknota</item>
+    <item>Bokmärke</item><item>Bowlingklot</item><item>Knapp</item><item>Polkagris</item>
+    <item>Larv</item><item>Ätpinnar</item><item>Klädnypa</item><item>Mynt</item>
+    <item>Kodlås</item><item>Påskägg</item><item>Fotavtryck</item><item>Isbit</item>
+    <item>Tablett</item><item>Tvättsvamp</item><item>Tennisboll</item><item>Tomat</item>
+    <item>Fotled</item><item>Bebis</item><item>Bägare</item><item>Sittsäck</item>
+    <item>Bikupa</item><item>Kyrkklocka</item><item>Bukett</item><item>Portfölj</item>
+    <item>Spänne</item><item>Husbil</item><item>Kassaapparat</item><item>Blekselleri</item>
+    <item>Flingor</item><item>Kyckling</item><item>Skrivplatta</item><item>Klädstreck</item>
+    <item>Kaffekanna</item><item>Kista</item><item>Korsett</item><item>Kreditkort</item>
+    <item>Blöja</item><item>Docka</item><item>Byrålåda</item><item>Staffli</item>
+    <item>Fingeravtryck</item><item>Fiskespö</item><item>Fotbollshjälm</item><item>Tratt</item>
+    <item>Grind</item><item>Guldfisk</item><item>Marsvin</item><item>Hårborste</item>
+    <item>Galge</item><item>Bikaka</item><item>Huvtröja</item><item>Inhalator</item>
+    <item>Sylt</item><item>Jeans</item><item>Lampskärm</item><item>Flytväst</item>
+    <item>Medalj</item><item>Nattfjäril</item><item>Nagelfil</item><item>Nagellack</item>
+    <item>Jordnötssmör</item><item>Vimpel</item><item>Pepparkvarn</item><item>Spargris</item>
+    <item>Plommon</item><item>Råtta</item><item>Sandal</item><item>Kundkorg</item>
+    <item>Pall</item><item>Stoppur</item><item>Tiara</item><item>Valnöt</item>
+    <item>Geting</item><item>Visselpipa</item><item>Vinge</item><item>Yoghurt</item>
+    <item>Antenn</item><item>Behå</item><item>Ugnsform</item><item>Champagne</item>
+    <item>Gepard</item><item>Jordekorre</item><item>Ymnighetshorn</item><item>Iller</item>
+    <item>Arkivskåp</item><item>Frysbox</item><item>Smältugn</item><item>Gargoyle</item>
+    <item>Gasmask</item><item>Skyddsglasögon</item><item>Hårspray</item><item>Varm choklad</item>
+    <item>Kuvös</item><item>Labbrock</item><item>Talarstol</item><item>Leopard</item>
+    <item>Lama</item><item>Mascara</item><item>Metronom</item><item>Mistel</item>
+    <item>Origami</item><item>Pekannöt</item><item>Pendel</item><item>Periskop</item>
+    <item>Duva</item><item>Fickur</item><item>Isbjörn</item><item>Pikétröja</item>
+    <item>Prisma</item><item>Flotte</item><item>Bagge</item><item>Ren</item>
+    <item>Sadel</item><item>Sarkofag</item><item>Pilgrimsmussla</item><item>Skalpell</item>
+    <item>Resultattavla</item><item>Spelautomat</item><item>Hastighetsmätare</item><item>Trådrulle</item>
+    <item>Kalmar</item><item>Mage</item><item>Tunnelbana</item><item>Taxi</item>
+    <item>Padda</item><item>Verktygslåda</item><item>Handdukshängare</item><item>Löpband</item>
+    <item>Treudd</item><item>Varuautomat</item><item>Videokassett</item><item>Volleyboll</item>
+    <item>Varg</item><item>3D-skrivare</item><item>Dykarhjälm</item><item>Vikingahjälm</item>
+    <item>Kyrkorgel</item><item>Lyra</item><item>Djembe</item><item>Astrolabium</item>
+    <item>Myrkott</item><item>Ibis</item><item>Velociraptor</item><item>Moai-staty</item>
+    <item>Stupa</item><item>Toriiport</item><item>Mayapyramid</item><item>Månlandare</item>
+    <item>Satellit</item><item>Förbandslåda</item>
+  </string-array>
+</resources>

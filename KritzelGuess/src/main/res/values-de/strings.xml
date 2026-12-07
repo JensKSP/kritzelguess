@@ -39,7 +39,7 @@ See LICENSE in the project root for the full license text.
     <string name="model_loading">Wird geladen…</string>
     <string name="help_intro">In der Punktechallenge spielen ein bis vier Personen abwechselnd auf einem Gerät. Je schneller die App dein Bild erkennt, desto mehr Punkte bekommst du.</string>
     <string name="help_setup_title">Spieler auswählen</string>
-    <string name="help_setup">Tippe auf Spielen, wähle 1–4 Spieler und bestätige die Namen. Vor jedem Spiel kannst du Namen und Anzahl ändern. Standard ist Steigernd: Einfach, Mittel, Schwierig — 150, 300, 500 Begriffe bei 60, 45, 30 Sekunden. Andere Modi findest du in den Optionen.</string>
+    <string name="help_setup">Wähle auf der Startseite Punktechallenge und tippe auf Spielen. Wähle 1–4 Spieler und bestätige die Namen. Standard ist Steigernd: Einfach, Mittel, Schwierig — 150, 300, 500 Begriffe bei 60, 45, 30 Sekunden. Andere Stufen findest du in den Optionen.</string>
     <string name="help_draw_title">Leg los mit dem Stift</string>
     <string name="help_draw">Tippe auf Start, um den Begriff aufzudecken und die Uhr zu starten. Zeichne Bilder, keine Wörter oder Buchstaben. Ergänze Details, während die KI rät. Mit Rückgängig oder Löschen änderst du dein Bild; Überspringen gibt null Punkte und führt weiter.</string>
     <string name="help_points_title">Schlag die Uhr</string>
@@ -105,8 +105,13 @@ See LICENSE in the project root for the full license text.
     <string name="streak_score">Erkannte Begriffe: %1$d</string>
     <string name="streak_leaderboard">All you can draw · %1$s. Es zählt die Anzahl der in Folge erkannten Begriffe.</string>
     <string name="no_scores_yet">Noch keine Ergebnisse.</string>
-    <string name="streak_help_setup">Wähle auf der Startseite Einfach, Mittel oder Schwierig und bestätige deinen Spitznamen. Jede Stufe hat ihre eigene Top 10.</string>
-    <string name="streak_help_draw">Tippe auf Start, um den Begriff zu sehen. Zeichne mit dem Finger und lass Wörter und Buchstaben weg. Ergänze Details, während die App rät. Nach jedem Treffer folgt ein neuer Begriff derselben Stufe.</string>
+    <string name="streak_help_setup_title">Wähle deine Stufe</string>
+    <string name="streak_help_setup">Wähle auf der Startseite All you can draw und dann Einfach, Mittel oder Schwierig. Tippe auf Spielen und bestätige deinen Spitznamen. Die Stufe gilt für die ganze Serie.</string>
+    <string name="streak_help_draw">Tippe auf Start, um den Begriff aufzudecken und die Uhr zu starten. Zeichne Bilder, keine Wörter oder Buchstaben, und ergänze Details, während die KI rät. Je nach Stufe hast du 60, 45 oder 30 Sekunden pro Bild.</string>
+    <string name="streak_help_streak_title">Bleib in Serie</string>
+    <string name="streak_help_streak">Jedes erkannte Bild bringt einen Punkt, danach geht es gleich mit dem nächsten Begriff weiter. Es gibt kein Rundenlimit: Zeichne so viele, wie du schaffst.</string>
+    <string name="streak_help_end_title">Ein Fehler beendet die Serie</string>
+    <string name="streak_help_end">Die Serie endet bei Zeitablauf, beim Überspringen oder wenn Schrift erkannt wird. Dein Ergebnis ist die Zahl der Bilder, die hintereinander erkannt wurden; die besten Serien je Stufe kommen in die Bestenliste.</string>
     <string name="mode_easy">Einfach</string>
     <string name="mode_medium">Mittel</string>
     <string name="mode_difficult">Schwierig</string>
