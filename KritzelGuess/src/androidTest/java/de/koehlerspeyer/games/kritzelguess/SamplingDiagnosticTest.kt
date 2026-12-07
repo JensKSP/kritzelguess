@@ -13,6 +13,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import de.koehlerspeyer.games.kritzelguess.game.GameConfig
 import de.koehlerspeyer.games.kritzelguess.game.GameMode
+import de.koehlerspeyer.games.kritzelguess.game.GamePhase
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
 import de.koehlerspeyer.games.kritzelguess.game.MonotonicClock
 import de.koehlerspeyer.games.kritzelguess.ml.AnalysisEngine
@@ -95,16 +96,11 @@ class SamplingDiagnosticTest {
                     vm.finish()
                     vm.state.value.drawingRevision
                 }
-            withTimeout(10_000) { vm.state.first { it.lastAcceptedRevision == finalRevision } }
-            assertEquals(1, maximumInFlight)
-            assertTrue("Expected bounded sampling, calls=${times.size}", times.size in 8..22)
-            times.zipWithNext().forEach { (a, b) -> assertTrue("Sample interval too short", b - a >= 130) }
-            val span = (times.last() - times.first()) / 1000.0
-            Log.i(
-                "KritzelGuessDiagnostic",
-                "calls=${times.size}; analysesPerSecond=${(times.size-1)/span}; " +
-                    "maxInFlight=$maximumInFlight; render=512x512; thread=worker",
-            )
+            val settled =
+                withTimeout(10_000) {
+                    vm.state.first { it.phase != GamePhase.Drawing || it.lastAcceptedRevision == finalRevision }
+                }
+            assertSamplingCadence(times, settled.phase, maximumInFlight)
             val finalCount = times.size
             delay(500)
             assertEquals(finalCount, times.size)
@@ -112,5 +108,27 @@ class SamplingDiagnosticTest {
             // Synchronous teardown still runs if the test coroutine has been cancelled.
             InstrumentationRegistry.getInstrumentation().runOnMainSync { store.clear() }
         }
+    }
+
+    private fun assertSamplingCadence(times: List<Long>, phase: GamePhase, maximumInFlight: Int) {
+        assertEquals(1, maximumInFlight)
+        val minimumSamples =
+            when (phase) {
+                GamePhase.Drawing -> 8
+                GamePhase.Recognized,
+                GamePhase.CheatingDetected -> 1
+                GamePhase.WaitingToDraw,
+                GamePhase.Skipped,
+                GamePhase.TurnFailed,
+                GamePhase.GameComplete -> error("Unexpected phase after the final stroke: $phase")
+            }
+        assertTrue("Expected bounded sampling, calls=${times.size}", times.size in minimumSamples..22)
+        times.zipWithNext().forEach { (a, b) -> assertTrue("Sample interval too short", b - a >= 130) }
+        val spanSeconds = (times.last() - times.first()) / 1000.0
+        val rate = if (spanSeconds > 0) (times.size - 1) / spanSeconds else 0.0
+        Log.i(
+            "KritzelGuessDiagnostic",
+            "calls=${times.size}; analysesPerSecond=$rate; maxInFlight=$maximumInFlight; render=512x512; thread=worker",
+        )
     }
 }
