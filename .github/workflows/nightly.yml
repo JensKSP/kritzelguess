@@ -69,14 +69,19 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          sdkmanager "emulator" "system-images;android-36;google_apis;x86_64"
+          sdkmanager "platform-tools" "emulator" "system-images;android-36;google_apis;x86_64"
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          adb version
           sudo setfacl -m "u:$(id -un):rw" /dev/kvm
-          echo no | avdmanager create avd --name ci --package "system-images;android-36;google_apis;x86_64"
+          echo no | avdmanager create avd --name ci --device pixel_6 --package "system-images;android-36;google_apis;x86_64"
           "$ANDROID_HOME/emulator/emulator" -avd ci -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
           trap 'adb emu kill >/dev/null 2>&1 || true' EXIT
           # Expand getprop in the polling shell on every iteration.
           # shellcheck disable=SC2016
-          timeout 300 bash -c 'adb wait-for-device; until [[ $(adb shell getprop sys.boot_completed | tr -d "\r") == 1 ]]; do sleep 2; done'
+          if ! timeout 300 bash -c 'adb wait-for-device && until [[ $(adb shell getprop sys.boot_completed | tr -d "\r") == 1 ]]; do sleep 2; done'; then
+            tail -100 "$RUNNER_TEMP/emulator.log"
+            exit 1
+          fi
           adb shell input keyevent KEYCODE_WAKEUP
           adb shell wm dismiss-keyguard
           adb shell settings put system screen_off_timeout 3600000
