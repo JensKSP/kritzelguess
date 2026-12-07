@@ -20,19 +20,19 @@ def pictures(book, title, rows, artworks):
     sheet = book.add_worksheet(title)
     sheet.freeze_panes(1, 2)
     headings = [
-        "Begriff",
-        "Geprüftes Bild",
-        "Stufe",
-        "Zielrang",
-        "Zielrang ohne Anpassung",
-        "Entwicklungsbild",
-        *[f"Tipp {i}" for i in range(1, 11)],
+        "Term",
+        "Tested image",
+        "Difficulty",
+        "Target rank",
+        "Unadapted rank",
+        "Development image",
+        *[f"Guess {i}" for i in range(1, 11)],
         "ID",
-        "Quelle",
-        "Urheber",
-        "Lizenz",
-        "Gleiche Top 10 von 10",
-        "Zehn Tipps ohne Pilotanpassung",
+        "Source",
+        "Author",
+        "License",
+        "Identical top ten in ten runs",
+        "Ten guesses without pilot adaptation",
     ]
     header = book.add_format(
         {
@@ -118,7 +118,7 @@ def main():
     artworks = {a["candidate_id"]: a for a in artwork}
     path = OUT / "KritzelGuess-Zeichnungstest.xlsx"
     with xlsxwriter.Workbook(path, {"strings_to_urls": False}) as book:
-        sheet = book.add_worksheet("Statistik")
+        sheet = book.add_worksheet("Statistics")
         title = book.add_format(
             {"font_size": 18, "font_color": "#154451", "bold": True}
         )
@@ -136,10 +136,10 @@ def main():
         sheet.set_column(0, 0, 43)
         sheet.set_column(1, 7, 14)
         sheet.freeze_panes(4, 1)
-        sheet.merge_range("A1:H1", "Zeichnungstest mit ViTamin-S", title)
+        sheet.merge_range("A1:H1", "ViTamin-S drawing evaluation", title)
         sheet.merge_range(
             "A2:H2",
-            "Eine fertige Referenz pro Begriff · 1.050 mögliche Antworten · Entwicklungsrechner",
+            "One complete reference per term · 1,050 possible answers · development computer",
             wrap,
         )
         sheet.set_row(0, 31)
@@ -149,14 +149,14 @@ def main():
             3,
             0,
             [
-                "Auswertung",
+                "Evaluation",
                 "Bilder",
-                "Rang 1",
-                "Bis Rang 3",
-                "Bis Rang 5",
-                "Bis Rang 10",
-                "Anteil bis 10",
-                "Ohne Treffer bis 10",
+                "Rank 1",
+                "By rank 3",
+                "By rank 5",
+                "By rank 10",
+                "Top-ten percentage",
+                "Outside top ten",
             ],
             head,
         )
@@ -168,7 +168,7 @@ def main():
             sheet.write_number(n, 7, g["Bilder"] - g["Top_10"])
         start = 5 + len(data["Gruppen"])
         sheet.merge_range(
-            start, 0, start, 7, "Vergleich mit ViTamin-S ohne Pilotanpassung", head
+            start, 0, start, 7, "Comparison with unadapted ViTamin-S", head
         )
         for n, (name, g) in enumerate(data["Gruppen"].items(), start + 1):
             sheet.write_row(
@@ -179,22 +179,22 @@ def main():
         start += 2 + len(data["Gruppen"])
         for n, note in enumerate(
             [
-                "Top 10 bedeutet, dass der Zielbegriff unter den zehn höchstbewerteten unterschiedlichen Antworten steht. Im Spiel zählt der erste sichtbare Tipp.",
-                "24 Bilder dienten zur Anpassung des Modells. Die Zeile ohne Entwicklungsbilder ist die aussagekräftigere Referenzmessung. Eine Referenzzeichnung pro Begriff belegt keine allgemeine Spielerkennungsquote.",
-                "Die 26 Reservebilder fehlen als Ziel im unveränderten Antwortkatalog. Ihre Tipps stehen im eigenen Tabellenblatt. Sie sind aus den Prozentwerten ausgenommen.",
-                "Koralle und Korallenriff verwenden im Ausgangsbestand dieselben Linien. Für diese Auswertung hat das Korallenriff eine eigene vollständige Zeichnung erhalten. Alle 1.050 Hauptbilder sind verschieden.",
-                "Die Bilder in dieser Arbeitsmappe sind die tatsächlich geprüften Eingaben. Die Rolle jedes Bilds und die Quellen sind in den Tabellen angegeben.",
+                "Top ten means the target is among the ten highest-ranked distinct answers. The first visible guess counts in the pilot game.",
+                "The pilot used 24 images for adaptation. The row excluding development images is the stronger reference measurement. One reference per term cannot establish general gameplay accuracy.",
+                "The frozen vocabulary lacks the 26 reserve targets. Their guesses appear on a separate sheet and are excluded from the percentages.",
+                "Coral and coral reef shared strokes in the initial set. Coral reef received its own complete drawing for this evaluation. All 1,050 primary images are distinct.",
+                "The workbook shows the actual evaluation inputs. Each sheet identifies the role and source of each image.",
             ],
             start,
         ):
             sheet.merge_range(n, 0, n, 7, note, wrap)
             sheet.set_row(n, 38)
-        pictures(book, "Hauptbegriffe", core, artworks)
+        pictures(book, "Core terms", core, artworks)
         pictures(book, "Reserve", reserve, artworks)
-        sheet = book.add_worksheet("Quellen")
+        sheet = book.add_worksheet("Sources")
         sheet.set_column(0, 0, 33)
         sheet.set_column(1, 1, 120)
-        sheet.write_row(0, 0, ["Lizenzhinweise", "Quelle und Text"], head)
+        sheet.write_row(0, 0, ["License notices", "Source and text"], head)
         row = 1
         for p in sorted((ROOT / "datasets/reference-artwork/licenses").glob("*.txt")):
             sheet.write(row, 0, p.name)
@@ -204,16 +204,16 @@ def main():
             row,
             0,
             [
-                "Änderungen",
-                "Vollständige SVG-Konturen als schwarze Linien auf Weiß gerendert, keine erkennungsabhängige Kürzung.",
+                "Modifications",
+                "Complete SVG outlines rendered as black lines on white. Recognition did not truncate any drawing.",
             ],
         )
         sheet.write_row(
             row + 1,
             0,
             [
-                "Modell",
-                "ViTamin-S von Jieneng Chen, Qihang Yu, Xiaohui Shen, Alan Yuille und Liang-Chieh Chen; angepasster KritzelGuess-Klassifikationskopf.",
+                "Model",
+                "ViTamin-S by Jieneng Chen, Qihang Yu, Xiaohui Shen, Alan Yuille and Liang-Chieh Chen, with an adapted KritzelGuess classifier head.",
             ],
         )
     print(path, path.stat().st_size)

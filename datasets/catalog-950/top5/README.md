@@ -1,48 +1,48 @@
-# KritzelGuess Worttest mit fünf Tipps
+# Five-guess study with 950 possible answers
 
-Die korrigierte Wortliste enthält 150 leichte, 300 mittlere und 500 schwere Begriffe. Bei jeder Messung konkurrieren alle 950 Antworten miteinander. Die Stufen sind redaktionell eingeteilt. Der Test läuft auf dem Entwicklungsrechner mit dem unveränderten ViTamin-S. Ein Tipp bezeichnet die Position in der Rangliste für das fertige Bild. Der Test misst keine Sekunden während des Zeichnens.
+The revised catalog contains 150 easy, 300 medium and 500 difficult prompts. Every drawing competes against all 950 answers. Difficulty is an editorial rating. The desktop experiment uses unmodified ViTamin-S. Guess number is the target's rank for the finished image. Timing during live drawing is measured separately.
 
-## Im Android-Spiel geprüft
+## Android verification
 
-Das Hauptspiel liefert denselben ViTamin-S-Encoder, 950 Textvektoren und die 950 geprüften PNG-Dateien aus. Auf dem Samsung Galaxy S25 (SM-S931B, Android 17) hat der Instrumentierungstest jede verpackte Referenz geladen und gegen alle 950 IDs ausgewertet. Das Histogramm stimmte mit dem Entwicklungsrechner überein.
+The game ships the same encoder, 950 text vectors and the 950 tested PNGs. On a Samsung Galaxy S25 (SM-S931B, Android 17), the instrumentation test loaded every packaged reference and evaluated it against all 950 IDs. Its histogram matched the desktop result.
 
-| Rang des Zielbegriffs | 1 | 2 | 3 | 4 | 5 | Später |
+| Rank of the target | 1 | 2 | 3 | 4 | 5 | Later |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Referenzzeichnungen | 626 | 166 | 93 | 35 | 30 | 0 |
+| Reference drawings | 626 | 166 | 93 | 35 | 30 | 0 |
 
-Modell und Wortmatrix belegen zusammen 89.825.447 Byte. Eine Stichprobe nach dem Öffnen des Debug-Hauptspiels auf dem S25 ergab 241.185 KiB PSS für den gesamten App-Prozess. Der Test lässt sich mit `BundledRecognitionTest` wiederholen. Die unten dokumentierte unabhängige Handy-Blindprobe misst, wie gut sich die Auswahl auf andere Zeichnungen überträgt.
+The model and text matrix together occupy 89,825,447 bytes. After opening the debug game on the S25, one sample measured 241,185 KiB proportional set size (PSS) for the whole process. Run `BundledRecognitionTest` to repeat the reference check. The held-out phone study below measures transfer to other drawings.
 
-## Auswahl und Zeichnungen
+## Selecting prompts and drawings
 
-Von den 950 bisherigen Referenzen standen 28 auf Rang 6 bis 9. Für unklare Bilder wurden vollständige Vektorzeichnungen überarbeitet oder aus einer anderen Sammlung gewählt. Beispielsweise waren beim ersten Entwurf der Weißwurst die Gefäßkonturen prägnanter als die Würste. Für die nächste Fassung wurden zwei deutlich getrennte Würste mit abgebundenen Enden gezeichnet. Beide Fassungen waren vor ihrer jeweiligen Bewertung vollständig. Der Begriff und seine englische Modellbeschreibung blieben gleich.
+Of the previous 950 references, 28 ranked sixth to ninth. Ambiguous drawings were revised as complete vectors or replaced with a complete image from a different collection. For example, the container in the first white-sausage image stood out more than the sausages. Its replacement shows two separate sausages with tied ends. Both drawings were finished before evaluation. The term and its English model description stayed the same.
 
-Der Suchpool umfasste 1.351 Begriffe. Auch freie Skizzen flossen diesmal in die Auswahl ein. Vier vorab gezogene Beispiele pro verfügbarer Entwicklungsklasse lieferten Hinweise auf mögliche Ersatzwörter. Bei mehreren Sammlungen zählt die schwächere Trefferquote. Beim Austausch von Begriffen mit schwachen früheren Gegenproben mussten mindestens drei von vier Entwicklungsskizzen pro verfügbarer Sammlung unter die ersten fünf kommen und die frühere Quote übertreffen. Bei reinen Referenzfehlern kamen auch neue Motive ohne belegte Handyskizzen zum Einsatz. Die Prüfliste hält diesen Unterschied fest. Besonders gestaltete Eingabetexte, Training oder eine Klasseneinschränkung nach Schwierigkeit wurden für diesen Vergleich nicht verwendet.
+The search pool contained 1,351 terms. Four development sketches per available class helped identify replacements. If several collections covered a term, the lower hit rate determined eligibility. Replacements for terms with weak earlier control results had to beat the previous rate and rank within the top five for at least three of four development sketches in each available collection. Replacements for reference-only failures could include motifs without phone sketches. The checklist records that distinction. Prompt templates, model weights and the answer set for each difficulty were held constant during each comparison.
 
-Insgesamt wurden 26 Begriffe ausgetauscht. Elf beibehaltene Begriffe bekamen neue Referenzbilder, sieben weitere überarbeitete Bilder gehören zu neu aufgenommenen Begriffen. [Zeichnungen im Vorher-nachher-Vergleich](zeichnungen-im-vergleich.png). Die fertige Auswahl liegt in [auswahl.json](auswahl.json). [Austauschtabelle](austausch.csv) und [bebilderte Arbeitsmappe](KritzelGuess-950-Top5.xlsx) zeigen die Änderungen. Die Arbeitsmappe enthält auch die Hand- und QuickDraw-Treffer je geprüftem Begriff. Leere Felder bezeichnen fehlende Prüfbilder. [Wortliste und Modellantworten](katalog.csv)
+In total, 26 terms were replaced. Eleven retained terms received new reference drawings and seven more revised drawings accompanied new entries. The workbook includes phone and QuickDraw counts by tested term. Empty cells indicate missing test drawings. [Before and after](zeichnungen-im-vergleich.png) · [Frozen selection](auswahl.json) · [Replacements](austausch.csv) · [Illustrated workbook](KritzelGuess-950-Top5.xlsx) · [Terms and model answers](katalog.csv)
 
-## Welche Aussage die Zahlen tragen
+## Held-out evaluation
 
-- Für jede der 950 festgelegten Referenzen wurden zehn frische Modellaufrufe mit identischen Pixeln ausgeführt. Anhand der RGB-Prüfsummen, der Rangfolge und des Quellenverzeichnisses lässt sich jede Referenz zuordnen. Das Kriterium ist höchstens Rang fünf.
-- Die Blindprobe enthält sechs zusätzliche, bei der Auswahl unbenutzte Zeichnungsdateien je verfügbarer Klasse und Sammlung. Die gleichen Dateien wurden gegen den früheren und den neuen Katalog ausgewertet. Für 295 verschiedene Begriffe des neuen Katalogs liegen solche Bilder vor. Wo der Zielbegriff in einem der Kataloge fehlt, bleibt der dortige Rang leer. Die Statistik zeigt zusätzlich den direkten Vergleich nur auf gemeinsamen Begriffen. [Einzelergebnisse](blindprobe.csv) · [Histogramm](histogramm.png) · [Statistik nach Stufe und Bildsatz](statistik.csv)
-- **Handyzeichnungen.** Der neue Katalog erreicht 98 von 234 innerhalb von fünf Tipps, der frühere 96 von 270. Für die unveränderten 36 gemeinsamen Begriffe sind es 86 beziehungsweise 87 von denselben 216 Bildern. Die Zusammensetzung der Begriffsmengen wirkt sich also auf die Gesamtquote aus.
-- **QuickDraw.** Der neue Katalog erreicht 711 von 1.608, der frühere 681 von 1.572. Auf denselben 1.566 Zeichnungen zu 261 gemeinsamen Begriffen sind es 682 beziehungsweise 681 Treffer. QuickDraw enthält kurze, teilweise bereits beim früheren Spieltreffer beendete Skizzen. Sie zählen als freie Gegenprobe und werden nicht als fertige Spielvorlage verwendet.
-- Frühere Handy- und Symbolgegenproben sind in dieser Runde Entwicklungshinweise. Ihre erneute Messung steht [getrennt von der Blindprobe](kontrollbilder.csv). Mehrere Dateien können optisch ähnliche Varianten sein. Eine Trennung nach zeichnender Person ist mit den vorliegenden Metadaten nicht belegt.
+- Each frozen reference went through ten fresh model calls with identical pixels. RGB checksums, rankings and the source manifest identify each input. A hit means rank five or better.
+- For each available class and collection, six further files were held out during selection. The same files were scored against both catalogs. These files cover 295 different terms in the revised catalog. A missing term has a blank rank in that catalog. The statistics also compare only terms shared by both catalogs. [Individual results](blindprobe.csv) · [Histogram](histogramm.png) · [Counts by difficulty and source](statistik.csv)
+- **Phone drawings.** The revised catalog ranked 98 of 234 in its top five. The previous catalog ranked 96 of 270. On the same 216 drawings for the 36 shared terms, the figures were 86 and 87 respectively. The mix of prompts affects the overall hit rate.
+- **QuickDraw.** The revised catalog ranked 711 of 1,608 in its top five, compared with 681 of 1,572 previously. On the same 1,566 drawings for 261 shared terms, the figures were 682 and 681. Some QuickDraw sketches ended as soon as the original game guessed correctly. They provide a freehand control separate from the complete in-game references.
+- The earlier phone and symbol controls informed development in this round. Their repeated measurements are reported separately. Distinct files can contain similar variants. The metadata cannot establish independence by artist. [Earlier controls](kontrollbilder.csv)
 
-## Quellen und reproduzierbare Messung
+## Sources and reproduction
 
-Die bisherigen Referenzen und Textvektoren folgen dem [vorangegangenen Worttest](../README.md). Das [Bildarchiv](zeichnungen.zip) enthält für die zusätzlichen und überarbeiteten Kandidaten vollständige SVG-Quellen, exakt vorgelegte PNGs sowie ein Verzeichnis mit Urheber, Lizenz und Prüfsummen je Werk. Die Umzeichnung in schwarze Konturen übernimmt die jeweilige Bildlizenz. Eigene Zeichnungen sind unter der MIT-Lizenz freigegeben.
+Existing references and text vectors come from the [previous catalog study](../README.md). The [artwork archive](zeichnungen.zip) includes the complete SVG sources and exact tested PNGs for additions and revisions, plus author, license and checksums per work. Black-outline adaptations retain the corresponding artwork licenses. Original project drawings use the MIT license.
 
-Die Mobilzeichnungen stammen aus dem *Handheld Device Doodle Art Dataset*, Version 1, Waqas Uzair, Sameen Naz und Muhammad Zubair, CC BY 4.0. Aus den sortierten JPG-Pfaden jeder Quellklasse wurden nach Ausschluss der früheren Stichprobe mit `random.Random("KritzelGuess-Top5-" + quellklasse).sample(dateien, 10)` vier Entwicklungs- und sechs Blinddateien gezogen. Die schwarze Mittellinie wurde aus dem vollständigen Raster gewonnen. Dateipfade und Prüfsummen liegen bei den Zeichnungen. [Datensatz und Lizenz](https://doi.org/10.17632/72s9tyc5z8.1)
+Phone drawings come from the *Handheld Device Doodle Art Dataset*, version 1, by Waqas Uzair, Sameen Naz and Muhammad Zubair, CC BY 4.0. After excluding previously sampled files, ten sorted JPG paths per source class were drawn using `random.Random("KritzelGuess-Top5-" + source_class).sample(files, 10)`. Four went to development and six to the held-out set. The black centerline was extracted from the complete raster. Each drawing records the source path and checksum. [Dataset and license](https://doi.org/10.17632/72s9tyc5z8.1)
 
-Die QuickDraw-Linien stammen von Google und den Teilnehmenden an Quick, Draw!, CC BY 4.0. Die Zuordnung folgt den hinterlegten Modellklassen. Einzelne Quellbegriffe sind weiter gefasst, etwa „helmet“ für Fahrradhelm. Aus den lokal verfügbaren Kandidaten je zugeordneter Klasse wurden zuerst alle Schlüssel des früheren ViTamin-Modellvergleichs ausgeschlossen. Die verbleibenden Zeichnungen wurden nach `key_id` sortiert und mit `random.Random("KritzelGuess fünf " + quickdraw_label).sample(zeichnungen, 10)` auf vier Entwicklungs- und sechs Blindbeispiele verteilt. Die eingefrorenen [Entwicklungsbilder](dev-skizzen.json.gz) und [Blindbilder](blind-skizzen.json.gz) enthalten Zuordnung und vollständige Striche beider Sammlungen. [Datensatz und Lizenz](https://github.com/googlecreativelab/quickdraw-dataset)
+QuickDraw strokes come from Google and Quick, Draw! participants, CC BY 4.0. The mapping follows the recorded model classes. Some source labels are broader than the target, such as “helmet” for bicycle helmet. Keys used in the earlier ViTamin comparison were excluded. The remaining drawings were sorted by `key_id`. The original seed string in `random.Random("KritzelGuess fünf " + quickdraw_label).sample(drawings, 10)` reproduces the four development and six held-out examples. The frozen files retain class mappings and full strokes from both collections. [Development sketches](dev-skizzen.json.gz) · [Held-out sketches](blind-skizzen.json.gz) · [QuickDraw dataset and license](https://github.com/googlecreativelab/quickdraw-dataset)
 
-Mit der lokalen Modelltestumgebung vom Projektverzeichnis aus ausführen. Für einen frischen Messcache zuerst den bestehenden 950er-Suchpool mit `tools/expansion/screen_950.py` erzeugen.
+Run from the repository root in the local model evaluation environment. To rebuild the cache, first generate the earlier search pool with `tools/expansion/screen_950.py`.
 
-```bash
+```sh
 export OPENBLAS_NUM_THREADS=1
 python tools/expansion/top5_data.py
 python tools/expansion/top5_select.py
-python tools/expansion/top5_verify.py referenzen
-python tools/expansion/top5_verify.py blindprobe
+python tools/expansion/top5_verify.py references
+python tools/expansion/top5_verify.py held-out
 python tools/expansion/top5_report.py
 ```

@@ -1,84 +1,50 @@
-# Vollständige Referenzzeichnungen für KritzelCheck
+# Complete reference drawings for KritzelCheck
 
-Dieser Bericht beschreibt die frühere Prüf-App KritzelCheck. Die endgültige Auswahl der 950 Referenzzeichnungen für das Spiel mit ViTamin-S ist im [Fünf-Tipp-Worttest](../catalog-950/top5/README.md) dokumentiert.
+This archive documents the earlier KritzelCheck review app. The [five-guess study](../catalog-950/top5/README.md) records the final 950 reference drawings for the ViTamin-S game.
 
-Der Bildsatz enthält **1.050 Kernbegriffe und 26 Reservemotive**. Die zusätzlichen
-Bayern-Motive sind Gamsbart, Trachtenhut, Hefeweizenbier im Glas, Haferl und
-Wetterhaus. Maß, Lederhose, Dirndl, Brezel/Brezen, Lebkuchenherz, Weißwurst und
-Bierdeckel gehören bereits zum Kernkatalog. Die Schwierigkeit ist vorläufig und
-kann in KritzelCheck geändert werden.
+The archive contains **1,050 core terms and 26 reserve motifs**. Bavarian additions include a chamois-hair hat ornament (Gamsbart), traditional hat, wheat-beer glass, Haferl mug and weather house. The core already includes a one-liter beer stein, lederhosen, dirndl, pretzel, gingerbread heart, white sausage and beer mat. KritzelCheck lets reviewers change the provisional difficulty.
 
-## Reihenfolge der Prüfung
+## Review sequence
 
-1. Ein fertiges Vektorbild auswählen oder vollständig zeichnen.
-2. Die gesamte Darstellung unabhängig vom Modell auf wesentliche Teile prüfen.
-   Beispiele: eine Hand hat einen Daumen, vier Finger und zwei Handgelenkkonturen;
-   ein frontales Katzengesicht hat beide Augen und seine Gesichtsdetails.
-3. Die geprüfte Geometrie unveränderlich mit SHA-256 festhalten.
-4. Erst danach die vollständigen Striche auf dem Gerät auswerten. Fehlende
-   Modellklassen, falsche Treffer und zu komplexe Eingaben bleiben sichtbar.
-5. Menschen beurteilen Eindeutigkeit, Qualität und angemessene Schwierigkeit.
+1. Select a finished vector or draw the entire object.
+2. Inspect the complete picture independently of the model. For example, check a hand for a thumb, four fingers and both wrist outlines. Check a front-facing cat for both eyes and facial features.
+3. Freeze the reviewed geometry with SHA-256.
+4. Evaluate the complete strokes on the device. Record missing classes, wrong guesses and inputs that exceed the model's complexity limit.
+5. Ask people to judge clarity, drawing quality and difficulty.
 
-Ein Modelltreffer beendet niemals die Zeichnung. Unfertige Trainingsskizzen
-werden nicht als Ersatz eingeblendet. Auch eine Bilddatei mit allen gespeicherten
-QuickDraw-Strichen kann unfertig sein: Das damalige Spiel endete beim Treffer.
-Die Bildtafeln wurden vor der Modellauswertung redaktionell geprüft. Das ist
-keine bestandene Nutzerstudie und keine allgemeine Erkennungsquote.
+The model never determines when a reference drawing is complete. Even a QuickDraw file containing all recorded strokes can be unfinished because the original game ended on recognition. The contact sheets received visual editorial review before inference. Human playtesting and measurement of general recognition accuracy are separate steps.
 
-## Dateien und Reproduzierbarkeit
+## Files and reproduction
 
-- `catalog.json.gz`: vollständige Geometrie, Quellen, Urheber, Lizenzen,
-  Änderungen, Prüfsummen und Abschlussvermerk pro Bild.
-- `editable-sources.zip`: ausgewählte editierbare SVG-Quellen, Quellenverzeichnis
-  und Lizenzhinweise. Die SVG-Dateien lassen sich ohne Modellzugriff bearbeiten.
-- `licenses/`: Hinweise und Lizenztexte beziehungsweise Links zum Rechtstext.
-- `tools/prepare_catalog_review.py` im Projekt erstellt daraus die App-Assets.
-- `tools/check_finished_references.py` prüft die lückenlose Zuordnung und dass
-  Geometrie, Quellenarchiv und ausgelieferte Striche exakt zusammenpassen.
+- `catalog.json.gz` records complete geometry, source, author, license, modifications, checksums and completion review for each image.
+- `editable-sources.zip` contains the selected editable SVG sources, manifest and notices. Editing them requires no model access.
+- `licenses/` contains notices, license texts or links to the legal terms.
+- `tools/prepare_catalog_review.py` exports the review app assets. `tools/check_finished_references.py` checks coverage and agreement between the geometry, source archive and shipped strokes.
 
-```bash
+```sh
 python3 tools/check_catalog_candidates.py
 python3 tools/prepare_catalog_review.py
 python3 tools/check_finished_references.py
 ```
 
-Die App rendert genau die gespeicherten Striche, die anschließend an das Modell
-gehen: Koordinaten 0–255, Skalierung 3, Randversatz 128 und Strichbreite 12.
-Es gibt keinen Beschnitt und keine Auswahl eines schon erkannten Strichpräfixes.
-Die Modellvorverarbeitung bleibt unverändert. Überschreitet die vollständige
-Zeichnung deren Grenze von 200 relativen Punkten, wird sie nicht als verkürzte
-Zeichnung ausgewertet. Zusätzlich prüft die App die enthaltenen Strichenden im
-nativen Eingabetensor. Die vollständige Vorschau bleibt trotzdem bewertbar.
+The review app renders the recorded strokes sent to the model, with coordinates 0–255, scale 3, margin offset 128 and stroke width 12. It uses the full geometry and the model's original preprocessing. If a full drawing exceeds 200 relative points, the app records it as unsupported and still displays the complete preview for review. It also checks the stroke endpoints in the native input tensor.
 
-## Quellen und Nutzung
+## Artwork sources
 
-| Sammlung | Lizenz | Quelle |
+| Collection | License | Source |
 | --- | --- | --- |
-| Tabler, Paweł Kuna | MIT | <https://github.com/tabler/tabler-icons/blob/main/LICENSE> |
-| Lucide Contributors und Feather-Autoren | ISC/MIT | <https://github.com/lucide-icons/lucide/blob/main/LICENSE> |
-| Game-icons, Künstler je Datei | CC BY 3.0 | <https://game-icons.net/about.html> |
-| OpenMoji | CC BY-SA 4.0 | <https://github.com/hfg-gmuend/openmoji> |
-| Mulberry Symbols, Steve Lee | CC BY-SA 4.0 | <https://github.com/mulberrysymbols/mulberry-symbols/blob/master/docs/README.md> |
-| Font Awesome, Dave Gandy | CC BY 4.0 | <https://fontawesome.com/license/free> |
-| Eigene KritzelGuess-Vektoren | MIT | Projektlizenz |
+| Tabler, Paweł Kuna | MIT | [Tabler](https://github.com/tabler/tabler-icons/blob/main/LICENSE) |
+| Lucide contributors and Feather authors | ISC/MIT | [Lucide](https://github.com/lucide-icons/lucide/blob/main/LICENSE) |
+| Game-icons, credited per file | CC BY 3.0 | [Game-icons](https://game-icons.net/about.html) |
+| OpenMoji | CC BY-SA 4.0 | [OpenMoji](https://github.com/hfg-gmuend/openmoji) |
+| Mulberry Symbols, Steve Lee | CC BY-SA 4.0 | [Mulberry Symbols](https://github.com/mulberrysymbols/mulberry-symbols/blob/master/docs/README.md) |
+| Font Awesome, Dave Gandy | CC BY 4.0 | [Font Awesome](https://fontawesome.com/license/free) |
+| Original KritzelGuess vectors | MIT | [Project license](../../LICENSE) |
 
-Die konkret verwendeten Revisionen und SVG-Prüfsummen stehen im Datenbestand.
-Umwandlung in monochrome Konturen, Normalisierung und Ergänzungen werden als
-Änderungen ausgewiesen. Bearbeitete CC-BY-SA-Bilder und ihre Strichfassungen
-bleiben unter CC BY-SA 4.0 verfügbar; die anderen Bilder behalten ihre jeweilige
-Lizenz. Die App zeigt Urheber und Lizenz direkt unter dem Bild. Die vollständigen
-Hinweise sowie das editierbare Quellenarchiv werden mit der Test-App ausgeliefert.
+The dataset records exact source revisions and SVG checksums. Conversions to monochrome outlines, normalization and additions are recorded as modifications. Adapted CC BY-SA images and their stroke representations retain CC BY-SA 4.0. Other images retain their individual licenses. The review app credits the author and license below each image and includes the notices and editable source archive.
 
-## Modellerkennung getrennt von Bildqualität
+## Historical model verification
 
-Der in KritzelCheck geprüfte Sketchformer hat 345 feste Ausgaben. Für **318** Motive existiert
-eine zugeordnete Klasse, für **758** einschließlich der neuen Reserven keine.
-Im Kernkatalog sind es 297 zugeordnete und 753 fehlende Klassen. Ein Bild für eine
-fehlende Klasse erzeugt keine neue Modellklasse. Eine hohe Konfidenz für einen
-anderen Gegenstand zählt nicht als Erfolg.
+The Sketchformer tested in KritzelCheck had 345 fixed outputs. Of the 1,076 core and reserve motifs, 318 mapped to model classes and 758 did not. Among the 1,050 core terms, 297 mapped and 753 did not. An image for an unmapped term could not add a class to Sketchformer. A confident prediction for a different object counted as a failure.
 
-`CatalogReviewVerificationTest` rendert jede fertige Referenz auf dem Gerät,
-prüft Bildinhalt, unveränderte Geometrie und die vollständige Modelleingabe und
-schreibt alle Ergebnisse nach `reference-verification.json`. Ein Fehlversuch
-wird protokolliert und darf nicht durch Weglassen des Bildes verschwinden.
-Die aktuelle Geräteauswertung wird separat als Datensatz abgelegt.
+`CatalogReviewVerificationTest` rendered each complete reference on the device, checked its content, frozen geometry and full model input, and wrote every result to `reference-verification.json`. Failed examples were retained. Device results are recorded as a separate dataset.

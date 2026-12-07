@@ -33,3 +33,5 @@ replay_pid*
 # Desktop metadata
 .DS_Store
 Thumbs.db
+
+__pycache__/

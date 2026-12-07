@@ -6,7 +6,7 @@ See LICENSE in the project root for the full license text.
 <resources>
     <string name="app_name" translatable="false">KritzelGuess</string>
     <string name="canvas_description">Drawing canvas. Draw the object with your finger.</string>
-    <string name="home_greeting">Servus!</string>
+    <string name="home_greeting">Hello!</string>
     <string name="play">Play</string>
     <string name="player_setup_title">Who is playing?</string>
     <string name="player_setup_hint">Choose 1–4 players and confirm their nicknames. Take turns on this device, with three rounds per player. Nicknames and player count are saved only on this device. Please do not use real names.</string>
