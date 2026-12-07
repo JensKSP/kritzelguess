@@ -1,11 +1,8 @@
 name: Enforce PR approvals
 on:
-  pull_request_target:
-    branches: [main]
-    types: [opened, reopened, synchronize, edited, ready_for_review, converted_to_draft, closed]
   workflow_run:
     workflows: [Review event, Pull request]
-    types: [completed]
+    types: [requested, completed]
   schedule:
     - cron: '4,14,24,34,44,54 * * * *'
   workflow_dispatch:

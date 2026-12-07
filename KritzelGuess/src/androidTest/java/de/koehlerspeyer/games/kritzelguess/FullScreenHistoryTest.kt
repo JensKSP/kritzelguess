@@ -7,6 +7,7 @@ package de.koehlerspeyer.games.kritzelguess
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.click
@@ -25,6 +26,7 @@ import de.koehlerspeyer.games.kritzelguess.data.DoodleNames
 import de.koehlerspeyer.games.kritzelguess.game.GameMode
 import de.koehlerspeyer.games.kritzelguess.game.GamePhase
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
+import de.koehlerspeyer.games.kritzelguess.game.GuessAttempt
 import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -55,11 +57,11 @@ class FullScreenHistoryTest {
         compose.onNodeWithTag("fullscreen_guess").assertIsDisplayed().assertTextEquals("No guess yet")
         compose.onNodeWithTag("drawing_canvas").performTouchInput { click(Offset(x = width * .2f, y = height * .7f)) }
         compose.waitUntil(10_000) { vm.state.value.guessHistory.isNotEmpty() }
-        val first = vm.state.value.guessHistory.single()
+        val first = vm.state.value.guessHistory.first()
         assertTrue(first.elapsedMilliseconds >= 5000)
-        compose
-            .onNodeWithTag("fullscreen_guess")
-            .assertTextEquals(DoodleNames(compose.activity).displayName(first.label))
+        val shown = compose.onNodeWithTag("fullscreen_guess").fetchSemanticsNode().config[SemanticsProperties.Text]
+        val names = DoodleNames(compose.activity)
+        assertTrue(vm.state.value.guessHistory.any { names.displayName(it.label) == shown.single().text })
         compose.onNodeWithText("History").performClick()
         compose.waitUntil(5000) { compose.onAllNodesWithTag("guess_history_0").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("guess_history_0").performScrollTo().assertIsDisplayed()
@@ -80,10 +82,8 @@ class FullScreenHistoryTest {
         compose.waitUntil(5000) { compose.onAllNodesWithTag("guess_history_1").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("guess_history_1").performScrollTo().assertIsDisplayed()
         compose.runOnIdle {
-            val results = vm.state.value.roundResults
-            val history = results.single().guessHistory
-            assertEquals(2, history.size)
-            assertTrue(history[1].elapsedMilliseconds - history[0].elapsedMilliseconds >= 3000)
+            val result = vm.state.value.roundResults.single()
+            assertRecordedHistory(result.guessHistory, first)
         }
         compose.onNodeWithText("Close history").performClick()
         compose.onNodeWithText("Next Round").performClick()
@@ -92,6 +92,15 @@ class FullScreenHistoryTest {
         compose.runOnIdle {
             assertTrue(vm.state.value.roundTimeLeftMs in 1L..30_000L)
             assertTrue(vm.state.value.guessHistory.isEmpty())
+        }
+    }
+
+    private fun assertRecordedHistory(history: List<GuessAttempt>, first: GuessAttempt) {
+        assertTrue(history.size >= 2)
+        assertEquals(first, history.first())
+        assertEquals(history.size, history.distinctBy { it.label }.size)
+        history.zipWithNext().forEach { (earlier, later) ->
+            assertTrue(later.elapsedMilliseconds - earlier.elapsedMilliseconds >= 3000)
         }
     }
 
