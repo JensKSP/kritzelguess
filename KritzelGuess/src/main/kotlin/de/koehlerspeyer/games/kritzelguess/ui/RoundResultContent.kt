@@ -152,7 +152,10 @@ private fun RoundResultTitle(state: GameState, result: RoundResult) {
         style = MaterialTheme.typography.titleLarge.syllableBreaks(),
         textAlign = TextAlign.Center,
     )
-    if (result.outcome == RoundOutcome.TIMED_OUT) ExpectedDoodle(result.target)
+    // Whoever ran out of time or gave up gets to see one way to draw the object.
+    if (result.outcome == RoundOutcome.TIMED_OUT || result.outcome == RoundOutcome.SKIPPED) {
+        ExpectedDoodle(result.target)
+    }
 }
 
 @Composable
