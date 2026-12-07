@@ -39,7 +39,7 @@ See LICENSE in the project root for the full license text.
     <string name="model_loading">加载中…</string>
     <string name="help_intro">在积分挑战中，可以单人游玩，也可以最多四人共用一台设备轮流画。画得越快被猜中，得分越高。</string>
     <string name="help_setup_title">选择玩家</string>
-    <string name="help_setup">点“开始游戏”，选择1至4人并确认昵称。每局开始前可修改。默认模式为递增：简单→中等→困难，类别150→300→500，时间60→45→30秒。其他模式可在选项中选择。</string>
+    <string name="help_setup">在主页选择“积分挑战”，点“开始游戏”，选择1至4人并确认昵称。默认模式为递增：简单→中等→困难，类别150→300→500，时间60→45→30秒。其他难度可在选项中选择。</string>
     <string name="help_draw_title">开始作画</string>
     <string name="help_draw">点“开始”显示题目并启动计时。请画图，不要写文字或字母。AI猜测时可继续添加细节。可用“撤销”或“清空”修改；“跳过”则本轮零分并继续。</string>
     <string name="help_points_title">与时间赛跑</string>
@@ -105,8 +105,13 @@ See LICENSE in the project root for the full license text.
     <string name="streak_score">已识别：%1$d 幅</string>
     <string name="streak_leaderboard">All you can draw · %1$s。按连续识别出的图画数量排名。</string>
     <string name="no_scores_yet">暂无成绩。</string>
-    <string name="streak_help_setup">在主页选择简单、中等或困难，然后确认昵称。每种难度都有独立的前十名排行榜。</string>
-    <string name="streak_help_draw">点“开始”查看题目。用手指画图，不要写字。可以根据游戏的猜测继续补充细节。每次猜中后，都会进入同一难度的下一题。</string>
+    <string name="streak_help_setup_title">选择难度</string>
+    <string name="streak_help_setup">在主页选择“All you can draw”，再选简单、中等或困难。点“开始游戏”并确认昵称。整局挑战使用同一难度。</string>
+    <string name="streak_help_draw">点“开始”显示题目并启动计时。请画图，不要写文字或字母，AI猜测时可继续添加细节。根据难度，每幅画有60、45或30秒。</string>
+    <string name="streak_help_streak_title">保持连胜</string>
+    <string name="streak_help_streak">每识别出一幅画得一分，随后马上进入下一个题目。没有轮数限制，能画多少就画多少。</string>
+    <string name="streak_help_end_title">失手即结束</string>
+    <string name="streak_help_end">超时、跳过或检测到书写时，本次挑战结束。得分为连续识别出的图画数量，每个难度的最佳成绩会进入排行榜。</string>
     <string name="mode_easy">简单</string>
     <string name="mode_medium">中等</string>
     <string name="mode_difficult">困难</string>

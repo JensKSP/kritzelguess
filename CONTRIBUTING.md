@@ -20,7 +20,7 @@ The test app has a separate application ID. Keep player-facing text in resources
 
 ## Language and security checks
 
-Run `python3 tools/check_translations.py` to check all six Android locales, array lengths, model IDs and format arguments. For spelling, run `python3 tools/check_spelling.py /path/to/LanguageTool-6.6/languagetool-commandline.jar`. This checks the app strings, all drawing names and both Play listings. Japanese and Chinese use LanguageTool’s common typo and word-confusion rules. Only reviewed names, vocabulary and contextual false positives belong in `config/spelling-allowlist.tsv`.
+Run `python3 tools/check_translations.py` to check all nine Android locales, array lengths, model IDs and format arguments. For spelling, run `python3 tools/check_spelling.py /path/to/LanguageTool-6.6/languagetool-commandline.jar`. This checks the app strings, all drawing names and both Play listings. Japanese and Chinese use LanguageTool’s common typo and word-confusion rules. Korean and Filipino are not spell-checked: LanguageTool has no Korean checker, and its Tagalog rules reject the English loanwords Filipino uses. Only reviewed names, vocabulary and contextual false positives belong in `config/spelling-allowlist.tsv`.
 
 Both CI workflows explicitly run Detekt. CodeQL scans Java/Kotlin, Python and GitHub Actions. High and critical findings block the PR and the nightly release.
 
