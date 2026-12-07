@@ -1,10 +1,18 @@
+<p align="center"><img src="play-store/graphics/icon-512.png" width="128" height="128" alt="Spiel-Icon von KritzelGuess"></p>
+
 # KritzelGuess
 
 KritzelGuess ist ein Offline-Zeichenspiel für Android-Smartphones und -Tablets. Zeichne den gesuchten Begriff, bevor die Zeit abläuft. Die App wertet deine Skizze direkt auf dem Gerät aus und beendet die Runde, sobald sie den Begriff richtig errät. Falsche Zwischentipps lassen dir Zeit zum Weiterzeichnen.
 
+<img src="docs/images/zeichenrunde.png" width="300" alt="Eine gezeichnete Kühlbox in Runde drei. Es bleiben 16 Sekunden und der letzte Tipp war „Schublade“.">
+
 In der **Punktechallenge** bestätigst du die Namen von einem bis vier Spielern. Anzahl und Namen bleiben lokal gespeichert und lassen sich gemeinsam ändern. Im Mehrspielermodus zeichnet ihr abwechselnd auf demselben Gerät; jeder bekommt drei Runden und einen eigenen Punktestand. Bei der Übergabe bleibt die Uhr bis zum nächsten Start stehen. Ein Zeitablauf oder Überspringen zählt null Punkte und beendet nur die aktuelle Runde, auch im Einzelspiel. Qualifizierende Highscores werden automatisch unter den bestätigten Namen gespeichert.
 
+<img src="docs/images/punkte.png" width="300" alt="Das Spiel erkennt die Kühlbox nach 14,5 Sekunden und vergibt 1.031 Punkte.">
+
 In **All you can draw** spielst du solo. Wähle auf der Startseite eine feste Schwierigkeit. Jeder erkannte Begriff zählt einen Punkt und bringt dich zum nächsten Bild. Sobald die Zeit für ein Bild abläuft oder du einen Begriff überspringst, endet die Serie. Jede der drei Stufen hat eine eigene lokale Top 10.
+
+<img src="docs/images/spielmodus.png" width="300" alt="Startseite mit ausgewähltem Modus „All you can draw“ und den drei Schwierigkeitsstufen.">
 
 Die Standardbudgets der Punktechallenge sind 1000 Punkte / 60 Sekunden (Einfach), 1500 / 45 (Mittel) und 2000 / 30 (Schwierig). Die Startpunkte sind `Basispunkte × min(1, Standardzeit / gewählte Zeit)`. Bei Erkennung wird dieser Wert mit dem verbleibenden Zeitanteil multipliziert und auf ganze Punkte gerundet. Pausen zählen nicht mit. Die Punktechallenge hat eine gemeinsame lokale Top 10 für alle Schwierigkeitsstufen. Es zählt die Summe der drei Runden pro Person. Gespeicherte Einträge aus der früheren Wertung findest du unter „Frühere Ergebnisse“.
 
@@ -99,3 +107,5 @@ Details zu Herkunft und Pflege stehen in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NO
 - `KritzelGuess/src/main/kotlin/de/koehlerspeyer/games/kritzelguess/` enthält Spiellogik, Zeichenfläche, Modellauswertung und Compose-Oberfläche.
 - `KritzelGuess/src/test/` enthält lokale Unit-Tests, `KritzelGuess/src/androidTest/` die Gerätetests.
 - Die [Modelldokumentation](KritzelGuess/src/main/assets/ml/README.md) beschreibt Herkunft, Prüfsummen, Lizenzen und Eingabeformat des mitgelieferten Modells.
+
+Die Kühlbox in den Bildschirmaufnahmen wurde im Spiel nach der Vorlage „Cooler“ von Delapouite gezeichnet. [Original auf Game-icons.net](https://game-icons.net/1x1/delapouite/cooler.html) · [Lizenz CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)

@@ -39,7 +39,7 @@ See LICENSE in the project root for the full license text.
     <string name="model_loading">Cargando…</string>
     <string name="help_intro">En el Reto de puntos puedes jugar a solas o por turnos con hasta cuatro personas en un dispositivo. Cuanto antes se reconozca tu dibujo, más puntos ganas.</string>
     <string name="help_setup_title">Elige a los jugadores</string>
-    <string name="help_setup">Elige Reto de puntos en la pantalla de inicio y pulsa Jugar. Elige de 1 a 4 jugadores y confirma sus nombres. El modo predeterminado es Creciente: Fácil, Medio y Difícil — 150, 300 y 500 conceptos con 60, 45 y 30 segundos. Cambia la dificultad en Opciones.</string>
+    <string name="help_setup">Pulsa Jugar, elige de 1 a 4 jugadores y confirma sus nombres. Puedes cambiarlos antes de cada partida. El modo predeterminado es Creciente: Fácil, Medio y Difícil — 150, 300 y 500 conceptos con 60, 45 y 30 segundos. Cambia el modo en Opciones.</string>
     <string name="help_draw_title">Empieza a dibujar</string>
     <string name="help_draw">Pulsa Empezar para ver el objeto y activar el reloj. Dibuja imágenes, sin palabras ni letras. Añade detalles mientras la IA adivina. Usa Deshacer o Borrar, o Saltar para pasar con cero puntos.</string>
     <string name="help_points_title">Gana al reloj</string>
@@ -105,13 +105,8 @@ See LICENSE in the project root for the full license text.
     <string name="streak_score">Dibujos reconocidos: %1$d</string>
     <string name="streak_leaderboard">All you can draw · %1$s. La clasificación cuenta los dibujos reconocidos seguidos.</string>
     <string name="no_scores_yet">Aún no hay resultados.</string>
-    <string name="streak_help_setup_title">Elige tu nivel</string>
-    <string name="streak_help_setup">En la pantalla de inicio, elige All you can draw y luego Fácil, Medio o Difícil. Pulsa Jugar y confirma tu apodo. La dificultad se mantiene durante toda la racha.</string>
-    <string name="streak_help_draw">Pulsa Empezar para ver el objeto y activar el reloj. Dibuja imágenes, sin palabras ni letras, y añade detalles mientras la IA adivina. Según el nivel tienes 60, 45 o 30 segundos por dibujo.</string>
-    <string name="streak_help_streak_title">Mantén la racha</string>
-    <string name="streak_help_streak">Cada dibujo reconocido suma un punto y enseguida llega el siguiente objeto. No hay límite de rondas: dibuja todos los que puedas.</string>
-    <string name="streak_help_end_title">Un fallo acaba la racha</string>
-    <string name="streak_help_end">La racha termina si se agota el tiempo, saltas un dibujo o se detecta escritura. Tu resultado es el número de dibujos reconocidos seguidos; las mejores rachas de cada nivel entran en los récords.</string>
+    <string name="streak_help_setup">Elige Fácil, Medio o Difícil en la pantalla de inicio y confirma tu apodo. Cada nivel tiene su propia lista de diez récords.</string>
+    <string name="streak_help_draw">Pulsa Empezar para ver el objeto. Dibuja con el dedo, sin palabras ni letras. Añade detalles mientras la app intenta adivinar. Cada acierto da paso a otro objeto del mismo nivel.</string>
     <string name="mode_easy">Fácil</string>
     <string name="mode_medium">Medio</string>
     <string name="mode_difficult">Difícil</string>
