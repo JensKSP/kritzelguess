@@ -29,6 +29,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.width
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelStore
 import de.koehlerspeyer.games.kritzelguess.MainActivity
 import de.koehlerspeyer.games.kritzelguess.data.LabelCatalog
@@ -222,7 +223,12 @@ class GuessFeedbackTest {
     private fun assertBannerAtEdge(landscape: Boolean, canvasBounds: Rect, panelBounds: Rect): Rect {
         val banner = compose.onNodeWithTag("wrong_guess_overlay").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
         val density = compose.activity.resources.displayMetrics.density
-        assertTrue("Banner must remain compact", banner.height <= 112 * density && banner.width <= 360 * density)
+        with(compose.density) {
+            assertTrue(
+                "Banner must remain compact: $banner",
+                banner.height <= 112.dp.roundToPx() && banner.width <= 360.dp.roundToPx(),
+            )
+        }
         if (landscape) {
             assertTrue("Banner must stay at the top edge", banner.top <= canvasBounds.top + 16 * density)
             assertTrue("Banner must leave the status panel accessible", banner.right < panelBounds.left)
