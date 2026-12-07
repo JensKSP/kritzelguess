@@ -19,6 +19,7 @@ import de.koehlerspeyer.games.kritzelguess.ml.AnalysisEngine
 import de.koehlerspeyer.games.kritzelguess.ml.AnalysisRequest
 import de.koehlerspeyer.games.kritzelguess.ml.AnalysisResult
 import de.koehlerspeyer.games.kritzelguess.ml.ClassifierFactory
+import java.util.concurrent.CopyOnWriteArrayList
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -36,7 +37,7 @@ class SamplingDiagnosticTest {
     @Test
     fun sampledBitmapInference() = runBlocking {
         val assets = InstrumentationRegistry.getInstrumentation().targetContext.assets
-        val times = mutableListOf<Long>()
+        val times = CopyOnWriteArrayList<Long>()
         var inFlight = 0
         var maximumInFlight = 0
         val store = ViewModelStore()
@@ -89,8 +90,12 @@ class SamplingDiagnosticTest {
                 delay(20)
                 withContext(Dispatchers.Main) { vm.point(x = 30f + index * 5, y = 100f + index % 20 * 10) }
             }
-            withContext(Dispatchers.Main) { vm.finish() }
-            delay(250)
+            val finalRevision =
+                withContext(Dispatchers.Main) {
+                    vm.finish()
+                    vm.state.value.drawingRevision
+                }
+            withTimeout(10_000) { vm.state.first { it.lastAcceptedRevision == finalRevision } }
             assertEquals(1, maximumInFlight)
             assertTrue("Expected bounded sampling, calls=${times.size}", times.size in 8..22)
             times.zipWithNext().forEach { (a, b) -> assertTrue("Sample interval too short", b - a >= 130) }
