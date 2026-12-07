@@ -3,6 +3,9 @@ language: en-US
 enable_free_tier: true
 reviews:
   profile: chill
+  auto_approvals:
+    enabled: true
+  fail_commit_status: true
   auto_review:
     enabled: true
     auto_incremental_review: true
