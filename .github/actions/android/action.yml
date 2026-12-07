@@ -11,4 +11,7 @@ runs:
       with:
         cache-read-only: ${{ github.event_name == 'pull_request' }}
     - shell: bash
-      run: sdkmanager "platforms;android-37" "build-tools;37.0.0"
+      run: |
+        tools="$ANDROID_HOME/cmdline-tools/latest/bin"
+        echo "$tools" >> "$GITHUB_PATH"
+        "$tools/sdkmanager" "platforms;android-37" "build-tools;37.0.0"
