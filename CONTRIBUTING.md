@@ -27,3 +27,11 @@ Both CI workflows explicitly run Detekt. CodeQL scans Java/Kotlin, Python and Gi
 ## Pull requests
 
 Open a focused pull request against `main`, explain what changed and list the tests you ran. For UI changes, include a screenshot if it helps reviewers. Gitleaks scans the commit history and the current source tree. GitHub Actions also checks formatting, source size, static analysis, unit tests and the debug build. CodeRabbit is configured to review pull requests, including drafts. Maintainers handle security reports [privately](SECURITY.md).
+
+## Approvals and merging
+
+Every PR to `main` needs passing Android, Gitleaks, language and CodeQL checks and an **APPROVED** review from the official CodeRabbit account on the current head commit. A skipped CodeRabbit check or a summary comment leaves the PR waiting. For an on-demand review, comment `@coderabbitai full review` on the PR. Address the findings and obtain a fresh approval after changes.
+
+For other contributors' PRs, JensKSP must also approve the same commit before manual merge. GitHub auto-merges eligible, up-to-date PRs authored by JensKSP, Dependabot or GitHub Actions when all requirements pass. Bot PRs must originate in this repository. Drafts remain drafts. Third-party bots follow the contributor path.
+
+The approval workflow reads review metadata using the trusted base repository and never runs code from PR branches. It revisits open PRs after review events and CI runs, and periodically reconciles missed events. GitHub verifies branch protection at merge time. When PRs share a head commit, their combined approval requirements apply to the shared status.
