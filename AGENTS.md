@@ -18,7 +18,7 @@ Keep hand-maintained source, configuration and documentation files within 500 li
 
 ## Pull request ownership
 
-- The agent who opens or takes over a pull request owns it through review and verification. After each push, monitor GitHub Actions and CodeRabbit on the new head commit. Read failed job logs, fix the cause, run the relevant local checks, push and repeat. Retry an infrastructure failure after identifying it.
-- Read every actionable review thread. Fix valid findings, or explain a disagreement with evidence in the PR. Resolve a thread when the concern is addressed. Request a fresh review when needed. If CodeRabbit skips an automatic review, use its documented on-demand review command.
-- Before calling a PR ready, verify every required check and an actual **APPROVED** review from `coderabbitai[bot]` on the current head SHA. A comment, skipped review or green status alone does not count. A subsequent push requires verification again.
-- Monitor eligible auto-merges through completion and check the merge result. Contributions from other authors also require JensKSP's approval on the current revision. Leave a PR pending and report the specific blocker if an independent reviewer, maintainer decision or external service prevents completion. Preserve branch protection and review requirements.
+- The agent who opens or takes over a PR follows it through CI and review. After every push, monitor GitHub Actions on the new head commit. Read failed job logs, fix the cause, run the relevant local checks, push and repeat.
+- Read each CodeRabbit finding. Fix valid issues or explain a disagreement with evidence in the PR. Resolve each thread once addressed. If CodeRabbit skips the review, request one with `@coderabbitai full review`. If it gives a retry time, wait until then and retry.
+- The review work is complete when every required check passes and `coderabbitai[bot]` has submitted an **APPROVED** review on the current head commit. Verify the review state and commit SHA on GitHub after every update.
+- Follow eligible auto-merges through completion and verify the merge result. External contributions also need JensKSP’s approval on the same commit. When only a maintainer decision or an external service can unblock the PR, report exactly what is pending and leave the protections in place.
