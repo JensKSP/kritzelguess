@@ -1,85 +1,83 @@
-# KritzelPilot – Erkennung neuer Zeichenbegriffe
+# KritzelPilot drawing recognition experiment
 
-Dieser Bericht dokumentiert den separaten Versuch mit einem angepassten Klassifikationskopf. Die Spielversion verwendet den ursprünglichen ViTamin-S-Bildencoder mit 950 Textvektoren. [Modell im Hauptspiel](../../KritzelGuess/src/main/assets/ml/README.md)
+This report documents the experimental classifier head in the separate offline Android pilot as of December 7, 2026. The current game uses the original ViTamin-S encoder with 950 text vectors. [Current game model](../../KritzelGuess/src/main/assets/ml/README.md)
 
-Stand 7. Dezember 2026. **KritzelPilot** ist eine separate, offline spielbare Android-Testversion. Sie gibt 24 neue Zeichenaufgaben in drei disjunkten Mengen aus. Die vorläufige Einteilung aus dem bestehenden Katalog ergibt 6 leichte, 13 mittlere und 5 schwere Aufgaben. Die unveränderte Antwortmenge für jede einzelne Analyse umfasst alle 1.050 Einträge des vorhandenen Katalogs.
+The pilot offered 24 new prompts split into six easy, 13 medium and five difficult tasks. Difficulty was provisional. Every inference ranked all 1,050 answers.
 
-## Bestandsaufnahme und Wahl
+## Evidence before the pilot
 
-| Kandidat vor diesem Pilotversuch | Entwicklungsrechner | Android vor dem Pilotversuch | Im Spiel vor dem Pilotversuch |
+| Candidate | Development computer | Android | In the playable game |
 | --- | --- | --- | --- |
-| TinyCLIP 8M | 2/60 Top-1 gegen 500 Antworten. Abgleich mit Referenzgewichten reproduzierte die Rangfolge. | Keine Messung gefunden | Nein |
-| SketchCLIP | 38/60 gegen 500, skizzenspezifisch. Der Autorencode berechnet bildabhängige Textmerkmale pro Zeichnung neu. Rund 4,8 s pro Zeichnung auf der Entwicklungs-CPU. Ein zufälliger visueller Kontext fehlt im Checkpoint, Seed 1 im Vergleich. | Keine Messung gefunden | Nein |
-| ViTamin-S | 33/60 gegen 500. Auf der größeren Stichprobe 1.735/6.900 gegen 500. Das bisherige Modell allein zeigte eine deutliche Schwäche bei Skizzen. | FP32-ONNX auf S25, 1.200 Analysen, Median 178,5 ms, p95 199,8 ms. Separater Benchmark. | Nein |
-| SigLIP 2 B/16 | 43/60 gegen 500, bestes Ergebnis dieser kleinen Stichprobe. Verifizierter ONNX-Export, 187,6 MB für FP16-Bildencoder und 500 Textvektoren. | Keine Messung gefunden | Nein |
-| Sketchformer | Gewicht mit 345 festen Ausgaben vorhanden | 5.400/6.900 Top-1 im ursprünglichen Test der bekannten Klassen | Ja, auch im früheren 85-Wörter-Prototyp |
+| TinyCLIP 8M | 2/60 top-1 against 500. Reference weights reproduced the ranking. | No measurement found | No |
+| SketchCLIP | 38/60 against 500. The sketch-specific author implementation recomputed image-conditioned text features per drawing, taking about 4.8 s on the development CPU. The checkpoint lacked a random visual context. The comparison used seed 1. | No measurement found | No |
+| ViTamin-S | 33/60 against 500, then 1,735/6,900 on the larger sketch sample against 500. | Separate S25 FP32 ONNX benchmark, 1,200 analyses, median 178.5 ms, p95 199.8 ms | No |
+| SigLIP 2 B/16 | 43/60 against 500, best on this small sample. Verified ONNX export, 187.6 MB for FP16 vision encoder and 500 text vectors. | No measurement found | No |
+| Sketchformer | Weights with 345 fixed outputs available | 5,400/6,900 top-1 on the original supported-class test | Yes, including the earlier 85-word prototype |
 
-Die damaligen 60 Zeichnungen stammten aus zwölf bekannten Kategorien. Für die damaligen 155 zusätzlichen Bezeichnungen gab es keine positiven Beispiele. In der Bestandsaufnahme fanden sich zu allen drei angefragten Kandidaten lokale Gewichte, Auswertungscode und Referenzberichte. ViTamin und SigLIP hatten zusätzlich geprüfte Bildencoder-Exporte. Die Literatur zur Skizzenrekognition war recherchiert, die Erkennung der neuen Aufgaben blieb für alle drei offen. Zu SketchCLIP und SigLIP lässt sich keine Aussage über die Geschwindigkeit auf dem S25 aus einer Entwicklungsrechner-Messung ableiten.
+The 60 drawings came from twelve known categories. There were no positive examples for the 155 additional names in that study. Local weights, evaluation code and reference reports existed for SketchCLIP, ViTamin-S and SigLIP. ViTamin and SigLIP also had verified encoder exports. Literature research had not established recognition of the new prompts or S25 latency for SketchCLIP or SigLIP.
 
-Für diesen Versuch fiel die Wahl auf **ViTamin-S FP32**. Sein geprüfter Android-Export passte in den sichtbaren Drei-Sekunden-Takt. Ein skizzenspezifischer Klassifikationskopf nutzt diesen Export weiter und lässt alle 1.050 Ausgaben konkurrieren. Die früheren Messungen schließen SketchCLIP und SigLIP 2 für künftige Versuche nicht aus. [Vorherige Modellverträge und Messungen](archive/model-history.md)
+The pilot chose **ViTamin-S FP32** because its verified Android export fit the three-second guess interval. A sketch-specific head reused it while preserving competition among all 1,050 outputs. SketchCLIP and SigLIP remained candidates for later work. [Earlier model contracts and measurements](archive/model-history.md)
 
-## Modell, Anpassung und getrennte Prüfung
+## Training and held-out evaluation
 
-- Der Bildencoder erzeugt aus vollständigen oder gerade entstehenden Linienzeichnungen einen Vektor mit 384 Merkmalen. Die ursprünglichen 1.050 Textvektoren beruhen auf drei Zeichenbeschreibungen pro englischem Begriff. Ein per Ridge-Regression gelernter linearer Anteil passt die Bild-Text-Zuordnung an Skizzen an. Ein weiterer linearer Anteil mit Bias lernt die 24 neuen Begriffe aus beschrifteten Symbolen und negativen QuickDraw-Beispielen. Beide Anteile sind in einer einzigen Gewichtsmatrix zusammengefasst. Alle 1.050 Zeilen, die Wortreihenfolge und die Gewichte sind eingefroren und gehasht.
-- Zur Entwicklung dienten 2.970 bereits vorhandene QuickDraw-Einbettungen aus 297 bekannten Kategorien sowie 80 Darstellungen der neuen Begriffe aus unabhängigen Symbolquellen. Für manche neuen Aufgaben war nur eine Entwicklungszeichnung vorhanden. Bei weiteren 2.970 getrennten QuickDraw-Zeichnungen wurde die richtige bekannte Klasse in 795 Fällen zuerst geraten, gegenüber 637 mit Textvektoren allein. In 248 Fällen verdrängte ein Pilotbegriff die richtige bekannte Klasse. Diese Kontrolle nutzt die bereits vorhandenen FP16-Einbettungen. [Entwicklungsdaten, Quellen und Hashes](development.json)
-- Die Abschlussprüfung verwendet ausschließlich den *Handheld Device Doodle Art Dataset*. Pro Begriff wurden 64 Dateien aus getrennten Nummernbereichen eingelesen. Für die Prüfung wurden vor der Inferenz sechs verschiedene Dateien anhand ihrer Form ausgewählt. Der Auswahlalgorithmus berücksichtigt auch Spiegelungen. Die komplette Quelle blieb aus der Anpassung ausgeschlossen. Einige Zeichnungen sind stark verzerrte Varianten, etliche sind auch für Menschen schwer zu deuten. Die Zahl der unabhängigen Urheber pro Begriff ist unbekannt. Die sechs Beispiele schätzen keine bevölkerungsweite Trefferquote.
-- Die fertigen Bilder wurden als Kontaktbogen visuell geprüft und unverändert für die Auswertung festgelegt. Auch schwierige Beispiele blieben enthalten. Die Linien wurden zum Test über den Zeichenpfad als Mittellinien rekonstruiert. Die ursprüngliche Reihenfolge und der ursprüngliche Zeitverlauf der Striche liegen für diese Rasterquelle nicht vor. [Herkunft und Lizenzen](SOURCES.md)
+- The image encoder maps a finished or partial drawing to 384 features. The original 1,050 text vectors used three drawing descriptions per English term. A ridge-regression component adapted the image-to-text mapping to sketches. A second linear component with bias used labeled symbols and negative QuickDraw examples for the 24 new terms. Both were combined into one weight matrix. All rows, word order and weights were frozen and hashed.
+- Development used 2,970 existing QuickDraw embeddings from 297 known categories and 80 depictions of the new terms from independent symbol sources. Some new prompts had only one development drawing. On a separate 2,970 known-class QuickDraw sample, the adapted head ranked the correct answer first 795 times, compared with 637 using text vectors alone. A pilot term displaced the correct known class 248 times. This control used the existing FP16 embeddings. [Development data, sources and hashes](development.json)
+- The held-out source was the *Handheld Device Doodle Art Dataset*. For each prompt, 64 files were read from disjoint number ranges and six distinct drawings were selected for shape diversity before inference, accounting for reflections. No files from this source were used for adaptation. Some drawings are distorted or hard for people to interpret. Author counts are unknown, and six files do not estimate a population hit rate.
+- Complete contact sheets were visually checked and frozen before scoring, including difficult examples. Centerlines reconstructed from the rasters were replayed through the drawing path. Original stroke order and timing were unavailable. [Sources and licenses](SOURCES.md)
 
-## Ergebnisse gegen 1.050 Antworten
+## Results against 1,050 answers
 
-Auf dem Entwicklungsrechner traf der unveränderte Bildencoder mit den ursprünglichen Textvektoren **21/144** erste Antworten. Der angepasste Kopf erreichte **48/144**. Auf dem S25 traf dieselbe eingefrorene Modellversion **49/144** erste Antworten und **66/144** unter den ersten drei. Auf beiden Plattformen konkurrierten dieselben 1.050 Antworten. Die Rasterisierung verwendet auf Android Canvas und auf dem Rechner Pillow. Ein Gewinn im Spiel verlangt die richtige **erste** Antwort.
+On the development computer the original encoder with unmodified text vectors got **21/144** first guesses right. The adapted head reached **48/144**. The same frozen model on the S25 reached **49/144** top-1 and **66/144** top-3. Android Canvas and desktop Pillow rasterized the inputs. Winning a pilot round required a correct visible guess at the top of the ranking.
 
-| Neue Zeichenaufgabe | Vorläufige Stufe | S25 richtig / 6 | Beispiel einer falschen ersten Antwort |
+| New prompt | Provisional level | S25 correct / 6 | Example wrong first guess |
 | --- | --- | ---: | --- |
-| Luftballon | leicht | 2 | Auto |
-| Herz | leicht | 2 | Thermometer |
-| Spiegel | leicht | 0 | Keks |
-| Vulkan | leicht | 0 | Berg |
-| Käse | leicht | 3 | Haus |
-| Maiskolben | leicht | 0 | Fisch |
-| Mikroskop | mittel | 4 | Fisch |
-| Kühlschrank | mittel | 0 | Buch |
-| Kleiderschrank | mittel | 1 | Sofa |
-| Drucker | mittel | 4 | Flugzeug |
-| Spitzer | mittel | 0 | Buch |
-| Thermometer | mittel | 0 | Wasserpistole |
-| Avocado | mittel | 3 | Birne |
-| Rollstuhl | mittel | 3 | Fahrrad |
-| Kürbis | mittel | 6 | – |
-| Heuschrecke | mittel | 0 | Pferd |
-| Huhn | mittel | 3 | Gans |
-| Gans | mittel | 5 | Fuß |
-| Strauß | mittel | 0 | Gans |
-| Schraubenschlüssel | schwer | 4 | Auto |
-| Banjo | schwer | 0 | Schraubenschlüssel |
-| Adler | schwer | 4 | Hirsch |
-| Gabelstapler | schwer | 5 | Lastwagen |
-| Tulpe | schwer | 0 | Wal |
+| Balloon | Easy | 2 | Car |
+| Heart | Easy | 2 | Thermometer |
+| Mirror | Easy | 0 | Cookie |
+| Volcano | Easy | 0 | Mountain |
+| Cheese | Easy | 3 | House |
+| Corn on the cob | Easy | 0 | Fish |
+| Microscope | Medium | 4 | Fish |
+| Refrigerator | Medium | 0 | Book |
+| Wardrobe | Medium | 1 | Sofa |
+| Printer | Medium | 4 | Airplane |
+| Pencil sharpener | Medium | 0 | Book |
+| Thermometer | Medium | 0 | Water gun |
+| Avocado | Medium | 3 | Pear |
+| Wheelchair | Medium | 3 | Bicycle |
+| Pumpkin | Medium | 6 | — |
+| Grasshopper | Medium | 0 | Horse |
+| Chicken | Medium | 3 | Goose |
+| Goose | Medium | 5 | Foot |
+| Ostrich | Medium | 0 | Goose |
+| Wrench | Difficult | 4 | Car |
+| Banjo | Difficult | 0 | Wrench |
+| Eagle | Difficult | 4 | Deer |
+| Forklift | Difficult | 5 | Truck |
+| Tulip | Difficult | 0 | Whale |
 
-Bei 14 Begriffen gab es mindestens einen Treffer, bei 13 mindestens zwei, bei zehn keinen. Damit ist eine tatsächlich größere Erkennung für einzelne neue Begriffe nachgewiesen. Die Fehlerrate begründet keine Erweiterung des spielbaren Katalogs auf 850 oder 1.050 geprüfte Begriffe. Ähnliche Silhouetten wie Vulkan/Berg und die extrem gestauchten Darstellungen im Prüfsatz sind erkennbare Fehlerquellen. Welchen Anteil daran Zeichenstil, Beschriftung und Modell haben, wurde nicht getrennt gemessen. [Alle S25-Vorhersagen](heldout-s25.json) · [Alle Rechner-Vorhersagen mit Rang](heldout-host.json)
+Fourteen terms had at least one hit, thirteen at least two and ten none. The pilot demonstrated recognition of some new terms. Its error rate did not establish a playable catalog of 850 or 1,050. Similar silhouettes such as volcano/mountain and severely squashed drawings were apparent failure modes. The separate effects of drawing style, labels and model were not measured. [S25 predictions](heldout-s25.json) · [Desktop predictions and ranks](heldout-host.json)
 
-## Messungen im Spiel
+## In-game measurements
 
-Die Test-APK verwendet dieselbe Spieloberfläche und denselben Hintergrund-Worker wie die normale App. Der Worker lädt das Modell, rastert und klassifiziert. Ein Thread-Check schützt Laden und Inferenz. Der interne Takt beträgt bei veränderter Zeichnung 500 ms. Sichtbare neue Tipps liegen mindestens drei Sekunden auseinander. Die vorhandenen ersten Wartezeiten betragen je nach Stufe drei, vier oder fünf Sekunden. Der Vergabeprozess für die Aufgaben und die Schwierigkeit erhält keinen Zugriff auf die Modellrangfolge.
+The pilot used the game's UI and background worker for model loading, rasterization and inference, with thread checks for loading and inference. Changed drawings were analyzed every 500 ms. Visible guesses were separated by at least three seconds, with an initial wait of three, four or five seconds by difficulty. The prompt and difficulty selection code had no access to the rankings.
 
-- Samsung Galaxy S25 (SM-S931B), ONNX Runtime Android 1.32.0, CPU, vier Threads. Modellstart 227 ms. In der Serie von 144 vollständigen Zeichnungen: Median 145 ms, p95 189 ms, Maximum 199 ms. Dies umfasst das Rendern, die Merkmalsberechnung und die Rangliste.
-- Bildencoder 88.366.247 Bytes, Kopf 1.617.000 Bytes, zusammen **89,98 MB**. Dazu kommen Text-IDs, App und Laufzeitbibliothek. Prozessspeicher PSS im Gerätetest vor Modellstart 104 MiB, unmittelbar danach 307 MiB, nach 144 Analysen 379 MiB. PSS enthält anteilig mit anderen Prozessen geteilte Speicherseiten.
-- Ein dreirundiger Touch-Test lief von der Spielerauswahl bis zur Ergebnisübersicht. Für diesen Funktionstest wurde, soweit vorhanden, eine schon im separaten Gerätetest richtig klassifizierte Zeichnung des gezogenen Begriffs abgespielt. Beim Luftballon erschien nach 3,04 s „Fisch“ und nach 6,07 s „Luftballon“. Beim Kleiderschrank blieb zuletzt „Bank“, beim Gabelstapler „Traktor“. Diese beiden Runden wurden nach Auswertung der fertigen Eingabe übersprungen. Dieser Ablauf erreichte die Ergebnisübersicht und belegt einen Sieg durch reale Modellinferenz im Spiel. Die automatisierten Touch-Gesten bilden keine menschliche Spielstudie.
-- Während dieser drei Runden liefen 18 Analysen mit Median 148 ms und Maximum 179 ms. Die drei PSS-Messpunkte mit Oberfläche, Testtreiber und geladenem Modell lagen zwischen 524 und 534 MiB. Das sind Messpunkte eines kurzen Spiels, keine garantierte Obergrenze für unbegrenzte Spielzeit. [Spielmesswerte und sichtbare Tipps](game-s25.json)
+- **Samsung Galaxy S25 (SM-S931B).** ONNX Runtime Android 1.32.0, CPU, four threads. Model startup took 227 ms. Across 144 complete drawings, median latency was 145 ms, p95 189 ms and maximum 199 ms, including rendering, features and ranking.
+- **Size and memory.** Encoder 88,366,247 bytes, head 1,617,000 bytes, total 89.98 MB plus text IDs, app and runtime. Device-test PSS was 104 MiB before model startup, 307 MiB just after and 379 MiB after 144 analyses. PSS apportions shared pages.
+- A three-round touch replay went from player selection to the results screen. When available it used a drawing already recognized in the separate device test. For balloon, the game guessed fish after 3.04 s and balloon after 6.07 s. The last guesses were bench for wardrobe and tractor for forklift. Both rounds were skipped after scoring the complete input. This exercised a real in-game win. The input was automated.
+- Across those rounds, 18 analyses took a median of 148 ms, maximum 179 ms. Three PSS samples including UI, test driver and model ranged from 524 to 534 MiB. Longer games were not measured. [In-game measurements and visible guesses](game-s25.json)
 
-## Benutzertest
+## Playtest and reproduction
 
-Die App heißt **KritzelPilot**. Ein Spiel starten, einen Spieler wählen und den eingeblendeten neuen Begriff mit dem Finger zeichnen. Nach jeder Runde lassen sich unklare Wörter, zu hoher Zeichenaufwand und falsche Erkennung markieren und kommentieren. Der Bericht hält das Ziel, die Striche, die Modellversion und die tatsächlich sichtbaren Tipps fest. Zum Vergleichen sollten mehrere Personen ohne Vorlage zeichnen. Schwierigkeit und Spielbarkeit der drei Mengen bleiben vorläufig. Die Tablet-Messung ist offen.
+The historical KritzelPilot build let players start a game, choose a player and draw the new prompt. After each round they could flag confusing terms, excessive drawing effort or wrong guesses and leave a comment. Reports recorded the target, strokes, model version and visible guesses. Meaningful human comparison requires several people drawing without a reference. Difficulty and playability remained provisional. Tablet measurements were pending.
 
-## Reproduktion
-
-Die separate Variante baut direkt aus den mitgelieferten Gewichten. Für die Klassifikationsprüfung auf Android ist kein neuer Modell-Download nötig.
+The pilot variant used the bundled weights and did not need network access for Android classification. The following commands apply to the historical pilot checkout:
 
 ```sh
 bash gradlew checkSourceFileSize check :KritzelGuess:assembleExpandedTrial
 bash gradlew -PexpandedTrialTests=true -PexpandedTrialE2e=true :KritzelGuess:assembleExpandedTrial :KritzelGuess:assembleExpandedTrialAndroidTest
 ```
 
-Die QA-Variante verwendet die eigene Paketkennung `.zeichenpilot.qa`. Ihre beiden Instrumentierungstests heißen `PilotDeviceTest` und `PilotGameTest`. Zuerst den Gerätetest für die komplette Kohorte ausführen. Die Spielprobe kann danach bekannte Beispiele für den technischen Funktionstest wählen. Nur der Gerätetest liefert die Trefferzahl auf dem eingefrorenen Satz.
+The QA package suffix was `.zeichenpilot.qa`. Run `PilotDeviceTest` on the complete cohort before `PilotGameTest`, which may select recognizable examples for its interaction test. Only the first test supplies the frozen cohort's hit count.
 
-Die Skripte in [tools/expansion](../../tools/expansion) verwenden die bereits geprüften Modell-, Symbol- und QuickDraw-Caches dieses Arbeitsbereichs. `text_features.py` erzeugt die geordnete Textmatrix, `adapt.py` den eingefrorenen Klassifikationskopf. `handheld.py` liest den lizenzierten Ausschnitt, `handheld_test.py` fixiert davon 144 Prüflinienzeichnungen unabhängig vom Modell. `evaluate.py` wertet diesen Satz auf dem Rechner aus. Die Smartphone-Ergebnisse stammen ausschließlich aus der Android-Instrumentierung.
+The [evaluation scripts](../../tools/expansion) use the previously checked model, symbol and QuickDraw caches. `text_features.py` builds the ordered text matrix, `adapt.py` freezes the classifier head, `handheld.py` reads the licensed subset and `handheld_test.py` freezes 144 model-independent test drawings. `evaluate.py` evaluates them on the development computer. Only Android instrumentation supplied the phone results.

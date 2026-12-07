@@ -79,7 +79,7 @@ def verify_refs():
             }
         )
         if len(results) % 200 == 0:
-            print("Referenzen", len(results), flush=True)
+            print("References", len(results), flush=True)
     results.sort(
         key=lambda r: (list(GROUPS).index(r["Stufe"]), r["Begriff"].casefold())
     )
@@ -88,7 +88,7 @@ def verify_refs():
         and len({r["RGB_SHA256"] for r in results}) == 950
     )
     write("katalog.csv", results)
-    print("Ränge", Counter(r["Rang"] for r in results), flush=True)
+    print("Ranks", Counter(r["Rang"] for r in results), flush=True)
 
 
 def comparison():
@@ -166,8 +166,8 @@ def comparison():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("messung", choices=["referenzen", "blindprobe"])
-    if parser.parse_args().messung == "referenzen":
+    parser.add_argument("evaluation", choices=["references", "held-out", "referenzen", "blindprobe"])
+    if parser.parse_args().evaluation in ("references", "referenzen"):
         verify_refs()
     else:
         comparison()

@@ -57,31 +57,31 @@ def rank_table(sources):
 def histogram(core, phone):
     fig, axes = plt.subplots(2, 1, figsize=(10, 6.1), layout="constrained")
     fig.suptitle(
-        "Bei welchem Tipp erscheint der gesuchte Begriff?",
+        "Which guess first identifies the drawing?",
         fontsize=17,
         fontweight="bold",
     )
     for ax, data, title, hue in zip(
         axes,
         [core, phone],
-        ["Ausgewählte Referenzzeichnungen", "Unabhängige Handyzeichnungen"],
+        ["Selected reference drawings", "Independent phone drawings"],
         ["#24536b", "#aa6135"],
     ):
         counts = distribution(data)
         bars = ax.bar(range(11), counts, color=[hue] * 10 + ["#777778"], width=0.76)
         ax.bar_label(bars, fontsize=10, padding=3)
         ax.set_ylim(0, max(counts) * 1.24)
-        ax.set_ylabel("Bilder")
+        ax.set_ylabel("Images")
         ax.set_title(
-            f"{title} · {len(data)} Bilder · 950 mögliche Antworten",
+            f"{title} · {len(data)} images · 950 possible answers",
             loc="left",
             fontsize=12,
         )
-        ax.set_xticks(range(11), [*map(str, range(1, 11)), "verfehlt"])
+        ax.set_xticks(range(11), [*map(str, range(1, 11)), "missed"])
         ax.spines[["top", "right"]].set_visible(False)
         ax.set_axisbelow(True)
         ax.grid(axis="y", alpha=0.17)
-    axes[1].set_xlabel("Position des richtigen Begriffs in der Rangliste")
+    axes[1].set_xlabel("Rank of the correct prompt")
     fig.savefig(OUT / "treffer-nach-tipp.png", dpi=150)
     plt.close(fig)
 
@@ -90,7 +90,7 @@ def illustrated(book, title, names, records, images, header):
     sheet = book.add_worksheet(title)
     sheet.freeze_panes(1, 2)
     sheet.autofilter(0, 0, len(records), len(names) + 1)
-    sheet.write_row(0, 0, ["Begriff", "Geprüfte Zeichnung", *names], header)
+    sheet.write_row(0, 0, ["Term", "Tested drawing", *names], header)
     sheet.set_row(0, 31)
     sheet.set_column(0, 0, 25)
     sheet.set_column(1, 1, 19)
@@ -148,18 +148,18 @@ def workbook(core, phone, second, ranks):
             "text_wrap": True,
         }
     )
-    cover = book.add_worksheet("Überblick")
+    cover = book.add_worksheet("Overview")
     cover.set_column("A:A", 33)
     cover.set_column("B:F", 18)
     cover.write_row(
         "A1",
         [
-            "Geprüfte Bilder",
+            "Tested images",
             "Anzahl",
-            "Tipp 1",
-            "Bis Tipp 3",
-            "Bis Tipp 10",
-            "Verfehlt",
+            "First guess",
+            "By guess 3",
+            "By guess 10",
+            "Missed",
         ],
         header,
     )
@@ -178,10 +178,10 @@ def workbook(core, phone, second, ranks):
     note = book.add_format({"text_wrap": True, "valign": "vcenter"})
     for row, text in enumerate(
         [
-            "Alle drei Bildsätze wurden auf dem Entwicklungsrechner gegen dieselben 950 Antworten gemessen. Die drei Schwierigkeitsstufen sind vorläufig.",
-            "Die Auswahl beruht auf einer Referenzzeichnung je Begriff. Ein Tipp entspricht einer Position in der Rangliste für das fertige Bild.",
-            "Bei der Gegenprobe wurden Handyzeichnungen und Zweitbilder erst nach Festlegung der 950 Begriffe bewertet. Leere Felder bedeuten, dass für den Begriff kein solches Bild getestet wurde.",
-            "Bilder stammen aus den in den Detailblättern angegebenen Quellen. Lizenzhinweise und Urheber sind im zugehörigen Datensatz dokumentiert.",
+            "All three image sets were evaluated on the development computer against the same 950 answers. Difficulty levels are provisional.",
+            "Selection used one reference per term. Guess number is the target rank for the completed drawing.",
+            "Phone and alternative drawings were evaluated after freezing the 950 prompts. Empty cells indicate missing test drawings.",
+            "The detailed sheets list image sources. See the accompanying dataset for artists and licenses.",
         ],
         5,
     ):
@@ -190,7 +190,7 @@ def workbook(core, phone, second, ranks):
     cover.insert_image(
         "A11", str(OUT / "treffer-nach-tipp.png"), {"x_scale": 0.52, "y_scale": 0.52}
     )
-    tab = book.add_worksheet("Häufigkeiten")
+    tab = book.add_worksheet("Frequencies")
     tab.write_row(0, 0, list(ranks[0]), header)
     tab.set_row(0, 28)
     tab.set_column(0, 0, 31)
