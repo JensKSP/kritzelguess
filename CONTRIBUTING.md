@@ -18,6 +18,12 @@ For changes to drawing input, device behavior or inference, connect an Android 1
 
 The test app has a separate application ID. Keep player-facing text in resources for the six supported languages. Include the source, author and license with new artwork. Keep hand-maintained files under 500 lines and 64 KiB.
 
+## Language and security checks
+
+Run `python3 tools/check_translations.py` to check all six Android locales, array lengths, model IDs and format arguments. For spelling, run `python3 tools/check_spelling.py /path/to/LanguageTool-6.6/languagetool-commandline.jar`. This checks the app strings, all drawing names and both Play listings. Japanese and Chinese use LanguageTool’s common typo and word-confusion rules. Only reviewed names, vocabulary and contextual false positives belong in `config/spelling-allowlist.tsv`.
+
+Both CI workflows explicitly run Detekt. CodeQL scans Java/Kotlin, Python and GitHub Actions. High and critical findings block the PR and the nightly release.
+
 ## Pull requests
 
 Open a focused pull request against `main`, explain what changed and list the tests you ran. For UI changes, include a screenshot if it helps reviewers. Gitleaks scans the commit history and the current source tree. GitHub Actions also checks formatting, source size, static analysis, unit tests and the debug build. CodeRabbit is configured to review pull requests, including drafts. Maintainers handle security reports [privately](SECURITY.md).

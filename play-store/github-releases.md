@@ -1,6 +1,6 @@
 # GitHub Android releases
 
-The [Nightly workflow](https://github.com/JensKSP/kritzelguess/actions/workflows/nightly.yml) runs daily at 02:17 UTC and can also be started manually on `main`. Its build checks run alongside the Android emulator tests. Gitleaks also scans the reachable Git history and current files. When all checks pass, a separate runner signs the optimized APK, verifies its certificate and passes the APK and SHA-256 checksum to the publishing job. Each publication gets its own prerelease tag on the [Releases page](https://github.com/JensKSP/kritzelguess/releases). Stable releases retain the Latest designation.
+The [Nightly workflow](https://github.com/JensKSP/kritzelguess/actions/workflows/nightly.yml) runs daily at 02:17 UTC and can also be started manually on `main`. Its build checks run alongside the Android emulator tests. Gitleaks scans the reachable Git history and current files. Detekt, the translation and spelling checks, and CodeQL also run before signing. When all checks pass, a separate runner signs the optimized APK, verifies its certificate and passes the APK and SHA-256 checksum to the publishing job. Each publication gets its own prerelease tag on the [Releases page](https://github.com/JensKSP/kritzelguess/releases). Stable releases retain the Latest designation.
 
 Nightlies use the production application ID and a version code equal to minutes since the Unix epoch at build time. For a future Play upload, pass a higher code to Gradle with `-PdistributionVersionCode=<integer>`. Android requires a compatible signing certificate for updates that retain existing data. The local debug APK uses a development certificate.
 
@@ -25,4 +25,4 @@ When enrolling this package in Play App Signing, choose the option to provide yo
 
 ## Repository settings
 
-The required PR statuses are `Android PR check` and `Gitleaks PR scan`. Keep the signing environment restricted to `main`. Install the [CodeRabbit GitHub App](https://github.com/apps/coderabbitai) for this repository to enable the automatic reviews configured in `.coderabbit.yaml`.
+Branch protection requires the Android build with Detekt, Gitleaks, the language checks and the CodeQL checks. Keep the signing environment restricted to `main`. Install the [CodeRabbit GitHub App](https://github.com/apps/coderabbitai) for this repository to enable the automatic reviews configured in `.coderabbit.yaml`.

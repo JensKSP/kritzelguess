@@ -9,6 +9,12 @@ concurrency:
   group: pr-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 jobs:
+  quality:
+    uses: ./.github/workflows/quality.yml
+    permissions:
+      contents: read
+      security-events: write
+
   secrets-scan:
     name: Gitleaks PR scan
     runs-on: ubuntu-24.04
@@ -29,4 +35,4 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/android
-      - run: ./gradlew checkSourceFileSize check :KritzelGuess:assembleDebug
+      - run: ./gradlew checkSourceFileSize :KritzelGuess:detekt check :KritzelGuess:assembleDebug

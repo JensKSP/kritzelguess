@@ -10,6 +10,12 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  quality:
+    uses: ./.github/workflows/quality.yml
+    permissions:
+      contents: read
+      security-events: write
+
   secrets-scan:
     name: Nightly Gitleaks scan
     if: github.ref == 'refs/heads/main'
@@ -38,7 +44,7 @@ jobs:
         env:
           BUILD_NUMBER: ${{ github.run_number }}
         run: |
-          ./gradlew checkSourceFileSize check :KritzelGuess:assembleRelease \
+          ./gradlew checkSourceFileSize :KritzelGuess:detekt check :KritzelGuess:assembleRelease \
             -PdistributionVersionCode="$(($(date -u +%s) / 60))" -PnightlyNumber="$BUILD_NUMBER"
       - id: unsigned
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -78,7 +84,7 @@ jobs:
 
   sign:
     name: Sign and verify APK
-    needs: [check, device, secrets-scan]
+    needs: [check, device, secrets-scan, quality]
     runs-on: ubuntu-24.04
     environment: nightly-signing
     outputs:
