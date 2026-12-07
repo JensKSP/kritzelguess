@@ -21,13 +21,14 @@ ANDROID_CHECKS = {
 def api(path, payload=None, pages=False):
     args = ["gh", "api", path]
     if pages:
-        args.extend(["--paginate", "--slurp"])
+        args.extend(["--paginate", "--jq", ".[] | @json"])
     if payload is not None:
         args.extend(["--method", "POST", "--input", "-"])
     result = subprocess.run(args, input=json.dumps(payload) if payload is not None else None,
                             capture_output=True, text=True, check=True)
-    data = json.loads(result.stdout)
-    return [row for page in data for row in page] if pages else data
+    if pages:
+        return [json.loads(row) for row in result.stdout.splitlines()]
+    return json.loads(result.stdout)
 
 
 def trusted_author(pr, repo_id):
