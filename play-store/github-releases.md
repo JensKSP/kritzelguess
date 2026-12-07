@@ -1,19 +1,23 @@
 # GitHub Android releases
 
-The [Nightly workflow](https://github.com/JensKSP/kritzelguess/actions/workflows/nightly.yml) runs daily at 02:17 UTC and can also be started manually on `main`. Its build checks run alongside the Android emulator tests. Gitleaks scans the reachable Git history and current files. Detekt, the translation and spelling checks, and CodeQL also run before signing. When all checks pass, a separate runner signs the optimized APK, verifies its certificate and passes the APK and SHA-256 checksum to the publishing job. Each publication gets its own prerelease tag on the [Releases page](https://github.com/JensKSP/kritzelguess/releases). Stable releases retain the Latest designation.
+The [Nightly workflow](https://github.com/JensKSP/kritzelguess/actions/workflows/nightly.yml) runs daily at 02:17 UTC and can also be started manually on `main`. Its build checks run alongside the Android emulator tests. Gitleaks scans the reachable Git history and current files. Detekt, the translation and spelling checks, and CodeQL also run before signing. When all checks pass, a separate runner signs the optimized APKs, verifies every certificate and passes the APKs and SHA-256 checksums to the publishing job. Each publication gets its own prerelease tag on the [Releases page](https://github.com/JensKSP/kritzelguess/releases). Stable releases retain the Latest designation.
 
 Nightlies use the production application ID and a version code equal to minutes since the Unix epoch at build time. For a future Play upload, pass a higher code to Gradle with `-PdistributionVersionCode=<integer>`. Android requires a compatible signing certificate for updates that retain existing data. The local debug APK uses a development certificate.
 
 ## Verify a download
 
-Download both assets into one directory. With Android Build Tools on your PATH, run:
+On a Galaxy S25 or another ARM64 device, download `KritzelGuess-nightly-arm64-v8a.apk` and `SHA256SUMS`. There are also standalone APKs for armeabi-v7a, x86 and x86_64. If the device architecture is unknown, the universal `KritzelGuess-nightly.apk` contains all four. Each APK is complete and can be installed on its own.
+
+Android extracts the compressed native libraries for the device at install time. R8 shrinks code and resources. The NDK strips native debug symbols. The image encoder stays uncompressed for direct memory mapping. Before signing, CI checks its bytes, the text vectors, all 950 drawings, the included architectures and the native libraries in every APK.
+
+With Android Build Tools on your PATH, check the downloaded file and its signer:
 
 ```sh
-sha256sum --check SHA256SUMS
-apksigner verify --verbose --print-certs KritzelGuess-nightly.apk
+sha256sum --check --ignore-missing SHA256SUMS
+apksigner verify --verbose --print-certs KritzelGuess-nightly-arm64-v8a.apk
 ```
 
-The release signing certificate SHA-256 is `d6afd326866ffaa3b5a57fbc38ff6cdd885ee05d830f2e8223fd6ca3b2c1d79a`. The signer alias is `kritzelguess-release`.
+The [public release certificate](release-certificate.pem) has SHA-256 `d6afd326866ffaa3b5a57fbc38ff6cdd885ee05d830f2e8223fd6ca3b2c1d79a`. The signer alias is `kritzelguess-release`.
 
 ## Signing and backup
 

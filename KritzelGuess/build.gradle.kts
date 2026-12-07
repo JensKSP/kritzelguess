@@ -258,6 +258,7 @@ android {
     namespace = "de.koehlerspeyer.games.kritzelguess"
     compileSdk = 37
     buildToolsVersion = "37.0.0"
+    ndkVersion = "28.2.13676358"
 
     defaultConfig {
         applicationId = "de.koehlerspeyer.games.kritzelguess"
@@ -266,6 +267,16 @@ android {
         versionCode = providers.gradleProperty("distributionVersionCode").map(String::toInt).getOrElse(6)
         versionName = "1.0.0" + providers.gradleProperty("nightlyNumber").map { "-nightly.$it" }.getOrElse("")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    // Standalone downloads can contain only the native runtime for the device's CPU.
+    splits {
+        abi {
+            isEnable = providers.gradleProperty("standaloneApks").orNull == "true"
+            reset()
+            include("arm64-v8a", "armeabi-v7a", "x86_64", "x86")
+            isUniversalApk = true
+        }
     }
 
     signingConfigs {
@@ -342,8 +353,15 @@ androidComponents {
             generateGitBuildInfo,
             GenerateGitBuildInfoTask::outputDirectory,
         )
+        if (variant.buildType == "release") {
+            // Compress native libraries in direct APK downloads. Play controls delivery from the AAB.
+            variant.packaging.jniLibs.useLegacyPackaging.set(true)
+            variant.packaging.dex.useLegacyPackaging.set(true)
+        }
         variant.outputs.forEach { output ->
-            output.outputFileName.set("KritzelGuess-${variant.name}.apk")
+            val abi = output.filters.singleOrNull()?.identifier
+            val suffix = abi?.let { "-$it" }.orEmpty()
+            output.outputFileName.set("KritzelGuess-${variant.name}$suffix.apk")
         }
     }
 }
