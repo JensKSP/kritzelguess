@@ -1,17 +1,17 @@
-# Hinweise für Coding-Agenten
+# Instructions for coding agents
 
-## Projekt
+## Project
 
-- KritzelGuess ist eine Android-App mit Kotlin, Jetpack Compose und ONNX Runtime. Das Gradle-Modul heißt `:KritzelGuess`, die App-ID und der Namespace lauten `de.koehlerspeyer.games.kritzelguess`.
-- Halte Spiellogik, Darstellung, Zeichenverarbeitung und Modellauswertung in ihren bestehenden Paketen. Lege sichtbare Texte in den Android-String-Ressourcen ab.
-- Prüfe bei Modelländerungen Eingabeformat, Vorverarbeitung und Ausgabe des Bildencoders gemeinsam mit der Textmatrix. Jede Zeile der Matrix gehört zur ID an derselben Position in `ids.txt`. Beide Spielmodi verwenden den mitgelieferten ViTamin-S-Bildencoder lokal. Herkunft und Modellvertrag stehen in der [Modelldokumentation](KritzelGuess/src/main/assets/ml/README.md).
+- KritzelGuess is an Android app built with Kotlin, Jetpack Compose and ONNX Runtime. Its Gradle module is `:KritzelGuess`. Its application ID and namespace are `de.koehlerspeyer.games.kritzelguess`.
+- Keep game logic, rendering, drawing input and model inference in their existing packages. Put player-facing text in Android string resources. Write code, comments and project documentation in English. Use the English app interface for repository screenshots.
+- When changing the model, check the image encoder's input, preprocessing and output together with the text matrix. Each matrix row maps to the ID at the same position in `ids.txt`. Both game modes run the bundled ViTamin-S image encoder locally. [Model contract and provenance](KritzelGuess/src/main/assets/ml/README.md)
 
-## Dateigröße
+## File size
 
-Halte handgepflegte Quell-, Konfigurations- und Dokumentationsdateien innerhalb von 500 Zeilen und 64 KiB. Prüfe die Größe vor größeren Änderungen. Teile wachsende Dateien nach Zuständigkeit auf und halte neue Deklarationen nahe an ihren Aufrufern. Der Gradle-Task `checkSourceFileSize` prüft die Grenzen. Generierte Ausgaben, Binär- und Modelldateien sowie Datensätze sind ausgenommen.
+Keep hand-maintained source, configuration and documentation files within 500 lines and 64 KiB. Check the size before major edits. Split growing files by responsibility and keep new declarations close to their callers. The Gradle task `checkSourceFileSize` enforces these limits. Generated output, binaries, model files and datasets are exempt.
 
-## Prüfen
+## Verification
 
-- Führe nach Änderungen an Quellcode, Konfiguration oder Dokumentation `bash gradlew checkSourceFileSize` aus. Unter Windows verwende `gradlew.bat checkSourceFileSize`.
-- Führe bei Verhaltensänderungen die betroffenen Tests und `bash gradlew check` aus. Für Änderungen an Geräteverhalten, Touch-Eingabe oder realer Modellinferenz nutze die passenden Instrumentierungstests mit `:KritzelGuess:connectedDebugAndroidTest` auf einem Gerät oder Emulator.
-- Halte lokale Signaturdaten wie `keystore.properties` und private Keystores aus Git heraus. Als Vorlage dient `keystore.properties.example`.
+- After editing source, configuration or documentation, run `bash gradlew checkSourceFileSize`. On Windows use `gradlew.bat checkSourceFileSize`.
+- For behavior changes, run the affected tests and `bash gradlew check`. For changes to device behavior, touch input or real inference, run the relevant instrumentation tests with `:KritzelGuess:connectedDebugAndroidTest` on a device or emulator.
+- Keep local signing data, including `keystore.properties` and private keystores, out of Git. Use `keystore.properties.example` as a template.

@@ -1,42 +1,40 @@
-# KritzelGuess Worttest mit 950 Antworten
+# Catalog study with 950 possible answers
 
-Die weiterentwickelte Auswahl mit fünf Tipps, überarbeiteten Zeichnungen und freier Blindprobe steht im [Fünf-Tipp-Worttest](top5/README.md).
+This desktop study selected three disjoint sets of 150 easy, 300 medium and 500 difficult prompts. Difficulty was assigned editorially for playtesting. The [five-guess follow-up](top5/README.md) revises the selection and artwork and adds a held-out freehand evaluation.
 
-150 leichte, 300 mittlere und 500 schwere Zeichenbegriffe bilden drei getrennte Mengen. Die Schwierigkeit ist eine redaktionelle Einstufung für den Spieltest. Gemessen wurde auf dem Entwicklungsrechner. Der neue Katalog ist ein Mess- und Testdatensatz.
+## Reading the results
 
-## Ergebnisse lesen
+- The [illustrated workbook](KritzelGuess-950.xlsx) includes the input drawings, all ten guesses, controls and frequency counts.
+- The [histogram](treffer-nach-tipp.png) and [frequency table](treffer-nach-tipp.csv) count each image once at the rank of the target. “>10” groups later ranks. The table also gives cumulative counts, percentages and difficulty breakdowns.
+- The [catalog](katalog.csv) records the exact English model label, both ranks, ten German display predictions against the 950 answers, the source and checksum.
+- The [search pool](suchpool.csv) includes all 1,287 tested terms, including rejected candidates. Ranks in that table are against all 1,287 answers. [Measurement log](messung.json)
 
-- [Excel-Arbeitsmappe](KritzelGuess-950.xlsx) mit den vorgelegten Zeichnungen, allen zehn Tipps, Gegenproben und Häufigkeiten.
-- [Histogramm](treffer-nach-tipp.png) und [Zahlentabelle](treffer-nach-tipp.csv). Je Bild zählt die erste Position seines Zielbegriffs genau einmal. „>10“ fasst alle späteren Positionen zusammen. Die Tabelle enthält zusätzlich kumulierte Treffer, Prozentwerte und die einzelnen Stufen.
-- [Wortliste](katalog.csv) mit dem exakten englischen Modellbegriff, beiden Rängen, den zehn deutschen Vorhersagen gegen die 950, Bildquelle und Prüfsumme.
-- [Suchpool](suchpool.csv) mit allen 1.287 geprüften Begriffen einschließlich ausgeschiedener Motive. Der dortige Rang bezieht sich auf alle 1.287 Antwortmöglichkeiten. [Messprotokoll](messung.json).
+## Selection and inference
 
-## Auswahl und Messverfahren
+The starting point was 1,050 existing references, 26 completed reserves and 211 additional motifs visually inspected before inference. Complete vector drawings were chosen for the additions. Ambiguous images were rejected, including a lower leg for the English word “calf.” The original file and complete rendered input were frozen.
 
-Ausgangspunkt waren die 1.050 vorhandenen Referenzbilder, 26 fertige Reservebilder und 211 zusätzliche, vor der Modellauswertung visuell geprüfte Motive. Für die neuen Motive wurden vollständige Vektorgrafiken gewählt. Unklare Motive wurden bei der Sichtprüfung aussortiert, etwa eine Wade beim mehrdeutigen englischen Begriff „calf“. Die Originaldatei und das vollständige gerenderte Modellbild sind eingefroren.
+ViTamin-S uses its original image and text encoders. Each drawing is centered at 224 × 224, in black on white, preserving aspect ratio with 10% padding on each side relative to the fitted drawing. All terms use the same three templates: “a sketch of a {}”, “a drawing of a {}” and “a doodle of a {}”. Normalized text vectors are averaged and normalized again. Their dot product with the image vector determines rank. Exact ties follow the original order. The original 1,050 ranks were first reproduced against their original vocabulary.
 
-ViTamin-S verwendet seinen ursprünglichen Bild- und Textencoder. Jedes Bild wird zentriert mit schwarzer Linie auf weißem Grund gerendert, mit Seitenverhältnis, zehn Prozent Rand pro Seite und 224 × 224 Pixeln. Die drei bestehenden Textschablonen sind für alle Begriffe identisch. Sie lauten „a sketch of a {}“, „a drawing of a {}“ und „a doodle of a {}“. Die normierten Textvektoren werden gemittelt und erneut normiert. Das Skalarprodukt mit dem Bildvektor bestimmt die Rangfolge. Bei exaktem Gleichstand gilt die ursprüngliche Reihenfolge. Die 1.050 bisherigen Zielränge wurden zunächst gegen die alte Antwortmenge reproduziert.
+1. Score every prompt against all 1,287 answers. The target ranked within the top ten for 1,042 references.
+2. Fill the three difficulty groups from those hits. Remove overlapping or unsuitable motifs and duplicate images. Prioritize Bavarian motifs, then better rank bands, then existing entries within each band.
+3. Score every selected image against the final 950 answers. Ten fresh calls for identical pixels returned the same ten predictions in the same order each time.
+4. Evaluate the additional controls only after freezing the catalog. Rank on a finished drawing and time to recognition during play are different measurements.
 
-1. Alle Begriffe mit allen 1.287 Antworten vergleichen. Bei 1.042 Referenzbildern liegt das Ziel unter den ersten zehn.
-2. Nur unter diesen Treffern die Stufen füllen. Überlappende oder ungeeignete Motive und gleiche Bilder entfallen. Die Auswahl bevorzugt bayerische Motive, danach gute Rangbereiche und darin den Bestand.
-3. Die 950 festgelegten Antworten gemeinsam gegen jedes ausgewählte Referenzbild testen. Je Bild wurden zehn frische Modellaufrufe mit denselben Pixeln verglichen. Jeder Aufruf lieferte dieselben zehn Tipps in derselben Reihenfolge.
-4. Die Referenzen wurden zur Auswahl verwendet. Die zusätzlichen Gegenproben wurden erst gegen den festgelegten Katalog bewertet. Ein Tipprang für eine fertige Zeichnung misst keine Erkennungszeit während des Zeichnens.
+## Independent controls
 
-## Gegenproben
+- A visually different reference from another collection was available for 41 new terms. Its geometry was reviewed before inference. Of these, 37 ranked in the top ten. [Alternative symbols](gegenprobe-zweitbilder.csv)
+- Six files were sampled in advance for each of the seven new terms with a direct name match in the mobile dataset. Six earlier frozen phone drawings were also available for each of 15 retained pilot terms. All 132 files were counted, including failures. Similar variants occur, and file count does not establish how many people drew them. [Phone drawings](gegenprobe-handy.csv)
+- Of 42 phone drawings for new terms, 19 reached the top ten. Of 90 for earlier terms, 43 reached it. Together these samples cover 22 of the 950 terms.
 
-- [Weitere Symbolzeichnungen](gegenprobe-zweitbilder.csv). Für 41 neue Begriffe lag ein visuell verschiedenes, passendes Bild einer anderen Sammlung vor. Die Geometrie wurde vor der Auswertung geprüft. 37 von 41 erreichen die Top 10.
-- [Handyzeichnungen](gegenprobe-handy.csv). Für alle sieben neuen Begriffe mit direkter Namensentsprechung im Mobil-Datensatz wurden vorab je sechs Dateien reproduzierbar gezogen. Hinzu kommen die bereits eingefrorenen sechs Handyzeichnungen für jeden der 15 im Katalog verbliebenen Begriffe aus dem früheren Pilotversuch. Alle 132 Dateien zählen, einschließlich aller Fehlschläge. Im Datensatz gibt es optisch ähnliche Varianten. Die Zahl der Dateien erlaubt keinen Rückschluss auf die Zahl verschiedener zeichnender Personen.
-- Von den 42 Handyzeichnungen zu neuen Begriffen erreichen 19 die Top 10. Bei den 90 Handyzeichnungen zum Bestand sind es 43. Diese Stichproben decken 22 der 950 Begriffe ab.
+## Sources and reproduction
 
-## Bildnachweise und Wiederholung
+The [reference archive](../reference-artwork/README.md) lists original authors and licenses. The coral reef has a [separately frozen original](../expansion-pilot/catalog-screen/korallenriff.svg). The [new reference](neue-referenzen.zip) and [alternative symbol](zweitbilder.zip) archives contain original SVGs, exact inputs, per-file credits, source revisions and licenses. Converting to black outlines is an adaptation under each artwork's license.
 
-Die ursprünglichen Referenzen samt Urhebern und Lizenzen liegen im [Referenzarchiv](../reference-artwork/README.md). Für das Korallenriff gilt die [separat eingefrorene Originalzeichnung](../expansion-pilot/catalog-screen/korallenriff.svg). Die Archive [neue Referenzen](neue-referenzen.zip) und [weitere Symbolzeichnungen](zweitbilder.zip) enthalten jeweils Original-SVGs, unveränderte Prüfeingaben, Einzelnachweise, Quellrevisionen und Lizenzhinweise. Die Umzeichnung in schwarze Konturen ist eine Bearbeitung unter der jeweiligen Bildlizenz.
+Phone sketches come from Waqas Uzair, Sameen Naz and Muhammad Zubair's *Handheld Device Doodle Art Dataset*, version 1, CC BY 4.0. The [phone drawing archive](handyzeichnungen.json.gz) records centerlines and original SHA-256 values for the 42 new inputs. Earlier inputs are in the frozen instrumentation-test asset. The originals were rendered as black lines on white. Six files per new class were selected from sorted JPG paths with `random.Random("KritzelGuess-950-" + class_name).sample(files, 6)`. [Source and license](https://doi.org/10.17632/72s9tyc5z8.1)
 
-Die Handyzeichnungen stammen von Waqas Uzair, Sameen Naz und Muhammad Zubair, *Handheld Device Doodle Art Dataset*, Version 1, CC BY 4.0. Die Mittellinien und SHA-256 der Originaldateien der 42 neuen Prüfbilder liegen in [handyzeichnungen.json.gz](handyzeichnungen.json.gz), die früheren im eingefrorenen Instrumentierungstest-Asset. Die Originaldaten wurden in schwarze Linien auf Weiß umgewandelt. Die neuen sechs Dateien pro Klasse wurden aus den nach Pfad sortierten JPGs mit Python `random.Random("KritzelGuess-950-" + klassenname).sample(dateien, 6)` gewählt. [Quelle und Lizenz](https://doi.org/10.17632/72s9tyc5z8.1)
+Use the local model evaluation environment, frozen reference images and ViTamin-S weights. The chart requires Matplotlib and the workbook requires XlsxWriter. [Model revision and sources](../expansion-pilot/SOURCES.md)
 
-Mit der lokalen Modelltestumgebung, den eingefrorenen Referenzen und den vorhandenen ViTamin-S-Gewichten lassen sich die Ergebnisse im Projektverzeichnis wiederholen. Die Grafik benötigt Matplotlib, die Arbeitsmappe XlsxWriter. Die Modellrevision und Herkunft sind im [Quellennachweis](../expansion-pilot/SOURCES.md) dokumentiert.
-
-```bash
+```sh
 export OPENBLAS_NUM_THREADS=1
 python tools/expansion/screen_950.py
 python tools/expansion/select_950.py

@@ -54,7 +54,7 @@ internal fun DrawingTools(vm: GameViewModel, state: GameState, revision: Long) {
     val isEditable = state.isDrawingEnabled && !vm.document.hasActiveStroke
     val isUndoEnabled = isEditable && vm.document.isUndoAvailable
     val isClearEnabled = isEditable && !vm.document.isEmpty
-    // Three equal tools with the label under the icon, so long labels such as "Überspringen"
+    // Three equal tools with the label under the icon, so longer translated labels
     // never squeeze their neighbours on a narrow phone.
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         ToolButton(
