@@ -10,11 +10,12 @@ On a Galaxy S25 or another ARM64 device, download `KritzelGuess-nightly-arm64-v8
 
 Android extracts the compressed native libraries for the device at install time. R8 shrinks code and resources. The NDK strips native debug symbols. The image encoder stays uncompressed for direct memory mapping. Before signing, CI checks its bytes, the text vectors, all 950 drawings, the included architectures and the native libraries in every APK.
 
-With Android Build Tools on your PATH, check the downloaded file and its signer:
+With Android Build Tools on your PATH, set `apk` to the name you downloaded. This example verifies the ARM64 package.
 
 ```sh
+apk=KritzelGuess-nightly-arm64-v8a.apk
 sha256sum --check --ignore-missing SHA256SUMS
-apksigner verify --verbose --print-certs KritzelGuess-nightly-arm64-v8a.apk
+apksigner verify --verbose --print-certs "$apk"
 ```
 
 The [public release certificate](release-certificate.pem) has SHA-256 `d6afd326866ffaa3b5a57fbc38ff6cdd885ee05d830f2e8223fd6ca3b2c1d79a`. The signer alias is `kritzelguess-release`.
