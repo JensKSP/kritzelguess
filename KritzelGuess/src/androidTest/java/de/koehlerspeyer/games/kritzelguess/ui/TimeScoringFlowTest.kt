@@ -12,10 +12,12 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.lifecycle.ViewModelStore
 import de.koehlerspeyer.games.kritzelguess.MainActivity
 import de.koehlerspeyer.games.kritzelguess.data.HighScoreEntry
 import de.koehlerspeyer.games.kritzelguess.data.HighScoreRepository
+import de.koehlerspeyer.games.kritzelguess.data.HighScoreTable
 import de.koehlerspeyer.games.kritzelguess.data.LabelCatalog
 import de.koehlerspeyer.games.kritzelguess.game.GameConfig
 import de.koehlerspeyer.games.kritzelguess.game.GameMode
@@ -26,6 +28,7 @@ import de.koehlerspeyer.games.kritzelguess.ml.AnalysisEngine
 import de.koehlerspeyer.games.kritzelguess.ml.AnalysisRequest
 import de.koehlerspeyer.games.kritzelguess.ml.AnalysisResult
 import de.koehlerspeyer.games.kritzelguess.ml.ClassifierInfo
+import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
 import de.koehlerspeyer.games.kritzelguess.ml.Prediction
 import de.koehlerspeyer.games.kritzelguess.ml.WritingDetection
 import de.koehlerspeyer.games.kritzelguess.ui.theme.KritzelGuessTheme
@@ -33,6 +36,7 @@ import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.AtomicReference
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Rule
 import org.junit.Test
 
@@ -51,7 +55,6 @@ class TimeScoringFlowTest {
     fun soloAwardSavedUnchanged() {
         val now = AtomicLong(0)
         val prediction = AtomicReference<String?>(null)
-        lateinit var vm: GameViewModel
         compose.runOnIdle {
             compose.activity
                 .getSharedPreferences(HighScoreRepository.PREFERENCES_NAME, 0)
@@ -59,11 +62,8 @@ class TimeScoringFlowTest {
                 .clear()
                 .putBoolean("initialized", true)
                 .commit()
-            vm = createViewModel(now, prediction)
-            store.put("game", vm)
-            compose.activity.setContent { KritzelGuessTheme { KritzelGuessApp(vm) } }
         }
-        compose.waitUntil(10_000) { !vm.state.value.isLoading }
+        val vm = showGame(now, prediction)
         compose.runOnIdle {
             vm.setGameMode(GameMode.EASY)
             vm.setRoundDuration(120_000)
@@ -101,6 +101,75 @@ class TimeScoringFlowTest {
             assertEquals("Ada", saved.name)
             assertEquals(250, saved.score)
         }
+    }
+
+    @Test
+    fun streakContinuesPastCatalogue() {
+        val now = AtomicLong(0)
+        val prediction = AtomicReference<String?>(null)
+        val medium = DrawingDifficulty.MEDIUM
+        val vm = showGame(now, prediction)
+        val pointsScores = HighScoreRepository(compose.activity).load()
+        val streakScores = HighScoreRepository(compose.activity, medium)
+        val before = streakScores.load()
+        compose.onNodeWithText("All you can draw").performScrollTo().performClick()
+        compose.onNodeWithTag("mode_increasing").assertDoesNotExist()
+        compose.onNodeWithTag("mode_medium").performScrollTo().performClick()
+        compose.waitUntil(10_000) { !vm.state.value.isLoading }
+        compose.onNodeWithTag("play").performScrollTo().performClick()
+        compose.onNodeWithTag("player_count_2").assertDoesNotExist()
+        compose.onNodeWithTag("confirm_players").performClick()
+        compose.onNodeWithTag("start_round").performClick()
+        val targets = mutableListOf<String>()
+        repeat(4) { index ->
+            compose.runOnIdle {
+                val state = vm.state.value
+                assertEquals(medium, state.selectedModel)
+                targets += state.target
+                prediction.set(state.target)
+                now.addAndGet(state.firstGuessDelayMs + index * 1000)
+                vm.begin(100f, 100f)
+                vm.point(200f, 200f)
+                vm.finish()
+            }
+            compose.waitUntil(5000) { vm.state.value.phase == GamePhase.Recognized }
+            compose.onNodeWithTag("streak_score").assertTextEquals("Drawings recognized: ${index + 1}")
+            compose.onNodeWithText("Next Round").performClick()
+        }
+        assertEquals(3, targets.take(3).distinct().size)
+        assertNotEquals(targets[2], targets[3])
+        now.addAndGet(vm.state.value.roundDurationMs)
+        compose.waitUntil(5000) { vm.state.value.phase == GamePhase.TurnFailed }
+        val expected = compose.runOnIdle {
+            val state = vm.state.value
+            HighScoreTable.insert(
+                entries = before,
+                name = state.players.single(),
+                score = 4,
+                details = HighScoreTable.details(state.roundResults),
+            )
+        }
+        compose.runOnIdle { assertEquals(expected, streakScores.load()) }
+        compose.onNodeWithText("View Summary").performClick()
+        compose.onNodeWithText("Drawings recognized: 4").assertIsDisplayed()
+        compose.runOnIdle {
+            assertEquals(expected, streakScores.load())
+            assertEquals(pointsScores, HighScoreRepository(compose.activity).load())
+        }
+        compose.onNodeWithText("Play Again").performScrollTo().performClick()
+        compose.onNodeWithTag("confirm_players").performClick()
+        compose.onNodeWithTag("fullscreen_points").assertTextEquals("Drawings recognized: 0")
+    }
+
+    private fun showGame(now: AtomicLong, prediction: AtomicReference<String?>): GameViewModel {
+        val vm = compose.runOnIdle {
+            createViewModel(now, prediction).also { game ->
+                store.put("game", game)
+                compose.activity.setContent { KritzelGuessTheme { KritzelGuessApp(game) } }
+            }
+        }
+        compose.waitUntil(10_000) { !vm.state.value.isLoading }
+        return vm
     }
 
     private fun createViewModel(now: AtomicLong, prediction: AtomicReference<String?>): GameViewModel =

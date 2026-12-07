@@ -102,7 +102,7 @@ class GuessFeedbackTest {
         compose.onNodeWithTag("wrong_guess_overlay").assertDoesNotExist()
         compose.runOnIdle {
             assertTrue(vm.document.hasActiveStroke)
-            prediction.set("the great wall of china")
+            prediction.set("great_wall_of_china")
             now.set(8000)
         }
         canvas.performTouchInput { moveTo(Offset(x = inkWidth * .35f, y = height * .55f)) }
@@ -154,7 +154,7 @@ class GuessFeedbackTest {
         @Suppress("MissingUseCall")
         val engine =
             object : AnalysisEngine {
-                override val info = ClassifierInfo(LabelCatalog.parse("cat\ndog\nThe Great Wall of China"), false)
+                override val info = ClassifierInfo(LabelCatalog.parse("cat\ndog\ngreat_wall_of_china"), false)
 
                 override suspend fun analyze(request: AnalysisRequest) =
                     AnalysisResult(listOf(Prediction(prediction.get(), .9f)), WritingDetection.Unavailable)

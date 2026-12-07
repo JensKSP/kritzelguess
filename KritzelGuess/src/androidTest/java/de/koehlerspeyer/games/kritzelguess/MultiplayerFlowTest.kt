@@ -5,17 +5,24 @@
  */
 package de.koehlerspeyer.games.kritzelguess
 
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.text.TextRange
 import androidx.lifecycle.ViewModelProvider
 import de.koehlerspeyer.games.kritzelguess.data.HighScoreRepository
 import de.koehlerspeyer.games.kritzelguess.data.PlayerRepository
@@ -69,7 +76,7 @@ class MultiplayerFlowTest {
         compose.waitUntil(10_000) { viewModel().state.value.isRoundStartEnabled }
         compose.onNodeWithTag("start_round").performClick()
         val durations = listOf(60_000L, 45_000L, 30_000L)
-        val classes = listOf(100, 200, 345)
+        val classes = listOf(150, 300, 500)
         repeat(3) { round ->
             compose.waitUntil(10_000) { viewModel().state.value.isDrawingEnabled }
             compose.runOnIdle {
@@ -132,6 +139,34 @@ class MultiplayerFlowTest {
         compose.onNodeWithTag("confirm_players").performClick()
         compose.runOnIdle { assertEquals(listOf("Ada"), viewModel().state.value.players) }
         assertEquals(names, PlayerRepository(compose.activity).load().names)
+    }
+
+    @Test
+    fun nameFocusSelectsAll() {
+        compose.onNodeWithTag("play").performScrollTo().performClick()
+        compose.onNodeWithTag("player_count_2").performClick()
+        val firstName = compose.onNodeWithTag("player_name_0")
+        firstName.performScrollTo().performTouchInput { click(center) }
+        firstName.assert(
+            SemanticsMatcher.expectValue(
+                SemanticsProperties.TextSelectionRange,
+                TextRange(start = 0, end = compose.activity.getString(R.string.player_number, 1).length),
+            ),
+        )
+        firstName.performTextInput("Ada")
+        compose.onNodeWithTag("player_name_1").performScrollTo().performTouchInput { click(center) }
+        compose.onNodeWithTag("player_name_1").performTextInput("Ben")
+        firstName.performScrollTo().performTouchInput { click(center) }
+        firstName.assert(
+            SemanticsMatcher.expectValue(SemanticsProperties.TextSelectionRange, TextRange(start = 0, end = 3)),
+        )
+        firstName.performTextInput("Cleo")
+        firstName.performTextInput("!")
+        compose.onNodeWithTag("confirm_players").performClick()
+        compose.runOnIdle {
+            assertEquals(listOf("Cleo!", "Ben"), viewModel().state.value.players)
+            assertEquals(listOf("Cleo!", "Ben"), PlayerRepository(compose.activity).load().names.take(2))
+        }
     }
 
     @Test

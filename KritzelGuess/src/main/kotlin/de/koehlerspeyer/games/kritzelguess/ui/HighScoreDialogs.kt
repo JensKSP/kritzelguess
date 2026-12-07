@@ -33,6 +33,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.data.HighScoreEntry
+import de.koehlerspeyer.games.kritzelguess.game.GameState
+
+@Composable
+internal fun leaderboardExplanation(state: GameState): String =
+    if (state.isAllYouCanDraw) {
+        stringResource(R.string.streak_leaderboard, modelDifficultyName(state.selectedModel))
+    } else {
+        stringResource(R.string.high_score_explanation)
+    }
 
 /** Shows the leaderboard; [twoColumns] splits it into ranks 1–5 and 6–10 so wide screens need no scrolling. */
 @Composable
@@ -40,9 +49,11 @@ internal fun HighScoresDialog(
     entries: List<HighScoreEntry>,
     legacyEntries: List<HighScoreEntry>,
     twoColumns: Boolean,
+    explanation: String = stringResource(R.string.high_score_explanation),
     onClose: () -> Unit,
 ) {
     var isShowLegacy by rememberSaveable { mutableStateOf(false) }
+    val displayedExplanation = if (isShowLegacy) stringResource(R.string.legacy_score_explanation) else explanation
     val displayedEntries = if (isShowLegacy) legacyEntries else entries
     AlertDialog(
         onDismissRequest = onClose,
@@ -58,26 +69,11 @@ internal fun HighScoresDialog(
                     ScoreTableSelector(isShowLegacy) { isShowLegacy = it }
                 }
                 Text(
-                    stringResource(
-                        if (isShowLegacy) R.string.legacy_score_explanation else R.string.high_score_explanation,
-                    ),
+                    displayedExplanation,
                     style = MaterialTheme.typography.bodySmall,
                 )
-                if (twoColumns) {
-                    val half = ((displayedEntries.size + 1) / 2).coerceAtLeast(1)
-                    Row(
-                        Modifier.fillMaxWidth().weight(1f, fill = false),
-                        horizontalArrangement = Arrangement.spacedBy(32.dp),
-                    ) {
-                        displayedEntries.chunked(half).forEachIndexed { column, chunk ->
-                            HighScoreList(
-                                entries = chunk,
-                                compact = false,
-                                firstRank = column * half + 1,
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
-                    }
+                if (twoColumns && displayedEntries.isNotEmpty()) {
+                    WideHighScoreList(displayedEntries, Modifier.fillMaxWidth().weight(1f, fill = false))
                 } else {
                     HighScoreList(
                         displayedEntries,
@@ -92,6 +88,24 @@ internal fun HighScoresDialog(
 }
 
 @Composable
+private fun WideHighScoreList(entries: List<HighScoreEntry>, modifier: Modifier) {
+    val half = (entries.size + 1) / 2
+    Row(
+        modifier,
+        horizontalArrangement = Arrangement.spacedBy(32.dp),
+    ) {
+        entries.chunked(half).forEachIndexed { column, chunk ->
+            HighScoreList(
+                entries = chunk,
+                compact = false,
+                firstRank = column * half + 1,
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
+}
+
+@Composable
 internal fun HighScoreList(
     entries: List<HighScoreEntry>,
     compact: Boolean,
@@ -103,6 +117,7 @@ internal fun HighScoreList(
         // Ten entries with details fit a phone dialog without scrolling; the scroll is a fallback.
         verticalArrangement = Arrangement.spacedBy(if (compact) 5.dp else 7.dp),
     ) {
+        if (entries.isEmpty()) Text(stringResource(R.string.no_scores_yet))
         entries.forEachIndexed { index, entry ->
             val rank = firstRank + index
             Row(

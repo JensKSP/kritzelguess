@@ -20,32 +20,34 @@ internal object RoundTransitions {
     private fun matchesEpoch(state: GameState, token: AnalysisToken): Boolean =
         token.sessionId == state.sessionId && token.roundId == state.roundId && token.editEpoch == state.editEpoch
 
-    fun attempt(state: GameState, now: Long): GameState {
+    fun attempt(state: GameState, now: Long, sampledWhenDue: Boolean = false): GameState {
         val token = state.pendingToken
         val elapsed = elapsed(state, now)
         val isReady = state.isDrawingEnabled && state.phase == GamePhase.Drawing && state.pendingGuesses.isNotEmpty()
-        val isCurrent = token != null && matchesEpoch(state, token)
+        val isCurrent =
+            token != null &&
+                matchesEpoch(state, token) &&
+                (token.drawingRevision == state.drawingRevision || sampledWhenDue)
         if (!isReady || !isCurrent || elapsed < state.nextGuessAtMs) return state
         // Inference may prepare a result at any time, but only this scheduled boundary
         // checks it. A label already judged in this round stays judged, even if its
         // spelling or confidence changes later.
-        val candidate = state.pendingGuesses.first()
-        return if (hasGuessed(state, candidate.label)) {
+        val remaining = state.pendingGuesses.dropWhile { hasGuessed(state, it.label) }
+        return if (remaining.isEmpty()) {
             state.copy(pendingGuesses = emptyList(), pendingToken = null)
         } else {
-            commitGuess(state, now, elapsed)
+            commitGuess(state.copy(pendingGuesses = remaining), now, elapsed)
         }
     }
 
     private fun commitGuess(state: GameState, now: Long, elapsed: Long): GameState {
         val candidate = state.pendingGuesses.first()
-        val isRecognized = RecognitionPolicy().recognizes(state.target, state.pendingGuesses)
+        val isRecognized = RecognitionPolicy().recognizes(state.target, listOf(candidate))
         // Schedule from the actual attempt time so slow frames never produce catch-up bursts.
         val updated =
             state.copy(
                 guesses = listOf(candidate),
-                pendingGuesses = emptyList(),
-                pendingToken = null,
+                pendingGuesses = state.pendingGuesses.drop(1),
                 guessAttempts = state.guessAttempts + 1,
                 guessHistory = state.guessHistory + GuessAttempt(candidate.label, candidate.confidence, elapsed),
                 nextGuessAtMs = elapsed + state.guessIntervalMs,

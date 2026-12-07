@@ -1,0 +1,1051 @@
+candidate_id,german_prompt,english_concept,provisional_group,pool_priority,fallback_850,category,bavarian_theme,aliases_de,confusion_families,quickdraw_label,mapping_basis,model_coverage,benchmark_top1_of_20,human_status,editorial_status
+sun,Sonne,sun,leicht,1,yes,Natur und Landschaft,no,,,sun,exact_label_name,existing_class_needs_gameplay_test,19,not_tested_in_catalog_study,candidate
+apple,Apfel,apple,leicht,2,yes,Lebensmittel und Gerichte,no,,melons_fruit,apple,exact_label_name,existing_class_needs_gameplay_test,19,not_tested_in_catalog_study,candidate
+cat,Katze,cat,leicht,3,yes,Tiere,no,,big_cats,cat,exact_label_name,existing_class_needs_gameplay_test,19,not_tested_in_catalog_study,candidate
+eye,Auge,eye,leicht,4,yes,Mensch,no,,,eye,exact_label_name,existing_class_needs_gameplay_test,20,not_tested_in_catalog_study,candidate
+hat,Hut,hat,leicht,5,yes,Kleidung und Accessoires,no,,hats,hat,exact_label_name,existing_class_needs_gameplay_test,16,not_tested_in_catalog_study,candidate
+cup,Tasse,cup,leicht,6,yes,Küche,no,,plates_cups,cup,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+chair,Stuhl,chair,leicht,7,yes,Wohnen und Haushalt,no,,seating,chair,exact_label_name,existing_class_needs_gameplay_test,19,not_tested_in_catalog_study,candidate
+key,Schlüssel,key,leicht,8,yes,Schule Büro und Kleinteile,no,,,key,exact_label_name,existing_class_needs_gameplay_test,17,not_tested_in_catalog_study,candidate
+balloon,Luftballon,balloon,leicht,9,yes,Spiel und Freizeit,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+car,Auto,car,leicht,10,yes,Fahrzeuge und Verkehr,no,,cars,car,exact_label_name,existing_class_needs_gameplay_test,14,not_tested_in_catalog_study,candidate
+house,Haus,house,leicht,11,yes,Bauwerke und Orte,no,,,house,exact_label_name,existing_class_needs_gameplay_test,15,not_tested_in_catalog_study,candidate
+umbrella,Regenschirm,umbrella,leicht,12,yes,Werkzeug und Garten,no,,,umbrella,exact_label_name,existing_class_needs_gameplay_test,19,not_tested_in_catalog_study,candidate
+angel,Engel,angel,leicht,13,yes,Fantasie und Humor,no,,,angel,exact_label_name,existing_class_needs_gameplay_test,20,not_tested_in_catalog_study,candidate
+tree,Baum,tree,leicht,14,yes,Natur und Landschaft,no,,trees,tree,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+fried_egg,Spiegelei,fried egg,leicht,15,yes,Lebensmittel und Gerichte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+fish,Fisch,fish,leicht,16,yes,Tiere,no,,fish,fish,exact_label_name,existing_class_needs_gameplay_test,18,not_tested_in_catalog_study,candidate
+ear,Ohr,ear,leicht,17,yes,Mensch,no,,,ear,exact_label_name,existing_class_needs_gameplay_test,20,not_tested_in_catalog_study,candidate
+shorts,Shorts,shorts,leicht,18,yes,Kleidung und Accessoires,no,,pants,shorts,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+wine_glass,Weinglas,wine glass,leicht,19,yes,Küche,no,,plates_cups,wine glass,exact_label_name,existing_class_needs_gameplay_test,17,not_tested_in_catalog_study,candidate
+alarm_clock,Wecker,alarm clock,leicht,20,yes,Wohnen und Haushalt,no,,clocks,alarm clock,exact_label_name,existing_class_needs_gameplay_test,20,not_tested_in_catalog_study,candidate
+lighter,Feuerzeug,lighter,leicht,21,yes,Schule Büro und Kleinteile,no,,,lighter,exact_label_name,existing_class_needs_gameplay_test,15,not_tested_in_catalog_study,candidate
+wheel,Rad,wheel,leicht,22,yes,Spiel und Freizeit,no,,,wheel,exact_label_name,existing_class_needs_gameplay_test,20,not_tested_in_catalog_study,candidate
+bus,Bus,bus,leicht,23,yes,Fahrzeuge und Verkehr,no,,buses,bus,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+heart,Herz,heart,leicht,24,yes,Bauwerke und Orte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+watering_can,Gießkanne,watering can,leicht,25,yes,Werkzeug und Garten,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+fence,Gartenzaun,fence,leicht,26,yes,Natur und Landschaft,no,,,fence,exact_label_name,existing_class_needs_gameplay_test,17,not_tested_in_catalog_study,candidate
+bread,Brotlaib,bread,leicht,27,yes,Lebensmittel und Gerichte,no,,,bread,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+dog,Hund,dog,leicht,28,yes,Tiere,no,,,dog,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+nose,Nase,nose,leicht,29,yes,Mensch,no,,,nose,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+beanie,Mütze,beanie,leicht,30,yes,Kleidung und Accessoires,no,,hats,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+plate,Teller,plate,leicht,31,yes,Küche,no,,plates_cups,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+table,Tisch,table,leicht,32,yes,Wohnen und Haushalt,no,,,table,exact_label_name,existing_class_needs_gameplay_test,13,not_tested_in_catalog_study,candidate
+scissors,Schere,scissors,leicht,33,yes,Schule Büro und Kleinteile,no,,scissors,scissors,exact_label_name,existing_class_needs_gameplay_test,18,not_tested_in_catalog_study,candidate
+gift,Geschenk,gift,leicht,34,yes,Spiel und Freizeit,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+bicycle,Fahrrad,bicycle,leicht,35,yes,Fahrzeuge und Verkehr,no,,bicycles,bicycle,exact_label_name,existing_class_needs_gameplay_test,17,not_tested_in_catalog_study,candidate
+arrow,Pfeil,arrow,leicht,36,yes,Bauwerke und Orte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+bucket,Eimer,bucket,leicht,37,yes,Werkzeug und Garten,no,,,bucket,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+moon,Mond,moon,leicht,38,yes,Natur und Landschaft,no,,,moon,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+popsicle,Eis am Stiel,popsicle,leicht,39,yes,Lebensmittel und Gerichte,no,,,popsicle,exact_label_name,existing_class_needs_gameplay_test,16,not_tested_in_catalog_study,candidate
+bee,Biene,bee,leicht,40,yes,Tiere,no,,winged_insects,bee,exact_label_name,existing_class_needs_gameplay_test,16,not_tested_in_catalog_study,candidate
+mouth,Mund,mouth,leicht,41,yes,Mensch,no,,,mouth,exact_label_name,existing_class_needs_gameplay_test,20,not_tested_in_catalog_study,candidate
+underwear,Unterhose,underwear,leicht,42,yes,Kleidung und Accessoires,no,,pants,underwear,exact_label_name,existing_class_needs_gameplay_test,14,not_tested_in_catalog_study,candidate
+bowl,Schüssel,bowl,leicht,43,yes,Küche,no,,plates_cups,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+mailbox,Briefkasten,mailbox,leicht,44,yes,Wohnen und Haushalt,no,,,mailbox,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+hammer,Hammer,hammer,leicht,45,yes,Schule Büro und Kleinteile,no,,,hammer,exact_label_name,existing_class_needs_gameplay_test,18,not_tested_in_catalog_study,candidate
+dice,Würfel,dice,leicht,46,yes,Spiel und Freizeit,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+airplane,Flugzeug,airplane,leicht,47,yes,Fahrzeuge und Verkehr,no,,aircraft,airplane,exact_label_name,existing_class_needs_gameplay_test,16,not_tested_in_catalog_study,candidate
+horseshoe,Hufeisen,horseshoe,leicht,48,yes,Bauwerke und Orte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+broom,Besen,broom,leicht,49,yes,Werkzeug und Garten,no,,brushes,broom,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+flower,Blume,flower,leicht,50,yes,Natur und Landschaft,no,,flowers,flower,exact_label_name,existing_class_needs_gameplay_test,18,not_tested_in_catalog_study,candidate
+banana,Banane,banana,leicht,51,yes,Lebensmittel und Gerichte,no,,,banana,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+mouse,Maus (Tier),mouse,leicht,52,yes,Tiere,no,Maus,rodent_like,mouse,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+tooth,Zahn,tooth,leicht,53,yes,Mensch,no,,,tooth,exact_label_name,existing_class_needs_gameplay_test,19,not_tested_in_catalog_study,candidate
+crown,Krone,crown,leicht,54,yes,Kleidung und Accessoires,no,,,crown,exact_label_name,existing_class_needs_gameplay_test,19,not_tested_in_catalog_study,candidate
+fork,Gabel,fork,leicht,55,yes,Küche,no,,,fork,exact_label_name,existing_class_needs_gameplay_test,16,not_tested_in_catalog_study,candidate
+bed,Bett,bed,leicht,56,yes,Wohnen und Haushalt,no,,beds,bed,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+nail,Nagel,nail,leicht,57,yes,Schule Büro und Kleinteile,no,,,nail,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+domino,Dominostein,domino,leicht,58,yes,Spiel und Freizeit,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+rocket,Rakete,rocket,leicht,59,yes,Fahrzeuge und Verkehr,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+flag,Fahne,flag,leicht,60,yes,Bauwerke und Orte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+ladder,Leiter,ladder,leicht,61,yes,Werkzeug und Garten,no,,,ladder,exact_label_name,existing_class_needs_gameplay_test,18,not_tested_in_catalog_study,candidate
+star,Stern,star,leicht,62,yes,Natur und Landschaft,no,,,star,exact_label_name,existing_class_needs_gameplay_test,19,not_tested_in_catalog_study,candidate
+ice_cream_cone,Eiswaffel,ice cream cone,leicht,63,yes,Lebensmittel und Gerichte,no,,,ice cream,semantic_name_mapping_needs_review,existing_class_needs_gameplay_test,19,not_tested_in_catalog_study,candidate
+spider,Spinne,spider,leicht,64,yes,Tiere,no,,,spider,exact_label_name,existing_class_needs_gameplay_test,16,not_tested_in_catalog_study,candidate
+hand,Hand,hand,leicht,65,yes,Mensch,no,,,hand,exact_label_name,existing_class_needs_gameplay_test,16,not_tested_in_catalog_study,candidate
+t_shirt,T-Shirt,t-shirt,leicht,66,yes,Kleidung und Accessoires,no,,shirts,t-shirt,exact_label_name,existing_class_needs_gameplay_test,19,not_tested_in_catalog_study,candidate
+spoon,Löffel,spoon,leicht,67,yes,Küche,no,,,spoon,exact_label_name,existing_class_needs_gameplay_test,12,not_tested_in_catalog_study,candidate
+pillow,Kissen,pillow,leicht,68,yes,Wohnen und Haushalt,no,,,pillow,exact_label_name,existing_class_needs_gameplay_test,15,not_tested_in_catalog_study,candidate
+safety_pin,Sicherheitsnadel,safety pin,leicht,69,yes,Schule Büro und Kleinteile,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+puzzle_piece,Puzzleteil,puzzle piece,leicht,70,yes,Spiel und Freizeit,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+traffic_light,Ampel,traffic light,leicht,71,yes,Fahrzeuge und Verkehr,no,,,traffic light,exact_label_name,existing_class_needs_gameplay_test,20,not_tested_in_catalog_study,candidate
+toothbrush,Zahnbürste,toothbrush,leicht,72,yes,Werkzeug und Garten,no,,brushes,toothbrush,exact_label_name,existing_class_needs_gameplay_test,17,not_tested_in_catalog_study,candidate
+leaf,Blatt,leaf,leicht,73,yes,Natur und Landschaft,no,,,leaf,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+peas,Erbsen,peas,leicht,74,yes,Lebensmittel und Gerichte,no,,peas,peas,exact_label_name,existing_class_needs_gameplay_test,15,not_tested_in_catalog_study,candidate
+rabbit,Hase,rabbit,leicht,75,yes,Tiere,no,Kaninchen,,rabbit,exact_label_name,existing_class_needs_gameplay_test,16,not_tested_in_catalog_study,candidate
+foot,Fuß,foot,leicht,76,yes,Mensch,no,,,foot,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+pants,Hose,pants,leicht,77,yes,Kleidung und Accessoires,no,,pants,pants,exact_label_name,existing_class_needs_gameplay_test,17,not_tested_in_catalog_study,candidate
+knife,Messer,knife,leicht,78,yes,Küche,no,,knives,knife,exact_label_name,existing_class_needs_gameplay_test,13,not_tested_in_catalog_study,candidate
+door,Tür,door,leicht,79,yes,Wohnen und Haushalt,no,,,door,exact_label_name,existing_class_needs_gameplay_test,16,not_tested_in_catalog_study,candidate
+paper_clip,Büroklammer,paper clip,leicht,80,yes,Schule Büro und Kleinteile,no,,,paper clip,exact_label_name,existing_class_needs_gameplay_test,18,not_tested_in_catalog_study,candidate
+kite,Papierdrachen,kite,leicht,81,yes,Spiel und Freizeit,no,Flugdrachen;Lenkdrachen,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+tent,Zelt,tent,leicht,82,yes,Fahrzeuge und Verkehr,no,,,tent,exact_label_name,existing_class_needs_gameplay_test,15,not_tested_in_catalog_study,candidate
+comb,Kamm,comb,leicht,83,yes,Werkzeug und Garten,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+cloud,Wolke,cloud,leicht,84,yes,Natur und Landschaft,no,,,cloud,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+pear,Birne,pear,leicht,85,yes,Lebensmittel und Gerichte,no,,melons_fruit,pear,exact_label_name,existing_class_needs_gameplay_test,16,not_tested_in_catalog_study,candidate
+bat,Fledermaus,bat,leicht,86,yes,Tiere,no,,,bat,exact_label_name,existing_class_needs_gameplay_test,17,not_tested_in_catalog_study,candidate
+moustache,Schnurrbart,moustache,leicht,87,yes,Mensch,no,,,moustache,exact_label_name,existing_class_needs_gameplay_test,15,not_tested_in_catalog_study,candidate
+skirt,Rock,skirt,leicht,88,yes,Kleidung und Accessoires,no,,skirts_dresses,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+frying_pan,Pfanne,frying pan,leicht,89,yes,Küche,no,,pans,frying pan,exact_label_name,existing_class_needs_gameplay_test,20,not_tested_in_catalog_study,candidate
+window,Fenster,window,leicht,90,yes,Wohnen und Haushalt,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+pencil,Bleistift,pencil,leicht,91,yes,Schule Büro und Kleinteile,no,,,pencil,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+swing,Schaukel,swing,leicht,92,yes,Spiel und Freizeit,no,,,swing set,semantic_name_mapping_needs_review,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+eyeglasses,Brille,eyeglasses,leicht,93,yes,Werkzeug und Garten,no,,glasses,eyeglasses,exact_label_name,existing_class_needs_gameplay_test,18,not_tested_in_catalog_study,candidate
+grass,Gras,grass,leicht,94,yes,Natur und Landschaft,no,,,grass,exact_label_name,existing_class_needs_gameplay_test,19,not_tested_in_catalog_study,candidate
+pizza,Pizza,pizza,leicht,95,yes,Lebensmittel und Gerichte,no,,,pizza,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+pig,Schwein,pig,leicht,96,yes,Tiere,no,,,pig,exact_label_name,existing_class_needs_gameplay_test,20,not_tested_in_catalog_study,candidate
+smiley_face,Smiley,smiley face,leicht,97,yes,Mensch,no,,,smiley face,exact_label_name,existing_class_needs_gameplay_test,18,not_tested_in_catalog_study,candidate
+sock,Socke,sock,leicht,98,yes,Kleidung und Accessoires,no,,,sock,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+bottle,Flasche,bottle,leicht,99,yes,Küche,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+stairs,Treppe,stairs,leicht,100,yes,Wohnen und Haushalt,no,,,stairs,exact_label_name,existing_class_needs_gameplay_test,18,not_tested_in_catalog_study,candidate
+eraser,Radiergummi,eraser,leicht,101,no,Schule Büro und Kleinteile,no,,,eraser,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+seesaw,Wippe,seesaw,leicht,102,no,Spiel und Freizeit,no,,,see saw,semantic_name_mapping_needs_review,existing_class_needs_gameplay_test,18,not_tested_in_catalog_study,candidate
+flashlight,Taschenlampe,flashlight,leicht,103,no,Werkzeug und Garten,no,,,flashlight,exact_label_name,existing_class_needs_gameplay_test,18,not_tested_in_catalog_study,candidate
+rainbow,Regenbogen,rainbow,leicht,104,no,Natur und Landschaft,no,,,rainbow,exact_label_name,existing_class_needs_gameplay_test,17,not_tested_in_catalog_study,candidate
+cherries,Kirschen,cherries,leicht,105,no,Lebensmittel und Gerichte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+starfish,Seestern,starfish,leicht,106,no,Tiere,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+arm,Arm,arm,leicht,107,no,Mensch,no,,,arm,exact_label_name,existing_class_needs_gameplay_test,15,not_tested_in_catalog_study,candidate
+glove,Handschuh,glove,leicht,108,no,Kleidung und Accessoires,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+teapot,Teekanne,teapot,leicht,109,no,Küche,no,,beverage_makers,teapot,exact_label_name,existing_class_needs_gameplay_test,17,not_tested_in_catalog_study,candidate
+candle,Kerze,candle,leicht,110,no,Wohnen und Haushalt,no,,,candle,exact_label_name,existing_class_needs_gameplay_test,15,not_tested_in_catalog_study,candidate
+envelope,Briefumschlag,envelope,leicht,111,no,Schule Büro und Kleinteile,no,,,envelope,exact_label_name,existing_class_needs_gameplay_test,19,not_tested_in_catalog_study,candidate
+sled,Schlitten,sled,leicht,112,no,Spiel und Freizeit,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+backpack,Rucksack,backpack,leicht,113,no,Werkzeug und Garten,no,,,backpack,exact_label_name,existing_class_needs_gameplay_test,18,not_tested_in_catalog_study,candidate
+mushroom,Pilz,mushroom,leicht,114,no,Natur und Landschaft,no,,,mushroom,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+donut,Donut,donut,leicht,115,no,Lebensmittel und Gerichte,no,,,donut,exact_label_name,existing_class_needs_gameplay_test,20,not_tested_in_catalog_study,candidate
+snake,Schlange,snake,leicht,116,no,Tiere,no,,snakes,snake,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+elbow,Ellenbogen,elbow,leicht,117,no,Mensch,no,,,elbow,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+tie,Krawatte,tie,leicht,118,no,Kleidung und Accessoires,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+rolling_pin,Nudelholz,rolling pin,leicht,119,no,Küche,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+clock,Uhr,clock,leicht,120,no,Wohnen und Haushalt,no,,clocks,clock,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+book,Buch,book,leicht,121,no,Schule Büro und Kleinteile,no,,,book,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+snowman,Schneemann,snowman,leicht,122,no,Spiel und Freizeit,no,,,snowman,exact_label_name,existing_class_needs_gameplay_test,19,not_tested_in_catalog_study,candidate
+raindrop,Regentropfen,raindrop,leicht,123,no,Natur und Landschaft,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+strawberry,Erdbeere,strawberry,leicht,124,no,Lebensmittel und Gerichte,no,,berries,strawberry,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+snail,Schnecke,snail,leicht,125,no,Tiere,no,,,snail,exact_label_name,existing_class_needs_gameplay_test,20,not_tested_in_catalog_study,candidate
+face,Gesicht,face,leicht,126,no,Mensch,no,,,face,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+bowtie,Halsfliege,bowtie,leicht,127,no,Kleidung und Accessoires,no,Fliege zum Anziehen,,bowtie,exact_label_name,existing_class_needs_gameplay_test,18,not_tested_in_catalog_study,candidate
+mirror,Spiegel,mirror,leicht,128,no,Wohnen und Haushalt,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+lightning,Blitz,lightning,leicht,129,no,Natur und Landschaft,no,,,lightning,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+lollipop,Lutscher,lollipop,leicht,130,no,Lebensmittel und Gerichte,no,,,lollipop,exact_label_name,existing_class_needs_gameplay_test,17,not_tested_in_catalog_study,candidate
+worm,Wurm,worm,leicht,131,no,Tiere,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+finger,Finger,finger,leicht,132,no,Mensch,no,,,finger,exact_label_name,existing_class_needs_gameplay_test,15,not_tested_in_catalog_study,candidate
+vase,Vase,vase,leicht,133,no,Wohnen und Haushalt,no,,,vase,exact_label_name,existing_class_needs_gameplay_test,17,not_tested_in_catalog_study,candidate
+snowflake,Schneeflocke,snowflake,leicht,134,no,Natur und Landschaft,no,,,snowflake,exact_label_name,existing_class_needs_gameplay_test,18,not_tested_in_catalog_study,candidate
+grapes,Weintrauben,grapes,leicht,135,no,Lebensmittel und Gerichte,no,,,grapes,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+hedgehog,Igel,hedgehog,leicht,136,no,Tiere,no,,,hedgehog,exact_label_name,existing_class_needs_gameplay_test,19,not_tested_in_catalog_study,candidate
+knee,Knie,knee,leicht,137,no,Mensch,no,,,knee,exact_label_name,existing_class_needs_gameplay_test,15,not_tested_in_catalog_study,candidate
+mountain,Berg,mountain,leicht,138,no,Natur und Landschaft,no,,,mountain,exact_label_name,existing_class_needs_gameplay_test,16,not_tested_in_catalog_study,candidate
+wrapped_candy,Bonbon,wrapped candy,leicht,139,no,Lebensmittel und Gerichte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+leg,Bein,leg,leicht,140,no,Mensch,no,,,leg,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+volcano,Vulkan,volcano,leicht,141,no,Natur und Landschaft,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+watermelon,Wassermelone,watermelon,leicht,142,no,Lebensmittel und Gerichte,no,,melons_fruit,watermelon,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+skull,Totenkopf,skull,leicht,143,no,Mensch,no,,,skull,exact_label_name,existing_class_needs_gameplay_test,19,not_tested_in_catalog_study,candidate
+cookie,Keks,cookie,leicht,144,no,Lebensmittel und Gerichte,no,,,cookie,exact_label_name,existing_class_needs_gameplay_test,17,not_tested_in_catalog_study,candidate
+carrot,Karotte,carrot,leicht,145,no,Lebensmittel und Gerichte,no,Möhre,roots,carrot,exact_label_name,existing_class_needs_gameplay_test,17,not_tested_in_catalog_study,candidate
+pretzel,Brezel,pretzel,leicht,146,no,Lebensmittel und Gerichte,yes,Breze;Brezen;Brezn,bavarian_bread,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+onion,Zwiebel,onion,leicht,147,no,Lebensmittel und Gerichte,no,,,onion,exact_label_name,existing_class_needs_gameplay_test,18,not_tested_in_catalog_study,candidate
+cheese,Käse,cheese,leicht,148,no,Lebensmittel und Gerichte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+corn_on_the_cob,Maiskolben,corn on the cob,leicht,149,no,Lebensmittel und Gerichte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+layer_cake,Torte,layer cake,leicht,150,no,Lebensmittel und Gerichte,no,,,birthday cake,semantic_name_mapping_needs_review,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+cow,Kuh,cow,mittel,1,yes,Tiere,no,,horned_mammals,cow,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+pineapple,Ananas,pineapple,mittel,2,yes,Lebensmittel und Gerichte,no,,,pineapple,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+toaster,Toaster,toaster,mittel,3,yes,Küche,no,,,toaster,exact_label_name,existing_class_needs_gameplay_test,15,not_tested_in_catalog_study,candidate
+couch,Sofa,couch,mittel,4,yes,Wohnen und Haushalt,no,,seating,couch,exact_label_name,existing_class_needs_gameplay_test,16,not_tested_in_catalog_study,candidate
+screwdriver,Schraubendreher,screwdriver,mittel,5,yes,Werkzeug und Garten,no,,,screwdriver,exact_label_name,existing_class_needs_gameplay_test,12,not_tested_in_catalog_study,candidate
+television,Fernseher,television,mittel,6,yes,Technik und Elektronik,no,,,television,exact_label_name,existing_class_needs_gameplay_test,20,not_tested_in_catalog_study,candidate
+school_satchel,Schultasche,school satchel,mittel,7,yes,Schule Büro und Kleinteile,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+dress,Kleid,dress,mittel,8,yes,Kleidung und Accessoires,no,,skirts_dresses,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+motorcycle,Motorrad,motorcycle,mittel,9,yes,Fahrzeuge und Verkehr,no,,scooters,motorbike,semantic_name_mapping_needs_review,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+windmill,Windmühle,windmill,mittel,10,yes,Bauwerke und Orte,no,,,windmill,exact_label_name,existing_class_needs_gameplay_test,16,not_tested_in_catalog_study,candidate
+soccer_ball,Fußball,soccer ball,mittel,11,yes,Sport,no,,sport_balls,soccer ball,exact_label_name,existing_class_needs_gameplay_test,18,not_tested_in_catalog_study,candidate
+guitar,Gitarre,guitar,mittel,12,yes,Musik und Kultur,no,,string_instruments,guitar,exact_label_name,existing_class_needs_gameplay_test,12,not_tested_in_catalog_study,candidate
+microscope,Mikroskop,microscope,mittel,13,yes,Wissenschaft und Gesundheit,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+robot,Roboter,robot,mittel,14,yes,Fantasie und Humor,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+beer_stein,Maß,beer stein,mittel,15,yes,Bayern und Brauchtum,yes,Bierkrug;Maßkrug;Maas,plates_cups,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+basketball,Basketball,basketball,mittel,16,yes,Spiel und Freizeit,no,,sport_balls,basketball,exact_label_name,existing_class_needs_gameplay_test,15,not_tested_in_catalog_study,candidate
+bush,Busch,bush,mittel,17,yes,Natur und Landschaft,no,,,bush,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+fire_hydrant,Hydrant,fire hydrant,mittel,18,yes,Sicherheit,no,,,fire hydrant,exact_label_name,existing_class_needs_gameplay_test,19,not_tested_in_catalog_study,candidate
+sword,Schwert,sword,mittel,19,yes,Historische Gegenstände,no,,knives,sword,exact_label_name,existing_class_needs_gameplay_test,16,not_tested_in_catalog_study,candidate
+lion,Löwe,lion,mittel,20,yes,Tiere,no,,big_cats,lion,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+hamburger,Hamburger,hamburger,mittel,21,yes,Lebensmittel und Gerichte,no,,,hamburger,exact_label_name,existing_class_needs_gameplay_test,18,not_tested_in_catalog_study,candidate
+oven,Backofen,oven,mittel,22,yes,Küche,no,,,oven,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+basket,Korb,basket,mittel,23,yes,Wohnen und Haushalt,no,,,basket,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+pliers,Zange,pliers,mittel,24,yes,Werkzeug und Garten,no,,pliers,pliers,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+telephone,Telefon,telephone,mittel,25,yes,Technik und Elektronik,no,,,telephone,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+blackboard,Schultafel,blackboard,mittel,26,yes,Schule Büro und Kleinteile,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+jacket,Jacke,jacket,mittel,27,yes,Kleidung und Accessoires,no,,shirts,jacket,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+steam_locomotive,Dampflokomotive,steam locomotive,mittel,28,yes,Fahrzeuge und Verkehr,no,,,train,semantic_name_mapping_needs_review,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+water_tower,Wasserturm,water tower,mittel,29,yes,Bauwerke und Orte,no,,towers,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+basketball_hoop,Basketballkorb,basketball hoop,mittel,30,yes,Sport,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+violin,Geige,violin,mittel,31,yes,Musik und Kultur,no,,bowed_instruments,violin,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+telescope,Teleskop,telescope,mittel,32,yes,Wissenschaft und Gesundheit,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+ghost,Gespenst,ghost,mittel,33,yes,Fantasie und Humor,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+lederhosen,Lederhose,lederhosen,mittel,34,yes,Bayern und Brauchtum,yes,,pants,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+helmet,Fahrradhelm,helmet,mittel,35,yes,Spiel und Freizeit,no,,,helmet,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+campfire,Lagerfeuer,campfire,mittel,36,yes,Natur und Landschaft,no,,,campfire,exact_label_name,existing_class_needs_gameplay_test,19,not_tested_in_catalog_study,candidate
+dolphin,Delfin,dolphin,mittel,37,yes,Tiere,no,,marine_mammals,dolphin,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+blackberry,Brombeere,blackberry,mittel,38,yes,Lebensmittel und Gerichte,no,,berries,blackberry,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+electric_kettle,Wasserkocher,electric kettle,mittel,39,yes,Küche,no,,beverage_makers,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+bench,Parkbank,bench,mittel,40,yes,Wohnen und Haushalt,no,,seating,bench,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+saw,Säge,saw,mittel,41,yes,Werkzeug und Garten,no,,saws,saw,exact_label_name,existing_class_needs_gameplay_test,16,not_tested_in_catalog_study,candidate
+laptop,Laptop,laptop,mittel,42,yes,Technik und Elektronik,no,,,laptop,exact_label_name,existing_class_needs_gameplay_test,18,not_tested_in_catalog_study,candidate
+bottlecap,Flaschenverschluss,bottlecap,mittel,43,yes,Schule Büro und Kleinteile,no,,,bottlecap,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+coat,Mantel,coat,mittel,44,yes,Kleidung und Accessoires,no,,shirts,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+school_bus,Schulbus,school bus,mittel,45,yes,Fahrzeuge und Verkehr,no,,buses,school bus,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+skyscraper,Wolkenkratzer,skyscraper,mittel,46,yes,Bauwerke und Orte,no,,,skyscraper,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+tennis_racket,Tennisschläger,tennis racket,mittel,47,yes,Sport,no,,racket_sports,tennis racquet,semantic_name_mapping_needs_review,existing_class_needs_gameplay_test,18,not_tested_in_catalog_study,candidate
+cello,Cello,cello,mittel,48,yes,Musik und Kultur,no,,bowed_instruments,cello,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+test_tube,Reagenzglas,test tube,mittel,49,yes,Wissenschaft und Gesundheit,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+witch,Hexe,witch,mittel,50,yes,Fantasie und Humor,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+dirndl,Dirndl,dirndl,mittel,51,yes,Bayern und Brauchtum,yes,,skirts_dresses,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+playground_slide,Rutsche,playground slide,mittel,52,yes,Spiel und Freizeit,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+frog,Frosch,frog,mittel,53,yes,Tiere,no,,,frog,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+lemon,Zitrone,lemon,mittel,54,yes,Lebensmittel und Gerichte,no,,melons_fruit,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+coffee_maker,Kaffeemaschine,coffee maker,mittel,55,yes,Küche,no,,beverage_makers,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+armchair,Sessel,armchair,mittel,56,yes,Wohnen und Haushalt,no,,seating,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+drill,Bohrmaschine,drill,mittel,57,yes,Werkzeug und Garten,no,,,drill,exact_label_name,existing_class_needs_gameplay_test,16,not_tested_in_catalog_study,candidate
+computer_mouse,Computermaus,computer mouse,mittel,58,yes,Technik und Elektronik,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+set_square,Geodreieck,set square,mittel,59,yes,Schule Büro und Kleinteile,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+sweater,Pullover,sweater,mittel,60,yes,Kleidung und Accessoires,no,,shirts,sweater,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+motor_scooter,Motorroller,motor scooter,mittel,61,yes,Fahrzeuge und Verkehr,no,,scooters,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+factory,Fabrik,factory,mittel,62,yes,Bauwerke und Orte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+hockey_stick,Hockeyschläger,hockey stick,mittel,63,yes,Sport,no,,,hockey stick,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+piano,Klavier,piano,mittel,64,yes,Musik und Kultur,no,,keyboards,piano,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+laboratory_flask,Laborkolben,laboratory flask,mittel,65,yes,Wissenschaft und Gesundheit,no,Erlenmeyerkolben,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+wizard,Zauberer,wizard,mittel,66,yes,Fantasie und Humor,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+bavarian_hat_with_brush,Trachtenhut mit Gamsbart,bavarian hat with brush,mittel,67,yes,Bayern und Brauchtum,yes,Gamsbarthut,hats,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+snorkel,Schnorchel,snorkel,mittel,68,yes,Spiel und Freizeit,no,,,snorkel,exact_label_name,existing_class_needs_gameplay_test,16,not_tested_in_catalog_study,candidate
+bear,Bär,bear,mittel,69,yes,Tiere,no,,,bear,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+hot_dog,Hotdog,hot dog,mittel,70,yes,Lebensmittel und Gerichte,no,,,hot dog,exact_label_name,existing_class_needs_gameplay_test,16,not_tested_in_catalog_study,candidate
+scales,Waage,scales,mittel,71,yes,Küche,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+house_plant,Topfpflanze,house plant,mittel,72,yes,Wohnen und Haushalt,no,,plant_containers,house plant,exact_label_name,existing_class_needs_gameplay_test,16,not_tested_in_catalog_study,candidate
+axe,Axt,axe,mittel,73,yes,Werkzeug und Garten,no,,,axe,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+keyboard,Tastatur,keyboard,mittel,74,yes,Technik und Elektronik,no,,,keyboard,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+calculator,Taschenrechner,calculator,mittel,75,yes,Schule Büro und Kleinteile,no,,,calculator,exact_label_name,existing_class_needs_gameplay_test,18,not_tested_in_catalog_study,candidate
+scarf,Schal,scarf,mittel,76,yes,Kleidung und Accessoires,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+cable_car,Seilbahn,cable car,mittel,77,yes,Fahrzeuge und Verkehr,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+igloo,Iglu,igloo,mittel,78,yes,Bauwerke und Orte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+baseball_glove,Baseballhandschuh,baseball glove,mittel,79,yes,Sport,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+trumpet,Trompete,trumpet,mittel,80,yes,Musik und Kultur,no,,brass_instruments,trumpet,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+magnet,Magnet,magnet,mittel,81,yes,Wissenschaft und Gesundheit,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+pirate,Pirat,pirate,mittel,82,yes,Fantasie und Humor,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+white_sausages_in_tureen,Weißwurst im Topf,white sausages in tureen,mittel,83,yes,Bayern und Brauchtum,yes,Weißwurst;Weisswurst,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+horse,Pferd,horse,mittel,84,yes,Tiere,no,,fictional_horses,horse,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+blueberry,Heidelbeere,blueberry,mittel,85,yes,Lebensmittel und Gerichte,no,,berries,blueberry,exact_label_name,existing_class_needs_gameplay_test,9,not_tested_in_catalog_study,candidate
+refrigerator,Kühlschrank,refrigerator,mittel,86,yes,Küche,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+wardrobe,Kleiderschrank,wardrobe,mittel,87,yes,Wohnen und Haushalt,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+shovel,Schaufel,shovel,mittel,88,yes,Werkzeug und Garten,no,,shovels,shovel,exact_label_name,existing_class_needs_gameplay_test,16,not_tested_in_catalog_study,candidate
+printer,Drucker,printer,mittel,89,yes,Technik und Elektronik,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+drawing_compass,Zirkel,drawing compass,mittel,90,yes,Schule Büro und Kleinteile,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+boot,Stiefel,boot,mittel,91,yes,Kleidung und Accessoires,no,,boots_shoes,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+kick_scooter,Tretroller,kick scooter,mittel,92,yes,Fahrzeuge und Verkehr,no,,scooters,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+tepee,Tipi,tepee,mittel,93,yes,Bauwerke und Orte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+boxing_glove,Boxhandschuh,boxing glove,mittel,94,yes,Sport,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+trombone,Posaune,trombone,mittel,95,yes,Musik und Kultur,no,,brass_instruments,trombone,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+battery,Batterie,battery,mittel,96,yes,Wissenschaft und Gesundheit,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+knight,Ritter,knight,mittel,97,yes,Fantasie und Humor,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+gingerbread_heart,Lebkuchenherz,gingerbread heart,mittel,98,yes,Bayern und Brauchtum,yes,,bavarian_bread,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+tiger,Tiger,tiger,mittel,99,yes,Tiere,no,,big_cats,tiger,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+orange,Orange,orange,mittel,100,yes,Lebensmittel und Gerichte,no,,melons_fruit,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+stove,Herd,stove,mittel,101,yes,Küche,no,,,stove,exact_label_name,existing_class_needs_gameplay_test,17,not_tested_in_catalog_study,candidate
+picture_frame,Bilderrahmen,picture frame,mittel,102,yes,Wohnen und Haushalt,no,,,picture frame,exact_label_name,existing_class_needs_gameplay_test,15,not_tested_in_catalog_study,candidate
+rake,Rechen,rake,mittel,103,yes,Werkzeug und Garten,no,,,rake,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+smartphone,Smartphone,smartphone,mittel,104,yes,Technik und Elektronik,no,,,cell phone,semantic_name_mapping_needs_review,existing_class_needs_gameplay_test,16,not_tested_in_catalog_study,candidate
+marker,Filzstift,marker,mittel,105,yes,Schule Büro und Kleinteile,no,,,marker,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+sneaker,Turnschuh,sneaker,mittel,106,yes,Kleidung und Accessoires,no,,boots_shoes,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+helicopter,Hubschrauber,helicopter,mittel,107,yes,Fahrzeuge und Verkehr,no,,aircraft,helicopter,exact_label_name,existing_class_needs_gameplay_test,18,not_tested_in_catalog_study,candidate
+tree_house,Baumhaus,tree house,mittel,108,yes,Bauwerke und Orte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+dumbbell,Hantel,dumbbell,mittel,109,yes,Sport,no,,,dumbbell,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+tuba,Tuba,tuba,mittel,110,yes,Musik und Kultur,yes,,brass_instruments,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+light_bulb,Glühbirne,light bulb,mittel,111,yes,Wissenschaft und Gesundheit,no,,,light bulb,exact_label_name,existing_class_needs_gameplay_test,18,not_tested_in_catalog_study,candidate
+mermaid,Meerjungfrau,mermaid,mittel,112,yes,Fantasie und Humor,no,,,mermaid,exact_label_name,existing_class_needs_gameplay_test,18,not_tested_in_catalog_study,candidate
+maypole,Maibaum,maypole,mittel,113,yes,Bayern und Brauchtum,yes,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+whale,Wal,whale,mittel,114,yes,Tiere,no,,marine_mammals,whale,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+french_fries,Pommes,french fries,mittel,115,yes,Lebensmittel und Gerichte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+microwave,Mikrowelle,microwave,mittel,116,yes,Küche,no,,,microwave,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+chest_of_drawers,Kommode,chest of drawers,mittel,117,yes,Wohnen und Haushalt,no,,,dresser,semantic_name_mapping_needs_review,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+wheelbarrow,Schubkarre,wheelbarrow,mittel,118,yes,Werkzeug und Garten,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+camera,Fotoapparat,camera,mittel,119,yes,Technik und Elektronik,no,,cameras,camera,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+pencil_sharpener,Spitzer,pencil sharpener,mittel,120,yes,Schule Büro und Kleinteile,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+flip_flops,Flipflops,flip flops,mittel,121,yes,Kleidung und Accessoires,no,,boots_shoes,flip flops,exact_label_name,existing_class_needs_gameplay_test,18,not_tested_in_catalog_study,candidate
+truck,Lastwagen,truck,mittel,122,yes,Fahrzeuge und Verkehr,no,,trucks,truck,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+greenhouse,Gewächshaus,greenhouse,mittel,123,yes,Bauwerke und Orte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+trophy,Pokal,trophy,mittel,124,yes,Sport,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+french_horn,Waldhorn,french horn,mittel,125,yes,Musik und Kultur,no,,brass_instruments,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+thermometer,Thermometer,thermometer,mittel,126,yes,Wissenschaft und Gesundheit,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+genie,Flaschengeist,genie,mittel,127,yes,Fantasie und Humor,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+cowbell,Kuhglocke,cowbell,mittel,128,yes,Bayern und Brauchtum,yes,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+crocodile,Krokodil,crocodile,mittel,129,yes,Tiere,no,,lizards,crocodile,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+kiwi_fruit,Kiwi,kiwi fruit,mittel,130,yes,Lebensmittel und Gerichte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+dishwasher,Geschirrspüler,dishwasher,mittel,131,yes,Küche,no,,,dishwasher,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+bookshelf,Bücherregal,bookshelf,mittel,132,yes,Wohnen und Haushalt,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+lawn_mower,Rasenmäher,lawn mower,mittel,133,yes,Werkzeug und Garten,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+headphones,Kopfhörer,headphones,mittel,134,yes,Technik und Elektronik,no,,,headphones,exact_label_name,existing_class_needs_gameplay_test,19,not_tested_in_catalog_study,candidate
+paint_can,Farbeimer,paint can,mittel,135,yes,Schule Büro und Kleinteile,no,,,paint can,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+belt,Gürtel,belt,mittel,136,yes,Kleidung und Accessoires,no,,,belt,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+airship,Zeppelin,airship,mittel,137,yes,Fahrzeuge und Verkehr,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+bus_stop,Bushaltestelle,bus stop,mittel,138,yes,Bauwerke und Orte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+skateboard,Skateboard,skateboard,mittel,139,yes,Sport,no,,skis_boards,skateboard,exact_label_name,existing_class_needs_gameplay_test,20,not_tested_in_catalog_study,candidate
+saxophone,Saxofon,saxophone,mittel,140,yes,Musik und Kultur,no,,woodwinds,saxophone,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+stethoscope,Stethoskop,stethoscope,mittel,141,yes,Wissenschaft und Gesundheit,no,,,stethoscope,exact_label_name,existing_class_needs_gameplay_test,17,not_tested_in_catalog_study,candidate
+alien,Außerirdischer,alien,mittel,142,yes,Fantasie und Humor,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+alpine_hut,Almhütte,alpine hut,mittel,143,yes,Bayern und Brauchtum,yes,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+monkey,Affe,monkey,mittel,144,yes,Tiere,no,,primates,monkey,exact_label_name,existing_class_needs_gameplay_test,13,not_tested_in_catalog_study,candidate
+sandwich,Sandwich,sandwich,mittel,145,yes,Lebensmittel und Gerichte,no,,,sandwich,exact_label_name,existing_class_needs_gameplay_test,15,not_tested_in_catalog_study,candidate
+cooking_pot,Kochtopf,cooking pot,mittel,146,yes,Küche,no,,pans,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+floor_lamp,Stehlampe,floor lamp,mittel,147,yes,Wohnen und Haushalt,no,,,floor lamp,exact_label_name,existing_class_needs_gameplay_test,16,not_tested_in_catalog_study,candidate
+pruning_shears,Gartenschere,pruning shears,mittel,148,yes,Werkzeug und Garten,no,,scissors,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+loudspeaker,Lautsprecher,loudspeaker,mittel,149,yes,Technik und Elektronik,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+hole_punch,Locher,hole punch,mittel,150,yes,Schule Büro und Kleinteile,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+suspenders,Hosenträger,suspenders,mittel,151,yes,Kleidung und Accessoires,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+tractor,Traktor,tractor,mittel,152,yes,Fahrzeuge und Verkehr,no,,,tractor,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+gas_station,Tankstelle,gas station,mittel,153,yes,Bauwerke und Orte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+roller_skates,Rollschuhe,roller skates,mittel,154,yes,Sport,no,,boots_shoes,rollerskates,semantic_name_mapping_needs_review,existing_class_needs_gameplay_test,19,not_tested_in_catalog_study,candidate
+clarinet,Klarinette,clarinet,mittel,155,yes,Musik und Kultur,no,,woodwinds,clarinet,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+syringe,Spritze,syringe,mittel,156,yes,Wissenschaft und Gesundheit,no,,,syringe,exact_label_name,existing_class_needs_gameplay_test,18,not_tested_in_catalog_study,candidate
+ufo,Ufo,ufo,mittel,157,yes,Fantasie und Humor,no,,,flying saucer,semantic_name_mapping_needs_review,existing_class_needs_gameplay_test,19,not_tested_in_catalog_study,candidate
+beer_garden_bench,Bierbank,beer garden bench,mittel,158,yes,Bayern und Brauchtum,yes,,seating,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+sheep,Schaf,sheep,mittel,159,yes,Tiere,no,,,sheep,exact_label_name,existing_class_needs_gameplay_test,19,not_tested_in_catalog_study,candidate
+coconut,Kokosnuss,coconut,mittel,160,yes,Lebensmittel und Gerichte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+colander,Sieb,colander,mittel,161,yes,Küche,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+fireplace,Kamin,fireplace,mittel,162,yes,Wohnen und Haushalt,no,,,fireplace,exact_label_name,existing_class_needs_gameplay_test,17,not_tested_in_catalog_study,candidate
+garden_hose,Gartenschlauch,garden hose,mittel,163,yes,Werkzeug und Garten,no,,,garden hose,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+radio,Radio,radio,mittel,164,yes,Technik und Elektronik,no,,audio_players,radio,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+passport,Reisepass,passport,mittel,165,yes,Schule Büro und Kleinteile,no,,,passport,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+handbag,Handtasche,handbag,mittel,166,yes,Kleidung und Accessoires,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+parachute,Fallschirm,parachute,mittel,167,yes,Fahrzeuge und Verkehr,no,,,parachute,exact_label_name,existing_class_needs_gameplay_test,18,not_tested_in_catalog_study,candidate
+train_station,Bahnhof,train station,mittel,168,yes,Bauwerke und Orte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+ice_skate,Schlittschuh,ice skate,mittel,169,yes,Sport,no,,boots_shoes,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+transverse_flute,Querflöte,transverse flute,mittel,170,yes,Musik und Kultur,no,,woodwinds,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+adhesive_bandage,Pflaster,adhesive bandage,mittel,171,yes,Wissenschaft und Gesundheit,no,,,bandage,semantic_name_mapping_needs_review,existing_class_needs_gameplay_test,17,not_tested_in_catalog_study,candidate
+dinosaur,Dinosaurier,dinosaur,mittel,172,yes,Fantasie und Humor,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+barrel,Fass,barrel,mittel,173,yes,Bayern und Brauchtum,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+giraffe,Giraffe,giraffe,mittel,174,yes,Tiere,no,,,giraffe,exact_label_name,existing_class_needs_gameplay_test,18,not_tested_in_catalog_study,candidate
+spaghetti,Spaghetti,spaghetti,mittel,175,yes,Lebensmittel und Gerichte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+corkscrew,Korkenzieher,corkscrew,mittel,176,yes,Küche,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+sink,Waschbecken,sink,mittel,177,yes,Wohnen und Haushalt,no,,,sink,exact_label_name,existing_class_needs_gameplay_test,18,not_tested_in_catalog_study,candidate
+flower_pot,Blumentopf,flower pot,mittel,178,yes,Werkzeug und Garten,no,,plant_containers,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+game_console,Spielkonsole,game console,mittel,179,yes,Technik und Elektronik,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+stapler,Tacker,stapler,mittel,180,yes,Schule Büro und Kleinteile,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+wallet,Geldbörse,wallet,mittel,181,yes,Kleidung und Accessoires,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+fire_engine,Feuerwehrauto,fire engine,mittel,182,yes,Fahrzeuge und Verkehr,no,,,firetruck,semantic_name_mapping_needs_review,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+fountain,Brunnen,fountain,mittel,183,yes,Bauwerke und Orte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+skis,Ski,skis,mittel,184,yes,Sport,no,,skis_boards,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+drum,Trommel,drum,mittel,185,yes,Musik und Kultur,no,,,drums,semantic_name_mapping_needs_review,existing_class_needs_gameplay_test,18,not_tested_in_catalog_study,candidate
+crutch,Krücke,crutch,mittel,186,yes,Wissenschaft und Gesundheit,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+unicorn,Einhorn,unicorn,mittel,187,yes,Fantasie und Humor,no,,fictional_horses,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+lantern,Laterne,lantern,mittel,188,yes,Bayern und Brauchtum,no,,,lantern,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+shark,Hai,shark,mittel,189,yes,Tiere,no,,fish,shark,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+avocado,Avocado,avocado,mittel,190,yes,Lebensmittel und Gerichte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+bathtub,Badewanne,bathtub,mittel,191,yes,Wohnen und Haushalt,no,,,bathtub,exact_label_name,existing_class_needs_gameplay_test,12,not_tested_in_catalog_study,candidate
+barbecue_grill,Grill,barbecue grill,mittel,192,yes,Werkzeug und Garten,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+joystick,Joystick,joystick,mittel,193,yes,Technik und Elektronik,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+postcard,Postkarte,postcard,mittel,194,yes,Schule Büro und Kleinteile,no,,,postcard,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+suitcase,Koffer,suitcase,mittel,195,yes,Kleidung und Accessoires,no,,,suitcase,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+hang_glider,Hängegleiter,hang glider,mittel,196,yes,Fahrzeuge und Verkehr,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+doghouse,Hundehütte,doghouse,mittel,197,yes,Bauwerke und Orte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+snowboard,Snowboard,snowboard,mittel,198,yes,Sport,no,,skis_boards,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+accordion,Akkordeon,accordion,mittel,199,yes,Musik und Kultur,yes,,keyboards,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+wheelchair,Rollstuhl,wheelchair,mittel,200,yes,Wissenschaft und Gesundheit,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+dragon,Drache,dragon,mittel,201,yes,Fantasie und Humor,no,,fantasy_creatures,dragon,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+carousel,Karussell,carousel,mittel,202,yes,Bayern und Brauchtum,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+chameleon,Chamäleon,chameleon,mittel,203,yes,Tiere,no,,lizards,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+sushi,Sushi,sushi,mittel,204,yes,Lebensmittel und Gerichte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+shower,Dusche,shower,mittel,205,yes,Wohnen und Haushalt,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+birdhouse,Vogelhaus,birdhouse,mittel,206,yes,Werkzeug und Garten,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+remote_control,Fernbedienung,remote control,mittel,207,yes,Technik und Elektronik,no,,,remote control,exact_label_name,existing_class_needs_gameplay_test,19,not_tested_in_catalog_study,candidate
+adhesive_tape_roll,Klebeband,adhesive tape roll,mittel,208,yes,Schule Büro und Kleinteile,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+wristwatch,Armbanduhr,wristwatch,mittel,209,yes,Kleidung und Accessoires,no,,clocks,wristwatch,exact_label_name,existing_class_needs_gameplay_test,19,not_tested_in_catalog_study,candidate
+ambulance,Krankenwagen,ambulance,mittel,210,yes,Fahrzeuge und Verkehr,no,,,ambulance,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+surfboard,Surfbrett,surfboard,mittel,211,yes,Sport,no,,skis_boards,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+brain,Gehirn,brain,mittel,212,yes,Wissenschaft und Gesundheit,no,,,brain,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+scarecrow,Vogelscheuche,scarecrow,mittel,213,yes,Fantasie und Humor,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+ferris_wheel,Riesenrad,ferris wheel,mittel,214,yes,Bayern und Brauchtum,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+goat,Ziege,goat,mittel,215,yes,Tiere,no,,horned_mammals,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+peach,Pfirsich,peach,mittel,216,yes,Lebensmittel und Gerichte,no,,melons_fruit,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+toilet,Toilette,toilet,mittel,217,yes,Wohnen und Haushalt,no,,,toilet,exact_label_name,existing_class_needs_gameplay_test,14,not_tested_in_catalog_study,candidate
+power_outlet,Steckdose,power outlet,mittel,218,yes,Technik und Elektronik,no,,,power outlet,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+glue_stick,Klebestift,glue stick,mittel,219,yes,Schule Büro und Kleinteile,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+necklace,Halskette,necklace,mittel,220,yes,Kleidung und Accessoires,no,,,necklace,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+submarine,U-Boot,submarine,mittel,221,yes,Fahrzeuge und Verkehr,no,,ships,submarine,exact_label_name,existing_class_needs_gameplay_test,14,not_tested_in_catalog_study,candidate
+lungs,Lunge,lungs,mittel,222,yes,Wissenschaft und Gesundheit,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+cotton_candy,Zuckerwatte,cotton candy,mittel,223,yes,Bayern und Brauchtum,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+zebra,Zebra,zebra,mittel,224,yes,Tiere,no,,,zebra,exact_label_name,existing_class_needs_gameplay_test,19,not_tested_in_catalog_study,candidate
+taco,Taco,taco,mittel,225,yes,Lebensmittel und Gerichte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+washing_machine,Waschmaschine,washing machine,mittel,226,yes,Wohnen und Haushalt,no,,,washing machine,exact_label_name,existing_class_needs_gameplay_test,20,not_tested_in_catalog_study,candidate
+power_plug,Netzstecker,power plug,mittel,227,yes,Technik und Elektronik,no,Stecker,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+paintbrush,Pinsel,paintbrush,mittel,228,yes,Schule Büro und Kleinteile,no,,brushes,paintbrush,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+police_car,Polizeiauto,police car,mittel,229,yes,Fahrzeuge und Verkehr,no,,cars,police car,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+octopus,Oktopus,octopus,mittel,230,yes,Tiere,no,,,octopus,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+raspberry,Himbeere,raspberry,mittel,231,yes,Lebensmittel und Gerichte,no,,berries,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+vacuum_cleaner,Staubsauger,vacuum cleaner,mittel,232,yes,Wohnen und Haushalt,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+paint_palette,Farbpalette,paint palette,mittel,233,yes,Schule Büro und Kleinteile,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+canoe,Kanu,canoe,mittel,234,yes,Fahrzeuge und Verkehr,no,,boats,canoe,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+ant,Ameise,ant,mittel,235,yes,Tiere,no,,,ant,exact_label_name,existing_class_needs_gameplay_test,16,not_tested_in_catalog_study,candidate
+croissant,Croissant,croissant,mittel,236,yes,Lebensmittel und Gerichte,no,,pastries,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+iron,Bügeleisen,iron,mittel,237,yes,Wohnen und Haushalt,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+calendar,Kalender,calendar,mittel,238,yes,Schule Büro und Kleinteile,no,,,calendar,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+excavator,Bagger,excavator,mittel,239,yes,Fahrzeuge und Verkehr,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+donkey,Esel,donkey,mittel,240,yes,Tiere,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+eggplant,Aubergine,eggplant,mittel,241,yes,Lebensmittel und Gerichte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+radiator,Heizkörper,radiator,mittel,242,yes,Wohnen und Haushalt,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+globe,Globus,globe,mittel,243,yes,Schule Büro und Kleinteile,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+rowboat,Ruderboot,rowboat,mittel,244,yes,Fahrzeuge und Verkehr,no,,boats,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+rhinoceros,Nashorn,rhinoceros,mittel,245,yes,Tiere,no,,,rhinoceros,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+baguette,Baguette,baguette,mittel,246,yes,Lebensmittel und Gerichte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+magnifying_glass,Lupe,magnifying glass,mittel,247,yes,Schule Büro und Kleinteile,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+bulldozer,Bulldozer,bulldozer,mittel,248,yes,Fahrzeuge und Verkehr,no,,,bulldozer,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+crab,Krabbe,crab,mittel,249,yes,Tiere,no,,shellfish,crab,exact_label_name,existing_class_needs_gameplay_test,17,not_tested_in_catalog_study,candidate
+pumpkin,Kürbis,pumpkin,mittel,250,yes,Lebensmittel und Gerichte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+hourglass,Sanduhr,hourglass,mittel,251,no,Schule Büro und Kleinteile,no,,clocks,hourglass,exact_label_name,existing_class_needs_gameplay_test,20,not_tested_in_catalog_study,candidate
+cruise_ship,Kreuzfahrtschiff,cruise ship,mittel,252,no,Fahrzeuge und Verkehr,no,,ships,cruise ship,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+grasshopper,Heuschrecke,grasshopper,mittel,253,no,Tiere,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+gingerbread_man,Lebkuchenmann,gingerbread man,mittel,254,no,Lebensmittel und Gerichte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+caravan,Wohnwagen,caravan,mittel,255,no,Fahrzeuge und Verkehr,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+chicken,Huhn,chicken,mittel,256,no,Tiere,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+broccoli,Brokkoli,broccoli,mittel,257,no,Lebensmittel und Gerichte,no,,,broccoli,exact_label_name,existing_class_needs_gameplay_test,18,not_tested_in_catalog_study,candidate
+lifebuoy,Rettungsring,lifebuoy,mittel,258,no,Fahrzeuge und Verkehr,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+hippopotamus,Nilpferd,hippopotamus,mittel,259,no,Tiere,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+jar_of_honey,Honigglas,jar of honey,mittel,260,no,Lebensmittel und Gerichte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+double_decker_bus,Doppeldeckerbus,double decker bus,mittel,261,no,Fahrzeuge und Verkehr,no,,buses,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+seahorse,Seepferdchen,seahorse,mittel,262,no,Tiere,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+cauliflower,Blumenkohl,cauliflower,mittel,263,no,Lebensmittel und Gerichte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+ship_wheel,Steuerrad,ship wheel,mittel,264,no,Fahrzeuge und Verkehr,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+dragonfly,Libelle,dragonfly,mittel,265,no,Tiere,no,,winged_insects,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+chocolate_bar,Schokoladentafel,chocolate bar,mittel,266,no,Lebensmittel und Gerichte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+ship_propeller,Schiffsschraube,ship propeller,mittel,267,no,Fahrzeuge und Verkehr,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+duck,Ente,duck,mittel,268,no,Tiere,no,,birds_water,duck,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+bell_pepper,Paprika,bell pepper,mittel,269,no,Lebensmittel und Gerichte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+camel,Kamel,camel,mittel,270,no,Tiere,no,,,camel,exact_label_name,existing_class_needs_gameplay_test,18,not_tested_in_catalog_study,candidate
+popcorn,Popcorn,popcorn,mittel,271,no,Lebensmittel und Gerichte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+seal,Robbe,seal,mittel,272,no,Tiere,no,,marine_mammals,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+chili_pepper,Chilischote,chili pepper,mittel,273,no,Lebensmittel und Gerichte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+scorpion,Skorpion,scorpion,mittel,274,no,Tiere,no,,,scorpion,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+muffin,Muffin,muffin,mittel,275,no,Lebensmittel und Gerichte,no,,pastries,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+goose,Gans,goose,mittel,276,no,Tiere,no,,birds_water,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+garlic,Knoblauch,garlic,mittel,277,no,Lebensmittel und Gerichte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+kangaroo,Känguru,kangaroo,mittel,278,no,Tiere,no,,,kangaroo,exact_label_name,existing_class_needs_gameplay_test,18,not_tested_in_catalog_study,candidate
+sausage,Wurst,sausage,mittel,279,no,Lebensmittel und Gerichte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+flamingo,Flamingo,flamingo,mittel,280,no,Tiere,no,,birds_water,flamingo,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+sunflower,Sonnenblume,sunflower,mittel,281,no,Tiere,no,,flowers,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+snail_shell,Schneckenhaus,snail shell,mittel,282,no,Tiere,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+turkey,Truthahn,turkey,mittel,283,no,Tiere,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+koala,Koala,koala,mittel,284,no,Tiere,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+parrot,Papagei,parrot,mittel,285,no,Tiere,no,,birds_tropical,parrot,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+rose,Rose,rose,mittel,286,no,Tiere,no,,flowers,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+deer,Hirsch,deer,mittel,287,no,Tiere,no,,horned_mammals,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+panda,Panda,panda,mittel,288,no,Tiere,no,,,panda,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+owl,Eule,owl,mittel,289,no,Tiere,no,,birds_predatory,owl,exact_label_name,existing_class_needs_gameplay_test,18,not_tested_in_catalog_study,candidate
+dandelion,Löwenzahn,dandelion,mittel,290,no,Tiere,no,,flowers,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+moose,Elch,moose,mittel,291,no,Tiere,no,,horned_mammals,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+raccoon,Waschbär,raccoon,mittel,292,no,Tiere,no,,,raccoon,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+ostrich,Strauß,ostrich,mittel,293,no,Tiere,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+fern,Farn,fern,mittel,294,no,Tiere,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+wild_boar,Wildschwein,wild boar,mittel,295,no,Tiere,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+pine_cone,Tannenzapfen,pine cone,mittel,296,no,Tiere,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+squirrel,Eichhörnchen,squirrel,mittel,297,no,Tiere,no,,rodent_like,squirrel,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+acorn,Eichel,acorn,mittel,298,no,Tiere,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+fox,Fuchs,fox,mittel,299,no,Tiere,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+beaver,Biber,beaver,mittel,300,no,Tiere,no,,rodent_like,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+cactus,Kaktus,cactus,schwer,1,yes,Natur und Landschaft,no,,,cactus,exact_label_name,existing_class_needs_gameplay_test,20,not_tested_in_catalog_study,candidate
+elephant,Elefant,elephant,schwer,2,yes,Tiere,no,,,elephant,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+skeleton,Skelett,skeleton,schwer,3,yes,Mensch,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+sailboat,Segelboot,sailboat,schwer,4,yes,Fahrzeuge und Verkehr,no,,boats,sailboat,exact_label_name,existing_class_needs_gameplay_test,19,not_tested_in_catalog_study,candidate
+castle,Burg,castle,schwer,5,yes,Bauwerke und Orte,no,,,castle,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+blender,Standmixer,blender,schwer,6,yes,Küche,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+wrench,Schraubenschlüssel,wrench,schwer,7,yes,Werkzeug und Garten,no,,wrenches,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+table_tennis_table,Tischtennisplatte,table tennis table,schwer,8,yes,Sport,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+double_bass,Kontrabass,double bass,schwer,9,yes,Musik und Kultur,no,,bowed_instruments,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+baseball_bat,Baseballschläger,baseball bat,schwer,10,yes,Spiel und Freizeit,no,,,baseball bat,exact_label_name,existing_class_needs_gameplay_test,17,not_tested_in_catalog_study,candidate
+chandelier,Kronleuchter,chandelier,schwer,11,yes,Wohnen und Haushalt,no,,,chandelier,exact_label_name,existing_class_needs_gameplay_test,16,not_tested_in_catalog_study,candidate
+artichoke,Artischocke,artichoke,schwer,12,yes,Lebensmittel und Gerichte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+dungarees,Latzhose,dungarees,schwer,13,yes,Kleidung und Accessoires,no,,pants,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+armor,Rüstung,armor,schwer,14,yes,Historische Gegenstände,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+hair_dryer,Föhn,hair dryer,schwer,15,yes,Wissenschaft und Gesundheit,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+record_player,Plattenspieler,record player,schwer,16,yes,Technik und Elektronik,no,,audio_players,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+centaur,Zentaur,centaur,schwer,17,yes,Fantasie und Humor,no,,fictional_horses,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+schuhplattler_dancer,Schuhplattler,schuhplattler dancer,schwer,18,yes,Bayern und Brauchtum,yes,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+cooler,Kühlbox,cooler,schwer,19,yes,Reisen und Draußen,no,,,cooler,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+fire_extinguisher,Feuerlöscher,fire extinguisher,schwer,20,yes,Sicherheit,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+match,Streichholz,match,schwer,21,yes,Schule Büro und Kleinteile,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+waterfall,Wasserfall,waterfall,schwer,22,yes,Natur und Landschaft,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+butterfly,Schmetterling,butterfly,schwer,23,yes,Tiere,no,,winged_insects,butterfly,exact_label_name,existing_class_needs_gameplay_test,16,not_tested_in_catalog_study,candidate
+beard,Vollbart,beard,schwer,24,yes,Mensch,no,,,beard,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+concrete_mixer_truck,Betonmischer,concrete mixer truck,schwer,25,yes,Fahrzeuge und Verkehr,no,,trucks,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+church,Kirche,church,schwer,26,yes,Bauwerke und Orte,no,,religious_buildings,church,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+cheese_dome,Käseglocke,cheese dome,schwer,27,yes,Küche,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+hedge_trimmer,Heckenschere,hedge trimmer,schwer,28,yes,Werkzeug und Garten,no,,scissors,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+shuttlecock,Federball,shuttlecock,schwer,29,yes,Sport,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+harp,Harfe,harp,schwer,30,yes,Musik und Kultur,no,,,harp,exact_label_name,existing_class_needs_gameplay_test,17,not_tested_in_catalog_study,candidate
+yo_yo,Jo-Jo,yo yo,schwer,31,yes,Spiel und Freizeit,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+hot_tub,Whirlpool,hot tub,schwer,32,yes,Wohnen und Haushalt,no,,,hot tub,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+crepe,Crêpe,crepe,schwer,33,yes,Lebensmittel und Gerichte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+rain_poncho,Regenponcho,rain poncho,schwer,34,yes,Kleidung und Accessoires,no,,shirts,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+chain_mail,Kettenhemd,chain mail,schwer,35,yes,Historische Gegenstände,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+curling_iron,Lockenstab,curling iron,schwer,36,yes,Wissenschaft und Gesundheit,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+abacus,Abakus,abacus,schwer,37,yes,Technik und Elektronik,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+minotaur,Minotaurus,minotaur,schwer,38,yes,Fantasie und Humor,no,,fantasy_creatures,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+edelweiss,Edelweiß,edelweiss,schwer,39,yes,Bayern und Brauchtum,yes,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+binoculars,Fernglas,binoculars,schwer,40,yes,Reisen und Draußen,no,,,binoculars,exact_label_name,existing_class_needs_gameplay_test,15,not_tested_in_catalog_study,candidate
+quill_pen,Federkiel,quill pen,schwer,41,yes,Schule Büro und Kleinteile,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+fir_tree,Tanne,fir tree,schwer,42,yes,Natur und Landschaft,no,Weihnachtsbaum,trees,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+gorilla,Gorilla,gorilla,schwer,43,yes,Tiere,no,,primates,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+tram,Straßenbahn,tram,schwer,44,yes,Fahrzeuge und Verkehr,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+aqueduct,Aquädukt,aqueduct,schwer,45,yes,Bauwerke und Orte,no,,bridges,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+potato_masher,Kartoffelstampfer,potato masher,schwer,46,yes,Küche,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+bench_vise,Schraubstock,bench vise,schwer,47,yes,Werkzeug und Garten,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+water_skis,Wasserski,water skis,schwer,48,yes,Sport,no,,skis_boards,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+grand_piano,Konzertflügel,grand piano,schwer,49,yes,Musik und Kultur,no,Flügelklavier,keyboards,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+spinning_top,Kreisel,spinning top,schwer,50,yes,Spiel und Freizeit,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+sewing_machine,Nähmaschine,sewing machine,schwer,51,yes,Wohnen und Haushalt,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+peanut,Erdnuss,peanut,schwer,52,yes,Lebensmittel und Gerichte,no,,,peanut,exact_label_name,existing_class_needs_gameplay_test,16,not_tested_in_catalog_study,candidate
+bathrobe,Bademantel,bathrobe,schwer,53,yes,Kleidung und Accessoires,no,,shirts,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+traditional_hunting_dagger,Hirschfänger,traditional hunting dagger,schwer,54,yes,Historische Gegenstände,yes,,knives,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+safety_razor,Rasierhobel,safety razor,schwer,55,yes,Wissenschaft und Gesundheit,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+gramophone,Grammofon,gramophone,schwer,56,yes,Technik und Elektronik,no,,audio_players,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+griffin,Greif,griffin,schwer,57,yes,Fantasie und Humor,no,,fantasy_creatures,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+wolpertinger,Wolpertinger,wolpertinger,schwer,58,yes,Bayern und Brauchtum,yes,,fantasy_creatures,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+compass,Kompass,compass,schwer,59,yes,Reisen und Draußen,no,,,compass,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+geyser,Geysir,geyser,schwer,60,yes,Natur und Landschaft,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+lobster,Hummer,lobster,schwer,61,yes,Tiere,no,,shellfish,lobster,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+pickup_truck,Pick-up,pickup truck,schwer,62,yes,Fahrzeuge und Verkehr,no,,cars,pickup truck,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+bridge,Brücke,bridge,schwer,63,yes,Bauwerke und Orte,no,,bridges,bridge,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+hand_mixer,Handrührgerät,hand mixer,schwer,64,yes,Küche,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+chainsaw,Kettensäge,chainsaw,schwer,65,yes,Werkzeug und Garten,no,,saws,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+badminton_racket,Badmintonschläger,badminton racket,schwer,66,yes,Sport,no,,racket_sports,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+lute,Laute,lute,schwer,67,yes,Musik und Kultur,no,,string_instruments,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+fidget_spinner,Fidgetspinner,fidget spinner,schwer,68,yes,Spiel und Freizeit,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+ceiling_fan,Deckenventilator,ceiling fan,schwer,69,yes,Wohnen und Haushalt,no,,,ceiling fan,exact_label_name,existing_class_needs_gameplay_test,18,not_tested_in_catalog_study,candidate
+asparagus,Spargel,asparagus,schwer,70,yes,Lebensmittel und Gerichte,no,,,asparagus,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+kimono,Kimono,kimono,schwer,71,yes,Kleidung und Accessoires,no,,skirts_dresses,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+electric_shaver,Elektrorasierer,electric shaver,schwer,72,yes,Wissenschaft und Gesundheit,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+slide_rule,Rechenschieber,slide rule,schwer,73,yes,Technik und Elektronik,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+phoenix,Phönix,phoenix,schwer,74,yes,Fantasie und Humor,no,,fantasy_creatures,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+carnival_mask,Faschingsmaske,carnival mask,schwer,75,yes,Bayern und Brauchtum,yes,,masks,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+map,Landkarte,map,schwer,76,yes,Reisen und Draußen,no,,,map,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+palm_tree,Palme,palm tree,schwer,77,yes,Natur und Landschaft,no,,trees,palm tree,exact_label_name,existing_class_needs_gameplay_test,18,not_tested_in_catalog_study,candidate
+centipede,Tausendfüßer,centipede,schwer,78,yes,Tiere,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+garbage_truck,Müllwagen,garbage truck,schwer,79,yes,Fahrzeuge und Verkehr,no,,trucks,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+circus_tent,Zirkuszelt,circus tent,schwer,80,yes,Bauwerke und Orte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+egg_cup,Eierbecher,egg cup,schwer,81,yes,Küche,no,,plates_cups,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+bar_clamp,Schraubzwinge,bar clamp,schwer,82,yes,Werkzeug und Garten,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+squash_racket,Squashschläger,squash racket,schwer,83,yes,Sport,no,,racket_sports,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+mandolin,Mandoline,mandolin,schwer,84,yes,Musik und Kultur,no,,string_instruments,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+jack_in_the_box,Springteufel,jack in the box,schwer,85,yes,Spiel und Freizeit,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+rocking_chair,Schaukelstuhl,rocking chair,schwer,86,yes,Wohnen und Haushalt,no,,seating,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+waffle,Waffel,waffle,schwer,87,yes,Lebensmittel und Gerichte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+sari,Sari,sari,schwer,88,yes,Kleidung und Accessoires,no,,skirts_dresses,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+nail_clipper,Nagelknipser,nail clipper,schwer,89,yes,Wissenschaft und Gesundheit,no,,pliers,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+cassette_recorder,Kassettenrekorder,cassette recorder,schwer,90,yes,Technik und Elektronik,no,,audio_players,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+pegasus,Pegasus,pegasus,schwer,91,yes,Fantasie und Humor,no,,fictional_horses,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+krampus,Krampus,krampus,schwer,92,yes,Bayern und Brauchtum,yes,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+hiking_pole,Wanderstock,hiking pole,schwer,93,yes,Reisen und Draußen,no,,poles,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+tornado,Tornado,tornado,schwer,94,yes,Natur und Landschaft,no,,,tornado,exact_label_name,existing_class_needs_gameplay_test,19,not_tested_in_catalog_study,candidate
+badger,Dachs,badger,schwer,95,yes,Tiere,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+handcar,Draisine,handcar,schwer,96,yes,Fahrzeuge und Verkehr,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+viaduct,Viadukt,viaduct,schwer,97,yes,Bauwerke und Orte,no,,bridges,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+potato_ricer,Kartoffelpresse,potato ricer,schwer,98,yes,Küche,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+leaf_blower,Laubbläser,leaf blower,schwer,99,yes,Werkzeug und Garten,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+lacrosse_stick,Lacrosseschläger,lacrosse stick,schwer,100,yes,Sport,no,,racket_sports,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+banjo,Banjo,banjo,schwer,101,yes,Musik und Kultur,no,,string_instruments,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+wind_up_mouse,Aufziehmaus,wind up mouse,schwer,102,yes,Spiel und Freizeit,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+office_chair,Schreibtischstuhl,office chair,schwer,103,yes,Wohnen und Haushalt,no,,seating,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+leek,Lauch,leek,schwer,104,yes,Lebensmittel und Gerichte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+kilt,Kilt,kilt,schwer,105,yes,Kleidung und Accessoires,no,,skirts_dresses,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+eyelash_curler,Wimpernzange,eyelash curler,schwer,106,yes,Wissenschaft und Gesundheit,no,,pliers,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+sundial,Sonnenuhr,sundial,schwer,107,yes,Technik und Elektronik,no,,clocks,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+hydra,Hydra,hydra,schwer,108,yes,Fantasie und Humor,no,,fantasy_creatures,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+salute_cannon,Böllerkanone,salute cannon,schwer,109,yes,Bayern und Brauchtum,yes,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+snowshoe,Schneeschuh,snowshoe,schwer,110,yes,Reisen und Draußen,no,,boots_shoes,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+clover,Kleeblatt,clover,schwer,111,yes,Natur und Landschaft,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+bird_cage,Vogelkäfig,bird cage,schwer,112,yes,Tiere,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+hot_air_balloon,Heißluftballon,hot air balloon,schwer,113,yes,Fahrzeuge und Verkehr,no,,,hot air balloon,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+pyramid,Pyramide,pyramid,schwer,114,yes,Bauwerke und Orte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+whisk,Schneebesen,whisk,schwer,115,yes,Küche,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+caliper,Schieblehre,caliper,schwer,116,yes,Werkzeug und Garten,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+golf_club,Golfschläger,golf club,schwer,117,yes,Sport,no,,,golf club,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+ukulele,Ukulele,ukulele,schwer,118,yes,Musik und Kultur,no,,string_instruments,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+hobby_horse,Steckenpferd,hobby horse,schwer,119,yes,Spiel und Freizeit,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+high_chair,Hochstuhl,high chair,schwer,120,yes,Wohnen und Haushalt,no,,seating,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+pancake_stack,Pancake-Stapel,pancake stack,schwer,121,yes,Lebensmittel und Gerichte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+tutu,Tutu,tutu,schwer,122,yes,Kleidung und Accessoires,no,,skirts_dresses,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+tweezers,Pinzette,tweezers,schwer,123,yes,Wissenschaft und Gesundheit,no,,pliers,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+reel_to_reel_recorder,Tonbandgerät,reel to reel recorder,schwer,124,yes,Technik und Elektronik,no,,audio_players,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+sphinx,Sphinx,sphinx,schwer,125,yes,Fantasie und Humor,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+wayside_cross,Feldkreuz,wayside cross,schwer,126,yes,Bayern und Brauchtum,yes,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+crampon,Steigeisen,crampon,schwer,127,yes,Reisen und Draußen,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+sand_dune,Sanddüne,sand dune,schwer,128,yes,Natur und Landschaft,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+eagle,Adler,eagle,schwer,129,yes,Tiere,no,,birds_predatory,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+forklift,Gabelstapler,forklift,schwer,130,yes,Fahrzeuge und Verkehr,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+barn,Scheune,barn,schwer,131,yes,Bauwerke und Orte,no,,,barn,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+meat_grinder,Fleischwolf,meat grinder,schwer,132,yes,Küche,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+grass_trimmer,Rasentrimmer,grass trimmer,schwer,133,yes,Werkzeug und Garten,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+mini_golf_course,Minigolfbahn,mini golf course,schwer,134,yes,Sport,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+sitar,Sitar,sitar,schwer,135,yes,Musik und Kultur,no,,string_instruments,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+rocking_horse,Schaukelpferd,rocking horse,schwer,136,yes,Spiel und Freizeit,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+deck_chair,Liegestuhl,deck chair,schwer,137,yes,Wohnen und Haushalt,no,,seating,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+fennel_bulb,Fenchelknolle,fennel bulb,schwer,138,yes,Lebensmittel und Gerichte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+bikini,Bikini,bikini,schwer,139,yes,Kleidung und Accessoires,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+powder_compact,Puderdose,powder compact,schwer,140,yes,Wissenschaft und Gesundheit,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+sextant,Sextant,sextant,schwer,141,yes,Technik und Elektronik,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+cyclops,Zyklop,cyclops,schwer,142,yes,Fantasie und Humor,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+bavarian_whip,Peitsche,bavarian whip,schwer,143,yes,Bayern und Brauchtum,yes,Goaßl;Goaßlschnalzer-Peitsche,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+ice_axe,Eispickel,ice axe,schwer,144,yes,Reisen und Draußen,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+tulip,Tulpe,tulip,schwer,145,yes,Natur und Landschaft,no,,flowers,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+ray_fish,Rochen,ray fish,schwer,146,yes,Tiere,no,,fish,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+van,Transporter,van,schwer,147,yes,Fahrzeuge und Verkehr,no,,cars,van,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+suspension_bridge,Hängebrücke,suspension bridge,schwer,148,yes,Bauwerke und Orte,no,,bridges,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+garlic_press,Knoblauchpresse,garlic press,schwer,149,yes,Küche,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+spirit_level,Wasserwaage,spirit level,schwer,150,yes,Werkzeug und Garten,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+bowling_pin,Bowlingkegel,bowling pin,schwer,151,yes,Sport,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+balalaika,Balalaika,balalaika,schwer,152,yes,Musik und Kultur,no,,string_instruments,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+marionette,Marionette,marionette,schwer,153,yes,Spiel und Freizeit,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+hammock,Hängematte,hammock,schwer,154,yes,Wohnen und Haushalt,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+spaghetti_ice_cream,Spaghettieis,spaghetti ice cream,schwer,155,yes,Lebensmittel und Gerichte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+swimsuit,Badeanzug,swimsuit,schwer,156,yes,Kleidung und Accessoires,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+lipstick,Lippenstift,lipstick,schwer,157,yes,Wissenschaft und Gesundheit,no,,,lipstick,exact_label_name,existing_class_needs_gameplay_test,17,not_tested_in_catalog_study,candidate
+vcr,Videorekorder,vcr,schwer,158,yes,Technik und Elektronik,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+garden_gnome,Gartenzwerg,garden gnome,schwer,159,yes,Fantasie und Humor,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+bell_tree_standard,Schellenbaum,bell tree standard,schwer,160,yes,Bayern und Brauchtum,yes,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+carabiner,Karabiner,carabiner,schwer,161,yes,Reisen und Draußen,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+iceberg,Eisberg,iceberg,schwer,162,yes,Natur und Landschaft,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+stag_beetle,Hirschkäfer,stag beetle,schwer,163,yes,Tiere,no,,beetles,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+street_sweeper,Kehrmaschine,street sweeper,schwer,164,yes,Fahrzeuge und Verkehr,no,,trucks,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+lighthouse,Leuchtturm,lighthouse,schwer,165,yes,Bauwerke und Orte,no,,towers,lighthouse,exact_label_name,existing_class_needs_gameplay_test,17,not_tested_in_catalog_study,candidate
+can_opener,Dosenöffner,can opener,schwer,166,yes,Küche,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+lawn_sprinkler,Rasensprenger,lawn sprinkler,schwer,167,yes,Werkzeug und Garten,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+curling_stone,Curlingstein,curling stone,schwer,168,yes,Sport,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+hurdy_gurdy,Drehleier,hurdy gurdy,schwer,169,yes,Musik und Kultur,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+punch_puppet,Kasperlepuppe,punch puppet,schwer,170,yes,Spiel und Freizeit,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+bunk_bed,Etagenbett,bunk bed,schwer,171,yes,Wohnen und Haushalt,no,,beds,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+radish,Radieschen,radish,schwer,172,yes,Lebensmittel und Gerichte,no,,roots,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+wetsuit,Taucheranzug,wetsuit,schwer,173,yes,Kleidung und Accessoires,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+perfume_bottle,Parfümflakon,perfume bottle,schwer,174,yes,Wissenschaft und Gesundheit,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+gyroscope,Gyroskop,gyroscope,schwer,175,yes,Technik und Elektronik,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+troll,Troll,troll,schwer,176,yes,Fantasie und Humor,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+processional_banner,Prozessionsfahne,processional banner,schwer,177,yes,Bayern und Brauchtum,yes,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+climbing_harness,Klettergurt,climbing harness,schwer,178,yes,Reisen und Draußen,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+glacier,Gletscher,glacier,schwer,179,yes,Natur und Landschaft,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+ladybug,Marienkäfer,ladybug,schwer,180,yes,Tiere,no,,beetles,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+chairlift,Sessellift,chairlift,schwer,181,yes,Fahrzeuge und Verkehr,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+chicken_coop,Hühnerstall,chicken coop,schwer,182,yes,Bauwerke und Orte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+waffle_iron,Waffeleisen,waffle iron,schwer,183,yes,Küche,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+protractor,Winkelmesser,protractor,schwer,184,yes,Werkzeug und Garten,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+ice_stock,Eisstock,ice stock,schwer,185,yes,Sport,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+bagpipes,Dudelsack,bagpipes,schwer,186,yes,Musik und Kultur,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+dollhouse,Puppenhaus,dollhouse,schwer,187,yes,Spiel und Freizeit,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+cradle,Wiege,cradle,schwer,188,yes,Wohnen und Haushalt,no,,beds,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+banana_split,Bananensplit,banana split,schwer,189,yes,Lebensmittel und Gerichte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+chef_hat,Kochmütze,chef hat,schwer,190,yes,Kleidung und Accessoires,no,,hats,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+soap_dispenser,Seifenspender,soap dispenser,schwer,191,yes,Wissenschaft und Gesundheit,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+film_projector,Filmprojektor,film projector,schwer,192,yes,Technik und Elektronik,no,,projectors,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+yeti,Yeti,yeti,schwer,193,yes,Fantasie und Humor,no,Schneemensch;Schneeriese,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+beer_wagon,Bierfass auf Pferdewagen,beer wagon,schwer,194,yes,Bayern und Brauchtum,yes,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+climbing_rope,Kletterseil,climbing rope,schwer,195,yes,Reisen und Draußen,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+cave,Höhle,cave,schwer,196,yes,Natur und Landschaft,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+sloth,Faultier,sloth,schwer,197,yes,Tiere,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+anchor,Anker,anchor,schwer,198,yes,Fahrzeuge und Verkehr,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+drawbridge,Zugbrücke,drawbridge,schwer,199,yes,Bauwerke und Orte,no,,bridges,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+citrus_juicer,Zitruspresse,citrus juicer,schwer,200,yes,Küche,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+hose_reel_cart,Schlauchwagen,hose reel cart,schwer,201,yes,Werkzeug und Garten,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+dartboard,Dartscheibe,dartboard,schwer,202,yes,Sport,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+harmonica,Mundharmonika,harmonica,schwer,203,yes,Musik und Kultur,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+marble_run,Kugelbahn,marble run,schwer,204,yes,Spiel und Freizeit,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+changing_table,Wickeltisch,changing table,schwer,205,yes,Wohnen und Haushalt,no,,beds,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+beetroot,Rote Bete,beetroot,schwer,206,yes,Lebensmittel und Gerichte,no,,roots,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+top_hat,Zylinder,top hat,schwer,207,yes,Kleidung und Accessoires,no,,hats,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+toilet_plunger,Saugglocke,toilet plunger,schwer,208,yes,Wissenschaft und Gesundheit,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+newtons_cradle,Newtonpendel,newtons cradle,schwer,209,yes,Technik und Elektronik,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+mummy,Mumie,mummy,schwer,210,yes,Fantasie und Humor,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+beer_tent_entrance,Bierzelteingang,beer tent entrance,schwer,211,yes,Bayern und Brauchtum,yes,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+headlamp,Stirnlampe,headlamp,schwer,212,yes,Reisen und Draußen,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+ginkgo_leaf,Ginkgoblatt,ginkgo leaf,schwer,213,yes,Natur und Landschaft,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+walrus,Walross,walrus,schwer,214,yes,Tiere,no,,marine_mammals,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+carriage,Kutsche,carriage,schwer,215,yes,Fahrzeuge und Verkehr,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+treble_clef,Notenschlüssel,treble clef,schwer,216,yes,Bauwerke und Orte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+salad_spinner,Salatschleuder,salad spinner,schwer,217,yes,Küche,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+tape_measure,Bandmaß,tape measure,schwer,218,yes,Werkzeug und Garten,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+swimming_flipper,Schwimmflosse,swimming flipper,schwer,219,yes,Sport,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+pan_flute,Panflöte,pan flute,schwer,220,yes,Musik und Kultur,no,,woodwinds,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+rubiks_cube,Zauberwürfel,rubiks cube,schwer,221,yes,Spiel und Freizeit,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+folding_screen,Paravent,folding screen,schwer,222,yes,Wohnen und Haushalt,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+cream_puff,Windbeutel,cream puff,schwer,223,yes,Lebensmittel und Gerichte,no,,pastries,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+sombrero,Sombrero,sombrero,schwer,224,yes,Kleidung und Accessoires,no,,hats,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+toothpaste,Zahnpastatube,toothpaste,schwer,225,yes,Wissenschaft und Gesundheit,no,,,toothpaste,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+overhead_projector,Overheadprojektor,overhead projector,schwer,226,yes,Technik und Elektronik,no,,projectors,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+zombie,Zombie,zombie,schwer,227,yes,Fantasie und Humor,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+beer_stein_lid,Bierkrugdeckel,beer stein lid,schwer,228,yes,Bayern und Brauchtum,yes,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+sleeping_bag,Schlafsack,sleeping bag,schwer,229,yes,Reisen und Draußen,no,,,sleeping bag,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+stalactite,Tropfstein,stalactite,schwer,230,yes,Natur und Landschaft,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+water_lily,Seerose,water lily,schwer,231,yes,Tiere,no,,flowers,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+shopping_cart,Einkaufswagen,shopping cart,schwer,232,yes,Fahrzeuge und Verkehr,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+hospital,Krankenhaus,hospital,schwer,233,yes,Bauwerke und Orte,no,,,hospital,exact_label_name,existing_class_needs_gameplay_test,16,not_tested_in_catalog_study,candidate
+egg_slicer,Eierschneider,egg slicer,schwer,234,yes,Küche,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+compost_bin,Komposter,compost bin,schwer,235,yes,Werkzeug und Garten,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+pool_table,Billardtisch,pool table,schwer,236,yes,Sport,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+ocarina,Okarina,ocarina,schwer,237,yes,Musik und Kultur,no,,woodwinds,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+stacking_rings,Stapelringe,stacking rings,schwer,238,yes,Spiel und Freizeit,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+coat_rack,Garderobenständer,coat rack,schwer,239,yes,Wohnen und Haushalt,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+celeriac,Sellerieknolle,celeriac,schwer,240,yes,Lebensmittel und Gerichte,no,,roots,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+turban,Turban,turban,schwer,241,yes,Kleidung und Accessoires,no,,hats,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+dropper,Pipette,dropper,schwer,242,yes,Wissenschaft und Gesundheit,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+oscilloscope,Oszilloskop,oscilloscope,schwer,243,yes,Technik und Elektronik,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+vampire,Vampir,vampire,schwer,244,yes,Fantasie und Humor,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+beer_tap,Zapfhahn,beer tap,schwer,245,yes,Bayern und Brauchtum,yes,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+sleeping_mat,Isomatte,sleeping mat,schwer,246,yes,Reisen und Draußen,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+beach,Strand,beach,schwer,247,yes,Natur und Landschaft,no,,,beach,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+otter,Otter,otter,schwer,248,yes,Tiere,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+snowplow,Schneepflug,snowplow,schwer,249,yes,Fahrzeuge und Verkehr,no,,trucks,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+swing_bridge,Drehbrücke,swing bridge,schwer,250,yes,Bauwerke und Orte,no,,bridges,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+apple_corer,Apfelausstecher,apple corer,schwer,251,yes,Küche,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+folding_ruler,Zollstock,folding ruler,schwer,252,yes,Werkzeug und Garten,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+boules_balls,Boule-Kugeln,boules balls,schwer,253,yes,Sport,no,,sport_balls,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+bassoon,Fagott,bassoon,schwer,254,yes,Musik und Kultur,no,,woodwinds,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+shape_sorter,Steckspiel,shape sorter,schwer,255,yes,Spiel und Freizeit,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+shoe_rack,Schuhregal,shoe rack,schwer,256,yes,Wohnen und Haushalt,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+fortune_cookie,Glückskeks,fortune cookie,schwer,257,yes,Lebensmittel und Gerichte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+earmuffs,Ohrenwärmer,earmuffs,schwer,258,yes,Kleidung und Accessoires,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+blood_pressure_monitor,Blutdruckmessgerät,blood pressure monitor,schwer,259,yes,Wissenschaft und Gesundheit,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+video_projector,Beamer,video projector,schwer,260,yes,Technik und Elektronik,no,,projectors,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+grim_reaper,Sensenmann,grim reaper,schwer,261,yes,Fantasie und Humor,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+beer_coaster,Bierdeckel,beer coaster,schwer,262,yes,Bayern und Brauchtum,yes,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+camping_stove,Campingkocher,camping stove,schwer,263,yes,Reisen und Draußen,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+maple_samara,Ahornfrucht,maple samara,schwer,264,yes,Natur und Landschaft,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+aquarium,Aquarium,aquarium,schwer,265,yes,Tiere,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+hydrofoil,Tragflügelboot,hydrofoil,schwer,266,yes,Fahrzeuge und Verkehr,no,,ships,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+canal_lock,Schleuse,canal lock,schwer,267,yes,Bauwerke und Orte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+vegetable_peeler,Sparschäler,vegetable peeler,schwer,268,yes,Küche,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+rain_barrel,Regentonne,rain barrel,schwer,269,yes,Werkzeug und Garten,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+frisbee,Frisbee,frisbee,schwer,270,yes,Sport,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+didgeridoo,Didgeridoo,didgeridoo,schwer,271,yes,Musik und Kultur,no,,woodwinds,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+bubble_wand_bottle,Seifenblasenflasche,bubble wand bottle,schwer,272,yes,Spiel und Freizeit,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+umbrella_stand,Schirmständer,umbrella stand,schwer,273,yes,Wohnen und Haushalt,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+ginger_root,Ingwer,ginger root,schwer,274,yes,Lebensmittel und Gerichte,no,,roots,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+sleep_mask,Schlafmaske,sleep mask,schwer,275,yes,Kleidung und Accessoires,no,,glasses,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+dental_braces,Zahnspange,dental braces,schwer,276,yes,Wissenschaft und Gesundheit,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+metal_detector,Metalldetektor,metal detector,schwer,277,yes,Technik und Elektronik,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+flying_carpet,Fliegender Teppich,flying carpet,schwer,278,yes,Fantasie und Humor,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+bavarian_snack_board,Brotzeitbrett,bavarian snack board,schwer,279,yes,Bayern und Brauchtum,yes,,bavarian_bread,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+thermos,Thermoskanne,thermos,schwer,280,yes,Reisen und Draußen,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+rock_arch,Felsbogen,rock arch,schwer,281,yes,Natur und Landschaft,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+vulture,Geier,vulture,schwer,282,yes,Tiere,no,,birds_predatory,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+baby_stroller,Kinderwagen,baby stroller,schwer,283,yes,Fahrzeuge und Verkehr,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+dam,Staudamm,dam,schwer,284,yes,Bauwerke und Orte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+box_grater,Küchenreibe,box grater,schwer,285,yes,Küche,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+soldering_iron,Lötkolben,soldering iron,schwer,286,yes,Werkzeug und Garten,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+discus,Diskus,discus,schwer,287,yes,Sport,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+alphorn,Alphorn,alphorn,schwer,288,yes,Musik und Kultur,yes,,brass_instruments,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+water_pistol,Wasserpistole,water pistol,schwer,289,yes,Spiel und Freizeit,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+drying_rack,Wäscheständer,drying rack,schwer,290,yes,Wohnen und Haushalt,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+baumkuchen,Baumkuchen,baumkuchen,schwer,291,yes,Lebensmittel und Gerichte,no,,pastries,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+monocle,Monokel,monocle,schwer,292,yes,Kleidung und Accessoires,no,,glasses,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+dentures,Gebiss,dentures,schwer,293,yes,Wissenschaft und Gesundheit,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+webcam,Webcam,webcam,schwer,294,yes,Technik und Elektronik,no,,cameras,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+witch_cauldron,Zauberkessel,witch cauldron,schwer,295,yes,Fantasie und Humor,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+radish_spiral,Radi-Spirale,radish spiral,schwer,296,yes,Bayern und Brauchtum,yes,Rettichspirale,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+canteen_bottle,Feldflasche,canteen bottle,schwer,297,yes,Reisen und Draußen,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+horse_chestnut,Kastanie,horse chestnut,schwer,298,yes,Natur und Landschaft,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+swordfish,Schwertfisch,swordfish,schwer,299,yes,Tiere,no,,fish,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+tow_truck,Abschleppwagen,tow truck,schwer,300,yes,Fahrzeuge und Verkehr,no,,trucks,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+cooling_tower,Kühlturm,cooling tower,schwer,301,yes,Bauwerke und Orte,no,,towers,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+mortar_and_pestle,Mörser mit Stößel,mortar and pestle,schwer,302,yes,Küche,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+raised_garden_bed,Hochbeet,raised garden bed,schwer,303,yes,Werkzeug und Garten,no,,plant_containers,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+javelin,Speer,javelin,schwer,304,yes,Sport,no,,poles,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+xylophone,Xylofon,xylophone,schwer,305,yes,Musik und Kultur,no,,bar_percussion,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+teddy_bear,Teddybär,teddy bear,schwer,306,yes,Spiel und Freizeit,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+ironing_board,Bügelbrett,ironing board,schwer,307,yes,Wohnen und Haushalt,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+kohlrabi,Kohlrabi,kohlrabi,schwer,308,yes,Lebensmittel und Gerichte,no,,roots,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+brooch,Brosche,brooch,schwer,309,yes,Kleidung und Accessoires,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+floss_pick,Zahnseidehalter,floss pick,schwer,310,yes,Wissenschaft und Gesundheit,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+multimeter,Multimeter,multimeter,schwer,311,yes,Technik und Elektronik,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+crystal_ball,Kristallkugel,crystal ball,schwer,312,yes,Fantasie und Humor,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+pork_knuckle,Schweinshaxe,pork knuckle,schwer,313,yes,Bayern und Brauchtum,yes,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+pocket_knife,Taschenmesser,pocket knife,schwer,314,yes,Reisen und Draußen,no,,knives,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+cliff,Klippe,cliff,schwer,315,yes,Natur und Landschaft,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+praying_mantis,Gottesanbeterin,praying mantis,schwer,316,yes,Tiere,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+hovercraft,Luftkissenboot,hovercraft,schwer,317,yes,Fahrzeuge und Verkehr,no,,ships,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+wind_turbine,Windrad,wind turbine,schwer,318,yes,Bauwerke und Orte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+skimmer_spoon,Schaumkelle,skimmer spoon,schwer,319,yes,Küche,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+hot_glue_gun,Heißklebepistole,hot glue gun,schwer,320,yes,Werkzeug und Garten,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+fencing_mask,Fechtmaske,fencing mask,schwer,321,yes,Sport,no,,masks,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+glockenspiel,Glockenspiel,glockenspiel,schwer,322,yes,Musik und Kultur,no,,bar_percussion,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+slingshot,Steinschleuder,slingshot,schwer,323,yes,Spiel und Freizeit,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+laundry_basket,Wäschekorb,laundry basket,schwer,324,yes,Wohnen und Haushalt,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+cinnamon_roll,Zimtschnecke,cinnamon roll,schwer,325,yes,Lebensmittel und Gerichte,no,,pastries,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+bangle,Armreif,bangle,schwer,326,yes,Kleidung und Accessoires,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+hearing_aid,Hörgerät,hearing aid,schwer,327,yes,Wissenschaft und Gesundheit,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+security_camera,Überwachungskamera,security camera,schwer,328,yes,Technik und Elektronik,no,,cameras,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+magic_wand,Zauberstab,magic wand,schwer,329,yes,Fantasie und Humor,no,,poles,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+leberkaese_roll,Leberkässemmel,leberkaese roll,schwer,330,yes,Bayern und Brauchtum,yes,,bavarian_bread,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+multitool,Multitool,multitool,schwer,331,yes,Reisen und Draußen,no,,knives,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+thistle,Distel,thistle,schwer,332,yes,Natur und Landschaft,no,,flowers,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+penguin,Pinguin,penguin,schwer,333,yes,Tiere,no,,,penguin,exact_label_name,existing_class_needs_gameplay_test,19,not_tested_in_catalog_study,candidate
+hand_truck,Sackkarre,hand truck,schwer,334,yes,Fahrzeuge und Verkehr,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+oil_rig,Bohrinsel,oil rig,schwer,335,yes,Bauwerke und Orte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+ladle,Schöpfkelle,ladle,schwer,336,yes,Küche,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+trellis,Rankgitter,trellis,schwer,337,yes,Werkzeug und Garten,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+fencing_foil,Fechtflorett,fencing foil,schwer,338,yes,Sport,no,,knives,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+triangle_instrument,Triangel,triangle instrument,schwer,339,yes,Musik und Kultur,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+boomerang,Bumerang,boomerang,schwer,340,yes,Spiel und Freizeit,no,,,boomerang,exact_label_name,existing_class_needs_gameplay_test,17,not_tested_in_catalog_study,candidate
+feather_duster,Federwedel,feather duster,schwer,341,yes,Wohnen und Haushalt,no,,brushes,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+pea_pod,Erbsenschote,pea pod,schwer,342,yes,Lebensmittel und Gerichte,no,,peas,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+iv_stand,Infusionsständer,iv stand,schwer,343,yes,Wissenschaft und Gesundheit,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+radio_tower,Funkmast,radio tower,schwer,344,yes,Technik und Elektronik,no,,towers,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+spell_book,Zauberbuch,spell book,schwer,345,yes,Fantasie und Humor,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+cheese_spaetzle_pan,Käsespätzlepfanne,cheese spaetzle pan,schwer,346,yes,Bayern und Brauchtum,yes,Käsespätzle in Pfanne,pans,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+hydration_pack,Trinkrucksack,hydration pack,schwer,347,yes,Reisen und Draußen,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+crater,Krater,crater,schwer,348,yes,Natur und Landschaft,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+armadillo,Gürteltier,armadillo,schwer,349,yes,Tiere,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+tanker_truck,Tanklastwagen,tanker truck,schwer,350,yes,Fahrzeuge und Verkehr,no,,trucks,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+mine_winding_tower,Förderturm,mine winding tower,schwer,351,yes,Bauwerke und Orte,no,,towers,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+spatula,Pfannenwender,spatula,schwer,352,yes,Küche,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+staple_gun,Tackerpistole,staple gun,schwer,353,yes,Werkzeug und Garten,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+bow_and_arrow,Bogen mit Pfeil,bow and arrow,schwer,354,yes,Sport,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+tambourine,Tamburin,tambourine,schwer,355,yes,Musik und Kultur,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+tricycle,Dreirad,tricycle,schwer,356,yes,Spiel und Freizeit,no,,bicycles,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+fly_swatter,Fliegenklatsche,fly swatter,schwer,357,yes,Wohnen und Haushalt,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+chocolate_marshmallow_treat,Schokokuss,chocolate marshmallow treat,schwer,358,yes,Lebensmittel und Gerichte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+stretcher,Trage,stretcher,schwer,359,yes,Wissenschaft und Gesundheit,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+instant_camera,Sofortbildkamera,instant camera,schwer,360,yes,Technik und Elektronik,no,,cameras,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+clown_shoe,Clownsschuh,clown shoe,schwer,361,yes,Fantasie und Humor,no,,boots_shoes,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+shredded_pancake,Kaiserschmarrn,shredded pancake,schwer,362,yes,Bayern und Brauchtum,yes,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+mosquito_net,Moskitonetz,mosquito net,schwer,363,yes,Reisen und Draußen,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+orchid,Orchidee,orchid,schwer,364,yes,Natur und Landschaft,no,,flowers,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+pelican,Pelikan,pelican,schwer,365,yes,Tiere,no,,birds_water,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+paddle_steamer,Schaufelraddampfer,paddle steamer,schwer,366,yes,Fahrzeuge und Verkehr,no,,ships,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+gas_holder,Gasometer,gas holder,schwer,367,yes,Bauwerke und Orte,no,,towers,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+pasta_tongs,Nudelzange,pasta tongs,schwer,368,yes,Küche,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+pergola,Pergola,pergola,schwer,369,yes,Werkzeug und Garten,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+crossbow,Armbrust,crossbow,schwer,370,yes,Sport,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+castanets,Kastagnetten,castanets,schwer,371,yes,Musik und Kultur,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+kaleidoscope,Kaleidoskop,kaleidoscope,schwer,372,yes,Spiel und Freizeit,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+mousetrap,Mausefalle,mousetrap,schwer,373,yes,Wohnen und Haushalt,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+potato,Kartoffel,potato,schwer,374,yes,Lebensmittel und Gerichte,no,,roots,potato,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+rollator,Rollator,rollator,schwer,375,yes,Wissenschaft und Gesundheit,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+transformer,Transformator,transformer,schwer,376,yes,Technik und Elektronik,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+rubber_chicken,Gummihuhn,rubber chicken,schwer,377,yes,Fantasie und Humor,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+summit_cross,Gipfelkreuz,summit cross,schwer,378,yes,Bayern und Brauchtum,yes,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+fish_hook,Angelhaken,fish hook,schwer,379,yes,Reisen und Draußen,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+coral_reef,Korallenriff,coral reef,schwer,380,yes,Natur und Landschaft,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+skunk,Stinktier,skunk,schwer,381,yes,Tiere,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+speedboat,Motorboot,speedboat,schwer,382,yes,Fahrzeuge und Verkehr,no,,boats,speedboat,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+silo,Silo,silo,schwer,383,yes,Bauwerke und Orte,no,,towers,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+dough_scraper,Teigschaber,dough scraper,schwer,384,yes,Küche,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+caulking_gun,Kartuschenpresse,caulking gun,schwer,385,yes,Werkzeug und Garten,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+horizontal_bar,Reck,horizontal bar,schwer,386,yes,Sport,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+maracas,Maracas,maracas,schwer,387,yes,Musik und Kultur,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+snow_globe,Schneekugel,snow globe,schwer,388,yes,Spiel und Freizeit,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+robot_vacuum,Saugroboter,robot vacuum,schwer,389,yes,Wohnen und Haushalt,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+marshmallow_on_stick,Marshmallow am Stock,marshmallow on stick,schwer,390,yes,Lebensmittel und Gerichte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+camera_tripod,Kamerastativ,camera tripod,schwer,391,yes,Technik und Elektronik,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+whoopee_cushion,Furzkissen,whoopee cushion,schwer,392,yes,Fantasie und Humor,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+bavarian_painted_house_facade,Lüftlmalerei,bavarian painted house facade,schwer,393,yes,Bayern und Brauchtum,yes,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+fishing_reel,Angelrolle,fishing reel,schwer,394,yes,Reisen und Draußen,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+lavender,Lavendel,lavender,schwer,395,yes,Natur und Landschaft,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+terrarium,Terrarium,terrarium,schwer,396,yes,Tiere,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+tower_crane,Baukran,tower crane,schwer,397,yes,Fahrzeuge und Verkehr,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+observatory,Observatorium,observatory,schwer,398,yes,Bauwerke und Orte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+piping_bag,Spritzbeutel,piping bag,schwer,399,yes,Küche,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+lawn_roller,Gartenwalze,lawn roller,schwer,400,yes,Werkzeug und Garten,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+parallel_bars,Barren,parallel bars,schwer,401,yes,Sport,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+gong,Gong,gong,schwer,402,yes,Musik und Kultur,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+bobblehead_dachshund,Wackeldackel,bobblehead dachshund,schwer,403,yes,Spiel und Freizeit,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+humidifier,Luftbefeuchter,humidifier,schwer,404,yes,Wohnen und Haushalt,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+okra,Okraschote,okra,schwer,405,yes,Lebensmittel und Gerichte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+electric_motor,Elektromotor,electric motor,schwer,406,yes,Technik und Elektronik,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+groucho_glasses,Scherzbrille mit Nase,groucho glasses,schwer,407,yes,Fantasie und Humor,no,,glasses,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+landing_net,Kescher,landing net,schwer,408,yes,Reisen und Draußen,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+atoll,Atoll,atoll,schwer,409,yes,Natur und Landschaft,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+woodpecker,Specht,woodpecker,schwer,410,yes,Tiere,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+gondola_boat,Gondelboot,gondola boat,schwer,411,yes,Fahrzeuge und Verkehr,no,,boats,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+planetarium,Planetarium,planetarium,schwer,412,yes,Bauwerke und Orte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+cookie_cutter,Keksausstecher,cookie cutter,schwer,413,yes,Küche,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+pipe_wrench,Rohrzange,pipe wrench,schwer,414,yes,Werkzeug und Garten,no,,pliers,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+hula_hoop,Hula-Hoop-Reifen,hula hoop,schwer,415,yes,Sport,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+music_stand,Notenständer,music stand,schwer,416,yes,Musik und Kultur,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+roller_coaster,Achterbahn,roller coaster,schwer,417,yes,Spiel und Freizeit,no,,,roller coaster,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+fan,Ventilator,fan,schwer,418,yes,Wohnen und Haushalt,no,,,fan,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+cheese_fondue,Käsefondue,cheese fondue,schwer,419,yes,Lebensmittel und Gerichte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+selfie_stick,Selfiestick,selfie stick,schwer,420,yes,Technik und Elektronik,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+harpoon,Harpune,harpoon,schwer,421,yes,Reisen und Draußen,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+bamboo,Bambus,bamboo,schwer,422,yes,Natur und Landschaft,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+hammerhead_shark,Hammerhai,hammerhead shark,schwer,423,yes,Tiere,no,,fish,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+aerial_work_platform,Hubarbeitsbühne,aerial work platform,schwer,424,yes,Fahrzeuge und Verkehr,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+mosque,Moschee,mosque,schwer,425,yes,Bauwerke und Orte,no,,religious_buildings,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+springform_pan,Springform,springform pan,schwer,426,yes,Küche,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+seed_spreader,Streuwagen,seed spreader,schwer,427,yes,Werkzeug und Garten,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+diving_board,Sprungbrett,diving board,schwer,428,yes,Sport,no,,,diving board,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+baton,Dirigentenstab,baton,schwer,429,yes,Musik und Kultur,no,,poles,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+air_conditioner,Klimaanlage,air conditioner,schwer,430,yes,Wohnen und Haushalt,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+pomegranate,Granatapfel,pomegranate,schwer,431,yes,Lebensmittel und Gerichte,no,,melons_fruit,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+steam_engine,Dampfmaschine,steam engine,schwer,432,yes,Technik und Elektronik,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+diving_mask,Tauchermaske,diving mask,schwer,433,yes,Reisen und Draußen,no,,glasses,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+river_delta,Flussdelta,river delta,schwer,434,yes,Natur und Landschaft,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+flea,Floh,flea,schwer,435,yes,Tiere,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+catamaran,Katamaran,catamaran,schwer,436,yes,Fahrzeuge und Verkehr,no,,boats,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+pagoda,Pagode,pagoda,schwer,437,yes,Bauwerke und Orte,no,,religious_buildings,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+bundt_cake_pan,Gugelhupfform,bundt cake pan,schwer,438,yes,Küche,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+pincers,Kneifzange,pincers,schwer,439,yes,Werkzeug und Garten,no,,pliers,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+jumping_stilts,Sprungstelzen,jumping stilts,schwer,440,yes,Sport,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+typewriter,Schreibmaschine,typewriter,schwer,441,yes,Musik und Kultur,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+safe,Tresor,safe,schwer,442,yes,Wohnen und Haushalt,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+raclette_grill,Raclette-Grill,raclette grill,schwer,443,yes,Lebensmittel und Gerichte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+ring_light,Ringlicht,ring light,schwer,444,yes,Technik und Elektronik,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+cattail,Rohrkolben,cattail,schwer,445,yes,Natur und Landschaft,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+jellyfish,Qualle,jellyfish,schwer,446,yes,Tiere,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+road_roller,Straßenwalze,road roller,schwer,447,yes,Fahrzeuge und Verkehr,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+temple,Tempel,temple,schwer,448,yes,Bauwerke und Orte,no,,religious_buildings,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+wok,Wok,wok,schwer,449,yes,Küche,no,,pans,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+spade,Spaten,spade,schwer,450,yes,Werkzeug und Garten,no,,shovels,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+trampoline,Trampolin,trampoline,schwer,451,yes,Sport,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+cuckoo_clock,Kuckucksuhr,cuckoo clock,schwer,452,yes,Wohnen und Haushalt,no,,clocks,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+dragon_fruit,Drachenfrucht,dragon fruit,schwer,453,yes,Lebensmittel und Gerichte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+turbine,Turbine,turbine,schwer,454,yes,Technik und Elektronik,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+oasis,Oase,oasis,schwer,455,yes,Natur und Landschaft,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+anteater,Ameisenbär,anteater,schwer,456,yes,Tiere,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+jet_ski,Jetski,jet ski,schwer,457,yes,Fahrzeuge und Verkehr,no,,boats,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+amphitheater,Amphitheater,amphitheater,schwer,458,yes,Bauwerke und Orte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+food_steamer,Dampfgarer,food steamer,schwer,459,yes,Küche,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+hex_key,Inbusschlüssel,hex key,schwer,460,yes,Werkzeug und Garten,no,,wrenches,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+grandfather_clock,Standuhr,grandfather clock,schwer,461,yes,Wohnen und Haushalt,no,,clocks,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+doner_spit,Kebabspieß,doner spit,schwer,462,yes,Lebensmittel und Gerichte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+microphone,Mikrofon,microphone,schwer,463,yes,Technik und Elektronik,no,,,microphone,exact_label_name,existing_class_needs_gameplay_test,16,not_tested_in_catalog_study,candidate
+pitcher_plant,Kannenpflanze,pitcher plant,schwer,464,yes,Natur und Landschaft,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+peacock,Pfau,peacock,schwer,465,yes,Tiere,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+asphalt_paver,Asphaltfertiger,asphalt paver,schwer,466,yes,Fahrzeuge und Verkehr,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+triumphal_arch,Triumphbogen,triumphal arch,schwer,467,yes,Bauwerke und Orte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+pressure_cooker,Schnellkochtopf,pressure cooker,schwer,468,yes,Küche,no,,pans,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+pitchfork,Mistgabel,pitchfork,schwer,469,yes,Werkzeug und Garten,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+eggshell,Eierschale,eggshell,schwer,470,yes,Lebensmittel und Gerichte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+water_pump,Wasserpumpe,water pump,schwer,471,yes,Technik und Elektronik,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+mangrove_tree,Mangrovenbaum,mangrove tree,schwer,472,yes,Natur und Landschaft,no,,trees,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+porcupine,Stachelschwein,porcupine,schwer,473,yes,Tiere,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+pedal_boat,Tretboot,pedal boat,schwer,474,yes,Fahrzeuge und Verkehr,no,,boats,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+obelisk,Obelisk,obelisk,schwer,475,yes,Bauwerke und Orte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+coffee_dripper,Kaffeefilterhalter,coffee dripper,schwer,476,yes,Küche,no,,beverage_makers,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+hand_plane,Hobel,hand plane,schwer,477,yes,Werkzeug und Garten,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+starfruit,Sternfrucht,starfruit,schwer,478,yes,Lebensmittel und Gerichte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+megaphone,Megafon,megaphone,schwer,479,yes,Technik und Elektronik,no,,,megaphone,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+venus_flytrap,Venusfliegenfalle,venus flytrap,schwer,480,yes,Natur und Landschaft,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+bird_bath,Vogeltränke,bird bath,schwer,481,yes,Tiere,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+combine_harvester,Mähdrescher,combine harvester,schwer,482,yes,Fahrzeuge und Verkehr,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+chimney,Schornstein,chimney,schwer,483,yes,Bauwerke und Orte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+moka_pot,Espressokanne,moka pot,schwer,484,yes,Küche,no,,beverage_makers,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+scythe,Sense,scythe,schwer,485,yes,Werkzeug und Garten,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+doner_sandwich,Döner im Fladenbrot,doner sandwich,schwer,486,yes,Lebensmittel und Gerichte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+pulley_block,Flaschenzug,pulley block,schwer,487,yes,Technik und Elektronik,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+baobab_tree,Baobab,baobab tree,schwer,488,yes,Natur und Landschaft,no,,trees,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+toucan,Tukan,toucan,schwer,489,yes,Tiere,no,,birds_tropical,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+lifeboat,Rettungsboot,lifeboat,schwer,490,yes,Fahrzeuge und Verkehr,no,,boats,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+revolving_door,Drehtür,revolving door,schwer,491,yes,Bauwerke und Orte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+french_press,French Press,french press,schwer,492,yes,Küche,no,,beverage_makers,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+wood_chisel,Stechbeitel,wood chisel,schwer,493,yes,Werkzeug und Garten,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+fig,Feige,fig,schwer,494,yes,Lebensmittel und Gerichte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+walkie_talkie,Walkie-Talkie,walkie talkie,schwer,495,yes,Technik und Elektronik,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+weeping_willow,Trauerweide,weeping willow,schwer,496,yes,Natur und Landschaft,no,,trees,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+pufferfish,Kugelfisch,pufferfish,schwer,497,yes,Tiere,no,,fish,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+snowmobile,Schneemobil,snowmobile,schwer,498,yes,Fahrzeuge und Verkehr,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+escalator,Rolltreppe,escalator,schwer,499,yes,Bauwerke und Orte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+sickle,Sichel,sickle,schwer,500,yes,Werkzeug und Garten,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+shish_kebab_skewer,Schaschlikspieß,shish kebab skewer,schwer,501,no,Lebensmittel und Gerichte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+gear,Zahnrad,gear,schwer,502,no,Technik und Elektronik,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+fossil,Fossil,fossil,schwer,503,no,Natur und Landschaft,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+tick,Zecke,tick,schwer,504,no,Tiere,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+aircraft_carrier,Flugzeugträger,aircraft carrier,schwer,505,no,Fahrzeuge und Verkehr,no,,ships,aircraft carrier,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+turnstile,Drehkreuz,turnstile,schwer,506,no,Bauwerke und Orte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+file_tool,Metallfeile,file tool,schwer,507,no,Werkzeug und Garten,no,Werkstattfeile,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+steak,Steak,steak,schwer,508,no,Lebensmittel und Gerichte,no,,,steak,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+satellite_dish,Satellitenschüssel,satellite dish,schwer,509,no,Technik und Elektronik,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+kelp,Seetang,kelp,schwer,510,no,Natur und Landschaft,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+turtle,Schildkröte,turtle,schwer,511,no,Tiere,no,,,sea turtle,semantic_name_mapping_needs_review,existing_class_needs_gameplay_test,17,not_tested_in_catalog_study,candidate
+snow_groomer,Pistenraupe,snow groomer,schwer,512,no,Fahrzeuge und Verkehr,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+hoe,Hacke,hoe,schwer,513,no,Werkzeug und Garten,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+cape_gooseberry,Physalis,cape gooseberry,schwer,514,no,Lebensmittel und Gerichte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+ball_bearing,Kugellager,ball bearing,schwer,515,no,Technik und Elektronik,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+ocean,Meer,ocean,schwer,516,no,Natur und Landschaft,no,,,ocean,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+mole,Maulwurf,mole,schwer,517,no,Tiere,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+seaplane,Wasserflugzeug,seaplane,schwer,518,no,Fahrzeuge und Verkehr,no,,aircraft,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+jigsaw_tool,Stichsäge,jigsaw tool,schwer,519,no,Werkzeug und Garten,no,,saws,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+chicken_drumstick,Hähnchenkeule,chicken drumstick,schwer,520,no,Lebensmittel und Gerichte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+wifi_router,WLAN-Router,wifi router,schwer,521,no,Technik und Elektronik,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+tree_cross_section,Baumscheibe,tree cross section,schwer,522,no,Natur und Landschaft,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+hummingbird,Kolibri,hummingbird,schwer,523,no,Tiere,no,,birds_tropical,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+quad_bike,Quad,quad bike,schwer,524,no,Fahrzeuge und Verkehr,no,,scooters,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+garden_trowel,Pflanzkelle,garden trowel,schwer,525,no,Werkzeug und Garten,no,,shovels,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+star_anise,Sternanis,star anise,schwer,526,no,Lebensmittel und Gerichte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+coil_spring,Schraubenfeder,coil spring,schwer,527,no,Technik und Elektronik,no,Spiralfeder,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+wasp_nest,Wespennest,wasp nest,schwer,528,no,Natur und Landschaft,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+anglerfish,Anglerfisch,anglerfish,schwer,529,no,Tiere,no,,fish,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+biplane,Doppeldeckerflugzeug,biplane,schwer,530,no,Fahrzeuge und Verkehr,no,,aircraft,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+circular_saw,Kreissäge,circular saw,schwer,531,no,Werkzeug und Garten,no,,saws,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+spare_ribs,Rippchen,spare ribs,schwer,532,no,Lebensmittel und Gerichte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+usb_flash_drive,USB-Stick,usb flash drive,schwer,533,no,Technik und Elektronik,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+bird_nest,Vogelnest,bird nest,schwer,534,no,Natur und Landschaft,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+mosquito,Stechmücke,mosquito,schwer,535,no,Tiere,no,,winged_insects,mosquito,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+race_car,Rennwagen,race car,schwer,536,no,Fahrzeuge und Verkehr,no,,cars,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+angle_grinder,Winkelschleifer,angle grinder,schwer,537,no,Werkzeug und Garten,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+cinnamon_stick,Zimtstange,cinnamon stick,schwer,538,no,Lebensmittel und Gerichte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+floppy_disk,Diskette,floppy disk,schwer,539,no,Technik und Elektronik,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+spider_web,Spinnennetz,spider web,schwer,540,no,Natur und Landschaft,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+marmot,Murmeltier,marmot,schwer,541,no,Tiere,no,,rodent_like,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+glider_airplane,Segelflugzeug,glider airplane,schwer,542,no,Fahrzeuge und Verkehr,no,,aircraft,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+loppers,Astschere,loppers,schwer,543,no,Werkzeug und Garten,no,,scissors,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+swabian_dumpling,Maultasche,swabian dumpling,schwer,544,no,Lebensmittel und Gerichte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+vinyl_record,Schallplatte,vinyl record,schwer,545,no,Technik und Elektronik,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+cockatoo,Kakadu,cockatoo,schwer,546,no,Tiere,no,,birds_tropical,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+go_kart,Gokart,go kart,schwer,547,no,Fahrzeuge und Verkehr,no,,cars,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+anvil,Amboss,anvil,schwer,548,no,Werkzeug und Garten,no,,,anvil,exact_label_name,existing_class_needs_gameplay_test,,not_tested_in_catalog_study,candidate
+vanilla_pod,Vanilleschote,vanilla pod,schwer,549,no,Lebensmittel und Gerichte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+solar_panel,Solarpanel,solar panel,schwer,550,no,Technik und Elektronik,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+sawfish,Sägefisch,sawfish,schwer,551,no,Tiere,no,,fish,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+space_shuttle,Raumfähre,space shuttle,schwer,552,no,Fahrzeuge und Verkehr,no,,aircraft,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+fruit_picker,Obstpflücker,fruit picker,schwer,553,no,Werkzeug und Garten,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+ravioli,Ravioli,ravioli,schwer,554,no,Lebensmittel und Gerichte,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+housefly,Stubenfliege,housefly,schwer,555,no,Tiere,no,,winged_insects,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+tandem_bicycle,Tandem,tandem bicycle,schwer,556,no,Fahrzeuge und Verkehr,no,,bicycles,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+jackhammer,Presslufthammer,jackhammer,schwer,557,no,Werkzeug und Garten,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+hamster,Hamster,hamster,schwer,558,no,Tiere,no,,rodent_like,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+lunar_rover,Mondfahrzeug,lunar rover,schwer,559,no,Fahrzeuge und Verkehr,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+swan,Schwan,swan,schwer,560,no,Tiere,no,,birds_water,swan,exact_label_name,existing_class_needs_gameplay_test,18,not_tested_in_catalog_study,candidate
+penny_farthing,Hochrad,penny farthing,schwer,561,no,Fahrzeuge und Verkehr,no,,bicycles,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+eel,Aal,eel,schwer,562,no,Tiere,no,,fish,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+steering_wheel,Lenkrad,steering wheel,schwer,563,no,Fahrzeuge und Verkehr,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+tapir,Tapir,tapir,schwer,564,no,Tiere,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+unicycle,Einrad,unicycle,schwer,565,no,Fahrzeuge und Verkehr,no,,bicycles,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+stork,Storch,stork,schwer,566,no,Tiere,no,,birds_water,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+gearbox,Getriebe,gearbox,schwer,567,no,Fahrzeuge und Verkehr,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+clownfish,Clownfisch,clownfish,schwer,568,no,Tiere,no,,fish,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+recumbent_bicycle,Liegerad,recumbent bicycle,schwer,569,no,Fahrzeuge und Verkehr,no,,bicycles,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+bison,Bison,bison,schwer,570,no,Tiere,no,,horned_mammals,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+spark_plug,Zündkerze,spark plug,schwer,571,no,Fahrzeuge und Verkehr,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+nautilus,Nautilus,nautilus,schwer,572,no,Tiere,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+rickshaw,Rikscha,rickshaw,schwer,573,no,Fahrzeuge und Verkehr,no,,bicycles,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+ibex,Steinbock,ibex,schwer,574,no,Tiere,no,,horned_mammals,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+windshield_wiper,Scheibenwischer,windshield wiper,schwer,575,no,Fahrzeuge und Verkehr,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+shrimp,Garnele,shrimp,schwer,576,no,Tiere,no,,shellfish,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+cargo_bicycle,Lastenrad,cargo bicycle,schwer,577,no,Fahrzeuge und Verkehr,no,,bicycles,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+chamois,Gämse,chamois,schwer,578,no,Tiere,no,,horned_mammals,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+car_jack,Wagenheber,car jack,schwer,579,no,Fahrzeuge und Verkehr,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+kingfisher,Eisvogel,kingfisher,schwer,580,no,Tiere,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+platypus,Schnabeltier,platypus,schwer,581,no,Tiere,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+hoopoe,Wiedehopf,hoopoe,schwer,582,no,Tiere,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+hermit_crab,Einsiedlerkrebs,hermit crab,schwer,583,no,Tiere,no,,shellfish,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+capercaillie,Auerhahn,capercaillie,schwer,584,no,Tiere,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+mussel,Miesmuschel,mussel,schwer,585,no,Tiere,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+pheasant,Fasan,pheasant,schwer,586,no,Tiere,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+oyster,Auster,oyster,schwer,587,no,Tiere,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+sea_urchin,Seeigel,sea urchin,schwer,588,no,Tiere,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+kiwi_bird,Kiwi-Vogel,kiwi bird,schwer,589,no,Tiere,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+coral,Koralle,coral,schwer,590,no,Tiere,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+dodo,Dodo,dodo,schwer,591,no,Tiere,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+axolotl,Axolotl,axolotl,schwer,592,no,Tiere,no,,lizards,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+secretary_bird,Sekretärvogel,secretary bird,schwer,593,no,Tiere,no,,birds_predatory,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+salamander,Salamander,salamander,schwer,594,no,Tiere,no,,lizards,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+iguana,Leguan,iguana,schwer,595,no,Tiere,no,,lizards,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+puffin,Papageientaucher,puffin,schwer,596,no,Tiere,no,,,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+gecko,Gecko,gecko,schwer,597,no,Tiere,no,,lizards,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+seagull,Möwe,seagull,schwer,598,no,Tiere,no,,birds_water,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+cobra,Kobra,cobra,schwer,599,no,Tiere,no,,snakes,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate
+rattlesnake,Klapperschlange,rattlesnake,schwer,600,no,Tiere,no,,snakes,,none,no_class_mapping_extended_model_needed,,not_tested_in_catalog_study,candidate

@@ -37,24 +37,33 @@ class LifecycleDrawingTest {
         compose.onNodeWithTag("play").performScrollTo().performClick()
         compose.onNodeWithTag("player_count_1").performClick()
         compose.onNodeWithTag("confirm_players").performClick()
+        compose.waitUntil(10_000) { viewModel().state.value.isRoundStartEnabled }
         compose.onNodeWithTag("start_round").performClick()
         compose.onNodeWithTag("drawing_canvas").assertExists()
     }
 
     @Test
     fun helpUndoAndResultLock() {
+        val activity = compose.activity
         compose.onNodeWithTag("about").performScrollTo().performClick()
-        compose.onNodeWithTag("app_author").assertTextEquals("Author: Jens Köhler")
+        compose.onNodeWithTag("app_author").assertTextEquals(activity.getString(R.string.author))
         compose
             .onNodeWithTag("app_version")
-            .assertTextEquals("Version ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
-        compose.onNodeWithText("Build:", substring = true).assertExists()
-        compose.onNodeWithText("Libraries, models & licenses").assertExists()
-        compose.onNodeWithText("Back").performScrollTo().performClick()
-        compose.onNodeWithText("How to Play").performClick()
-        compose.onNodeWithText(compose.activity.getString(R.string.help_setup_title)).assertExists()
-        // Phones page through the guide instead of scrolling, so Back is always on screen.
-        compose.onNodeWithText("Back").performClick()
+            .assertTextEquals(activity.getString(R.string.version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE))
+        compose.onNodeWithTag("build_source").assertExists()
+        compose.onNodeWithText(activity.getString(R.string.oss_title)).assertExists()
+        compose.onNodeWithText(activity.getString(R.string.back)).performScrollTo().performClick()
+        for ((format, firstStep) in
+            listOf(
+                R.string.all_you_can_draw to R.string.streak_help_setup,
+                R.string.points_challenge to R.string.help_setup,
+            )) {
+            compose.waitUntil(10_000) { !viewModel().state.value.isLoading }
+            compose.onNodeWithText(activity.getString(format)).performClick()
+            compose.onNodeWithText(activity.getString(R.string.how_to_play)).performClick()
+            compose.onNodeWithText(activity.getString(firstStep)).assertExists()
+            compose.onNodeWithText(activity.getString(R.string.back)).performClick()
+        }
         play()
         val model = viewModel()
         compose.onNodeWithTag("drawing_canvas").performTouchInput {
@@ -66,16 +75,16 @@ class LifecycleDrawingTest {
             assertFalse(model.document.hasActiveStroke)
             assertFalse(model.document.isEmpty)
         }
-        compose.onNodeWithText("Undo").performClick()
+        compose.onNodeWithText(activity.getString(R.string.undo)).performClick()
         compose.runOnIdle { assertTrue(model.document.isEmpty) }
         compose.onNodeWithTag("drawing_canvas").performTouchInput { click(center) }
-        compose.onNodeWithText("Clear").performClick()
+        compose.onNodeWithText(activity.getString(R.string.clear)).performClick()
         compose.runOnIdle {
             assertTrue(model.document.isEmpty)
             assertTrue(model.state.value.guesses.isEmpty())
         }
-        compose.onNodeWithText("Skip").performClick()
-        compose.onNodeWithTag("result_title").assertTextEquals("Skipped")
+        compose.onNodeWithText(activity.getString(R.string.skip)).performClick()
+        compose.onNodeWithTag("result_title").assertTextEquals(activity.getString(R.string.skipped))
         compose.runOnIdle {
             val revision = model.document.revision
             model.begin(1f, 1f)

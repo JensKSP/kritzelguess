@@ -1,0 +1,4 @@
+Creative Commons Attribution 3.0 Unported
+License and full legal code: https://creativecommons.org/licenses/by/3.0/
+https://creativecommons.org/licenses/by/3.0/legalcode
+Attribution by individual source artist is listed in catalog.json.gz.

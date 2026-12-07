@@ -48,7 +48,7 @@ import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.GamePhase
 import de.koehlerspeyer.games.kritzelguess.game.GameState
 import de.koehlerspeyer.games.kritzelguess.game.RoundOutcome
-import de.koehlerspeyer.games.kritzelguess.ml.DoodleModel
+import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
 import de.koehlerspeyer.games.kritzelguess.ui.theme.Himmelblau
 import de.koehlerspeyer.games.kritzelguess.ui.theme.Ink
 import de.koehlerspeyer.games.kritzelguess.ui.theme.Senf
@@ -75,7 +75,11 @@ internal fun GameHeader(state: GameState, onExit: () -> Unit, promptMaxLines: In
             }
             Column(Modifier.weight(1f)) {
                 Text(
-                    stringResource(R.string.round_label, state.currentRound, state.totalRounds),
+                    if (state.isAllYouCanDraw) {
+                        stringResource(R.string.all_you_can_draw)
+                    } else {
+                        stringResource(R.string.round_label, state.currentRound, state.totalRounds)
+                    },
                     style = MaterialTheme.typography.labelLarge,
                 )
                 Text(
@@ -86,7 +90,11 @@ internal fun GameHeader(state: GameState, onExit: () -> Unit, promptMaxLines: In
                 )
             }
             Text(
-                stringResource(R.string.points_label, state.remainingScore),
+                if (state.isAllYouCanDraw) {
+                    stringResource(R.string.streak_score, state.totalScore)
+                } else {
+                    stringResource(R.string.points_label, state.remainingScore)
+                },
                 modifier = Modifier.testTag("fullscreen_points"),
                 style = MaterialTheme.typography.labelLarge,
             )
@@ -97,26 +105,28 @@ internal fun GameHeader(state: GameState, onExit: () -> Unit, promptMaxLines: In
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.testTag("round_guessing_model"),
         )
-        Text(
-            stringResource(
-                R.string.banked_progress,
-                state.currentPlayerResults.count { it.outcome == RoundOutcome.RECOGNIZED },
-                state.currentPlayerScore,
-            ),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        if (!state.isAllYouCanDraw) {
+            Text(
+                stringResource(
+                    R.string.banked_progress,
+                    state.currentPlayerResults.count { it.outcome == RoundOutcome.RECOGNIZED },
+                    state.currentPlayerScore,
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         DrawingPrompt(state, promptMaxLines)
     }
 }
 
 @Composable
-private fun modelDifficultyName(model: DoodleModel): String =
+internal fun modelDifficultyName(model: DrawingDifficulty): String =
     stringResource(
         when (model) {
-            DoodleModel.QUICK_DRAW_100 -> R.string.mode_easy
-            DoodleModel.QUICK_DRAW_200 -> R.string.mode_medium
-            DoodleModel.QUICK_DRAW_345 -> R.string.mode_difficult
+            DrawingDifficulty.EASY -> R.string.mode_easy
+            DrawingDifficulty.MEDIUM -> R.string.mode_medium
+            DrawingDifficulty.HARD -> R.string.mode_difficult
         },
     )
 
@@ -126,12 +136,7 @@ private fun guessingModelName(state: GameState): String =
         when {
             state.isLoading -> R.string.model_loading
             state.isDemo -> R.string.model_demo
-            else ->
-                when (state.selectedModel) {
-                    DoodleModel.QUICK_DRAW_100 -> R.string.model_quick_draw_100
-                    DoodleModel.QUICK_DRAW_200 -> R.string.model_se_resnet
-                    DoodleModel.QUICK_DRAW_345 -> R.string.model_sketchformer
-                }
+            else -> R.string.vitamin_name
         },
     )
 

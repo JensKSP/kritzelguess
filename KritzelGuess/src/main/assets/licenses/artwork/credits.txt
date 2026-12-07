@@ -1,0 +1,3801 @@
+All reference illustrations are rendered as black lines on white. Each derivative is provided under the artwork license listed below. Lucide includes Feather icons by Cole Bemis (MIT). Mulberry Symbols were originally designed by Garry Paxton.
+
+3D-Drucker / 3D printer [3d_printer]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/openmoji.json#3d-printer
+
+Abakus / abacus [abacus]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Akkordeon / accordion [accordion]
+caro-asercion · CC-BY-3.0
+https://game-icons.net/1x1/caro-asercion/accordion.html
+
+Eichel / acorn [acorn]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Pflaster / adhesive bandage [adhesive_bandage]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Klebeband / adhesive tape roll [adhesive_tape_roll]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Hubarbeitsbühne / aerial work platform [aerial_work_platform]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Flugzeugträger / aircraft carrier [aircraft_carrier]
+Jens Köhler / KritzelGuess · MIT
+KritzelGuess original vector drawing
+
+Flugzeug / airplane [airplane]
+skoll · CC-BY-3.0
+https://game-icons.net/1x1/skoll/airplane.html
+
+Zeppelin / airship [airship]
+skoll · CC-BY-3.0
+https://game-icons.net/1x1/skoll/zeppelin.html
+
+Wecker / alarm clock [alarm_clock]
+Lucide Contributors · ISC
+https://github.com/lucide-icons/lucide
+
+Außerirdischer / alien [alien]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Mandel / almond [almond]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/almond.svg
+
+Alphorn / alphorn [alphorn]
+KritzelGuess contributors · MIT
+Originalzeichnung für die Fünf-Tipp-Prüfung
+
+Almhütte / alpine hut [alpine_hut]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Krankenwagen / ambulance [ambulance]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Anker / anchor [anchor]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Engel / angel [angel]
+Jens Köhler / KritzelGuess · MIT
+KritzelGuess original vector drawing
+
+Anglerfisch / anglerfish [anglerfish]
+lorc · CC-BY-3.0
+https://game-icons.net/1x1/lorc/angler-fish.html
+
+Knöchel / ankle [ankle]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/ankle.svg
+
+Ameise / ant [ant]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/ant.html
+
+Ameisenbär / anteater [anteater]
+caro-asercion · CC-BY-3.0
+https://game-icons.net/1x1/caro-asercion/anteater.html
+
+Antenne / antenna [antenna]
+Lucide Contributors · ISC
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/lucide.json#antenna
+
+Amboss / anvil [anvil]
+lorc · CC-BY-3.0
+https://game-icons.net/1x1/lorc/anvil.html
+
+Apfel / apple [apple]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Schürze / apron [apron]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/apron.svg
+
+Aquarium / aquarium [aquarium]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/aquarium.html
+
+Aquädukt / aqueduct [aqueduct]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/aqueduct.html
+
+Arm / arm [arm]
+Jens Köhler / KritzelGuess · MIT
+KritzelGuess original vector drawing
+
+Gürteltier / armadillo [armadillo]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/armadillo.html
+
+Sessel / armchair [armchair]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Rüstung / armor [armor]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Pfeil / arrow [arrow]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Artischocke / artichoke [artichoke]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/artichoke.svg
+
+Spargel / asparagus [asparagus]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/asparagus.html
+
+Astrolabium / astrolabe [astrolabe]
+caro-asercion · CC-BY-3.0
+https://game-icons.net/1x1/caro-asercion/astrolabe.html
+
+Axolotl / axolotl [axolotl]
+caro-asercion · CC-BY-3.0
+https://game-icons.net/1x1/caro-asercion/axolotl.html
+
+Baby / baby [baby]
+Lucide Contributors · ISC
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/lucide.json#baby
+
+Kinderwagen / baby stroller [baby_stroller]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Rucksack / backpack [backpack]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Dachs / badger [badger]
+caro-asercion · CC-BY-3.0
+https://game-icons.net/1x1/caro-asercion/badger.html
+
+Badmintonschläger / badminton racket [badminton_racket]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols
+
+Dudelsack / bagpipes [bagpipes]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/bagpipes.html
+
+Kugellager / ball bearing [ball_bearing]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Bambus / bamboo [bamboo]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/bamboo.html
+
+Banane / banana [banana]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Grill / barbecue grill [barbecue_grill]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/barbecue.html
+
+Scheune / barn [barn]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/barn.html
+
+Fass / barrel [barrel]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Baseballball / baseball [baseball_ball]
+Lucide Contributors · ISC
+https://github.com/lucide-icons/lucide
+
+Baseballschläger / baseball bat [baseball_bat]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/baseball-bat.html
+
+Baseballhandschuh / baseball glove [baseball_glove]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/baseball-glove.html
+
+Basketball / basketball [basketball]
+Lucide Contributors · ISC
+https://github.com/lucide-icons/lucide
+
+Basketballkorb / basketball hoop [basketball_hoop]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/basketball-basket.html
+
+Fagott / bassoon [bassoon]
+caro-asercion · CC-BY-3.0
+https://game-icons.net/1x1/caro-asercion/bassoon.html
+
+Fledermaus / bat [bat]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Bademantel / bathrobe [bathrobe]
+lorc · CC-BY-3.0
+https://game-icons.net/1x1/lorc/robe.html
+
+Badewanne / bathtub [bathtub]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/bathtub.html
+
+Dirigentenstab / baton [baton]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Batterie / battery [battery]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Trachtenhut / bavarian hat [bavarian_hat]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Lüftlmalerei / bavarian painted house facade [bavarian_painted_house_facade]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Peitsche / bavarian whip [bavarian_whip]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Strand / beach [beach]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Becherglas / beaker [beaker]
+Lucide Contributors · ISC
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/lucide.json#beaker
+
+Sitzsack / beanbag [beanbag]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/beanbag.svg
+
+Mütze / beanie [beanie]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Bär / bear [bear]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/hfg-gmuend/openmoji
+
+Vollbart / beard [beard]
+lorc · CC-BY-3.0
+https://game-icons.net/1x1/lorc/beard.html
+
+Bett / bed [bed]
+Jens Köhler / KritzelGuess · MIT
+KritzelGuess original vector drawing
+
+Biene / bee [bee]
+lorc · CC-BY-3.0
+https://game-icons.net/1x1/lorc/bee.html
+
+Bienenstock / beehive [beehive]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/beehive.svg
+
+Bierdeckel / beer coaster [beer_coaster]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Bierbank / beer garden bench [beer_garden_bench]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Maß / beer stein [beer_stein]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Zapfhahn / beer tap [beer_tap]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Bierzelteingang / beer tent entrance [beer_tent_entrance]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Bierfass auf Pferdewagen / beer wagon [beer_wagon]
+KritzelGuess contributors · MIT
+Originalzeichnung für die Fünf-Tipp-Prüfung
+
+Glocke / bell [bell]
+Lucide Contributors · ISC
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/lucide.json#bell
+
+Paprika / bell pepper [bell_pepper]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/bell-pepper.html
+
+Parkbank / bench [bench]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/park-bench.html
+
+Schraubstock / bench vise [bench_vise]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols
+
+Fahrrad / bicycle [bicycle]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/hfg-gmuend/openmoji
+
+Bikini / bikini [bikini]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/hfg-gmuend/openmoji
+
+Fernglas / binoculars [binoculars]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Doppeldeckerflugzeug / biplane [biplane]
+quoting · CC-BY-3.0
+https://game-icons.net/1x1/quoting/biplane.html
+
+Vogeltränke / bird bath [bird_bath]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols
+
+Vogelkäfig / bird cage [bird_cage]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/bird-cage.html
+
+Vogelhaus / birdhouse [birdhouse]
+Lucide Contributors · ISC
+https://github.com/lucide-icons/lucide
+
+Bison / bison [bison]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/bison.html
+
+Brombeere / blackberry [blackberry]
+Jens Köhler / KritzelGuess · MIT
+KritzelGuess original vector drawing
+
+Standmixer / blender [blender]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Blutdruckmessgerät / blood pressure monitor [blood_pressure_monitor]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Wackeldackel / bobblehead dachshund [bobblehead_dachshund]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Knochen / bone [bone]
+Lucide Contributors · ISC
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/lucide.json#bone
+
+Buch / book [book]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Lesezeichen / bookmark [bookmark]
+Lucide Contributors · ISC
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/lucide.json#bookmark
+
+Bücherregal / bookshelf [bookshelf]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/bookshelf.html
+
+Bumerang / boomerang [boomerang]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/openmoji.json#boomerang
+
+Stiefel / boot [boot]
+lorc · CC-BY-3.0
+https://game-icons.net/1x1/lorc/boots.html
+
+Flasche / bottle [bottle]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Boule-Kugeln / boules balls [boules_balls]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Blumenstrauß / bouquet [bouquet]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/openmoji.json#bouquet
+
+Bogen mit Pfeil / bow and arrow [bow_and_arrow]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/hfg-gmuend/openmoji
+
+Schüssel / bowl [bowl]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Bowlingkugel / bowling ball [bowling_ball]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/bowling_ball.svg
+
+Bowlingkegel / bowling pin [bowling_pin]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/bowling-pin.html
+
+Halsfliege / bowtie [bowtie]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/bow-tie.html
+
+Küchenreibe / box grater [box_grater]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols
+
+Boxhandschuh / boxing glove [boxing_glove]
+Lucide Contributors · ISC
+https://github.com/lucide-icons/lucide
+
+Büstenhalter / bra [bra]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/bra.svg
+
+Gehirn / brain [brain]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Aktenkoffer / briefcase [briefcase]
+Lucide Contributors · ISC
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/lucide.json#briefcase
+
+Brokkoli / broccoli [broccoli]
+Lucide Contributors · ISC
+https://github.com/lucide-icons/lucide
+
+Brosche / brooch [brooch]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols
+
+Seifenblasenflasche / bubble wand bottle [bubble_wand_bottle]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Eimer / bucket [bucket]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Schnalle / buckle [buckle]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/buckle.svg
+
+Gugelhupfform / bundt cake pan [bundt_cake_pan]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Etagenbett / bunk bed [bunk_bed]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/bunk-beds.html
+
+Bus / bus [bus]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Schmetterling / butterfly [butterfly]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/butterfly.svg
+
+Knopf / button [button]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/button.svg
+
+Seilbahn / cable car [cable_car]
+Lucide Contributors · ISC
+https://github.com/lucide-icons/lucide
+
+Kaktus / cactus [cactus]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/cactus.html
+
+Taschenrechner / calculator [calculator]
+Jens Köhler / KritzelGuess · MIT
+KritzelGuess original vector drawing
+
+Kalender / calendar [calendar]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Schieblehre / caliper [caliper]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Kamel / camel [camel]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/camel.html
+
+Fotoapparat / camera [camera]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Kamerastativ / camera tripod [camera_tripod]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Wohnmobil / camper [camper]
+Paweł Kuna · MIT
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/tabler.json#camper
+
+Lagerfeuer / campfire [campfire]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Campingkocher / camping stove [camping_stove]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Dosenöffner / can opener [can_opener]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols
+
+Kerze / candle [candle]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Zuckerstange / candy cane [candy_cane]
+Lucide Contributors · ISC
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/lucide.json#candy-cane
+
+Kanu / canoe [canoe]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/canoe.svg
+
+Feldflasche / canteen bottle [canteen_bottle]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Auto / car [car]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Karabiner / carabiner [carabiner]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/carabiner.html
+
+Wohnwagen / caravan [caravan]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Lastenrad / cargo bicycle [cargo_bicycle]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/hfg-gmuend/openmoji
+
+Faschingsmaske / carnival mask [carnival_mask]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/carnival-mask.html
+
+Karussell / carousel [carousel]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/carousel.html
+
+Kutsche / carriage [carriage]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Karotte / carrot [carrot]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Registrierkasse / cash register [cash_register]
+Paweł Kuna · MIT
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/tabler.json#cash-register
+
+Auflaufform / casserole [casserole]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/casserole.svg
+
+Kassettenrekorder / cassette recorder [cassette_recorder]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols
+
+Kastagnetten / castanets [castanets]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Burg / castle [castle]
+Lucide Contributors · ISC
+https://github.com/lucide-icons/lucide
+
+Katze / cat [cat]
+Jens Köhler / KritzelGuess · MIT
+KritzelGuess original vector drawing
+
+Katamaran / catamaran [catamaran]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Raupe / caterpillar [caterpillar]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/caterpillar.svg
+
+Rohrkolben / cattail [cattail]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Blumenkohl / cauliflower [cauliflower]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols
+
+Kartuschenpresse / caulking gun [caulking_gun]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Höhle / cave [cave]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/cave-entrance.html
+
+Deckenventilator / ceiling fan [ceiling_fan]
+Jens Köhler / KritzelGuess · MIT
+KritzelGuess original vector drawing
+
+Stangensellerie / celery [celery]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/celery.svg
+
+Cello / cello [cello]
+Jens Köhler / KritzelGuess · MIT
+KritzelGuess original vector drawing
+
+Zentaur / centaur [centaur]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/centaur.html
+
+Tausendfüßer / centipede [centipede]
+lorc · CC-BY-3.0
+https://game-icons.net/1x1/lorc/centipede.html
+
+Frühstücksflocken / cereal [cereal]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/cereal.svg
+
+Kettenhemd / chain mail [chain_mail]
+willdabeast · CC-BY-3.0
+https://game-icons.net/1x1/willdabeast/chain-mail.html
+
+Kettensäge / chainsaw [chainsaw]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/chainsaw.html
+
+Stuhl / chair [chair]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/hfg-gmuend/openmoji
+
+Chamäleon / chameleon [chameleon]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols
+
+Champagner / champagne [champagne]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/champagne.svg
+
+Kronleuchter / chandelier [chandelier]
+Jens Köhler / KritzelGuess · MIT
+KritzelGuess original vector drawing
+
+Käseglocke / cheese dome [cheese_dome]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Käsefondue / cheese fondue [cheese_fondue]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Käsespätzlepfanne / cheese spaetzle pan [cheese_spaetzle_pan]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Gepard / cheetah [cheetah]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/cheetah.svg
+
+Kochmütze / chef hat [chef_hat]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Kirschen / cherries [cherries]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/hfg-gmuend/openmoji
+
+Kommode / chest of drawers [chest_of_drawers]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols
+
+Küken / chick [chick]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/chick.svg
+
+Huhn / chicken [chicken]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/chicken.html
+
+Hühnerstall / chicken coop [chicken_coop]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols
+
+Hähnchenkeule / chicken drumstick [chicken_drumstick]
+lorc · CC-BY-3.0
+https://game-icons.net/1x1/lorc/chicken-leg.html
+
+Chilischote / chili pepper [chili_pepper]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/chili-pepper.html
+
+Streifenhörnchen / chipmunk [chipmunk]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/chipmunk.svg
+
+Essstäbchen / chopsticks [chopsticks]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/openmoji.json#chopsticks
+
+Kirche / church [church]
+Lucide Contributors · ISC
+https://github.com/lucide-icons/lucide
+
+Zimtschnecke / cinnamon roll [cinnamon_roll]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Kreissäge / circular saw [circular_saw]
+sbed · CC-BY-3.0
+https://game-icons.net/1x1/sbed/circular-saw.html
+
+Zirkuszelt / circus tent [circus_tent]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/hfg-gmuend/openmoji
+
+Klarinette / clarinet [clarinet]
+caro-asercion · CC-BY-3.0
+https://game-icons.net/1x1/caro-asercion/clarinet.html
+
+Klippe / cliff [cliff]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Klettergurt / climbing harness [climbing_harness]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Klemmbrett / clipboard [clipboard]
+Lucide Contributors · ISC
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/lucide.json#clipboard
+
+Uhr / clock [clock]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Wäscheleine / clothesline [clothesline]
+caro-asercion · CC-BY-3.0
+https://game-icons.net/1x1/caro-asercion/clothesline.html
+
+Wäscheklammer / clothespin [clothespin]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/clothespin.html
+
+Wolke / cloud [cloud]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Kleeblatt / clover [clover]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Clownsschuh / clown shoe [clown_shoe]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Clownfisch / clownfish [clownfish]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/clownfish.html
+
+Mantel / coat [coat]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/hfg-gmuend/openmoji
+
+Garderobenständer / coat rack [coat_rack]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Kaffeefilterhalter / coffee dripper [coffee_dripper]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Kaffeemaschine / coffee maker [coffee_maker]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols
+
+Kaffeekanne / coffee pot [coffee_pot]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/coffee-pot.html
+
+Sarg / coffin [coffin]
+Paweł Kuna · MIT
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/tabler.json#coffin
+
+Schraubenfeder / coil spring [coil_spring]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/spring.html
+
+Münze / coin [coin]
+Paweł Kuna · MIT
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/tabler.json#coin
+
+Sieb / colander [colander]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols
+
+Kamm / comb [comb]
+lorc · CC-BY-3.0
+https://game-icons.net/1x1/lorc/comb.html
+
+Zahlenschloss / combination lock [combination_lock]
+skoll · CC-BY-3.0
+https://game-icons.net/1x1/skoll/combination-lock.html
+
+Kompass / compass [compass]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Komposter / compost bin [compost_bin]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Computermaus / computer mouse [computer_mouse]
+Dave Gandy · CC-BY-4.0
+https://github.com/FortAwesome/Font-Awesome
+
+Betonmischer / concrete mixer truck [concrete_mixer_truck]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Keks / cookie [cookie]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Keksausstecher / cookie cutter [cookie_cutter]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Kochtopf / cooking pot [cooking_pot]
+Lucide Contributors · ISC
+https://github.com/lucide-icons/lucide
+
+Kühlbox / cooler [cooler]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/cooler.html
+
+Koralle / coral [coral]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/coral.html
+
+Korallenriff / coral reef [coral_reef]
+KritzelGuess contributors · MIT
+datasets/expansion-pilot/catalog-screen/korallenriff.svg
+
+Korkenzieher / corkscrew [corkscrew]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/corkscrew.html
+
+Füllhorn / cornucopia [cornucopia]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/cornucopia.html
+
+Korsett / corset [corset]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/corset.html
+
+Zuckerwatte / cotton candy [cotton_candy]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Sofa / couch [couch]
+Dave Gandy · CC-BY-4.0
+https://github.com/FortAwesome/Font-Awesome
+
+Kuh / cow [cow]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/cow.html
+
+Kuhglocke / cowbell [cowbell]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Krabbe / crab [crab]
+Jens Köhler / KritzelGuess · MIT
+KritzelGuess original vector drawing
+
+Windbeutel / cream puff [cream_puff]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Kreditkarte / credit card [credit_card]
+Lucide Contributors · ISC
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/lucide.json#credit-card
+
+Krokodil / crocodile [crocodile]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/hfg-gmuend/openmoji
+
+Armbrust / crossbow [crossbow]
+carl-olsen · CC-BY-3.0
+https://game-icons.net/1x1/carl-olsen/crossbow.html
+
+Krone / crown [crown]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Kreuzfahrtschiff / cruise ship [cruise_ship]
+Jens Köhler / KritzelGuess · MIT
+KritzelGuess original vector drawing
+
+Kristallkugel / crystal ball [crystal_ball]
+lorc · CC-BY-3.0
+https://game-icons.net/1x1/lorc/crystal-ball.html
+
+Kuckucksuhr / cuckoo clock [cuckoo_clock]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/cuckoo-clock.html
+
+Tasse / cup [cup]
+Jens Köhler / KritzelGuess · MIT
+KritzelGuess original vector drawing
+
+Lockenstab / curling iron [curling_iron]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols
+
+Curlingstein / curling stone [curling_stone]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/curling-stone.html
+
+Zyklop / cyclops [cyclops]
+lorc · CC-BY-3.0
+https://game-icons.net/1x1/lorc/cyclops.html
+
+Liegestuhl / deck chair [deck_chair]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Hirsch / deer [deer]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Zahnspange / dental braces [dental_braces]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Gebiss / dentures [dentures]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Desktop-Computer / computer [desktop_computer]
+Jens Köhler / KritzelGuess · MIT
+KritzelGuess original vector drawing
+
+Diamant / diamond [diamond_gem]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Windel / diaper [diaper]
+Paweł Kuna · MIT
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/tabler.json#diaper
+
+Würfel / dice [dice]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Dinosaurier / dinosaur [dinosaur]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols
+
+Geschirrspüler / dishwasher [dishwasher]
+Jens Köhler / KritzelGuess · MIT
+KritzelGuess original vector drawing
+
+Sprungbrett / diving board [diving_board]
+Jens Köhler / KritzelGuess · MIT
+KritzelGuess original vector drawing
+
+Taucherhelm / diving helmet [diving_helmet]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/diving-helmet.html
+
+Tauchermaske / diving mask [diving_mask]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/hfg-gmuend/openmoji
+
+Djembe / djembe drum [djembe]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/djembe.html
+
+Dodo / dodo [dodo]
+caro-asercion · CC-BY-3.0
+https://game-icons.net/1x1/caro-asercion/dodo.html
+
+Hund / dog [dog]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Hundehütte / doghouse [doghouse]
+Lucide Contributors · ISC
+https://github.com/lucide-icons/lucide
+
+Puppe / doll [doll]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/doll.svg
+
+Puppenhaus / dollhouse [dollhouse]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Delfin / dolphin [dolphin]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/dolphin.html
+
+Dominostein / domino [domino]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/domino-tiles.html
+
+Döner im Fladenbrot / doner sandwich [doner_sandwich]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Esel / donkey [donkey]
+skoll · CC-BY-3.0
+https://game-icons.net/1x1/skoll/donkey.html
+
+Donut / donut [donut]
+Lucide Contributors · ISC
+https://github.com/lucide-icons/lucide
+
+Tür / door [door]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Kontrabass / double bass [double_bass]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Doppeldeckerbus / double decker bus [double_decker_bus]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols
+
+Drachenfrucht / dragon fruit [dragon_fruit]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Libelle / dragonfly [dragonfly]
+lorc · CC-BY-3.0
+https://game-icons.net/1x1/lorc/dragonfly.html
+
+Schublade / drawer [drawer]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/drawer.svg
+
+Zirkel / drawing compass [drawing_compass]
+Lucide Contributors · ISC
+https://github.com/lucide-icons/lucide
+
+Kleid / dress [dress]
+skoll · CC-BY-3.0
+https://game-icons.net/1x1/skoll/dress.html
+
+Bohrmaschine / drill [drill]
+Lucide Contributors · ISC
+https://github.com/lucide-icons/lucide
+
+Pipette / dropper [dropper]
+Lucide Contributors · ISC
+https://github.com/lucide-icons/lucide
+
+Trommel / drum [drum]
+Lucide Contributors · ISC
+https://github.com/lucide-icons/lucide
+
+Wäscheständer / drying rack [drying_rack]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Ente / duck [duck]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/duck.html
+
+Hantel / dumbbell [dumbbell]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Latzhose / dungarees [dungarees]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Adler / eagle [eagle]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/eagle-head.html
+
+Ohr / ear [ear]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Ohrenwärmer / earmuffs [earmuffs]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Staffelei / easel [easel]
+caro-asercion · CC-BY-3.0
+https://game-icons.net/1x1/caro-asercion/easel.html
+
+Osterei / easter egg [easter_egg]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/easter-egg.html
+
+Edelweiß / edelweiss [edelweiss]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Aal / eel [eel]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/eel.html
+
+Eierbecher / egg cup [egg_cup]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols
+
+Eierschneider / egg slicer [egg_slicer]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Eierschale / eggshell [eggshell]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Eiffelturm / The Eiffel Tower [eiffel_tower]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/hfg-gmuend/openmoji
+
+Wasserkocher / electric kettle [electric_kettle]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Elefant / elephant [elephant]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/elephant.html
+
+Briefumschlag / envelope [envelope]
+lorc · CC-BY-3.0
+https://game-icons.net/1x1/lorc/envelope.html
+
+Radiergummi / eraser [eraser]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Bagger / excavator [excavator]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Auge / eye [eye]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Brille / eyeglasses [eyeglasses]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Wimpernzange / eyelash curler [eyelash_curler]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols
+
+Gesicht / face [face]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Ventilator / fan [fan]
+Jens Köhler / KritzelGuess · MIT
+KritzelGuess original vector drawing
+
+Gartenzaun / fence [fence]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Fenchelknolle / fennel bulb [fennel_bulb]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols
+
+Farn / fern [fern]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/fern.html
+
+Frettchen / ferret [ferret]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/ferret.svg
+
+Riesenrad / ferris wheel [ferris_wheel]
+Lucide Contributors · ISC
+https://github.com/lucide-icons/lucide
+
+Fidgetspinner / fidget spinner [fidget_spinner]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Feige / fig [fig]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols
+
+Aktenschrank / filing cabinet [filing_cabinet]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/filing_cabinet.svg
+
+Filmprojektor / film projector [film_projector]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/film-projector.html
+
+Finger / finger [finger]
+Dave Gandy · CC-BY-4.0
+https://github.com/FortAwesome/Font-Awesome
+
+Fingerabdruck / fingerprint [fingerprint]
+Paweł Kuna · MIT
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/tabler.json#fingerprint
+
+Tanne / fir tree [fir_tree]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols
+
+Feuerlöscher / fire extinguisher [fire_extinguisher]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Hydrant / fire hydrant [fire_hydrant]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Kamin / fireplace [fireplace]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/fireplace.html
+
+Erste-Hilfe-Koffer / first aid kit [first_aid_kit]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/openmoji.json#first-aid-kit
+
+Fisch / fish [fish]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Angelhaken / fish hook [fish_hook]
+lorc · CC-BY-3.0
+https://game-icons.net/1x1/lorc/fishing-hook.html
+
+Angelrute / fishing pole [fishing_pole]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/openmoji.json#fishing-pole
+
+Fahne / flag [flag]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Flamingo / flamingo [flamingo]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/flamingo.html
+
+Taschenlampe / flashlight [flashlight]
+Lucide Contributors · ISC
+https://github.com/lucide-icons/lucide
+
+Flipflops / flip flops [flip_flops]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Stehlampe / floor lamp [floor_lamp]
+Lucide Contributors · ISC
+https://github.com/lucide-icons/lucide
+
+Diskette / floppy disk [floppy_disk]
+Dave Gandy · CC-BY-4.0
+https://github.com/FortAwesome/Font-Awesome
+
+Blume / flower [flower]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Blumentopf / flower pot [flower_pot]
+lorc · CC-BY-3.0
+https://game-icons.net/1x1/lorc/flower-pot.html
+
+Fliegenklatsche / fly swatter [fly_swatter]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Paravent / folding screen [folding_screen]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Footballhelm / football helmet [football_helmet]
+Lucide Contributors · ISC
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/lucide.json#football-helmet
+
+Fußabdruck / footprint [footprint]
+lorc · CC-BY-3.0
+https://game-icons.net/1x1/lorc/footprint.html
+
+Gabel / fork [fork]
+Jens Köhler / KritzelGuess · MIT
+KritzelGuess original vector drawing
+
+Gabelstapler / forklift [forklift]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Brunnen / fountain [fountain]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Fuchs / fox [fox]
+caro-asercion · CC-BY-3.0
+https://game-icons.net/1x1/caro-asercion/fox.html
+
+Gefriertruhe / freezer [freezer]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/freezer.svg
+
+Pommes / french fries [french_fries]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/french-fries.html
+
+Waldhorn / french horn [french_horn]
+caro-asercion · CC-BY-3.0
+https://game-icons.net/1x1/caro-asercion/french-horn.html
+
+French Press / french press [french_press]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/hfg-gmuend/openmoji
+
+Frisbee / frisbee [frisbee]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/frisbee.html
+
+Frosch / frog [frog]
+lorc · CC-BY-3.0
+https://game-icons.net/1x1/lorc/frog.html
+
+Pfanne / frying pan [frying_pan]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols
+
+Trichter / funnel [funnel]
+Lucide Contributors · ISC
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/lucide.json#funnel
+
+Schmelzofen / furnace [furnace]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/furnace.html
+
+Spielkonsole / game console [game_console]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/game-console.html
+
+Müllwagen / garbage truck [garbage_truck]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Gartenzwerg / garden gnome [garden_gnome]
+cathelineau · CC-BY-3.0
+https://game-icons.net/1x1/cathelineau/bad-gnome.html
+
+Gartenschlauch / garden hose [garden_hose]
+Jens Köhler / KritzelGuess · MIT
+KritzelGuess original vector drawing
+
+Pflanzkelle / garden trowel [garden_trowel]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols
+
+Wasserspeier / gargoyle [gargoyle]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/gargoyle.html
+
+Knoblauch / garlic [garlic]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/garlic.html
+
+Gasometer / gas holder [gas_holder]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Gasmaske / gas mask [gas_mask]
+skoll · CC-BY-3.0
+https://game-icons.net/1x1/skoll/gas-mask.html
+
+Tor / gate [gate]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/gate.html
+
+Zahnrad / gear [gear]
+Dave Gandy · CC-BY-4.0
+https://github.com/FortAwesome/Font-Awesome
+
+Gecko / gecko [gecko]
+lorc · CC-BY-3.0
+https://game-icons.net/1x1/lorc/gecko.html
+
+Gespenst / ghost [ghost]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Geschenk / gift [gift]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Lebkuchenherz / gingerbread heart [gingerbread_heart]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Lebkuchenmann / gingerbread man [gingerbread_man]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/gingerbread-man.html
+
+Giraffe / giraffe [giraffe]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/hfg-gmuend/openmoji
+
+Gletscher / glacier [glacier]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Segelflugzeug / glider airplane [glider_airplane]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Handschuh / glove [glove]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/gloves.html
+
+Klebestift / glue stick [glue_stick]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols
+
+Gokart / go kart [go_kart]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Ziege / goat [goat]
+skoll · CC-BY-3.0
+https://game-icons.net/1x1/skoll/goat.html
+
+Schutzbrille / goggles [goggles]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/openmoji.json#goggles
+
+Goldfisch / goldfish [goldfish]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/goldfish.svg
+
+Golfschläger / golf club [golf_club]
+Jens Köhler / KritzelGuess · MIT
+KritzelGuess original vector drawing
+
+Gondelboot / gondola boat [gondola_boat]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Gong / gong [gong]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/gong.html
+
+Gans / goose [goose]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/goose.html
+
+Gorilla / gorilla [gorilla]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/gorilla.html
+
+Konzertflügel / grand piano [grand_piano]
+caro-asercion · CC-BY-3.0
+https://game-icons.net/1x1/caro-asercion/grand-piano.html
+
+Standuhr / grandfather clock [grandfather_clock]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Weintrauben / grapes [grapes]
+lorc · CC-BY-3.0
+https://game-icons.net/1x1/lorc/grapes.html
+
+Chinesische Mauer / The Great Wall of China [great_wall_of_china]
+Jens Köhler / KritzelGuess · MIT
+KritzelGuess original vector drawing
+
+Gewächshaus / greenhouse [greenhouse]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/greenhouse.html
+
+Greif / griffin [griffin]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/griffin-symbol.html
+
+Scherzbrille mit Nase / groucho glasses [groucho_glasses]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Meerschweinchen / guinea pig [guinea_pig]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/guinea_pig.svg
+
+Gitarre / guitar [guitar]
+Jens Köhler / KritzelGuess · MIT
+KritzelGuess original vector drawing
+
+Haferl / bavarian ceramic mug [haferl]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Föhn / hair dryer [hair_dryer]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols
+
+Haarbürste / hairbrush [hairbrush]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/hairbrush.svg
+
+Haarspray / hairspray [hairspray]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/hairspray.svg
+
+Hamburger / hamburger [hamburger]
+Lucide Contributors · ISC
+https://github.com/lucide-icons/lucide
+
+Hammer / hammer [hammer]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Hammerhai / hammerhead shark [hammerhead_shark]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Hängematte / hammock [hammock]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Hamster / hamster [hamster]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/hfg-gmuend/openmoji
+
+Hand / hand [hand]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Handrührgerät / hand mixer [hand_mixer]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Hobel / hand plane [hand_plane]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols
+
+Sackkarre / hand truck [hand_truck]
+Lucide Contributors · ISC
+https://github.com/lucide-icons/lucide
+
+Handtasche / handbag [handbag]
+Lucide Contributors · ISC
+https://github.com/lucide-icons/lucide
+
+Draisine / handcar [handcar]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Hängegleiter / hang glider [hang_glider]
+skoll · CC-BY-3.0
+https://game-icons.net/1x1/skoll/hang-glider.html
+
+Kleiderbügel / hanger [hanger]
+Paweł Kuna · MIT
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/tabler.json#hanger
+
+Mundharmonika / harmonica [harmonica]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Harfe / harp [harp]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/harp.html
+
+Harpune / harpoon [harpoon]
+lorc · CC-BY-3.0
+https://game-icons.net/1x1/lorc/harpoon-trident.html
+
+Hut / hat [hat]
+lorc · CC-BY-3.0
+https://game-icons.net/1x1/lorc/top-hat.html
+
+Kopfhörer / headphones [headphones]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Hörgerät / hearing aid [hearing_aid]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/openmoji.json#ear-with-hearing-aid
+
+Igel / hedgehog [hedgehog]
+caro-asercion · CC-BY-3.0
+https://game-icons.net/1x1/caro-asercion/hedgehog.html
+
+Hubschrauber / helicopter [helicopter]
+Jens Köhler / KritzelGuess · MIT
+KritzelGuess original vector drawing
+
+Fahrradhelm / helmet [helmet]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/openmoji.json#bicycle-helmet
+
+Hochstuhl / high chair [high_chair]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols
+
+Steckenpferd / hobby horse [hobby_horse]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Eishockeypuck / hockey puck [hockey_puck]
+Dave Gandy · CC-BY-4.0
+https://github.com/FortAwesome/Font-Awesome
+
+Hockeyschläger / hockey stick [hockey_stick]
+Lucide Contributors · ISC
+https://github.com/lucide-icons/lucide
+
+Hacke / hoe [hoe]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols
+
+Locher / hole punch [hole_punch]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols
+
+Honigwabe / honeycomb [honeycomb]
+lorc · CC-BY-3.0
+https://game-icons.net/1x1/lorc/honeycomb.html
+
+Kapuzenpullover / hoodie [hoodie]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/hoodie.html
+
+Wiedehopf / hoopoe [hoopoe]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Reck / horizontal bar [horizontal_bar]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Pferd / horse [horse]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Hufeisen / horseshoe [horseshoe]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Schlauchwagen / hose reel cart [hose_reel_cart]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Heißluftballon / hot air balloon [hot_air_balloon]
+Lucide Contributors · ISC
+https://github.com/lucide-icons/lucide
+
+Heiße Schokolade / hot chocolate [hot_chocolate]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/hot_chocolate.svg
+
+Hotdog / hot dog [hot_dog]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/hot-dog.html
+
+Heißklebepistole / hot glue gun [hot_glue_gun]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Whirlpool / hot tub [hot_tub]
+Dave Gandy · CC-BY-4.0
+https://github.com/FortAwesome/Font-Awesome
+
+Sanduhr / hourglass [hourglass]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Haus / house [house]
+Lucide Contributors · ISC
+https://github.com/lucide-icons/lucide
+
+Topfpflanze / house plant [house_plant]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Stubenfliege / housefly [housefly]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/hfg-gmuend/openmoji
+
+Luftkissenboot / hovercraft [hovercraft]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Hula-Hoop-Reifen / hula hoop [hula_hoop]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Luftbefeuchter / humidifier [humidifier]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Kolibri / hummingbird [hummingbird]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/hummingbird.html
+
+Trinkrucksack / hydration pack [hydration_pack]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Tragflügelboot / hydrofoil [hydrofoil]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Steinbock / ibex [ibex]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Ibis / ibis [ibis]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/ibis.html
+
+Eispickel / ice axe [ice_axe]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Eiswaffel / ice cream cone [ice_cream_cone]
+Lucide Contributors · ISC
+https://github.com/lucide-icons/lucide
+
+Eiswürfel / ice cube [ice_cube]
+lorc · CC-BY-3.0
+https://game-icons.net/1x1/lorc/ice-cube.html
+
+Iglu / igloo [igloo]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/igloo.html
+
+Leguan / iguana [iguana]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Brutkasten / incubator [incubator]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/incubator.html
+
+Inhalator / inhaler [inhaler]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/inhaler.svg
+
+Sofortbildkamera / instant camera [instant_camera]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Bügeleisen / iron [iron]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols
+
+Bügelbrett / ironing board [ironing_board]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols
+
+Infusionsständer / iv stand [iv_stand]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Springteufel / jack in the box [jack_in_the_box]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols
+
+Jacke / jacket [jacket]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Presslufthammer / jackhammer [jackhammer]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Marmelade / jam [jam]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/jam.svg
+
+Honigglas / jar of honey [jar_of_honey]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols
+
+Jeans / jeans [jeans]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/jeans.svg
+
+Qualle / jellyfish [jellyfish]
+lorc · CC-BY-3.0
+https://game-icons.net/1x1/lorc/jellyfish.html
+
+Jetski / jet ski [jet_ski]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Joystick / joystick [joystick]
+Lucide Contributors · ISC
+https://github.com/lucide-icons/lucide
+
+Känguru / kangaroo [kangaroo]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/kangaroo.html
+
+Schlüssel / key [key]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Tastatur / keyboard [keyboard]
+Jens Köhler / KritzelGuess · MIT
+KritzelGuess original vector drawing
+
+Tretroller / kick scooter [kick_scooter]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/kick-scooter.html
+
+Kimono / kimono [kimono]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/kimono.html
+
+Eisvogel / kingfisher [kingfisher]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Papierdrachen / kite [kite]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/kite.html
+
+Kiwi-Vogel / kiwi bird [kiwi_bird]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/kiwi-bird.html
+
+Messer / knife [knife]
+Jens Köhler / KritzelGuess · MIT
+KritzelGuess original vector drawing
+
+Ritter / knight [knight]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Koala / koala [koala]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/koala.html
+
+Krampus / krampus [krampus]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Laborkittel / lab coat [lab_coat]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/openmoji.json#lab-coat
+
+Laborkolben / laboratory flask [laboratory_flask]
+Lucide Contributors · ISC
+https://github.com/lucide-icons/lucide
+
+Lacrosseschläger / lacrosse stick [lacrosse_stick]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/hfg-gmuend/openmoji
+
+Leiter / ladder [ladder]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Schöpfkelle / ladle [ladle]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Marienkäfer / ladybug [ladybug]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/ladybug.html
+
+Lampenschirm / lampshade [lampshade]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/lampshade.svg
+
+Kescher / landing net [landing_net]
+lorc · CC-BY-3.0
+https://game-icons.net/1x1/lorc/fishing-net.html
+
+Laterne / lantern [lantern]
+lorc · CC-BY-3.0
+https://game-icons.net/1x1/lorc/lantern.html
+
+Laptop / laptop [laptop]
+Jens Köhler / KritzelGuess · MIT
+KritzelGuess original vector drawing
+
+Wäschekorb / laundry basket [laundry_basket]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols
+
+Rasensprenger / lawn sprinkler [lawn_sprinkler]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Torte / layer cake [layer_cake]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/hfg-gmuend/openmoji
+
+Blatt / leaf [leaf]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Laubbläser / leaf blower [leaf_blower]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Rednerpult / lectern [lectern]
+Lucide Contributors · ISC
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/lucide.json#lectern
+
+Lederhose / lederhosen [lederhosen]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Bein / leg [leg]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/leg.html
+
+Zitrone / lemon [lemon]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Leopard / leopard [leopard]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/leopard.svg
+
+Schwimmweste / life jacket [life_jacket]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/life-jacket.html
+
+Glühbirne / light bulb [light_bulb]
+lorc · CC-BY-3.0
+https://game-icons.net/1x1/lorc/light-bulb.html
+
+Leuchtturm / lighthouse [lighthouse]
+Lucide Contributors · ISC
+https://github.com/lucide-icons/lucide
+
+Blitz / lightning [lightning]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Lippenstift / lipstick [lipstick]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/lipstick.html
+
+Lama / llama [llama]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/openmoji.json#llama
+
+Hummer / lobster [lobster]
+Jens Köhler / KritzelGuess · MIT
+KritzelGuess original vector drawing
+
+Lutscher / lollipop [lollipop]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Lautsprecher / loudspeaker [loudspeaker]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/hfg-gmuend/openmoji
+
+Mondlandefähre / lunar module [lunar_module]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/lunar-module.html
+
+Mondfahrzeug / lunar rover [lunar_rover]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Lunge / lungs [lungs]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Leier / lyre [lyre]
+lorc · CC-BY-3.0
+https://game-icons.net/1x1/lorc/lyre.html
+
+Zauberstab / magic wand [magic_wand]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/hfg-gmuend/openmoji
+
+Magnet / magnet [magnet]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Lupe / magnifying glass [magnifying_glass]
+lorc · CC-BY-3.0
+https://game-icons.net/1x1/lorc/magnifying-glass.html
+
+Briefkasten / mailbox [mailbox]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Maracas / maracas [maracas]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/maracas.html
+
+Kugelbahn / marble run [marble_run]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Marionette / marionette [marionette]
+lorc · CC-BY-3.0
+https://game-icons.net/1x1/lorc/puppet.html
+
+Filzstift / marker [marker]
+Dave Gandy · CC-BY-4.0
+https://github.com/FortAwesome/Font-Awesome
+
+Murmeltier / marmot [marmot]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Marshmallow am Stock / marshmallow on stick [marshmallow_on_stick]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Wimperntusche / mascara [mascara]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/mascara.svg
+
+Maya-Stufenpyramide / Mayan step pyramid [mayan_pyramid]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/mayan-pyramid.html
+
+Maibaum / maypole [maypole]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Fleischwolf / meat grinder [meat_grinder]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/manual-meat-grinder.html
+
+Medaille / medal [medal]
+Lucide Contributors · ISC
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/lucide.json#medal
+
+Megafon / megaphone [megaphone]
+Lucide Contributors · ISC
+https://github.com/lucide-icons/lucide
+
+Metronom / metronome [metronome]
+Lucide Contributors · ISC
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/lucide.json#metronome
+
+Mikrofon / microphone [microphone]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Mikrowelle / microwave [microwave]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Minigolfbahn / mini golf course [mini_golf_course]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Minotaurus / minotaur [minotaur]
+lorc · CC-BY-3.0
+https://game-icons.net/1x1/lorc/minotaur.html
+
+Mistelzweig / mistletoe [mistletoe]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/mistletoe.svg
+
+Moai-Statue / Moai statue [moai]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/openmoji.json#moai
+
+Espressokanne / moka pot [moka_pot]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/moka-pot.html
+
+Mona Lisa / The Mona Lisa [mona_lisa]
+Jens Köhler / KritzelGuess · MIT
+KritzelGuess original vector drawing
+
+Affe / monkey [monkey]
+lorc · CC-BY-3.0
+https://game-icons.net/1x1/lorc/monkey.html
+
+Monokel / monocle [monocle]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/hfg-gmuend/openmoji
+
+Mond / moon [moon]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Mörser mit Stößel / mortar and pestle [mortar_and_pestle]
+skoll · CC-BY-3.0
+https://game-icons.net/1x1/skoll/pestle-mortar.html
+
+Stechmücke / mosquito [mosquito]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/hfg-gmuend/openmoji
+
+Motte / moth [moth]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/moth.svg
+
+Motorroller / motor scooter [motor_scooter]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/hfg-gmuend/openmoji
+
+Motorrad / motorcycle [motorcycle]
+Jens Köhler / KritzelGuess · MIT
+KritzelGuess original vector drawing
+
+Berg / mountain [mountain]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Maus (Tier) / mouse [mouse]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/mouse.html
+
+Mausefalle / mousetrap [mousetrap]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/hfg-gmuend/openmoji
+
+Schnurrbart / moustache [moustache]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Mund / mouth [mouth]
+Lucide Contributors · ISC
+https://github.com/lucide-icons/lucide
+
+Muffin / muffin [muffin]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Multimeter / multimeter [multimeter]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Multitool / multitool [multitool]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Pilz / mushroom [mushroom]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Notenständer / music stand [music_stand]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Miesmuschel / mussel [mussel]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/mussel.html
+
+Nagel / nail [nail]
+Jens Köhler / KritzelGuess · MIT
+KritzelGuess original vector drawing
+
+Nagelknipser / nail clipper [nail_clipper]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols
+
+Nagelfeile / nail file [nail_file]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/nail_file.svg
+
+Nagellack / nail polish [nail_polish]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/nail_polish.svg
+
+Nautilus / nautilus [nautilus]
+faithtoken · CC-BY-3.0
+https://game-icons.net/1x1/faithtoken/nautilus-shell.html
+
+Newtonpendel / newtons cradle [newtons_cradle]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Oase / oasis [oasis]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/oasis.html
+
+Obelisk / obelisk [obelisk]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/obelisk.html
+
+Observatorium / observatory [observatory]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/observatory.html
+
+Okarina / ocarina [ocarina]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/ocarina.html
+
+Meer / ocean [ocean]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Oktopus / octopus [octopus]
+Jens Köhler / KritzelGuess · MIT
+KritzelGuess original vector drawing
+
+Schreibtischstuhl / office chair [office_chair]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/office-chair.html
+
+Bohrinsel / oil rig [oil_rig]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/oil-rig.html
+
+Zwiebel / onion [onion]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/hfg-gmuend/openmoji
+
+Orchidee / orchid [orchid]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Origamifigur / origami [origami]
+Lucide Contributors · ISC
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/lucide.json#origami
+
+Oszilloskop / oscilloscope [oscilloscope]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Strauß / ostrich [ostrich]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/ostrich.html
+
+Otter / otter [otter]
+Dave Gandy · CC-BY-4.0
+https://github.com/FortAwesome/Font-Awesome
+
+Backofen / oven [oven]
+Jens Köhler / KritzelGuess · MIT
+KritzelGuess original vector drawing
+
+Eule / owl [owl]
+lorc · CC-BY-3.0
+https://game-icons.net/1x1/lorc/owl.html
+
+Auster / oyster [oyster]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/oyster.html
+
+Schaufelraddampfer / paddle steamer [paddle_steamer]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/paddle-steamer.html
+
+Pagode / pagoda [pagoda]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/pagoda.html
+
+Farbpalette / paint palette [paint_palette]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/palette.html
+
+Palme / palm tree [palm_tree]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/palm-tree.html
+
+Panflöte / pan flute [pan_flute]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/pan-flute.html
+
+Panda / panda [panda]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/hfg-gmuend/openmoji
+
+Schuppentier / pangolin [pangolin]
+caro-asercion · CC-BY-3.0
+https://game-icons.net/1x1/caro-asercion/pangolin.html
+
+Hose / pants [pants]
+lucasms · CC-BY-3.0
+https://game-icons.net/1x1/lucasms/trousers.html
+
+Büroklammer / paper clip [paper_clip]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/paper-clip.html
+
+Fallschirm / parachute [parachute]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Barren / parallel bars [parallel_bars]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Papagei / parrot [parrot]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/hfg-gmuend/openmoji
+
+Reisepass / passport [passport]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/passport.html
+
+Erbsenschote / pea pod [pea_pod]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/hfg-gmuend/openmoji
+
+Pfirsich / peach [peach]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/peach.html
+
+Pfau / peacock [peacock]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/hfg-gmuend/openmoji
+
+Erdnuss / peanut [peanut]
+rihlsul · CC-BY-3.0
+https://game-icons.net/1x1/rihlsul/peanut.html
+
+Erdnussbutter / peanut butter [peanut_butter]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/peanut_butter.svg
+
+Birne / pear [pear]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/pear.html
+
+Pekannuss / pecan [pecan]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/pecan.svg
+
+Tretboot / pedal boat [pedal_boat]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Pegasus / pegasus [pegasus]
+skoll · CC-BY-3.0
+https://game-icons.net/1x1/skoll/pegasus.html
+
+Pelikan / pelican [pelican]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols
+
+Pendel / pendulum [pendulum]
+Paweł Kuna · MIT
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/tabler.json#pendulum
+
+Pinguin / penguin [penguin]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/penguin.html
+
+Wimpel / pennant [pennant]
+Paweł Kuna · MIT
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/tabler.json#pennant
+
+Hochrad / penny farthing [penny_farthing]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Pfeffermühle / pepper mill [pepper_mill]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/pepper_mill.svg
+
+Parfümflakon / perfume bottle [perfume_bottle]
+Lucide Contributors · ISC
+https://github.com/lucide-icons/lucide
+
+Pergola / pergola [pergola]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Periskop / periscope [periscope]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/periscope.html
+
+Phönix / phoenix [phoenix]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/hfg-gmuend/openmoji
+
+Klavier / piano [piano]
+Jens Köhler / KritzelGuess · MIT
+KritzelGuess original vector drawing
+
+Pick-up / pickup truck [pickup_truck]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/hfg-gmuend/openmoji
+
+Bilderrahmen / picture frame [picture_frame]
+Jens Köhler / KritzelGuess · MIT
+KritzelGuess original vector drawing
+
+Schwein / pig [pig]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Taube / pigeon [pigeon]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/openmoji.json#pigeon
+
+Sparschwein / piggy bank [piggy_bank]
+Lucide Contributors · ISC
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/lucide.json#piggy-bank
+
+Tablette / pill [pill]
+Lucide Contributors · ISC
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/lucide.json#pill
+
+Kissen / pillow [pillow]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Kneifzange / pincers [pincers]
+lorc · CC-BY-3.0
+https://game-icons.net/1x1/lorc/pincers.html
+
+Tannenzapfen / pine cone [pine_cone]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols
+
+Ananas / pineapple [pineapple]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/pineapple.html
+
+Kirchenorgel / pipe organ [pipe_organ]
+caro-asercion · CC-BY-3.0
+https://game-icons.net/1x1/caro-asercion/pipe-organ.html
+
+Rohrzange / pipe wrench [pipe_wrench]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Spritzbeutel / piping bag [piping_bag]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Mistgabel / pitchfork [pitchfork]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/pitchfork.html
+
+Pizza / pizza [pizza]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/pizza.svg
+
+Planetarium / planetarium [planetarium]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Teller / plate [plate]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols
+
+Schnabeltier / platypus [platypus]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Rutsche / playground slide [playground_slide]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/hfg-gmuend/openmoji
+
+Zange / pliers [pliers]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols
+
+Pflaume / plum [plum]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/plum.svg
+
+Taschenmesser / pocket knife [pocket_knife]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/swiss-army-knife.html
+
+Taschenuhr / pocket watch [pocket_watch]
+skoll · CC-BY-3.0
+https://game-icons.net/1x1/skoll/pocket-watch.html
+
+Eisbär / polar bear [polar_bear]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/polar_bear.svg
+
+Polizeiauto / police car [police_car]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/police-car.html
+
+Poloshirt / polo shirt [polo_shirt]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/polo-shirt.html
+
+Popcorn / popcorn [popcorn]
+Lucide Contributors · ISC
+https://github.com/lucide-icons/lucide
+
+Eis am Stiel / popsicle [popsicle]
+Lucide Contributors · ISC
+https://github.com/lucide-icons/lucide
+
+Stachelschwein / porcupine [porcupine]
+caro-asercion · CC-BY-3.0
+https://game-icons.net/1x1/caro-asercion/porcupine.html
+
+Postkarte / postcard [postcard]
+Jens Köhler / KritzelGuess · MIT
+KritzelGuess original vector drawing
+
+Kartoffel / potato [potato]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/potato.html
+
+Kartoffelstampfer / potato masher [potato_masher]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols
+
+Kartoffelpresse / potato ricer [potato_ricer]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Steckdose / power outlet [power_outlet]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Netzstecker / power plug [power_plug]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/hfg-gmuend/openmoji
+
+Schnellkochtopf / pressure cooker [pressure_cooker]
+caro-asercion · CC-BY-3.0
+https://game-icons.net/1x1/caro-asercion/pressure-cooker.html
+
+Brezel / pretzel [pretzel]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/pretzel.html
+
+Drucker / printer [printer]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Prisma / prism [prism]
+Paweł Kuna · MIT
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/tabler.json#prism
+
+Prozessionsfahne / processional banner [processional_banner]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/vertical-banner.html
+
+Winkelmesser / protractor [protractor]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Gartenschere / pruning shears [pruning_shears]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/gardening-shears.html
+
+Kugelfisch / pufferfish [pufferfish]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/hfg-gmuend/openmoji
+
+Papageientaucher / puffin [puffin]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols
+
+Flaschenzug / pulley block [pulley_block]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/pulley-hook.html
+
+Kürbis / pumpkin [pumpkin]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/pumpkin.html
+
+Puzzleteil / puzzle piece [puzzle_piece]
+Dave Gandy · CC-BY-4.0
+https://github.com/FortAwesome/Font-Awesome
+
+Pyramide / pyramid [pyramid]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Quad / quad bike [quad_bike]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Federkiel / quill pen [quill_pen]
+lorc · CC-BY-3.0
+https://game-icons.net/1x1/lorc/quill.html
+
+Hase / rabbit [rabbit]
+Lucide Contributors · ISC
+https://github.com/lucide-icons/lucide
+
+Waschbär / raccoon [raccoon]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/hfg-gmuend/openmoji
+
+Rennwagen / race car [race_car]
+skoll · CC-BY-3.0
+https://game-icons.net/1x1/skoll/race-car.html
+
+Raclette-Grill / raclette grill [raclette_grill]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Heizkörper / radiator [radiator]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Radio / radio [radio]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Radieschen / radish [radish]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols
+
+Radi-Spirale / radish spiral [radish_spiral]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Floß / raft [raft]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/raft.html
+
+Regentonne / rain barrel [rain_barrel]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Regenponcho / rain poncho [rain_poncho]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/poncho.html
+
+Regenbogen / rainbow [rainbow]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Regentropfen / raindrop [raindrop]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Hochbeet / raised garden bed [raised_garden_bed]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Rechen / rake [rake]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/rake.html
+
+Widder / ram [ram]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/ram.svg
+
+Himbeere / raspberry [raspberry]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/raspberry.html
+
+Ratte / rat [rat]
+Lucide Contributors · ISC
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/lucide.json#rat
+
+Ravioli / ravioli [ravioli]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols
+
+Rochen / ray fish [ray_fish]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/manta-ray.html
+
+Plattenspieler / record player [record_player]
+Lucide Contributors · ISC
+https://github.com/lucide-icons/lucide
+
+Liegerad / recumbent bicycle [recumbent_bicycle]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Tonbandgerät / reel to reel recorder [reel_to_reel_recorder]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Rentier / reindeer [reindeer]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/reindeer.svg
+
+Drehtür / revolving door [revolving_door]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Nashorn / rhinoceros [rhinoceros]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/hfg-gmuend/openmoji
+
+Rikscha / rickshaw [rickshaw]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/hfg-gmuend/openmoji
+
+Gewehr / rifle [rifle]
+Jens Köhler / KritzelGuess · MIT
+KritzelGuess original vector drawing
+
+Ringlicht / ring light [ring_light]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Straßenwalze / road roller [road_roller]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Roboter / robot [robot]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Felsbogen / rock arch [rock_arch]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Schaukelstuhl / rocking chair [rocking_chair]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Schaukelpferd / rocking horse [rocking_horse]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Achterbahn / roller coaster [roller_coaster]
+Lucide Contributors · ISC
+https://github.com/lucide-icons/lucide
+
+Rollschuhe / roller skates [roller_skates]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Ruderboot / rowboat [rowboat]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols
+
+Gummihuhn / rubber chicken [rubber_chicken]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Zauberwürfel / rubiks cube [rubiks_cube]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Sattel / saddle [saddle]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/saddle.svg
+
+Tresor / safe [safe]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Segelboot / sailboat [sailboat]
+Jens Köhler / KritzelGuess · MIT
+KritzelGuess original vector drawing
+
+Salatschleuder / salad spinner [salad_spinner]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Salamander / salamander [salamander]
+lorc · CC-BY-3.0
+https://game-icons.net/1x1/lorc/salamander.html
+
+Böllerkanone / salute cannon [salute_cannon]
+lorc · CC-BY-3.0
+https://game-icons.net/1x1/lorc/cannon.html
+
+Sandale / sandal [sandal]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/sandal.html
+
+Sarkophag / sarcophagus [sarcophagus]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/sarcophagus.html
+
+Satellit / satellite [satellite]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/satellite.svg
+
+Wurst / sausage [sausage]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Säge / saw [saw]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/hfg-gmuend/openmoji
+
+Saxofon / saxophone [saxophone]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/saxophone.html
+
+Waage / scales [scales]
+lorc · CC-BY-3.0
+https://game-icons.net/1x1/lorc/scales.html
+
+Jakobsmuschel / scallop [scallop]
+lorc · CC-BY-3.0
+https://game-icons.net/1x1/lorc/scallop.html
+
+Skalpell / scalpel [scalpel]
+lorc · CC-BY-3.0
+https://game-icons.net/1x1/lorc/scalpel.html
+
+Schultasche / school satchel [school_satchel]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/school-bag.html
+
+Schuhplattler / schuhplattler dancer [schuhplattler_dancer]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Schere / scissors [scissors]
+Jens Köhler / KritzelGuess · MIT
+KritzelGuess original vector drawing
+
+Anzeigetafel / scoreboard [scoreboard]
+Paweł Kuna · MIT
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/tabler.json#scoreboard
+
+Sense / scythe [scythe]
+lorc · CC-BY-3.0
+https://game-icons.net/1x1/lorc/scythe.html
+
+Möwe / seagull [seagull]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/seagull.html
+
+Seepferdchen / seahorse [seahorse]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/seahorse.html
+
+Robbe / seal [seal]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/hfg-gmuend/openmoji
+
+Überwachungskamera / security camera [security_camera]
+Lucide Contributors · ISC
+https://github.com/lucide-icons/lucide
+
+Streuwagen / seed spreader [seed_spreader]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Wippe / seesaw [seesaw]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols
+
+Selfiestick / selfie stick [selfie_stick]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Geodreieck / set square [set_square]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Nähmaschine / sewing machine [sewing_machine]
+caro-asercion · CC-BY-3.0
+https://game-icons.net/1x1/caro-asercion/sewing-machine.html
+
+Sextant / sextant [sextant]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/sextant.html
+
+Steckspiel / shape sorter [shape_sorter]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols
+
+Hai / shark [shark]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/hfg-gmuend/openmoji
+
+Schaf / sheep [sheep]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/sheep.html
+
+Schiffsschraube / ship propeller [ship_propeller]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/boat-propeller.html
+
+Steuerrad / ship wheel [ship_wheel]
+Lucide Contributors · ISC
+https://github.com/lucide-icons/lucide
+
+Schaschlikspieß / shish kebab skewer [shish_kebab_skewer]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Schuhregal / shoe rack [shoe_rack]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Einkaufskorb / shopping basket [shopping_basket]
+Lucide Contributors · ISC
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/lucide.json#shopping-basket
+
+Einkaufswagen / shopping cart [shopping_cart]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Shorts / shorts [shorts]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/shorts.html
+
+Schaufel / shovel [shovel]
+Jens Köhler / KritzelGuess · MIT
+KritzelGuess original vector drawing
+
+Garnele / shrimp [shrimp]
+Lucide Contributors · ISC
+https://github.com/lucide-icons/lucide
+
+Sichel / sickle [sickle]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/sickle.html
+
+Silo / silo [silo]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Waschbecken / sink [sink]
+caro-asercion · CC-BY-3.0
+https://game-icons.net/1x1/caro-asercion/sink.html
+
+Skateboard / skateboard [skateboard]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/skateboard.svg
+
+Skelett / skeleton [skeleton]
+skoll · CC-BY-3.0
+https://game-icons.net/1x1/skoll/skeleton.html
+
+Ski / skis [skis]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/skis.html
+
+Totenkopf / skull [skull]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Stinktier / skunk [skunk]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/hfg-gmuend/openmoji
+
+Wolkenkratzer / skyscraper [skyscraper]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Schlitten / sled [sled]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/hfg-gmuend/openmoji
+
+Schlafmaske / sleep mask [sleep_mask]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Rechenschieber / slide rule [slide_rule]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Spielautomat / slot machine [slot_machine]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/openmoji.json#slot-machine
+
+Smartphone / smartphone [smartphone]
+Lucide Contributors · ISC
+https://github.com/lucide-icons/lucide
+
+Smiley / smiley face [smiley_face]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Schnecke / snail [snail]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Schlange / snake [snake]
+lorc · CC-BY-3.0
+https://game-icons.net/1x1/lorc/snake.html
+
+Turnschuh / sneaker [sneaker]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/hfg-gmuend/openmoji
+
+Schnorchel / snorkel [snorkel]
+sbed · CC-BY-3.0
+https://game-icons.net/1x1/sbed/snorkel.html
+
+Schneekugel / snow globe [snow_globe]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Snowboard / snowboard [snowboard]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/snowboard.html
+
+Schneeflocke / snowflake [snowflake]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Schneemann / snowman [snowman]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Schneemobil / snowmobile [snowmobile]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Seifenspender / soap dispenser [soap_dispenser]
+Lucide Contributors · ISC
+https://github.com/lucide-icons/lucide
+
+Fußball / soccer ball [soccer_ball]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/soccer-ball.html
+
+Socke / sock [sock]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Solarpanel / solar panel [solar_panel]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Sombrero / sombrero [sombrero]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/sombrero.html
+
+Raumfähre / space shuttle [space_shuttle]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/space-shuttle.html
+
+Spaten / spade [spade]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Zündkerze / spark plug [spark_plug]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/spark-plug.html
+
+Motorboot / speedboat [speedboat]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Tachometer / speedometer [speedometer]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/speedometer.html
+
+Zauberbuch / spell book [spell_book]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/spell-book.html
+
+Sphinx / sphinx [sphinx]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/egyptian-sphinx.html
+
+Spinne / spider [spider]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Spinnennetz / spider web [spider_web]
+lorc · CC-BY-3.0
+https://game-icons.net/1x1/lorc/spider-web.html
+
+Kreisel / spinning top [spinning_top]
+skoll · CC-BY-3.0
+https://game-icons.net/1x1/skoll/spinning-top.html
+
+Wasserwaage / spirit level [spirit_level]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Schwamm / sponge [sponge]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/sponge.svg
+
+Garnrolle / spool [spool]
+Lucide Contributors · ISC
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/lucide.json#spool
+
+Löffel / spoon [spoon]
+lorc · CC-BY-3.0
+https://game-icons.net/1x1/lorc/spoon.html
+
+Springform / springform pan [springform_pan]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Squashschläger / squash racket [squash_racket]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Kalmar / squid [squid]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/openmoji.json#squid
+
+Eichhörnchen / squirrel [squirrel]
+Lucide Contributors · ISC
+https://github.com/lucide-icons/lucide
+
+Hirschkäfer / stag beetle [stag_beetle]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Treppe / stairs [stairs]
+Jens Köhler / KritzelGuess · MIT
+KritzelGuess original vector drawing
+
+Tackerpistole / staple gun [staple_gun]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Tacker / stapler [stapler]
+caro-asercion · CC-BY-3.0
+https://game-icons.net/1x1/caro-asercion/stapler.html
+
+Stern / star [star]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Seestern / starfish [starfish]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols
+
+Dampfmaschine / steam engine [steam_engine]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Dampflokomotive / steam locomotive [steam_locomotive]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/steam-locomotive.html
+
+Lenkrad / steering wheel [steering_wheel]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Stereoanlage / stereo [stereo_system]
+Jens Köhler / KritzelGuess · MIT
+KritzelGuess original vector drawing
+
+Stethoskop / stethoscope [stethoscope]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Wundnaht / stitches [stitches]
+Jens Köhler / KritzelGuess · MIT
+KritzelGuess original vector drawing
+
+Magen / stomach [stomach]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/stomach.svg
+
+Hocker / stool [stool]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/stool.svg
+
+Stoppschild / stop sign [stop_sign]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/stop-sign.html
+
+Stoppuhr / stopwatch [stopwatch]
+Paweł Kuna · MIT
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/tabler.json#stopwatch
+
+Storch / stork [stork]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Herd / stove [stove]
+Jens Köhler / KritzelGuess · MIT
+KritzelGuess original vector drawing
+
+Erdbeere / strawberry [strawberry]
+Jens Köhler / KritzelGuess · MIT
+KritzelGuess original vector drawing
+
+Kehrmaschine / street sweeper [street_sweeper]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Straßenlaterne / streetlight [streetlight]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/street-light.html
+
+Trage / stretcher [stretcher]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/hfg-gmuend/openmoji
+
+Stupa / stupa [stupa]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/openmoji.json#stupa
+
+U-Boot / submarine [submarine]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+U-Bahn / subway [subway]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/openmoji.json#metro
+
+Koffer / suitcase [suitcase]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/suitcase.html
+
+Gipfelkreuz / summit cross [summit_cross]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Sonne / sun [sun]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Sonnenblume / sunflower [sunflower]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/sunflower.html
+
+Surfbrett / surfboard [surfboard]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/surf-board.html
+
+Hängebrücke / suspension bridge [suspension_bridge]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/suspension-bridge.html
+
+Schwan / swan [swan]
+lorc · CC-BY-3.0
+https://game-icons.net/1x1/lorc/swan.html
+
+Pullover / sweater [sweater]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols
+
+Schwimmbecken / pool [swimming_pool]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Badeanzug / swimsuit [swimsuit]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/hfg-gmuend/openmoji
+
+Schaukel / swing [swing]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols
+
+Schwert / sword [sword]
+Lucide Contributors · ISC
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/lucide.json#sword
+
+Schwertfisch / swordfish [swordfish]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Spritze / syringe [syringe]
+Lucide Contributors · ISC
+https://github.com/lucide-icons/lucide
+
+T-Shirt / t-shirt [t_shirt]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/t-shirt.html
+
+Tisch / table [table]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/table.html
+
+Tischtennisplatte / table tennis table [table_tennis_table]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Tamburin / tambourine [tambourine]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/tambourine.html
+
+Tandem / tandem bicycle [tandem_bicycle]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Tanklastwagen / tanker truck [tanker_truck]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Tapir / tapir [tapir]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/tapir.html
+
+Taxi / taxi [taxi]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/taxi.svg
+
+Teekanne / teapot [teapot]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Teddybär / teddy bear [teddy_bear]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/hfg-gmuend/openmoji
+
+Telefon / telephone [telephone]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/hfg-gmuend/openmoji
+
+Teleskop / telescope [telescope]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Fernseher / television [television]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/hfg-gmuend/openmoji
+
+Tempel / temple [temple]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Tennisball / tennis ball [tennis_ball]
+Lucide Contributors · ISC
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/lucide.json#tennis-ball
+
+Tennisschläger / tennis racket [tennis_racket]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/tennis-racket.html
+
+Tipi / tepee [tepee]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/tipi.html
+
+Terrarium / terrarium [terrarium]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Reagenzglas / test tube [test_tube]
+Lucide Contributors · ISC
+https://github.com/lucide-icons/lucide
+
+Thermoskanne / thermos [thermos]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Diadem / tiara [tiara]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/tiara.html
+
+Krawatte / tie [tie]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Kröte / toad [toad]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/toad.svg
+
+Toilette / toilet [toilet]
+Lucide Contributors · ISC
+https://github.com/lucide-icons/lucide
+
+Saugglocke / toilet plunger [toilet_plunger]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Tomate / tomato [tomato]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/tomato.svg
+
+Werkzeugkasten / toolbox [toolbox]
+Lucide Contributors · ISC
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/lucide.json#toolbox
+
+Zahn / tooth [tooth]
+lorc · CC-BY-3.0
+https://game-icons.net/1x1/lorc/tooth.html
+
+Zahnbürste / toothbrush [toothbrush]
+Jens Köhler / KritzelGuess · MIT
+KritzelGuess original vector drawing
+
+Zahnpastatube / toothpaste [toothpaste]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols
+
+Torii-Tor / torii gate [torii]
+Paweł Kuna · MIT
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/tabler.json#torii
+
+Tukan / toucan [toucan]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/toucan.html
+
+Abschleppwagen / tow truck [tow_truck]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/tow-truck.html
+
+Handtuchhalter / towel rack [towel_rack]
+Lucide Contributors · ISC
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/lucide.json#towel-rack
+
+Baukran / tower crane [tower_crane]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Traktor / tractor [tractor]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Hirschfänger / traditional hunting dagger [traditional_hunting_dagger]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Ampel / traffic light [traffic_light]
+Dave Gandy · CC-BY-4.0
+https://github.com/FortAwesome/Font-Awesome
+
+Straßenbahn / tram [tram]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/openmoji.json#tram-car
+
+Trampolin / trampoline [trampoline]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols
+
+Transformator / transformer [transformer]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Querflöte / transverse flute [transverse_flute]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/flute.html
+
+Laufband / treadmill [treadmill]
+Paweł Kuna · MIT
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/tabler.json#treadmill
+
+Notenschlüssel / treble clef [treble_clef]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Baumhaus / tree house [tree_house]
+caro-asercion · CC-BY-3.0
+https://game-icons.net/1x1/caro-asercion/treehouse.html
+
+Rankgitter / trellis [trellis]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Triangel / triangle instrument [triangle_instrument]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Dreirad / tricycle [tricycle]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Dreizack / trident [trident]
+Paweł Kuna · MIT
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/tabler.json#trident
+
+Triumphbogen / triumphal arch [triumphal_arch]
+Dave Gandy · CC-BY-4.0
+https://github.com/FortAwesome/Font-Awesome
+
+Pokal / trophy [trophy]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Lastwagen / truck [truck]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Trompete / trumpet [trumpet]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/trumpet.html
+
+Tuba / tuba [tuba]
+caro-asercion · CC-BY-3.0
+https://game-icons.net/1x1/caro-asercion/tuba.html
+
+Schildkröte / turtle [turtle]
+Lucide Contributors · ISC
+https://github.com/lucide-icons/lucide
+
+Tutu / tutu [tutu]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Schreibmaschine / typewriter [typewriter]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Ufo / ufo [ufo]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Ukulele / ukulele [ukulele]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Regenschirm / umbrella [umbrella]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Schirmständer / umbrella stand [umbrella_stand]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Unterhose / underwear [underwear]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/underwear.html
+
+Einhorn / unicorn [unicorn]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/unicorn.html
+
+Einrad / unicycle [unicycle]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+USB-Stick / usb flash drive [usb_flash_drive]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/usb-key.html
+
+Vampir / vampire [vampire]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/hfg-gmuend/openmoji
+
+Transporter / van [van]
+Lucide Contributors · ISC
+https://github.com/lucide-icons/lucide
+
+Vanilleschote / vanilla pod [vanilla_pod]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Vase / vase [vase]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols
+
+Velociraptor / velociraptor [velociraptor]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/velociraptor.html
+
+Verkaufsautomat / vending machine [vending_machine]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/vending-machine.html
+
+Viadukt / viaduct [viaduct]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Beamer / video projector [video_projector]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Videokassette / videocassette [videocassette]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/openmoji.json#videocassette
+
+Wikingerhelm / viking helmet [viking_helmet]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/viking-helmet.html
+
+Schallplatte / vinyl record [vinyl_record]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Geige / violin [violin]
+zajkonur · CC-BY-3.0
+https://game-icons.net/1x1/zajkonur/violin.html
+
+Volleyball / volleyball [volleyball]
+Lucide Contributors · ISC
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/lucide.json#volleyball
+
+Geier / vulture [vulture]
+lorc · CC-BY-3.0
+https://game-icons.net/1x1/lorc/vulture.html
+
+Waffel / waffle [waffle]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/hfg-gmuend/openmoji
+
+Walkie-Talkie / walkie talkie [walkie_talkie]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/walkie-talkie.html
+
+Geldbörse / wallet [wallet]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Walnuss / walnut [walnut]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/walnut.svg
+
+Walross / walrus [walrus]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols
+
+Kleiderschrank / wardrobe [wardrobe]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols
+
+Waschmaschine / washing machine [washing_machine]
+Lucide Contributors · ISC
+https://github.com/lucide-icons/lucide
+
+Wespe / wasp [wasp]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/wasp.svg
+
+Wespennest / wasp nest [wasp_nest]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Seerose / water lily [water_lily]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/hfg-gmuend/openmoji
+
+Wasserpistole / water pistol [water_pistol]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/hfg-gmuend/openmoji
+
+Wasserpumpe / water pump [water_pump]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/manual-water-pump.html
+
+Wasserfall / waterfall [waterfall]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/waterfall.html
+
+Gießkanne / watering can [watering_can]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/watering-can.html
+
+Wasserrutsche / waterslide [waterslide]
+Jens Köhler / KritzelGuess · MIT
+KritzelGuess original vector drawing
+
+Feldkreuz / wayside cross [wayside_cross]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Wetterhaus / weather house [weather_house]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Webcam / webcam [webcam]
+Lucide Contributors · ISC
+https://github.com/lucide-icons/lucide
+
+Taucheranzug / wetsuit [wetsuit]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Hefeweizenbier im Glas / wheat beer glass [wheat_beer_glass]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Rad / wheel [wheel]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Schubkarre / wheelbarrow [wheelbarrow]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/wheelbarrow.html
+
+Rollstuhl / wheelchair [wheelchair]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Trillerpfeife / whistle [whistle]
+Lucide Contributors · ISC
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/lucide.json#whistle
+
+Weißwurst im Topf / white sausages in tureen [white_sausages_in_tureen]
+KritzelGuess contributors · MIT
+Originalzeichnung für die Fünf-Tipp-Prüfung
+
+WLAN-Router / wifi router [wifi_router]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/wifi-router.html
+
+Wildschwein / wild boar [wild_boar]
+caro-asercion · CC-BY-3.0
+https://game-icons.net/1x1/caro-asercion/boar.html
+
+Windrad / wind turbine [wind_turbine]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/wind-turbine.html
+
+Aufziehmaus / wind up mouse [wind_up_mouse]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Windmühle / windmill [windmill]
+Jens Köhler / KritzelGuess · MIT
+KritzelGuess original vector drawing
+
+Fenster / window [window]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
+Weinglas / wine glass [wine_glass]
+lorc · CC-BY-3.0
+https://game-icons.net/1x1/lorc/wine-glass.html
+
+Flügel / wing [wing]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/wing.svg
+
+Hexe / witch [witch]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols
+
+Zauberkessel / witch cauldron [witch_cauldron]
+darkzaitzev · CC-BY-3.0
+https://game-icons.net/1x1/darkzaitzev/cauldron.html
+
+Wok / wok [wok]
+caro-asercion · CC-BY-3.0
+https://game-icons.net/1x1/caro-asercion/wok.html
+
+Wolf / wolf [wolf]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/wolf.svg
+
+Wolpertinger / wolpertinger [wolpertinger]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Stechbeitel / wood chisel [wood_chisel]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/chisel.html
+
+Specht / woodpecker [woodpecker]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Wurm / worm [worm]
+Lucide Contributors · ISC
+https://github.com/lucide-icons/lucide
+
+Bonbon / wrapped candy [wrapped_candy]
+lorc · CC-BY-3.0
+https://game-icons.net/1x1/lorc/wrapped-sweet.html
+
+Schraubenschlüssel / wrench [wrench]
+Lucide Contributors · ISC
+https://github.com/lucide-icons/lucide
+
+Armbanduhr / wristwatch [wristwatch]
+Jens Köhler / KritzelGuess · MIT
+KritzelGuess original vector drawing
+
+Xylofon / xylophone [xylophone]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/xylophone.html
+
+Yeti / yeti [yeti]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
+
+Jo-Jo / yo yo [yo_yo]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/hfg-gmuend/openmoji
+
+Joghurtbecher / yogurt [yogurt]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/yogurt.svg
+
+Zombie / zombie [zombie]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/hfg-gmuend/openmoji

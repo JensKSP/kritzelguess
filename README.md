@@ -1,16 +1,14 @@
 # KritzelGuess
 
-KritzelGuess ist ein Offline-Zeichenspiel für Android-Smartphones und -Tablets. Zeichne den gesuchten Begriff, bevor die Zeit abläuft. Die App wertet deine Skizze direkt auf dem Gerät aus und beendet die Runde, sobald sie den Begriff richtig errät. Die Punkte sinken mit der aktiven Zeichenzeit; falsche Tipps ziehen keine zusätzlichen Punkte ab.
+KritzelGuess ist ein Offline-Zeichenspiel für Android-Smartphones und -Tablets. Zeichne den gesuchten Begriff, bevor die Zeit abläuft. Die App wertet deine Skizze direkt auf dem Gerät aus und beendet die Runde, sobald sie den Begriff richtig errät. Falsche Zwischentipps lassen dir Zeit zum Weiterzeichnen.
 
-Vor jedem Spiel bestätigst du die Namen von einem bis vier Spielern. Anzahl und Namen bleiben lokal gespeichert und lassen sich gemeinsam ändern. Im Mehrspielermodus zeichnet ihr abwechselnd auf demselben Gerät; jeder bekommt drei Runden und einen eigenen Punktestand. Bei der Übergabe bleibt die Uhr bis zum nächsten Start stehen. Ein Zeitablauf oder Überspringen zählt null Punkte und beendet nur die aktuelle Runde, auch im Einzelspiel. Qualifizierende Highscores werden automatisch unter den bestätigten Namen gespeichert.
+In der **Punktechallenge** bestätigst du die Namen von einem bis vier Spielern. Anzahl und Namen bleiben lokal gespeichert und lassen sich gemeinsam ändern. Im Mehrspielermodus zeichnet ihr abwechselnd auf demselben Gerät; jeder bekommt drei Runden und einen eigenen Punktestand. Bei der Übergabe bleibt die Uhr bis zum nächsten Start stehen. Ein Zeitablauf oder Überspringen zählt null Punkte und beendet nur die aktuelle Runde, auch im Einzelspiel. Qualifizierende Highscores werden automatisch unter den bestätigten Namen gespeichert.
 
-Die Standardbudgets sind 1000 Punkte / 60 Sekunden (Einfach), 1500 / 45 (Mittel) und 2000 / 30 (Schwierig). Die Startpunkte sind `Basispunkte × min(1, Standardzeit / gewählte Zeit)`. Bei Erkennung wird dieser Wert mit dem verbleibenden Zeitanteil multipliziert und auf ganze Punkte gerundet. Pausen zählen nicht mit. Die Highscore-Tabelle übernimmt die Summe der drei Runden unverändert; frühere Ergebnisse bleiben unter „Previous scores“ separat erhalten. Erstverzögerung und Abstand der Modelltipps sind je Schwierigkeit fest.
+In **All you can draw** spielst du solo. Wähle auf der Startseite eine feste Schwierigkeit. Jeder erkannte Begriff zählt einen Punkt und bringt dich zum nächsten Bild. Sobald die Zeit für ein Bild abläuft oder du einen Begriff überspringst, endet die Serie. Jede der drei Stufen hat eine eigene lokale Top 10.
 
-| Schwierigkeit | Begriffe | Erkennung |
-| --- | ---: | --- |
-| Einfach | 100 | Rastermodell |
-| Mittel | 200 | SE-ResNet-Rastermodell mit ausgewähltem Begriffskatalog |
-| Schwierig | 345 | Sketchformer-Modell für Zeichenstriche |
+Die Standardbudgets der Punktechallenge sind 1000 Punkte / 60 Sekunden (Einfach), 1500 / 45 (Mittel) und 2000 / 30 (Schwierig). Die Startpunkte sind `Basispunkte × min(1, Standardzeit / gewählte Zeit)`. Bei Erkennung wird dieser Wert mit dem verbleibenden Zeitanteil multipliziert und auf ganze Punkte gerundet. Pausen zählen nicht mit. Die Punktechallenge hat eine gemeinsame lokale Top 10 für alle Schwierigkeitsstufen. Es zählt die Summe der drei Runden pro Person. Gespeicherte Einträge aus der früheren Wertung findest du unter „Frühere Ergebnisse“.
+
+Auf der Startseite öffnet „So geht’s“ die Anleitung für den ausgewählten Spielmodus. In beiden Modi wird mit dem Finger und ohne Schrift gezeichnet. ViTamin-S bewertet jede Skizze gegen alle 950 Begriffe. Die Zeichenaufträge verteilen sich auf drei getrennte Mengen mit 150 leichten, 300 mittleren und 500 schweren Begriffen. Der erste Tipp ist je nach Stufe frühestens nach drei, vier oder fünf Sekunden möglich. Nach jedem sichtbaren Tipp vergehen mindestens drei Sekunden bis zum nächsten. Bei unveränderter Zeichnung folgt der nächste ungenannte Vorschlag. Nach einem neuen Strich entscheidet die aktualisierte Rangfolge. Ist ein Tipp fällig und liegt noch kein Vorschlag vor, darf die App sofort raten, sobald einer vorliegt.
 
 ## Lokal bauen und starten
 
@@ -30,15 +28,19 @@ Unter Windows verwende `gradlew.bat` anstelle von `bash gradlew`. Die Debug-APK 
 adb install -r KritzelGuess/build/outputs/apk/debug/KritzelGuess-debug.apk
 ```
 
+## Zeichnungserkennung
+
+Das Hauptspiel enthält den unveränderten ViTamin-S-Bildencoder und die 950 Beispielzeichnungen aus dem [Worttest](datasets/catalog-950/top5/README.md). Auf den ausgewählten Referenzen lag der gesuchte Begriff immer unter den ersten fünf. Die unabhängige Gegenprobe mit Handyzeichnungen erreichte 98 von 234 innerhalb der ersten fünf. Läuft die Zeit ab, zeigt das Spiel die Referenzzeichnung zur Auflösung. Die früheren Messungen und Katalogprüfungen liegen unter `datasets/`.
+
 ## Sprachen und Schwierigkeit
 
 Menüs, Hilfe, Datenschutzerklärung, Zeichenbegriffe und Modelltipps sind auf Deutsch,
 Englisch, Spanisch, Französisch, Japanisch und vereinfachtem Chinesisch verfügbar.
 Die Sprache folgt zunächst dem System und lässt sich in den Optionen ändern.
 Ab Android 13 kann sie auch in den Android-App-Einstellungen gewählt werden.
-Modell-IDs und die Reihenfolge der Ausgabeklassen bleiben sprachunabhängig.
+Die Begriffs-IDs und ihre Zuordnung zu den 950 Textvektoren sind in allen Sprachen gleich.
 
-Im Modus „Steigernd“ wachsen die Begriffskataloge von 100 über 200 auf 345, während
+Im Modus „Steigernd“ wachsen die Begriffskataloge von 150 über 300 auf 500, während
 die Standardzeiten von 60 über 45 auf 30 Sekunden sinken.
 
 ## Prüfungen
@@ -46,7 +48,7 @@ die Standardzeiten von 60 über 45 auf 30 Sekunden sinken.
 ```bash
 bash gradlew spotlessCheck
 bash gradlew checkSourceFileSize check
-bash gradlew :KritzelGuess:connectedDebugAndroidTest
+bash gradlew -PisolatedGameTest=true :KritzelGuess:connectedDebugAndroidTest
 ```
 
 Für `connectedDebugAndroidTest` muss ein Android-Gerät oder Emulator verbunden sein.
@@ -92,4 +94,4 @@ Details zu Herkunft und Pflege stehen in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NO
 
 - `KritzelGuess/src/main/kotlin/de/koehlerspeyer/games/kritzelguess/` enthält Spiellogik, Zeichenfläche, Modellauswertung und Compose-Oberfläche.
 - `KritzelGuess/src/test/` enthält lokale Unit-Tests, `KritzelGuess/src/androidTest/` die Gerätetests.
-- Die [Modelldokumentation](KritzelGuess/src/main/assets/ml/README.md) beschreibt Herkunft, Prüfsummen, Lizenzen und Eingabeformate der mitgelieferten Modelle.
+- Die [Modelldokumentation](KritzelGuess/src/main/assets/ml/README.md) beschreibt Herkunft, Prüfsummen, Lizenzen und Eingabeformat des mitgelieferten Modells.

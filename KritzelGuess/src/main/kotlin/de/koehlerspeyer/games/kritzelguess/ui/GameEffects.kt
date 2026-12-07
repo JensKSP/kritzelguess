@@ -42,6 +42,7 @@ internal fun rememberHomePreferences(gameViewModel: GameViewModel): HomePreferen
     }
     return HomePreferences(
         onDuration = gameViewModel::setRoundDuration,
+        onFormat = gameViewModel::setFormat,
         onMode = gameViewModel::setGameMode,
         isMusicEnabled = isMusicEnabled,
         onMusicEnabled = { enabled ->
@@ -74,12 +75,19 @@ internal fun GameMusicEffect(state: GameState, isMusicEnabled: Boolean) {
     }
 }
 
+internal data class GameScores(val current: List<HighScoreEntry>, val legacy: List<HighScoreEntry>)
+
 @Composable
-internal fun rememberGameScores(state: GameState, highScoreRepository: HighScoreRepository): List<HighScoreEntry> {
-    var highScores by remember { mutableStateOf(highScoreRepository.load()) }
+internal fun rememberGameScores(state: GameState): GameScores {
+    val context = LocalContext.current
+    val streakDifficulty = state.selectedModel.takeIf { state.isAllYouCanDraw }
+    val highScoreRepository = remember(streakDifficulty) { HighScoreRepository(context, streakDifficulty) }
+    val legacy = remember(highScoreRepository) { highScoreRepository.loadLegacy() }
+    var highScores by remember(highScoreRepository) { mutableStateOf(highScoreRepository.load()) }
     var handledSession by rememberSaveable { mutableLongStateOf(-1L) }
-    LaunchedEffect(state.phase, state.sessionId) {
-        if (state.phase == GamePhase.GameComplete && state.sessionId != handledSession) {
+    val isFinished = state.phase == GamePhase.GameComplete || state.isAllYouCanDraw && state.areAllTurnsFinished
+    LaunchedEffect(isFinished, state.sessionId) {
+        if (isFinished && state.sessionId != handledSession) {
             HighScoreTable.completedPlayerEntries(state).forEach { entry ->
                 if (HighScoreTable.qualifies(highScores, entry.score)) {
                     highScores = highScoreRepository.submit(entry.name, entry.score, entry.details)
@@ -88,7 +96,7 @@ internal fun rememberGameScores(state: GameState, highScoreRepository: HighScore
             handledSession = state.sessionId
         }
     }
-    return highScores
+    return GameScores(highScores, legacy)
 }
 
 @Composable

@@ -65,30 +65,45 @@ private const val WIDE_DOODLE_SHARE = .4f
 
 private data class HelpStep(val number: String, @param:StringRes val title: Int, @param:StringRes val body: Int)
 
-private val helpSteps =
-    listOf(
-        HelpStep(number = "01", title = R.string.help_setup_title, body = R.string.help_setup),
-        HelpStep(number = "02", title = R.string.help_draw_title, body = R.string.help_draw),
-        HelpStep(number = "03", title = R.string.help_points_title, body = R.string.help_points),
-        HelpStep(number = "04", title = R.string.help_turns_title, body = R.string.help_turns),
+private data class HelpGuide(@param:StringRes val intro: Int, val steps: List<HelpStep>)
+
+private val pointsGuide =
+    HelpGuide(
+        R.string.help_intro,
+        listOf(
+            HelpStep(number = "01", title = R.string.help_setup_title, body = R.string.help_setup),
+            HelpStep(number = "02", title = R.string.help_draw_title, body = R.string.help_draw),
+            HelpStep(number = "03", title = R.string.help_points_title, body = R.string.help_points),
+            HelpStep(number = "04", title = R.string.help_turns_title, body = R.string.help_turns),
+        ),
+    )
+
+private val streakGuide =
+    HelpGuide(
+        R.string.streak_rules,
+        listOf(
+            HelpStep(number = "01", title = R.string.game_mode_setting, body = R.string.streak_help_setup),
+            HelpStep(number = "02", title = R.string.help_draw_title, body = R.string.streak_help_draw),
+        ),
     )
 
 @Composable
-internal fun HowToPlayScreen(isDemo: Boolean, onBack: () -> Unit) {
+internal fun HowToPlayScreen(isDemo: Boolean, isAllYouCanDraw: Boolean, onBack: () -> Unit) {
+    val guide = if (isAllYouCanDraw) streakGuide else pointsGuide
     BoxWithConstraints(Modifier.fillMaxSize()) {
         // Landscape screens show the steps as a 2 × 2 grid; phones swipe through one card per step.
         // Either way the whole guide fits one screen.
         // The grid needs real height; short landscape tablets page through wide cards instead.
         if (maxWidth >= 900.dp && maxHeight >= 760.dp) {
-            GridHelp(isDemo, onBack)
+            GridHelp(guide, isDemo, onBack)
         } else {
-            PagedHelp(isDemo, onBack, compact = maxWidth < 600.dp)
+            PagedHelp(guide = guide, isDemo = isDemo, onBack = onBack, compact = maxWidth < 600.dp)
         }
     }
 }
 
 @Composable
-private fun HelpHeader(onBack: () -> Unit, compact: Boolean) {
+private fun HelpHeader(onBack: () -> Unit, compact: Boolean, @StringRes intro: Int) {
     TextButton(onClick = onBack, modifier = Modifier.heightIn(min = 48.dp)) {
         Icon(Icons.AutoMirrored.Rounded.ArrowBack, null)
         Spacer(Modifier.width(8.dp))
@@ -104,13 +119,13 @@ private fun HelpHeader(onBack: () -> Unit, compact: Boolean) {
     }
     Text(stringResource(R.string.how_to_play), style = MaterialTheme.typography.headlineLarge)
     Text(
-        stringResource(R.string.help_intro),
+        stringResource(intro),
         style = if (compact) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.titleLarge,
     )
 }
 
 @Composable
-private fun GridHelp(isDemo: Boolean, onBack: () -> Unit) {
+private fun GridHelp(guide: HelpGuide, isDemo: Boolean, onBack: () -> Unit) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -119,8 +134,12 @@ private fun GridHelp(isDemo: Boolean, onBack: () -> Unit) {
             Modifier.widthIn(max = 1120.dp).fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(22.dp),
         ) {
-            HelpHeader(onBack, compact = false)
-            helpSteps.chunked(2).forEach { row ->
+            HelpHeader(
+                onBack,
+                compact = false,
+                intro = guide.intro,
+            )
+            guide.steps.chunked(2).forEach { row ->
                 Row(
                     Modifier.fillMaxWidth().height(IntrinsicSize.Max),
                     horizontalArrangement = Arrangement.spacedBy(20.dp),
@@ -135,13 +154,17 @@ private fun GridHelp(isDemo: Boolean, onBack: () -> Unit) {
 }
 
 @Composable
-private fun PagedHelp(isDemo: Boolean, onBack: () -> Unit, compact: Boolean) {
-    val pager = rememberPagerState { helpSteps.size }
+private fun PagedHelp(guide: HelpGuide, isDemo: Boolean, onBack: () -> Unit, compact: Boolean) {
+    val pager = rememberPagerState { guide.steps.size }
     Column(
         Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        HelpHeader(onBack, compact = compact)
+        HelpHeader(
+            onBack,
+            compact = compact,
+            intro = guide.intro,
+        )
         HorizontalPager(
             state = pager,
             modifier = Modifier.fillMaxWidth().weight(1f).testTag("help_pager"),
@@ -157,7 +180,7 @@ private fun PagedHelp(isDemo: Boolean, onBack: () -> Unit, compact: Boolean) {
                         maxWidth >= 480.dp && maxHeight >= 420.dp -> CardLayout.Tall
                         else -> CardLayout.Compact
                     }
-                Instruction(helpSteps[page], Modifier.fillMaxSize(), layout)
+                Instruction(guide.steps[page], Modifier.fillMaxSize(), layout)
             }
         }
         PageDots(pager)

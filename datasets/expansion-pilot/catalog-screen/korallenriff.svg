@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160">
+  <title>Korallenriff mit verzweigten Korallen, Röhrenkorallen und zwei Riff-Fischen</title>
+  <desc>Vollständige Originalzeichnung für KritzelGuess. MIT-Lizenz.</desc>
+  <g stroke="black" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- The reef platform continues behind the individual coral colonies. -->
+    <path d="M8 138 Q18 130 30 134 Q40 126 49 130 M61 129 Q71 125 82 128 M116 129 Q125 128 135 131 M164 132 Q176 127 183 131 M207 132 Q221 127 232 138 Q224 147 207 147 Q184 150 168 146 Q146 150 128 147 Q104 152 85 146 Q65 150 48 146 Q26 150 8 138 Z"/>
+    <!-- Branched, round-tipped staghorn coral, rooted in the reef. -->
+    <path d="M48 132 L44 112 L34 104 L23 103 Q18 101 21 97 L33 98 L27 85 Q27 80 31 82 L39 98 L46 103 L43 80 L34 70 Q32 66 36 65 L44 71 L43 59 Q44 54 48 57 L51 79 L54 92 L61 82 L62 64 Q63 59 67 62 L67 76 L77 68 Q83 67 81 72 L69 84 L59 100 L58 108 L69 100 L75 90 Q78 86 81 90 L76 102 L65 112 L59 117 L61 132 Q55 136 48 132 Z"/>
+    <!-- Three distinct sponge-like tube corals, each with a complete rim. -->
+    <path d="M84 129 L81 99 M92 98 L98 128 M97 123 L94 88 M106 87 L111 129 M109 119 L114 103 M124 105 L116 130 Q100 136 84 129"/>
+    <ellipse cx="86.5" cy="98" rx="5.8" ry="3"/>
+    <ellipse cx="100" cy="87" rx="6.2" ry="3.3"/>
+    <ellipse cx="119" cy="104" rx="5.6" ry="3"/>
+    <!-- Folded brain coral and a second fan-shaped coral colony. -->
+    <path d="M134 132 Q128 122 135 112 Q140 103 151 105 Q163 106 168 118 Q172 125 165 133 Q150 137 134 132 Z"/>
+    <path d="M137 126 Q145 124 141 118 Q138 113 144 111 M145 131 Q154 129 148 121 Q143 115 152 113 M156 132 Q162 127 156 122 Q153 120 157 117"/>
+    <path d="M185 133 L186 118 Q174 111 172 103 Q172 98 176 101 L186 112 L183 99 L175 91 Q173 87 177 86 L184 91 L183 81 Q184 77 187 80 L192 99 L196 94 L198 81 Q200 77 203 81 L201 92 L210 86 Q215 85 213 90 L203 99 L195 108 L194 117 L203 110 L211 100 Q215 98 216 102 L208 114 L196 124 L197 134 Q190 136 185 133 Z"/>
+    <!-- Two complete fish with eyes, tail fins and gill lines. -->
+    <path d="M108 43 Q121 31 137 41 L148 35 L146 50 L137 45 Q120 56 108 43 Z M119 38 Q123 43 118 48"/>
+    <circle cx="115" cy="42" r="1.1"/>
+    <path d="M160 53 Q171 43 183 51 L192 46 L191 58 L183 55 Q170 63 160 53 Z M170 48 Q173 53 169 57"/>
+    <circle cx="166" cy="52" r="1"/>
+  </g>
+</svg>

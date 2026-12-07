@@ -112,10 +112,6 @@ private fun CreditsDialog(onClose: () -> Unit) {
                     body = stringResource(R.string.font_license_notice),
                 )
                 NoticeCard(
-                    title = stringResource(R.string.sketchformer_license_title),
-                    body = stringResource(R.string.oss_sketchformer),
-                )
-                NoticeCard(
                     title = stringResource(R.string.dataset_license_title),
                     body = stringResource(R.string.dataset_attribution),
                 )

@@ -130,18 +130,24 @@ internal fun OptionsContent(state: GameState, twoColumns: Boolean, preferences: 
 @Composable
 private fun ModeSettings(state: GameState, onMode: (GameMode) -> Unit) {
     LanguageSettings()
+    if (!state.isAllYouCanDraw) DifficultySelector(state, onMode)
+}
+
+@Composable
+internal fun DifficultySelector(state: GameState, onMode: (GameMode) -> Unit) {
     Text(stringResource(R.string.game_mode_setting), style = MaterialTheme.typography.titleSmall)
-    // Chips keep all five modes within two short rows; the chosen mode's description follows.
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        GameMode.entries.forEach { mode ->
-            FilterChip(
-                selected = state.gameMode == mode,
-                onClick = { onMode(mode) },
-                label = { Text(modeName(mode)) },
-                enabled = !state.isLoading,
-                modifier = Modifier.testTag("mode_${mode.name.lowercase()}"),
-            )
-        }
+        GameMode.entries
+            .filter { !state.isAllYouCanDraw || it.fixedModel != null }
+            .forEach { mode ->
+                FilterChip(
+                    selected = state.gameMode == mode,
+                    onClick = { onMode(mode) },
+                    label = { Text(modeName(mode)) },
+                    enabled = !state.isLoading,
+                    modifier = Modifier.testTag("mode_${mode.name.lowercase()}"),
+                )
+            }
     }
     Text(
         modeDescription(state.gameMode),
@@ -165,14 +171,23 @@ private fun TimingSettings(state: GameState, preferences: HomePreferences) {
         modifier = Modifier.testTag("round_duration"),
     )
     Text(
-        listOf(
-                stringResource(R.string.starting_points_setting, state.roundMaximumScore),
+        listOfNotNull(
+                if (state.isAllYouCanDraw) {
+                    null
+                } else {
+                    stringResource(R.string.starting_points_setting, state.roundMaximumScore)
+                },
                 stringResource(R.string.first_guess_setting, (state.firstGuessDelayMs / MILLIS_PER_SECOND).toInt()),
                 stringResource(R.string.guess_interval_setting, (state.guessIntervalMs / MILLIS_PER_SECOND).toInt()),
             )
             .joinToString(" · "),
         style = MaterialTheme.typography.bodySmall,
     )
+    AutoAdvanceSettings(preferences)
+}
+
+@Composable
+private fun AutoAdvanceSettings(preferences: HomePreferences) {
     Text(
         stringResource(R.string.auto_advance_setting),
         modifier = Modifier.padding(top = 8.dp),

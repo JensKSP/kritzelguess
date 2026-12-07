@@ -5,7 +5,7 @@
  */
 package de.koehlerspeyer.games.kritzelguess.game
 
-import de.koehlerspeyer.games.kritzelguess.ml.DoodleModel
+import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
 import de.koehlerspeyer.games.kritzelguess.ml.Prediction
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -20,7 +20,7 @@ class GuessTimingTest {
     private fun drawing(target: String = "cat") =
         reducer.drawingChanged(
             reducer.startRound(
-                reducer.startGame(GameState(isPaused = false, selectedModel = DoodleModel.QUICK_DRAW_100), target),
+                reducer.startGame(GameState(isPaused = false, selectedModel = DrawingDifficulty.EASY), target),
                 1000,
             ),
             1000,
@@ -30,7 +30,7 @@ class GuessTimingTest {
         reducer.analysis(
             state = s,
             token = s.token,
-            predictions = listOf(Prediction(label, .85f), Prediction("other", .15f)),
+            predictions = listOf(Prediction(label, .85f)),
             writingDetected = false,
             now = now,
         )
@@ -156,7 +156,7 @@ class GuessTimingTest {
     @Test
     fun lowConfidenceScheduledWin() {
         listOf("Face" to "face", "Onion" to "onion", "Höt Dog" to "HOT_DOG").forEach { (target, guess) ->
-            DoodleModel.entries.forEach { model ->
+            DrawingDifficulty.entries.forEach { model ->
                 var state = drawing(target).copy(selectedModel = model)
                 state = analyze(state, "fish", 6000)
                 state = reducer.drawingChanged(state, 7000)
@@ -175,9 +175,9 @@ class GuessTimingTest {
                 assertEquals(GamePhase.Recognized, won.phase)
                 val expected =
                     when (model) {
-                        DoodleModel.QUICK_DRAW_100 -> 867
-                        DoodleModel.QUICK_DRAW_200 -> 650
-                        DoodleModel.QUICK_DRAW_345 -> 433
+                        DrawingDifficulty.EASY -> 867
+                        DrawingDifficulty.MEDIUM -> 650
+                        DrawingDifficulty.HARD -> 433
                     }
                 assertEquals(expected, won.totalScore)
                 assertEquals(2, won.guessAttempts)
@@ -222,7 +222,7 @@ class GuessTimingTest {
     fun settingsAndWritingBudget() {
         val s =
             reducer.startGame(
-                previous = GameState(isPaused = false, selectedModel = DoodleModel.QUICK_DRAW_100),
+                previous = GameState(isPaused = false, selectedModel = DrawingDifficulty.EASY),
                 target = "cat",
                 timing = reducer.defaultTiming.copy(firstDelayMs = 7500, intervalMs = 4500),
             )
@@ -288,5 +288,51 @@ class GuessTimingTest {
         assertThrows(IllegalArgumentException::class.java) { GameConfig(firstGuessDelayMs = -1) }
         assertThrows(IllegalArgumentException::class.java) { GameConfig(guessIntervalMs = 0) }
         GameConfig(firstGuessDelayMs = 0, guessIntervalMs = 1)
+    }
+
+    @Test
+    fun finishedDrawingReachesFifthTip() {
+        val fresh = drawing()
+        val labels = listOf("fish", "hat", "dog", "map", "cat")
+        var state =
+            reducer.analysis(
+                state = fresh,
+                token = fresh.token,
+                predictions = labels.map { Prediction(it, .1f) },
+                writingDetected = false,
+                now = 1500,
+            )
+        labels.forEachIndexed { index, expected ->
+            val now = 6000L + 3000 * index
+            assertEquals(GamePhase.Drawing, reducer.tick(state, now - 1).phase)
+            state = reducer.tick(state, now)
+            assertEquals(expected, state.guesses.single().label)
+            assertEquals(index + 1, state.guessAttempts)
+        }
+        assertEquals(GamePhase.Recognized, state.phase)
+    }
+
+    @Test
+    fun lateTipRestartsInterval() {
+        var state = drawing()
+        state = analyze(state, "fish", 6000)
+        state = reducer.drawingChanged(state, 8000)
+        state = analyze(state, "fish", 9000)
+        assertEquals(1, reducer.tick(state, 15_000).guessAttempts)
+        state = reducer.drawingChanged(state, 15_200)
+        state =
+            reducer.analysis(
+                state = state,
+                token = state.token,
+                predictions = listOf(Prediction("fish", .8f), Prediction("map", .2f)),
+                writingDetected = false,
+                now = 15_250,
+            )
+        assertEquals(listOf("fish", "map"), state.guessHistory.map { it.label })
+        assertEquals(17_250L, state.nextGuessAtMs)
+        state = reducer.drawingChanged(state, 15_500)
+        val pending = analyze(state, "cat", 16_000)
+        assertEquals(2, reducer.tick(pending, 18_249).guessAttempts)
+        assertEquals(GamePhase.Recognized, reducer.tick(pending, 18_250).phase)
     }
 }

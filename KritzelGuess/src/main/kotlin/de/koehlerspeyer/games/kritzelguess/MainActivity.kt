@@ -6,6 +6,8 @@
 package de.koehlerspeyer.games.kritzelguess
 
 import android.content.Context
+import android.content.pm.ActivityInfo
+import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -15,20 +17,43 @@ import de.koehlerspeyer.games.kritzelguess.data.AppLanguage
 import de.koehlerspeyer.games.kritzelguess.ui.KritzelGuessApp
 import de.koehlerspeyer.games.kritzelguess.ui.theme.KritzelGuessTheme
 
+private const val TABLET_MIN_WIDTH_DP = 600
+
 /** Android entry point that hosts the game and its Compose theme. */
 class MainActivity : ComponentActivity() {
+    private var isPhone: Boolean? = null
+
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppLanguage.localizedContext(newBase))
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        updateOrientation(resources.configuration)
         enableEdgeToEdge()
         val container = AppContainer(applicationContext)
         setContent {
             KritzelGuessTheme {
                 KritzelGuessApp(viewModel(factory = container.viewModelFactory))
             }
+        }
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        updateOrientation(newConfig)
+    }
+
+    private fun updateOrientation(configuration: Configuration) {
+        val isPortraitOnly = configuration.smallestScreenWidthDp in 1 until TABLET_MIN_WIDTH_DP
+        if (isPhone != isPortraitOnly) {
+            isPhone = isPortraitOnly
+            requestedOrientation =
+                if (isPortraitOnly) {
+                    ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+                } else {
+                    ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+                }
         }
     }
 }

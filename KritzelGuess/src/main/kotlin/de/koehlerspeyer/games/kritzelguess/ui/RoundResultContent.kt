@@ -47,20 +47,19 @@ import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.GameState
 import de.koehlerspeyer.games.kritzelguess.game.RoundOutcome
 import de.koehlerspeyer.games.kritzelguess.game.RoundResult
-import de.koehlerspeyer.games.kritzelguess.ml.DoodleModel
 import de.koehlerspeyer.games.kritzelguess.ui.theme.LocalDoodlePalette
 import kotlinx.coroutines.delay
 
 private const val RESULT_COUNTDOWN_INTERVAL_MS = 1000L
 private const val SUCCESS_TILT_DEGREES = -8f
 
+internal data class RoundResultActions(val onNext: () -> Unit, val onExit: () -> Unit, val onHistory: () -> Unit)
+
 @Composable
 internal fun RoundResultContent(
     state: GameState,
     autoAdvanceSeconds: Int,
-    onNext: () -> Unit,
-    onExit: () -> Unit,
-    onHistory: () -> Unit,
+    actions: RoundResultActions,
 ) {
     val result = state.roundResults.last()
     val isRecognized = result.outcome == RoundOutcome.RECOGNIZED
@@ -75,11 +74,11 @@ internal fun RoundResultContent(
                 delay(RESULT_COUNTDOWN_INTERVAL_MS)
                 secondsLeft--
             }
-            onNext()
+            actions.onNext()
         }
     }
     val scale by animateFloatAsState(if (isShown) 1f else .85f, spring(), label = "success")
-    Dialog(onDismissRequest = onExit) {
+    Dialog(onDismissRequest = actions.onExit) {
         Surface(
             shape = RoundedCornerShape(28.dp),
             border = inkBorder(),
@@ -111,7 +110,7 @@ internal fun RoundResultContent(
                             Text(stringResource(R.string.cancel_auto_advance))
                         }
                     }
-                    RoundResultNavigation(state, onNext, onHistory)
+                    RoundResultNavigation(state = state, onNext = actions.onNext, onHistory = actions.onHistory)
                 }
             }
         }
@@ -122,7 +121,13 @@ internal fun RoundResultContent(
 private fun RoundResultTitle(state: GameState, result: RoundResult) {
     val isRecognized = result.outcome == RoundOutcome.RECOGNIZED
     Text(
-        stringResource(R.string.result_caption),
+        stringResource(
+            if (state.isAllYouCanDraw && state.areAllTurnsFinished) {
+                R.string.summary_caption
+            } else {
+                R.string.result_caption
+            },
+        ),
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.primary,
     )
@@ -147,13 +152,19 @@ private fun RoundResultTitle(state: GameState, result: RoundResult) {
         style = MaterialTheme.typography.titleLarge.syllableBreaks(),
         textAlign = TextAlign.Center,
     )
-    if (result.outcome == RoundOutcome.TIMED_OUT) {
-        ExpectedDoodle(result.target, if (state.isDemo) DoodleModel.QUICK_DRAW_345 else state.selectedModel)
-    }
+    if (result.outcome == RoundOutcome.TIMED_OUT) ExpectedDoodle(result.target)
 }
 
 @Composable
 private fun RoundResultScore(state: GameState, result: RoundResult) {
+    if (state.isAllYouCanDraw) {
+        Text(
+            text = stringResource(R.string.streak_score, state.totalScore),
+            style = MaterialTheme.typography.headlineMedium,
+            modifier = Modifier.testTag("streak_score"),
+        )
+        return
+    }
     val isRecognized = result.outcome == RoundOutcome.RECOGNIZED
     Text(
         text = stringResource(R.string.floating_points, result.points),

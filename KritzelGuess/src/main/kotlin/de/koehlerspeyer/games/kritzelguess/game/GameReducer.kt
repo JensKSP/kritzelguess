@@ -10,7 +10,7 @@ import de.koehlerspeyer.games.kritzelguess.game.RoundTransitions.attempt
 import de.koehlerspeyer.games.kritzelguess.game.RoundTransitions.elapsed
 import de.koehlerspeyer.games.kritzelguess.game.RoundTransitions.finish
 import de.koehlerspeyer.games.kritzelguess.game.RoundTransitions.updateBudget
-import de.koehlerspeyer.games.kritzelguess.ml.DoodleModel
+import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
 import de.koehlerspeyer.games.kritzelguess.ml.ModelTiming
 import de.koehlerspeyer.games.kritzelguess.ml.Prediction
 
@@ -42,6 +42,7 @@ internal class GameReducer(private val config: GameConfig = GameConfig()) {
             isPaused = previous.isPaused,
             isDemo = previous.isDemo,
             selectedModel = previous.selectedModel,
+            format = previous.format,
             gameMode = previous.gameMode,
             firstGuessDelayMs = firstGuessDelayMs,
             guessIntervalMs = guessIntervalMs,
@@ -134,7 +135,12 @@ internal class GameReducer(private val config: GameConfig = GameConfig()) {
             // Anti-writing detection is independent of the object-guess budget and wins immediately.
             writingDetected -> finish(updated, RoundOutcome.WRITING_DETECTED, now)
             // Internal analysis cannot publish or win until a try is due.
-            else -> attempt(updated.copy(pendingGuesses = predictions, pendingToken = token), now)
+            else ->
+                attempt(
+                    updated.copy(pendingGuesses = predictions, pendingToken = token),
+                    now,
+                    sampledWhenDue = token.sampledAtElapsedMs >= updated.nextGuessAtMs,
+                )
         }
     }
 
@@ -147,7 +153,7 @@ internal class GameReducer(private val config: GameConfig = GameConfig()) {
     fun nextRound(
         state: GameState,
         target: String,
-        model: DoodleModel = state.selectedModel,
+        model: DrawingDifficulty = state.selectedModel,
         timing: ModelTiming = state.roundTiming,
         maximumScore: Int = state.roundBaseScore,
     ): GameState {
@@ -186,7 +192,11 @@ internal class GameReducer(private val config: GameConfig = GameConfig()) {
                 isTimedOut = false,
                 roundBaseScore = maximumScore,
                 remainingScore =
-                    ScoreCalculator(maximumScore, model.defaultRoundDurationMs, roundDurationMs).calculate(0),
+                    state.format.scoreAt(
+                        basePoints = maximumScore,
+                        standardMs = model.defaultRoundDurationMs,
+                        roundMs = roundDurationMs,
+                    ),
             )
         }
     }
@@ -204,6 +214,7 @@ internal class GameReducer(private val config: GameConfig = GameConfig()) {
             roundDurationMs = state.roundDurationMs,
             roundBaseScore = state.selectedModel.maximumScore,
             selectedModel = state.selectedModel,
+            format = state.format,
             gameMode = state.gameMode,
             players = state.players,
         )

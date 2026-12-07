@@ -1,0 +1,54 @@
+{
+  "status": "authored candidate vocabulary; not an accepted or recognized game catalogue",
+  "catalog_sha256": "50e3a7e791071ff5d1885de04c5844d64557886bd657e6234528c204fa9ca473",
+  "total": 1050,
+  "preferred_disjoint_pools": {
+    "leicht": 150,
+    "mittel": 300,
+    "schwer": 600
+  },
+  "fallback_disjoint_pools": {
+    "leicht": 100,
+    "mittel": 250,
+    "schwer": 500
+  },
+  "categories": {
+    "Bauwerke und Orte": 53,
+    "Bayern und Brauchtum": 38,
+    "Fahrzeuge und Verkehr": 88,
+    "Fantasie und Humor": 39,
+    "Historische Gegenstände": 4,
+    "Kleidung und Accessoires": 46,
+    "Küche": 56,
+    "Lebensmittel und Gerichte": 98,
+    "Mensch": 18,
+    "Musik und Kultur": 40,
+    "Natur und Landschaft": 59,
+    "Reisen und Draußen": 26,
+    "Schule Büro und Kleinteile": 34,
+    "Sicherheit": 2,
+    "Spiel und Freizeit": 40,
+    "Sport": 42,
+    "Technik und Elektronik": 58,
+    "Tiere": 143,
+    "Werkzeug und Garten": 68,
+    "Wissenschaft und Gesundheit": 37,
+    "Wohnen und Haushalt": 61
+  },
+  "bavarian_theme_candidates": 38,
+  "existing_class_name_mappings": 297,
+  "semantic_mappings_needing_review": 15,
+  "without_class_mapping": 753,
+  "with_possible_visual_confusions": 348,
+  "benchmark_at_least_18_of_20": 79,
+  "catalog_human_study_completed": false,
+  "full_catalog_recognition_established": false,
+  "limits": [
+    "Uniqueness checks cover IDs, names, aliases and mapped model classes, not all semantic overlap.",
+    "Visual confusion families are editorial warnings, not measured error rates or an exhaustive audit.",
+    "Difficulty, fallback priority and Bavarian theme are editorial hypotheses for human testing.",
+    "Existing class names and control-drawing results do not prove player-drawing recognition.",
+    "The fixed 345-class model cannot represent the full 850/1050-candidate inventory.",
+    "The candidate CSV is separate from the playable 85-word prototype and does not change it."
+  ]
+}

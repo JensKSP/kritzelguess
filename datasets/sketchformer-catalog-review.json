@@ -1,0 +1,2443 @@
+{
+  "generated_by": "tools/curate_drawing_catalog.py --device-report",
+  "status": "provisional research catalogue; not installed as game catalogue",
+  "model": "Sketchformer 345",
+  "model_sha256": "36b584cbeedc2b1e56073ef35c5d79c5889d9cb6d734e25135ebbb9c61a6b461",
+  "device": "samsung SM-S931B",
+  "candidate_data_sha256": "a2d536f71c08ca34e9c201a233a66d8caccdd451b23e5ee234cda420b265ac5a",
+  "source_report_sha256": "759f281f05ed997774007a58717f92b880d48cc12a034c37a70768469ad24290",
+  "samples_per_split": 10,
+  "minimum_correct_per_split": 8,
+  "total_samples": 6900,
+  "top1_correct": 5400,
+  "top3_correct": 6406,
+  "selected_count": 176,
+  "latency_ms": {
+    "median": 13.403229,
+    "p95": 16.641771,
+    "maximum": 21.959375
+  },
+  "limits": [
+    "Exploratory screening; public data can overlap training.",
+    "Source examples are marked recognized; the split is not author-disjoint.",
+    "Both splits determine acceptance; an independent final test is still needed.",
+    "Complete source-recognized drawings; incomplete player sketches are untested."
+  ],
+  "categories": {
+    "the eiffel tower": {
+      "selection_correct": 10,
+      "validation_correct": 6,
+      "selection_top3": 10,
+      "validation_top3": 9,
+      "provisionally_accepted": false
+    },
+    "the great wall of china": {
+      "selection_correct": 1,
+      "validation_correct": 4,
+      "selection_top3": 2,
+      "validation_top3": 5,
+      "provisionally_accepted": false
+    },
+    "the mona lisa": {
+      "selection_correct": 10,
+      "validation_correct": 10,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "aircraft carrier": {
+      "selection_correct": 3,
+      "validation_correct": 3,
+      "selection_top3": 6,
+      "validation_top3": 6,
+      "provisionally_accepted": false
+    },
+    "airplane": {
+      "selection_correct": 9,
+      "validation_correct": 8,
+      "selection_top3": 10,
+      "validation_top3": 9,
+      "provisionally_accepted": true
+    },
+    "alarm clock": {
+      "selection_correct": 10,
+      "validation_correct": 10,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "ambulance": {
+      "selection_correct": 9,
+      "validation_correct": 7,
+      "selection_top3": 10,
+      "validation_top3": 8,
+      "provisionally_accepted": false
+    },
+    "angel": {
+      "selection_correct": 10,
+      "validation_correct": 9,
+      "selection_top3": 10,
+      "validation_top3": 9,
+      "provisionally_accepted": true
+    },
+    "animal migration": {
+      "selection_correct": 10,
+      "validation_correct": 6,
+      "selection_top3": 10,
+      "validation_top3": 8,
+      "provisionally_accepted": false
+    },
+    "ant": {
+      "selection_correct": 9,
+      "validation_correct": 8,
+      "selection_top3": 10,
+      "validation_top3": 9,
+      "provisionally_accepted": true
+    },
+    "anvil": {
+      "selection_correct": 9,
+      "validation_correct": 7,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "apple": {
+      "selection_correct": 10,
+      "validation_correct": 10,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "arm": {
+      "selection_correct": 10,
+      "validation_correct": 9,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "asparagus": {
+      "selection_correct": 7,
+      "validation_correct": 10,
+      "selection_top3": 8,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "axe": {
+      "selection_correct": 9,
+      "validation_correct": 7,
+      "selection_top3": 10,
+      "validation_top3": 7,
+      "provisionally_accepted": false
+    },
+    "backpack": {
+      "selection_correct": 8,
+      "validation_correct": 9,
+      "selection_top3": 8,
+      "validation_top3": 9,
+      "provisionally_accepted": true
+    },
+    "banana": {
+      "selection_correct": 9,
+      "validation_correct": 7,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "bandage": {
+      "selection_correct": 10,
+      "validation_correct": 10,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "barn": {
+      "selection_correct": 5,
+      "validation_correct": 5,
+      "selection_top3": 9,
+      "validation_top3": 9,
+      "provisionally_accepted": false
+    },
+    "baseball": {
+      "selection_correct": 9,
+      "validation_correct": 10,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "baseball bat": {
+      "selection_correct": 8,
+      "validation_correct": 8,
+      "selection_top3": 8,
+      "validation_top3": 9,
+      "provisionally_accepted": true
+    },
+    "basket": {
+      "selection_correct": 6,
+      "validation_correct": 10,
+      "selection_top3": 7,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "basketball": {
+      "selection_correct": 9,
+      "validation_correct": 9,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "bat": {
+      "selection_correct": 8,
+      "validation_correct": 9,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "bathtub": {
+      "selection_correct": 9,
+      "validation_correct": 10,
+      "selection_top3": 9,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "beach": {
+      "selection_correct": 5,
+      "validation_correct": 7,
+      "selection_top3": 10,
+      "validation_top3": 8,
+      "provisionally_accepted": false
+    },
+    "bear": {
+      "selection_correct": 3,
+      "validation_correct": 5,
+      "selection_top3": 7,
+      "validation_top3": 9,
+      "provisionally_accepted": false
+    },
+    "beard": {
+      "selection_correct": 7,
+      "validation_correct": 6,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "bed": {
+      "selection_correct": 5,
+      "validation_correct": 9,
+      "selection_top3": 8,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "bee": {
+      "selection_correct": 10,
+      "validation_correct": 9,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "belt": {
+      "selection_correct": 6,
+      "validation_correct": 7,
+      "selection_top3": 8,
+      "validation_top3": 8,
+      "provisionally_accepted": false
+    },
+    "bench": {
+      "selection_correct": 2,
+      "validation_correct": 9,
+      "selection_top3": 8,
+      "validation_top3": 9,
+      "provisionally_accepted": false
+    },
+    "bicycle": {
+      "selection_correct": 9,
+      "validation_correct": 9,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "binoculars": {
+      "selection_correct": 9,
+      "validation_correct": 9,
+      "selection_top3": 9,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "bird": {
+      "selection_correct": 3,
+      "validation_correct": 4,
+      "selection_top3": 7,
+      "validation_top3": 6,
+      "provisionally_accepted": false
+    },
+    "birthday cake": {
+      "selection_correct": 3,
+      "validation_correct": 6,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "blackberry": {
+      "selection_correct": 4,
+      "validation_correct": 6,
+      "selection_top3": 9,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "blueberry": {
+      "selection_correct": 8,
+      "validation_correct": 8,
+      "selection_top3": 10,
+      "validation_top3": 9,
+      "provisionally_accepted": true
+    },
+    "book": {
+      "selection_correct": 7,
+      "validation_correct": 6,
+      "selection_top3": 10,
+      "validation_top3": 7,
+      "provisionally_accepted": false
+    },
+    "boomerang": {
+      "selection_correct": 9,
+      "validation_correct": 10,
+      "selection_top3": 9,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "bottlecap": {
+      "selection_correct": 7,
+      "validation_correct": 7,
+      "selection_top3": 10,
+      "validation_top3": 8,
+      "provisionally_accepted": false
+    },
+    "bowtie": {
+      "selection_correct": 10,
+      "validation_correct": 9,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "bracelet": {
+      "selection_correct": 8,
+      "validation_correct": 8,
+      "selection_top3": 9,
+      "validation_top3": 9,
+      "provisionally_accepted": true
+    },
+    "brain": {
+      "selection_correct": 8,
+      "validation_correct": 7,
+      "selection_top3": 8,
+      "validation_top3": 9,
+      "provisionally_accepted": false
+    },
+    "bread": {
+      "selection_correct": 6,
+      "validation_correct": 5,
+      "selection_top3": 9,
+      "validation_top3": 7,
+      "provisionally_accepted": false
+    },
+    "bridge": {
+      "selection_correct": 4,
+      "validation_correct": 6,
+      "selection_top3": 6,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "broccoli": {
+      "selection_correct": 9,
+      "validation_correct": 9,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "broom": {
+      "selection_correct": 7,
+      "validation_correct": 9,
+      "selection_top3": 9,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "bucket": {
+      "selection_correct": 5,
+      "validation_correct": 8,
+      "selection_top3": 6,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "bulldozer": {
+      "selection_correct": 6,
+      "validation_correct": 7,
+      "selection_top3": 9,
+      "validation_top3": 9,
+      "provisionally_accepted": false
+    },
+    "bus": {
+      "selection_correct": 4,
+      "validation_correct": 4,
+      "selection_top3": 9,
+      "validation_top3": 9,
+      "provisionally_accepted": false
+    },
+    "bush": {
+      "selection_correct": 7,
+      "validation_correct": 5,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "butterfly": {
+      "selection_correct": 10,
+      "validation_correct": 10,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "cactus": {
+      "selection_correct": 9,
+      "validation_correct": 9,
+      "selection_top3": 9,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "cake": {
+      "selection_correct": 6,
+      "validation_correct": 8,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "calculator": {
+      "selection_correct": 9,
+      "validation_correct": 9,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "calendar": {
+      "selection_correct": 8,
+      "validation_correct": 6,
+      "selection_top3": 9,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "camel": {
+      "selection_correct": 9,
+      "validation_correct": 8,
+      "selection_top3": 10,
+      "validation_top3": 8,
+      "provisionally_accepted": true
+    },
+    "camera": {
+      "selection_correct": 8,
+      "validation_correct": 7,
+      "selection_top3": 9,
+      "validation_top3": 9,
+      "provisionally_accepted": false
+    },
+    "camouflage": {
+      "selection_correct": 5,
+      "validation_correct": 8,
+      "selection_top3": 9,
+      "validation_top3": 9,
+      "provisionally_accepted": false
+    },
+    "campfire": {
+      "selection_correct": 8,
+      "validation_correct": 8,
+      "selection_top3": 9,
+      "validation_top3": 8,
+      "provisionally_accepted": true
+    },
+    "candle": {
+      "selection_correct": 8,
+      "validation_correct": 8,
+      "selection_top3": 10,
+      "validation_top3": 9,
+      "provisionally_accepted": true
+    },
+    "cannon": {
+      "selection_correct": 8,
+      "validation_correct": 9,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "canoe": {
+      "selection_correct": 7,
+      "validation_correct": 7,
+      "selection_top3": 10,
+      "validation_top3": 9,
+      "provisionally_accepted": false
+    },
+    "car": {
+      "selection_correct": 9,
+      "validation_correct": 10,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "carrot": {
+      "selection_correct": 9,
+      "validation_correct": 10,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "castle": {
+      "selection_correct": 7,
+      "validation_correct": 8,
+      "selection_top3": 9,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "cat": {
+      "selection_correct": 9,
+      "validation_correct": 8,
+      "selection_top3": 9,
+      "validation_top3": 9,
+      "provisionally_accepted": true
+    },
+    "ceiling fan": {
+      "selection_correct": 9,
+      "validation_correct": 8,
+      "selection_top3": 10,
+      "validation_top3": 8,
+      "provisionally_accepted": true
+    },
+    "cell phone": {
+      "selection_correct": 9,
+      "validation_correct": 8,
+      "selection_top3": 9,
+      "validation_top3": 8,
+      "provisionally_accepted": true
+    },
+    "cello": {
+      "selection_correct": 4,
+      "validation_correct": 5,
+      "selection_top3": 9,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "chair": {
+      "selection_correct": 8,
+      "validation_correct": 8,
+      "selection_top3": 10,
+      "validation_top3": 8,
+      "provisionally_accepted": true
+    },
+    "chandelier": {
+      "selection_correct": 9,
+      "validation_correct": 8,
+      "selection_top3": 10,
+      "validation_top3": 8,
+      "provisionally_accepted": true
+    },
+    "church": {
+      "selection_correct": 7,
+      "validation_correct": 10,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "circle": {
+      "selection_correct": 10,
+      "validation_correct": 10,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "clarinet": {
+      "selection_correct": 6,
+      "validation_correct": 8,
+      "selection_top3": 7,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "clock": {
+      "selection_correct": 8,
+      "validation_correct": 7,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "cloud": {
+      "selection_correct": 6,
+      "validation_correct": 9,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "coffee cup": {
+      "selection_correct": 6,
+      "validation_correct": 7,
+      "selection_top3": 9,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "compass": {
+      "selection_correct": 7,
+      "validation_correct": 7,
+      "selection_top3": 9,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "computer": {
+      "selection_correct": 9,
+      "validation_correct": 6,
+      "selection_top3": 10,
+      "validation_top3": 9,
+      "provisionally_accepted": false
+    },
+    "cookie": {
+      "selection_correct": 9,
+      "validation_correct": 9,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "cooler": {
+      "selection_correct": 3,
+      "validation_correct": 2,
+      "selection_top3": 8,
+      "validation_top3": 8,
+      "provisionally_accepted": false
+    },
+    "couch": {
+      "selection_correct": 8,
+      "validation_correct": 9,
+      "selection_top3": 9,
+      "validation_top3": 9,
+      "provisionally_accepted": true
+    },
+    "cow": {
+      "selection_correct": 7,
+      "validation_correct": 9,
+      "selection_top3": 10,
+      "validation_top3": 9,
+      "provisionally_accepted": false
+    },
+    "crab": {
+      "selection_correct": 8,
+      "validation_correct": 9,
+      "selection_top3": 9,
+      "validation_top3": 9,
+      "provisionally_accepted": true
+    },
+    "crayon": {
+      "selection_correct": 7,
+      "validation_correct": 5,
+      "selection_top3": 10,
+      "validation_top3": 8,
+      "provisionally_accepted": false
+    },
+    "crocodile": {
+      "selection_correct": 7,
+      "validation_correct": 8,
+      "selection_top3": 9,
+      "validation_top3": 9,
+      "provisionally_accepted": false
+    },
+    "crown": {
+      "selection_correct": 10,
+      "validation_correct": 8,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "cruise ship": {
+      "selection_correct": 8,
+      "validation_correct": 7,
+      "selection_top3": 9,
+      "validation_top3": 9,
+      "provisionally_accepted": false
+    },
+    "cup": {
+      "selection_correct": 5,
+      "validation_correct": 6,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "diamond": {
+      "selection_correct": 9,
+      "validation_correct": 10,
+      "selection_top3": 9,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "dishwasher": {
+      "selection_correct": 8,
+      "validation_correct": 6,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "diving board": {
+      "selection_correct": 5,
+      "validation_correct": 5,
+      "selection_top3": 9,
+      "validation_top3": 7,
+      "provisionally_accepted": false
+    },
+    "dog": {
+      "selection_correct": 4,
+      "validation_correct": 7,
+      "selection_top3": 7,
+      "validation_top3": 8,
+      "provisionally_accepted": false
+    },
+    "dolphin": {
+      "selection_correct": 7,
+      "validation_correct": 7,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "donut": {
+      "selection_correct": 9,
+      "validation_correct": 9,
+      "selection_top3": 9,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "door": {
+      "selection_correct": 10,
+      "validation_correct": 9,
+      "selection_top3": 10,
+      "validation_top3": 9,
+      "provisionally_accepted": true
+    },
+    "dragon": {
+      "selection_correct": 4,
+      "validation_correct": 3,
+      "selection_top3": 8,
+      "validation_top3": 7,
+      "provisionally_accepted": false
+    },
+    "dresser": {
+      "selection_correct": 9,
+      "validation_correct": 6,
+      "selection_top3": 10,
+      "validation_top3": 7,
+      "provisionally_accepted": false
+    },
+    "drill": {
+      "selection_correct": 8,
+      "validation_correct": 9,
+      "selection_top3": 9,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "drums": {
+      "selection_correct": 9,
+      "validation_correct": 9,
+      "selection_top3": 9,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "duck": {
+      "selection_correct": 7,
+      "validation_correct": 7,
+      "selection_top3": 9,
+      "validation_top3": 8,
+      "provisionally_accepted": false
+    },
+    "dumbbell": {
+      "selection_correct": 9,
+      "validation_correct": 7,
+      "selection_top3": 10,
+      "validation_top3": 9,
+      "provisionally_accepted": false
+    },
+    "ear": {
+      "selection_correct": 10,
+      "validation_correct": 9,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "elbow": {
+      "selection_correct": 7,
+      "validation_correct": 9,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "elephant": {
+      "selection_correct": 7,
+      "validation_correct": 9,
+      "selection_top3": 8,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "envelope": {
+      "selection_correct": 10,
+      "validation_correct": 10,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "eraser": {
+      "selection_correct": 9,
+      "validation_correct": 6,
+      "selection_top3": 10,
+      "validation_top3": 9,
+      "provisionally_accepted": false
+    },
+    "eye": {
+      "selection_correct": 10,
+      "validation_correct": 9,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "eyeglasses": {
+      "selection_correct": 9,
+      "validation_correct": 10,
+      "selection_top3": 9,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "face": {
+      "selection_correct": 6,
+      "validation_correct": 8,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "fan": {
+      "selection_correct": 7,
+      "validation_correct": 7,
+      "selection_top3": 9,
+      "validation_top3": 9,
+      "provisionally_accepted": false
+    },
+    "feather": {
+      "selection_correct": 5,
+      "validation_correct": 8,
+      "selection_top3": 9,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "fence": {
+      "selection_correct": 8,
+      "validation_correct": 9,
+      "selection_top3": 8,
+      "validation_top3": 9,
+      "provisionally_accepted": true
+    },
+    "finger": {
+      "selection_correct": 8,
+      "validation_correct": 10,
+      "selection_top3": 9,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "fire hydrant": {
+      "selection_correct": 9,
+      "validation_correct": 10,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "fireplace": {
+      "selection_correct": 10,
+      "validation_correct": 10,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "firetruck": {
+      "selection_correct": 8,
+      "validation_correct": 5,
+      "selection_top3": 9,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "fish": {
+      "selection_correct": 9,
+      "validation_correct": 10,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "flamingo": {
+      "selection_correct": 10,
+      "validation_correct": 6,
+      "selection_top3": 10,
+      "validation_top3": 8,
+      "provisionally_accepted": false
+    },
+    "flashlight": {
+      "selection_correct": 8,
+      "validation_correct": 10,
+      "selection_top3": 9,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "flip flops": {
+      "selection_correct": 9,
+      "validation_correct": 8,
+      "selection_top3": 9,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "floor lamp": {
+      "selection_correct": 8,
+      "validation_correct": 10,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "flower": {
+      "selection_correct": 8,
+      "validation_correct": 8,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "flying saucer": {
+      "selection_correct": 9,
+      "validation_correct": 10,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "foot": {
+      "selection_correct": 6,
+      "validation_correct": 6,
+      "selection_top3": 10,
+      "validation_top3": 9,
+      "provisionally_accepted": false
+    },
+    "fork": {
+      "selection_correct": 9,
+      "validation_correct": 10,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "frog": {
+      "selection_correct": 7,
+      "validation_correct": 7,
+      "selection_top3": 7,
+      "validation_top3": 9,
+      "provisionally_accepted": false
+    },
+    "frying pan": {
+      "selection_correct": 9,
+      "validation_correct": 9,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "garden": {
+      "selection_correct": 9,
+      "validation_correct": 9,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "garden hose": {
+      "selection_correct": 5,
+      "validation_correct": 4,
+      "selection_top3": 8,
+      "validation_top3": 7,
+      "provisionally_accepted": false
+    },
+    "giraffe": {
+      "selection_correct": 8,
+      "validation_correct": 10,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "goatee": {
+      "selection_correct": 9,
+      "validation_correct": 9,
+      "selection_top3": 10,
+      "validation_top3": 9,
+      "provisionally_accepted": true
+    },
+    "golf club": {
+      "selection_correct": 7,
+      "validation_correct": 6,
+      "selection_top3": 8,
+      "validation_top3": 8,
+      "provisionally_accepted": false
+    },
+    "grapes": {
+      "selection_correct": 7,
+      "validation_correct": 7,
+      "selection_top3": 10,
+      "validation_top3": 9,
+      "provisionally_accepted": false
+    },
+    "grass": {
+      "selection_correct": 9,
+      "validation_correct": 10,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "guitar": {
+      "selection_correct": 9,
+      "validation_correct": 10,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "hamburger": {
+      "selection_correct": 9,
+      "validation_correct": 10,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "hammer": {
+      "selection_correct": 10,
+      "validation_correct": 9,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "hand": {
+      "selection_correct": 9,
+      "validation_correct": 9,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "harp": {
+      "selection_correct": 9,
+      "validation_correct": 10,
+      "selection_top3": 9,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "hat": {
+      "selection_correct": 10,
+      "validation_correct": 9,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "headphones": {
+      "selection_correct": 10,
+      "validation_correct": 9,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "hedgehog": {
+      "selection_correct": 10,
+      "validation_correct": 10,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "helicopter": {
+      "selection_correct": 10,
+      "validation_correct": 9,
+      "selection_top3": 10,
+      "validation_top3": 9,
+      "provisionally_accepted": true
+    },
+    "helmet": {
+      "selection_correct": 6,
+      "validation_correct": 7,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "hexagon": {
+      "selection_correct": 6,
+      "validation_correct": 7,
+      "selection_top3": 9,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "hockey puck": {
+      "selection_correct": 6,
+      "validation_correct": 8,
+      "selection_top3": 9,
+      "validation_top3": 9,
+      "provisionally_accepted": false
+    },
+    "hockey stick": {
+      "selection_correct": 5,
+      "validation_correct": 7,
+      "selection_top3": 6,
+      "validation_top3": 9,
+      "provisionally_accepted": false
+    },
+    "horse": {
+      "selection_correct": 8,
+      "validation_correct": 6,
+      "selection_top3": 10,
+      "validation_top3": 8,
+      "provisionally_accepted": false
+    },
+    "hospital": {
+      "selection_correct": 10,
+      "validation_correct": 8,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "hot air balloon": {
+      "selection_correct": 9,
+      "validation_correct": 7,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "hot dog": {
+      "selection_correct": 10,
+      "validation_correct": 8,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "hot tub": {
+      "selection_correct": 7,
+      "validation_correct": 8,
+      "selection_top3": 8,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "hourglass": {
+      "selection_correct": 9,
+      "validation_correct": 9,
+      "selection_top3": 9,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "house": {
+      "selection_correct": 10,
+      "validation_correct": 8,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "house plant": {
+      "selection_correct": 10,
+      "validation_correct": 9,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "hurricane": {
+      "selection_correct": 6,
+      "validation_correct": 7,
+      "selection_top3": 10,
+      "validation_top3": 9,
+      "provisionally_accepted": false
+    },
+    "ice cream": {
+      "selection_correct": 9,
+      "validation_correct": 9,
+      "selection_top3": 9,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "jacket": {
+      "selection_correct": 6,
+      "validation_correct": 7,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "jail": {
+      "selection_correct": 9,
+      "validation_correct": 9,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "kangaroo": {
+      "selection_correct": 9,
+      "validation_correct": 8,
+      "selection_top3": 9,
+      "validation_top3": 9,
+      "provisionally_accepted": true
+    },
+    "key": {
+      "selection_correct": 9,
+      "validation_correct": 10,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "keyboard": {
+      "selection_correct": 4,
+      "validation_correct": 4,
+      "selection_top3": 6,
+      "validation_top3": 7,
+      "provisionally_accepted": false
+    },
+    "knee": {
+      "selection_correct": 8,
+      "validation_correct": 8,
+      "selection_top3": 10,
+      "validation_top3": 9,
+      "provisionally_accepted": true
+    },
+    "knife": {
+      "selection_correct": 9,
+      "validation_correct": 8,
+      "selection_top3": 10,
+      "validation_top3": 9,
+      "provisionally_accepted": true
+    },
+    "ladder": {
+      "selection_correct": 10,
+      "validation_correct": 9,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "lantern": {
+      "selection_correct": 7,
+      "validation_correct": 6,
+      "selection_top3": 10,
+      "validation_top3": 9,
+      "provisionally_accepted": false
+    },
+    "laptop": {
+      "selection_correct": 10,
+      "validation_correct": 9,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "leaf": {
+      "selection_correct": 7,
+      "validation_correct": 9,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "leg": {
+      "selection_correct": 3,
+      "validation_correct": 8,
+      "selection_top3": 9,
+      "validation_top3": 9,
+      "provisionally_accepted": false
+    },
+    "light bulb": {
+      "selection_correct": 9,
+      "validation_correct": 9,
+      "selection_top3": 10,
+      "validation_top3": 9,
+      "provisionally_accepted": true
+    },
+    "lighter": {
+      "selection_correct": 10,
+      "validation_correct": 10,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "lighthouse": {
+      "selection_correct": 8,
+      "validation_correct": 9,
+      "selection_top3": 9,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "lightning": {
+      "selection_correct": 9,
+      "validation_correct": 7,
+      "selection_top3": 10,
+      "validation_top3": 9,
+      "provisionally_accepted": false
+    },
+    "line": {
+      "selection_correct": 9,
+      "validation_correct": 10,
+      "selection_top3": 9,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "lion": {
+      "selection_correct": 7,
+      "validation_correct": 8,
+      "selection_top3": 9,
+      "validation_top3": 9,
+      "provisionally_accepted": false
+    },
+    "lipstick": {
+      "selection_correct": 8,
+      "validation_correct": 8,
+      "selection_top3": 9,
+      "validation_top3": 9,
+      "provisionally_accepted": true
+    },
+    "lobster": {
+      "selection_correct": 5,
+      "validation_correct": 4,
+      "selection_top3": 7,
+      "validation_top3": 6,
+      "provisionally_accepted": false
+    },
+    "lollipop": {
+      "selection_correct": 10,
+      "validation_correct": 10,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "mailbox": {
+      "selection_correct": 6,
+      "validation_correct": 7,
+      "selection_top3": 9,
+      "validation_top3": 9,
+      "provisionally_accepted": false
+    },
+    "map": {
+      "selection_correct": 6,
+      "validation_correct": 4,
+      "selection_top3": 10,
+      "validation_top3": 6,
+      "provisionally_accepted": false
+    },
+    "marker": {
+      "selection_correct": 4,
+      "validation_correct": 3,
+      "selection_top3": 8,
+      "validation_top3": 4,
+      "provisionally_accepted": false
+    },
+    "matches": {
+      "selection_correct": 9,
+      "validation_correct": 9,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "megaphone": {
+      "selection_correct": 7,
+      "validation_correct": 10,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "mermaid": {
+      "selection_correct": 10,
+      "validation_correct": 10,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "microphone": {
+      "selection_correct": 8,
+      "validation_correct": 8,
+      "selection_top3": 10,
+      "validation_top3": 9,
+      "provisionally_accepted": true
+    },
+    "microwave": {
+      "selection_correct": 6,
+      "validation_correct": 9,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "monkey": {
+      "selection_correct": 8,
+      "validation_correct": 9,
+      "selection_top3": 8,
+      "validation_top3": 9,
+      "provisionally_accepted": true
+    },
+    "moon": {
+      "selection_correct": 6,
+      "validation_correct": 8,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "mosquito": {
+      "selection_correct": 6,
+      "validation_correct": 7,
+      "selection_top3": 8,
+      "validation_top3": 9,
+      "provisionally_accepted": false
+    },
+    "motorbike": {
+      "selection_correct": 7,
+      "validation_correct": 7,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "mountain": {
+      "selection_correct": 9,
+      "validation_correct": 8,
+      "selection_top3": 9,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "mouse": {
+      "selection_correct": 5,
+      "validation_correct": 6,
+      "selection_top3": 6,
+      "validation_top3": 7,
+      "provisionally_accepted": false
+    },
+    "moustache": {
+      "selection_correct": 8,
+      "validation_correct": 10,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "mouth": {
+      "selection_correct": 10,
+      "validation_correct": 9,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "mug": {
+      "selection_correct": 8,
+      "validation_correct": 9,
+      "selection_top3": 9,
+      "validation_top3": 9,
+      "provisionally_accepted": true
+    },
+    "mushroom": {
+      "selection_correct": 7,
+      "validation_correct": 9,
+      "selection_top3": 9,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "nail": {
+      "selection_correct": 6,
+      "validation_correct": 9,
+      "selection_top3": 7,
+      "validation_top3": 9,
+      "provisionally_accepted": false
+    },
+    "necklace": {
+      "selection_correct": 7,
+      "validation_correct": 7,
+      "selection_top3": 9,
+      "validation_top3": 9,
+      "provisionally_accepted": false
+    },
+    "nose": {
+      "selection_correct": 9,
+      "validation_correct": 7,
+      "selection_top3": 10,
+      "validation_top3": 9,
+      "provisionally_accepted": false
+    },
+    "ocean": {
+      "selection_correct": 4,
+      "validation_correct": 4,
+      "selection_top3": 5,
+      "validation_top3": 8,
+      "provisionally_accepted": false
+    },
+    "octagon": {
+      "selection_correct": 8,
+      "validation_correct": 5,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "octopus": {
+      "selection_correct": 8,
+      "validation_correct": 7,
+      "selection_top3": 10,
+      "validation_top3": 8,
+      "provisionally_accepted": false
+    },
+    "onion": {
+      "selection_correct": 8,
+      "validation_correct": 9,
+      "selection_top3": 9,
+      "validation_top3": 9,
+      "provisionally_accepted": true
+    },
+    "oven": {
+      "selection_correct": 2,
+      "validation_correct": 2,
+      "selection_top3": 6,
+      "validation_top3": 7,
+      "provisionally_accepted": false
+    },
+    "owl": {
+      "selection_correct": 8,
+      "validation_correct": 8,
+      "selection_top3": 10,
+      "validation_top3": 9,
+      "provisionally_accepted": true
+    },
+    "paint can": {
+      "selection_correct": 6,
+      "validation_correct": 7,
+      "selection_top3": 8,
+      "validation_top3": 9,
+      "provisionally_accepted": false
+    },
+    "paintbrush": {
+      "selection_correct": 7,
+      "validation_correct": 5,
+      "selection_top3": 9,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "palm tree": {
+      "selection_correct": 9,
+      "validation_correct": 10,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "panda": {
+      "selection_correct": 8,
+      "validation_correct": 5,
+      "selection_top3": 9,
+      "validation_top3": 9,
+      "provisionally_accepted": false
+    },
+    "pants": {
+      "selection_correct": 9,
+      "validation_correct": 8,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "paper clip": {
+      "selection_correct": 8,
+      "validation_correct": 9,
+      "selection_top3": 8,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "parachute": {
+      "selection_correct": 9,
+      "validation_correct": 9,
+      "selection_top3": 9,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "parrot": {
+      "selection_correct": 7,
+      "validation_correct": 6,
+      "selection_top3": 9,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "passport": {
+      "selection_correct": 8,
+      "validation_correct": 4,
+      "selection_top3": 8,
+      "validation_top3": 9,
+      "provisionally_accepted": false
+    },
+    "peanut": {
+      "selection_correct": 10,
+      "validation_correct": 9,
+      "selection_top3": 10,
+      "validation_top3": 9,
+      "provisionally_accepted": true
+    },
+    "pear": {
+      "selection_correct": 9,
+      "validation_correct": 8,
+      "selection_top3": 10,
+      "validation_top3": 9,
+      "provisionally_accepted": true
+    },
+    "peas": {
+      "selection_correct": 8,
+      "validation_correct": 9,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "pencil": {
+      "selection_correct": 7,
+      "validation_correct": 7,
+      "selection_top3": 8,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "penguin": {
+      "selection_correct": 8,
+      "validation_correct": 10,
+      "selection_top3": 9,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "piano": {
+      "selection_correct": 6,
+      "validation_correct": 5,
+      "selection_top3": 9,
+      "validation_top3": 8,
+      "provisionally_accepted": false
+    },
+    "pickup truck": {
+      "selection_correct": 5,
+      "validation_correct": 5,
+      "selection_top3": 8,
+      "validation_top3": 8,
+      "provisionally_accepted": false
+    },
+    "picture frame": {
+      "selection_correct": 8,
+      "validation_correct": 8,
+      "selection_top3": 9,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "pig": {
+      "selection_correct": 10,
+      "validation_correct": 10,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "pillow": {
+      "selection_correct": 8,
+      "validation_correct": 8,
+      "selection_top3": 9,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "pineapple": {
+      "selection_correct": 7,
+      "validation_correct": 7,
+      "selection_top3": 9,
+      "validation_top3": 8,
+      "provisionally_accepted": false
+    },
+    "pizza": {
+      "selection_correct": 4,
+      "validation_correct": 9,
+      "selection_top3": 8,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "pliers": {
+      "selection_correct": 8,
+      "validation_correct": 5,
+      "selection_top3": 8,
+      "validation_top3": 7,
+      "provisionally_accepted": false
+    },
+    "police car": {
+      "selection_correct": 7,
+      "validation_correct": 5,
+      "selection_top3": 9,
+      "validation_top3": 7,
+      "provisionally_accepted": false
+    },
+    "pond": {
+      "selection_correct": 3,
+      "validation_correct": 2,
+      "selection_top3": 7,
+      "validation_top3": 5,
+      "provisionally_accepted": false
+    },
+    "pool": {
+      "selection_correct": 3,
+      "validation_correct": 6,
+      "selection_top3": 5,
+      "validation_top3": 8,
+      "provisionally_accepted": false
+    },
+    "popsicle": {
+      "selection_correct": 10,
+      "validation_correct": 8,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "postcard": {
+      "selection_correct": 8,
+      "validation_correct": 6,
+      "selection_top3": 9,
+      "validation_top3": 8,
+      "provisionally_accepted": false
+    },
+    "potato": {
+      "selection_correct": 7,
+      "validation_correct": 5,
+      "selection_top3": 10,
+      "validation_top3": 9,
+      "provisionally_accepted": false
+    },
+    "power outlet": {
+      "selection_correct": 6,
+      "validation_correct": 10,
+      "selection_top3": 7,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "purse": {
+      "selection_correct": 7,
+      "validation_correct": 6,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "rabbit": {
+      "selection_correct": 9,
+      "validation_correct": 9,
+      "selection_top3": 9,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "raccoon": {
+      "selection_correct": 5,
+      "validation_correct": 6,
+      "selection_top3": 8,
+      "validation_top3": 9,
+      "provisionally_accepted": false
+    },
+    "radio": {
+      "selection_correct": 6,
+      "validation_correct": 8,
+      "selection_top3": 10,
+      "validation_top3": 8,
+      "provisionally_accepted": false
+    },
+    "rain": {
+      "selection_correct": 10,
+      "validation_correct": 9,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "rainbow": {
+      "selection_correct": 10,
+      "validation_correct": 10,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "rake": {
+      "selection_correct": 8,
+      "validation_correct": 6,
+      "selection_top3": 10,
+      "validation_top3": 9,
+      "provisionally_accepted": false
+    },
+    "remote control": {
+      "selection_correct": 10,
+      "validation_correct": 10,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "rhinoceros": {
+      "selection_correct": 9,
+      "validation_correct": 7,
+      "selection_top3": 9,
+      "validation_top3": 8,
+      "provisionally_accepted": false
+    },
+    "rifle": {
+      "selection_correct": 6,
+      "validation_correct": 4,
+      "selection_top3": 10,
+      "validation_top3": 8,
+      "provisionally_accepted": false
+    },
+    "river": {
+      "selection_correct": 5,
+      "validation_correct": 5,
+      "selection_top3": 8,
+      "validation_top3": 8,
+      "provisionally_accepted": false
+    },
+    "roller coaster": {
+      "selection_correct": 9,
+      "validation_correct": 5,
+      "selection_top3": 9,
+      "validation_top3": 9,
+      "provisionally_accepted": false
+    },
+    "rollerskates": {
+      "selection_correct": 9,
+      "validation_correct": 8,
+      "selection_top3": 10,
+      "validation_top3": 9,
+      "provisionally_accepted": true
+    },
+    "sailboat": {
+      "selection_correct": 10,
+      "validation_correct": 9,
+      "selection_top3": 10,
+      "validation_top3": 9,
+      "provisionally_accepted": true
+    },
+    "sandwich": {
+      "selection_correct": 8,
+      "validation_correct": 9,
+      "selection_top3": 9,
+      "validation_top3": 9,
+      "provisionally_accepted": true
+    },
+    "saw": {
+      "selection_correct": 10,
+      "validation_correct": 9,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "saxophone": {
+      "selection_correct": 7,
+      "validation_correct": 9,
+      "selection_top3": 9,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "school bus": {
+      "selection_correct": 5,
+      "validation_correct": 4,
+      "selection_top3": 9,
+      "validation_top3": 8,
+      "provisionally_accepted": false
+    },
+    "scissors": {
+      "selection_correct": 9,
+      "validation_correct": 8,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "scorpion": {
+      "selection_correct": 6,
+      "validation_correct": 9,
+      "selection_top3": 9,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "screwdriver": {
+      "selection_correct": 8,
+      "validation_correct": 9,
+      "selection_top3": 9,
+      "validation_top3": 9,
+      "provisionally_accepted": true
+    },
+    "sea turtle": {
+      "selection_correct": 9,
+      "validation_correct": 9,
+      "selection_top3": 10,
+      "validation_top3": 9,
+      "provisionally_accepted": true
+    },
+    "see saw": {
+      "selection_correct": 9,
+      "validation_correct": 10,
+      "selection_top3": 9,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "shark": {
+      "selection_correct": 8,
+      "validation_correct": 6,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "sheep": {
+      "selection_correct": 9,
+      "validation_correct": 9,
+      "selection_top3": 10,
+      "validation_top3": 9,
+      "provisionally_accepted": true
+    },
+    "shoe": {
+      "selection_correct": 9,
+      "validation_correct": 10,
+      "selection_top3": 9,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "shorts": {
+      "selection_correct": 9,
+      "validation_correct": 7,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "shovel": {
+      "selection_correct": 9,
+      "validation_correct": 8,
+      "selection_top3": 9,
+      "validation_top3": 9,
+      "provisionally_accepted": true
+    },
+    "sink": {
+      "selection_correct": 9,
+      "validation_correct": 10,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "skateboard": {
+      "selection_correct": 10,
+      "validation_correct": 10,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "skull": {
+      "selection_correct": 9,
+      "validation_correct": 9,
+      "selection_top3": 10,
+      "validation_top3": 9,
+      "provisionally_accepted": true
+    },
+    "skyscraper": {
+      "selection_correct": 8,
+      "validation_correct": 7,
+      "selection_top3": 9,
+      "validation_top3": 9,
+      "provisionally_accepted": false
+    },
+    "sleeping bag": {
+      "selection_correct": 5,
+      "validation_correct": 6,
+      "selection_top3": 9,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "smiley face": {
+      "selection_correct": 10,
+      "validation_correct": 10,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "snail": {
+      "selection_correct": 10,
+      "validation_correct": 10,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "snake": {
+      "selection_correct": 6,
+      "validation_correct": 8,
+      "selection_top3": 9,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "snorkel": {
+      "selection_correct": 9,
+      "validation_correct": 10,
+      "selection_top3": 9,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "snowflake": {
+      "selection_correct": 10,
+      "validation_correct": 10,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "snowman": {
+      "selection_correct": 9,
+      "validation_correct": 10,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "soccer ball": {
+      "selection_correct": 8,
+      "validation_correct": 10,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "sock": {
+      "selection_correct": 8,
+      "validation_correct": 6,
+      "selection_top3": 9,
+      "validation_top3": 9,
+      "provisionally_accepted": false
+    },
+    "speedboat": {
+      "selection_correct": 7,
+      "validation_correct": 9,
+      "selection_top3": 9,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "spider": {
+      "selection_correct": 8,
+      "validation_correct": 8,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "spoon": {
+      "selection_correct": 10,
+      "validation_correct": 9,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "spreadsheet": {
+      "selection_correct": 9,
+      "validation_correct": 7,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "square": {
+      "selection_correct": 9,
+      "validation_correct": 10,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "squiggle": {
+      "selection_correct": 5,
+      "validation_correct": 6,
+      "selection_top3": 6,
+      "validation_top3": 9,
+      "provisionally_accepted": false
+    },
+    "squirrel": {
+      "selection_correct": 10,
+      "validation_correct": 7,
+      "selection_top3": 10,
+      "validation_top3": 9,
+      "provisionally_accepted": false
+    },
+    "stairs": {
+      "selection_correct": 9,
+      "validation_correct": 10,
+      "selection_top3": 9,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "star": {
+      "selection_correct": 10,
+      "validation_correct": 10,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "steak": {
+      "selection_correct": 10,
+      "validation_correct": 3,
+      "selection_top3": 10,
+      "validation_top3": 8,
+      "provisionally_accepted": false
+    },
+    "stereo": {
+      "selection_correct": 8,
+      "validation_correct": 6,
+      "selection_top3": 9,
+      "validation_top3": 9,
+      "provisionally_accepted": false
+    },
+    "stethoscope": {
+      "selection_correct": 8,
+      "validation_correct": 9,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "stitches": {
+      "selection_correct": 7,
+      "validation_correct": 7,
+      "selection_top3": 8,
+      "validation_top3": 9,
+      "provisionally_accepted": false
+    },
+    "stop sign": {
+      "selection_correct": 7,
+      "validation_correct": 8,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "stove": {
+      "selection_correct": 9,
+      "validation_correct": 8,
+      "selection_top3": 10,
+      "validation_top3": 9,
+      "provisionally_accepted": true
+    },
+    "strawberry": {
+      "selection_correct": 7,
+      "validation_correct": 9,
+      "selection_top3": 9,
+      "validation_top3": 9,
+      "provisionally_accepted": false
+    },
+    "streetlight": {
+      "selection_correct": 8,
+      "validation_correct": 6,
+      "selection_top3": 9,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "string bean": {
+      "selection_correct": 6,
+      "validation_correct": 7,
+      "selection_top3": 9,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "submarine": {
+      "selection_correct": 9,
+      "validation_correct": 10,
+      "selection_top3": 9,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "suitcase": {
+      "selection_correct": 7,
+      "validation_correct": 5,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "sun": {
+      "selection_correct": 10,
+      "validation_correct": 10,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "swan": {
+      "selection_correct": 9,
+      "validation_correct": 9,
+      "selection_top3": 9,
+      "validation_top3": 9,
+      "provisionally_accepted": true
+    },
+    "sweater": {
+      "selection_correct": 8,
+      "validation_correct": 6,
+      "selection_top3": 9,
+      "validation_top3": 9,
+      "provisionally_accepted": false
+    },
+    "swing set": {
+      "selection_correct": 7,
+      "validation_correct": 6,
+      "selection_top3": 8,
+      "validation_top3": 9,
+      "provisionally_accepted": false
+    },
+    "sword": {
+      "selection_correct": 9,
+      "validation_correct": 9,
+      "selection_top3": 9,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "syringe": {
+      "selection_correct": 9,
+      "validation_correct": 9,
+      "selection_top3": 9,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "t-shirt": {
+      "selection_correct": 10,
+      "validation_correct": 10,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "table": {
+      "selection_correct": 8,
+      "validation_correct": 10,
+      "selection_top3": 9,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "teapot": {
+      "selection_correct": 9,
+      "validation_correct": 10,
+      "selection_top3": 9,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "teddy-bear": {
+      "selection_correct": 9,
+      "validation_correct": 10,
+      "selection_top3": 9,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "telephone": {
+      "selection_correct": 6,
+      "validation_correct": 6,
+      "selection_top3": 8,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "television": {
+      "selection_correct": 9,
+      "validation_correct": 9,
+      "selection_top3": 10,
+      "validation_top3": 9,
+      "provisionally_accepted": true
+    },
+    "tennis racquet": {
+      "selection_correct": 10,
+      "validation_correct": 9,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "tent": {
+      "selection_correct": 9,
+      "validation_correct": 8,
+      "selection_top3": 10,
+      "validation_top3": 9,
+      "provisionally_accepted": true
+    },
+    "tiger": {
+      "selection_correct": 9,
+      "validation_correct": 5,
+      "selection_top3": 10,
+      "validation_top3": 8,
+      "provisionally_accepted": false
+    },
+    "toaster": {
+      "selection_correct": 9,
+      "validation_correct": 8,
+      "selection_top3": 10,
+      "validation_top3": 8,
+      "provisionally_accepted": true
+    },
+    "toe": {
+      "selection_correct": 8,
+      "validation_correct": 7,
+      "selection_top3": 10,
+      "validation_top3": 8,
+      "provisionally_accepted": false
+    },
+    "toilet": {
+      "selection_correct": 10,
+      "validation_correct": 9,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "tooth": {
+      "selection_correct": 8,
+      "validation_correct": 8,
+      "selection_top3": 10,
+      "validation_top3": 9,
+      "provisionally_accepted": true
+    },
+    "toothbrush": {
+      "selection_correct": 10,
+      "validation_correct": 8,
+      "selection_top3": 10,
+      "validation_top3": 8,
+      "provisionally_accepted": true
+    },
+    "toothpaste": {
+      "selection_correct": 5,
+      "validation_correct": 5,
+      "selection_top3": 9,
+      "validation_top3": 9,
+      "provisionally_accepted": false
+    },
+    "tornado": {
+      "selection_correct": 8,
+      "validation_correct": 9,
+      "selection_top3": 9,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "tractor": {
+      "selection_correct": 9,
+      "validation_correct": 7,
+      "selection_top3": 9,
+      "validation_top3": 8,
+      "provisionally_accepted": false
+    },
+    "traffic light": {
+      "selection_correct": 8,
+      "validation_correct": 10,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "train": {
+      "selection_correct": 9,
+      "validation_correct": 7,
+      "selection_top3": 9,
+      "validation_top3": 8,
+      "provisionally_accepted": false
+    },
+    "tree": {
+      "selection_correct": 5,
+      "validation_correct": 6,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "triangle": {
+      "selection_correct": 9,
+      "validation_correct": 10,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "trombone": {
+      "selection_correct": 4,
+      "validation_correct": 8,
+      "selection_top3": 7,
+      "validation_top3": 9,
+      "provisionally_accepted": false
+    },
+    "truck": {
+      "selection_correct": 6,
+      "validation_correct": 4,
+      "selection_top3": 9,
+      "validation_top3": 8,
+      "provisionally_accepted": false
+    },
+    "trumpet": {
+      "selection_correct": 7,
+      "validation_correct": 6,
+      "selection_top3": 9,
+      "validation_top3": 9,
+      "provisionally_accepted": false
+    },
+    "umbrella": {
+      "selection_correct": 9,
+      "validation_correct": 9,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "underwear": {
+      "selection_correct": 8,
+      "validation_correct": 9,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "van": {
+      "selection_correct": 5,
+      "validation_correct": 8,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "vase": {
+      "selection_correct": 8,
+      "validation_correct": 10,
+      "selection_top3": 9,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "violin": {
+      "selection_correct": 6,
+      "validation_correct": 6,
+      "selection_top3": 10,
+      "validation_top3": 9,
+      "provisionally_accepted": false
+    },
+    "washing machine": {
+      "selection_correct": 9,
+      "validation_correct": 9,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "watermelon": {
+      "selection_correct": 8,
+      "validation_correct": 5,
+      "selection_top3": 9,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    },
+    "waterslide": {
+      "selection_correct": 6,
+      "validation_correct": 9,
+      "selection_top3": 8,
+      "validation_top3": 9,
+      "provisionally_accepted": false
+    },
+    "whale": {
+      "selection_correct": 8,
+      "validation_correct": 6,
+      "selection_top3": 8,
+      "validation_top3": 8,
+      "provisionally_accepted": false
+    },
+    "wheel": {
+      "selection_correct": 9,
+      "validation_correct": 9,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "windmill": {
+      "selection_correct": 9,
+      "validation_correct": 9,
+      "selection_top3": 10,
+      "validation_top3": 9,
+      "provisionally_accepted": true
+    },
+    "wine bottle": {
+      "selection_correct": 9,
+      "validation_correct": 9,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "wine glass": {
+      "selection_correct": 9,
+      "validation_correct": 10,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "wristwatch": {
+      "selection_correct": 9,
+      "validation_correct": 9,
+      "selection_top3": 10,
+      "validation_top3": 9,
+      "provisionally_accepted": true
+    },
+    "yoga": {
+      "selection_correct": 7,
+      "validation_correct": 4,
+      "selection_top3": 9,
+      "validation_top3": 7,
+      "provisionally_accepted": false
+    },
+    "zebra": {
+      "selection_correct": 8,
+      "validation_correct": 10,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": true
+    },
+    "zigzag": {
+      "selection_correct": 10,
+      "validation_correct": 7,
+      "selection_top3": 10,
+      "validation_top3": 10,
+      "provisionally_accepted": false
+    }
+  }
+}

@@ -100,7 +100,11 @@ internal fun GameSummaryContent(
                             ),
                     )
                 }
-                LeaderboardPanel(highScores, Modifier.weight(1f).padding(vertical = 24.dp))
+                LeaderboardPanel(
+                    highScores,
+                    leaderboardExplanation(state),
+                    Modifier.weight(1f).padding(vertical = 24.dp),
+                )
             }
         } else {
             // Phones get one centred page; scrolling remains only as a fallback.
@@ -139,19 +143,12 @@ private fun SummaryPanel(
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Text(
-            stringResource(R.string.summary_caption),
+            stringResource(if (state.isAllYouCanDraw) R.string.all_you_can_draw else R.string.summary_caption),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.primary,
         )
         Text(stringResource(R.string.summary_title), style = MaterialTheme.typography.headlineLarge)
-        if (state.isMultiplayer) {
-            PlayerScores(state, historyActions)
-        } else {
-            SummaryStatistics(state)
-            state.roundResults.forEachIndexed { index, result ->
-                RoundSummaryRow(index = index, result = result, historyActions = historyActions)
-            }
-        }
+        SessionResults(state, historyActions)
         if (compact) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Button(
@@ -182,6 +179,25 @@ private fun SummaryPanel(
                 }
             }
             DemoNotice(state.isDemo, centered = true)
+        }
+    }
+}
+
+@Composable
+private fun SessionResults(state: GameState, historyActions: HistoryActions) {
+    if (state.isAllYouCanDraw) {
+        Text(
+            stringResource(R.string.streak_score, state.totalScore),
+            style = MaterialTheme.typography.headlineMedium,
+        )
+        val index = state.roundResults.lastIndex
+        RoundSummaryRow(index = index, result = state.roundResults[index], historyActions = historyActions)
+    } else if (state.isMultiplayer) {
+        PlayerScores(state, historyActions)
+    } else {
+        SummaryStatistics(state)
+        state.roundResults.forEachIndexed { index, result ->
+            RoundSummaryRow(index = index, result = result, historyActions = historyActions)
         }
     }
 }
@@ -260,7 +276,7 @@ private fun RoundSummaryRow(index: Int, result: RoundResult, historyActions: His
 }
 
 @Composable
-private fun LeaderboardPanel(entries: List<HighScoreEntry>, modifier: Modifier = Modifier) {
+private fun LeaderboardPanel(entries: List<HighScoreEntry>, explanation: String, modifier: Modifier = Modifier) {
     val shape = RoundedCornerShape(26.dp)
     Surface(
         modifier = modifier.comicShadow(shape, LocalDoodlePalette.current.shadow, 6.dp),
@@ -273,7 +289,7 @@ private fun LeaderboardPanel(entries: List<HighScoreEntry>, modifier: Modifier =
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.high_scores), style = MaterialTheme.typography.headlineSmall)
                 Text(
-                    stringResource(R.string.high_score_explanation),
+                    explanation,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -303,11 +319,15 @@ internal fun GuessHistoryDialog(
                 if (isDemo) Text(stringResource(R.string.demo_notice), color = MaterialTheme.colorScheme.primary)
                 if (state != null && state.isDrawingEnabled) {
                     Text(
-                        stringResource(
-                            R.string.history_live_budget,
-                            timeText(state.roundTimeLeftMs),
-                            state.remainingScore,
-                        ),
+                        if (state.isAllYouCanDraw) {
+                            timeText(state.roundTimeLeftMs)
+                        } else {
+                            stringResource(
+                                R.string.history_live_budget,
+                                timeText(state.roundTimeLeftMs),
+                                state.remainingScore,
+                            )
+                        },
                         fontWeight = FontWeight.Bold,
                     )
                     Text(stringResource(R.string.history_keeps_running), style = MaterialTheme.typography.bodySmall)

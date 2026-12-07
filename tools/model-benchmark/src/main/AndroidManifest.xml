@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler. SPDX-License-Identifier: MIT -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <application android:allowBackup="false" android:label="KritzelGuess Modelltest" />
+    <instrumentation
+        android:name=".BenchInstrumentation"
+        android:targetPackage="de.koehlerspeyer.games.kritzelguess.modelbenchmark" />
+</manifest>

@@ -6,6 +6,8 @@
 package de.koehlerspeyer.games.kritzelguess
 
 import android.app.UiAutomation
+import android.content.pm.ActivityInfo
+import android.content.res.Configuration
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.provider.Settings
@@ -18,6 +20,7 @@ import androidx.compose.ui.test.performClick
 import androidx.core.content.edit
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -57,7 +60,9 @@ class MusicTest {
     @Test
     fun orientationKeepsMusic() {
         val original = compose.activity
-        val orientation = original.resources.configuration.orientation
+        val configuration = original.resources.configuration
+        val orientation = configuration.orientation
+        val isPhone = configuration.smallestScreenWidthDp < 600
         val rotation = requireNotNull(original.display).rotation
         val isRotationLocked =
             Settings.System.getInt(original.contentResolver, Settings.System.ACCELEROMETER_ROTATION, 0) == 0
@@ -68,11 +73,16 @@ class MusicTest {
                 Surface.ROTATION_180 -> UiAutomation.ROTATION_FREEZE_90
                 else -> UiAutomation.ROTATION_FREEZE_0
             }
-        // Modern Android ignores requestedOrientation on tablets; rotate the actual display instead.
+        // Exercise the system rotation while the same game and music controller stay alive.
         try {
             assertTrue(automation.setRotation(targetRotation))
-            compose.waitUntil(5000) {
-                original.resources.configuration.orientation != orientation
+            if (isPhone) {
+                compose.waitForIdle()
+                assertEquals(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT, original.requestedOrientation)
+                assertEquals(Configuration.ORIENTATION_PORTRAIT, original.resources.configuration.orientation)
+            } else {
+                assertEquals(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED, original.requestedOrientation)
+                compose.waitUntil(5000) { original.resources.configuration.orientation != orientation }
             }
             compose.runOnIdle { assertSame(original, compose.activity) }
         } finally {

@@ -16,11 +16,9 @@ internal fun loadOpenSourceNotices(context: Context): List<OpenSourceNotice> {
     val bundled =
         listOf(
                 "licenses/KritzelGuess-MIT.txt" to R.string.app_license_title,
-                "ml/licenses/quick-draw-app-APACHE-2.0.txt" to R.string.easy_model_license_title,
-                "ml/licenses/quickdraw-345-APACHE-2.0.txt" to R.string.medium_model_license_title,
-                "ml/licenses/sketchformer-MIT.txt" to R.string.sketchformer_license_title,
-                "licenses/quickdraw-attribution.txt" to R.string.dataset_license_title,
-                "licenses/CC-BY-4.0.txt" to R.string.dataset_terms_title,
+                "licenses/onnxruntime-1.32.0-ThirdPartyNotices.txt" to R.string.onnx_notice_title,
+                "ml/ViTamin-LICENSE.txt" to R.string.models_title,
+                "licenses/artwork/credits.txt" to R.string.dataset_license_title,
                 "fonts/quicksand-license.txt" to R.string.quicksand_license_title,
                 "fonts/noto-sans-license.txt" to R.string.noto_license_title,
             )
@@ -32,7 +30,23 @@ internal fun loadOpenSourceNotices(context: Context): List<OpenSourceNotice> {
                     text = asset(context, path),
                 )
             }
-    return bundled + dependencyNotices(context) + originalNotices(context)
+    val artwork =
+        context.assets
+            .list("licenses/artwork")
+            .orEmpty()
+            .asSequence()
+            .filterNot { it == "credits.txt" }
+            .sorted()
+            .map { file ->
+                val path = "licenses/artwork/$file"
+                OpenSourceNotice(
+                    id = path,
+                    title = file.removeSuffix(".txt"),
+                    attribution = "",
+                    text = asset(context, path),
+                )
+            }
+    return bundled + artwork.toList() + dependencyNotices(context) + originalNotices(context)
 }
 
 private fun dependencyNotices(context: Context): List<OpenSourceNotice> {

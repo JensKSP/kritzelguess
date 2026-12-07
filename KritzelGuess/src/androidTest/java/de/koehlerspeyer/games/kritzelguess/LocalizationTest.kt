@@ -18,9 +18,8 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import de.koehlerspeyer.games.kritzelguess.data.AppLanguage
-import de.koehlerspeyer.games.kritzelguess.data.DoodleExamples
 import de.koehlerspeyer.games.kritzelguess.data.DoodleNames
-import de.koehlerspeyer.games.kritzelguess.ml.DoodleModel
+import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -51,14 +50,17 @@ class LocalizationTest {
                 Triple(first = "zh-Hans", second = "开始游戏", third = "猫"),
             )
         val canonicalNames = context.resources.getStringArray(R.array.doodle_ids)
-        val canonicalIds = canonicalNames.map(DoodleExamples::labelKey).toSet()
-        assertEquals(DoodleModel.QUICK_DRAW_345.classCount, canonicalIds.size)
-        listOf("ml/labels.txt", "ml/quickdraw-200-labels.txt", "ml/quickdraw-345-labels.txt", "demo/labels.txt")
-            .forEach { path ->
-                val lines = context.assets.open(path).bufferedReader().use { it.readLines() }
-                val ids = lines.map(DoodleExamples::labelKey)
-                assertTrue("Untranslated model IDs in $path", canonicalIds.containsAll(ids))
+        val canonicalIds = canonicalNames.toSet()
+        assertEquals(950, canonicalIds.size)
+        val pools =
+            DrawingDifficulty.entries.flatMap { difficulty ->
+                val ids =
+                    context.assets.open("ml/${difficulty.name.lowercase()}.txt").bufferedReader().use { it.readLines() }
+                assertEquals(difficulty.classCount, ids.size)
+                ids
             }
+        assertEquals(950, pools.size)
+        assertEquals(canonicalIds, pools.toSet())
         expected.forEach { (tag, play, cat) ->
             val configuration = Configuration(context.resources.configuration)
             configuration.setLocales(LocaleList.forLanguageTags(tag))
@@ -69,8 +71,8 @@ class LocalizationTest {
             assertEquals(play, localized.getString(R.string.play))
             assertEquals(cat, DoodleNames(localized).displayName("cat"))
             assertEquals(
-                DoodleNames(localized).displayName("coffee cup"),
-                DoodleNames(localized).displayName("COFFEE_CUP"),
+                DoodleNames(localized).displayName("coffee pot"),
+                DoodleNames(localized).displayName("COFFEE_POT"),
             )
             // Formatting must remain valid in every translation, including reordered placeholders.
             assertTrue(localized.getString(R.string.round_label, 1, 3).isNotBlank())

@@ -34,10 +34,10 @@ No invitations have been sent. Replace the missing link only with the real close
 
 1. Install through Google Play; try the first game without guidance.
 2. Try Easy, Medium and Difficult, including successful recognition, timeout and Skip.
-3. Use Undo and Clear. Rotate during a drawing; background and resume the app.
-4. Play with two and four people. Check handover, three rounds per person and totals.
-5. Relaunch and verify saved nicknames, music preference and high scores.
-6. Play with airplane mode enabled. Check that all model difficulties still work.
+3. Use Undo and Clear. Rotate a phone during a drawing and check that it stays in portrait. On a tablet, rotate between portrait and landscape and check that the drawing survives. Background and resume the app.
+4. In Points challenge, play with two and four people. Check handover, three rounds per person and the shared top ten.
+5. In All you can draw, pick a difficulty and play solo. Check that each recognized drawing adds one, and that skipping or timing out ends the run. Relaunch and verify the separate top tens, saved nicknames and music preference.
+6. With airplane mode enabled, open How to Play for each format and play on all three difficulties. Both formats use ViTamin-S. Check that successive guesses are at least three seconds apart and unique within a round.
 7. Open About → Privacy policy and licenses without network access.
 8. Try a small phone, a tablet, large system text and dark mode where available.
 9. Report slow guesses, overheating, crashes, clipped controls and confusing rules.

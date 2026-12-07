@@ -5,7 +5,7 @@
  */
 package de.koehlerspeyer.games.kritzelguess.game
 
-import de.koehlerspeyer.games.kritzelguess.ml.DoodleModel
+import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
 import de.koehlerspeyer.games.kritzelguess.ml.Prediction
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -20,7 +20,7 @@ class GameReducerTest {
     private val clock = MonotonicClock { time }
 
     private fun waiting() =
-        reducer.startGame(GameState(isPaused = false, selectedModel = DoodleModel.QUICK_DRAW_100), "cat")
+        reducer.startGame(GameState(isPaused = false, selectedModel = DrawingDifficulty.EASY), "cat")
 
     private fun start() = reducer.startRound(waiting(), time)
 

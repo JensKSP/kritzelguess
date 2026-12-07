@@ -1,7 +1,8 @@
 # Local release validation
 
-Current source: `de.koehlerspeyer.games.kritzelguess`, version `1.0.0`, version code `6`, min SDK `31`, target SDK `37`.
-This record describes local testing; it is not evidence of Play approval or a completed closed test.
+The current game uses ViTamin-S in Points challenge and All you can draw. The [950-object test report](../datasets/catalog-950/top5/README.md) records the S25 results for this model.
+
+The checks below are historical results from the earlier three-model builds of `de.koehlerspeyer.games.kritzelguess` (version `1.0.0`, through version code `6`, min SDK `31`, target SDK `37`). Release validation for the current model requires a new signed build.
 
 ## One-screen layout verification — 2026-12-06
 

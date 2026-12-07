@@ -5,6 +5,7 @@
  */
 package de.koehlerspeyer.games.kritzelguess.ui
 
+import de.koehlerspeyer.games.kritzelguess.game.GameFormat
 import de.koehlerspeyer.games.kritzelguess.game.GameMode
 
 internal data class HomeActions(
@@ -16,6 +17,7 @@ internal data class HomeActions(
 
 internal data class HomePreferences(
     val onDuration: (Long) -> Unit,
+    val onFormat: (GameFormat) -> Unit,
     val onMode: (GameMode) -> Unit,
     val isMusicEnabled: Boolean,
     val onMusicEnabled: (Boolean) -> Unit,

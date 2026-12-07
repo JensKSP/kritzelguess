@@ -21,7 +21,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** Inference deliberately has no target/prompt field: the model receives drawing pixels only. */
-internal data class AnalysisRequest(val token: AnalysisToken, val drawing: DrawingSnapshot)
+internal data class AnalysisRequest(
+    val token: AnalysisToken,
+    val drawing: DrawingSnapshot,
+)
 
 internal data class AnalysisResult(val predictions: List<Prediction>, val writing: WritingDetection)
 
@@ -132,8 +135,8 @@ internal class InferenceSampler(private val intervalMs: Long) {
     private var lastSampleMs = Long.MIN_VALUE
     private var lastToken: AnalysisToken? = null
 
-    fun due(nowMs: Long, token: AnalysisToken): Boolean =
-        token != lastToken && (lastSampleMs == Long.MIN_VALUE || nowMs - lastSampleMs >= intervalMs)
+    fun due(nowMs: Long, token: AnalysisToken, guessDue: Boolean = false): Boolean =
+        token != lastToken && (guessDue || lastSampleMs == Long.MIN_VALUE || nowMs - lastSampleMs >= intervalMs)
 
     fun submitted(nowMs: Long, token: AnalysisToken) {
         lastSampleMs = nowMs

@@ -1,5 +1,7 @@
 # Screenshot provenance
 
+These captures document the earlier three-model build. The current game uses ViTamin-S in Points challenge and All you can draw. Refresh the listing captures from the current game before submission.
+
 All sixteen images were captured on 2026-12-07 from the `1.0.0 (6)` debug APK of
 commit `7135a8e` plus the syllable-break fix for long object names, package
 `de.koehlerspeyer.games.kritzelguess`. They show the one-screen phone and tablet

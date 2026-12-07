@@ -5,6 +5,7 @@
  */
 package de.koehlerspeyer.games.kritzelguess.ui
 
+import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -27,23 +28,25 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import de.koehlerspeyer.games.kritzelguess.R
-import de.koehlerspeyer.games.kritzelguess.data.DoodleExamples
-import de.koehlerspeyer.games.kritzelguess.drawing.DrawingBitmapRenderer
-import de.koehlerspeyer.games.kritzelguess.ml.DoodleModel
+import java.io.FileNotFoundException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 @Composable
-internal fun ExpectedDoodle(target: String, model: DoodleModel, ioDispatcher: CoroutineDispatcher = Dispatchers.IO) {
+internal fun ExpectedDoodle(target: String, ioDispatcher: CoroutineDispatcher = Dispatchers.IO) {
     val assets = LocalContext.current.assets
     val bitmap by
-        produceState<ImageBitmap?>(initialValue = null, key1 = target, key2 = model, key3 = assets to ioDispatcher) {
+        produceState<ImageBitmap?>(initialValue = null, key1 = target, key2 = assets to ioDispatcher) {
             value = null
             value =
                 withContext(ioDispatcher) {
-                    DoodleExamples.read(assets)[model]?.get(DoodleExamples.labelKey(target))?.let { example ->
-                        DrawingBitmapRenderer.render(example.toSnapshot()).asImageBitmap()
+                    try {
+                        assets.open("references/$target.png").use {
+                            BitmapFactory.decodeStream(it).asImageBitmap()
+                        }
+                    } catch (_: FileNotFoundException) {
+                        null
                     }
                 }
         }

@@ -61,7 +61,7 @@ For a fresh checkout:
 All app sources, model/audio/font assets, example doodles, store screenshots and
 release tools are tracked in Git. The large soundtrack working files under
 `artifacts/` and local emulator files under `.device/` are not needed for this build.
-Screenshots are committed release inputs; rebuilding the ZIP does not recapture them.
+The committed screenshots show the earlier three-model build. Capture both current game formats before submitting a listing. Rebuilding the ZIP reuses the saved images. [Screenshot provenance](screenshots/README.md)
 If starting a completely separate app with no existing upload key, the helper
 `python3 tools/create_upload_key.py` can create new local signing material.
 

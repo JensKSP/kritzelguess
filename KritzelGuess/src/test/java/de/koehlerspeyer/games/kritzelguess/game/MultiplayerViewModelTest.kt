@@ -7,11 +7,12 @@ package de.koehlerspeyer.games.kritzelguess.game
 
 import androidx.lifecycle.ViewModelStore
 import de.koehlerspeyer.games.kritzelguess.data.LabelCatalog
+import de.koehlerspeyer.games.kritzelguess.data.labelKey
 import de.koehlerspeyer.games.kritzelguess.ml.AnalysisEngine
 import de.koehlerspeyer.games.kritzelguess.ml.AnalysisRequest
 import de.koehlerspeyer.games.kritzelguess.ml.AnalysisResult
 import de.koehlerspeyer.games.kritzelguess.ml.ClassifierInfo
-import de.koehlerspeyer.games.kritzelguess.ml.DoodleModel
+import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
 import de.koehlerspeyer.games.kritzelguess.ml.WritingDetection
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -48,7 +49,7 @@ class MultiplayerViewModelTest {
             runCurrent()
             vm.setResumed(true)
             vm.playAgain(listOf("Ada"))
-            val models = listOf(DoodleModel.QUICK_DRAW_100, DoodleModel.QUICK_DRAW_200, DoodleModel.QUICK_DRAW_345)
+            val models = listOf(DrawingDifficulty.EASY, DrawingDifficulty.MEDIUM, DrawingDifficulty.HARD)
             val durations = listOf(60_000L, 45_000L, 30_000L)
             models.forEachIndexed { index, model ->
                 runCurrent()
@@ -81,9 +82,9 @@ class MultiplayerViewModelTest {
                         GameViewModel(
                             config = GameConfig(),
                             clock = MonotonicClock { testScheduler.currentTime },
-                            createEngine = { _, _ ->
+                            createEngine = { _, model ->
                                 // The coordinator owns this factory result.
-                                @Suppress("MissingUseCall") EmptyEngine()
+                                @Suppress("MissingUseCall") EmptyEngine(model)
                             },
                             workerDispatcherFactory = { dispatcher },
                         )
@@ -95,7 +96,7 @@ class MultiplayerViewModelTest {
                     vm.playAgain(listOf("Ada", "Ben", "Cleo", "Dan"))
                     runCurrent()
                     val prompts = mutableSetOf<String>()
-                    val models = mutableListOf<DoodleModel>()
+                    val models = mutableListOf<DrawingDifficulty>()
                     repeat(12) { turn ->
                         playMultiplayerTurn(vm = vm, turn = turn, prompts = prompts, models = models)
                     }
@@ -104,7 +105,7 @@ class MultiplayerViewModelTest {
                     assertEquals(4, vm.state.value.players.size)
                     if (mode == GameMode.INCREASING) {
                         assertEquals(
-                            listOf(DoodleModel.QUICK_DRAW_100, DoodleModel.QUICK_DRAW_200, DoodleModel.QUICK_DRAW_345),
+                            listOf(DrawingDifficulty.EASY, DrawingDifficulty.MEDIUM, DrawingDifficulty.HARD),
                             models,
                         )
                     }
@@ -128,13 +129,13 @@ class MultiplayerViewModelTest {
         vm: GameViewModel,
         turn: Int,
         prompts: MutableSet<String>,
-        models: MutableList<DoodleModel>,
+        models: MutableList<DrawingDifficulty>,
     ) {
         val waiting = vm.state.value
         assertEquals(GamePhase.WaitingToDraw, waiting.phase)
         assertEquals(turn % 4, waiting.currentPlayerIndex)
         assertEquals(turn / 4 + 1, waiting.currentRound)
-        assertTrue(prompts.add(waiting.target))
+        assertTrue("Repeated object: ${waiting.target}", prompts.add(labelKey(waiting.target)))
         if (turn % 4 == 0) models += waiting.selectedModel
         assertEquals(models.last(), waiting.selectedModel)
         assertTrue(vm.document.isEmpty)
@@ -156,8 +157,57 @@ class MultiplayerViewModelTest {
         runCurrent()
     }
 
-    private class EmptyEngine : AnalysisEngine {
-        override val info = ClassifierInfo(LabelCatalog.parse((1..20).joinToString("\n") { "label_$it" }), false)
+    @Test
+    fun aliasesUniqueAcrossGames() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        Dispatchers.setMain(dispatcher)
+        val store = ViewModelStore()
+        try {
+            val vm =
+                GameViewModel(
+                    config = GameConfig(),
+                    clock = MonotonicClock { testScheduler.currentTime },
+                    createEngine = { _, model ->
+                        val labels =
+                            when (model) {
+                                DrawingDifficulty.EASY -> "power_outlet"
+                                DrawingDifficulty.MEDIUM -> "power outlet\ncoffee cup"
+                                DrawingDifficulty.HARD -> "power outlet\ncoffee cup\nalarm clock"
+                            }
+                        // The coordinator owns this factory result.
+                        @Suppress("MissingUseCall") EmptyEngine(labels = labels)
+                    },
+                    workerDispatcherFactory = { dispatcher },
+                )
+            store.put("game", vm)
+            runCurrent()
+            vm.setResumed(true)
+            repeat(20) {
+                vm.playAgain()
+                listOf("power_outlet", "coffee cup", "alarm clock").forEach { expected ->
+                    runCurrent()
+                    assertEquals(expected, vm.state.value.target)
+                    vm.startRound()
+                    vm.skip()
+                    vm.nextRound()
+                }
+                assertEquals(GamePhase.GameComplete, vm.state.value.phase)
+            }
+        } finally {
+            store.clear()
+            runCurrent()
+            Dispatchers.resetMain()
+        }
+    }
+
+    private class EmptyEngine(
+        model: DrawingDifficulty = DrawingDifficulty.EASY,
+        labels: String =
+            (1..20).joinToString("\n") {
+                if (model == DrawingDifficulty.EASY) "label_$it" else "label $it"
+            },
+    ) : AnalysisEngine {
+        override val info = ClassifierInfo(LabelCatalog.parse(labels), false)
 
         override suspend fun analyze(request: AnalysisRequest) =
             AnalysisResult(emptyList(), WritingDetection.Unavailable)

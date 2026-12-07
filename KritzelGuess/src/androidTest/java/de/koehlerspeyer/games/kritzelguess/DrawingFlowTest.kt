@@ -36,7 +36,6 @@ class DrawingFlowTest {
         compose.onNodeWithTag("target").assertContentDescriptionEquals("Hidden until Start")
         compose.onNodeWithTag("start_round").performClick()
         val difficulties = listOf(R.string.mode_easy, R.string.mode_medium, R.string.mode_difficult)
-        val models = listOf(R.string.model_quick_draw_100, R.string.model_se_resnet, R.string.model_sketchformer)
         repeat(3) { round ->
             compose.waitUntil(10_000) { vm.state.value.isDrawingEnabled }
             compose
@@ -54,7 +53,7 @@ class DrawingFlowTest {
                 .assertTextEquals(
                     compose.activity.getString(
                         R.string.round_guessing_model,
-                        compose.activity.getString(models[round]),
+                        compose.activity.getString(R.string.vitamin_name),
                     ),
                 )
             compose.onNodeWithText("Skip").performClick()

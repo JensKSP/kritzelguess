@@ -124,8 +124,8 @@ abstract class VerifyPackagedModelsTask : DefaultTask() {
 
         val assetDirectory = modelAssetsDirectory.get().asFile
         val requiredAssets = assetDirectory.walkTopDown().filter(File::isFile).toList()
-        check(requiredAssets.any { it.extension == "tflite" }) {
-            "No .tflite model assets were found in $assetDirectory"
+        check(requiredAssets.map { it.name }.containsAll(listOf("vision.onnx", "ids.txt", "text-vectors.bin"))) {
+            "Missing ViTamin-S assets were found in $assetDirectory"
         }
 
         ZipFile(archiveFile.get().asFile).use { archive ->
@@ -138,7 +138,7 @@ abstract class VerifyPackagedModelsTask : DefaultTask() {
                     entry.isDirectory -> "$packagedPath is not a file"
                     entry.size != asset.length() -> "$packagedPath has the wrong size"
                     entry.crc != crc32(asset) -> "$packagedPath does not match its source asset"
-                    requireUncompressed.get() && asset.extension == "tflite" && entry.method != ZipEntry.STORED ->
+                    requireUncompressed.get() && asset.extension == "onnx" && entry.method != ZipEntry.STORED ->
                         "$packagedPath is compressed and cannot be memory-mapped"
                     else -> null
                 }
@@ -155,6 +155,12 @@ plugins {
     id("com.mikepenz.aboutlibraries.plugin.android")
     id("org.jetbrains.kotlin.plugin.compose")
     id("dev.detekt")
+}
+
+val isolatedGameTest = providers.gradleProperty("isolatedGameTest").orNull == "true"
+
+if (isolatedGameTest) {
+    layout.buildDirectory.set(rootProject.layout.buildDirectory.dir("game-qa/KritzelGuess"))
 }
 
 val signingPropertiesFile = rootProject.file("keystore.properties")
@@ -241,7 +247,7 @@ detekt {
 
 // AGP generates BuildConfig in Java; Detekt's Kotlin compilation classpath omits it.
 tasks.withType<dev.detekt.gradle.Detekt>().configureEach {
-    if (name == "detektDebug" || name == "detektRelease") {
+    if (name in setOf("detektDebug", "detektRelease")) {
         val variantName = name.removePrefix("detekt")
         val javaCompile = tasks.named<JavaCompile>("compile${variantName}JavaWithJavac")
         classpath.setFrom(javaCompile.map { it.classpath }, javaCompile.flatMap { it.destinationDirectory })
@@ -259,7 +265,6 @@ android {
         targetSdk = 37
         versionCode = 6
         versionName = "1.0.0"
-
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -275,6 +280,9 @@ android {
     }
 
     buildTypes {
+        debug {
+            if (isolatedGameTest) applicationIdSuffix = ".qa"
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
@@ -304,7 +312,7 @@ android {
         jniLibs.useLegacyPackaging = false
     }
 
-    androidResources.noCompress += "tflite"
+    androidResources.noCompress += "onnx"
 
     lint {
         abortOnError = true
@@ -344,7 +352,15 @@ kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarg
 
 // APKs and Play bundles use the same quality gates, even when invoked directly.
 tasks.configureEach {
-    if (name == "check" || name == "assembleDebug" || name == "assembleRelease" || name == "bundleRelease") {
+    if (
+        name in
+            setOf(
+                "check",
+                "assembleDebug",
+                "assembleRelease",
+                "bundleRelease",
+            )
+    ) {
         dependsOn(rootProject.tasks.named("spotlessCheck"))
     }
     if (name == "check" || name == "detekt") {
@@ -391,7 +407,7 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.11.0")
     implementation("androidx.navigation:navigation-compose:2.10.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
-    implementation("com.google.ai.edge.litert:litert:2.2.0")
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.32.0")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")

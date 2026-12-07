@@ -1,0 +1,27 @@
+candidate_id,german_prompt,english_concept,provisional_group,quickdraw_label
+eiffel_tower,Eiffelturm,The Eiffel Tower,schwer,the eiffel tower
+great_wall_of_china,Chinesische Mauer,The Great Wall of China,schwer,the great wall of china
+mona_lisa,Mona Lisa,The Mona Lisa,schwer,the mona lisa
+baseball_ball,Baseballball,baseball,leicht,baseball
+desktop_computer,Desktop-Computer,computer,mittel,computer
+crayon,Wachsmalstift,crayon,leicht,crayon
+diamond_gem,Diamant,diamond,leicht,diamond
+goatee,Spitzbart,goatee,mittel,goatee
+hockey_puck,Eishockeypuck,hockey puck,leicht,hockey puck
+jail,Gefängnis,jail,schwer,jail
+pond,Teich,pond,mittel,pond
+swimming_pool,Schwimmbecken,pool,mittel,pool
+rifle,Gewehr,rifle,mittel,rifle
+river,Fluss,river,mittel,river
+stereo_system,Stereoanlage,stereo,mittel,stereo
+stitches,Wundnaht,stitches,schwer,stitches
+stop_sign,Stoppschild,stop sign,leicht,stop sign
+streetlight,Straßenlaterne,streetlight,mittel,streetlight
+green_bean,Grüne Bohne,string bean,leicht,string bean
+toe,Zeh,toe,leicht,toe
+waterslide,Wasserrutsche,waterslide,schwer,waterslide
+gamsbart,Gamsbart,chamois hair hat ornament,mittel,
+bavarian_hat,Trachtenhut,bavarian hat,mittel,
+wheat_beer_glass,Hefeweizenbier im Glas,wheat beer glass,mittel,
+haferl,Haferl,bavarian ceramic mug,leicht,
+weather_house,Wetterhaus,weather house,schwer,

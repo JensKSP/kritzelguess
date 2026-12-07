@@ -63,11 +63,13 @@ internal fun GameScreen(
         RoundResultContent(
             state = state,
             autoAdvanceSeconds = autoAdvanceSeconds,
-            onNext = viewModel::nextRound,
-            onExit = navigation.onExit,
-        ) {
-            isHistoryOpen = true
-        }
+            actions =
+                RoundResultActions(
+                    onNext = viewModel::nextRound,
+                    onExit = navigation.onExit,
+                    onHistory = { isHistoryOpen = true },
+                ),
+        )
     }
     if (isHistoryOpen) {
         GuessHistoryDialog(

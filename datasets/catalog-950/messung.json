@@ -1,0 +1,46 @@
+{
+  "modell": "ViTamin-S Zero-Shot",
+  "vision_onnx_sha256": "8fa56cf03648b938a3b97006edf3d74d5d5725191333b7ee3910d80318d30fc0",
+  "text_checkpoint_sha256": "3a1f0a47c185e3c718c999ac81054fb6c5556df6a5f203c1b5647ddaeb72d2c2",
+  "antworten": 950,
+  "suchpool": 1287,
+  "wiederholungen_pro_finalbild": 10,
+  "gruppen": {
+    "leicht": {
+      "Top_1": 127,
+      "Top_3": 149,
+      "Top_5": 150,
+      "Top_10": 150,
+      "Bestand": 126,
+      "Reserve": 5,
+      "Neu": 19
+    },
+    "mittel": {
+      "Top_1": 215,
+      "Top_3": 294,
+      "Top_5": 299,
+      "Top_10": 300,
+      "Bestand": 231,
+      "Neu": 62,
+      "Reserve": 7
+    },
+    "schwer": {
+      "Top_1": 267,
+      "Top_3": 417,
+      "Top_5": 473,
+      "Top_10": 500,
+      "Bestand": 433,
+      "Neu": 60,
+      "Reserve": 7
+    },
+    "gesamt": {
+      "Top_1": 609,
+      "Top_3": 860,
+      "Top_5": 922,
+      "Top_10": 950,
+      "Bestand": 790,
+      "Reserve": 19,
+      "Neu": 141
+    }
+  }
+}

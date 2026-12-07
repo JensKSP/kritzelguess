@@ -9,7 +9,7 @@ import de.koehlerspeyer.games.kritzelguess.game.GameState
 import de.koehlerspeyer.games.kritzelguess.game.RoundOutcome
 import de.koehlerspeyer.games.kritzelguess.game.RoundResult
 import de.koehlerspeyer.games.kritzelguess.game.ScoreCalculator
-import de.koehlerspeyer.games.kritzelguess.ml.DoodleModel
+import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -27,9 +27,9 @@ class HighScoreTableTest {
         defaults.forEachIndexed { index, entry ->
             val model =
                 when (index) {
-                    0 -> DoodleModel.QUICK_DRAW_345
-                    1 -> DoodleModel.QUICK_DRAW_200
-                    else -> DoodleModel.QUICK_DRAW_100
+                    0 -> DrawingDifficulty.HARD
+                    1 -> DrawingDifficulty.MEDIUM
+                    else -> DrawingDifficulty.EASY
                 }
             val bestRound =
                 ScoreCalculator(model.maximumScore, model.defaultRoundDurationMs, model.defaultRoundDurationMs)
@@ -96,7 +96,7 @@ class HighScoreTableTest {
                     elapsedMilliseconds = 10_000,
                     points = 417,
                     outcome = RoundOutcome.RECOGNIZED,
-                    model = DoodleModel.QUICK_DRAW_100,
+                    model = DrawingDifficulty.EASY,
                     timeLimitMs = 60_000,
                 ),
                 RoundResult(
@@ -104,7 +104,7 @@ class HighScoreTableTest {
                     elapsedMilliseconds = 20_000,
                     points = 583,
                     outcome = RoundOutcome.RECOGNIZED,
-                    model = DoodleModel.QUICK_DRAW_200,
+                    model = DrawingDifficulty.MEDIUM,
                     timeLimitMs = 90_000,
                 ),
                 RoundResult(
@@ -112,7 +112,7 @@ class HighScoreTableTest {
                     elapsedMilliseconds = 120_000,
                     points = 0,
                     outcome = RoundOutcome.TIMED_OUT,
-                    model = DoodleModel.QUICK_DRAW_345,
+                    model = DrawingDifficulty.HARD,
                     timeLimitMs = 120_000,
                 ),
             )

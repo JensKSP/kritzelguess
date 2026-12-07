@@ -5,7 +5,7 @@
  */
 package de.koehlerspeyer.games.kritzelguess.game
 
-import de.koehlerspeyer.games.kritzelguess.ml.DoodleModel
+import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
 import de.koehlerspeyer.games.kritzelguess.ml.ModelTiming
 import de.koehlerspeyer.games.kritzelguess.ml.Prediction
 
@@ -14,14 +14,6 @@ internal enum class AppRoute {
     Help,
     About,
     Game,
-}
-
-internal enum class GameMode {
-    EASY,
-    MEDIUM,
-    DIFFICULT,
-    INCREASING,
-    RANDOM,
 }
 
 internal enum class GamePhase {
@@ -49,7 +41,7 @@ internal data class RoundResult(
     val points: Int,
     val outcome: RoundOutcome,
     val guessHistory: List<GuessAttempt> = emptyList(),
-    val model: DoodleModel = DoodleModel.QUICK_DRAW_100,
+    val model: DrawingDifficulty = DrawingDifficulty.EASY,
     val timeLimitMs: Long = model.defaultRoundDurationMs,
     val playerIndex: Int = 0,
 )
@@ -59,10 +51,12 @@ internal data class AnalysisToken(
     val roundId: Long,
     val editEpoch: Long,
     val drawingRevision: Long,
+    val sampledAtElapsedMs: Long = -1,
 )
 
 internal data class GameState(
-    val selectedModel: DoodleModel = DoodleModel.QUICK_DRAW_100,
+    val selectedModel: DrawingDifficulty = DrawingDifficulty.EASY,
+    val format: GameFormat = GameFormat.POINTS_CHALLENGE,
     val gameMode: GameMode = GameMode.INCREASING,
     val route: AppRoute = AppRoute.Home,
     val target: String = "",
@@ -92,7 +86,11 @@ internal data class GameState(
     val firstGuessAtMs: Long? = null,
     val roundBaseScore: Int = selectedModel.maximumScore,
     val remainingScore: Int =
-        ScoreCalculator(roundBaseScore, selectedModel.defaultRoundDurationMs, roundDurationMs).calculate(0),
+        format.scoreAt(
+            basePoints = roundBaseScore,
+            standardMs = selectedModel.defaultRoundDurationMs,
+            roundMs = roundDurationMs,
+        ),
     val roundTimeLeftMs: Long = roundDurationMs,
     val isTimedOut: Boolean = false,
     val roundResults: List<RoundResult> = emptyList(),
@@ -102,6 +100,9 @@ internal data class GameState(
     val error: String? = null,
     val isDemoAllowed: Boolean = false,
 ) {
+
+    val isAllYouCanDraw
+        get() = format == GameFormat.ALL_YOU_CAN_DRAW
 
     val roundMaximumScore
         get() = scoreAt(0)
@@ -116,7 +117,12 @@ internal data class GameState(
         get() = currentPlayerResults.sumOf { it.points }
 
     val areAllTurnsFinished
-        get() = roundResults.size >= totalRounds * players.size
+        get() =
+            if (isAllYouCanDraw) {
+                roundResults.lastOrNull()?.let { it.outcome != RoundOutcome.RECOGNIZED } == true
+            } else {
+                roundResults.size >= totalRounds * players.size
+            }
 
     val nextRoundNumber
         get() = roundResults.size / players.size + 1
@@ -152,7 +158,12 @@ internal data class GameState(
 }
 
 internal fun GameState.scoreAt(elapsedMs: Long): Int =
-    ScoreCalculator(roundBaseScore, selectedModel.defaultRoundDurationMs, roundDurationMs).calculate(elapsedMs)
+    format.scoreAt(
+        basePoints = roundBaseScore,
+        standardMs = selectedModel.defaultRoundDurationMs,
+        roundMs = roundDurationMs,
+        elapsedMs = elapsedMs,
+    )
 
 internal fun GameState.resultsForPlayer(index: Int) = roundResults.filter { it.playerIndex == index }
 

@@ -39,16 +39,16 @@ class AboutScreenTest {
                 .text
                 .contains("Jens Köhler <jens+kritzelguess@koehler-speyer.de>"),
         )
-        assertTrue(
-            notices.single { it.id == "ml/licenses/sketchformer-MIT.txt" }.text.contains("Leo Sampaio Ferraz Ribeiro"),
-        )
+        assertTrue(notices.single { it.id == "ml/ViTamin-LICENSE.txt" }.text.contains("Jieneng Chen"))
+        val credits = notices.single { it.id == "licenses/artwork/credits.txt" }.text
+        context.assets.open("ml/ids.txt").bufferedReader().useLines { ids ->
+            ids.forEach { assertTrue(credits.contains("[$it]")) }
+        }
+
         assertTrue(notices.any { it.id == "fonts/noto-sans-license.txt" })
         assertTrue(notices.any { it.id == "fonts/quicksand-license.txt" })
-        assertTrue(notices.any { it.id == "com.google.ai.edge.litert:litert" })
+        assertTrue(notices.any { it.id == "com.microsoft.onnxruntime:onnxruntime-android" })
         assertTrue(notices.any { it.id == "org.jetbrains.kotlin:kotlin-stdlib" })
-        val nativeNotices = notices.single { it.id == "licenses/dependencies/litert-2.2.0.aar.txt" }.text
-        assertTrue(nativeNotices.contains("THIRD_PARTY_NOTICE.txt"))
-        assertTrue(nativeNotices.contains("The Regents of the University of California"))
     }
 
     @Test

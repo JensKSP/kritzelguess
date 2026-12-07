@@ -1,0 +1,1628 @@
+{
+  "generated_by": "tools/validate_drawing_catalog.py",
+  "status": "benchmark shortlist; not a complete release catalogue",
+  "input": {
+    "model_sha256": "36b584cbeedc2b1e56073ef35c5d79c5889d9cb6d734e25135ebbb9c61a6b461",
+    "selection_sha256": "ef740f2acfa6e52ab20291d6cd222eb3ba57741e306e664e4e4e86b484c3f060",
+    "candidate_data_sha256": "5fcaa35f3fb9d62974e5dbafd885133b771d320d6755590e75389ebdf1bcdc34",
+    "sample_count": 3520,
+    "candidate_count": 345,
+    "selected_category_count": 176,
+    "selection_overlap": 0,
+    "limits": [
+      "Disjoint from catalogue-selection examples, not necessarily from model training.",
+      "Source-recognized public drawings; authors are not separated.",
+      "Partial drawings use 50%/75% of points in stroke order, not actual elapsed drawing time.",
+      "Filtering this validation into a release proposal requires a further final test."
+    ]
+  },
+  "device": "samsung SM-S931B",
+  "source_report_sha256": "70b8d3e2ee948f3f0335f9e41bcf5d9c98592e52fada1a7ea1da903940dfca67",
+  "total_unique_drawings": 3520,
+  "stage_totals": {
+    "50": {
+      "top1_correct": 535,
+      "top3_correct": 960
+    },
+    "75": {
+      "top1_correct": 2019,
+      "top3_correct": 2661
+    },
+    "100": {
+      "top1_correct": 3012,
+      "top3_correct": 3364
+    }
+  },
+  "selected_count": 85,
+  "analysis_ms": {
+    "median": 11.146719,
+    "p95": 15.806406,
+    "maximum": 1345.679686
+  },
+  "categories": {
+    "airplane": {
+      "correct_by_completion_percent": {
+        "50": 0,
+        "75": 8,
+        "100": 16
+      },
+      "passes_18_of_20": false,
+      "display_de": "Flugzeug"
+    },
+    "alarm clock": {
+      "correct_by_completion_percent": {
+        "50": 7,
+        "75": 16,
+        "100": 20
+      },
+      "passes_18_of_20": true,
+      "display_de": "Wecker"
+    },
+    "angel": {
+      "correct_by_completion_percent": {
+        "50": 5,
+        "75": 16,
+        "100": 20
+      },
+      "passes_18_of_20": true,
+      "display_de": "Engel"
+    },
+    "ant": {
+      "correct_by_completion_percent": {
+        "50": 1,
+        "75": 12,
+        "100": 16
+      },
+      "passes_18_of_20": false,
+      "display_de": "Ameise"
+    },
+    "apple": {
+      "correct_by_completion_percent": {
+        "50": 1,
+        "75": 6,
+        "100": 19
+      },
+      "passes_18_of_20": true,
+      "display_de": "Apfel"
+    },
+    "arm": {
+      "correct_by_completion_percent": {
+        "50": 1,
+        "75": 8,
+        "100": 15
+      },
+      "passes_18_of_20": false,
+      "display_de": "Arm"
+    },
+    "backpack": {
+      "correct_by_completion_percent": {
+        "50": 4,
+        "75": 15,
+        "100": 18
+      },
+      "passes_18_of_20": true,
+      "display_de": "Rucksack"
+    },
+    "bandage": {
+      "correct_by_completion_percent": {
+        "50": 0,
+        "75": 7,
+        "100": 17
+      },
+      "passes_18_of_20": false,
+      "display_de": "Pflaster"
+    },
+    "baseball": {
+      "correct_by_completion_percent": {
+        "50": 0,
+        "75": 9,
+        "100": 17
+      },
+      "passes_18_of_20": false,
+      "display_de": "Baseball"
+    },
+    "baseball bat": {
+      "correct_by_completion_percent": {
+        "50": 0,
+        "75": 14,
+        "100": 17
+      },
+      "passes_18_of_20": false,
+      "display_de": "Baseballschläger"
+    },
+    "basketball": {
+      "correct_by_completion_percent": {
+        "50": 0,
+        "75": 0,
+        "100": 15
+      },
+      "passes_18_of_20": false,
+      "display_de": "Basketball"
+    },
+    "bat": {
+      "correct_by_completion_percent": {
+        "50": 3,
+        "75": 11,
+        "100": 17
+      },
+      "passes_18_of_20": false,
+      "display_de": "Fledermaus"
+    },
+    "bathtub": {
+      "correct_by_completion_percent": {
+        "50": 5,
+        "75": 8,
+        "100": 12
+      },
+      "passes_18_of_20": false,
+      "display_de": "Badewanne"
+    },
+    "bee": {
+      "correct_by_completion_percent": {
+        "50": 1,
+        "75": 13,
+        "100": 16
+      },
+      "passes_18_of_20": false,
+      "display_de": "Biene"
+    },
+    "bicycle": {
+      "correct_by_completion_percent": {
+        "50": 2,
+        "75": 6,
+        "100": 17
+      },
+      "passes_18_of_20": false,
+      "display_de": "Fahrrad"
+    },
+    "binoculars": {
+      "correct_by_completion_percent": {
+        "50": 0,
+        "75": 9,
+        "100": 15
+      },
+      "passes_18_of_20": false,
+      "display_de": "Fernglas"
+    },
+    "blueberry": {
+      "correct_by_completion_percent": {
+        "50": 3,
+        "75": 7,
+        "100": 9
+      },
+      "passes_18_of_20": false,
+      "display_de": "Heidelbeere"
+    },
+    "boomerang": {
+      "correct_by_completion_percent": {
+        "50": 1,
+        "75": 11,
+        "100": 17
+      },
+      "passes_18_of_20": false,
+      "display_de": "Bumerang"
+    },
+    "bowtie": {
+      "correct_by_completion_percent": {
+        "50": 3,
+        "75": 16,
+        "100": 18
+      },
+      "passes_18_of_20": true,
+      "display_de": "Fliege"
+    },
+    "bracelet": {
+      "correct_by_completion_percent": {
+        "50": 7,
+        "75": 12,
+        "100": 13
+      },
+      "passes_18_of_20": false,
+      "display_de": "Armband"
+    },
+    "broccoli": {
+      "correct_by_completion_percent": {
+        "50": 7,
+        "75": 15,
+        "100": 18
+      },
+      "passes_18_of_20": true,
+      "display_de": "Brokkoli"
+    },
+    "butterfly": {
+      "correct_by_completion_percent": {
+        "50": 3,
+        "75": 11,
+        "100": 16
+      },
+      "passes_18_of_20": false,
+      "display_de": "Schmetterling"
+    },
+    "cactus": {
+      "correct_by_completion_percent": {
+        "50": 5,
+        "75": 11,
+        "100": 20
+      },
+      "passes_18_of_20": true,
+      "display_de": "Kaktus"
+    },
+    "calculator": {
+      "correct_by_completion_percent": {
+        "50": 7,
+        "75": 18,
+        "100": 18
+      },
+      "passes_18_of_20": true,
+      "display_de": "Taschenrechner"
+    },
+    "camel": {
+      "correct_by_completion_percent": {
+        "50": 1,
+        "75": 12,
+        "100": 18
+      },
+      "passes_18_of_20": true,
+      "display_de": "Kamel"
+    },
+    "campfire": {
+      "correct_by_completion_percent": {
+        "50": 2,
+        "75": 16,
+        "100": 19
+      },
+      "passes_18_of_20": true,
+      "display_de": "Lagerfeuer"
+    },
+    "candle": {
+      "correct_by_completion_percent": {
+        "50": 3,
+        "75": 11,
+        "100": 15
+      },
+      "passes_18_of_20": false,
+      "display_de": "Kerze"
+    },
+    "cannon": {
+      "correct_by_completion_percent": {
+        "50": 4,
+        "75": 11,
+        "100": 18
+      },
+      "passes_18_of_20": true,
+      "display_de": "Kanone"
+    },
+    "car": {
+      "correct_by_completion_percent": {
+        "50": 0,
+        "75": 7,
+        "100": 14
+      },
+      "passes_18_of_20": false,
+      "display_de": "Auto"
+    },
+    "carrot": {
+      "correct_by_completion_percent": {
+        "50": 5,
+        "75": 14,
+        "100": 17
+      },
+      "passes_18_of_20": false,
+      "display_de": "Karotte"
+    },
+    "cat": {
+      "correct_by_completion_percent": {
+        "50": 5,
+        "75": 13,
+        "100": 19
+      },
+      "passes_18_of_20": true,
+      "display_de": "Katze"
+    },
+    "ceiling fan": {
+      "correct_by_completion_percent": {
+        "50": 7,
+        "75": 13,
+        "100": 18
+      },
+      "passes_18_of_20": true,
+      "display_de": "Deckenventilator"
+    },
+    "cell phone": {
+      "correct_by_completion_percent": {
+        "50": 1,
+        "75": 11,
+        "100": 16
+      },
+      "passes_18_of_20": false,
+      "display_de": "Handy"
+    },
+    "chair": {
+      "correct_by_completion_percent": {
+        "50": 2,
+        "75": 8,
+        "100": 19
+      },
+      "passes_18_of_20": true,
+      "display_de": "Stuhl"
+    },
+    "chandelier": {
+      "correct_by_completion_percent": {
+        "50": 6,
+        "75": 12,
+        "100": 16
+      },
+      "passes_18_of_20": false,
+      "display_de": "Kronleuchter"
+    },
+    "circle": {
+      "correct_by_completion_percent": {
+        "50": 1,
+        "75": 8,
+        "100": 18
+      },
+      "passes_18_of_20": true,
+      "display_de": "Kreis"
+    },
+    "cookie": {
+      "correct_by_completion_percent": {
+        "50": 1,
+        "75": 9,
+        "100": 17
+      },
+      "passes_18_of_20": false,
+      "display_de": "Keks"
+    },
+    "couch": {
+      "correct_by_completion_percent": {
+        "50": 1,
+        "75": 8,
+        "100": 16
+      },
+      "passes_18_of_20": false,
+      "display_de": "Sofa"
+    },
+    "crab": {
+      "correct_by_completion_percent": {
+        "50": 2,
+        "75": 13,
+        "100": 17
+      },
+      "passes_18_of_20": false,
+      "display_de": "Krabbe"
+    },
+    "crown": {
+      "correct_by_completion_percent": {
+        "50": 2,
+        "75": 11,
+        "100": 19
+      },
+      "passes_18_of_20": true,
+      "display_de": "Krone"
+    },
+    "diamond": {
+      "correct_by_completion_percent": {
+        "50": 5,
+        "75": 17,
+        "100": 18
+      },
+      "passes_18_of_20": true,
+      "display_de": "Diamant"
+    },
+    "donut": {
+      "correct_by_completion_percent": {
+        "50": 1,
+        "75": 8,
+        "100": 20
+      },
+      "passes_18_of_20": true,
+      "display_de": "Donut"
+    },
+    "door": {
+      "correct_by_completion_percent": {
+        "50": 2,
+        "75": 13,
+        "100": 16
+      },
+      "passes_18_of_20": false,
+      "display_de": "Tür"
+    },
+    "drill": {
+      "correct_by_completion_percent": {
+        "50": 0,
+        "75": 8,
+        "100": 16
+      },
+      "passes_18_of_20": false,
+      "display_de": "Bohrmaschine"
+    },
+    "drums": {
+      "correct_by_completion_percent": {
+        "50": 2,
+        "75": 12,
+        "100": 18
+      },
+      "passes_18_of_20": true,
+      "display_de": "Schlagzeug"
+    },
+    "ear": {
+      "correct_by_completion_percent": {
+        "50": 10,
+        "75": 18,
+        "100": 20
+      },
+      "passes_18_of_20": true,
+      "display_de": "Ohr"
+    },
+    "envelope": {
+      "correct_by_completion_percent": {
+        "50": 0,
+        "75": 3,
+        "100": 19
+      },
+      "passes_18_of_20": true,
+      "display_de": "Briefumschlag"
+    },
+    "eye": {
+      "correct_by_completion_percent": {
+        "50": 6,
+        "75": 17,
+        "100": 20
+      },
+      "passes_18_of_20": true,
+      "display_de": "Auge"
+    },
+    "eyeglasses": {
+      "correct_by_completion_percent": {
+        "50": 1,
+        "75": 14,
+        "100": 18
+      },
+      "passes_18_of_20": true,
+      "display_de": "Brille"
+    },
+    "fence": {
+      "correct_by_completion_percent": {
+        "50": 7,
+        "75": 11,
+        "100": 17
+      },
+      "passes_18_of_20": false,
+      "display_de": "Zaun"
+    },
+    "finger": {
+      "correct_by_completion_percent": {
+        "50": 11,
+        "75": 15,
+        "100": 15
+      },
+      "passes_18_of_20": false,
+      "display_de": "Finger"
+    },
+    "fire hydrant": {
+      "correct_by_completion_percent": {
+        "50": 3,
+        "75": 16,
+        "100": 19
+      },
+      "passes_18_of_20": true,
+      "display_de": "Hydrant"
+    },
+    "fireplace": {
+      "correct_by_completion_percent": {
+        "50": 5,
+        "75": 13,
+        "100": 17
+      },
+      "passes_18_of_20": false,
+      "display_de": "Kamin"
+    },
+    "fish": {
+      "correct_by_completion_percent": {
+        "50": 4,
+        "75": 15,
+        "100": 18
+      },
+      "passes_18_of_20": true,
+      "display_de": "Fisch"
+    },
+    "flashlight": {
+      "correct_by_completion_percent": {
+        "50": 0,
+        "75": 5,
+        "100": 18
+      },
+      "passes_18_of_20": true,
+      "display_de": "Taschenlampe"
+    },
+    "flip flops": {
+      "correct_by_completion_percent": {
+        "50": 4,
+        "75": 12,
+        "100": 18
+      },
+      "passes_18_of_20": true,
+      "display_de": "Flipflops"
+    },
+    "floor lamp": {
+      "correct_by_completion_percent": {
+        "50": 3,
+        "75": 12,
+        "100": 16
+      },
+      "passes_18_of_20": false,
+      "display_de": "Stehlampe"
+    },
+    "flower": {
+      "correct_by_completion_percent": {
+        "50": 2,
+        "75": 14,
+        "100": 18
+      },
+      "passes_18_of_20": true,
+      "display_de": "Blume"
+    },
+    "flying saucer": {
+      "correct_by_completion_percent": {
+        "50": 4,
+        "75": 9,
+        "100": 19
+      },
+      "passes_18_of_20": true,
+      "display_de": "Fliegende Untertasse"
+    },
+    "fork": {
+      "correct_by_completion_percent": {
+        "50": 2,
+        "75": 12,
+        "100": 16
+      },
+      "passes_18_of_20": false,
+      "display_de": "Gabel"
+    },
+    "frying pan": {
+      "correct_by_completion_percent": {
+        "50": 1,
+        "75": 5,
+        "100": 20
+      },
+      "passes_18_of_20": true,
+      "display_de": "Bratpfanne"
+    },
+    "garden": {
+      "correct_by_completion_percent": {
+        "50": 5,
+        "75": 13,
+        "100": 18
+      },
+      "passes_18_of_20": true,
+      "display_de": "Garten"
+    },
+    "giraffe": {
+      "correct_by_completion_percent": {
+        "50": 5,
+        "75": 11,
+        "100": 18
+      },
+      "passes_18_of_20": true,
+      "display_de": "Giraffe"
+    },
+    "goatee": {
+      "correct_by_completion_percent": {
+        "50": 1,
+        "75": 12,
+        "100": 17
+      },
+      "passes_18_of_20": false,
+      "display_de": "Ziegenbart"
+    },
+    "grass": {
+      "correct_by_completion_percent": {
+        "50": 8,
+        "75": 14,
+        "100": 19
+      },
+      "passes_18_of_20": true,
+      "display_de": "Gras"
+    },
+    "guitar": {
+      "correct_by_completion_percent": {
+        "50": 0,
+        "75": 5,
+        "100": 12
+      },
+      "passes_18_of_20": false,
+      "display_de": "Gitarre"
+    },
+    "hamburger": {
+      "correct_by_completion_percent": {
+        "50": 4,
+        "75": 15,
+        "100": 18
+      },
+      "passes_18_of_20": true,
+      "display_de": "Hamburger"
+    },
+    "hammer": {
+      "correct_by_completion_percent": {
+        "50": 0,
+        "75": 7,
+        "100": 18
+      },
+      "passes_18_of_20": true,
+      "display_de": "Hammer"
+    },
+    "hand": {
+      "correct_by_completion_percent": {
+        "50": 0,
+        "75": 11,
+        "100": 16
+      },
+      "passes_18_of_20": false,
+      "display_de": "Hand"
+    },
+    "harp": {
+      "correct_by_completion_percent": {
+        "50": 1,
+        "75": 14,
+        "100": 17
+      },
+      "passes_18_of_20": false,
+      "display_de": "Harfe"
+    },
+    "hat": {
+      "correct_by_completion_percent": {
+        "50": 1,
+        "75": 11,
+        "100": 16
+      },
+      "passes_18_of_20": false,
+      "display_de": "Hut"
+    },
+    "headphones": {
+      "correct_by_completion_percent": {
+        "50": 2,
+        "75": 15,
+        "100": 19
+      },
+      "passes_18_of_20": true,
+      "display_de": "Kopfhörer"
+    },
+    "hedgehog": {
+      "correct_by_completion_percent": {
+        "50": 4,
+        "75": 15,
+        "100": 19
+      },
+      "passes_18_of_20": true,
+      "display_de": "Igel"
+    },
+    "helicopter": {
+      "correct_by_completion_percent": {
+        "50": 2,
+        "75": 9,
+        "100": 18
+      },
+      "passes_18_of_20": true,
+      "display_de": "Hubschrauber"
+    },
+    "hospital": {
+      "correct_by_completion_percent": {
+        "50": 2,
+        "75": 12,
+        "100": 16
+      },
+      "passes_18_of_20": false,
+      "display_de": "Krankenhaus"
+    },
+    "hot dog": {
+      "correct_by_completion_percent": {
+        "50": 1,
+        "75": 7,
+        "100": 16
+      },
+      "passes_18_of_20": false,
+      "display_de": "Hotdog"
+    },
+    "hourglass": {
+      "correct_by_completion_percent": {
+        "50": 3,
+        "75": 10,
+        "100": 20
+      },
+      "passes_18_of_20": true,
+      "display_de": "Sanduhr"
+    },
+    "house": {
+      "correct_by_completion_percent": {
+        "50": 3,
+        "75": 11,
+        "100": 15
+      },
+      "passes_18_of_20": false,
+      "display_de": "Haus"
+    },
+    "house plant": {
+      "correct_by_completion_percent": {
+        "50": 6,
+        "75": 11,
+        "100": 16
+      },
+      "passes_18_of_20": false,
+      "display_de": "Zimmerpflanze"
+    },
+    "ice cream": {
+      "correct_by_completion_percent": {
+        "50": 5,
+        "75": 15,
+        "100": 19
+      },
+      "passes_18_of_20": true,
+      "display_de": "Eis"
+    },
+    "jail": {
+      "correct_by_completion_percent": {
+        "50": 0,
+        "75": 9,
+        "100": 14
+      },
+      "passes_18_of_20": false,
+      "display_de": "Gefängnis"
+    },
+    "kangaroo": {
+      "correct_by_completion_percent": {
+        "50": 2,
+        "75": 14,
+        "100": 18
+      },
+      "passes_18_of_20": true,
+      "display_de": "Känguru"
+    },
+    "key": {
+      "correct_by_completion_percent": {
+        "50": 4,
+        "75": 13,
+        "100": 17
+      },
+      "passes_18_of_20": false,
+      "display_de": "Schlüssel"
+    },
+    "knee": {
+      "correct_by_completion_percent": {
+        "50": 6,
+        "75": 17,
+        "100": 15
+      },
+      "passes_18_of_20": false,
+      "display_de": "Knie"
+    },
+    "knife": {
+      "correct_by_completion_percent": {
+        "50": 0,
+        "75": 5,
+        "100": 13
+      },
+      "passes_18_of_20": false,
+      "display_de": "Messer"
+    },
+    "ladder": {
+      "correct_by_completion_percent": {
+        "50": 1,
+        "75": 16,
+        "100": 18
+      },
+      "passes_18_of_20": true,
+      "display_de": "Leiter"
+    },
+    "laptop": {
+      "correct_by_completion_percent": {
+        "50": 2,
+        "75": 12,
+        "100": 18
+      },
+      "passes_18_of_20": true,
+      "display_de": "Laptop"
+    },
+    "light bulb": {
+      "correct_by_completion_percent": {
+        "50": 4,
+        "75": 17,
+        "100": 18
+      },
+      "passes_18_of_20": true,
+      "display_de": "Glühbirne"
+    },
+    "lighter": {
+      "correct_by_completion_percent": {
+        "50": 1,
+        "75": 9,
+        "100": 15
+      },
+      "passes_18_of_20": false,
+      "display_de": "Feuerzeug"
+    },
+    "lighthouse": {
+      "correct_by_completion_percent": {
+        "50": 2,
+        "75": 10,
+        "100": 17
+      },
+      "passes_18_of_20": false,
+      "display_de": "Leuchtturm"
+    },
+    "line": {
+      "correct_by_completion_percent": {
+        "50": 14,
+        "75": 20,
+        "100": 20
+      },
+      "passes_18_of_20": true,
+      "display_de": "Linie"
+    },
+    "lipstick": {
+      "correct_by_completion_percent": {
+        "50": 1,
+        "75": 10,
+        "100": 17
+      },
+      "passes_18_of_20": false,
+      "display_de": "Lippenstift"
+    },
+    "lollipop": {
+      "correct_by_completion_percent": {
+        "50": 3,
+        "75": 12,
+        "100": 17
+      },
+      "passes_18_of_20": false,
+      "display_de": "Lutscher"
+    },
+    "matches": {
+      "correct_by_completion_percent": {
+        "50": 11,
+        "75": 16,
+        "100": 17
+      },
+      "passes_18_of_20": false,
+      "display_de": "Streichhölzer"
+    },
+    "mermaid": {
+      "correct_by_completion_percent": {
+        "50": 4,
+        "75": 8,
+        "100": 18
+      },
+      "passes_18_of_20": true,
+      "display_de": "Meerjungfrau"
+    },
+    "microphone": {
+      "correct_by_completion_percent": {
+        "50": 4,
+        "75": 11,
+        "100": 16
+      },
+      "passes_18_of_20": false,
+      "display_de": "Mikrofon"
+    },
+    "monkey": {
+      "correct_by_completion_percent": {
+        "50": 1,
+        "75": 8,
+        "100": 13
+      },
+      "passes_18_of_20": false,
+      "display_de": "Affe"
+    },
+    "mountain": {
+      "correct_by_completion_percent": {
+        "50": 7,
+        "75": 12,
+        "100": 16
+      },
+      "passes_18_of_20": false,
+      "display_de": "Berg"
+    },
+    "moustache": {
+      "correct_by_completion_percent": {
+        "50": 13,
+        "75": 17,
+        "100": 15
+      },
+      "passes_18_of_20": false,
+      "display_de": "Schnurrbart"
+    },
+    "mouth": {
+      "correct_by_completion_percent": {
+        "50": 3,
+        "75": 11,
+        "100": 20
+      },
+      "passes_18_of_20": true,
+      "display_de": "Mund"
+    },
+    "mug": {
+      "correct_by_completion_percent": {
+        "50": 1,
+        "75": 5,
+        "100": 11
+      },
+      "passes_18_of_20": false,
+      "display_de": "Henkelbecher"
+    },
+    "onion": {
+      "correct_by_completion_percent": {
+        "50": 6,
+        "75": 12,
+        "100": 18
+      },
+      "passes_18_of_20": true,
+      "display_de": "Zwiebel"
+    },
+    "owl": {
+      "correct_by_completion_percent": {
+        "50": 3,
+        "75": 9,
+        "100": 18
+      },
+      "passes_18_of_20": true,
+      "display_de": "Eule"
+    },
+    "palm tree": {
+      "correct_by_completion_percent": {
+        "50": 4,
+        "75": 13,
+        "100": 18
+      },
+      "passes_18_of_20": true,
+      "display_de": "Palme"
+    },
+    "pants": {
+      "correct_by_completion_percent": {
+        "50": 3,
+        "75": 16,
+        "100": 17
+      },
+      "passes_18_of_20": false,
+      "display_de": "Hose"
+    },
+    "paper clip": {
+      "correct_by_completion_percent": {
+        "50": 0,
+        "75": 11,
+        "100": 18
+      },
+      "passes_18_of_20": true,
+      "display_de": "Büroklammer"
+    },
+    "parachute": {
+      "correct_by_completion_percent": {
+        "50": 2,
+        "75": 8,
+        "100": 18
+      },
+      "passes_18_of_20": true,
+      "display_de": "Fallschirm"
+    },
+    "peanut": {
+      "correct_by_completion_percent": {
+        "50": 1,
+        "75": 11,
+        "100": 16
+      },
+      "passes_18_of_20": false,
+      "display_de": "Erdnuss"
+    },
+    "pear": {
+      "correct_by_completion_percent": {
+        "50": 1,
+        "75": 11,
+        "100": 16
+      },
+      "passes_18_of_20": false,
+      "display_de": "Birne"
+    },
+    "peas": {
+      "correct_by_completion_percent": {
+        "50": 6,
+        "75": 13,
+        "100": 15
+      },
+      "passes_18_of_20": false,
+      "display_de": "Erbsen"
+    },
+    "penguin": {
+      "correct_by_completion_percent": {
+        "50": 5,
+        "75": 12,
+        "100": 19
+      },
+      "passes_18_of_20": true,
+      "display_de": "Pinguin"
+    },
+    "picture frame": {
+      "correct_by_completion_percent": {
+        "50": 1,
+        "75": 6,
+        "100": 15
+      },
+      "passes_18_of_20": false,
+      "display_de": "Bilderrahmen"
+    },
+    "pig": {
+      "correct_by_completion_percent": {
+        "50": 2,
+        "75": 15,
+        "100": 20
+      },
+      "passes_18_of_20": true,
+      "display_de": "Schwein"
+    },
+    "pillow": {
+      "correct_by_completion_percent": {
+        "50": 4,
+        "75": 10,
+        "100": 15
+      },
+      "passes_18_of_20": false,
+      "display_de": "Kissen"
+    },
+    "popsicle": {
+      "correct_by_completion_percent": {
+        "50": 1,
+        "75": 10,
+        "100": 16
+      },
+      "passes_18_of_20": false,
+      "display_de": "Eis am Stiel"
+    },
+    "rabbit": {
+      "correct_by_completion_percent": {
+        "50": 4,
+        "75": 12,
+        "100": 16
+      },
+      "passes_18_of_20": false,
+      "display_de": "Kaninchen"
+    },
+    "rain": {
+      "correct_by_completion_percent": {
+        "50": 5,
+        "75": 14,
+        "100": 17
+      },
+      "passes_18_of_20": false,
+      "display_de": "Regen"
+    },
+    "rainbow": {
+      "correct_by_completion_percent": {
+        "50": 12,
+        "75": 14,
+        "100": 17
+      },
+      "passes_18_of_20": false,
+      "display_de": "Regenbogen"
+    },
+    "remote control": {
+      "correct_by_completion_percent": {
+        "50": 9,
+        "75": 15,
+        "100": 19
+      },
+      "passes_18_of_20": true,
+      "display_de": "Fernbedienung"
+    },
+    "rollerskates": {
+      "correct_by_completion_percent": {
+        "50": 1,
+        "75": 15,
+        "100": 19
+      },
+      "passes_18_of_20": true,
+      "display_de": "Rollschuhe"
+    },
+    "sailboat": {
+      "correct_by_completion_percent": {
+        "50": 1,
+        "75": 7,
+        "100": 19
+      },
+      "passes_18_of_20": true,
+      "display_de": "Segelboot"
+    },
+    "sandwich": {
+      "correct_by_completion_percent": {
+        "50": 2,
+        "75": 11,
+        "100": 15
+      },
+      "passes_18_of_20": false,
+      "display_de": "Sandwich"
+    },
+    "saw": {
+      "correct_by_completion_percent": {
+        "50": 4,
+        "75": 14,
+        "100": 16
+      },
+      "passes_18_of_20": false,
+      "display_de": "Säge"
+    },
+    "scissors": {
+      "correct_by_completion_percent": {
+        "50": 0,
+        "75": 11,
+        "100": 18
+      },
+      "passes_18_of_20": true,
+      "display_de": "Schere"
+    },
+    "screwdriver": {
+      "correct_by_completion_percent": {
+        "50": 0,
+        "75": 5,
+        "100": 12
+      },
+      "passes_18_of_20": false,
+      "display_de": "Schraubenzieher"
+    },
+    "sea turtle": {
+      "correct_by_completion_percent": {
+        "50": 0,
+        "75": 9,
+        "100": 17
+      },
+      "passes_18_of_20": false,
+      "display_de": "Meeresschildkröte"
+    },
+    "see saw": {
+      "correct_by_completion_percent": {
+        "50": 5,
+        "75": 14,
+        "100": 18
+      },
+      "passes_18_of_20": true,
+      "display_de": "Wippe"
+    },
+    "sheep": {
+      "correct_by_completion_percent": {
+        "50": 1,
+        "75": 11,
+        "100": 19
+      },
+      "passes_18_of_20": true,
+      "display_de": "Schaf"
+    },
+    "shoe": {
+      "correct_by_completion_percent": {
+        "50": 3,
+        "75": 8,
+        "100": 16
+      },
+      "passes_18_of_20": false,
+      "display_de": "Schuh"
+    },
+    "shovel": {
+      "correct_by_completion_percent": {
+        "50": 0,
+        "75": 8,
+        "100": 16
+      },
+      "passes_18_of_20": false,
+      "display_de": "Schaufel"
+    },
+    "sink": {
+      "correct_by_completion_percent": {
+        "50": 1,
+        "75": 11,
+        "100": 18
+      },
+      "passes_18_of_20": true,
+      "display_de": "Waschbecken"
+    },
+    "skateboard": {
+      "correct_by_completion_percent": {
+        "50": 4,
+        "75": 19,
+        "100": 20
+      },
+      "passes_18_of_20": true,
+      "display_de": "Skateboard"
+    },
+    "skull": {
+      "correct_by_completion_percent": {
+        "50": 2,
+        "75": 14,
+        "100": 19
+      },
+      "passes_18_of_20": true,
+      "display_de": "Totenkopf"
+    },
+    "smiley face": {
+      "correct_by_completion_percent": {
+        "50": 4,
+        "75": 9,
+        "100": 18
+      },
+      "passes_18_of_20": true,
+      "display_de": "Smiley"
+    },
+    "snail": {
+      "correct_by_completion_percent": {
+        "50": 3,
+        "75": 17,
+        "100": 20
+      },
+      "passes_18_of_20": true,
+      "display_de": "Schnecke"
+    },
+    "snorkel": {
+      "correct_by_completion_percent": {
+        "50": 2,
+        "75": 13,
+        "100": 16
+      },
+      "passes_18_of_20": false,
+      "display_de": "Schnorchel"
+    },
+    "snowflake": {
+      "correct_by_completion_percent": {
+        "50": 9,
+        "75": 15,
+        "100": 18
+      },
+      "passes_18_of_20": true,
+      "display_de": "Schneeflocke"
+    },
+    "snowman": {
+      "correct_by_completion_percent": {
+        "50": 12,
+        "75": 17,
+        "100": 19
+      },
+      "passes_18_of_20": true,
+      "display_de": "Schneemann"
+    },
+    "soccer ball": {
+      "correct_by_completion_percent": {
+        "50": 4,
+        "75": 15,
+        "100": 18
+      },
+      "passes_18_of_20": true,
+      "display_de": "Fußball"
+    },
+    "spider": {
+      "correct_by_completion_percent": {
+        "50": 1,
+        "75": 8,
+        "100": 16
+      },
+      "passes_18_of_20": false,
+      "display_de": "Spinne"
+    },
+    "spoon": {
+      "correct_by_completion_percent": {
+        "50": 1,
+        "75": 7,
+        "100": 12
+      },
+      "passes_18_of_20": false,
+      "display_de": "Löffel"
+    },
+    "square": {
+      "correct_by_completion_percent": {
+        "50": 3,
+        "75": 17,
+        "100": 16
+      },
+      "passes_18_of_20": false,
+      "display_de": "Quadrat"
+    },
+    "stairs": {
+      "correct_by_completion_percent": {
+        "50": 10,
+        "75": 17,
+        "100": 18
+      },
+      "passes_18_of_20": true,
+      "display_de": "Treppe"
+    },
+    "star": {
+      "correct_by_completion_percent": {
+        "50": 6,
+        "75": 17,
+        "100": 19
+      },
+      "passes_18_of_20": true,
+      "display_de": "Stern"
+    },
+    "stethoscope": {
+      "correct_by_completion_percent": {
+        "50": 2,
+        "75": 11,
+        "100": 17
+      },
+      "passes_18_of_20": false,
+      "display_de": "Stethoskop"
+    },
+    "stove": {
+      "correct_by_completion_percent": {
+        "50": 6,
+        "75": 15,
+        "100": 17
+      },
+      "passes_18_of_20": false,
+      "display_de": "Herd"
+    },
+    "submarine": {
+      "correct_by_completion_percent": {
+        "50": 2,
+        "75": 8,
+        "100": 14
+      },
+      "passes_18_of_20": false,
+      "display_de": "U-Boot"
+    },
+    "sun": {
+      "correct_by_completion_percent": {
+        "50": 0,
+        "75": 15,
+        "100": 19
+      },
+      "passes_18_of_20": true,
+      "display_de": "Sonne"
+    },
+    "swan": {
+      "correct_by_completion_percent": {
+        "50": 1,
+        "75": 13,
+        "100": 18
+      },
+      "passes_18_of_20": true,
+      "display_de": "Schwan"
+    },
+    "sword": {
+      "correct_by_completion_percent": {
+        "50": 3,
+        "75": 12,
+        "100": 16
+      },
+      "passes_18_of_20": false,
+      "display_de": "Schwert"
+    },
+    "syringe": {
+      "correct_by_completion_percent": {
+        "50": 2,
+        "75": 8,
+        "100": 18
+      },
+      "passes_18_of_20": true,
+      "display_de": "Spritze"
+    },
+    "t-shirt": {
+      "correct_by_completion_percent": {
+        "50": 4,
+        "75": 18,
+        "100": 19
+      },
+      "passes_18_of_20": true,
+      "display_de": "T-Shirt"
+    },
+    "table": {
+      "correct_by_completion_percent": {
+        "50": 2,
+        "75": 6,
+        "100": 13
+      },
+      "passes_18_of_20": false,
+      "display_de": "Tisch"
+    },
+    "teapot": {
+      "correct_by_completion_percent": {
+        "50": 1,
+        "75": 6,
+        "100": 17
+      },
+      "passes_18_of_20": false,
+      "display_de": "Teekanne"
+    },
+    "teddy-bear": {
+      "correct_by_completion_percent": {
+        "50": 0,
+        "75": 6,
+        "100": 15
+      },
+      "passes_18_of_20": false,
+      "display_de": "Teddybär"
+    },
+    "television": {
+      "correct_by_completion_percent": {
+        "50": 0,
+        "75": 3,
+        "100": 20
+      },
+      "passes_18_of_20": true,
+      "display_de": "Fernseher"
+    },
+    "tennis racquet": {
+      "correct_by_completion_percent": {
+        "50": 0,
+        "75": 8,
+        "100": 18
+      },
+      "passes_18_of_20": true,
+      "display_de": "Tennisschläger"
+    },
+    "tent": {
+      "correct_by_completion_percent": {
+        "50": 2,
+        "75": 7,
+        "100": 15
+      },
+      "passes_18_of_20": false,
+      "display_de": "Zelt"
+    },
+    "the mona lisa": {
+      "correct_by_completion_percent": {
+        "50": 2,
+        "75": 9,
+        "100": 17
+      },
+      "passes_18_of_20": false,
+      "display_de": "Mona Lisa"
+    },
+    "toaster": {
+      "correct_by_completion_percent": {
+        "50": 2,
+        "75": 7,
+        "100": 15
+      },
+      "passes_18_of_20": false,
+      "display_de": "Toaster"
+    },
+    "toilet": {
+      "correct_by_completion_percent": {
+        "50": 1,
+        "75": 10,
+        "100": 14
+      },
+      "passes_18_of_20": false,
+      "display_de": "Toilette"
+    },
+    "tooth": {
+      "correct_by_completion_percent": {
+        "50": 4,
+        "75": 16,
+        "100": 19
+      },
+      "passes_18_of_20": true,
+      "display_de": "Zahn"
+    },
+    "toothbrush": {
+      "correct_by_completion_percent": {
+        "50": 8,
+        "75": 13,
+        "100": 17
+      },
+      "passes_18_of_20": false,
+      "display_de": "Zahnbürste"
+    },
+    "tornado": {
+      "correct_by_completion_percent": {
+        "50": 4,
+        "75": 10,
+        "100": 19
+      },
+      "passes_18_of_20": true,
+      "display_de": "Tornado"
+    },
+    "traffic light": {
+      "correct_by_completion_percent": {
+        "50": 2,
+        "75": 15,
+        "100": 20
+      },
+      "passes_18_of_20": true,
+      "display_de": "Ampel"
+    },
+    "triangle": {
+      "correct_by_completion_percent": {
+        "50": 1,
+        "75": 13,
+        "100": 19
+      },
+      "passes_18_of_20": true,
+      "display_de": "Dreieck"
+    },
+    "umbrella": {
+      "correct_by_completion_percent": {
+        "50": 4,
+        "75": 17,
+        "100": 19
+      },
+      "passes_18_of_20": true,
+      "display_de": "Regenschirm"
+    },
+    "underwear": {
+      "correct_by_completion_percent": {
+        "50": 2,
+        "75": 14,
+        "100": 14
+      },
+      "passes_18_of_20": false,
+      "display_de": "Unterwäsche"
+    },
+    "vase": {
+      "correct_by_completion_percent": {
+        "50": 4,
+        "75": 12,
+        "100": 17
+      },
+      "passes_18_of_20": false,
+      "display_de": "Vase"
+    },
+    "washing machine": {
+      "correct_by_completion_percent": {
+        "50": 3,
+        "75": 14,
+        "100": 20
+      },
+      "passes_18_of_20": true,
+      "display_de": "Waschmaschine"
+    },
+    "wheel": {
+      "correct_by_completion_percent": {
+        "50": 0,
+        "75": 3,
+        "100": 20
+      },
+      "passes_18_of_20": true,
+      "display_de": "Rad"
+    },
+    "windmill": {
+      "correct_by_completion_percent": {
+        "50": 1,
+        "75": 7,
+        "100": 16
+      },
+      "passes_18_of_20": false,
+      "display_de": "Windmühle"
+    },
+    "wine bottle": {
+      "correct_by_completion_percent": {
+        "50": 1,
+        "75": 14,
+        "100": 17
+      },
+      "passes_18_of_20": false,
+      "display_de": "Weinflasche"
+    },
+    "wine glass": {
+      "correct_by_completion_percent": {
+        "50": 1,
+        "75": 10,
+        "100": 17
+      },
+      "passes_18_of_20": false,
+      "display_de": "Weinglas"
+    },
+    "wristwatch": {
+      "correct_by_completion_percent": {
+        "50": 3,
+        "75": 13,
+        "100": 19
+      },
+      "passes_18_of_20": true,
+      "display_de": "Armbanduhr"
+    },
+    "zebra": {
+      "correct_by_completion_percent": {
+        "50": 0,
+        "75": 10,
+        "100": 19
+      },
+      "passes_18_of_20": true,
+      "display_de": "Zebra"
+    }
+  }
+}

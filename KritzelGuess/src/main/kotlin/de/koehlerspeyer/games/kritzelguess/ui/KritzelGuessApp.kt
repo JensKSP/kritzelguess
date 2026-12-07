@@ -34,7 +34,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
 import de.koehlerspeyer.games.kritzelguess.R
-import de.koehlerspeyer.games.kritzelguess.data.HighScoreRepository
 import de.koehlerspeyer.games.kritzelguess.data.PlayerRepository
 import de.koehlerspeyer.games.kritzelguess.game.AppRoute
 import de.koehlerspeyer.games.kritzelguess.game.GameState
@@ -43,13 +42,9 @@ import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
 @Composable
 internal fun KritzelGuessApp(gameViewModel: GameViewModel) {
     val state by gameViewModel.state.collectAsStateWithLifecycle()
-    val context = LocalContext.current
     val preferences = rememberHomePreferences(gameViewModel)
-    val highScoreRepository = remember { HighScoreRepository(context) }
-    val playerRepository = remember { PlayerRepository(context) }
     var isShowPlayerSetup by rememberSaveable { mutableStateOf(false) }
-    val highScores = rememberGameScores(state, highScoreRepository)
-    val legacyScores = remember { highScoreRepository.loadLegacy() }
+    val scores = rememberGameScores(state)
     var isShowHighScores by rememberSaveable { mutableStateOf(false) }
     val nav = rememberNavController()
     GameMusicEffect(state, preferences.isMusicEnabled)
@@ -65,7 +60,7 @@ internal fun KritzelGuessApp(gameViewModel: GameViewModel) {
             gameRoutes(
                 state = state,
                 gameViewModel = gameViewModel,
-                highScores = highScores,
+                highScores = scores.current,
                 preferences = preferences,
                 actions =
                     AppActions(
@@ -91,13 +86,18 @@ internal fun KritzelGuessApp(gameViewModel: GameViewModel) {
     }
     if (state.error != null) ModelErrorDialog(state, gameViewModel)
     if (isShowPlayerSetup) {
-        SavedPlayerSetup(playerRepository, onDismiss = { isShowPlayerSetup = false }) { names ->
+        SavedPlayerSetup(solo = state.isAllYouCanDraw, onDismiss = { isShowPlayerSetup = false }) { names ->
             isShowPlayerSetup = false
             gameViewModel.playAgain(names)
         }
     }
     if (isShowHighScores) {
-        HighScoresDialog(entries = highScores, legacyEntries = legacyScores, twoColumns = isWideDialogs) {
+        HighScoresDialog(
+            entries = scores.current,
+            legacyEntries = scores.legacy,
+            twoColumns = isWideDialogs,
+            explanation = leaderboardExplanation(state),
+        ) {
             isShowHighScores = false
         }
     }
@@ -157,11 +157,19 @@ private fun useWideDialogs(rootSize: IntSize): Boolean {
 }
 
 @Composable
-private fun SavedPlayerSetup(repository: PlayerRepository, onDismiss: () -> Unit, onStart: (List<String>) -> Unit) {
+private fun SavedPlayerSetup(
+    solo: Boolean,
+    onDismiss: () -> Unit,
+    onStart: (List<String>) -> Unit,
+) {
+    val context = LocalContext.current
+    val repository = remember(context) { PlayerRepository(context) }
+    val saved = remember(repository) { repository.load() }
     PlayerSetupDialog(
-        initial = repository.load(),
+        initial = saved,
+        solo = solo,
         onConfirm = { setup ->
-            repository.save(setup)
+            repository.save(if (solo) saved.copy(names = listOf(setup.names.first()) + saved.names.drop(1)) else setup)
             onStart(setup.activeNames)
         },
         onDismiss = onDismiss,

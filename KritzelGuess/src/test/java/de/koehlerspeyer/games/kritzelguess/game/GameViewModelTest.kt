@@ -11,7 +11,7 @@ import de.koehlerspeyer.games.kritzelguess.ml.AnalysisEngine
 import de.koehlerspeyer.games.kritzelguess.ml.AnalysisRequest
 import de.koehlerspeyer.games.kritzelguess.ml.AnalysisResult
 import de.koehlerspeyer.games.kritzelguess.ml.ClassifierInfo
-import de.koehlerspeyer.games.kritzelguess.ml.DoodleModel
+import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
 import de.koehlerspeyer.games.kritzelguess.ml.Prediction
 import de.koehlerspeyer.games.kritzelguess.ml.WritingDetection
 import kotlinx.coroutines.Dispatchers
@@ -245,21 +245,21 @@ class GameViewModelTest {
             store.put("game", vm)
             runCurrent()
             assertEquals(GameMode.INCREASING, vm.state.value.gameMode)
-            assertEquals(DoodleModel.QUICK_DRAW_100, vm.state.value.selectedModel)
+            assertEquals(DrawingDifficulty.EASY, vm.state.value.selectedModel)
             assertEquals(3000L, vm.state.value.firstGuessDelayMs)
             assertEquals(60_000L, vm.state.value.roundDurationMs)
-            vm.setModel(DoodleModel.QUICK_DRAW_100)
+            vm.setModel(DrawingDifficulty.EASY)
             runCurrent()
             assertEquals(3000L, vm.state.value.firstGuessDelayMs)
             assertEquals(3000L, vm.state.value.guessIntervalMs)
             assertEquals(60_000L, vm.state.value.roundDurationMs)
             vm.setRoundDuration(45_000)
-            vm.setModel(DoodleModel.QUICK_DRAW_345)
+            vm.setModel(DrawingDifficulty.HARD)
             runCurrent()
             assertEquals(5000L, vm.state.value.firstGuessDelayMs)
             assertEquals(3000L, vm.state.value.guessIntervalMs)
             assertEquals(30_000L, vm.state.value.roundDurationMs)
-            vm.setModel(DoodleModel.QUICK_DRAW_100)
+            vm.setModel(DrawingDifficulty.EASY)
             runCurrent()
             assertEquals(3000L, vm.state.value.firstGuessDelayMs)
             assertEquals(3000L, vm.state.value.guessIntervalMs)

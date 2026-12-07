@@ -6,16 +6,28 @@
 package de.koehlerspeyer.games.kritzelguess.ui
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -30,13 +42,25 @@ import androidx.compose.ui.graphics.drawscope.rotateRad
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.ui.theme.Himmelblau
 import de.koehlerspeyer.games.kritzelguess.ui.theme.Lebkuchen
 import de.koehlerspeyer.games.kritzelguess.ui.theme.LocalDoodlePalette
 import de.koehlerspeyer.games.kritzelguess.ui.theme.RautenWeiss
 import de.koehlerspeyer.games.kritzelguess.ui.theme.Zuckerguss
 import kotlin.math.atan
+
+private const val DOODLE_TILT_DEGREES = -8f
+private const val DOODLE_MARK_SCALE = 1.35f
+private const val HEART_TILT_DEGREES = 12f
+private val HEART_OFFSET_X = 78.dp
+private val HEART_OFFSET_Y = (-20).dp
 
 private const val MIN_PENNANTS = 5
 private const val PENNANT_GAP = 1.3f
@@ -145,5 +169,77 @@ private fun heartPath(size: Size): Path {
     return Path().apply {
         addPath(HeartOutline)
         transform(scale)
+    }
+}
+
+@Composable
+internal fun CompactHomeTitle() {
+    Row(
+        Modifier.padding(vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        DoodleMark(Modifier.size(46.dp))
+        Text(
+            text = stringResource(R.string.app_name),
+            modifier = Modifier.markerUnderline(MaterialTheme.colorScheme.secondaryContainer),
+            style = MaterialTheme.typography.headlineLarge,
+        )
+    }
+}
+
+@Composable
+internal fun HomeHero(large: Boolean, modifier: Modifier = Modifier) {
+    Column(
+        modifier.padding(vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(if (large) 12.dp else 8.dp),
+    ) {
+        Bunting(Modifier.widthIn(max = if (large) 520.dp else 400.dp))
+        Box(Modifier.padding(bottom = 8.dp)) {
+            DoodleMark(Modifier.size(if (large) 152.dp else 108.dp))
+            GingerbreadHeart(
+                text = stringResource(R.string.home_greeting),
+                modifier =
+                    Modifier.align(Alignment.TopEnd)
+                        .offset(x = HEART_OFFSET_X, y = HEART_OFFSET_Y)
+                        .rotate(HEART_TILT_DEGREES),
+            )
+        }
+        Text(
+            text = stringResource(R.string.app_name),
+            // Mustard on paper; the darker container keeps chalk text readable on the slate.
+            modifier = Modifier.markerUnderline(MaterialTheme.colorScheme.secondaryContainer),
+            style =
+                MaterialTheme.typography.displayLarge.copy(
+                    fontSize = if (large) 56.sp else 40.sp,
+                    lineHeight = if (large) 62.sp else 46.sp,
+                ),
+            color = MaterialTheme.colorScheme.onBackground,
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+@Composable
+private fun DoodleMark(modifier: Modifier) {
+    val shape = RoundedCornerShape(28.dp)
+    Surface(
+        modifier = modifier.rotate(DOODLE_TILT_DEGREES).comicShadow(shape, LocalDoodlePalette.current.shadow, 5.dp),
+        shape = shape,
+        color = colorResource(R.color.icon_background),
+        border = inkBorder(3.dp),
+    ) {
+        // Both adaptive-icon layers, cropped to the launcher's visible area like on the home screen.
+        Image(
+            painterResource(R.drawable.ic_launcher_background),
+            contentDescription = null,
+            modifier = Modifier.fillMaxSize().scale(DOODLE_MARK_SCALE),
+        )
+        Image(
+            painterResource(R.drawable.ic_launcher_foreground),
+            contentDescription = null,
+            modifier = Modifier.fillMaxSize().scale(DOODLE_MARK_SCALE),
+        )
     }
 }

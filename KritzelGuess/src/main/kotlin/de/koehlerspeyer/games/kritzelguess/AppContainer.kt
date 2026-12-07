@@ -15,12 +15,12 @@ import de.koehlerspeyer.games.kritzelguess.game.MonotonicClock
 import de.koehlerspeyer.games.kritzelguess.ml.ClassifierFactory
 
 internal class AppContainer(context: Context) {
-    val config = GameConfig()
-    private val classifierFactory = ClassifierFactory(context.applicationContext.assets)
+    val config = GameConfig(sampleIntervalMs = 500)
+    private val engine = ClassifierFactory(context.assets)
     val viewModelFactory =
         object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T =
-                GameViewModel(config, MonotonicClock { SystemClock.elapsedRealtime() }, classifierFactory::create) as T
+                GameViewModel(config, MonotonicClock { SystemClock.elapsedRealtime() }, engine::create) as T
         }
 }

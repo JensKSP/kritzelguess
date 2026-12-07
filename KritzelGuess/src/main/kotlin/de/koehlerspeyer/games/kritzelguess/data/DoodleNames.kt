@@ -14,9 +14,10 @@ internal class DoodleNames(context: Context) {
         context.resources
             .getStringArray(R.array.doodle_ids)
             .zip(context.resources.getStringArray(R.array.doodle_names))
-            .associate { (id, name) -> DoodleExamples.labelKey(id) to name }
+            .associate { (id, name) -> labelKey(id) to name }
 
     fun displayName(label: String): String =
-        names[DoodleExamples.labelKey(label)]
-            ?: label.replace(oldChar = '_', newChar = ' ').replaceFirstChar { it.titlecase() }
+        names[labelKey(label)] ?: label.replace(oldChar = '_', newChar = ' ').replaceFirstChar { it.titlecase() }
 }
+
+internal fun labelKey(label: String): String = label.lowercase().replace(oldChar = '_', newChar = ' ')

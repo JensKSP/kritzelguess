@@ -23,7 +23,7 @@ import de.koehlerspeyer.games.kritzelguess.game.GamePhase
 import de.koehlerspeyer.games.kritzelguess.game.GameState
 import de.koehlerspeyer.games.kritzelguess.game.RoundOutcome
 import de.koehlerspeyer.games.kritzelguess.game.RoundResult
-import de.koehlerspeyer.games.kritzelguess.ml.DoodleModel
+import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
 import de.koehlerspeyer.games.kritzelguess.ui.theme.KritzelGuessTheme
 import java.io.File
 import org.junit.Assert.assertEquals
@@ -56,7 +56,7 @@ class RoundResultUiTest {
             recognized.copy(
                 phase = GamePhase.TurnFailed,
                 target = "dog",
-                selectedModel = DoodleModel.QUICK_DRAW_100,
+                selectedModel = DrawingDifficulty.EASY,
                 roundResults =
                     listOf(
                         RoundResult(
@@ -72,9 +72,7 @@ class RoundResultUiTest {
                 RoundResultContent(
                     state = timedOut,
                     autoAdvanceSeconds = 3,
-                    onNext = { advances++ },
-                    onExit = {},
-                    onHistory = {},
+                    actions = RoundResultActions(onNext = { advances++ }, onExit = {}, onHistory = {}),
                 )
             }
         }
@@ -98,7 +96,11 @@ class RoundResultUiTest {
     fun successHasNoExample() {
         compose.activity.setContent {
             KritzelGuessTheme {
-                RoundResultContent(state = recognized, autoAdvanceSeconds = 0, onNext = {}, onExit = {}, onHistory = {})
+                RoundResultContent(
+                    state = recognized,
+                    autoAdvanceSeconds = 0,
+                    actions = RoundResultActions(onNext = {}, onExit = {}, onHistory = {}),
+                )
             }
         }
         compose.onNodeWithTag("expected_doodle").assertDoesNotExist()
@@ -113,9 +115,7 @@ class RoundResultUiTest {
                 RoundResultContent(
                     state = recognized,
                     autoAdvanceSeconds = 3,
-                    onNext = { advances++ },
-                    onExit = {},
-                    onHistory = {},
+                    actions = RoundResultActions(onNext = { advances++ }, onExit = {}, onHistory = {}),
                 )
             }
         }
@@ -136,9 +136,7 @@ class RoundResultUiTest {
                 RoundResultContent(
                     state = recognized,
                     autoAdvanceSeconds = 3,
-                    onNext = { advances++ },
-                    onExit = {},
-                    onHistory = {},
+                    actions = RoundResultActions(onNext = { advances++ }, onExit = {}, onHistory = {}),
                 )
             }
         }

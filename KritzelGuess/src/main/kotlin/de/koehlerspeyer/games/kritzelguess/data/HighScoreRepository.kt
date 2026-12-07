@@ -15,7 +15,7 @@ import de.koehlerspeyer.games.kritzelguess.game.RoundOutcome
 import de.koehlerspeyer.games.kritzelguess.game.RoundResult
 import de.koehlerspeyer.games.kritzelguess.game.ScoreCalculator
 import de.koehlerspeyer.games.kritzelguess.game.resultsForPlayer
-import de.koehlerspeyer.games.kritzelguess.ml.DoodleModel
+import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
 
 internal data class HighScoreEntry(val name: String, val score: Int, val details: String = "")
 
@@ -42,19 +42,19 @@ internal object HighScoreTable {
     // Even the best starter leaves room for a faster player to take first place.
     private val starterTemplates =
         listOf(
-            starterEntry(DoodleModel.QUICK_DRAW_345, 9_000),
-            starterEntry(DoodleModel.QUICK_DRAW_200, 12_000),
-            starterEntry(DoodleModel.QUICK_DRAW_100, 12_000),
-            starterEntry(DoodleModel.QUICK_DRAW_100, 18_000),
-            starterEntry(DoodleModel.QUICK_DRAW_100, 24_000),
-            starterEntry(DoodleModel.QUICK_DRAW_100, 30_000),
-            starterEntry(DoodleModel.QUICK_DRAW_100, 36_000),
-            starterEntry(DoodleModel.QUICK_DRAW_100, 42_000),
-            starterEntry(DoodleModel.QUICK_DRAW_100, 48_000),
-            starterEntry(DoodleModel.QUICK_DRAW_100, 54_000),
+            starterEntry(DrawingDifficulty.HARD, 9_000),
+            starterEntry(DrawingDifficulty.MEDIUM, 12_000),
+            starterEntry(DrawingDifficulty.EASY, 12_000),
+            starterEntry(DrawingDifficulty.EASY, 18_000),
+            starterEntry(DrawingDifficulty.EASY, 24_000),
+            starterEntry(DrawingDifficulty.EASY, 30_000),
+            starterEntry(DrawingDifficulty.EASY, 36_000),
+            starterEntry(DrawingDifficulty.EASY, 42_000),
+            starterEntry(DrawingDifficulty.EASY, 48_000),
+            starterEntry(DrawingDifficulty.EASY, 54_000),
         )
 
-    private fun starterEntry(model: DoodleModel, elapsedMs: Long): HighScoreEntry {
+    private fun starterEntry(model: DrawingDifficulty, elapsedMs: Long): HighScoreEntry {
         val points =
             ScoreCalculator(model.maximumScore, model.defaultRoundDurationMs, model.defaultRoundDurationMs)
                 .calculate(elapsedMs)
@@ -95,7 +95,8 @@ internal object HighScoreTable {
     fun completedPlayerEntries(state: GameState): List<HighScoreEntry> =
         state.players.mapIndexedNotNull { index, name ->
             val rounds = state.resultsForPlayer(index)
-            if (name.isBlank() || rounds.size != state.totalRounds) {
+            val isFinished = if (state.isAllYouCanDraw) state.areAllTurnsFinished else rounds.size == state.totalRounds
+            if (name.isBlank() || !isFinished) {
                 null
             } else {
                 HighScoreEntry(name, rounds.sumOf { it.points }, details(rounds))
@@ -108,10 +109,10 @@ internal object HighScoreTable {
                 .map { it.model }
                 .distinct()
                 .joinToString(" / ") { model ->
-                    when (model.classCount) {
-                        100 -> "Easy"
-                        200 -> "Medium"
-                        else -> "Difficult"
+                    when (model) {
+                        DrawingDifficulty.EASY -> "Easy"
+                        DrawingDifficulty.MEDIUM -> "Medium"
+                        DrawingDifficulty.HARD -> "Difficult"
                     }
                 }
         val times = rounds.map { it.timeLimitMs / 1000 }.distinct().joinToString(" / ")
@@ -119,13 +120,18 @@ internal object HighScoreTable {
     }
 }
 
-internal class HighScoreRepository(context: Context) {
+internal class HighScoreRepository(context: Context, private val streakDifficulty: DrawingDifficulty? = null) {
 
-    private val preferences = context.applicationContext.getSharedPreferences(PREFERENCES_NAME, 0)
+    private val preferences =
+        context.applicationContext.getSharedPreferences(
+            streakDifficulty?.let { "high_scores_all_you_can_draw_${it.preferenceKey}" } ?: PREFERENCES_NAME,
+            0,
+        )
     private val legacyPreferences = context.applicationContext.getSharedPreferences("high_scores", 0)
     private val starterNames = context.resources.getStringArray(R.array.high_score_starter_names).toList()
 
     fun load(): List<HighScoreEntry> {
+        if (streakDifficulty != null) return readEntries(preferences)
         if (!preferences.getBoolean("initialized", false)) {
             save(HighScoreTable.starterEntries(starterNames))
         }
@@ -136,7 +142,8 @@ internal class HighScoreRepository(context: Context) {
     }
 
     /** Read the original scoring table without migrating, replacing, or deleting its entries. */
-    fun loadLegacy(): List<HighScoreEntry> = readEntries(legacyPreferences)
+    fun loadLegacy(): List<HighScoreEntry> =
+        if (streakDifficulty == null) readEntries(legacyPreferences) else emptyList()
 
     private fun readEntries(source: SharedPreferences): List<HighScoreEntry> =
         (0 until HighScoreTable.MAX_ENTRIES)

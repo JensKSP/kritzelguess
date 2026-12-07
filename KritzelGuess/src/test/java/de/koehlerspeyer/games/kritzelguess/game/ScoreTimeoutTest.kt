@@ -5,7 +5,7 @@
  */
 package de.koehlerspeyer.games.kritzelguess.game
 
-import de.koehlerspeyer.games.kritzelguess.ml.DoodleModel
+import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
 import de.koehlerspeyer.games.kritzelguess.ml.Prediction
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -17,10 +17,13 @@ import org.junit.Test
 class ScoreTimeoutTest {
     private val reducer = GameReducer(GameConfig(roundDurationMs = 60_000))
 
-    private fun drawing() =
+    private fun drawing(format: GameFormat = GameFormat.POINTS_CHALLENGE) =
         reducer.drawingChanged(
             reducer.startRound(
-                reducer.startGame(GameState(isPaused = false, selectedModel = DoodleModel.QUICK_DRAW_100), "cat"),
+                reducer.startGame(
+                    GameState(isPaused = false, format = format, selectedModel = DrawingDifficulty.EASY),
+                    "cat",
+                ),
                 0,
             ),
             0,
@@ -34,6 +37,42 @@ class ScoreTimeoutTest {
             writingDetected = false,
             now = now,
         )
+
+    @Test
+    fun streakEndsOnFirstMiss() {
+        val drawing = drawing(GameFormat.ALL_YOU_CAN_DRAW)
+        val missedGuess = wrong(drawing, 5000)
+        assertEquals(GamePhase.Drawing, missedGuess.phase)
+        val late = reducer.drawingChanged(missedGuess, 59_999)
+        val recognized =
+            reducer.analysis(
+                state = late,
+                token = late.token,
+                predictions = listOf(Prediction("cat", 1f)),
+                writingDetected = false,
+                now = 59_999,
+            )
+        assertEquals(1, recognized.totalScore)
+        assertFalse(recognized.areAllTurnsFinished)
+
+        val failures =
+            listOf(
+                reducer.tick(drawing, 60_000),
+                reducer.skip(drawing, 1),
+                reducer.analysis(
+                    state = drawing,
+                    token = drawing.token,
+                    predictions = emptyList(),
+                    writingDetected = true,
+                    now = 1,
+                ),
+            )
+        failures.forEach { failed ->
+            assertTrue(failed.areAllTurnsFinished)
+            assertEquals(0, failed.totalScore)
+            assertEquals(GamePhase.GameComplete, reducer.nextRound(failed, "dog").phase)
+        }
+    }
 
     @Test
     fun scoreDecreasesWithTime() {
@@ -111,7 +150,7 @@ class ScoreTimeoutTest {
     fun lateInferenceCannotWin() {
         val waiting =
             reducer.startGame(
-                previous = GameState(isPaused = false, selectedModel = DoodleModel.QUICK_DRAW_100),
+                previous = GameState(isPaused = false, selectedModel = DrawingDifficulty.EASY),
                 target = "cat",
                 timing = reducer.defaultTiming.copy(firstDelayMs = 5000, intervalMs = 3000, durationMs = 30_000),
             )

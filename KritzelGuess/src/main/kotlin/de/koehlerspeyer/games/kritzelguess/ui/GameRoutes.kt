@@ -32,7 +32,9 @@ internal fun NavGraphBuilder.gameRoutes(
             preferences = preferences,
         )
     }
-    composable(AppRoute.Help.name) { HowToPlayScreen(state.isDemo, gameViewModel::home) }
+    composable(AppRoute.Help.name) {
+        HowToPlayScreen(isDemo = state.isDemo, isAllYouCanDraw = state.isAllYouCanDraw, onBack = gameViewModel::home)
+    }
     composable(AppRoute.About.name) { AboutScreen(gameViewModel::home) }
     composable(AppRoute.Game.name) {
         GameScreen(

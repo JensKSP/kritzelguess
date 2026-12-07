@@ -68,12 +68,14 @@ def inspect_native(bundle):
 
 def inspect_assets(bundle):
     count = 0
-    for folder in ("ml", "examples"):
+    entries = set(bundle.namelist())
+    for folder in ("ml", "references", "licenses/artwork"):
         directory = ROOT / "KritzelGuess/src/main/assets" / folder
+        require(directory.is_dir(), f"Missing source assets: {directory}")
         for asset in directory.rglob("*"):
             if asset.is_file():
                 name = "base/assets/" + folder + "/" + asset.relative_to(directory).as_posix()
-                require(name in bundle.namelist(), f"Missing asset: {name}")
+                require(name in entries, f"Missing asset: {name}")
                 require(bundle.read(name) == asset.read_bytes(), f"Changed asset: {name}")
                 count += 1
     return count

@@ -2,19 +2,19 @@ Big ideas. Wobbly lines.
 
 Can you draw it before the clock runs out? KritzelGuess gives you an object to sketch and tries to recognize your drawing right on your Android device.
 
-DRAW, GUESS, PASS IT ON
-Play on your own or take turns with up to four players on one phone or tablet. Everyone gets three rounds. Draw the object, watch the guesses and earn more points by getting it recognized sooner.
+POINTS CHALLENGE
+Play solo or take turns with up to four people on one device. Each player gets three rounds. The sooner the app recognizes your picture, the more points you keep. Skipping or running out of time scores zero for that round. Each player’s three-round total goes toward one local top ten shared across difficulties.
 
-THREE LEVELS OF CHALLENGE
-Start with 100 objects on Easy, try a selected set of 200 on Medium, or take on 345 on Difficult. Choose a fixed difficulty or increase it each round: 100, 200, then 345 objects, with 60, 45, then 30 seconds. Menus and drawing prompts support English, German, Spanish, French, Japanese and Simplified Chinese. Recognition is playful and imperfect: a different shape or a few extra details can help.
+ALL YOU CAN DRAW
+How many sketches can you get the app to guess in a row? Choose a difficulty and play solo. Each correct guess earns one point and unlocks the next prompt. Skipping or running out of time ends your streak. Each difficulty has its own top ten.
 
-MAKE EVERY SECOND COUNT
-Use Undo or Clear to rethink a sketch, or Skip to move on. Adjust the round duration to suit your group. After a timeout, see an example of one way to draw the object. Review the round results and aim for a place on the local high-score table.
+950 DRAWING PROMPTS
+Easy has 150 objects, Medium has 300 and Difficult has 500. The default time per drawing is 60, 45 and 30 seconds respectively. In Points challenge you can also play the three levels in increasing or random order. The app guesses from all 950 objects. Add details as it guesses, or use Undo and Clear to change your picture. After a timeout, see an example sketch of the object.
 
 READY WHEN YOU ARE
 The next player starts when they are ready, and leaving the app pauses the clock. Choose music on or off and whether rounds advance automatically.
 
 OFFLINE FROM THE FIRST DRAWING
-All recognition models are included. Your drawings are processed on your device and are not uploaded or used to train models. There are no ads, in-app purchases or online accounts. Nicknames, high scores and preferences stay on your device; clearing app storage removes them.
+The included ViTamin-S model runs offline. Menus and drawing prompts support English, German, Spanish, French, Japanese and Simplified Chinese. Your drawings are processed on your device and are not uploaded or used to train models. There are no ads, in-app purchases or online accounts. Nicknames, high scores and preferences stay on your device; clearing app storage removes them.
 
 Requires Android 12 or later. Multiplayer means taking turns on the same device.

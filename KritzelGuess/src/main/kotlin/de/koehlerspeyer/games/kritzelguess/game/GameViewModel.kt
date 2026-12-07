@@ -9,11 +9,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import de.koehlerspeyer.games.kritzelguess.data.LabelCatalog
 import de.koehlerspeyer.games.kritzelguess.data.TargetRepository
+import de.koehlerspeyer.games.kritzelguess.data.labelKey
 import de.koehlerspeyer.games.kritzelguess.drawing.DrawingDocument
 import de.koehlerspeyer.games.kritzelguess.ml.AnalysisEngine
 import de.koehlerspeyer.games.kritzelguess.ml.AnalysisRequest
 import de.koehlerspeyer.games.kritzelguess.ml.ClassifierInfo
-import de.koehlerspeyer.games.kritzelguess.ml.DoodleModel
+import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
 import de.koehlerspeyer.games.kritzelguess.ml.InferenceCallbacks
 import de.koehlerspeyer.games.kritzelguess.ml.InferenceCoordinator
 import de.koehlerspeyer.games.kritzelguess.ml.InferenceSampler
@@ -37,16 +38,16 @@ private const val STATE_TICK_INTERVAL_MS = 50L
 internal class GameViewModel(
     val config: GameConfig,
     private val clock: MonotonicClock,
-    private val createEngine: (InferenceMode, DoodleModel) -> AnalysisEngine,
+    private val createEngine: (InferenceMode, DrawingDifficulty) -> AnalysisEngine,
     private val workerDispatcherFactory: () -> CoroutineDispatcher = {
         Executors.newSingleThreadExecutor { task -> Thread(task, "KritzelGuess-inference") }.asCoroutineDispatcher()
     },
 ) : ViewModel() {
 
     private val timingProfiles =
-        DoodleModel.entries
+        DrawingDifficulty.entries
             .associateWith { model ->
-                if (model == DoodleModel.QUICK_DRAW_345) {
+                if (model == DrawingDifficulty.HARD) {
                     ModelTiming(
                         firstDelayMs = config.firstGuessDelayMs,
                         intervalMs = config.guessIntervalMs,
@@ -73,7 +74,6 @@ internal class GameViewModel(
     var catalog: LabelCatalog? = null
         private set
 
-    private var targets: TargetRepository? = null
     private var availableTargetIds: List<String> = emptyList()
     private var coordinator: InferenceCoordinator? = null
     private val sampler = InferenceSampler(config.sampleIntervalMs)
@@ -81,7 +81,8 @@ internal class GameViewModel(
     private var workerGeneration = 0L
     private var isPendingStart = false
     private var isPendingAdvance = false
-    private var roundModels: List<DoodleModel> = emptyList()
+    private val difficulties = mutableMapOf<GameFormat, GameMode>()
+    private var roundModels: List<DrawingDifficulty> = emptyList()
     private val usedTargets = mutableSetOf<String>()
     private var selectedMode = config.inferenceMode
     private var isActivityResumed = false
@@ -158,7 +159,6 @@ internal class GameViewModel(
             "The configured drawing catalogue has no classes supported by the loaded model"
         }
         availableTargetIds = targetIds
-        targets = TargetRepository(targetIds)
         mutableState.value = state.value.copy(isLoading = false, isDemo = info.isDemo)
         syncResumedState()
         if (isPendingStart) {
@@ -218,20 +218,9 @@ internal class GameViewModel(
             return
         }
         require(players.size in 1..MAX_PLAYERS)
-        mutableState.value = state.value.copy(players = players.toList())
-        roundModels =
-            when (state.value.gameMode) {
-                GameMode.EASY -> List(config.rounds) { DoodleModel.QUICK_DRAW_100 }
-                GameMode.MEDIUM -> List(config.rounds) { DoodleModel.QUICK_DRAW_200 }
-                GameMode.DIFFICULT -> List(config.rounds) { DoodleModel.QUICK_DRAW_345 }
-                GameMode.INCREASING ->
-                    listOf(
-                        DoodleModel.QUICK_DRAW_100,
-                        DoodleModel.QUICK_DRAW_200,
-                        DoodleModel.QUICK_DRAW_345,
-                    )
-                GameMode.RANDOM -> DoodleModel.entries.shuffled()
-            }
+        val activePlayers = if (state.value.isAllYouCanDraw) players.take(1) else players.toList()
+        mutableState.value = state.value.copy(players = activePlayers)
+        roundModels = state.value.gameMode.roundModels()
         val first = roundModels.first()
         if (coordinator == null || state.value.error != null || state.value.selectedModel != first) {
             isPendingStart = true
@@ -245,10 +234,7 @@ internal class GameViewModel(
         document.reset()
         sampler.reset()
         usedTargets.clear()
-        // A fresh shuffled bag per game guarantees no repeated prompt inside the session.
-        targets = TargetRepository(availableTargetIds)
-        val target = requireNotNull(targets).nextTarget()
-        usedTargets += target
+        val target = nextTarget()
         mutableState.value =
             reducer
                 .startGame(
@@ -287,10 +273,7 @@ internal class GameViewModel(
 
     private fun advanceRound() {
         val model = roundModels.getOrElse(state.value.nextRoundNumber - 1) { state.value.selectedModel }
-        val candidates = availableTargetIds.filter { it !in usedTargets }
-        val target =
-            if (!state.value.areAllTurnsFinished) TargetRepository(candidates).nextTarget() else state.value.target
-        usedTargets += target
+        val target = if (state.value.areAllTurnsFinished) state.value.target else nextTarget()
         document.reset()
         sampler.reset()
         val timing = timingProfiles.getValue(model)
@@ -314,6 +297,18 @@ internal class GameViewModel(
                 next
             }
         syncDocument()
+    }
+
+    private fun nextTarget(): String {
+        // Match equivalent IDs across catalogues. Once a pool is exhausted a new cycle can begin.
+        val unused = availableTargetIds.filter { labelKey(it) !in usedTargets }
+        val candidates = unused.ifEmpty {
+            usedTargets.clear()
+            availableTargetIds
+        }
+        val target = TargetRepository(candidates).nextTarget(previous = state.value.target)
+        usedTargets += labelKey(target)
+        return target
     }
 
     fun begin(x: Float, y: Float) {
@@ -406,26 +401,31 @@ internal class GameViewModel(
             timingProfiles.getValue(state.value.selectedModel).copy(durationMs = durationMs)
     }
 
-    fun setModel(model: DoodleModel) {
+    fun setModel(model: DrawingDifficulty) {
         if (state.value.route != AppRoute.Home || state.value.selectedModel == model) return
         activateModel(model)
     }
 
-    fun setGameMode(mode: GameMode) {
-        if (state.value.route != AppRoute.Home || state.value.gameMode == mode) return
-        mutableState.value = state.value.copy(gameMode = mode)
-        val preview =
-            when (mode) {
-                GameMode.EASY -> DoodleModel.QUICK_DRAW_100
-                GameMode.MEDIUM -> DoodleModel.QUICK_DRAW_200
-                GameMode.DIFFICULT -> DoodleModel.QUICK_DRAW_345
-                GameMode.INCREASING -> DoodleModel.QUICK_DRAW_100
-                GameMode.RANDOM -> state.value.selectedModel
-            }
-        if (preview != state.value.selectedModel) activateModel(preview)
+    fun setFormat(format: GameFormat) {
+        val current = state.value
+        if (current.route != AppRoute.Home || current.format == format) return
+        val updated = current.copy(format = format)
+        mutableState.value = updated.copy(remainingScore = updated.roundMaximumScore)
+        difficulties[current.format] = current.gameMode
+        setGameMode(difficulties[format] ?: GameMode.entries.first { it.fixedModel == current.selectedModel })
     }
 
-    private fun activateModel(model: DoodleModel) {
+    fun setGameMode(mode: GameMode) {
+        val current = state.value
+        if (current.route != AppRoute.Home || current.gameMode == mode) return
+        if (current.isAllYouCanDraw && mode.fixedModel == null) return
+        mutableState.value = current.copy(gameMode = mode)
+        val preview =
+            mode.fixedModel ?: if (mode == GameMode.INCREASING) DrawingDifficulty.EASY else current.selectedModel
+        if (preview != current.selectedModel) activateModel(preview)
+    }
+
+    private fun activateModel(model: DrawingDifficulty) {
         val timing = timingProfiles.getValue(model)
         mutableState.value =
             state.value.copy(
@@ -437,12 +437,11 @@ internal class GameViewModel(
                 roundTimeLeftMs = timing.durationMs,
                 roundBaseScore = model.maximumScore,
                 remainingScore =
-                    ScoreCalculator(
-                            basePoints = model.maximumScore,
-                            standardDurationMs = model.defaultRoundDurationMs,
-                            roundDurationMs = timing.durationMs,
-                        )
-                        .calculate(0),
+                    state.value.format.scoreAt(
+                        basePoints = model.maximumScore,
+                        standardMs = model.defaultRoundDurationMs,
+                        roundMs = timing.durationMs,
+                    ),
             )
         selectedMode = config.inferenceMode
         startWorker()
@@ -471,8 +470,9 @@ internal class GameViewModel(
         val worker = coordinator
         if (worker != null) {
             val now = clock.nowMs()
-            if (!worker.isBusy && sampler.due(now, current.token)) {
-                val request = AnalysisRequest(current.token, document.snapshot())
+            val elapsed = RoundTransitions.elapsed(current, now)
+            if (!worker.isBusy && sampler.due(now, current.token, guessDue = elapsed >= current.nextGuessAtMs)) {
+                val request = AnalysisRequest(current.token.copy(sampledAtElapsedMs = elapsed), document.snapshot())
                 if (worker.submit(request)) sampler.submitted(now, current.token)
             }
         }
