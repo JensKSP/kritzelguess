@@ -67,7 +67,7 @@ def summarize(core, old, blind, extra):
 
 def plot(stats):
     fig, axes = plt.subplots(3, 1, figsize=(8.6, 7.3), layout="constrained")
-    fig.suptitle("Wann erscheint der richtige Begriff?", fontweight="bold", fontsize=16)
+    fig.suptitle("When does the correct prompt appear?", fontweight="bold", fontsize=16)
     for ax, kind, color in zip(
         axes,
         ["Referenzzeichnungen", "Handy", "QuickDraw"],
@@ -85,16 +85,16 @@ def plot(stats):
         ax.set_ylim(0, 1.3 * max(counts))
         ax.set_axisbelow(True)
         ax.grid(axis="y", alpha=0.16)
-        ax.set_xticks(range(6), ["1", "2", "3", "4", "5", "nach 5 verfehlt"])
-        title = kind if kind == "Referenzzeichnungen" else "Blindprobe · " + kind
+        ax.set_xticks(range(6), ["1", "2", "3", "4", "5", "missed after 5"])
+        title = {"Referenzzeichnungen": "References", "Handy": "Held-out phone drawings", "QuickDraw": "Held-out QuickDraw"}[kind]
         ax.set_title(
-            f"{title} · {row['Bilder']} Bilder · {row['Begriffe']} Begriffe",
+            f"{title} · {row['Bilder']} images · {row['Begriffe']} terms",
             loc="left",
             fontsize=11,
         )
-        ax.set_ylabel("Bilder")
+        ax.set_ylabel("Images")
         ax.spines[["top", "right"]].set_visible(False)
-    axes[-1].set_xlabel("Position des richtigen Begriffs unter 950 Antworten")
+    axes[-1].set_xlabel("Rank of the correct prompt among 950 answers")
     fig.savefig(DEST / "histogramm.png", dpi=145)
     plt.close(fig)
 
@@ -110,15 +110,15 @@ def examples_figure(chosen, images):
     for j, key in enumerate(keys):
         row = chosen[key]
         for ax, img, version, rank in (
-            (axes[0, j], originals[key], "Vorher", row["Vorher"]),
-            (axes[1, j], images[key], "Jetzt", row["Rang"]),
+            (axes[0, j], originals[key], "Before", row["Vorher"]),
+            (axes[1, j], images[key], "After", row["Rang"]),
         ):
             ax.imshow(img, cmap="gray", vmin=0, vmax=255)
-            ax.set_xlabel(f"{version} · Tipp {rank}")
+            ax.set_xlabel(f"{version} · guess {rank}")
             ax.set_xticks([])
             ax.set_yticks([])
             ax.spines[:].set_visible(False)
-        axes[0, j].set_title(row["Begriff"], fontsize=11, fontweight="bold")
+        axes[0, j].set_title(row["Modellbegriff"], fontsize=11, fontweight="bold")
     fig.savefig(DEST / "zeichnungen-im-vergleich.png", dpi=145)
     plt.close(fig)
 
@@ -181,7 +181,7 @@ def main():
     )
     overview = table(
         book,
-        "Überblick",
+        "Overview",
         [
             r
             for r in stats
@@ -192,8 +192,8 @@ def main():
     overview.insert_image(
         "A15", str(DEST / "histogramm.png"), {"x_scale": 0.55, "y_scale": 0.55}
     )
-    table(book, "Austausch", changes, header)
-    table(book, "Statistik", stats, header)
+    table(book, "Replacements", changes, header)
+    table(book, "Statistics", stats, header)
     examples = defaultdict(list)
     for r in blind:
         if r["Rang_Neu"]:
@@ -236,11 +236,11 @@ def main():
             [images[r["ID"]] for r in chosen],
             header,
         )
-    table(book, "Blindprobe", blind, header)
-    table(book, "Frühere Gegenproben", extra, header)
+    table(book, "Held-out drawings", blind, header)
+    table(book, "Previous controls", extra, header)
     book.close()
     print(
-        "Geprüfte Auswahl",
+        "Verified selection",
         hashlib.sha256((DEST / "auswahl.json").read_bytes()).hexdigest(),
         VISION_SHA,
     )

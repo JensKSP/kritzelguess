@@ -1,9 +1,11 @@
 # yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
-language: de-DE
+language: en-US
+enable_free_tier: true
 reviews:
   profile: chill
   auto_review:
     enabled: true
+    auto_incremental_review: true
     drafts: true
   path_filters:
     - "!**/*.png"
