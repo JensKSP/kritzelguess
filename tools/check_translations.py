@@ -9,7 +9,8 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 RES = ROOT / "KritzelGuess/src/main/res"
 LOCALES = {"en": "values", "de": "values-de", "es": "values-es", "fr": "values-fr",
-           "ja": "values-ja", "zh-Hans": "values-zh"}
+           "ja": "values-ja", "zh-Hans": "values-zh", "ko": "values-ko", "fil": "values-fil",
+           "sv": "values-sv"}
 FORMAT = re.compile(r"%(?:(\d+)\$)?[-#+ 0,(<]*\d*(?:\.\d+)?([tT][a-zA-Z]|[a-zA-Z%])")
 
 

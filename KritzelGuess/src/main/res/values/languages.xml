@@ -12,6 +12,9 @@ See LICENSE in the project root for the full license text.
         <item>fr</item>
         <item>ja</item>
         <item>zh-Hans</item>
+        <item>ko</item>
+        <item>fil</item>
+        <item>sv</item>
     </string-array>
     <string-array name="supported_language_names" translatable="false">
         <item>English</item>
@@ -20,5 +23,8 @@ See LICENSE in the project root for the full license text.
         <item>Français</item>
         <item>日本語</item>
         <item>简体中文</item>
+        <item>한국어</item>
+        <item>Filipino</item>
+        <item>Svenska</item>
     </string-array>
 </resources>
