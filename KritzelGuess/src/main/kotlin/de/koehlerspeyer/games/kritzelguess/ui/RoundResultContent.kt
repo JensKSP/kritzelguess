@@ -8,6 +8,7 @@ package de.koehlerspeyer.games.kritzelguess.ui
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -88,29 +89,33 @@ internal fun RoundResultContent(
                     scaleY = scale
                 },
         ) {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-                RautenBand()
-                Column(
-                    Modifier.padding(24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    RoundResultTitle(state, result)
-                    RoundResultScore(state, result)
-                    if (isAutoAdvance) {
-                        Text(
-                            stringResource(R.string.auto_advance_countdown, secondsLeft),
-                            style = MaterialTheme.typography.titleMedium,
-                            modifier = Modifier.testTag("auto_advance_countdown"),
-                        )
-                        TextButton(
-                            onClick = { isAutoAdvance = false },
-                            modifier = Modifier.testTag("cancel_auto_advance"),
-                        ) {
-                            Text(stringResource(R.string.cancel_auto_advance))
+            BoxWithConstraints {
+                // Short windows, such as tablets in landscape, get a smaller example so the card does not scroll.
+                val isShortWindow = maxHeight < 640.dp
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    RautenBand()
+                    Column(
+                        Modifier.padding(24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        RoundResultTitle(state, result, isShortWindow)
+                        RoundResultScore(state, result)
+                        if (isAutoAdvance) {
+                            Text(
+                                stringResource(R.string.auto_advance_countdown, secondsLeft),
+                                style = MaterialTheme.typography.titleMedium,
+                                modifier = Modifier.testTag("auto_advance_countdown"),
+                            )
+                            TextButton(
+                                onClick = { isAutoAdvance = false },
+                                modifier = Modifier.testTag("cancel_auto_advance"),
+                            ) {
+                                Text(stringResource(R.string.cancel_auto_advance))
+                            }
                         }
+                        RoundResultNavigation(state = state, onNext = actions.onNext, onHistory = actions.onHistory)
                     }
-                    RoundResultNavigation(state = state, onNext = actions.onNext, onHistory = actions.onHistory)
                 }
             }
         }
@@ -118,7 +123,7 @@ internal fun RoundResultContent(
 }
 
 @Composable
-private fun RoundResultTitle(state: GameState, result: RoundResult) {
+private fun RoundResultTitle(state: GameState, result: RoundResult, isShortWindow: Boolean) {
     val isRecognized = result.outcome == RoundOutcome.RECOGNIZED
     Text(
         stringResource(
@@ -154,7 +159,7 @@ private fun RoundResultTitle(state: GameState, result: RoundResult) {
     )
     // Whoever ran out of time or gave up gets to see one way to draw the object.
     if (result.outcome == RoundOutcome.TIMED_OUT || result.outcome == RoundOutcome.SKIPPED) {
-        ExpectedDoodle(result.target)
+        ExpectedDoodle(result.target, size = if (isShortWindow) 88.dp else 120.dp)
     }
 }
 
