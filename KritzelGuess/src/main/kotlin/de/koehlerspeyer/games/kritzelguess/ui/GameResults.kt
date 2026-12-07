@@ -84,9 +84,10 @@ internal fun GameSummaryContent(
                 horizontalArrangement = Arrangement.spacedBy(32.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                // A small margin keeps four players' results on one screen above a three-button navigation bar.
                 FillingScrollColumn(
                     Modifier.weight(SUMMARY_PANEL_WEIGHT).fillMaxHeight(),
-                    contentPadding = PaddingValues(vertical = 24.dp),
+                    contentPadding = PaddingValues(vertical = 12.dp),
                 ) {
                     SummaryPanel(
                         state = state,

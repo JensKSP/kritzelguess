@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string-array name="doodle_names">
+    <item>Araw</item><item>Mansanas</item><item>Pusa</item><item>Mata</item>
+    <item>Sumbrero</item><item>Tasa</item><item>Upuan</item><item>Susi</item>
+    <item>Kotse</item><item>Bahay</item><item>Payong</item><item>Anghel</item>
+    <item>Isda</item><item>Tainga</item><item>Shorts</item><item>Wine glass</item>
+    <item>Alarm clock</item><item>Gulong</item><item>Bus</item><item>Regadera</item>
+    <item>Bakod</item><item>Aso</item><item>Bonnet</item><item>Plato</item>
+    <item>Mesa</item><item>Gunting</item><item>Regalo</item><item>Bisikleta</item>
+    <item>Palaso</item><item>Timba</item><item>Buwan</item><item>Popsicle</item>
+    <item>Bubuyog</item><item>Bibig</item><item>Panloob</item><item>Mangkok</item>
+    <item>Mailbox</item><item>Martilyo</item><item>Dais</item><item>Eroplano</item>
+    <item>Horseshoe</item><item>Bulaklak</item><item>Saging</item><item>Daga</item>
+    <item>Ngipin</item><item>Korona</item><item>Tinidor</item><item>Kama</item>
+    <item>Pako</item><item>Domino</item><item>Bandila</item><item>Ladder</item>
+    <item>Bituin</item><item>Ice cream cone</item><item>Gagamba</item><item>Kamay</item>
+    <item>T-shirt</item><item>Kutsara</item><item>Unan</item><item>Piraso ng puzzle</item>
+    <item>Stoplight</item><item>Sipilyo</item><item>Dahon</item><item>Kuneho</item>
+    <item>Pantalon</item><item>Kutsilyo</item><item>Pinto</item><item>Paper clip</item>
+    <item>Saranggola</item><item>Suklay</item><item>Ulap</item><item>Peras</item>
+    <item>Paniki</item><item>Bigote</item><item>Kawali</item><item>Bintana</item>
+    <item>Swing</item><item>Salamin sa mata</item><item>Pizza</item><item>Baboy</item>
+    <item>Smiley</item><item>Medyas</item><item>Bote</item><item>Hagdanan</item>
+    <item>Pambura</item><item>Seesaw</item><item>Flashlight</item><item>Bahaghari</item>
+    <item>Cherry</item><item>Starfish</item><item>Braso</item><item>Guwantes</item>
+    <item>Tsarera</item><item>Kandila</item><item>Sobre</item><item>Sled</item>
+    <item>Backpack</item><item>Kabute</item><item>Donut</item><item>Ahas</item>
+    <item>Kurbata</item><item>Orasan</item><item>Libro</item><item>Snowman</item>
+    <item>Patak ng ulan</item><item>Strawberry</item><item>Kuhol</item><item>Mukha</item>
+    <item>Bow tie</item><item>Kidlat</item><item>Lollipop</item><item>Uod</item>
+    <item>Daliri</item><item>Plorera</item><item>Snowflake</item><item>Ubas</item>
+    <item>Hedgehog</item><item>Bundok</item><item>Kendi</item><item>Binti</item>
+    <item>Bungo</item><item>Cookie</item><item>Karot</item><item>Pretzel</item>
+    <item>Sibuyas</item><item>Layer cake</item><item>Baka</item><item>Pinya</item>
+    <item>Sopa</item><item>Telebisyon</item><item>School bag</item><item>Bestida</item>
+    <item>Motorsiklo</item><item>Windmill</item><item>Bola ng soccer</item><item>Gitara</item>
+    <item>Robot</item><item>Beer mug</item><item>Bola ng basketball</item><item>Fire hydrant</item>
+    <item>Espada</item><item>Hamburger</item><item>Oven</item><item>Plais</item>
+    <item>Telepono</item><item>Jacket</item><item>Tren na de-uling</item><item>Basketball ring</item>
+    <item>Biyolin</item><item>Teleskopyo</item><item>Multo</item><item>Lederhosen</item>
+    <item>Helmet</item><item>Siga</item><item>Lumba-lumba</item><item>Blackberry</item>
+    <item>Electric kettle</item><item>Bangko sa parke</item><item>Lagari</item><item>Laptop</item>
+    <item>Coat</item><item>Mataas na gusali</item><item>Raketa ng tennis</item><item>Cello</item>
+    <item>Test tube</item><item>Bruha</item><item>Slide sa palaruan</item><item>Palaka</item>
+    <item>Lemon</item><item>Coffee maker</item><item>Armchair</item><item>Drill</item>
+    <item>Computer mouse</item><item>Triangle ruler</item><item>Sweater</item><item>Motor scooter</item>
+    <item>Hockey stick</item><item>Piano</item><item>Flask</item><item>Snorkel</item>
+    <item>Oso</item><item>Hotdog</item><item>Timbangan</item><item>Halaman sa paso</item>
+    <item>Keyboard</item><item>Calculator</item><item>Cable car</item><item>Igloo</item>
+    <item>Baseball glove</item><item>Trumpeta</item><item>Magnet</item><item>Sausage sa mangkok</item>
+    <item>Kabayo</item><item>Aparador</item><item>Pala</item><item>Printer</item>
+    <item>Compass na panguhit</item><item>Bota</item><item>Kick scooter</item><item>Tepee</item>
+    <item>Boxing glove</item><item>Baterya</item><item>Kabalyero</item><item>Gingerbread na puso</item>
+    <item>Kalan</item><item>Picture frame</item><item>Kalaykay</item><item>Cellphone</item>
+    <item>Marker</item><item>Rubber shoes</item><item>Helicopter</item><item>Bahay sa puno</item>
+    <item>Dumbbell</item><item>Tuba na instrumento</item><item>Bumbilya</item><item>Maypole</item>
+    <item>French fries</item><item>Microwave</item><item>Tokador</item><item>Kartilya</item>
+    <item>Camera</item><item>Tsinelas</item><item>Trak</item><item>Greenhouse</item>
+    <item>Tropeo</item><item>French horn</item><item>Kampanilya ng baka</item><item>Buwaya</item>
+    <item>Dishwasher</item><item>Bookshelf</item><item>Headphones</item><item>Airship</item>
+    <item>Skateboard</item><item>Saxophone</item><item>Stethoscope</item><item>Alien</item>
+    <item>Kubo sa bundok</item><item>Unggoy</item><item>Kaldero</item><item>Floor lamp</item>
+    <item>Gunting sa halaman</item><item>Speaker</item><item>Puncher</item><item>Traktora</item>
+    <item>Roller skates</item><item>Clarinet</item><item>Hiringgilya</item><item>UFO</item>
+    <item>Mahabang bangko</item><item>Tupa</item><item>Salaan</item><item>Fireplace</item>
+    <item>Hose</item><item>Radyo</item><item>Pasaporte</item><item>Handbag</item>
+    <item>Parachute</item><item>Plawta</item><item>Band-aid</item><item>Dinosaur</item>
+    <item>Bariles</item><item>Giraffe</item><item>Corkscrew</item><item>Lababo</item>
+    <item>Paso</item><item>Game console</item><item>Stapler</item><item>Pitaka</item>
+    <item>Fountain</item><item>Ski</item><item>Tambol</item><item>Unicorn</item>
+    <item>Lampara</item><item>Pating</item><item>Bathtub</item><item>Ihawan</item>
+    <item>Joystick</item><item>Postcard</item><item>Maleta</item><item>Hang glider</item>
+    <item>Bahay ng aso</item><item>Snowboard</item><item>Akordyon</item><item>Wheelchair</item>
+    <item>Carousel</item><item>Hunyango</item><item>Bahay ng ibon</item><item>Scotch tape</item>
+    <item>Relo</item><item>Ambulansya</item><item>Surfboard</item><item>Utak</item>
+    <item>Ferris wheel</item><item>Kambing</item><item>Peach</item><item>Inidoro</item>
+    <item>Saksakan</item><item>Glue stick</item><item>Submarine</item><item>Baga</item>
+    <item>Cotton candy</item><item>Washing machine</item><item>Plug</item><item>Kotse ng pulis</item>
+    <item>Pugita</item><item>Raspberry</item><item>Paleta ng pintor</item><item>Bangka</item>
+    <item>Langgam</item><item>Plantsa</item><item>Kalendaryo</item><item>Backhoe</item>
+    <item>Asno</item><item>Radiator</item><item>Bangkang de-sagwan</item><item>Rhino</item>
+    <item>Magnifying glass</item><item>Alimango</item><item>Kalabasa</item><item>Hourglass</item>
+    <item>Cruise ship</item><item>Gingerbread man</item><item>Caravan</item><item>Manok</item>
+    <item>Broccoli</item><item>Garapon ng pulot</item><item>Double-decker bus</item><item>Seahorse</item>
+    <item>Cauliflower</item><item>Timon ng barko</item><item>Tutubi</item><item>Elisi ng barko</item>
+    <item>Pato</item><item>Bell pepper</item><item>Kamelyo</item><item>Popcorn</item>
+    <item>Seal</item><item>Sili</item><item>Muffin</item><item>Gansa</item>
+    <item>Bawang</item><item>Kangaroo</item><item>Sausage</item><item>Flamingo</item>
+    <item>Sunflower</item><item>Koala</item><item>Loro</item><item>Usa</item>
+    <item>Panda</item><item>Kuwago</item><item>Raccoon</item><item>Ostrich</item>
+    <item>Halamang pako</item><item>Baboy-ramo</item><item>Pine cone</item><item>Ardilya</item>
+    <item>Acorn</item><item>Fox</item><item>Cactus</item><item>Elepante</item>
+    <item>Kalansay</item><item>Sailboat</item><item>Kastilyo</item><item>Blender</item>
+    <item>Liyabe</item><item>Mesa ng ping-pong</item><item>Double bass</item><item>Baseball bat</item>
+    <item>Chandelier</item><item>Artichoke</item><item>Overalls</item><item>Baluti</item>
+    <item>Hair dryer</item><item>Record player</item><item>Centaur</item><item>Bavarian na mananayaw</item>
+    <item>Cooler</item><item>Fire extinguisher</item><item>Talon</item><item>Paru-paro</item>
+    <item>Balbas</item><item>Cement mixer</item><item>Simbahan</item><item>Takip ng keso</item>
+    <item>Alpa</item><item>Yoyo</item><item>Jacuzzi</item><item>Kapote</item>
+    <item>Baluting kadena</item><item>Curling iron</item><item>Abakus</item><item>Minotaur</item>
+    <item>Edelweiss</item><item>Binoculars</item><item>Pluma ng balahibo</item><item>Pine tree</item>
+    <item>Gorilya</item><item>Tram</item><item>Aqueduct</item><item>Potato masher</item>
+    <item>Bench vise</item><item>Grand piano</item><item>Trumpo</item><item>Makinang panahi</item>
+    <item>Mani</item><item>Bathrobe</item><item>Punyal</item><item>Griffin</item>
+    <item>Wolpertinger</item><item>Kompas</item><item>Lobster</item><item>Pickup</item>
+    <item>Hand mixer</item><item>Chainsaw</item><item>Raketa ng badminton</item><item>Fidget spinner</item>
+    <item>Ceiling fan</item><item>Asparagus</item><item>Kimono</item><item>Slide rule</item>
+    <item>Phoenix</item><item>Maskara</item><item>Palm tree</item><item>Alupihan</item>
+    <item>Trak ng basura</item><item>Tolda ng sirko</item><item>Egg cup</item><item>Raketa ng squash</item>
+    <item>Jack-in-the-box</item><item>Tumba-tumba</item><item>Waffle</item><item>Nail cutter</item>
+    <item>Cassette player</item><item>Pegasus</item><item>Krampus</item><item>Badger</item>
+    <item>Handcar</item><item>Viaduct</item><item>Potato ricer</item><item>Leaf blower</item>
+    <item>Lacrosse stick</item><item>De-susing daga</item><item>Office chair</item><item>Eyelash curler</item>
+    <item>Kanyon</item><item>Clover</item><item>Hawla</item><item>Hot air balloon</item>
+    <item>Piramide</item><item>Caliper</item><item>Golf club</item><item>Ukulele</item>
+    <item>Kabayong patpat</item><item>High chair</item><item>Tutu</item><item>Reel-to-reel recorder</item>
+    <item>Sphinx</item><item>Krus sa daan</item><item>Agila</item><item>Forklift</item>
+    <item>Kamalig</item><item>Gilingan ng karne</item><item>Mini golf</item><item>Kabayong tumba-tumba</item>
+    <item>Beach chair</item><item>Fennel</item><item>Bikini</item><item>Sextant</item>
+    <item>Cyclops</item><item>Latigo</item><item>Ice axe</item><item>Pagi</item>
+    <item>Van</item><item>Hanging bridge</item><item>Spirit level</item><item>Bowling pin</item>
+    <item>Marionette</item><item>Duyan</item><item>Swimsuit</item><item>Lipstick</item>
+    <item>Duwende sa hardin</item><item>Carabiner</item><item>Salagubang</item><item>Street sweeper</item>
+    <item>Parola</item><item>Abrelata</item><item>Sprinkler</item><item>Curling stone</item>
+    <item>Double deck</item><item>Labanos</item><item>Wetsuit</item><item>Bote ng pabango</item>
+    <item>Bandila ng prusisyon</item><item>Climbing harness</item><item>Glacier</item><item>Ladybug</item>
+    <item>Kulungan ng manok</item><item>Protractor</item><item>Bagpipes</item><item>Dollhouse</item>
+    <item>Chef\'s hat</item><item>Soap dispenser</item><item>Film projector</item><item>Yeti</item>
+    <item>Kariton ng beer</item><item>Kuweba</item><item>Angkla</item><item>Kariton ng hose</item>
+    <item>Harmonica</item><item>Marble run</item><item>Plunger</item><item>Newton\'s cradle</item>
+    <item>Pasukan ng beer tent</item><item>Walrus</item><item>Karwahe</item><item>Treble clef</item>
+    <item>Salad spinner</item><item>Pan flute</item><item>Rubik\'s Cube</item><item>Folding screen</item>
+    <item>Cream puff</item><item>Mexican na sombrero</item><item>Toothpaste</item><item>Zombie</item>
+    <item>Water lily</item><item>Shopping cart</item><item>Egg slicer</item><item>Compost bin</item>
+    <item>Ocarina</item><item>Sabitan ng damit</item><item>Dropper</item><item>Oscilloscope</item>
+    <item>Bampira</item><item>Gripo ng beer</item><item>Beach</item><item>Otter</item>
+    <item>Bola ng boules</item><item>Bassoon</item><item>Shape sorter</item><item>Lagayan ng sapatos</item>
+    <item>Earmuffs</item><item>BP monitor</item><item>Projector</item><item>Coaster ng beer</item>
+    <item>Camping stove</item><item>Aquarium</item><item>Hydrofoil</item><item>Drum ng tubig-ulan</item>
+    <item>Frisbee</item><item>Bote ng bubbles</item><item>Lagayan ng payong</item><item>Eye mask</item>
+    <item>Braces</item><item>Thermos</item><item>Batong arko</item><item>Buwitre</item>
+    <item>Stroller</item><item>Kudkuran</item><item>Alphorn</item><item>Water gun</item>
+    <item>Drying rack</item><item>Monocle</item><item>Pustiso</item><item>Webcam</item>
+    <item>Kaldero ng bruha</item><item>Spiral na labanos</item><item>Water canteen</item><item>Swordfish</item>
+    <item>Tow truck</item><item>Almires</item><item>Kahong taniman</item><item>Xylophone</item>
+    <item>Teddy bear</item><item>Plantsahan</item><item>Brooch</item><item>Multitester</item>
+    <item>Bolang kristal</item><item>Lanseta</item><item>Bangin</item><item>Hovercraft</item>
+    <item>Wind turbine</item><item>Glue gun</item><item>Basket ng labahin</item><item>Cinnamon roll</item>
+    <item>Hearing aid</item><item>CCTV camera</item><item>Magic wand</item><item>Multitool</item>
+    <item>Penguin</item><item>Hand truck</item><item>Oil rig</item><item>Sandok</item>
+    <item>Balag</item><item>Triangle</item><item>Boomerang</item><item>Sitsaro</item>
+    <item>Dextrose stand</item><item>Libro ng mahika</item><item>Kawali ng spätzle</item><item>Hydration pack</item>
+    <item>Armadillo</item><item>Tanker</item><item>Staple gun</item><item>Pana at palaso</item>
+    <item>Tamborin</item><item>Pambatang tricycle</item><item>Pamatay-langaw</item><item>Stretcher</item>
+    <item>Instant camera</item><item>Sapatos ng payaso</item><item>Orkidyas</item><item>Pelican</item>
+    <item>Paddle steamer</item><item>Tangke ng gas</item><item>Pergola</item><item>Crossbow</item>
+    <item>Castanets</item><item>Patibong ng daga</item><item>Patatas</item><item>Transformer</item>
+    <item>Rubber chicken</item><item>Krus sa tuktok</item><item>Kawil</item><item>Coral reef</item>
+    <item>Skunk</item><item>Speedboat</item><item>Silo</item><item>Caulking gun</item>
+    <item>Horizontal bar</item><item>Maracas</item><item>Snow globe</item><item>Marshmallow sa patpat</item>
+    <item>Tripod</item><item>Pinintahang bahay</item><item>Terrarium</item><item>Tower crane</item>
+    <item>Obserbatoryo</item><item>Piping bag</item><item>Parallel bars</item><item>Gong</item>
+    <item>Bobblehead na aso</item><item>Humidifier</item><item>Salaming may ilong</item><item>Salok na lambat</item>
+    <item>Woodpecker</item><item>Gondola</item><item>Planetarium</item><item>Cookie cutter</item>
+    <item>Pipe wrench</item><item>Hula hoop</item><item>Music stand</item><item>Roller coaster</item>
+    <item>Electric fan</item><item>Cheese fondue</item><item>Selfie stick</item><item>Salapang</item>
+    <item>Kawayan</item><item>Hammerhead shark</item><item>Boom lift</item><item>Springform pan</item>
+    <item>Seed spreader</item><item>Diving board</item><item>Baton ng konduktor</item><item>Steam engine</item>
+    <item>Diving mask</item><item>Catamaran</item><item>Pagoda</item><item>Bundt pan</item>
+    <item>Tenaza</item><item>Makinilya</item><item>Kaha de yero</item><item>Raclette grill</item>
+    <item>Ring light</item><item>Cattail</item><item>Dikya</item><item>Pison</item>
+    <item>Templo</item><item>Wok</item><item>Spade</item><item>Trampoline</item>
+    <item>Cuckoo clock</item><item>Dragon fruit</item><item>Oasis</item><item>Anteater</item>
+    <item>Jet ski</item><item>Grandfather clock</item><item>Mikropono</item><item>Pabo real</item>
+    <item>Arko ng tagumpay</item><item>Pressure cooker</item><item>Pitchfork</item><item>Balat ng itlog</item>
+    <item>Poso</item><item>Porcupine</item><item>Pedal boat</item><item>Obelisk</item>
+    <item>Coffee dripper</item><item>Katam</item><item>Megaphone</item><item>Paliguan ng ibon</item>
+    <item>Moka pot</item><item>Scythe</item><item>Shawarma</item><item>Pulley</item>
+    <item>Toucan</item><item>Revolving door</item><item>French press</item><item>Pait</item>
+    <item>Igos</item><item>Walkie-talkie</item><item>Butete</item><item>Snowmobile</item>
+    <item>Karit</item><item>Kebab</item><item>Gear</item><item>Aircraft carrier</item>
+    <item>Pagong</item><item>Asarol</item><item>Ball bearing</item><item>Dagat</item>
+    <item>Drumstick ng manok</item><item>WiFi router</item><item>Hummingbird</item><item>ATV</item>
+    <item>Garden trowel</item><item>Coil spring</item><item>Pugad ng putakti</item><item>Anglerfish</item>
+    <item>Biplane</item><item>Circular saw</item><item>Flash drive</item><item>Lamok</item>
+    <item>Race car</item><item>Floppy disk</item><item>Sapot ng gagamba</item><item>Marmot</item>
+    <item>Glider</item><item>Plaka</item><item>Go-kart</item><item>Palihan</item>
+    <item>Vanilla pod</item><item>Solar panel</item><item>Space shuttle</item><item>Ravioli</item>
+    <item>Langaw</item><item>Tandem bike</item><item>Jackhammer</item><item>Hamster</item>
+    <item>Lunar rover</item><item>Swan</item><item>Penny-farthing</item><item>Igat</item>
+    <item>Manibela</item><item>Tapir</item><item>Unicycle</item><item>Stork</item>
+    <item>Clownfish</item><item>Recumbent bike</item><item>Bison</item><item>Spark plug</item>
+    <item>Nautilus</item><item>Rickshaw</item><item>Kambing-bundok</item><item>Hipon</item>
+    <item>Cargo bike</item><item>Kingfisher</item><item>Platypus</item><item>Hoopoe</item>
+    <item>Tahong</item><item>Talaba</item><item>Ibong kiwi</item><item>Coral</item>
+    <item>Dodo</item><item>Axolotl</item><item>Salamander</item><item>Iguana</item>
+    <item>Puffin</item><item>Tuko</item><item>Seagull</item><item>Eiffel Tower</item>
+    <item>Great Wall</item><item>Mona Lisa</item><item>Bola ng baseball</item><item>Computer</item>
+    <item>Diyamante</item><item>Hockey puck</item><item>Swimming pool</item><item>Riple</item>
+    <item>Stereo</item><item>Tahi sa sugat</item><item>Stop sign</item><item>Poste ng ilaw</item>
+    <item>Water slide</item><item>Bavarian na sumbrero</item><item>Baso ng beer</item><item>Bavarian na mug</item>
+    <item>Weather house</item><item>Almond</item><item>Apron</item><item>Buto</item>
+    <item>Bookmark</item><item>Bola ng bowling</item><item>Butones</item><item>Candy cane</item>
+    <item>Higad</item><item>Chopsticks</item><item>Sipit sa sampay</item><item>Barya</item>
+    <item>Combination lock</item><item>Easter egg</item><item>Bakas ng paa</item><item>Ice cube</item>
+    <item>Tableta</item><item>Espongha</item><item>Bola ng tennis</item><item>Kamatis</item>
+    <item>Bukung-bukong</item><item>Baby</item><item>Beaker</item><item>Bean bag</item>
+    <item>Bahay-pukyutan</item><item>Kampana</item><item>Bouquet</item><item>Attaché case</item>
+    <item>Hebilya</item><item>Camper van</item><item>Cash register</item><item>Kintsay</item>
+    <item>Cereal</item><item>Sisiw</item><item>Clipboard</item><item>Sampayan</item>
+    <item>Kapitera</item><item>Kabaong</item><item>Corset</item><item>Credit card</item>
+    <item>Diaper</item><item>Manika</item><item>Drawer</item><item>Easel</item>
+    <item>Fingerprint</item><item>Pamingwit</item><item>Helmet ng football</item><item>Embudo</item>
+    <item>Gate</item><item>Goldfish</item><item>Guinea pig</item><item>Hairbrush</item>
+    <item>Hanger</item><item>Honeycomb</item><item>Hoodie</item><item>Inhaler</item>
+    <item>Jam</item><item>Maong</item><item>Lampshade</item><item>Life vest</item>
+    <item>Medalya</item><item>Gamu-gamo</item><item>Nail file</item><item>Nail polish</item>
+    <item>Peanut butter</item><item>Pennant</item><item>Pepper mill</item><item>Alkansya</item>
+    <item>Plum</item><item>Malaking daga</item><item>Sandalyas</item><item>Basket sa grocery</item>
+    <item>Bangkito</item><item>Stopwatch</item><item>Tiara</item><item>Walnut</item>
+    <item>Putakti</item><item>Pito</item><item>Pakpak</item><item>Yogurt</item>
+    <item>Antena</item><item>Bra</item><item>Casserole</item><item>Champagne</item>
+    <item>Cheetah</item><item>Chipmunk</item><item>Cornucopia</item><item>Ferret</item>
+    <item>Filing cabinet</item><item>Freezer</item><item>Pugon</item><item>Gargoyle</item>
+    <item>Gas mask</item><item>Goggles</item><item>Hairspray</item><item>Hot choco</item>
+    <item>Incubator</item><item>Lab coat</item><item>Podium</item><item>Leopard</item>
+    <item>Llama</item><item>Mascara</item><item>Metronome</item><item>Mistletoe</item>
+    <item>Origami</item><item>Pecan</item><item>Pendulum</item><item>Periscope</item>
+    <item>Kalapati</item><item>Pocket watch</item><item>Polar bear</item><item>Polo shirt</item>
+    <item>Prisma</item><item>Balsa</item><item>Lalaking tupa</item><item>Reindeer</item>
+    <item>Siya ng kabayo</item><item>Sarcophagus</item><item>Scallop</item><item>Scalpel</item>
+    <item>Scoreboard</item><item>Slot machine</item><item>Speedometer</item><item>Rolyo ng sinulid</item>
+    <item>Pusit</item><item>Sikmura</item><item>Subway</item><item>Taxi</item>
+    <item>Toad</item><item>Toolbox</item><item>Sabitan ng tuwalya</item><item>Treadmill</item>
+    <item>Trident</item><item>Vending machine</item><item>VHS tape</item><item>Bola ng volleyball</item>
+    <item>Wolf</item><item>3D printer</item><item>Helmet ng diver</item><item>Helmet ng Viking</item>
+    <item>Organ ng simbahan</item><item>Lira</item><item>Djembe</item><item>Astrolabe</item>
+    <item>Pangolin</item><item>Ibis</item><item>Velociraptor</item><item>Moai</item>
+    <item>Stupa</item><item>Torii gate</item><item>Piramide ng Maya</item><item>Lunar module</item>
+    <item>Satellite</item><item>First aid kit</item>
+  </string-array>
+</resources>

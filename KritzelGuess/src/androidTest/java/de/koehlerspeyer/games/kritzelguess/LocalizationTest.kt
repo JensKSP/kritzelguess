@@ -48,6 +48,9 @@ class LocalizationTest {
                 Triple(first = "fr", second = "Jouer", third = "Chat"),
                 Triple(first = "ja", second = "あそぶ", third = "ネコ"),
                 Triple(first = "zh-Hans", second = "开始游戏", third = "猫"),
+                Triple(first = "ko", second = "플레이", third = "고양이"),
+                Triple(first = "fil", second = "Maglaro", third = "Pusa"),
+                Triple(first = "sv", second = "Spela", third = "Katt"),
             )
         val canonicalNames = context.resources.getStringArray(R.array.doodle_ids)
         val canonicalIds = canonicalNames.toSet()

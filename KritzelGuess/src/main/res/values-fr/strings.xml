@@ -39,7 +39,7 @@ See LICENSE in the project root for the full license text.
     <string name="model_loading">Chargement…</string>
     <string name="help_intro">Dans le Défi de points, joue en solo ou à tour de rôle avec quatre joueurs maximum sur un appareil. Plus ton dessin est reconnu vite, plus tu gagnes de points.</string>
     <string name="help_setup_title">Choisis les joueurs</string>
-    <string name="help_setup">Appuie sur Jouer, choisis de 1 à 4 joueurs et confirme leurs pseudos. Tu peux les modifier avant chaque partie. Le mode par défaut est Progressif : Facile, Moyen, Difficile — 150, 300, 500 sujets en 60, 45, 30 secondes. Les autres modes sont dans Options.</string>
+    <string name="help_setup">Choisis Défi de points sur l’écran d’accueil et appuie sur Jouer. Choisis de 1 à 4 joueurs et confirme leurs pseudos. Le mode par défaut est Progressif : Facile, Moyen, Difficile — 150, 300, 500 sujets en 60, 45, 30 secondes. Change la difficulté dans Options.</string>
     <string name="help_draw_title">À tes crayons !</string>
     <string name="help_draw">Appuie sur Commencer pour révéler le sujet et lancer le chrono. Dessine sans mots ni lettres. Ajoute des détails pendant que l’IA cherche. Utilise Annuler ou Effacer, ou Passer pour continuer avec zéro point.</string>
     <string name="help_points_title">Bats le chrono</string>
@@ -105,8 +105,13 @@ See LICENSE in the project root for the full license text.
     <string name="streak_score">Dessins reconnus : %1$d</string>
     <string name="streak_leaderboard">All you can draw · %1$s. Le classement compte les dessins reconnus à la suite.</string>
     <string name="no_scores_yet">Aucun score pour le moment.</string>
-    <string name="streak_help_setup">Choisis Facile, Moyen ou Difficile sur l’écran d’accueil et confirme ton pseudo. Chaque niveau a son propre classement des dix meilleurs scores.</string>
-    <string name="streak_help_draw">Appuie sur Commencer pour découvrir le sujet. Dessine avec ton doigt, sans mots ni lettres. Ajoute des détails pendant que le jeu devine. Chaque bonne réponse débloque un nouveau sujet du même niveau.</string>
+    <string name="streak_help_setup_title">Choisis ton niveau</string>
+    <string name="streak_help_setup">Sur l’écran d’accueil, choisis All you can draw, puis Facile, Moyen ou Difficile. Appuie sur Jouer et confirme ton pseudo. La difficulté reste la même pendant toute la série.</string>
+    <string name="streak_help_draw">Appuie sur Commencer pour révéler le sujet et lancer le chrono. Dessine sans mots ni lettres et ajoute des détails pendant que l’IA cherche. Selon le niveau, tu as 60, 45 ou 30 secondes par dessin.</string>
+    <string name="streak_help_streak_title">Garde la série</string>
+    <string name="streak_help_streak">Chaque dessin reconnu rapporte un point, puis le sujet suivant arrive aussitôt. Il n’y a pas de limite de manches : dessine-en autant que possible.</string>
+    <string name="streak_help_end_title">Une erreur et c’est fini</string>
+    <string name="streak_help_end">La série prend fin si le temps est écoulé, si tu passes ou si le jeu détecte de l’écriture. Ton score est le nombre de dessins reconnus à la suite ; les meilleures séries de chaque niveau entrent dans les meilleurs scores.</string>
     <string name="mode_easy">Facile</string>
     <string name="mode_medium">Moyen</string>
     <string name="mode_difficult">Difficile</string>

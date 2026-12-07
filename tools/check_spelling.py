@@ -10,7 +10,9 @@ import sys
 
 from check_translations import FORMAT, LOCALES, RES, ROOT, read_resources
 
-LANGUAGES = {"en": "en-US", "de": "de-DE", "es": "es", "fr": "fr", "ja": "ja", "zh-Hans": "zh-CN"}
+LANGUAGES = {"en": "en-US", "de": "de-DE", "es": "es", "fr": "fr", "ja": "ja", "zh-Hans": "zh-CN", "sv": "sv"}
+# LanguageTool has no Korean checker, and its Tagalog rules reject the English loanwords Filipino uses.
+UNCHECKED = {"ko", "fil"}
 # Japanese conversion/typing mistakes and Chinese word/idiom errors have language-specific categories.
 CATEGORIES = {"ja": {"CAT2", "CAT3"}, "zh-Hans": {"CAT1", "CAT2"}}
 CONTACT = re.compile(r"https?://[^\s]+|[\w.+-]+@[\w.-]+")
@@ -62,6 +64,9 @@ def main():
                   if line and not line.startswith("#")}
     findings = []
     for locale in ([args.locale] if args.locale else LOCALES):
+        if locale in UNCHECKED:
+            print(f"{locale}: no LanguageTool spelling check", file=sys.stderr)
+            continue
         findings.extend(check_language(locale, args.jar.resolve(), exceptions))
     for line in findings:
         print(line)

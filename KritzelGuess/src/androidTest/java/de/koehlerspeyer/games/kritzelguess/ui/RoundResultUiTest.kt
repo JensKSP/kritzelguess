@@ -107,6 +107,37 @@ class RoundResultUiTest {
     }
 
     @Test
+    fun skipShowsExample() {
+        val skipped =
+            recognized.copy(
+                phase = GamePhase.Skipped,
+                roundResults =
+                    listOf(
+                        RoundResult(
+                            target = "alarm_clock",
+                            elapsedMilliseconds = 6_000,
+                            points = 0,
+                            outcome = RoundOutcome.SKIPPED,
+                        ),
+                    ),
+            )
+        compose.activity.setContent {
+            KritzelGuessTheme {
+                RoundResultContent(
+                    state = skipped,
+                    autoAdvanceSeconds = 3,
+                    actions = RoundResultActions(onNext = {}, onExit = {}, onHistory = {}),
+                )
+            }
+        }
+        compose.waitUntil(10_000) {
+            compose.onAllNodes(hasTestTag("expected_doodle")).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("expected_doodle").assertContentDescriptionEquals("Example drawing of Alarm clock")
+        compose.onNodeWithTag("auto_advance_countdown").assertDoesNotExist()
+    }
+
+    @Test
     fun configuredAutoAdvance() {
         var advances = 0
         compose.mainClock.autoAdvance = false

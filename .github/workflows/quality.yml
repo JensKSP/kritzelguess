@@ -13,7 +13,7 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 tools/check_translations.py
-      - name: Check spelling in all six languages
+      - name: Check spelling in every language LanguageTool supports
         run: |
           cd "$RUNNER_TEMP"
           curl --retry 3 -fsSLo LanguageTool.zip https://languagetool.org/download/LanguageTool-6.6.zip
