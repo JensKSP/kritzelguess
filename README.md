@@ -1,111 +1,72 @@
-<p align="center"><img src="play-store/graphics/icon-512.png" width="128" height="128" alt="Spiel-Icon von KritzelGuess"></p>
+<p align="center"><img src="play-store/graphics/icon-512.png" width="128" height="128" alt="KritzelGuess game icon"></p>
 
 # KritzelGuess
 
-KritzelGuess ist ein Offline-Zeichenspiel für Android-Smartphones und -Tablets. Zeichne den gesuchten Begriff, bevor die Zeit abläuft. Die App wertet deine Skizze direkt auf dem Gerät aus und beendet die Runde, sobald sie den Begriff richtig errät. Falsche Zwischentipps lassen dir Zeit zum Weiterzeichnen.
+Draw with your finger and see whether KritzelGuess can name your sketch before time runs out. This offline Android game brings Bavarian music and humor to 950 drawing prompts. The model runs on your phone or tablet. If its first guess misses, keep drawing.
 
-<img src="docs/images/zeichenrunde.png" width="300" alt="Eine gezeichnete Kühlbox in Runde drei. Es bleiben 16 Sekunden und der letzte Tipp war „Schublade“.">
+<img src="docs/images/drawing-round.png" width="300" alt="A quad bike drawn in round three. With 22.6 seconds left, the latest guess is Crab.">
 
-In der **Punktechallenge** bestätigst du die Namen von einem bis vier Spielern. Anzahl und Namen bleiben lokal gespeichert und lassen sich gemeinsam ändern. Im Mehrspielermodus zeichnet ihr abwechselnd auf demselben Gerät; jeder bekommt drei Runden und einen eigenen Punktestand. Bei der Übergabe bleibt die Uhr bis zum nächsten Start stehen. Ein Zeitablauf oder Überspringen zählt null Punkte und beendet nur die aktuelle Runde, auch im Einzelspiel. Qualifizierende Highscores werden automatisch unter den bestätigten Namen gespeichert.
+## Points challenge
 
-<img src="docs/images/punkte.png" width="300" alt="Das Spiel erkennt die Kühlbox nach 14,5 Sekunden und vergibt 1.031 Punkte.">
+Play solo or pass one device between up to four players. Confirm your nicknames, then take turns drawing three prompts each. The clock starts when the next player taps **Start**. Faster correct guesses earn more points. Skipping a prompt or running out of time scores zero for that round.
 
-In **All you can draw** spielst du solo. Wähle auf der Startseite eine feste Schwierigkeit. Jeder erkannte Begriff zählt einen Punkt und bringt dich zum nächsten Bild. Sobald die Zeit für ein Bild abläuft oder du einen Begriff überspringst, endet die Serie. Jede der drei Stufen hat eine eigene lokale Top 10.
+<img src="docs/images/round-result.png" width="300" alt="The game recognizes the quad bike in 8.1 seconds and awards 1,463 points.">
 
-<img src="docs/images/spielmodus.png" width="300" alt="Startseite mit ausgewähltem Modus „All you can draw“ und den drei Schwierigkeitsstufen.">
+With increasing difficulty, each round draws from a different set of prompts.
 
-Die Standardbudgets der Punktechallenge sind 1000 Punkte / 60 Sekunden (Einfach), 1500 / 45 (Mittel) und 2000 / 30 (Schwierig). Die Startpunkte sind `Basispunkte × min(1, Standardzeit / gewählte Zeit)`. Bei Erkennung wird dieser Wert mit dem verbleibenden Zeitanteil multipliziert und auf ganze Punkte gerundet. Pausen zählen nicht mit. Die Punktechallenge hat eine gemeinsame lokale Top 10 für alle Schwierigkeitsstufen. Es zählt die Summe der drei Runden pro Person. Gespeicherte Einträge aus der früheren Wertung findest du unter „Frühere Ergebnisse“.
+| Difficulty | Prompts | Default time | Starting points |
+| --- | ---: | ---: | ---: |
+| Easy | 150 | 60 seconds | 1,000 |
+| Medium | 300 | 45 seconds | 1,500 |
+| Difficult | 500 | 30 seconds | 2,000 |
 
-Auf der Startseite öffnet „So geht’s“ die Anleitung für den ausgewählten Spielmodus. In beiden Modi wird mit dem Finger und ohne Schrift gezeichnet. ViTamin-S bewertet jede Skizze gegen alle 950 Begriffe. Die Zeichenaufträge verteilen sich auf drei getrennte Mengen mit 150 leichten, 300 mittleren und 500 schweren Begriffen. Der erste Tipp ist je nach Stufe frühestens nach drei, vier oder fünf Sekunden möglich. Nach jedem sichtbaren Tipp vergehen mindestens drei Sekunden bis zum nächsten. Bei unveränderter Zeichnung folgt der nächste ungenannte Vorschlag. Nach einem neuen Strich entscheidet die aktualisierte Rangfolge. Ist ein Tipp fällig und liegt noch kein Vorschlag vor, darf die App sofort raten, sobald einer vorliegt.
+If you change the timer, starting points are multiplied by `min(1, default time / selected time)`. A correct guess earns the fraction of those points corresponding to the time remaining, rounded to the nearest integer. Pauses stop the clock. Each player's three-round total competes for one local top ten across all difficulties. Qualifying scores and nicknames are saved on the device. Scores saved under the earlier rules appear under **Previous scores**.
 
-## Downloads und Mitarbeit
+## All you can draw
 
-Die [GitHub-Releases](https://github.com/JensKSP/kritzelguess/releases) enthalten signierte Nightly-APKs für Android 12 und neuer. Der nächtliche Lauf startet um 02:17 UTC. Anleitung zur Signaturprüfung und zur späteren Play-Veröffentlichung stehen im [Release-Leitfaden](play-store/github-releases.md). Fehler und Vorschläge sind unter [Issues](https://github.com/JensKSP/kritzelguess/issues) willkommen. [Beitragen](CONTRIBUTING.md) · [Verhaltenskodex](CODE_OF_CONDUCT.md) · [Sicherheit](SECURITY.md)
+Choose one difficulty and see how long you can keep a solo streak going. Each correct guess earns one point and starts the next drawing. The streak ends when you skip or the timer runs out. Each difficulty has its own local top ten. **How to Play** on the home screen opens the instructions for the selected mode.
 
-## Lokal bauen und starten
+<img src="docs/images/game-mode.png" width="300" alt="All you can draw selected on the home screen, with Easy, Medium and Difficult options.">
 
-Öffne das Repository in Android Studio oder verwende den mitgelieferten Gradle Wrapper. Für den Build brauchst du ein mit dem Wrapper kompatibles JDK und das Android SDK mit Plattform 37. Die App läuft ab Android 12 (API 31).
+## How recognition works
 
-Die App-ID lautet `de.koehlerspeyer.games.kritzelguess`. Durch die Umbenennung hat sich auch die
-App-ID geändert: Android installiert die App separat von früheren Entwicklungsversionen.
-Deren lokale Spielstände und Einstellungen werden nicht automatisch übernommen.
+ViTamin-S compares the sketch with all 950 possible answers, on every difficulty. Draw the object without writing its name. The first guess can appear after three, four or five seconds on Easy, Medium or Difficult. Each visible guess starts a new three-second interval. A new stroke updates the ranking. If the drawing stays the same, the game tries the next answer it has not already guessed. If a guess is due before an answer is ready, it appears as soon as one is available.
 
-```bash
+The app includes one complete example drawing per prompt and reveals it when time runs out. On the 950 selected references, the correct answer always appeared among the first five guesses. On a separate set of 234 phone drawings, it appeared among the first five in 98 cases. [Recognition results](datasets/catalog-950/top5/README.md) · [Model inputs, weights and licenses](KritzelGuess/src/main/assets/ml/README.md)
+
+Menus, instructions, prompts, guesses and privacy information are available in English, German, Spanish, French, Japanese and Simplified Chinese. The app starts in the device language. Change it in **Options** or, on Android 13 and later, in Android's per-app language settings. All languages share the same model IDs and text vectors.
+
+## Download and build
+
+Download the signed nightly APK for Android 12 or later from GitHub Releases. The nightly workflow is scheduled for 02:17 UTC. The release guide explains how to verify the APK's checksum and signing certificate. [Releases](https://github.com/JensKSP/kritzelguess/releases) · [Release guide](play-store/github-releases.md)
+
+To build locally, open the repository in Android Studio or use JDK 25, Android SDK Platform 37 and the Gradle wrapper. On Windows, use `gradlew.bat`.
+
+```sh
 bash gradlew :KritzelGuess:assembleDebug
-```
-
-Unter Windows verwende `gradlew.bat` anstelle von `bash gradlew`. Die Debug-APK liegt unter `KritzelGuess/build/outputs/apk/debug/KritzelGuess-debug.apk` und kann auf einem Gerät oder Emulator installiert werden:
-
-```bash
 adb install -r KritzelGuess/build/outputs/apk/debug/KritzelGuess-debug.apk
 ```
 
-## Zeichnungserkennung
+The application ID is `de.koehlerspeyer.games.kritzelguess`. Android keeps scores and settings from development builds with the earlier application ID in their original installation.
 
-Das Hauptspiel enthält den unveränderten ViTamin-S-Bildencoder und die 950 Beispielzeichnungen aus dem [Worttest](datasets/catalog-950/top5/README.md). Auf den ausgewählten Referenzen lag der gesuchte Begriff immer unter den ersten fünf. Die unabhängige Gegenprobe mit Handyzeichnungen erreichte 98 von 234 innerhalb der ersten fünf. Läuft die Zeit ab, zeigt das Spiel die Referenzzeichnung zur Auflösung. Die früheren Messungen und Katalogprüfungen liegen unter `datasets/`.
+## Development
 
-## Sprachen und Schwierigkeit
+Game logic, drawing input, recognition and the Compose UI live under `KritzelGuess/src/main/kotlin/de/koehlerspeyer/games/kritzelguess/`. Local unit tests are in `KritzelGuess/src/test/` and device tests in `KritzelGuess/src/androidTest/`.
 
-Menüs, Hilfe, Datenschutzerklärung, Zeichenbegriffe und Modelltipps sind auf Deutsch,
-Englisch, Spanisch, Französisch, Japanisch und vereinfachtem Chinesisch verfügbar.
-Die Sprache folgt zunächst dem System und lässt sich in den Optionen ändern.
-Ab Android 13 kann sie auch in den Android-App-Einstellungen gewählt werden.
-Die Begriffs-IDs und ihre Zuordnung zu den 950 Textvektoren sind in allen Sprachen gleich.
-
-Im Modus „Steigernd“ wachsen die Begriffskataloge von 150 über 300 auf 500, während
-die Standardzeiten von 60 über 45 auf 30 Sekunden sinken.
-
-## Prüfungen
-
-```bash
+```sh
 bash gradlew spotlessCheck
 bash gradlew checkSourceFileSize check
 bash gradlew -PisolatedGameTest=true :KritzelGuess:connectedDebugAndroidTest
 ```
 
-Für `connectedDebugAndroidTest` muss ein Android-Gerät oder Emulator verbunden sein.
+The last command needs a connected device or emulator. Spotless uses ktfmt's Kotlin style with four-space indentation and a 120-character line limit. Run `bash gradlew spotlessApply` to format sources, tests and Gradle Kotlin scripts and apply the MIT headers. Formatting checks also run during `check`, `assembleDebug` and `assembleRelease`.
 
-Detekt aktiviert alle eingebauten Regeln und bricht bereits bei Hinweisen ab. Die
-Konfiguration wird validiert; auch Konfigurationswarnungen sind Fehler. Es gibt
-keine Baseline und keine pauschalen Ausnahmen für Tests oder UI-Code. `check`
-analysiert zusätzlich mit Typauflösung alle Haupt- und Testvarianten;
-`assembleDebug` und `assembleRelease` prüfen auch ihre jeweilige Hauptvariante.
-Compose-Funktionen dürfen die übliche PascalCase-Schreibweise verwenden. Wenige
-lokal dokumentierte Ausnahmen betreffen Lebenszyklus-Ressourcen, die Fehlergrenze
-des Inferenz-Workers und die expliziten UI-Ereignisse des ViewModels.
+Detekt enables all built-in rules and fails on findings and configuration warnings. Its type-resolved checks cover the app and tests. Debug and release builds check their respective main variants. Compose functions may use PascalCase. Local suppressions document lifecycle resources, inference-worker error handling and explicit ViewModel UI events. There is no Detekt baseline.
 
-## Google Play vorbereiten
+Pull requests and nightlies run Android checks, Gitleaks, CodeQL, translation completeness and spelling checks. The Play release kit covers store materials, privacy information, testing and upload signing. With local signing configured, `bash tools/prepare_play_release.sh` builds and verifies the signed upload package. [Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md) · [Report an issue](https://github.com/JensKSP/kritzelguess/issues) · [Google Play release kit](play-store/README.md)
 
-Die Vorbereitung für Google Play (Upload-Signatur, Store-Texte, Grafiken,
-Datenschutzerklärung und Testplan) steht im [Release-Kit](play-store/README.md).
-`bash tools/prepare_play_release.sh` erstellt das geprüfte, signierte Upload-Paket.
-Private Signaturdateien bleiben lokal und müssen separat sicher gesichert werden.
+## License and credits
 
-## Kotlin formatieren
+The original source code is copyright Jens Köhler and is available under the MIT license. Libraries, models, artwork, datasets and fonts retain their respective licenses. The app includes their credits under **About**. [MIT license](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
-Spotless verwendet ktfmt mit Kotlin-Stil, vier Leerzeichen Einrückung und 120 Zeichen
-Zeilenbreite. Quellcode, Tests und Gradle-Kotlin-Skripte erhalten einheitliche
-Formatierung und MIT-Lizenzköpfe:
-
-```bash
-bash gradlew spotlessApply
-```
-
-`bash gradlew spotlessCheck` prüft ohne Änderungen. Die Prüfung läuft auch bei
-`check`, `assembleDebug` und `assembleRelease`. Generierte Dateien sind ausgenommen.
-
-## Lizenz
-
-Der eigene Quellcode steht unter der [MIT-Lizenz](LICENSE).
-Autor: Jens Köhler <jens+kritzelguess@koehler-speyer.de>.
-Bibliotheken, Modelle, Datensätze und Schriftarten behalten ihre jeweiligen
-Lizenzen und Urheberangaben; die Hinweise sind in der App unter „About“ enthalten.
-Details zu Herkunft und Pflege stehen in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-
-## Projektstruktur
-
-- `KritzelGuess/src/main/kotlin/de/koehlerspeyer/games/kritzelguess/` enthält Spiellogik, Zeichenfläche, Modellauswertung und Compose-Oberfläche.
-- `KritzelGuess/src/test/` enthält lokale Unit-Tests, `KritzelGuess/src/androidTest/` die Gerätetests.
-- Die [Modelldokumentation](KritzelGuess/src/main/assets/ml/README.md) beschreibt Herkunft, Prüfsummen, Lizenzen und Eingabeformat des mitgelieferten Modells.
-
-Die Kühlbox in den Bildschirmaufnahmen wurde im Spiel nach der Vorlage „Cooler“ von Delapouite gezeichnet. [Original auf Game-icons.net](https://game-icons.net/1x1/delapouite/cooler.html) · [Lizenz CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
+The quad bike shown in the screenshots was drawn in the game from an original MIT-licensed KritzelGuess reference.

@@ -156,7 +156,7 @@ def verify():
             }
         )
         if len(results) % 100 == 0:
-            print("Geprüft:", len(results), flush=True)
+            print("Evaluated:", len(results), flush=True)
     results.sort(
         key=lambda row: (list(GROUPS).index(row["Stufe"]), row["Begriff"].casefold())
     )

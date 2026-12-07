@@ -1,21 +1,21 @@
 # ViTamin-S in KritzelGuess
 
-Die Punktechallenge und All you can draw verwenden in jeder Schwierigkeit denselben FP32-Bildencoder. ONNX Runtime führt ihn lokal auf Android aus. Die 950 englischen Begriffsbeschreibungen wurden vor dem Build mit dem zugehörigen Textencoder eingebettet. Zur Laufzeit lädt die App nur den Bildencoder und die fertigen Textvektoren. Die Sprachwahl ändert die angezeigten Namen. Die getrennten Auftragslisten enthalten 150, 300 und 500 IDs. In jeder Stufe kommen alle 950 IDs als Antwort infrage.
+Points challenge and All you can draw use the same FP32 image encoder at every difficulty. ONNX Runtime runs it locally on Android. The corresponding text encoder embedded the 950 English prompt descriptions before the build. The app loads only the image encoder and prepared text vectors. Changing the language changes the displayed names. The three disjoint prompt sets contain 150, 300 and 500 IDs. All 950 IDs compete as possible answers at every difficulty.
 
-| Datei | Vertrag |
+| File | Contract |
 | --- | --- |
-| `vision.onnx` | ViTamin-S, Eingabe `pixel_values`, Float32, NCHW 1 × 3 × 224 × 224, Ausgabe 384 Bildmerkmale |
-| `text-vectors.bin` | 950 normierte Float32-Zeilen zu je 384 Werten, Little Endian |
-| `ids.txt` | ID der jeweiligen Zeile in der Textmatrix |
-| `easy.txt`, `medium.txt`, `hard.txt` | Zeichenaufträge je Stufe |
+| `vision.onnx` | ViTamin-S input `pixel_values`, float32, NCHW 1 × 3 × 224 × 224. Output is a 384-dimensional image feature vector. |
+| `text-vectors.bin` | 950 normalized rows of 384 little-endian float32 values each |
+| `ids.txt` | One ID for each row in the text matrix, in matching order |
+| `easy.txt`, `medium.txt`, `hard.txt` | Drawing prompts by difficulty |
 
-Der Renderer zentriert die bisher gezeichneten Striche auf weißem Grund. Er skaliert ihre längste Ausdehnung auf 224 / 1,2 Pixel und erhält die Proportionen. Der schwarze Strich ist zwei Prozent der Bildbreite breit und hat runde Enden. RGB-Werte werden durch 255 geteilt. Mittelwerte sind 0,48145466 / 0,4578275 / 0,40821073, Standardabweichungen 0,26862954 / 0,26130258 / 0,27577711. Der Bildencoder läuft außerhalb des UI-Threads. Das Skalarprodukt mit allen 950 Textvektoren bestimmt die Rangfolge. Bei gleichem Wert hat die frühere ID in `ids.txt` Vorrang. Die angezeigten relativen Konfidenzen sind unkalibriert.
+The renderer centers the strokes drawn so far on white, preserves their aspect ratio and fits the longest dimension to 224 / 1.2 pixels. Black strokes have round caps and a width of 2% of the image width. RGB channels are divided by 255, then normalized using means (0.48145466, 0.4578275, 0.40821073) and standard deviations (0.26862954, 0.26130258, 0.27577711). The encoder runs off the UI thread. Dot products with all 950 text vectors determine the ranking. Ties favor the earlier ID in `ids.txt`. Displayed relative confidences are uncalibrated.
 
-Der erste Tipp ist auf Einfach frühestens nach drei, auf Mittel nach vier und auf Schwierig nach fünf Sekunden möglich. Erst ein sichtbarer Tipp startet die nächste Wartezeit von drei Sekunden. Änderungen der Zeichnung erzeugen eine neue Rangfolge. Ohne Änderung wird die bisherige Rangfolge weiterverwendet. Bereits genannte Begriffe werden innerhalb der Runde übersprungen. Der Erkennungspfad wertet Objekte aus. Eine automatische Schriftprüfung ist im ausgelieferten Modellpfad nicht aktiv.
+The first guess can appear after three seconds on Easy, four on Medium and five on Difficult. Each visible guess starts a three-second wait. Drawing changes update the ranking. Otherwise the game continues down the existing ranking, skipping guesses already shown this round. The shipped recognition pipeline classifies objects. It does not detect handwriting.
 
-Die Gewichte stammen aus der [ViTamin-S-Revision a331613](https://huggingface.co/jienengchen/ViTamin-S/tree/a33161305bb0c4154173fdb306de6a224440f616). Die Modelllizenz liegt in `ViTamin-LICENSE.txt`. Die 950 PNG-Dateien unter `references/` haben die geprüften Bildpunkte aus dem [Worttest](../../../../../datasets/catalog-950/top5/README.md). Dort sind die Ergebnisse der ausgewählten Referenzen und der unabhängigen Handyzeichnungen getrennt ausgewiesen. Herkunft und Lizenzen stehen in `licenses/artwork/` und im Info-Bereich. Die vorbereitete Textmatrix, Wortlisten und Bilder können mit `tools/expansion/export_game.py` aus den Messdaten exportiert werden.
+The weights come from [ViTamin-S revision a331613](https://huggingface.co/jienengchen/ViTamin-S/tree/a33161305bb0c4154173fdb306de6a224440f616). See `ViTamin-LICENSE.txt` for the model license. The 950 PNGs in `references/` contain the exact pixels evaluated in the [catalog study](../../../../../datasets/catalog-950/top5/README.md), which reports reference and held-out phone results separately. See `assets/licenses/artwork/` and the in-app About screen for attribution. Use `tools/expansion/export_game.py` to export the prepared text matrix, prompt lists and images from the study data.
 
-| Datei | SHA-256 |
+| File | SHA-256 |
 | --- | --- |
 | `vision.onnx` | `8fa56cf03648b938a3b97006edf3d74d5d5725191333b7ee3910d80318d30fc0` |
 | `ids.txt` | `2899db8c33722721a329507ce2d1dd488f462fe746fdb1f4205dd3dfcf9bcc32` |
