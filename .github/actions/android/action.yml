@@ -14,4 +14,4 @@ runs:
       run: |
         tools="$ANDROID_HOME/cmdline-tools/latest/bin"
         echo "$tools" >> "$GITHUB_PATH"
-        "$tools/sdkmanager" "platforms;android-37" "build-tools;37.0.0"
+        "$tools/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0"
