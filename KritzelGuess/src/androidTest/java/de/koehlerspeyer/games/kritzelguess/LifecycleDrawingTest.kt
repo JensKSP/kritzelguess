@@ -7,6 +7,8 @@ package de.koehlerspeyer.games.kritzelguess
 
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -62,7 +64,9 @@ class LifecycleDrawingTest {
             compose.onNodeWithText(activity.getString(format)).performClick()
             compose.onNodeWithText(activity.getString(R.string.how_to_play)).performClick()
             compose.onNodeWithText(activity.getString(firstStep)).assertExists()
-            compose.onNodeWithText(activity.getString(R.string.back)).performClick()
+            // Phones show a labelled arrow; larger screens spell out Back.
+            val back = activity.getString(R.string.back)
+            compose.onNode(hasText(back) or hasContentDescription(back)).performClick()
         }
         play()
         val model = viewModel()
