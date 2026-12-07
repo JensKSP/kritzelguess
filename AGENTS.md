@@ -15,3 +15,10 @@ Keep hand-maintained source, configuration and documentation files within 500 li
 - After editing source, configuration or documentation, run `bash gradlew checkSourceFileSize`. On Windows use `gradlew.bat checkSourceFileSize`.
 - For behavior changes, run the affected tests and `bash gradlew check`. For changes to device behavior, touch input or real inference, run the relevant instrumentation tests with `:KritzelGuess:connectedDebugAndroidTest` on a device or emulator.
 - Keep local signing data, including `keystore.properties` and private keystores, out of Git. Use `keystore.properties.example` as a template.
+
+## Pull request ownership
+
+- The agent who opens or takes over a pull request owns it through review and verification. After each push, monitor GitHub Actions and CodeRabbit on the new head commit. Read failed job logs, fix the cause, run the relevant local checks, push and repeat. Retry an infrastructure failure after identifying it.
+- Read every actionable review thread. Fix valid findings, or explain a disagreement with evidence in the PR. Resolve a thread when the concern is addressed. Request a fresh review when needed. If CodeRabbit skips an automatic review, use its documented on-demand review command.
+- Before calling a PR ready, verify every required check and an actual **APPROVED** review from `coderabbitai[bot]` on the current head SHA. A comment, skipped review or green status alone does not count. A subsequent push requires verification again.
+- Monitor eligible auto-merges through completion and check the merge result. Contributions from other authors also require JensKSP's approval on the current revision. Leave a PR pending and report the specific blocker if an independent reviewer, maintainer decision or external service prevents completion. Preserve branch protection and review requirements.
