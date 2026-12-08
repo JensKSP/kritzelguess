@@ -68,7 +68,7 @@ internal fun rememberWrongGuessFlash(state: GameState): Boolean {
     var isVisible by remember(key1 = state.sessionId, key2 = state.roundId) { mutableStateOf(false) }
     val tone = remember { ToneGenerator(AudioManager.STREAM_MUSIC, 80) }
     DisposableEffect(tone) { onDispose { tone.release() } }
-    LaunchedEffect(state.sessionId, state.roundId, state.phase, state.guessAttempts) {
+    LaunchedEffect(keys = arrayOf<Any>(state.sessionId, state.roundId, state.phase, state.guessAttempts)) {
         isVisible = false
         if (state.phase == GamePhase.Drawing && state.guessAttempts > announcedAttempt) {
             announcedAttempt = state.guessAttempts

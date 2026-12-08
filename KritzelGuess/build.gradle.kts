@@ -264,7 +264,7 @@ tasks.withType<dev.detekt.gradle.Detekt>().configureEach {
 
 android {
     namespace = "de.koehlerspeyer.games.kritzelguess"
-    compileSdk = 37
+    compileSdk { version = release(37) { minorApiLevel = 1 } }
     buildToolsVersion = "37.0.0"
     ndkVersion = "28.2.13676358"
 
