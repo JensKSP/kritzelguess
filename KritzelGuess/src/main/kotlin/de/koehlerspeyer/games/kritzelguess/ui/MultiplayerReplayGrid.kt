@@ -18,11 +18,16 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Cancel
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Fullscreen
+import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.RestartAlt
+import androidx.compose.material.icons.rounded.Replay
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -42,17 +47,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.drawing.DrawingReplay
 import de.koehlerspeyer.games.kritzelguess.drawing.DrawingReplayEventType
+import de.koehlerspeyer.games.kritzelguess.ui.theme.Paper
 import kotlinx.coroutines.launch
 
 private const val REPLAY_PLAYBACK_MS = 10_000
 private const val MAX_REPLAY_PLAYERS = 4
-private val WIDE_REPLAY_WIDTH = 840.dp
+private val MIN_REPLAY_CARD_WIDTH = 140.dp
 internal val LocalMultiplayerReplayPause = staticCompositionLocalOf { false }
 
 internal data class MultiplayerReplayEntry(
@@ -63,6 +70,7 @@ internal data class MultiplayerReplayEntry(
     val recognitionTimeMs: Long? = null,
     val points: Int = 0,
     val isWaiting: Boolean = false,
+    val seat: Int = 0,
 )
 
 /** The caller keys playback by round; late replay arrivals join the existing shared timeline. */
@@ -154,8 +162,10 @@ private fun ReplayCards(
     onExpand: (String) -> Unit,
 ) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val columns =
-            minOf(a = entries.size.coerceAtLeast(1), b = if (maxWidth >= WIDE_REPLAY_WIDTH) MAX_REPLAY_PLAYERS else 2)
+        // One row when every card still gets a useful width, otherwise two rows; a single replay spans the width.
+        val fitting = (maxWidth / MIN_REPLAY_CARD_WIDTH).toInt().coerceAtLeast(1)
+        val count = entries.size.coerceIn(minimumValue = 1, maximumValue = MAX_REPLAY_PLAYERS)
+        val columns = if (count <= fitting) count else ((count + 1) / 2).coerceAtMost(fitting)
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             entries.take(MAX_REPLAY_PLAYERS).chunked(columns).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -178,35 +188,37 @@ private fun ReplayCards(
 
 @Composable
 private fun ReplayControls(playback: ReplayPlayback) {
-    Column {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                imageVector = Icons.Rounded.Movie,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(22.dp),
+            )
             Text(
                 stringResource(R.string.multiplayer_replay_title),
-                Modifier.weight(1f),
+                Modifier.weight(1f).padding(start = 8.dp),
                 style = MaterialTheme.typography.titleMedium,
             )
-            TextButton(
+            FilledTonalIconButton(
                 onClick = playback.onToggle,
                 enabled = playback.areControlsEnabled,
                 modifier = Modifier.testTag("multiplayer_replay_pause"),
             ) {
                 Icon(
                     if (playback.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                    contentDescription = null,
-                )
-                Text(
                     stringResource(
                         if (playback.isPlaying) R.string.multiplayer_replay_pause else R.string.multiplayer_replay_play,
                     ),
                 )
             }
-            TextButton(
+            FilledTonalIconButton(
                 onClick = playback.onRestart,
                 enabled = playback.areControlsEnabled,
                 modifier = Modifier.testTag("multiplayer_replay_restart"),
             ) {
-                Icon(Icons.Rounded.RestartAlt, contentDescription = null)
-                Text(stringResource(R.string.multiplayer_replay_restart))
+                Icon(Icons.Rounded.Replay, stringResource(R.string.multiplayer_replay_restart))
             }
         }
         LinearProgressIndicator(progress = { playback.progress }, modifier = Modifier.fillMaxWidth())
@@ -222,9 +234,10 @@ private fun ReplayCard(
     onExpand: () -> Unit,
 ) {
     Surface(
-        modifier.testTag("multiplayer_replay_${entry.playerId}"),
+        modifier = modifier.testTag("multiplayer_replay_${entry.playerId}"),
         shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = inkBorder(1.5.dp),
     ) {
         Column(
             Modifier.clickable(
@@ -233,13 +246,23 @@ private fun ReplayCard(
                     onClick = onExpand,
                 )
                 .padding(8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(entry.name, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                PlayerAvatar(name = entry.name, seat = entry.seat, status = null, size = 28.dp)
+                Text(
+                    text = entry.name,
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleSmall,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
                 if (entry.replay != null) {
                     Icon(
-                        Icons.Rounded.Fullscreen,
+                        imageVector = Icons.Rounded.Fullscreen,
                         contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
@@ -253,7 +276,7 @@ private fun ReplayCard(
 private fun ReplayImage(entry: MultiplayerReplayEntry, timeMs: Long) {
     val replay = entry.replay
     if (replay == null) {
-        Box(Modifier.fillMaxWidth().aspectRatio(1f), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxWidth().aspectRatio(REPLAY_CARD_ASPECT), contentAlignment = Alignment.Center) {
             val label =
                 if (entry.isWaiting) {
                     R.string.multiplayer_replay_loading
@@ -262,15 +285,12 @@ private fun ReplayImage(entry: MultiplayerReplayEntry, timeMs: Long) {
                 }
             Text(stringResource(label))
         }
-    } else {
-        val hasInk = remember(replay) { replay.events.any { it.type == DrawingReplayEventType.BEGIN } }
-        if (hasInk) {
-            ReplayAvailableImage(entry, replay, timeMs)
-        } else {
-            Box(Modifier.fillMaxWidth().aspectRatio(1f), contentAlignment = Alignment.Center) {
-                Text(stringResource(R.string.multiplayer_replay_empty))
-            }
+    } else if (remember(replay) { replay.events.none { it.type == DrawingReplayEventType.BEGIN } }) {
+        Box(Modifier.fillMaxWidth().aspectRatio(REPLAY_CARD_ASPECT), contentAlignment = Alignment.Center) {
+            Text(stringResource(R.string.multiplayer_replay_empty))
         }
+    } else {
+        ReplayAvailableImage(entry, replay, timeMs)
     }
 }
 
@@ -278,15 +298,16 @@ private fun ReplayImage(entry: MultiplayerReplayEntry, timeMs: Long) {
 private fun ReplayAvailableImage(entry: MultiplayerReplayEntry, replay: DrawingReplay, timeMs: Long) {
     val recognizedAt = entry.recognitionTimeMs ?: replay.durationMs
     Box {
-        MultiplayerReplayDrawing(replay, timeMs, Modifier.fillMaxWidth().aspectRatio(1f))
+        Surface(shape = MaterialTheme.shapes.small, color = Paper) {
+            MultiplayerReplayDrawing(replay, timeMs, Modifier.fillMaxWidth().aspectRatio(REPLAY_CARD_ASPECT))
+        }
         if (entry.isRecognized && timeMs >= recognizedAt) {
-            Surface(Modifier.align(Alignment.TopEnd), color = MaterialTheme.colorScheme.primaryContainer) {
-                Text(
-                    stringResource(R.string.multiplayer_replay_recognized),
-                    Modifier.padding(4.dp),
-                    style = MaterialTheme.typography.labelSmall,
-                )
-            }
+            Icon(
+                imageVector = Icons.Rounded.CheckCircle,
+                contentDescription = stringResource(R.string.multiplayer_replay_recognized),
+                tint = SuccessGreen,
+                modifier = Modifier.align(Alignment.TopEnd).padding(4.dp).size(28.dp),
+            )
         }
     }
     if (replay.isIncomplete) {
@@ -296,24 +317,36 @@ private fun ReplayAvailableImage(entry: MultiplayerReplayEntry, replay: DrawingR
 
 @Composable
 private fun ReplayOutcome(entry: MultiplayerReplayEntry, showPoints: Boolean) {
-    Text(
-        stringResource(
-            if (entry.isRecognized) {
-                R.string.multiplayer_replay_recognized
-            } else {
-                R.string.multiplayer_replay_not_recognized
-            },
-        ),
-        style = MaterialTheme.typography.labelMedium,
-    )
-    if (entry.isRecognized && entry.recognitionTimeMs != null) {
-        Text(
-            stringResource(R.string.time_value, entry.recognitionTimeMs / MILLIS_PER_SECOND.toFloat()),
-            style = MaterialTheme.typography.bodySmall,
+    // One line: a tick with the recognition time, or just a cross; points on the right in Points challenge.
+    val outcome = outcomeText(entry)
+    val time = entry.recognitionTimeMs?.takeIf { entry.isRecognized }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Icon(
+            imageVector = if (entry.isRecognized) Icons.Rounded.CheckCircle else Icons.Rounded.Cancel,
+            contentDescription = outcome.takeIf { time == null },
+            tint = if (entry.isRecognized) SuccessGreen else MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(18.dp),
         )
+        Text(
+            text = if (time == null) "" else outcome,
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.labelMedium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        if (showPoints) {
+            Text(stringResource(R.string.points_label, entry.points), style = MaterialTheme.typography.labelLarge)
+        }
     }
-    if (showPoints) {
-        Text(stringResource(R.string.points_label, entry.points), style = MaterialTheme.typography.bodySmall)
+}
+
+@Composable
+private fun outcomeText(entry: MultiplayerReplayEntry): String {
+    val time = entry.recognitionTimeMs
+    return when {
+        entry.isRecognized && time != null -> stringResource(R.string.time_value, time / MILLIS_PER_SECOND.toFloat())
+        entry.isRecognized -> stringResource(R.string.multiplayer_replay_recognized)
+        else -> stringResource(R.string.multiplayer_replay_not_recognized)
     }
 }
 
@@ -326,7 +359,7 @@ private fun ReplayDialog(
     onDismiss: () -> Unit,
 ) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxSize().padding(12.dp), shape = MaterialTheme.shapes.large) {
+        Surface(Modifier.fillMaxSize().padding(12.dp), shape = MaterialTheme.shapes.large, border = inkBorder()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(entry.name, style = MaterialTheme.typography.headlineSmall)
                 ReplayOutcome(entry, showPoints)
@@ -342,3 +375,6 @@ private fun ReplayDialog(
         }
     }
 }
+
+// Cards are a little wider than tall so a full round, its Next button included, fits on a phone.
+private const val REPLAY_CARD_ASPECT = 4f / 3f

@@ -9,32 +9,43 @@ import android.os.SystemClock
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.LinkOff
+import androidx.compose.material.icons.rounded.Replay
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.koehlerspeyer.games.kritzelguess.R
-import de.koehlerspeyer.games.kritzelguess.drawing.DrawingCallbacks
-import de.koehlerspeyer.games.kritzelguess.drawing.DrawingCanvas
+import de.koehlerspeyer.games.kritzelguess.game.GameFormat
 import de.koehlerspeyer.games.kritzelguess.game.GamePhase
-import de.koehlerspeyer.games.kritzelguess.game.GameState
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerMatchPhase
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerMatchState
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerOutcome
@@ -59,98 +70,65 @@ internal fun MultiplayerMatchScreen(
                 value = SystemClock.elapsedRealtime()
             }
         }
-    Column(Modifier.fillMaxSize()) {
-        MultiplayerPauseStatus(
-            ui = ui,
-            lobby = lobby,
-            hostNowMs = now + ui.clockOffsetMs,
-            onRemove = controller.session::kick,
-        )
-        MultiplayerMissingStatus(ui)
-        Box(Modifier.weight(1f)) {
-            when (match.phase) {
-                MultiplayerMatchPhase.DRAWING,
-                MultiplayerMatchPhase.COLLECTING ->
-                    MultiplayerDrawing(controller = controller, ui = ui, lobby = lobby, onLeave = onLeave)
-                MultiplayerMatchPhase.PREPARING,
-                MultiplayerMatchPhase.COUNTDOWN ->
-                    MultiplayerPreparation(
-                        controller = controller,
-                        ui = ui,
-                        lobby = lobby,
-                        now = now,
-                        onLeave = onLeave,
-                    )
-                MultiplayerMatchPhase.REVEAL,
-                MultiplayerMatchPhase.COMPLETE,
-                MultiplayerMatchPhase.INTERRUPTED ->
-                    MultiplayerReveal(
-                        controller = controller,
-                        ui = ui,
-                        lobby = lobby,
-                        hostNowMs = now + ui.clockOffsetMs,
-                        onLeave = onLeave,
-                    )
+    val hostNowMs = now + ui.clockOffsetMs
+    Box(Modifier.fillMaxSize()) {
+        when (match.phase) {
+            MultiplayerMatchPhase.DRAWING,
+            MultiplayerMatchPhase.COLLECTING -> {
+                MultiplayerDrawing(controller = controller, ui = ui, lobby = lobby, onLeave = onLeave)
+            }
+            MultiplayerMatchPhase.PREPARING,
+            MultiplayerMatchPhase.COUNTDOWN -> {
+                val local by controller.game.state.collectAsStateWithLifecycle()
+                MultiplayerPreparation(
+                    ui = ui,
+                    lobby = lobby,
+                    hostNowMs = hostNowMs,
+                    hasLocalError = local.error != null,
+                    actions =
+                        PreparationActions(
+                            retry = controller::retryPreparation,
+                            remove = controller.session::kick,
+                            leave = onLeave,
+                        ),
+                )
+            }
+            MultiplayerMatchPhase.REVEAL,
+            MultiplayerMatchPhase.COMPLETE,
+            MultiplayerMatchPhase.INTERRUPTED -> {
+                MultiplayerReveal(
+                    ui = ui,
+                    lobby = lobby,
+                    hostNowMs = hostNowMs,
+                    actions =
+                        RevealActions(
+                            next = controller::next,
+                            returnToLobby = controller::returnToLobby,
+                            leave = onLeave,
+                        ),
+                )
             }
         }
     }
+    MultiplayerPauseDialog(
+        ui = ui,
+        lobby = lobby,
+        hostNowMs = hostNowMs,
+        onRemove = controller.session::kick,
+        onLeave = onLeave,
+    )
 }
 
+// Shown outside a pause, e.g. when an eliminated guest drops out: the match goes on, but everyone sees who is gone.
 @Composable
-private fun MultiplayerMissingStatus(ui: MultiplayerUiState) {
+internal fun MissingPlayersPill(ui: MultiplayerUiState) {
     if (ui.match?.isPaused != true && ui.missingPlayerNames.isNotEmpty()) {
-        Text(
-            stringResource(R.string.mp_missing_players, ui.missingPlayerNames.joinToString()),
-            modifier = Modifier.fillMaxWidth().padding(12.dp).testTag("multiplayer_missing_players"),
-            style = MaterialTheme.typography.bodySmall,
+        StatusPill(
+            icon = Icons.Rounded.LinkOff,
+            text = stringResource(R.string.mp_missing_players, ui.missingPlayerNames.joinToString()),
+            modifier = Modifier.testTag("multiplayer_missing_players"),
+            color = MaterialTheme.colorScheme.errorContainer,
         )
-    }
-}
-
-@Composable
-private fun MultiplayerPauseStatus(
-    ui: MultiplayerUiState,
-    lobby: MultiplayerLobbyState,
-    hostNowMs: Long,
-    onRemove: (String) -> Unit,
-) {
-    val match = ui.match ?: return
-    val pausedAt = match.pausedAtMs ?: return
-    val remaining =
-        ((pausedAt + RECONNECT_GRACE_MS - hostNowMs).coerceAtLeast(0) + MILLIS_PER_SECOND - 1) / MILLIS_PER_SECOND
-    Column(Modifier.fillMaxWidth().padding(12.dp).testTag("multiplayer_paused")) {
-        Text(
-            stringResource(R.string.mp_connection_pause, remaining.toInt()),
-            style = MaterialTheme.typography.titleMedium,
-        )
-        val explanation =
-            when {
-                !lobby.isHost && lobby.isIsolated -> R.string.mp_host_missing
-                lobby.isIsolated -> R.string.mp_you_isolated
-                else -> R.string.mp_resume_automatic
-            }
-        Text(stringResource(explanation), style = MaterialTheme.typography.bodySmall)
-        val missing = ui.missingPlayerNames
-        if (missing.isNotEmpty()) {
-            Text(
-                stringResource(R.string.mp_missing_players, missing.joinToString()),
-                modifier = Modifier.testTag("multiplayer_missing_players"),
-            )
-        }
-        MultiplayerPauseRemovals(lobby, onRemove)
-    }
-}
-
-@Composable
-private fun MultiplayerPauseRemovals(lobby: MultiplayerLobbyState, onRemove: (String) -> Unit) {
-    if (lobby.isHost && !lobby.isIsolated) {
-        lobby.players
-            .filter { it.id in lobby.missingPlayerIds && it.id != lobby.selfId }
-            .forEach { player ->
-                TextButton(onClick = { onRemove(player.id) }, modifier = Modifier.testTag("pause_kick_${player.id}")) {
-                    Text("${stringResource(R.string.mp_remove)}: ${player.name}")
-                }
-            }
     }
 }
 
@@ -162,139 +140,214 @@ private fun MultiplayerDrawing(
     onLeave: () -> Unit,
 ) {
     val match = checkNotNull(ui.match)
+    if (lobby.selfId !in match.round?.participantIds.orEmpty()) {
+        MultiplayerSpectator(ui, onLeave)
+        return
+    }
     val local by controller.game.state.collectAsStateWithLifecycle()
     val revision by controller.game.document.version.collectAsStateWithLifecycle()
-    val isPaused = match.isPaused
-    val visible = local.copy(isPaused = local.isPaused || isPaused)
+    val visible = local.copy(isPaused = local.isPaused || match.isPaused)
     var isHistoryShown by remember(match.matchId, match.round?.number) { mutableStateOf(false) }
-    Column(
-        Modifier.fillMaxSize().padding(12.dp).testTag("multiplayer_drawing"),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        MultiplayerParticipantStrip(match)
-        if (lobby.selfId in match.round?.participantIds.orEmpty()) {
-            GameHeader(visible, onLeave, promptMaxLines = 1)
-            DrawingCanvas(
-                document = controller.game.document,
-                enabled = visible.isDrawingEnabled,
-                callbacks =
-                    DrawingCallbacks(
-                        onBegin = controller.game::begin,
-                        onPoint = controller.game::point,
-                        onFinish = controller.game::finish,
-                    ),
-                modifier = Modifier.fillMaxWidth().weight(1f).testTag("multiplayer_canvas"),
-            )
-            GuessPanel(visible) { isHistoryShown = true }
-            MultiplayerRecognitionStatus(local, match, lobby.selfId)
-            DrawingTools(vm = controller.game, state = visible, revision = revision, allowSkip = false)
-        } else {
-            Text(stringResource(R.string.mp_spectating), style = MaterialTheme.typography.titleLarge)
-            match.round?.let { round ->
-                Text(stringResource(R.string.mp_survival_round, round.number))
-                Text(doodleName(round.targetId), style = MaterialTheme.typography.headlineMedium)
-            }
-            TextButton(onClick = onLeave) { Text(stringResource(R.string.mp_leave)) }
-        }
-        if (match.phase == MultiplayerMatchPhase.COLLECTING) {
-            Text(stringResource(R.string.mp_collecting))
-        }
+    Box(Modifier.fillMaxSize().testTag("multiplayer_drawing")) {
+        GamePlayContent(
+            presentation =
+                GamePresentation(
+                    state = visible,
+                    viewModel = controller.game,
+                    revision = revision,
+                    isShowPrompt = rememberPromptFlash(visible),
+                    isShowWrongGuess = rememberWrongGuessFlash(visible),
+                ),
+            onExit = onLeave,
+            onHistory = { isHistoryShown = true },
+            extras =
+                GamePlayExtras(isSkipAllowed = false) {
+                    Column(Modifier.padding(top = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        MultiplayerParticipantStrip(match)
+                        RecognitionStatus(
+                            isRecognized = local.phase == GamePhase.Recognized,
+                            match = match,
+                            selfId = lobby.selfId,
+                        )
+                        if (match.phase == MultiplayerMatchPhase.COLLECTING) {
+                            StatusPill(null, stringResource(R.string.mp_collecting), isBusy = true)
+                        }
+                        MissingPlayersPill(ui)
+                    }
+                },
+        )
     }
     if (isHistoryShown) {
-        MultiplayerGuessHistory(visible) { isHistoryShown = false }
+        val names = rememberDoodleNames()
+        GuessHistoryDialog(
+            history = visible.guessHistory,
+            isDemo = visible.isDemo,
+            onClose = { isHistoryShown = false },
+            displayName = names::displayName,
+            state = visible,
+        )
     }
 }
 
 @Composable
-private fun MultiplayerGuessHistory(local: GameState, onDismiss: () -> Unit) {
-    val names = rememberDoodleNames()
-    GuessHistoryDialog(
-        history = local.guessHistory,
-        isDemo = local.isDemo,
-        onClose = onDismiss,
-        displayName = names::displayName,
-        state = local,
-    )
-}
-
-@Composable
-private fun MultiplayerRecognitionStatus(local: GameState, match: MultiplayerMatchState, selfId: String) {
-    if (local.phase == GamePhase.Recognized) {
-        val isAccepted =
-            match.round?.results.orEmpty().any { it.playerId == selfId && it.outcome == MultiplayerOutcome.RECOGNIZED }
-        Text(stringResource(if (isAccepted) R.string.mp_outcome_recognized else R.string.mp_confirming))
+private fun RecognitionStatus(isRecognized: Boolean, match: MultiplayerMatchState, selfId: String) {
+    // The local recognizer said yes; the host confirms before it counts.
+    if (!isRecognized) return
+    val isAccepted =
+        match.round?.results.orEmpty().any { it.playerId == selfId && it.outcome == MultiplayerOutcome.RECOGNIZED }
+    if (isAccepted) {
+        StatusPill(
+            icon = Icons.Rounded.CheckCircle,
+            text = stringResource(R.string.mp_outcome_recognized),
+            color = SuccessGreen,
+            modifier = Modifier.testTag("multiplayer_recognized"),
+        )
+    } else {
+        StatusPill(null, stringResource(R.string.mp_confirming), isBusy = true)
     }
 }
 
 @Composable
-private fun MultiplayerPreparation(
-    controller: MultiplayerViewModel,
+private fun MultiplayerSpectator(ui: MultiplayerUiState, onLeave: () -> Unit) {
+    // Eliminated players watch: they see the object and everyone's progress, not the drawings.
+    val match = checkNotNull(ui.match)
+    MatchCard(Modifier.testTag("multiplayer_spectating")) {
+        HeroIcon(
+            icon = Icons.Rounded.Visibility,
+            container = MaterialTheme.colorScheme.primaryContainer,
+            content = MaterialTheme.colorScheme.onPrimaryContainer,
+        )
+        Text(
+            stringResource(R.string.mp_spectating),
+            style = MaterialTheme.typography.titleLarge,
+            textAlign = TextAlign.Center,
+        )
+        match.round?.let { round ->
+            Text(roundLabel(match), style = MaterialTheme.typography.labelLarge)
+            Text(
+                text = doodleName(round.targetId),
+                style = MaterialTheme.typography.headlineMedium,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.markerUnderline(MaterialTheme.colorScheme.secondaryContainer),
+            )
+        }
+        MultiplayerParticipantStrip(match)
+        MissingPlayersPill(ui)
+        LeaveTextButton(onLeave)
+    }
+}
+
+/** Loading spinner while devices warm up, then a 3-2-1 ring until everyone starts together. */
+@Composable
+internal fun MultiplayerPreparation(
     ui: MultiplayerUiState,
     lobby: MultiplayerLobbyState,
-    now: Long,
-    onLeave: () -> Unit,
+    hostNowMs: Long,
+    hasLocalError: Boolean,
+    actions: PreparationActions,
 ) {
     val match = checkNotNull(ui.match)
-    val local by controller.game.state.collectAsStateWithLifecycle()
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp).testTag("multiplayer_preparing"),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Text(stringResource(R.string.mp_play_together), style = MaterialTheme.typography.headlineSmall)
-        MultiplayerParticipantStrip(match)
+    MatchCard(Modifier.testTag("multiplayer_preparing")) {
+        if (match.round != null) Text(roundLabel(match), style = MaterialTheme.typography.titleMedium)
         val start = match.round?.startsAtMs?.plus(match.accumulatedPauseMs)
-        val hostNowMs = match.pausedAtMs ?: now + ui.clockOffsetMs
-        val countdown = ((start ?: hostNowMs) - hostNowMs + MILLIS_PER_SECOND - 1).coerceAtLeast(0) / MILLIS_PER_SECOND
-        val text =
-            if (start == null) {
-                stringResource(R.string.mp_preparing)
-            } else {
-                stringResource(R.string.mp_countdown, countdown.toInt())
-            }
-        Text(text, style = MaterialTheme.typography.headlineLarge)
-        ui.notice?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
-        if (local.error != null) {
-            Text(stringResource(R.string.mp_network_error), color = MaterialTheme.colorScheme.error)
+        val current = match.pausedAtMs ?: hostNowMs
+        if (start == null) {
+            CircularProgressIndicator(Modifier.size(72.dp), strokeWidth = 6.dp)
+            Text(stringResource(R.string.mp_preparing), style = MaterialTheme.typography.headlineSmall)
+        } else {
+            val remainingMs = (start - current).coerceIn(minimumValue = 0, maximumValue = COUNTDOWN_RING_MS)
+            val seconds = ((remainingMs + MILLIS_PER_SECOND - 1) / MILLIS_PER_SECOND).toInt()
+            val description = stringResource(R.string.mp_countdown, seconds)
+            CountdownRing(
+                seconds = seconds,
+                fraction = remainingMs / COUNTDOWN_RING_MS.toFloat(),
+                modifier = Modifier.semantics { contentDescription = description },
+                size = 112.dp,
+            )
+            Text(stringResource(R.string.mp_get_ready), style = MaterialTheme.typography.headlineSmall)
         }
-        val hasPreparationIssue = ui.isPreparationTimedOut || local.error != null || ui.notice != null
-        if (hasPreparationIssue && !match.isPaused) {
-            Button(onClick = controller::retryPreparation, modifier = Modifier.testTag("multiplayer_retry")) {
-                Text(stringResource(R.string.mp_retry))
-            }
-        }
-        if (lobby.isHost) {
-            match.players
-                .filter { it.id != lobby.selfId && !it.isForfeited }
-                .forEach { player ->
-                    TextButton(onClick = { controller.session.kick(player.id) }) {
-                        Text("${stringResource(R.string.mp_remove)}: ${player.name}")
-                    }
-                }
-        }
-        TextButton(onClick = onLeave) { Text(stringResource(R.string.mp_leave)) }
+        MultiplayerParticipantStrip(match)
+        MissingPlayersPill(ui)
+        PreparationProblems(ui = ui, lobby = lobby, hasLocalError = hasLocalError, actions = actions)
+        LeaveTextButton(actions.leave)
     }
 }
 
 @Composable
-internal fun MultiplayerParticipantStrip(match: MultiplayerMatchState) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        match.players.forEach { player ->
-            val result = match.round?.results.orEmpty().firstOrNull { it.playerId == player.id }
-            val label =
-                when {
-                    player.isForfeited -> R.string.mp_forfeited
-                    !player.isConnected -> R.string.mp_disconnected
-                    result?.outcome == MultiplayerOutcome.RECOGNIZED -> R.string.mp_outcome_recognized
-                    result?.outcome == MultiplayerOutcome.CONNECTION_LOST -> R.string.mp_result_missing
-                    result?.outcome == MultiplayerOutcome.TIMED_OUT -> R.string.mp_outcome_timeout
-                    result?.outcome == MultiplayerOutcome.WRITING_DETECTED -> R.string.writing_detected
-                    player.eliminatedRound != null -> R.string.mp_eliminated
-                    else -> R.string.mp_drawing
+private fun PreparationProblems(
+    ui: MultiplayerUiState,
+    lobby: MultiplayerLobbyState,
+    hasLocalError: Boolean,
+    actions: PreparationActions,
+) {
+    val match = checkNotNull(ui.match)
+    ui.notice?.let {
+        StatusPill(Icons.Rounded.Warning, stringResource(it), color = MaterialTheme.colorScheme.errorContainer)
+    }
+    if (hasLocalError) {
+        StatusPill(
+            Icons.Rounded.Warning,
+            stringResource(R.string.mp_network_error),
+            color = MaterialTheme.colorScheme.errorContainer,
+        )
+    }
+    val hasIssue = ui.isPreparationTimedOut || hasLocalError || ui.notice != null
+    if (!hasIssue || match.isPaused) return
+    Button(
+        onClick = actions.retry,
+        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("multiplayer_retry"),
+    ) {
+        Icon(Icons.Rounded.Replay, contentDescription = null)
+        Text(stringResource(R.string.mp_retry), Modifier.padding(start = 8.dp))
+    }
+    // A stuck device can be taken out of the match so the others can play on.
+    if (lobby.isHost) {
+        match.players
+            .filter { it.id != lobby.selfId && !it.isForfeited }
+            .forEach { player ->
+                Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    PlayerAvatar(
+                        name = player.name,
+                        seat = match.seatOf(player.id),
+                        status = matchSeatStatus(player, match.round),
+                        size = 40.dp,
+                    )
+                    Text(player.name, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                    RemoveButton(player.name) { actions.remove(player.id) }
                 }
-            Text("${player.name}: ${stringResource(label)}", style = MaterialTheme.typography.labelMedium)
+            }
+    }
+}
+
+/** A centred sticker card that fills small screens and scrolls when it must. */
+@Composable
+internal fun MatchCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    FillingScrollColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp)) {
+        StickerCard(modifier.widthIn(max = 480.dp).fillMaxWidth()) {
+            Column(
+                Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                content()
+            }
         }
+    }
+}
+
+@Composable
+internal fun roundLabel(match: MultiplayerMatchState): String {
+    val number = match.round?.number ?: 0
+    return if (match.settings.format == GameFormat.POINTS_CHALLENGE) {
+        stringResource(R.string.round_label, number, match.settings.rounds)
+    } else {
+        stringResource(R.string.mp_survival_round, number)
     }
 }
 
 private const val MULTIPLAYER_UI_TICK_MS = 50L
-private const val RECONNECT_GRACE_MS = 20_000L
+private const val COUNTDOWN_RING_MS = 3_000L

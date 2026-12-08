@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="multiplayer_replay_title">Rundans repriser</string>
+    <string name="multiplayer_replay_title">Repriser</string>
     <string name="multiplayer_replay_pause">Pausa</string>
-    <string name="multiplayer_replay_play">Spela</string>
+    <string name="multiplayer_replay_play">Spela upp</string>
     <string name="multiplayer_replay_restart">Börja om</string>
     <string name="multiplayer_replay_canvas">Snabbuppspelning av teckningen</string>
     <string name="multiplayer_replay_expand">Öppna teckningen av %1$s</string>
-    <string name="multiplayer_replay_loading">Läser in teckning…</string>
-    <string name="multiplayer_replay_unavailable">Teckningen är inte tillgänglig</string>
-    <string name="multiplayer_replay_incomplete">Ofullständig repris</string>
+    <string name="multiplayer_replay_loading">Laddar…</string>
+    <string name="multiplayer_replay_unavailable">Ingen teckning</string>
+    <string name="multiplayer_replay_incomplete">Ofullständig</string>
     <string name="multiplayer_replay_recognized">Igenkänd</string>
     <string name="multiplayer_replay_not_recognized">Inte igenkänd</string>
     <string name="multiplayer_replay_empty">Inget ritat</string>

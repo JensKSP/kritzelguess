@@ -49,8 +49,16 @@ private val PanelShape = RoundedCornerShape(22.dp)
 
 private data class GameLayout(val isLandscape: Boolean, val isExpandedLandscape: Boolean, val panelWidth: Dp)
 
+/** Extra content for nearby multiplayer: who is still drawing, and whether this device must keep Skip hidden. */
+internal data class GamePlayExtras(val isSkipAllowed: Boolean = true, val status: (@Composable () -> Unit)? = null)
+
 @Composable
-internal fun GamePlayContent(presentation: GamePresentation, onExit: () -> Unit, onHistory: () -> Unit) {
+internal fun GamePlayContent(
+    presentation: GamePresentation,
+    onExit: () -> Unit,
+    onHistory: () -> Unit,
+    extras: GamePlayExtras = GamePlayExtras(),
+) {
     BoxWithConstraints(Modifier.fillMaxSize().background(Paper)) {
         val isLandscape = maxWidth > maxHeight
         val isExpandedLandscape = isLandscape && maxWidth >= 840.dp
@@ -66,12 +74,11 @@ internal fun GamePlayContent(presentation: GamePresentation, onExit: () -> Unit,
         if (isLandscape) {
             LandscapePanel(
                 presentation = presentation,
-                onExit = onExit,
-                onHistory = onHistory,
+                actions = PanelActions(onExit, onHistory, extras),
                 modifier = Modifier.align(Alignment.CenterEnd).padding(8.dp).width(panelWidth).fillMaxHeight(),
             )
         } else {
-            PortraitPanels(presentation, onExit, onHistory)
+            PortraitPanels(presentation, PanelActions(onExit, onHistory, extras))
         }
     }
 }
@@ -93,7 +100,8 @@ private fun GameCanvas(presentation: GamePresentation, layout: GameLayout, modif
                 modifier = Modifier.fillMaxSize(),
             )
         }
-        if (presentation.state.phase == GamePhase.WaitingToDraw) {
+        // Nearby rounds start together on a shared countdown, never from a local Start button.
+        if (presentation.state.phase == GamePhase.WaitingToDraw && !presentation.state.isNetworkGame) {
             ReadyCard(presentation.state, presentation.viewModel, Modifier.align(Alignment.Center))
         }
         PromptFlash(
@@ -118,13 +126,10 @@ private fun GameCanvas(presentation: GamePresentation, layout: GameLayout, modif
     }
 }
 
+private data class PanelActions(val onExit: () -> Unit, val onHistory: () -> Unit, val extras: GamePlayExtras)
+
 @Composable
-private fun LandscapePanel(
-    presentation: GamePresentation,
-    onExit: () -> Unit,
-    onHistory: () -> Unit,
-    modifier: Modifier,
-) {
+private fun LandscapePanel(presentation: GamePresentation, actions: PanelActions, modifier: Modifier) {
     // The panel never grows into the canvas: status and guesses on top, the drawing tools
     // pinned to the bottom edge where the hand rests.
     Surface(
@@ -138,17 +143,23 @@ private fun LandscapePanel(
             verticalArrangement = Arrangement.spacedBy(10.dp),
             horizontalAlignment = Alignment.Start,
         ) {
-            GameHeader(presentation.state, onExit, promptMaxLines = 2)
-            GuessPanel(presentation.state, onHistory)
+            GameHeader(presentation.state, actions.onExit, promptMaxLines = 2)
+            actions.extras.status?.invoke()
+            GuessPanel(presentation.state, actions.onHistory)
             Spacer(Modifier.weight(1f))
             DemoNotice(presentation.state.isDemo)
-            DrawingTools(presentation.viewModel, presentation.state, presentation.revision)
+            DrawingTools(
+                vm = presentation.viewModel,
+                state = presentation.state,
+                revision = presentation.revision,
+                allowSkip = actions.extras.isSkipAllowed,
+            )
         }
     }
 }
 
 @Composable
-private fun BoxScope.PortraitPanels(presentation: GamePresentation, onExit: () -> Unit, onHistory: () -> Unit) {
+private fun BoxScope.PortraitPanels(presentation: GamePresentation, actions: PanelActions) {
     var headerHeight by remember { mutableIntStateOf(0) }
     val headerOffset = with(LocalDensity.current) { headerHeight.toDp() } + 18.dp
     val guessLabel = latestGuessLabel(presentation)
@@ -166,7 +177,8 @@ private fun BoxScope.PortraitPanels(presentation: GamePresentation, onExit: () -
         border = inkBorder(),
     ) {
         Column(Modifier.padding(8.dp)) {
-            GameHeader(presentation.state, onExit, promptMaxLines = 1)
+            GameHeader(presentation.state, actions.onExit, promptMaxLines = 1)
+            actions.extras.status?.invoke()
             DemoNotice(presentation.state.isDemo)
         }
     }
@@ -192,8 +204,13 @@ private fun BoxScope.PortraitPanels(presentation: GamePresentation, onExit: () -
         border = inkBorder(),
     ) {
         Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            GuessPanel(presentation.state, onHistory)
-            DrawingTools(presentation.viewModel, presentation.state, presentation.revision)
+            GuessPanel(presentation.state, actions.onHistory)
+            DrawingTools(
+                vm = presentation.viewModel,
+                state = presentation.state,
+                revision = presentation.revision,
+                allowSkip = actions.extras.isSkipAllowed,
+            )
         }
     }
 }

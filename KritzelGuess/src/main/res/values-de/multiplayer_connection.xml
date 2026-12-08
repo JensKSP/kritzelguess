@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright (c) 2026 Jens Köhler. SPDX-License-Identifier: MIT -->
 <resources>
-    <string name="mp_connection_unavailable">Google Play-Dienste sind auf diesem Gerät nicht verfügbar.</string>
-    <string name="mp_connection_permissions">Erlaube den Zugriff auf Geräte in der Nähe, um lokale Spiele zu finden.</string>
-    <string name="mp_connection_failed">Die lokale Verbindung ist fehlgeschlagen. Prüfe Bluetooth und WLAN und versuche es erneut.</string>
-    <string name="mp_connection_removed">Du wurdest aus der Lobby entfernt.</string>
+    <string name="mp_connection_unavailable">Benötigt Google Play-Dienste.</string>
+    <string name="mp_connection_permissions">Erlaube den Zugriff auf Geräte in der Nähe, um Spiele zu finden.</string>
+    <string name="mp_connection_failed">Verbindung fehlgeschlagen. Prüfe Bluetooth und WLAN.</string>
+    <string name="mp_connection_removed">Der Gastgeber hat dich entfernt.</string>
     <string name="mp_connection_closed">Der Gastgeber hat die Lobby geschlossen.</string>
-    <string name="mp_connection_lost">Die Verbindung zum Gastgeber wurde unterbrochen.</string>
-    <string name="mp_connection_full">Diese Lobby kann niemanden aufnehmen: Sie ist voll, spielt bereits oder hat die Anfrage abgelehnt.</string>
-    <string name="mp_connection_cancelled">Die Verbindung wurde abgebrochen.</string>
-    <string name="mp_connection_rejected">Die Verbindung wurde nicht angenommen.</string>
-    <string name="mp_connection_channel">Lokaler Mehrspielermodus</string>
-    <string name="mp_connection_notification_title">Gemeinsam in der Nähe spielen</string>
-    <string name="mp_connection_notification_body">Die Verbindung zum lokalen Spiel bleibt bestehen.</string>
+    <string name="mp_connection_lost">Verbindung zum Gastgeber verloren.</string>
+    <string name="mp_connection_full">Diese Lobby ist voll oder das Spiel läuft schon.</string>
+    <string name="mp_connection_cancelled">Verbindung abgebrochen.</string>
+    <string name="mp_connection_rejected">Verbindung abgelehnt.</string>
+    <string name="mp_connection_channel">Zusammen spielen</string>
+    <string name="mp_connection_notification_title">Gemeinsames Spiel in der Nähe</string>
+    <string name="mp_connection_notification_body">Hält dein Spiel verbunden.</string>
     <string name="mp_connection_leave">Spiel verlassen</string>
-    <string name="mp_connection_service_failed">Der Verbindungsdienst konnte nicht starten. Kehre zur App zurück und versuche es erneut.</string>
+    <string name="mp_connection_service_failed">Die Verbindung ließ sich nicht starten. Öffne die App und versuch es noch mal.</string>
 </resources>

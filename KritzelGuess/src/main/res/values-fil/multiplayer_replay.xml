@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="multiplayer_replay_title">Mga replay ng round</string>
+    <string name="multiplayer_replay_title">Mga replay</string>
     <string name="multiplayer_replay_pause">I-pause</string>
     <string name="multiplayer_replay_play">I-play</string>
-    <string name="multiplayer_replay_restart">Magsimula muli</string>
-    <string name="multiplayer_replay_canvas">Mabilis na replay ng pagguhit</string>
-    <string name="multiplayer_replay_expand">Buksan ang guhit ni %1$s</string>
-    <string name="multiplayer_replay_loading">Nilo-load ang guhit…</string>
-    <string name="multiplayer_replay_unavailable">Hindi magagamit ang guhit</string>
-    <string name="multiplayer_replay_incomplete">Hindi kumpletong replay</string>
-    <string name="multiplayer_replay_recognized">Nakilala</string>
-    <string name="multiplayer_replay_not_recognized">Hindi nakilala</string>
+    <string name="multiplayer_replay_restart">Ulitin</string>
+    <string name="multiplayer_replay_canvas">Mabilis na replay ng drowing</string>
+    <string name="multiplayer_replay_expand">Buksan ang drowing ni %1$s</string>
+    <string name="multiplayer_replay_loading">Naglo-load…</string>
+    <string name="multiplayer_replay_unavailable">Walang drowing</string>
+    <string name="multiplayer_replay_incomplete">Hindi kumpleto</string>
+    <string name="multiplayer_replay_recognized">Nahulaan</string>
+    <string name="multiplayer_replay_not_recognized">Hindi nahulaan</string>
     <string name="multiplayer_replay_empty">Walang iginuhit</string>
 </resources>

@@ -8,6 +8,7 @@ package de.koehlerspeyer.games.kritzelguess
 import android.app.KeyguardManager
 import android.os.SystemClock
 import android.view.WindowManager
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -128,7 +129,7 @@ class LocalNetworkMultiplayerTest {
         }
         await("verification", VERIFY_TIMEOUT_MS) { model().lobby.value.verification != null }
         val code = checkNotNull(model().lobby.value.verification).code
-        compose.onNodeWithText(compose.activity.getString(R.string.mp_verification_code, code)).assertExists()
+        compose.onNodeWithTag("multiplayer_code").assertTextEquals(code)
         journal.publish("verification", JSONObject().put("verificationCode", code))
         // The host-side runner reads BOTH displayed codes and creates this marker only if equal.
         await("cross-device code comparison", VERIFY_TIMEOUT_MS) { journal.marker("confirm").readTextOrNull() == code }
@@ -147,9 +148,11 @@ class LocalNetworkMultiplayerTest {
     private fun configureAndStart() {
         if (config.isHost) {
             val format = if (config.isSurvival) R.string.all_you_can_draw else R.string.points_challenge
+            compose.onNodeWithTag("multiplayer_settings_edit").performScrollTo().performClick()
             clickText(compose.activity.getString(format))
             clickText(compose.activity.getString(R.string.mode_easy))
             clickText(compose.activity.getString(R.string.seconds_short, ROUND_SECONDS))
+            compose.onNodeWithTag("multiplayer_settings_done").performScrollTo().performClick()
         }
         await("settings synchronization", LOBBY_TIMEOUT_MS) {
             val settings = model().state.value.settings

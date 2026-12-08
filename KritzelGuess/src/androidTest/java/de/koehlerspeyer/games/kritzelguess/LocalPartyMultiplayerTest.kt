@@ -8,21 +8,23 @@ package de.koehlerspeyer.games.kritzelguess
 import android.app.KeyguardManager
 import android.os.SystemClock
 import android.view.WindowManager
-import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import de.koehlerspeyer.games.kritzelguess.game.GameFormat
 import de.koehlerspeyer.games.kritzelguess.game.GameMode
+import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerLimits
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerViewModel
 import de.koehlerspeyer.games.kritzelguess.multiplayer.LobbyRole
+import kotlin.math.abs
 import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -141,7 +143,7 @@ class LocalPartyMultiplayerTest {
             pending != null && (!config.isHost || pending.name == config.name(peer))
         }
         val code = checkNotNull(model().lobby.value.verification).code
-        compose.onNodeWithText(compose.activity.getString(R.string.mp_verification_code, code)).assertExists()
+        compose.onNodeWithTag("multiplayer_code").assertTextEquals(code)
         journal.verification(peer, code)
         scenario.await("matching physical device codes", VERIFY_WAIT_MS) {
             journal.marker("confirm-$peer").readTextOrNull() == code
@@ -193,6 +195,7 @@ class LocalPartyMultiplayerTest {
         if (config.isHost) {
             val label =
                 if (expected == GameFormat.ALL_YOU_CAN_DRAW) R.string.all_you_can_draw else R.string.points_challenge
+            compose.onNodeWithTag("multiplayer_settings_edit").performScrollTo().performClick()
             clickText(compose.activity.getString(label))
             val modeLabel =
                 when (config.mode) {
@@ -204,6 +207,7 @@ class LocalPartyMultiplayerTest {
                 }
             clickText(compose.activity.getString(modeLabel))
             clickText(compose.activity.getString(R.string.seconds_short, ROUND_SECONDS))
+            compose.onNodeWithTag("multiplayer_settings_done").performScrollTo().performClick()
         }
         scenario.await("shared settings") {
             val settings = model().state.value.settings
@@ -222,13 +226,18 @@ class LocalPartyMultiplayerTest {
     }
 
     private fun configureSettingsEndpoints() {
-        fun rounds(value: Float) {
-            compose.onNodeWithTag("multiplayer_round_count").performScrollTo().performSemanticsAction(
-                SemanticsActions.SetProgress,
-            ) {
-                it(value)
+        // The host edits the game in the settings popup: the rounds stepper, then optionally the time.
+        fun hostSettings(roundCount: Int, seconds: Int? = null) {
+            if (!config.isHost) return
+            compose.onNodeWithTag("multiplayer_settings_edit").performScrollTo().performClick()
+            val current = model().state.value.settings.rounds
+            val step = if (roundCount < current) R.string.mp_fewer_rounds else R.string.mp_more_rounds
+            repeat(abs(roundCount - current)) {
+                compose.onNodeWithContentDescription(compose.activity.getString(step)).performScrollTo().performClick()
+                compose.waitForIdle()
             }
-            compose.waitForIdle()
+            seconds?.let { clickText(compose.activity.getString(R.string.seconds_short, it)) }
+            compose.onNodeWithTag("multiplayer_settings_done").performScrollTo().performClick()
         }
         fun shared(roundCount: Int, duration: Long, stage: String) {
             scenario.await("shared settings $roundCount rounds / $duration ms") {
@@ -242,14 +251,11 @@ class LocalPartyMultiplayerTest {
             journal.screenshot(stage)
             scenario.barrier(stage = stage)
         }
-        if (config.isHost) rounds(1f)
+        hostSettings(1)
         shared(1, ROUND_MS, "settings_minimum")
-        if (config.isHost) {
-            rounds(12f)
-            clickText(compose.activity.getString(R.string.seconds_short, 120))
-        }
-        shared(12, 120_000L, "settings_maximum")
-        if (config.isHost) rounds(1f)
+        hostSettings(MultiplayerLimits.MAX_ROUNDS, seconds = 120)
+        shared(MultiplayerLimits.MAX_ROUNDS, 120_000L, "settings_maximum")
+        hostSettings(1)
         shared(1, 120_000L, "settings_final")
     }
 

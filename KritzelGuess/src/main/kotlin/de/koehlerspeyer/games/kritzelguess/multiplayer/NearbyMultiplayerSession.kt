@@ -218,6 +218,11 @@ internal class NearbyMultiplayerSession private constructor(internal val context
         restoreAlone()
     }
 
+    /** Clears a shown connection notice once the player has acknowledged it. */
+    fun dismissNotice() {
+        if (state.value.notice != null) publishState(state.value.copy(notice = null))
+    }
+
     fun setInMatch(isInMatch: Boolean) {
         publishState(state.value.copy(isInMatch = isInMatch))
         if (isInMatch) handshake.cancelNewAdmissions() else restoreAlone()

@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright (c) 2026 Jens Köhler. SPDX-License-Identifier: MIT -->
 <resources>
-    <string name="mp_connection_unavailable">この端末では Google Play 開発者サービスを利用できません。</string>
-    <string name="mp_connection_permissions">近くのゲームを探すには、付近のデバイスへのアクセスを許可してください。</string>
-    <string name="mp_connection_failed">ローカル接続に失敗しました。Bluetooth と Wi-Fi を確認して再試行してください。</string>
-    <string name="mp_connection_removed">ロビーから退出させられました。</string>
+    <string name="mp_connection_unavailable">Google Play 開発者サービスが必要です。</string>
+    <string name="mp_connection_permissions">ゲームを探すには、付近のデバイスへのアクセスを許可してください。</string>
+    <string name="mp_connection_failed">接続できませんでした。Bluetooth と Wi-Fi を確認してください。</string>
+    <string name="mp_connection_removed">ホストに退出させられました。</string>
     <string name="mp_connection_closed">ホストがロビーを閉じました。</string>
     <string name="mp_connection_lost">ホストとの接続が切れました。</string>
-    <string name="mp_connection_full">このロビーは参加できません。満員、プレイ中、または参加が拒否されました。</string>
+    <string name="mp_connection_full">このロビーは満員か、プレイ中です。</string>
     <string name="mp_connection_cancelled">接続をキャンセルしました。</string>
-    <string name="mp_connection_rejected">接続が承認されませんでした。</string>
-    <string name="mp_connection_channel">ローカルマルチプレイ</string>
-    <string name="mp_connection_notification_title">近くの人と一緒にプレイ</string>
-    <string name="mp_connection_notification_body">ローカルゲームの接続を維持しています。</string>
+    <string name="mp_connection_rejected">接続が拒否されました。</string>
+    <string name="mp_connection_channel">みんなであそぶ</string>
+    <string name="mp_connection_notification_title">近くの人とプレイ中</string>
+    <string name="mp_connection_notification_body">ゲームの接続を維持しています。</string>
     <string name="mp_connection_leave">ゲームから退出</string>
-    <string name="mp_connection_service_failed">接続サービスを開始できませんでした。アプリに戻って再試行してください。</string>
+    <string name="mp_connection_service_failed">接続を開始できませんでした。アプリを開いて、もう一度お試しください。</string>
 </resources>

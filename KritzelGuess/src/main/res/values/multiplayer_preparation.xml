@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="mp_preparation_timeout">Round preparation is taking too long. Retry or return to the lobby.</string>
-    <string name="mp_recovery_restart">The connection changed during the start. Restarting this round together.</string>
+    <string name="mp_preparation_timeout">This is taking too long.</string>
+    <string name="mp_recovery_restart">Connection changed. Restarting the round.</string>
 </resources>

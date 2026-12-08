@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="mp_preparation_timeout">回合准备时间过长。请重试或返回大厅。</string>
-    <string name="mp_recovery_restart">开始时连接发生变化。所有玩家将重新开始本回合。</string>
+    <string name="mp_preparation_timeout">等待时间太长了。</string>
+    <string name="mp_recovery_restart">连接发生变化，本轮重新开始。</string>
 </resources>

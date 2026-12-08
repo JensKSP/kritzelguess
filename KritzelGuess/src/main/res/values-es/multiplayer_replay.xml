@@ -2,16 +2,16 @@
 <!-- Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
 SPDX-License-Identifier: MIT -->
 <resources>
-    <string name="multiplayer_replay_title">Repeticiones de la ronda</string>
+    <string name="multiplayer_replay_title">Repeticiones</string>
     <string name="multiplayer_replay_pause">Pausar</string>
     <string name="multiplayer_replay_play">Reproducir</string>
     <string name="multiplayer_replay_restart">Reiniciar</string>
     <string name="multiplayer_replay_canvas">Cámara rápida del dibujo</string>
     <string name="multiplayer_replay_expand">Abrir dibujo de %1$s</string>
-    <string name="multiplayer_replay_loading">Cargando dibujo…</string>
-    <string name="multiplayer_replay_unavailable">Dibujo no disponible</string>
-    <string name="multiplayer_replay_incomplete">Repetición incompleta</string>
+    <string name="multiplayer_replay_loading">Cargando…</string>
+    <string name="multiplayer_replay_unavailable">Sin dibujo</string>
+    <string name="multiplayer_replay_incomplete">Incompleto</string>
     <string name="multiplayer_replay_recognized">Reconocido</string>
     <string name="multiplayer_replay_not_recognized">No reconocido</string>
-    <string name="multiplayer_replay_empty">No dibujó nada</string>
+    <string name="multiplayer_replay_empty">Sin trazos</string>
 </resources>

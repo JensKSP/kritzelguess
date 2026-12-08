@@ -16,6 +16,7 @@ UNCHECKED = {"ko", "fil"}
 # Japanese conversion/typing mistakes and Chinese word/idiom errors have language-specific categories.
 CATEGORIES = {"ja": {"CAT2", "CAT3"}, "zh-Hans": {"CAT1", "CAT2"}}
 CONTACT = re.compile(r"https?://[^\s]+|[\w.+-]+@[\w.-]+")
+UNICODE_ESCAPE = re.compile(r"\\u([0-9A-Fa-f]{4})")
 
 
 def check_language(locale, jar, exceptions):
@@ -28,6 +29,7 @@ def check_language(locale, jar, exceptions):
     offset = 0
     for value in entries.values():
         text = CONTACT.sub(" ", FORMAT.sub(" ", value)).replace(r"\n", " ").replace(r"\'", "’")
+        text = UNICODE_ESCAPE.sub(lambda escape: chr(int(escape[1], 16)), text)
         if text and text[-1] not in ".!?。！？":
             text += "。" if locale in ("ja", "zh-Hans") else "."
         text += "\n\n"

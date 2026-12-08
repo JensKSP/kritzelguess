@@ -17,3 +17,7 @@ internal data class MultiplayerLobbyActions(
     val settings: (MultiplayerSettings) -> Unit,
     val leave: () -> Unit,
 )
+
+internal data class PreparationActions(val retry: () -> Unit, val remove: (String) -> Unit, val leave: () -> Unit)
+
+internal data class RevealActions(val next: () -> Unit, val returnToLobby: () -> Unit, val leave: () -> Unit)

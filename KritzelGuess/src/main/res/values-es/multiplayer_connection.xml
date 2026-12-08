@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright (c) 2026 Jens Köhler. SPDX-License-Identifier: MIT -->
 <resources>
-    <string name="mp_connection_unavailable">Los servicios de Google Play no están disponibles en este dispositivo.</string>
-    <string name="mp_connection_permissions">Permite el acceso a dispositivos cercanos para encontrar partidas locales.</string>
-    <string name="mp_connection_failed">La conexión local ha fallado. Comprueba Bluetooth y wifi e inténtalo de nuevo.</string>
-    <string name="mp_connection_removed">Te han eliminado de la sala.</string>
+    <string name="mp_connection_unavailable">Se necesitan los servicios de Google Play.</string>
+    <string name="mp_connection_permissions">Permite el acceso a dispositivos cercanos para encontrar partidas.</string>
+    <string name="mp_connection_failed">No se ha podido conectar. Comprueba el Bluetooth y el wifi.</string>
+    <string name="mp_connection_removed">El anfitrión te ha expulsado.</string>
     <string name="mp_connection_closed">El anfitrión ha cerrado la sala.</string>
     <string name="mp_connection_lost">Se ha perdido la conexión con el anfitrión.</string>
-    <string name="mp_connection_full">Esta sala no puede aceptar otro jugador: está llena, ya juega o rechazó la solicitud.</string>
-    <string name="mp_connection_cancelled">Se ha cancelado la conexión.</string>
-    <string name="mp_connection_rejected">No se ha aceptado la conexión.</string>
-    <string name="mp_connection_channel">Multijugador local</string>
+    <string name="mp_connection_full">La sala está llena o la partida ya ha empezado.</string>
+    <string name="mp_connection_cancelled">Conexión cancelada.</string>
+    <string name="mp_connection_rejected">Conexión rechazada.</string>
+    <string name="mp_connection_channel">Jugar juntos</string>
     <string name="mp_connection_notification_title">Jugando juntos cerca</string>
-    <string name="mp_connection_notification_body">Mantén conectada tu partida local.</string>
+    <string name="mp_connection_notification_body">Mantiene tu partida conectada.</string>
     <string name="mp_connection_leave">Salir de la partida</string>
-    <string name="mp_connection_service_failed">No se pudo iniciar el servicio de conexión. Vuelve a la aplicación e inténtalo de nuevo.</string>
+    <string name="mp_connection_service_failed">No se ha podido iniciar la conexión. Abre la app e inténtalo de nuevo.</string>
 </resources>
