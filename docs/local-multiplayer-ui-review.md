@@ -147,3 +147,54 @@ is established by this second audit. Dark-theme coverage is limited to the captu
 Points reveals. Still images do not verify audio or replay timing. Final-match-only
 win/loss sounds remain a possible enhancement; the current requirement distributes
 existing round success/failure cues and explicit connection-defeat cues.
+
+
+## Four-player capture follow-up
+
+Local visual screening covered all twelve clean English captures from the passing
+four-player Points/Easy run `c141e0bb` on frozen APK `7256ead`: HONOR host and
+PixelTablet guest3 in light theme, and Pixel8 guest2 in dark theme, each at the
+three round reveals and the capture named results. Guest1/S25 captures were
+excluded entirely because of unrelated picture-in-picture content. The approved,
+byte-identical image manifest is `/tmp/kritzelguess-ui-four-safe/manifest.json`.
+
+The four replay cards fit a two-by-two grid with readable player, outcome and
+score text; no material new horizontal clipping or overlap was observed. The
+captured standings and navigation actions remain readable on the phone and both
+tablets. A partial button at a captured scroll position does not establish an
+unreachable action. These stills do not test scrolling, replay motion or audio.
+The files named results still show Round 3 reveal, not COMPLETE; they do not
+verify the final winner headline or expanded final summary. Newer capture-wait
+source changes were not installed on this frozen APK.
+
+The actual Claude follow-up remains incomplete. Automatic approval review first
+rejected a scope containing private source and twelve screenshots. A safer scope
+was then approved: only the three clean Round 2 screenshots, with no source,
+repository context or metadata files. The CLI restricted Read to those three
+PNGs in an isolated directory and disabled other tools, hooks, skills and MCP.
+Claude exited before any tool call because the account had reached its five-hour
+usage limit (reported reset: 18:20 Europe/Berlin). The transcript contains zero
+Read calls and no image review; this attempt establishes no new Claude visual
+verification. Its exact record is `/tmp/kritzelguess-claude-ui-three-only.json`.
+
+
+## Current two-player final results
+
+Both English final-results screenshots from the passing current-source Points/Easy
+run `c033e4af` were locally inspected after the harness began waiting for the actual
+final-screen callback. The host tablet and dark-theme guest phone now visibly show
+Match results, E2E host wins, and matching totals of 1798 and 899 points. The host
+has Back to lobby and Leave actions; the guest shows Waiting for the host and Leave.
+No clipping or overlap was observed in these captured final views. The per-round
+results disclosure is visible but collapsed, so its expanded contents remain
+unverified by these screenshots. These are local observations, not a Claude review.
+
+Two byte-identical, screened QA images are included for PR inspection. They contain
+only the English app interface with generated E2E player names and drawings, with
+no unrelated overlays, lobby codes or device identifiers:
+
+- [Two-player final results](screenshots/multiplayer-two-player-final-results.png):
+  host capture from current-source run `c033e4af`; verifies the actual final view.
+- [Four-player round replays](screenshots/multiplayer-four-player-round-replays.png):
+  host Round 2 capture from `c141e0bb` on frozen APK `7256ead`; verifies four cards,
+  not a current-source four-player final screen.
