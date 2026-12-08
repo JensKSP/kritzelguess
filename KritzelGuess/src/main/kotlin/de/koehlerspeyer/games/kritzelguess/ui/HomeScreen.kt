@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.Button
@@ -41,10 +42,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.GameFormat
 import de.koehlerspeyer.games.kritzelguess.game.GameState
@@ -251,27 +256,63 @@ private fun PlayButtons(isPlayEnabled: Boolean, actions: HomeActions) {
     }
 }
 
+// Material's switch track is 52 dp wide; the label keeps 8 dp from it.
+private val SWITCH_SPACE = 60.dp
+private val MUSIC_LABEL_MIN_SIZE = 10.sp
+
 @Composable
 private fun MusicToggle(preferences: HomePreferences, modifier: Modifier = Modifier) {
+    val label = stringResource(R.string.music)
+    val style = MaterialTheme.typography.titleSmall
+    val measurer = rememberTextMeasurer()
     Surface(modifier, shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerLow) {
-        Row(
+        BoxWithConstraints(
             Modifier.fillMaxWidth()
                 .heightIn(min = 52.dp)
                 .clickable { preferences.onMusicEnabled(!preferences.isMusicEnabled) }
                 .padding(start = 14.dp, end = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            contentAlignment = Alignment.CenterStart,
         ) {
-            Text(
-                stringResource(R.string.music),
-                modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.titleSmall,
-            )
-            Switch(
-                checked = preferences.isMusicEnabled,
-                onCheckedChange = preferences.onMusicEnabled,
-                modifier = Modifier.testTag("music_toggle"),
-            )
+            // Longer words such as Musique shrink beside the switch instead of breaking mid-word. When even the
+            // smallest size does not fit, for example on narrow screens or with large system fonts, the switch
+            // moves below the label.
+            val smallest =
+                measurer.measure(text = label, style = style.copy(fontSize = MUSIC_LABEL_MIN_SIZE), maxLines = 1)
+            val besideSwitch = constraints.maxWidth - with(LocalDensity.current) { SWITCH_SPACE.roundToPx() }
+            if (smallest.size.width <= besideSwitch) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    OneLineMusicLabel(label, style, Modifier.weight(1f))
+                    MusicSwitch(preferences)
+                }
+            } else {
+                Column(Modifier.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    OneLineMusicLabel(label, style)
+                    MusicSwitch(preferences)
+                }
+            }
         }
     }
+}
+
+@Composable
+private fun OneLineMusicLabel(label: String, style: TextStyle, modifier: Modifier = Modifier) {
+    Text(
+        text = label,
+        modifier = modifier,
+        style = style,
+        maxLines = 1,
+        autoSize = TextAutoSize.StepBased(minFontSize = MUSIC_LABEL_MIN_SIZE, maxFontSize = style.fontSize),
+    )
+}
+
+@Composable
+private fun MusicSwitch(preferences: HomePreferences) {
+    Switch(
+        checked = preferences.isMusicEnabled,
+        onCheckedChange = preferences.onMusicEnabled,
+        modifier = Modifier.testTag("music_toggle"),
+    )
 }
