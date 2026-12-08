@@ -40,6 +40,7 @@ internal fun LocalPartyScenario.completeNormalMatch(rounds: Int) {
             assertTrue(match.activePlayers.none { it.id == host })
         }
     }
+    awaitFinalResultsUi()
     journal.screenshot("results")
     barrier(stage = "normal_results", marker = "normal-results")
     checkNormalLobbyReturn()

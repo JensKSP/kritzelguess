@@ -20,6 +20,7 @@ internal class LocalPartyScenario(
     val controller: MultiplayerViewModel,
     val assertTag: (String) -> Unit,
     val click: (String) -> Unit,
+    val awaitFinalResultsUi: () -> Unit,
 ) {
     fun await(label: String, timeout: Long = WAIT_MS, condition: () -> Boolean) {
         val deadline = SystemClock.elapsedRealtime() + timeout

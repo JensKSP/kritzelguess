@@ -100,6 +100,7 @@ class LocalPartyMultiplayerTest {
                 journal = journal,
                 controller = model(),
                 assertTag = ::assertTag,
+                awaitFinalResultsUi = ::awaitFinalResultsUi,
                 click = { click(it) },
             )
         scenario.await("automatic own lobby") { model().lobby.value.role == LobbyRole.ALONE }
@@ -225,6 +226,16 @@ class LocalPartyMultiplayerTest {
 
     private fun replace(tag: String, value: String) {
         compose.onNodeWithTag(tag).performScrollTo().performTextReplacement(value)
+    }
+
+    private fun awaitFinalResultsUi() {
+        compose.waitUntil(timeoutMillis = ACTIVITY_WAIT_MS) {
+            val hasReveal = compose.onAllNodesWithTag("multiplayer_reveal").fetchSemanticsNodes().isNotEmpty()
+            val hasOldNext = compose.onAllNodesWithTag("multiplayer_next").fetchSemanticsNodes().isNotEmpty()
+            val hasReturn = compose.onAllNodesWithTag("multiplayer_return_lobby").fetchSemanticsNodes().isNotEmpty()
+            hasReveal && !hasOldNext && (!config.isHost || hasReturn)
+        }
+        assertTag("multiplayer_reveal")
     }
 
     private fun assertTag(tag: String) {

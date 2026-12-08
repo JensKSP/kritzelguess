@@ -177,7 +177,13 @@ private fun MultiplayerRevealActions(
             enabled = !match.isPaused && (match.isMatchFinished || lobby.selfId !in ui.ready),
             modifier = Modifier.fillMaxWidth().testTag("multiplayer_next"),
         ) {
-            Text(stringResource(if (match.isMatchFinished) R.string.mp_match_results else R.string.mp_next_ready))
+            val label =
+                when {
+                    match.isMatchFinished -> R.string.mp_match_results
+                    lobby.selfId in ui.ready -> R.string.mp_ready
+                    else -> R.string.mp_next_ready
+                }
+            Text(stringResource(label))
         }
     }
     if (finalResults(match) && lobby.isHost) {

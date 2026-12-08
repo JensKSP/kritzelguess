@@ -1,11 +1,11 @@
 # Local multiplayer UI review
 
 Date: 2026-12-08. Reviewer: **Claude Code, `claude-opus-5-5`**, as reported by
-the actual CLI response. Status: review complete; selected fixes implemented, central validation pending.
+the actual CLI response. Status: initial and follow-up reviews complete; current coverage and dispositions are below.
 The original Claude review made no edits. The follow-up below records the changes
 authorized after its findings were assessed.
 
-## Method and evidence
+## Initial audit: method and evidence
 
 The requested review ran through the logged-in `/usr/bin/claude` CLI with only
 Read, Glob and Grep tools, disabled hooks/commands/MCP, plan permissions and no
@@ -83,7 +83,7 @@ Claude observed readable missing names on both devices, no visible clipping in t
 supplied captures, appropriate failed-round example content, and replay cards with
 names, outcomes, times and points. Undo/Clear visibly disable during a pause.
 
-There is **no visual acceptance evidence here** for single-device play, Survival,
+The initial audit had **no visual acceptance evidence** for single-device play, Survival,
 three/four-player sessions, joined lobby controls, verification dialog, countdown,
 fullscreen/own-replay dialogs, the final match screen, landscape, dark theme,
 German/other locales, larger fonts or TalkBack. Current source inspection cannot
@@ -96,3 +96,54 @@ Follow-up checks proposed by Claude include pause/end announcements, replay
 reading order, long localized target names, spectator status and current-APK
 defeat captures. Historical screenshots must not be presented as coverage of later
 source changes.
+
+## Follow-up audit: three-player Points
+
+Claude Code (`claude-opus-5-5`) completed a second actual read-only audit in about
+2 minutes 20 seconds. Its transcript verifies **25 Read calls**, including all
+**12 approved PNGs**, with no tool errors or additional image reads. The exact
+transcript is `/tmp/kritzelguess-claude-ui-followup.json`; the extracted response
+is `/tmp/kritzelguess-claude-ui-followup-findings.json`. No tests were run by Claude.
+
+The approved images came from `c4064e28-party-normal-points` under the current
+acceptance matrix: host, guest1 and guest2, each with round 1, round 2, round 3
+and results captures. Clean copies were provided in
+`/tmp/kritzelguess-ui-followup-safe/`. These show three-player Points reveals,
+including a dark-theme phone and two light-theme tablet captures. Scroll-position
+cropping of the lower Ready button was checked against the scrollable source;
+it does not establish an unreachable control.
+
+The files named results still show the last **round reveal**, with a Match results
+button. The separate COMPLETE screen, winner headline and expanded per-round
+summary are consequently still verified from source rather than images.
+
+The Solo Easy (`edabfd38`) and Medium (`9dcf64d8`) reports both record a pass.
+Their supplied screenshots contained unrelated picture-in-picture app content;
+all 26 Solo images were withheld from Claude and excluded from this visual review.
+Claude received only sanitized pass/scope metadata and current Solo UI source.
+It confirmed the reactive GameRoutes implementation from source, without claiming
+Solo visual acceptance. The generic party report scope mentions four players and
+fault scenarios, but this run admitted three players; those broader claims are
+not supported by this follow-up.
+
+| Earlier IDs | Follow-up result | Evidence or remaining limit |
+| --- | --- | --- |
+| MP-UX-08, 09, 11, 13 | Image verified | Play/Restart icons and labels, fullscreen affordances, Round N of M and Nothing drawn are visible across the three devices. |
+| MP-UX-01, 02, 04, 05, 06, 07, 14, 16, 17, 18 | Source verified | Implementations are present; the relevant dialogs, lobby, pause/defeat, Survival or COMPLETE views were not supplied as clean current captures. |
+| MP-UX-03, 10, 12, 15 | Deferred | The stated layout/header/duplication/tablet design decisions remain deferred; no new functional blocker was demonstrated. |
+
+Claude reported no new P1/P2 issue and four P3 follow-ups:
+
+| ID | Finding | Disposition |
+| --- | --- | --- |
+| MP-UX-F01 | Cumulative standings below round results have no explicit totals heading. | Deferred clarity improvement. Values agree across devices and per-round cards; add a heading in a focused presentation follow-up. |
+| MP-UX-F02 | Empty-attempt cards can expand to a blank fullscreen canvas. | Deferred minor interaction improvement. Keep the current validated replay flow; later hide empty expansion or repeat the Nothing drawn placeholder in fullscreen. |
+| MP-UX-F03 | Restored connection-defeat states can retain the unfinished-match Back confirmation. | Deferred wording/path refinement. The explicit Back to lobby action remains available and the extra confirmation does not change results. Runtime capture of this restore path remains missing. |
+| MP-UX-F04 | Ready disables without visibly confirming readiness. | Accepted: the disabled button now says Ready using the existing translated resource; its tag, enable policy and automatic progression are unchanged. This source change postdates the frozen screenshots. |
+
+No clean Solo, four-player, Survival, actual final-match, fullscreen/own-replay,
+current pause/defeat, non-English, landscape, large-font or TalkBack visual coverage
+is established by this second audit. Dark-theme coverage is limited to the captured
+Points reveals. Still images do not verify audio or replay timing. Final-match-only
+win/loss sounds remain a possible enhancement; the current requirement distributes
+existing round success/failure cues and explicit connection-defeat cues.

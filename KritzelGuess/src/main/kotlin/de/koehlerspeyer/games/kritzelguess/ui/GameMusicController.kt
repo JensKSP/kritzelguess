@@ -62,13 +62,15 @@ internal class GameMusicController(context: Context) : AutoCloseable {
         claimExclusiveOwnership()
         val resultMarker = "${state.sessionId}:${state.roundResults.size}"
         val hasNewResult = state.roundResults.isNotEmpty() && resultMarker != observedResult
-        observedResult = resultMarker
 
         val isPaused = state.isPaused || sharedRound?.isPaused == true
         if (!enabled || isPaused) {
+            // Muting consumes existing results; a reconnect pause defers a new cue until resume.
+            if (!enabled) observedResult = resultMarker
             stopAll()
             return
         }
+        observedResult = resultMarker
         val desiredLoop =
             gameMusicTrack(state = state, isLoopAllowed = isLoopAllowed, sharedRound = sharedRound)?.resourceId
         if (state.route == AppRoute.Game && hasNewResult) {
@@ -77,13 +79,7 @@ internal class GameMusicController(context: Context) : AutoCloseable {
             } else {
                 stopLoop()
             }
-            playCue(
-                if (state.roundResults.last().outcome == RoundOutcome.RECOGNIZED) {
-                    R.raw.round_success
-                } else {
-                    R.raw.round_failure
-                },
-            )
+            playCue(state.roundResults.last().outcome.cueResource)
             return
         }
         // A shared loop can coexist with a local cue; changing shared phase must not truncate that cue.
@@ -196,3 +192,6 @@ private val GameMusicTrack.resourceId: Int
             GameMusicTrack.MENU -> R.raw.menu_music
             GameMusicTrack.GAMEPLAY -> R.raw.gameplay_music
         }
+
+private val RoundOutcome.cueResource: Int
+    get() = if (this == RoundOutcome.RECOGNIZED) R.raw.round_success else R.raw.round_failure

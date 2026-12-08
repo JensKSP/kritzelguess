@@ -1,0 +1,208 @@
+/*
+ * Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+ * SPDX-License-Identifier: MIT
+ * See LICENSE in the project root for the full license text.
+ */
+package de.koehlerspeyer.games.kritzelguess
+
+import android.app.KeyguardManager
+import android.os.SystemClock
+import android.view.WindowManager
+import android.view.accessibility.AccessibilityNodeInfo
+import androidx.core.content.edit
+import androidx.lifecycle.ViewModelProvider
+import androidx.test.ext.junit.rules.ActivityScenarioRule
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import de.koehlerspeyer.games.kritzelguess.game.GameFormat
+import de.koehlerspeyer.games.kritzelguess.game.GameMode
+import de.koehlerspeyer.games.kritzelguess.game.GamePhase
+import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.ExternalResource
+import org.junit.rules.RuleChain
+import org.junit.runner.RunWith
+
+/** Actual Activity/ONNX/LaunchedEffect timers: no Compose test clock or replacement analysis engine. */
+@RunWith(AndroidJUnit4::class)
+@Suppress("TooManyFunctions") // One actual Activity fixture owns the wall-clock, recognition and accessibility journey.
+class SoloAutoAdvanceTest {
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    private val context = instrumentation.targetContext
+    private val preferences = context.getSharedPreferences("experience", 0)
+    private var originalDelay: Int? = null
+    private var hasOriginalDelay = false
+    private val environment =
+        object : ExternalResource() {
+            override fun before() {
+                assumeTrue(
+                    "Auto-advance instrumentation requires isolated QA data",
+                    context.packageName.endsWith(".qa"),
+                )
+                hasOriginalDelay = preferences.contains(DELAY_KEY)
+                originalDelay = preferences.getInt(DELAY_KEY, 0)
+            }
+
+            override fun after() {
+                preferences.edit(commit = true) {
+                    if (hasOriginalDelay) putInt(DELAY_KEY, checkNotNull(originalDelay)) else remove(DELAY_KEY)
+                }
+            }
+        }
+    private val activity = ActivityScenarioRule(MainActivity::class.java)
+    @get:Rule val rules: RuleChain = RuleChain.outerRule(environment).around(activity)
+    private lateinit var game: GameViewModel
+
+    @Before
+    fun prepareRealGame() {
+        activity.scenario.onActivity { current ->
+            check(!current.getSystemService(KeyguardManager::class.java).isDeviceLocked)
+            current.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            game = ViewModelProvider(current)[GameViewModel::class.java]
+        }
+        await("real model initialization") { !game.state.value.isLoading }
+        assertFalse(game.state.value.isDemo)
+        instrumentation.runOnMainSync {
+            game.setFormat(GameFormat.POINTS_CHALLENGE)
+            game.setGameMode(GameMode.EASY)
+            game.setRoundDuration(ROUND_MS)
+        }
+        await("Easy model ready") { !game.state.value.isLoading }
+    }
+
+    @After
+    fun leaveGame() {
+        if (::game.isInitialized) instrumentation.runOnMainSync { game.home() }
+    }
+
+    @Test
+    fun threeSecondsUsesRealClock() {
+        configureDelay(THREE_SECONDS)
+        startGame()
+        val recognizedAt = recognizeCurrentObject()
+        awaitLabel(context.getString(R.string.auto_advance_countdown, THREE_SECONDS))
+        assertAutomaticAdvance(recognizedAtMs = recognizedAt, seconds = THREE_SECONDS, nextRound = 2)
+    }
+
+    @Test
+    fun fiveSecondsCancelAndRecreate() {
+        configureDelay(FIVE_SECONDS)
+        activity.scenario.recreate()
+        activity.scenario.onActivity { current ->
+            game = ViewModelProvider(current)[GameViewModel::class.java]
+        }
+        assertEquals(FIVE_SECONDS, preferences.getInt(DELAY_KEY, 0))
+        startGame()
+        val firstRecognition = recognizeCurrentObject()
+        awaitLabel(context.getString(R.string.auto_advance_countdown, FIVE_SECONDS))
+        clickLabel(context.getString(R.string.cancel_auto_advance))
+        waitPastDelay(firstRecognition, FIVE_SECONDS)
+        assertEquals(GamePhase.Recognized, game.state.value.phase)
+        assertEquals(1, game.state.value.currentRound)
+        clickLabel(context.getString(R.string.next_round))
+        await("second drawing round") { game.state.value.phase == GamePhase.Drawing }
+        val secondRecognition = recognizeCurrentObject()
+        awaitLabel(context.getString(R.string.auto_advance_countdown, FIVE_SECONDS))
+        assertAutomaticAdvance(recognizedAtMs = secondRecognition, seconds = FIVE_SECONDS, nextRound = 3)
+    }
+
+    private fun configureDelay(seconds: Int) {
+        clickLabel(context.getString(R.string.options))
+        clickLabel(context.getString(R.string.seconds_short, seconds))
+        assertEquals(seconds, preferences.getInt(DELAY_KEY, 0))
+        clickLabel(context.getString(R.string.close))
+    }
+
+    private fun startGame() {
+        instrumentation.runOnMainSync { game.playAgain(listOf("Auto advance")) }
+        await("start enabled") { game.state.value.isRoundStartEnabled }
+        clickLabel(context.getString(R.string.start_round))
+        await("drawing") { game.state.value.isDrawingEnabled }
+    }
+
+    private fun recognizeCurrentObject(): Long {
+        val target = game.state.value.target
+        assertTrue(LocalReferenceTrace.draw(game, target) {} > 0)
+        await("real ONNX recognition of $target", game.state.value.roundDurationMs + LOAD_MS) {
+            game.state.value.phase == GamePhase.Recognized
+        }
+        assertFalse(game.state.value.isDemo)
+        val result = game.state.value.roundResults.last()
+        assertEquals(target, result.target)
+        assertTrue(game.state.value.guessHistory.isNotEmpty())
+        return SystemClock.elapsedRealtime()
+    }
+
+    private fun assertAutomaticAdvance(recognizedAtMs: Long, seconds: Int, nextRound: Int) {
+        val earlyCheckAt = recognizedAtMs + seconds * SECOND_MS - EARLY_CHECK_MARGIN_MS
+        SystemClock.sleep((earlyCheckAt - SystemClock.elapsedRealtime()).coerceAtLeast(0))
+        assertEquals(nextRound - 1, game.state.value.currentRound)
+        assertEquals(GamePhase.Recognized, game.state.value.phase)
+        await("automatic round $nextRound", seconds * SECOND_MS + LOAD_MS) {
+            game.state.value.currentRound == nextRound && game.state.value.phase == GamePhase.Drawing
+        }
+        assertTrue(SystemClock.elapsedRealtime() - recognizedAtMs >= seconds * SECOND_MS - TIMER_TOLERANCE_MS)
+        assertEquals(nextRound - 1, game.state.value.roundResults.size)
+    }
+
+    private fun waitPastDelay(recognizedAtMs: Long, seconds: Int) {
+        val completedAt = recognizedAtMs + seconds * SECOND_MS + CANCELED_MARGIN_MS
+        SystemClock.sleep((completedAt - SystemClock.elapsedRealtime()).coerceAtLeast(0))
+    }
+
+    private fun clickLabel(label: String) {
+        awaitLabel(label)
+        var node = checkNotNull(findLabel(label))
+        while (!node.isClickable && node.parent != null) node = checkNotNull(node.parent)
+        check(node.isEnabled && node.performAction(AccessibilityNodeInfo.ACTION_CLICK)) { "Cannot click $label" }
+        instrumentation.waitForIdleSync()
+    }
+
+    private fun awaitLabel(label: String) = await("rendered $label") { findLabel(label) != null }
+
+    private fun findLabel(label: String): AccessibilityNodeInfo? {
+        val root = instrumentation.uiAutomation.rootInActiveWindow
+        return if (root?.packageName?.toString() == context.packageName) findNode(root, label) else null
+    }
+
+    private fun findNode(node: AccessibilityNodeInfo, label: String): AccessibilityNodeInfo? {
+        val hasMatchingLabel = node.text?.toString() == label || node.contentDescription?.toString() == label
+        return if (node.isVisibleToUser && hasMatchingLabel) {
+            node
+        } else {
+            (0 until node.childCount).firstNotNullOfOrNull { index ->
+                node.getChild(index)?.let { findNode(it, label) }
+            }
+        }
+    }
+
+    private fun await(description: String, timeoutMs: Long = LOAD_MS, condition: () -> Boolean) {
+        val deadline = SystemClock.elapsedRealtime() + timeoutMs
+        while (!condition()) {
+            check(SystemClock.elapsedRealtime() < deadline) { "Timed out waiting for $description" }
+            assertNull(game.state.value.error)
+            SystemClock.sleep(POLL_MS)
+        }
+    }
+
+    private companion object {
+        const val DELAY_KEY = "auto_advance_seconds"
+        const val THREE_SECONDS = 3
+        const val FIVE_SECONDS = 5
+        const val SECOND_MS = 1_000L
+        const val ROUND_MS = 30_000L
+        const val LOAD_MS = 15_000L
+        const val POLL_MS = 25L
+        const val EARLY_CHECK_MARGIN_MS = 750L
+        const val TIMER_TOLERANCE_MS = 250L
+        const val CANCELED_MARGIN_MS = 500L
+    }
+}
