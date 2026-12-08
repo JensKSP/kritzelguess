@@ -137,9 +137,16 @@ jobs:
             "$signer" sign --ks "$keydir/release.p12" --ks-key-alias kritzelguess-release \
               --ks-pass env:KEYSTORE_PASSWORD --v4-signing-enabled false \
               --out "$output" "unsigned/KritzelGuess-release$suffix.apk"
-            "$signer" verify --verbose --print-certs "$output" > "$keydir/verified"
-            actual=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$keydir/verified")
-            [[ -n "$actual" && "$actual" == "$EXPECTED_SHA256" ]]
+            "$signer" verify --print-certs-pem "$output" > "$keydir/verified.pem"
+            if [[ $(grep -cFx -- '-----BEGIN CERTIFICATE-----' "$keydir/verified.pem") != 1 ]]; then
+              echo "::error::Expected one signing certificate in $output"
+              exit 1
+            fi
+            actual=$(openssl x509 -in "$keydir/verified.pem" -outform DER | sha256sum | cut -d ' ' -f 1)
+            if [[ "$actual" != "$EXPECTED_SHA256" ]]; then
+              echo "::error::Signing certificate fingerprint mismatch for $output"
+              exit 1
+            fi
           done
           unset KEYSTORE_PASSWORD
           cd release
