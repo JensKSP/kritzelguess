@@ -61,6 +61,9 @@ internal class NearbyMultiplayerSession private constructor(internal val context
     private var closingUntil = 0L
     private var renaming: Job? = null
 
+    // The advertised name or symbol no longer matches the profile.
+    private var isAdvertisementStale = false
+
     init {
         scope.launch {
             while (true) {
@@ -91,6 +94,8 @@ internal class NearbyMultiplayerSession private constructor(internal val context
                 .ifBlank { context.getString(R.string.player_number, 1) }
         val symbol = PlayerSymbol.fromSaved(playerNames.nearbySymbol())
         diagnostics.reset()
+        // A fresh session advertises the current profile from the start.
+        isAdvertisementStale = false
         ownSessionId = UUID.randomUUID().toString()
         val selfId = UUID.randomUUID().toString()
         publishState(
@@ -200,9 +205,11 @@ internal class NearbyMultiplayerSession private constructor(internal val context
 
     private fun announceProfile() {
         val value = state.value
-        if (value.isJoinAllowed) {
+        if (value.role == LobbyRole.ALONE) {
             readvertise()
         } else if (value.isHost) {
+            // Connected lobbies keep their advertisement; it catches up once the host is alone again.
+            isAdvertisementStale = true
             protocol.broadcastRoster()
         } else if (value.role == LobbyRole.GUEST) {
             peerEndpoints[value.hostId]?.let { endpoint ->
@@ -276,14 +283,22 @@ internal class NearbyMultiplayerSession private constructor(internal val context
 
     // Nearby carries the lobby name and symbol in the advertisement, so a change needs a new one once typing pauses.
     private fun readvertise() {
+        isAdvertisementStale = true
         renaming?.cancel()
         renaming = scope.launch {
             delay(RENAME_SETTLE_MS)
-            if (state.value.isJoinAllowed) {
+            // A join request waiting for an answer postpones the restart; resumeStaleAdvertisement picks it up.
+            if (isAdvertisementStale && state.value.isJoinAllowed) {
+                isAdvertisementStale = false
                 stopRadio()
                 startRadio()
             }
         }
+    }
+
+    /** Sends a rename or symbol change that a join request or a connected lobby held back, once joins are open. */
+    internal fun resumeStaleAdvertisement() {
+        if (isAdvertisementStale && state.value.isJoinAllowed && renaming?.isActive != true) readvertise()
     }
 
     fun setForeground(isForeground: Boolean) {

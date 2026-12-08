@@ -129,7 +129,7 @@ Proposed details:
 - Removing a player immediately revokes their reconnect credential. Send the reason,
   wait for acknowledgment or at most one second, then disconnect. Reject automatic
   reconnects even when the removal message was lost. A deliberate fresh join needs
-  code confirmation and a new credential; removal is not a permanent ban.
+  host approval and a new credential; removal is not a permanent ban.
 - Leaving as host closes the lobby for everyone. Confirm this action when guests
   are present. Guests return to the initial multiplayer screen with an explanation.
 - Full lobbies and running matches reject new members but keep host advertising

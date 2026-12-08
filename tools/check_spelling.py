@@ -26,7 +26,9 @@ def decode_escape(escape):
 
 
 def check_language(locale, jar, exceptions):
-    entries = read_resources(RES / LOCALES[locale])
+    # Android resources store \uXXXX escapes; the store listing is published as plain text.
+    resources = read_resources(RES / LOCALES[locale])
+    entries = {key: UNICODE_ESCAPE.sub(decode_escape, value) for key, value in resources.items()}
     store_lang = {"de": "de-DE", "en": "en-US"}.get(locale)
     if store_lang:
         for file in sorted((ROOT / "play-store/listing" / store_lang).glob("*.txt")):
@@ -35,7 +37,6 @@ def check_language(locale, jar, exceptions):
     offset = 0
     for value in entries.values():
         text = CONTACT.sub(" ", FORMAT.sub(" ", value)).replace(r"\n", " ").replace(r"\'", "’")
-        text = UNICODE_ESCAPE.sub(decode_escape, text)
         if text and text[-1] not in ".!?。！？":
             text += "。" if locale in ("ja", "zh-Hans") else "."
         text += "\n\n"

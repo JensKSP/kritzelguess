@@ -34,6 +34,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -60,6 +61,8 @@ internal fun ProfileCard(lobby: MultiplayerLobbyState, actions: MultiplayerLobby
     // the previous name. A blank field keeps the last saved name, so the field may be cleared while typing.
     var name by rememberSaveable { mutableStateOf(lobby.nickname) }
     var isPickingSymbol by rememberSaveable { mutableStateOf(false) }
+    // On first entry the card can appear before the session has loaded the saved name.
+    LaunchedEffect(lobby.nickname) { if (name.isEmpty() && lobby.nickname.isNotEmpty()) name = lobby.nickname }
     StickerCard(Modifier.fillMaxWidth()) {
         ProfileHeader(lobby) { isPickingSymbol = true }
         OutlinedTextField(
