@@ -10,14 +10,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -43,14 +43,14 @@ import kotlinx.coroutines.withContext
 private const val LICENSE_DIALOG_HEIGHT = .9f
 
 @Composable
-internal fun OpenSourceLicenses() {
+internal fun OpenSourceLicenses(modifier: Modifier = Modifier) {
     var isOpen by remember { mutableStateOf(false) }
-    OutlinedButton(
+    AboutLinkButton(
+        icon = Icons.Rounded.Description,
+        label = stringResource(R.string.show_licenses),
         onClick = { isOpen = true },
-        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("licenses_button"),
-    ) {
-        Text(stringResource(R.string.show_licenses))
-    }
+        modifier = modifier.testTag("licenses_button"),
+    )
     if (isOpen) LicenseBrowser { isOpen = false }
 }
 
