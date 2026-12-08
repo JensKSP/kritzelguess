@@ -84,7 +84,6 @@ internal class LocalPartyJournal(
 ) {
     private val directory = File(InstrumentationRegistry.getInstrumentation().targetContext.filesDir, "e2e")
     private val milestones = linkedSetOf<String>()
-    private val codes = JSONObject()
     private val rounds = JSONArray()
     private var transportCount = 0
 
@@ -94,19 +93,10 @@ internal class LocalPartyJournal(
 
     fun marker(name: String): File = File(directory, "${config.prefix}-$name")
 
-    fun verification(peer: String, code: String) {
-        codes.put(peer, code)
-        publish("verification_$peer")
-    }
-
     fun publish(stage: String, extra: JSONObject = JSONObject()) {
         milestones += stage
         val data =
-            snapshot()
-                .put("stage", stage)
-                .put("milestones", JSONArray(milestones.toList()))
-                .put("verificationCodes", codes)
-                .put("rounds", rounds)
+            snapshot().put("stage", stage).put("milestones", JSONArray(milestones.toList())).put("rounds", rounds)
         extra.keys().forEach { key -> data.put(key, extra.get(key)) }
         val encoded = data.toString()
         val temporary = File(directory, "${config.prefix}-${config.role}.tmp")

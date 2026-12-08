@@ -11,7 +11,7 @@
     <string name="mp_search_hint">让朋友也打开“一起玩”。</string>
     <string name="mp_join">加入</string>
     <string name="mp_joining">正在连接…</string>
-    <string name="mp_joining_hint">接下来，在两台设备上核对配对码。</string>
+    <string name="mp_joining_hint">等待房主同意你加入。</string>
     <string name="mp_player_count">%1$d/%2$d</string>
     <string name="mp_free_seat">空位</string>
     <string name="mp_host">房主</string>
@@ -37,9 +37,9 @@
     <string name="mp_more_rounds">增加轮数</string>
     <string name="mp_time">每幅画限时</string>
     <string name="mp_default_time">标准</string>
-    <string name="mp_verification_title">配对码相同吗？</string>
-    <string name="mp_verification_code">只有两台设备都显示此码时才确认。</string>
-    <string name="mp_confirm">确认</string>
+    <string name="mp_join_request">%1$s 想加入</string>
+    <string name="mp_let_in">同意</string>
+    <string name="mp_decline">拒绝</string>
     <string name="mp_cancel">取消</string>
     <string name="mp_ok">确定</string>
     <string name="mp_permissions">请允许访问附近的设备，以查找其他玩家。</string>
@@ -73,7 +73,6 @@
     <string name="mp_outcome_timeout">时间到</string>
     <string name="mp_incompatible">请在所有设备上更新应用。</string>
     <string name="mp_interrupted">游戏已结束</string>
-    <string name="mp_view_drawing">你的画作</string>
     <string name="mp_drawing">正在画</string>
     <string name="mp_paused_title">已暂停</string>
     <string name="mp_offline_title">连接已断开</string>

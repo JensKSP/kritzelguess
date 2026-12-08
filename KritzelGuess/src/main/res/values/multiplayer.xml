@@ -11,7 +11,7 @@
     <string name="mp_search_hint">Your friends open Play together too.</string>
     <string name="mp_join">Join</string>
     <string name="mp_joining">Connecting…</string>
-    <string name="mp_joining_hint">Next, compare the code on both devices.</string>
+    <string name="mp_joining_hint">Waiting for the host to let you in.</string>
     <string name="mp_player_count">%1$d/%2$d</string>
     <string name="mp_free_seat">Free seat</string>
     <string name="mp_host">Host</string>
@@ -37,9 +37,9 @@
     <string name="mp_more_rounds">More rounds</string>
     <string name="mp_time">Time per drawing</string>
     <string name="mp_default_time">Standard</string>
-    <string name="mp_verification_title">Same code?</string>
-    <string name="mp_verification_code">Only confirm if both devices show this code.</string>
-    <string name="mp_confirm">Confirm</string>
+    <string name="mp_join_request">%1$s wants to join</string>
+    <string name="mp_let_in">Let in</string>
+    <string name="mp_decline">Decline</string>
     <string name="mp_cancel">Cancel</string>
     <string name="mp_ok">OK</string>
     <string name="mp_permissions">Allow access to nearby devices to find other players.</string>
@@ -73,7 +73,6 @@
     <string name="mp_outcome_timeout">Time’s up</string>
     <string name="mp_incompatible">Update the app on all devices.</string>
     <string name="mp_interrupted">Game ended</string>
-    <string name="mp_view_drawing">Your drawing</string>
     <string name="mp_drawing">Drawing</string>
     <string name="mp_paused_title">Paused</string>
     <string name="mp_offline_title">Connection lost</string>

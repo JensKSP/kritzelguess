@@ -96,7 +96,7 @@ private fun LobbyContent(
     when (lobby.role) {
         LobbyRole.CLOSED,
         LobbyRole.ALONE -> TwoPanes(isWide, { ProfileCard(lobby, actions) }) { NearbyCard(lobby, actions) }
-        LobbyRole.JOINING -> JoiningCard()
+        LobbyRole.JOINING -> JoiningCard(actions.cancelJoin)
         LobbyRole.HOST,
         LobbyRole.GUEST ->
             TwoPanes(isWide, { SeatsCard(lobby, ready, actions) }) {
@@ -146,7 +146,7 @@ private fun LocalPlayHint() {
 }
 
 @Composable
-private fun JoiningCard() {
+private fun JoiningCard(onCancel: () -> Unit) {
     StickerCard(Modifier.fillMaxWidth()) {
         Column(
             Modifier.fillMaxWidth(),
@@ -160,6 +160,14 @@ private fun JoiningCard() {
                 style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,
             )
+            // Nobody else is asked on this side, so the way back stays here.
+            OutlinedButton(
+                onClick = onCancel,
+                modifier = Modifier.heightIn(min = 48.dp).testTag("multiplayer_join_cancel"),
+                border = inkBorder(),
+            ) {
+                Text(stringResource(R.string.mp_cancel))
+            }
         }
     }
 }

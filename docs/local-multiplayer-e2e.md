@@ -42,11 +42,10 @@ override artifact paths. `--case points`, `--case survival` or `--case isolation
 ## Tested behavior
 
 Both instrumentation processes run simultaneously. Each uses UI actions to open
-Play together, rename its automatically created lobby, join, compare/confirm the
-connection, mark Ready, start, advance, return to the lobby and remove a player.
-The host-side runner reads the actual code shown on both devices and releases
-confirmation only when the four digits match. It does not silently accept a code
-on one device or bypass the production verification dialog.
+Play together, set its player name, join, let the guest in, mark Ready, start,
+advance, return to the lobby and remove a player. The guest taps Join on the
+host's lobby. The host lets the guest in from the production join request, which
+must show the guest's name; nothing accepts the connection behind the dialog.
 
 Before setting up either match, both devices register connection-state observers.
 The host drops the real Nearby guest endpoint while preserving Wi-Fi and ADB.

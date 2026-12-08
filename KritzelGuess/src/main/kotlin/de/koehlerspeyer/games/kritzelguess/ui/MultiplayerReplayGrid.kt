@@ -60,6 +60,7 @@ import kotlinx.coroutines.launch
 
 private const val REPLAY_PLAYBACK_MS = 10_000
 private const val MAX_REPLAY_PLAYERS = 4
+private const val THREE_IN_A_ROW = 3
 private val MIN_REPLAY_CARD_WIDTH = 140.dp
 internal val LocalMultiplayerReplayPause = staticCompositionLocalOf { false }
 
@@ -163,10 +164,11 @@ private fun ReplayCards(
     onExpand: (String) -> Unit,
 ) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        // One row when every card still gets a useful width, otherwise two rows; a single replay spans the width.
+        // Everyone's drawing side by side: two in a row, four as a 2×2 quad view, three in one row when each still
+        // gets a useful width. A single replay spans the width.
         val fitting = (maxWidth / MIN_REPLAY_CARD_WIDTH).toInt().coerceAtLeast(1)
         val count = entries.size.coerceIn(minimumValue = 1, maximumValue = MAX_REPLAY_PLAYERS)
-        val columns = if (count <= fitting) count else ((count + 1) / 2).coerceAtMost(fitting)
+        val columns = (if (count == THREE_IN_A_ROW) count else count.coerceAtMost(2)).coerceAtMost(fitting)
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             entries.take(MAX_REPLAY_PLAYERS).chunked(columns).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -168,17 +168,14 @@ internal class NearbyHandshake(private val owner: NearbyMultiplayerSession) {
                 generation = ++generation,
             )
         pending[endpoint] = connection
-        if (isResume) {
+        // A reconnect proves itself with its secret, and a guest already chose this lobby by tapping Join.
+        // Only the host decides on a new player, by name.
+        if (isResume || !isIncoming) {
             owner.client.acceptConnection(endpoint, payloads(endpoint, connection))
         } else {
             owner.publishState(
                 owner.state.value.copy(
-                    verification =
-                        ConnectionVerification(
-                            endpointId = endpoint,
-                            name = identity.name,
-                            code = info.authenticationDigits,
-                        ),
+                    verification = ConnectionVerification(endpointId = endpoint, name = identity.name),
                 ),
             )
         }

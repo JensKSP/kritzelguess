@@ -17,7 +17,8 @@ internal data class LobbyPlayer(val id: String, val name: String, val isConnecte
 
 internal data class DiscoveredLobby(val id: String, val name: String)
 
-internal data class ConnectionVerification(val endpointId: String, val name: String, val code: String)
+/** A new player asks the host to join; the host lets them in or declines. */
+internal data class ConnectionVerification(val endpointId: String, val name: String)
 
 internal data class MultiplayerMessage(val senderId: String, val payload: ByteArray)
 

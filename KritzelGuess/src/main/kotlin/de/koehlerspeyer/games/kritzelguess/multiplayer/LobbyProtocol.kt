@@ -49,8 +49,9 @@ internal class LobbyProtocol(private val owner: NearbyMultiplayerSession) {
         owner.endpointPlayers[endpoint] = identity.playerId
         owner.lastSeen[identity.playerId] = owner.now()
         owner.disconnectedAt.remove(identity.playerId)
-        val player = LobbyPlayer(id = identity.playerId, name = identity.name)
-        val players = state.players.filterNot { it.id == identity.playerId } + player
+        val others = state.players.filterNot { it.id == identity.playerId }
+        val name = LobbyNames.forRoster(identity.name, taken = others.map(LobbyPlayer::name))
+        val players = others + LobbyPlayer(id = identity.playerId, name = name)
         owner.publishState(
             state.copy(
                 role = LobbyRole.HOST,

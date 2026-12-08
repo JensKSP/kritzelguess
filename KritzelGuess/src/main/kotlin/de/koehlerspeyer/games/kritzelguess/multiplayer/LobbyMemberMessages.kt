@@ -54,11 +54,13 @@ internal class LobbyMemberMessages(private val owner: NearbyMultiplayerSession) 
                 maxCharacters = NearbyLimits.NICKNAME_CHARACTERS,
             )
         require(input.available() == 0 && name.isNotBlank())
+        val taken = state.players.filterNot { it.id == sender }.map(LobbyPlayer::name)
+        val unique = LobbyNames.forRoster(name, taken)
         owner.publishState(
             state.copy(
                 players =
                     state.players.map {
-                        if (it.id == sender) it.copy(name = name) else it
+                        if (it.id == sender) it.copy(name = unique) else it
                     },
             ),
         )

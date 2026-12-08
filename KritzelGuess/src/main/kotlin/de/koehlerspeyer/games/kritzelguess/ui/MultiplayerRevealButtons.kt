@@ -16,7 +16,6 @@ import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.HourglassEmpty
-import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -25,7 +24,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -130,26 +128,5 @@ private fun AutoContinue(match: MultiplayerMatchState, hostNowMs: Long) {
             progress = { remainingMs / MultiplayerLimits.REVEAL_PLAYBACK_MS.toFloat() },
             modifier = Modifier.fillMaxWidth(),
         )
-    }
-}
-
-/** When nobody succeeded the example is shown; players can still open their own time-lapse here. */
-@Composable
-internal fun OwnReplayDialog(match: MultiplayerMatchState, entries: List<MultiplayerReplayEntry>, onClose: () -> Unit) {
-    MultiplayerDialog(
-        icon = {
-            HeroIcon(
-                icon = Icons.Rounded.Movie,
-                container = MaterialTheme.colorScheme.primaryContainer,
-                content = MaterialTheme.colorScheme.onPrimaryContainer,
-            )
-        },
-        title = stringResource(R.string.mp_view_drawing),
-        onDismiss = onClose,
-    ) {
-        CompositionLocalProvider(LocalMultiplayerReplayPause provides match.isPaused) { MultiplayerReplayGrid(entries) }
-        Button(onClick = onClose, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-            Text(stringResource(R.string.close))
-        }
     }
 }

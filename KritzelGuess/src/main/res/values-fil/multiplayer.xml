@@ -11,7 +11,7 @@
     <string name="mp_search_hint">Buksan din ng mga kaibigan mo ang Maglaro nang sama-sama.</string>
     <string name="mp_join">Sumali</string>
     <string name="mp_joining">Kumokonekta…</string>
-    <string name="mp_joining_hint">Susunod, ikumpara ang code sa dalawang device.</string>
+    <string name="mp_joining_hint">Hinihintay na papasukin ka ng host.</string>
     <string name="mp_player_count">%1$d/%2$d</string>
     <string name="mp_free_seat">Bakanteng puwesto</string>
     <string name="mp_host">Host</string>
@@ -37,9 +37,9 @@
     <string name="mp_more_rounds">Dagdagan ang round</string>
     <string name="mp_time">Oras bawat drowing</string>
     <string name="mp_default_time">Standard</string>
-    <string name="mp_verification_title">Parehong code?</string>
-    <string name="mp_verification_code">Kumpirmahin lang kung ito ang code sa dalawang device.</string>
-    <string name="mp_confirm">Kumpirmahin</string>
+    <string name="mp_join_request">Gustong sumali ni %1$s</string>
+    <string name="mp_let_in">Papasukin</string>
+    <string name="mp_decline">Tanggihan</string>
     <string name="mp_cancel">Kanselahin</string>
     <string name="mp_ok">OK</string>
     <string name="mp_permissions">Payagan ang access sa mga kalapit na device para makahanap ng ibang manlalaro.</string>
@@ -73,7 +73,6 @@
     <string name="mp_outcome_timeout">Ubos ang oras</string>
     <string name="mp_incompatible">I-update ang app sa lahat ng device.</string>
     <string name="mp_interrupted">Tapos na ang laro</string>
-    <string name="mp_view_drawing">Drowing mo</string>
     <string name="mp_drawing">Gumuguhit</string>
     <string name="mp_paused_title">Naka-pause</string>
     <string name="mp_offline_title">Nawala ang koneksyon</string>

@@ -10,6 +10,7 @@ import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerSettings
 internal data class MultiplayerLobbyActions(
     val nickname: (String) -> Unit,
     val join: (String) -> Unit,
+    val cancelJoin: () -> Unit,
     val kick: (String) -> Unit,
     val ready: () -> Unit,
     val start: () -> Unit,

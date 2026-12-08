@@ -11,7 +11,7 @@
     <string name="mp_search_hint">友だちも「みんなであそぶ」を開いてね。</string>
     <string name="mp_join">参加</string>
     <string name="mp_joining">接続中…</string>
-    <string name="mp_joining_hint">次に、両方の端末でコードを見比べてね。</string>
+    <string name="mp_joining_hint">ホストの承認を待っています。</string>
     <string name="mp_player_count">%1$d/%2$d</string>
     <string name="mp_free_seat">空席</string>
     <string name="mp_host">ホスト</string>
@@ -37,9 +37,9 @@
     <string name="mp_more_rounds">ラウンドを増やす</string>
     <string name="mp_time">1枚の制限時間</string>
     <string name="mp_default_time">標準</string>
-    <string name="mp_verification_title">同じコード？</string>
-    <string name="mp_verification_code">両方の端末にこのコードが出ているときだけ承認してください。</string>
-    <string name="mp_confirm">承認</string>
+    <string name="mp_join_request">%1$sが参加したがっています</string>
+    <string name="mp_let_in">参加OK</string>
+    <string name="mp_decline">断る</string>
     <string name="mp_cancel">キャンセル</string>
     <string name="mp_ok">OK</string>
     <string name="mp_permissions">プレイヤーを探すには、付近のデバイスへのアクセスを許可してください。</string>
@@ -73,7 +73,6 @@
     <string name="mp_outcome_timeout">時間切れ</string>
     <string name="mp_incompatible">すべての端末でアプリを更新してください。</string>
     <string name="mp_interrupted">ゲーム終了</string>
-    <string name="mp_view_drawing">自分の絵</string>
     <string name="mp_drawing">お絵かき中</string>
     <string name="mp_paused_title">一時停止中</string>
     <string name="mp_offline_title">接続が切れました</string>

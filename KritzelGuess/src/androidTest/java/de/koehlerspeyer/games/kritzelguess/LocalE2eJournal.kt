@@ -42,7 +42,7 @@ internal class LocalE2eConfig(args: Bundle) {
     fun name(peer: String = role): String = "$peer-$runId".take(NearbyLimits.NICKNAME_CHARACTERS)
 }
 
-/** Machine-readable milestones let the host compare physical devices before authorizing confirmation. */
+/** Machine-readable milestones let the host-side runner release each device at the same step. */
 internal class LocalE2eJournal(
     private val config: LocalE2eConfig,
     private val controller: () -> MultiplayerViewModel?,
@@ -51,19 +51,13 @@ internal class LocalE2eJournal(
     private val directory = File(context.filesDir, "e2e").also { check(it.exists() || it.mkdirs()) }
     private val milestones = linkedSetOf<String>()
     private val rounds = JSONArray()
-    private var verificationCode = ""
 
     fun marker(name: String): File = File(directory, "${config.prefix}-$name")
 
     fun publish(stage: String, extra: JSONObject = JSONObject()) {
         milestones += stage
-        if (extra.has("verificationCode")) verificationCode = extra.getString("verificationCode")
         val data =
-            snapshot()
-                .put("stage", stage)
-                .put("milestones", JSONArray(milestones.toList()))
-                .put("rounds", rounds)
-                .put("verificationCode", verificationCode)
+            snapshot().put("stage", stage).put("milestones", JSONArray(milestones.toList())).put("rounds", rounds)
         extra.keys().forEach { key -> data.put(key, extra.get(key)) }
         val text = data.toString()
         val temporary = File(directory, "${config.prefix}-${config.role}.tmp")

@@ -107,10 +107,11 @@ Proposed details:
   request and explain the selected lobby to both.
   Other competing invitations are rejected. A pending attempt reserves capacity,
   expires after 30 seconds, and becomes a player only after verified admission.
-- Use Nearby's connection verification code to confirm the intended devices;
-  both users confirm their first connection. This is a proposed verification step,
-  not an account or separate lobby-creation step. Cancel pending admissions
-  atomically on Start or when capacity is exhausted.
+- A guest chooses the lobby by tapping Join and is not asked again. The host sees
+  "Mia wants to join" and lets the player in or declines; no code is shown on
+  either device. Reconnects skip this request because they prove themselves with
+  their secret. Cancel pending admissions atomically on Start or when capacity is
+  exhausted.
 - When an outgoing join fails, restore the user's own lobby and discovery.
 - If a host becomes alone again before a match, restore discovery and the initial
   screen. A guest who leaves creates their own fresh lobby and resumes discovery.
@@ -353,7 +354,7 @@ regardless of drawing role. There is no host election, takeover or extra grace.
 
 A kick or voluntary departure is distinct from a recoverable disconnect. Kicked
 or forfeited identities are not automatically reconnected. A deliberate fresh
-join is possible only in an open lobby and requires verification again. Forfeits
+join is possible only in an open lobby and the host must let the player in again. Forfeits
 retain recorded points but appear as Did not finish, outside winning standings.
 An active-player victory still requires the fixed host and another connected
 session member; a disconnected device loses rather than finishing alone. A loser returns to a fresh lobby only

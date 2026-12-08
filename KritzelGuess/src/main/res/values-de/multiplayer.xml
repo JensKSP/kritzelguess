@@ -11,7 +11,7 @@
     <string name="mp_search_hint">Deine Freunde öffnen auch „Zusammen spielen“.</string>
     <string name="mp_join">Beitreten</string>
     <string name="mp_joining">Verbinden…</string>
-    <string name="mp_joining_hint">Als Nächstes vergleicht ihr den Code auf beiden Geräten.</string>
+    <string name="mp_joining_hint">Warte, bis der Gastgeber dich reinlässt.</string>
     <string name="mp_player_count">%1$d/%2$d</string>
     <string name="mp_free_seat">Freier Platz</string>
     <string name="mp_host">Gastgeber</string>
@@ -37,9 +37,9 @@
     <string name="mp_more_rounds">Mehr Runden</string>
     <string name="mp_time">Zeit pro Bild</string>
     <string name="mp_default_time">Standard</string>
-    <string name="mp_verification_title">Gleicher Code?</string>
-    <string name="mp_verification_code">Bestätige nur, wenn beide Geräte diesen Code zeigen.</string>
-    <string name="mp_confirm">Bestätigen</string>
+    <string name="mp_join_request">%1$s möchte mitspielen</string>
+    <string name="mp_let_in">Reinlassen</string>
+    <string name="mp_decline">Ablehnen</string>
     <string name="mp_cancel">Abbrechen</string>
     <string name="mp_ok">OK</string>
     <string name="mp_permissions">Erlaube den Zugriff auf Geräte in der Nähe, um Mitspieler zu finden.</string>
@@ -73,7 +73,6 @@
     <string name="mp_outcome_timeout">Zeit abgelaufen</string>
     <string name="mp_incompatible">Aktualisiere die App auf allen Geräten.</string>
     <string name="mp_interrupted">Spiel beendet</string>
-    <string name="mp_view_drawing">Deine Zeichnung</string>
     <string name="mp_drawing">Zeichnet</string>
     <string name="mp_paused_title">Pause</string>
     <string name="mp_offline_title">Verbindung verloren</string>

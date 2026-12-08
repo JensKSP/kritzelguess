@@ -36,6 +36,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -45,21 +48,29 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import de.koehlerspeyer.games.kritzelguess.R
+import de.koehlerspeyer.games.kritzelguess.game.MAX_PLAYER_NAME_LENGTH
 import de.koehlerspeyer.games.kritzelguess.multiplayer.DiscoveredLobby
+import de.koehlerspeyer.games.kritzelguess.multiplayer.LobbyNames
 import de.koehlerspeyer.games.kritzelguess.multiplayer.LobbyPlayer
 import de.koehlerspeyer.games.kritzelguess.multiplayer.MultiplayerLobbyState
 import de.koehlerspeyer.games.kritzelguess.multiplayer.NearbyLimits
 
 @Composable
 internal fun ProfileCard(lobby: MultiplayerLobbyState, actions: MultiplayerLobbyActions) {
+    // The field keeps its own text: echoing the session's name back a frame later let the keyboard restore
+    // the previous name. A blank field keeps the last saved name, so the field may be cleared while typing.
+    var name by rememberSaveable { mutableStateOf(lobby.nickname) }
     StickerCard(Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             PlayerAvatar(name = lobby.nickname, seat = 0, status = null, size = 52.dp)
             Text(stringResource(R.string.mp_you), style = MaterialTheme.typography.titleLarge)
         }
         OutlinedTextField(
-            value = lobby.nickname,
-            onValueChange = actions.nickname,
+            value = name,
+            onValueChange = { typed ->
+                name = typed.take(MAX_PLAYER_NAME_LENGTH)
+                actions.nickname(name)
+            },
             label = { Text(stringResource(R.string.mp_nickname)) },
             leadingIcon = { Icon(Icons.Rounded.Person, contentDescription = null) },
             singleLine = true,
@@ -92,14 +103,16 @@ internal fun NearbyCard(lobby: MultiplayerLobbyState, actions: MultiplayerLobbyA
                 }
             }
         }
-        lobby.lobbies.forEach { found ->
-            NearbyLobbyRow(found, isEnabled = lobby.isJoinAllowed) { actions.join(found.id) }
+        // Joining uses the lobby's ID; equal titles only get a number so people can tell them apart.
+        val titles = LobbyNames.numbered(lobby.lobbies.map { stringResource(R.string.mp_lobby_of, it.name) })
+        lobby.lobbies.zip(titles).forEach { (found, title) ->
+            NearbyLobbyRow(found, title, isEnabled = lobby.isJoinAllowed) { actions.join(found.id) }
         }
     }
 }
 
 @Composable
-private fun NearbyLobbyRow(found: DiscoveredLobby, isEnabled: Boolean, onJoin: () -> Unit) {
+private fun NearbyLobbyRow(found: DiscoveredLobby, title: String, isEnabled: Boolean, onJoin: () -> Unit) {
     Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerLow) {
         Row(
             Modifier.fillMaxWidth().padding(start = 12.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
@@ -108,7 +121,7 @@ private fun NearbyLobbyRow(found: DiscoveredLobby, isEnabled: Boolean, onJoin: (
         ) {
             Icon(Icons.Rounded.Devices, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
             Text(
-                text = stringResource(R.string.mp_lobby_of, found.name),
+                text = title,
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.titleMedium,
                 maxLines = 2,

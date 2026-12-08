@@ -129,14 +129,6 @@ def write_marker(args, info, prefix, name, value):
 
 def release_barriers(args, devices, prefix, states, released):
     host, guest = states.get("host", {}), states.get("guest", {})
-    codes = [state.get("verificationCode", "") for state in (host, guest)]
-    if "confirm" not in released and all(codes):
-        if codes[0] != codes[1] or not re.fullmatch(r"\d{4}", codes[0]):
-            raise AssertionError(f"Displayed verification codes differ: {codes}")
-        print(f"Verified matching displayed connection code {codes[0]}", flush=True)
-        for info in devices.values():
-            write_marker(args, info, prefix, "confirm", codes[0])
-        released.add("confirm")
     milestones = [set(state.get("milestones", [])) for state in (host, guest)]
     if "drop" not in released and all("reconnect_observer_ready" in events for events in milestones):
         for info in devices.values():

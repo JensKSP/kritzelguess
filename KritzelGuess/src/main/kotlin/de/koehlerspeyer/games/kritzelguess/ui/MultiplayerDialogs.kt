@@ -20,14 +20,13 @@ import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.LinkOff
+import androidx.compose.material.icons.rounded.PersonAdd
 import androidx.compose.material.icons.rounded.PersonRemove
-import androidx.compose.material.icons.rounded.Pin
 import androidx.compose.material.icons.rounded.SyncProblem
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -38,8 +37,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -81,41 +78,27 @@ internal fun MultiplayerDialog(
     }
 }
 
-/** Both players compare the code before the first connection is trusted. */
+/** The host lets a new player in by name; the joining guest already chose this lobby and is not asked. */
 @Composable
-internal fun VerificationDialog(pending: ConnectionVerification, onConnection: (Boolean) -> Unit) {
+internal fun JoinRequestDialog(pending: ConnectionVerification, onConnection: (Boolean) -> Unit) {
     MultiplayerDialog(
         icon = {
             HeroIcon(
-                icon = Icons.Rounded.Pin,
+                icon = Icons.Rounded.PersonAdd,
                 container = MaterialTheme.colorScheme.primaryContainer,
                 content = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier.testTag("multiplayer_join_request"),
             )
         },
-        title = stringResource(R.string.mp_verification_title),
+        title = stringResource(R.string.mp_join_request, pending.name),
         onDismiss = { onConnection(false) },
         isDismissible = false,
     ) {
-        Text(pending.name, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
-        Surface(
-            shape = MaterialTheme.shapes.medium,
-            color = MaterialTheme.colorScheme.secondaryContainer,
-            border = inkBorder(),
-        ) {
-            Text(
-                text = pending.code,
-                style = MaterialTheme.typography.displaySmall,
-                fontFamily = FontFamily.Monospace,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp).testTag("multiplayer_code"),
-            )
-        }
-        Text(stringResource(R.string.mp_verification_code), textAlign = TextAlign.Center)
         DialogButtons(
-            confirm = stringResource(R.string.mp_confirm),
+            confirm = stringResource(R.string.mp_let_in),
             onConfirm = { onConnection(true) },
             tagPrefix = "multiplayer",
-            dismiss = stringResource(R.string.mp_cancel),
+            dismiss = stringResource(R.string.mp_decline),
             onDismiss = { onConnection(false) },
         )
     }

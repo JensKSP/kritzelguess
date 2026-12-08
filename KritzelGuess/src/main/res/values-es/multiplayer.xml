@@ -11,7 +11,7 @@
     <string name="mp_search_hint">Tus amigos también deben abrir Jugar juntos.</string>
     <string name="mp_join">Unirse</string>
     <string name="mp_joining">Conectando…</string>
-    <string name="mp_joining_hint">Después, compara el código en los dos dispositivos.</string>
+    <string name="mp_joining_hint">Esperando a que el anfitrión te deje entrar.</string>
     <string name="mp_player_count">%1$d/%2$d</string>
     <string name="mp_free_seat">Plaza libre</string>
     <string name="mp_host">Anfitrión</string>
@@ -37,9 +37,9 @@
     <string name="mp_more_rounds">Más rondas</string>
     <string name="mp_time">Tiempo por dibujo</string>
     <string name="mp_default_time">Estándar</string>
-    <string name="mp_verification_title">¿El mismo código?</string>
-    <string name="mp_verification_code">Confirma solo si los dos dispositivos muestran este código.</string>
-    <string name="mp_confirm">Confirmar</string>
+    <string name="mp_join_request">%1$s quiere unirse</string>
+    <string name="mp_let_in">Dejar entrar</string>
+    <string name="mp_decline">Rechazar</string>
     <string name="mp_cancel">Cancelar</string>
     <string name="mp_ok">Aceptar</string>
     <string name="mp_permissions">Permite el acceso a dispositivos cercanos para encontrar a otros jugadores.</string>
@@ -73,7 +73,6 @@
     <string name="mp_outcome_timeout">Tiempo agotado</string>
     <string name="mp_incompatible">Actualiza la app en todos los dispositivos.</string>
     <string name="mp_interrupted">Partida interrumpida</string>
-    <string name="mp_view_drawing">Tu dibujo</string>
     <string name="mp_drawing">Dibujando</string>
     <string name="mp_paused_title">En pausa</string>
     <string name="mp_offline_title">Conexión perdida</string>

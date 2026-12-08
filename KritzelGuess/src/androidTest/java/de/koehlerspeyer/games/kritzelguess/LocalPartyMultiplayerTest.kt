@@ -8,7 +8,6 @@ package de.koehlerspeyer.games.kritzelguess
 import android.app.KeyguardManager
 import android.os.SystemClock
 import android.view.WindowManager
-import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -115,13 +114,13 @@ class LocalPartyMultiplayerTest {
 
     private fun joinParty() {
         if (config.isHost) {
-            config.memberRoles.drop(1).forEach { peer -> verify(peer) }
+            config.memberRoles.drop(1).forEach { peer -> letIn(peer) }
         } else if (!config.isOverflow) {
             scenario.await("serialized join for ${config.role}") { journal.marker("join-${config.role}").exists() }
             scenario.await("host discovery") { model().lobby.value.lobbies.any { it.name == config.hostLobbyName } }
             val lobby = model().lobby.value.lobbies.first { it.name == config.hostLobbyName }
             click("join_${lobby.id}")
-            verify(config.role)
+            letIn(config.role)
         }
         if (!config.isOverflow) {
             scenario.await("all authenticated players") {
@@ -136,18 +135,15 @@ class LocalPartyMultiplayerTest {
         }
     }
 
-    private fun verify(peer: String) {
-        scenario.await("verification for $peer") {
-            val pending = model().lobby.value.verification
-            pending != null && (!config.isHost || pending.name == config.name(peer))
+    private fun letIn(peer: String) {
+        // The host lets each new player in by name; the joining guest only waits for that.
+        if (config.isHost) {
+            scenario.await("join request from $peer") {
+                model().lobby.value.verification?.name == config.name(peer)
+            }
+            compose.onNodeWithTag("multiplayer_join_request").assertExists()
+            click("multiplayer_confirm", scroll = false)
         }
-        val code = checkNotNull(model().lobby.value.verification).code
-        compose.onNodeWithTag("multiplayer_code").assertTextEquals(code)
-        journal.verification(peer, code)
-        scenario.await("matching physical device codes", VERIFY_WAIT_MS) {
-            journal.marker("confirm-$peer").readTextOrNull() == code
-        }
-        click("multiplayer_confirm", scroll = false)
         scenario.await("verified membership for $peer") {
             val lobby = model().lobby.value
             lobby.verification == null &&
@@ -292,7 +288,6 @@ class LocalPartyMultiplayerTest {
         const val ROUND_SECONDS = 30
         const val ROUND_MS = 30_000L
         const val ACTIVITY_WAIT_MS = 30_000L
-        const val VERIFY_WAIT_MS = 25_000L
         const val CAPACITY_WAIT_MS = 15_000L
     }
 }

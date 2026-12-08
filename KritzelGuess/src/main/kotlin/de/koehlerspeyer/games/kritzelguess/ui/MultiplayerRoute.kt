@@ -84,7 +84,7 @@ internal fun MultiplayerRoute(
         onLeave = leave,
         isLeaveConfirming = leaveConfirmation.value,
     )
-    lobby.verification?.let { VerificationDialog(it, controller.session::confirmConnection) }
+    lobby.verification?.let { JoinRequestDialog(it, controller.session::confirmConnection) }
     lobby.notice?.let { NoticeDialog(it, controller.session::dismissNotice) }
 }
 
@@ -178,6 +178,7 @@ private fun MultiplayerRouteContent(
                 MultiplayerLobbyActions(
                     nickname = controller.session::setNickname,
                     join = controller.session::join,
+                    cancelJoin = { controller.session.confirmConnection(false) },
                     kick = controller.session::kick,
                     ready = controller::ready,
                     start = controller::start,

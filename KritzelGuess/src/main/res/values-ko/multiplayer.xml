@@ -11,7 +11,7 @@
     <string name="mp_search_hint">친구들도 ‘함께 플레이’를 열어야 해요.</string>
     <string name="mp_join">참가</string>
     <string name="mp_joining">연결 중…</string>
-    <string name="mp_joining_hint">다음으로 두 기기의 코드를 비교해 주세요.</string>
+    <string name="mp_joining_hint">방장이 들여보내 주기를 기다리는 중이에요.</string>
     <string name="mp_player_count">%1$d/%2$d</string>
     <string name="mp_free_seat">빈자리</string>
     <string name="mp_host">방장</string>
@@ -37,9 +37,9 @@
     <string name="mp_more_rounds">라운드 늘리기</string>
     <string name="mp_time">그림당 제한 시간</string>
     <string name="mp_default_time">기본</string>
-    <string name="mp_verification_title">같은 코드인가요?</string>
-    <string name="mp_verification_code">두 기기에 이 코드가 보일 때만 확인을 누르세요.</string>
-    <string name="mp_confirm">확인</string>
+    <string name="mp_join_request">%1$s 님이 참가하려고 해요</string>
+    <string name="mp_let_in">들여보내기</string>
+    <string name="mp_decline">거절</string>
     <string name="mp_cancel">취소</string>
     <string name="mp_ok">확인</string>
     <string name="mp_permissions">다른 플레이어를 찾으려면 근처 기기 접근을 허용하세요.</string>
@@ -73,7 +73,6 @@
     <string name="mp_outcome_timeout">시간 초과</string>
     <string name="mp_incompatible">모든 기기에서 앱을 업데이트하세요.</string>
     <string name="mp_interrupted">게임 종료</string>
-    <string name="mp_view_drawing">내 그림</string>
     <string name="mp_drawing">그리는 중</string>
     <string name="mp_paused_title">일시정지</string>
     <string name="mp_offline_title">연결이 끊겼어요</string>

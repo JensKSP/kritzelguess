@@ -6,7 +6,6 @@
 package de.koehlerspeyer.games.kritzelguess.ui
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -15,22 +14,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.EmojiEvents
-import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.SearchOff
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -46,8 +37,9 @@ import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerUiState
 import de.koehlerspeyer.games.kritzelguess.multiplayer.MultiplayerLobbyState
 
 /**
- * After each round: the object, everyone's time-lapse (or the example when nobody made it), a Next button with the
- * automatic countdown and the standings. After the last round the standings move to the top under a trophy.
+ * After each round: the object, everyone's time-lapse side by side (with the example when nobody made it), a Next
+ * button with the automatic countdown and the standings. After the last round the standings move to the top under a
+ * trophy.
  */
 @Composable
 internal fun MultiplayerReveal(
@@ -58,17 +50,12 @@ internal fun MultiplayerReveal(
 ) {
     val match = checkNotNull(ui.match)
     val isFinal = finalResults(match)
-    var isOwnReplayShown by remember(match.matchId, match.round?.number) { mutableStateOf(false) }
     val entries = replayEntries(match, ui, hostNowMs)
     val header: @Composable () -> Unit = {
         if (isFinal) FinalHeader(match, lobby.hostId) else RoundHeader(match)
         MissingPlayersPill(ui)
     }
-    val replays: @Composable () -> Unit = {
-        RoundReveal(match = match, entries = entries, hasOwnReplay = ui.replays[lobby.selfId] != null) {
-            isOwnReplayShown = true
-        }
-    }
+    val replays: @Composable () -> Unit = { RoundReveal(match = match, entries = entries) }
     val standings: @Composable () -> Unit = { Standings(match) }
     if (isFinal) {
         // The final screen leads with the standings. Side by side, the buttons stay right under them and the
@@ -90,9 +77,6 @@ internal fun MultiplayerReveal(
             narrow = listOf(replays, buttons, standings),
             wide = listOf(listOf(replays), listOf(buttons, standings)),
         )
-    }
-    if (isOwnReplayShown) {
-        OwnReplayDialog(match, entries.filter { it.playerId == lobby.selfId }) { isOwnReplayShown = false }
     }
 }
 
@@ -170,35 +154,24 @@ private fun RecognizedPill(recognized: Int, total: Int) {
 }
 
 @Composable
-private fun RoundReveal(
-    match: MultiplayerMatchState,
-    entries: List<MultiplayerReplayEntry>,
-    hasOwnReplay: Boolean,
-    onOwnReplay: () -> Unit,
-) {
+private fun RoundReveal(match: MultiplayerMatchState, entries: List<MultiplayerReplayEntry>) {
     val round = match.round ?: return
     StickerCard(Modifier.fillMaxWidth()) {
+        // Everyone's time-lapse is always shown. When nobody made it, the example sits above them for comparison.
         if (round.isExampleShown) {
-            SectionTitle(Icons.Rounded.SearchOff, stringResource(R.string.mp_no_success))
-            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                ExpectedDoodle(round.targetId, size = 160.dp)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                SectionTitle(Icons.Rounded.SearchOff, stringResource(R.string.mp_no_success), Modifier.weight(1f))
+                ExpectedDoodle(round.targetId, size = EXAMPLE_SIZE)
             }
-            if (hasOwnReplay) {
-                TextButton(onClick = onOwnReplay, modifier = Modifier.align(Alignment.CenterHorizontally)) {
-                    Icon(Icons.Rounded.Movie, contentDescription = null)
-                    Text(stringResource(R.string.mp_view_drawing), Modifier.padding(start = 8.dp))
-                }
-            }
-        } else {
-            CompositionLocalProvider(LocalMultiplayerReplayPause provides match.isPaused) {
-                MultiplayerReplayGrid(
-                    entries = entries,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 260.dp),
-                    playbackKey = "${match.matchId}:${round.number}",
-                    roundDurationMs = round.replayDurationMs,
-                    showPoints = match.settings.format == GameFormat.POINTS_CHALLENGE,
-                )
-            }
+        }
+        CompositionLocalProvider(LocalMultiplayerReplayPause provides match.isPaused) {
+            MultiplayerReplayGrid(
+                entries = entries,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 260.dp),
+                playbackKey = "${match.matchId}:${round.number}",
+                roundDurationMs = round.replayDurationMs,
+                showPoints = match.settings.format == GameFormat.POINTS_CHALLENGE,
+            )
         }
     }
 }
@@ -231,3 +204,4 @@ internal fun finalResults(match: MultiplayerMatchState): Boolean =
     match.phase in setOf(MultiplayerMatchPhase.COMPLETE, MultiplayerMatchPhase.INTERRUPTED)
 
 private const val REPLAY_BLOCKING_WAIT_MS = 7_250L
+private val EXAMPLE_SIZE = 72.dp

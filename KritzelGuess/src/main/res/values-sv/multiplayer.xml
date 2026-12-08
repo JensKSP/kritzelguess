@@ -11,7 +11,7 @@
     <string name="mp_search_hint">Dina vänner öppnar också Spela tillsammans.</string>
     <string name="mp_join">Gå med</string>
     <string name="mp_joining">Ansluter…</string>
-    <string name="mp_joining_hint">Sedan jämför ni koden på båda enheterna.</string>
+    <string name="mp_joining_hint">Väntar på att värden släpper in dig.</string>
     <string name="mp_player_count">%1$d/%2$d</string>
     <string name="mp_free_seat">Ledig plats</string>
     <string name="mp_host">Värd</string>
@@ -37,9 +37,9 @@
     <string name="mp_more_rounds">Fler rundor</string>
     <string name="mp_time">Tid per teckning</string>
     <string name="mp_default_time">Standard</string>
-    <string name="mp_verification_title">Samma kod?</string>
-    <string name="mp_verification_code">Bekräfta bara om båda enheterna visar den här koden.</string>
-    <string name="mp_confirm">Bekräfta</string>
+    <string name="mp_join_request">%1$s vill vara med</string>
+    <string name="mp_let_in">Släpp in</string>
+    <string name="mp_decline">Avböj</string>
     <string name="mp_cancel">Avbryt</string>
     <string name="mp_ok">OK</string>
     <string name="mp_permissions">Tillåt åtkomst till enheter i närheten för att hitta andra spelare.</string>
@@ -73,7 +73,6 @@
     <string name="mp_outcome_timeout">Tiden är ute</string>
     <string name="mp_incompatible">Uppdatera appen på alla enheter.</string>
     <string name="mp_interrupted">Spelet avslutades</string>
-    <string name="mp_view_drawing">Din teckning</string>
     <string name="mp_drawing">Ritar</string>
     <string name="mp_paused_title">Pausat</string>
     <string name="mp_offline_title">Anslutningen bröts</string>
