@@ -64,7 +64,7 @@ class ReleaseTest(unittest.TestCase):
             stable_source("v1.0.0", later, later)
         with self.assertRaises(ValueError):
             stable_source("v01.0.0", later, "")
-        with self.assertRaisesRegex(ValueError, "on main"):
+        with self.assertRaisesRegex(ValueError, "trusted checkout"):
             stable_source("v1.0.1", self.base, "")
 
     def test_pr_title_and_each_new_non_merge_commit(self):

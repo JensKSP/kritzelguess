@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 
 from commit_messages import changelog
 
@@ -21,9 +22,15 @@ def stable_source(tag, main, expected):
     if expected:
         if not re.fullmatch(r"[a-fA-F0-9]{40}", expected) or git("rev-parse", f"{expected}^{{commit}}") != sha:
             raise ValueError("The tag no longer points to the object from the push event.")
-    if subprocess.run(["git", "merge-base", "--is-ancestor", sha, main]).returncode:
-        raise ValueError(f"{tag} must point to a commit on main.")
+    verify_ancestor(sha, main)
     return sha
+
+
+def verify_ancestor(sha, tip):
+    if not re.fullmatch(r"[a-f0-9]{40}", sha):
+        raise ValueError("Expected a full Git commit SHA.")
+    if subprocess.run(["git", "merge-base", "--is-ancestor", sha, tip]).returncode:
+        raise ValueError("Release source must be in the trusted checkout's history.")
 
 
 def previous_tag(tag, sha):
@@ -72,4 +79,9 @@ def prepare():
 
 
 if __name__ == "__main__":
-    prepare()
+    if sys.argv[1:] == ["checkout"]:
+        source = os.environ["SOURCE_SHA"]
+        verify_ancestor(source, "HEAD")
+        git("checkout", "--detach", source)
+    else:
+        prepare()

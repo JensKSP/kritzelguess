@@ -17,8 +17,13 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.source_sha }}
+          fetch-depth: ${{ inputs.source_sha && '0' || '1' }}
           persist-credentials: false
+      - if: inputs.source_sha
+        name: Select a revision from the checked-out history
+        env:
+          SOURCE_SHA: ${{ inputs.source_sha }}
+        run: python3 .github/scripts/release_metadata.py checkout
       - run: python3 tools/check_translations.py
       - name: Check spelling in every language LanguageTool supports
         run: |
@@ -42,8 +47,13 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.source_sha }}
+          fetch-depth: ${{ inputs.source_sha && '0' || '1' }}
           persist-credentials: false
+      - if: inputs.source_sha
+        name: Select a revision from the checked-out history
+        env:
+          SOURCE_SHA: ${{ inputs.source_sha }}
+        run: python3 .github/scripts/release_metadata.py checkout
       - if: matrix.language == 'java-kotlin'
         uses: ./.github/actions/android
       - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
