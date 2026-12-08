@@ -125,7 +125,7 @@ private fun MultiplayerPauseStatus(
         )
         val explanation =
             when {
-                !lobby.isHost -> R.string.mp_host_missing
+                !lobby.isHost && lobby.isIsolated -> R.string.mp_host_missing
                 lobby.isIsolated -> R.string.mp_you_isolated
                 else -> R.string.mp_resume_automatic
             }

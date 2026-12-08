@@ -11,6 +11,7 @@ import de.koehlerspeyer.games.kritzelguess.R
 internal fun NearbyMultiplayerSession.tickSession() {
     if (state.value.isDefeated) return
     val time = now()
+    outbox.tick(time)
     checkPeerHealth(time)
     expireReservations(time)
     reconnectStartedAt?.let { started ->

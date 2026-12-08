@@ -9,67 +9,77 @@ import com.google.android.gms.nearby.connection.Payload
 import com.google.android.gms.nearby.connection.PayloadTransferUpdate
 import de.koehlerspeyer.games.kritzelguess.R
 
-/** Bounds the radio queue and schedules control before each subsequent replay chunk. */
+/** A stalled replay must never withhold the next pause, roster, or heartbeat control frame. */
 internal class NearbyOutbox(private val owner: NearbyMultiplayerSession) {
-    private data class Queue(
-        val control: ArrayDeque<ByteArray> = ArrayDeque(),
-        val replay: ArrayDeque<ByteArray> = ArrayDeque(),
-    )
-
-    private val queues = mutableMapOf<String, Queue>()
-    private val transfers = mutableMapOf<Long, String>()
+    private val queue = NearbySendQueue()
+    private val transfers = mutableMapOf<Long, NearbySendQueue.Transfer>()
 
     fun offer(endpoint: String, bytes: ByteArray, lowPriority: Boolean = false) {
-        val queue = queues.getOrPut(endpoint) { Queue() }
-        if (lowPriority) {
-            if (bytes.size > NearbyLimits.REPLAY_CHUNK_BYTES || queue.replay.size >= NearbyLimits.REPLAY_QUEUE_LENGTH) {
+        when (queue.offer(endpoint = endpoint, bytes = bytes, isReplay = lowPriority)) {
+            NearbySendQueue.OfferResult.ACCEPTED -> {
+                drain(endpoint)
+            }
+            NearbySendQueue.OfferResult.DROPPED_REPLAY -> {
                 return
             }
-            queue.replay.addLast(bytes)
-        } else {
-            if (queue.control.size >= NearbyLimits.CONTROL_QUEUE_LENGTH) {
+            NearbySendQueue.OfferResult.CONTROL_OVERFLOW -> {
                 owner.notice(R.string.mp_connection_failed)
                 owner.dropConnection(endpoint)
                 remove(endpoint)
-                return
             }
-            queue.control.addLast(bytes)
         }
-        drain(endpoint)
     }
 
     fun completed(update: PayloadTransferUpdate) {
         if (update.status == PayloadTransferUpdate.Status.IN_PROGRESS) return
-        val endpoint = transfers.remove(update.payloadId) ?: return
+        val transfer = transfers.remove(update.payloadId) ?: return
         if (update.status == PayloadTransferUpdate.Status.SUCCESS) {
-            drain(endpoint)
+            queue.complete(transfer.token)?.let(::drain)
         } else {
-            remove(endpoint)
-            owner.dropConnection(endpoint)
+            remove(transfer.endpoint)
+            owner.dropConnection(transfer.endpoint)
+        }
+    }
+
+    fun tick(nowMs: Long) {
+        queue.expiredReplays(nowMs).forEach { expired ->
+            val payloadId = transfers.entries.firstOrNull { it.value.token == expired.token }?.key
+            if (payloadId != null) {
+                transfers.remove(payloadId)
+                owner.client.cancelPayload(payloadId)
+            }
+            drain(expired.endpoint)
         }
     }
 
     fun remove(endpoint: String) {
-        queues.remove(endpoint)
-        transfers.entries.removeAll { it.value == endpoint }
+        queue.remove(endpoint)
+        transfers.entries.removeAll { it.value.endpoint == endpoint }
     }
 
     fun clear() {
-        queues.clear()
+        queue.clear()
         transfers.clear()
     }
 
     private fun drain(endpoint: String) {
-        val queue = queues[endpoint]
-        if (endpoint in transfers.values || queue == null) return
-        val bytes = queue.control.removeFirstOrNull() ?: queue.replay.removeFirstOrNull() ?: return
-        val payload = Payload.fromBytes(bytes)
-        transfers[payload.id] = endpoint
-        owner.client.sendPayload(endpoint, payload).addOnFailureListener {
-            transfers.remove(payload.id)
-            remove(endpoint)
-            owner.notice(R.string.mp_connection_failed)
-            owner.dropConnection(endpoint)
+        var transfer = queue.take(endpoint = endpoint, nowMs = owner.now())
+        while (transfer != null) {
+            send(transfer)
+            transfer = queue.take(endpoint = endpoint, nowMs = owner.now())
+        }
+    }
+
+    private fun send(transfer: NearbySendQueue.Transfer) {
+        val payload = Payload.fromBytes(transfer.bytes)
+        transfers[payload.id] = transfer
+        owner.client.sendPayload(transfer.endpoint, payload).addOnFailureListener {
+            // A callback from a removed connection cannot tear down its replacement.
+            if (transfers.remove(payload.id) != null) {
+                remove(transfer.endpoint)
+                owner.notice(R.string.mp_connection_failed)
+                owner.dropConnection(transfer.endpoint)
+            }
         }
     }
 }
