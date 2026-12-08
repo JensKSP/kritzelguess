@@ -8,7 +8,9 @@ The game ships the same encoder, 950 text vectors and the 950 tested PNGs. On a 
 
 | Rank of the target | 1 | 2 | 3 | 4 | 5 | Later |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Reference drawings | 626 | 166 | 93 | 35 | 30 | 0 |
+| Reference drawings | 627 | 166 | 93 | 34 | 30 | 0 |
+
+After the study, the vulture reference was found to look like a crow, so it was redrawn. The new original vector drawing shows a hunched vulture with a bald head, hooked beak, long bare neck and feather ruff. It moved from rank four to rank one, and the table counts it at rank one. `BundledRecognitionTest` on an Android 17 emulator reproduced the updated histogram. It was rendered at four times the size with CairoSVG, cropped to the ink and fitted into 192 pixels on the 224-pixel canvas. The catalog, statistics, histogram and artwork archive include the new drawing. The workbook and the before-and-after image still show the frozen study. To rebuild them as published, use commit `b72fc89`, which added them, and the commands in its README.
 
 The model and text matrix together occupy 89,825,447 bytes. After opening the debug game on the S25, one sample measured 241,185 KiB proportional set size (PSS) for the whole process. Run `BundledRecognitionTest` to repeat the reference check. The held-out phone study below measures transfer to other drawings.
 
@@ -36,7 +38,7 @@ Phone drawings come from the *Handheld Device Doodle Art Dataset*, version 1, by
 
 QuickDraw strokes come from Google and Quick, Draw! participants, CC BY 4.0. The mapping follows the recorded model classes. Some source labels are broader than the target, such as “helmet” for bicycle helmet. Keys used in the earlier ViTamin comparison were excluded. The remaining drawings were sorted by `key_id`. The original seed string in `random.Random("KritzelGuess fünf " + quickdraw_label).sample(drawings, 10)` reproduces the four development and six held-out examples. The frozen files retain class mappings and full strokes from both collections. [Development sketches](dev-skizzen.json.gz) · [Held-out sketches](blind-skizzen.json.gz) · [QuickDraw dataset and license](https://github.com/googlecreativelab/quickdraw-dataset)
 
-Run from the repository root in the local model evaluation environment. To rebuild the cache, first generate the earlier search pool with `tools/expansion/screen_950.py`.
+Run from the repository root in the local model evaluation environment. The commands rebuild the revised catalog, including the redrawn vulture. To rebuild the cache, first generate the earlier search pool with `tools/expansion/screen_950.py`.
 
 ```sh
 export OPENBLAS_NUM_THREADS=1

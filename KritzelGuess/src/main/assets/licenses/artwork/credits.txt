@@ -3601,8 +3601,8 @@ Lucide Contributors · ISC
 https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/lucide.json#volleyball
 
 Geier / vulture [vulture]
-lorc · CC-BY-3.0
-https://game-icons.net/1x1/lorc/vulture.html
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
 
 Waffel / waffle [waffle]
 OpenMoji · CC-BY-SA-4.0

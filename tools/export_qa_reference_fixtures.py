@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export explicit QA drawing provenance: 779 original vectors and 171 source-raster reconstructions.
+"""Export explicit QA drawing provenance: 778 original vectors and 172 source-raster reconstructions.
 
 Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
 SPDX-License-Identifier: MIT
@@ -77,7 +77,7 @@ def build():
             entries[key] = item
     counts = {kind: sum(item["kind"] == kind for item in entries.values()) for kind in ("original_vectors", "source_raster")}
     assert len(entries) == 950 and set(entries) == set(frozen) == set(ids)
-    assert counts == {"original_vectors": 779, "source_raster": 171}, counts
+    assert counts == {"original_vectors": 778, "source_raster": 172}, counts
     sources = {path: digest((ROOT / path).read_bytes()) for path in (BASE, EDITABLE, *REVISIONS, CORAL)}
     result = dict(schema=1, counts=counts, sourceArchives=sources, entries=entries,
                   rasterReconstruction="Zhang-Suen thinning, nonredundant pixel graph and subpixel source-intensity ridges")
