@@ -98,6 +98,7 @@ internal class NearbyDiagnostics(private val owner: NearbyMultiplayerSession) {
         val message =
             "t=$nowMs peer=$peer role=${owner.state.value.role} event=$kind $details " +
                 "inboundAgeMs=$inboundAge controlAgeMs=${snapshot.controlAgeMs} " +
+                "controlApiAgeMs=${snapshot.controlApiAgeMs} controlAccepted=${snapshot.controlAccepted} " +
                 "replayAgeMs=${snapshot.replayAgeMs} controlQueued=${snapshot.controlQueued} " +
                 "replayQueued=${snapshot.replayQueued} radioGeneration=${owner.radio.generation}"
         synchronized(history) { history.add(message) }

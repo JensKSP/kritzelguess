@@ -131,8 +131,83 @@ class NearbySendQueueTest {
         assertEquals(LIVE, queue.complete(nextRound.token))
     }
 
+    @Test
+    fun acceptedControlPreservesFifo() {
+        val queue = NearbySendQueue()
+        listOf(1, 2, 3).forEach { value ->
+            queue.offer(endpoint = LIVE, bytes = byteArrayOf(value.toByte()), isReplay = false)
+        }
+        val first = checkNotNull(queue.take(endpoint = LIVE, nowMs = 0))
+        assertArrayEquals(byteArrayOf(1), first.bytes)
+        assertNull(queue.take(endpoint = LIVE, nowMs = 0))
+        assertEquals(LIVE, queue.sdkAccepted(first.token))
+        val second = checkNotNull(queue.take(endpoint = LIVE, nowMs = 1))
+        assertArrayEquals(byteArrayOf(2), second.bytes)
+        assertEquals(LIVE, queue.sdkAccepted(second.token))
+        val third = checkNotNull(queue.take(endpoint = LIVE, nowMs = 2))
+        assertArrayEquals(byteArrayOf(3), third.bytes)
+        // Missing terminal callbacks for both earlier frames must not withhold the heartbeat.
+        val snapshot = queue.snapshot(endpoint = LIVE, nowMs = 3)
+        assertEquals(2, snapshot.controlAccepted)
+        assertEquals(1L, snapshot.controlApiAgeMs)
+        // Acceptance retained the earlier delivery record for its later terminal success/failure.
+        assertEquals(LIVE, queue.complete(first.token))
+    }
+
+    @Test
+    fun pendingControlCreditIsBounded() {
+        val queue = NearbySendQueue()
+        val tokens = mutableListOf<Long>()
+        repeat(NearbyLimits.CONTROL_PENDING_LENGTH) { index ->
+            queue.offer(endpoint = LIVE, bytes = byteArrayOf(index.toByte()), isReplay = false)
+            val transfer = checkNotNull(queue.take(endpoint = LIVE, nowMs = 0))
+            tokens += transfer.token
+            queue.sdkAccepted(transfer.token)
+        }
+        queue.offer(endpoint = LIVE, bytes = byteArrayOf(NEXT_ROUND), isReplay = false)
+        assertNull(queue.take(endpoint = LIVE, nowMs = 0))
+        assertEquals(NearbyLimits.CONTROL_PENDING_LENGTH, queue.snapshot(endpoint = LIVE, nowMs = 0).controlAccepted)
+        assertEquals(LIVE, queue.complete(tokens.first()))
+        val next = checkNotNull(queue.take(endpoint = LIVE, nowMs = 0))
+        assertArrayEquals(byteArrayOf(NEXT_ROUND), next.bytes)
+        // A duplicate old completion cannot release additional pending credit.
+        assertNull(queue.complete(tokens.first()))
+        queue.sdkAccepted(next.token)
+        assertEquals(NearbyLimits.CONTROL_PENDING_LENGTH, queue.snapshot(endpoint = LIVE, nowMs = 0).controlAccepted)
+    }
+
+    @Test
+    fun staleAcceptanceKeepsNewLink() {
+        val queue = NearbySendQueue()
+        queue.offer(endpoint = LIVE, bytes = byteArrayOf(1), isReplay = false)
+        val stale = checkNotNull(queue.take(endpoint = LIVE, nowMs = 0))
+        queue.remove(LIVE)
+        queue.offer(endpoint = LIVE, bytes = byteArrayOf(2), isReplay = false)
+        queue.offer(endpoint = LIVE, bytes = byteArrayOf(3), isReplay = false)
+        val fresh = checkNotNull(queue.take(endpoint = LIVE, nowMs = 0))
+        assertNull(queue.sdkAccepted(stale.token))
+        assertNull(queue.complete(stale.token))
+        assertNull(queue.take(endpoint = LIVE, nowMs = 0))
+        queue.sdkAccepted(fresh.token)
+        assertArrayEquals(byteArrayOf(3), checkNotNull(queue.take(endpoint = LIVE, nowMs = 0)).bytes)
+    }
+
+    @Test
+    fun completionCanPrecedeAcceptance() {
+        val queue = NearbySendQueue()
+        queue.offer(endpoint = LIVE, bytes = byteArrayOf(1), isReplay = false)
+        queue.offer(endpoint = LIVE, bytes = byteArrayOf(2), isReplay = false)
+        val first = checkNotNull(queue.take(endpoint = LIVE, nowMs = 0))
+        assertEquals(LIVE, queue.complete(first.token))
+        val second = checkNotNull(queue.take(endpoint = LIVE, nowMs = 0))
+        assertNull(queue.sdkAccepted(first.token))
+        assertNull(queue.take(endpoint = LIVE, nowMs = 0))
+        assertEquals(LIVE, queue.sdkAccepted(second.token))
+    }
+
     private companion object {
         const val TIMEOUT_MS = NearbyLimits.REPLAY_TRANSFER_TIMEOUT_MS
         const val LIVE = "live"
+        const val NEXT_ROUND: Byte = 100
     }
 }

@@ -167,7 +167,7 @@ The files named results still show Round 3 reveal, not COMPLETE; they do not
 verify the final winner headline or expanded final summary. Newer capture-wait
 source changes were not installed on this frozen APK.
 
-The actual Claude follow-up remains incomplete. Automatic approval review first
+At this checkpoint the actual Claude follow-up was incomplete. Automatic approval review first
 rejected a scope containing private source and twelve screenshots. A safer scope
 was then approved: only the three clean Round 2 screenshots, with no source,
 repository context or metadata files. The CLI restricted Read to those three
@@ -218,3 +218,54 @@ results, or other matrix cells. This is a local visual check, not a Claude revie
 is the byte-identical screened host capture. It contains the English QA interface,
 generated E2E names and the bundled example, without unrelated content overlays,
 lobby codes or device identifiers.
+
+
+## Completed Claude follow-up: replay grid and actual four-player finals
+
+After the reported usage window reset at 18:20 Europe/Berlin on 2026-12-08,
+Claude Code (`claude-opus-5-5`) completed the requested image-only follow-up.
+The transcript verifies exactly **three successful Read calls**, each returning
+one image. Read was the only available tool, restricted to those three screened
+PNGs in an isolated directory; hooks, skills, slash commands and MCP were disabled.
+No source, repository context, reports or metadata files were supplied or read.
+There were no permission denials, tool errors or quota errors in this attempt.
+
+The actual images were:
+
+| Capture | Provenance and visual scope |
+| --- | --- |
+| [Four-player replay grid](screenshots/multiplayer-four-player-round-replays.png) | The existing byte-identical HONOR host Round 2 capture from `c141e0bb` on frozen APK `7256ead`; four replay cards in light theme. |
+| [Reviewed host final results](screenshots/multiplayer-four-player-reviewed-host-final-results.png) | Actual host COMPLETE screen from the passing four-player Points/Easy run `a67f3af2`, in light theme. |
+| [Reviewed guest final results](screenshots/multiplayer-four-player-reviewed-guest-final-results.png) | Actual Pixel 10 Pro guest COMPLETE screen from the same `a67f3af2` run, in dark theme. |
+
+These two new final images are byte-identical copies of the screened PNGs Claude
+read. They contain only the English QA app interface, generated E2E names and
+drawings, and generic status bars, without unrelated overlays, verification codes
+or device identifiers. The earlier `18a273b8` capture above retains its separate
+provenance; it was not substituted or relabelled.
+
+Claude reported **no new material UI findings** in this scope. It found the four
+replay cards readable without overlapping player, outcome, time or score text.
+The actual host and guest final summaries show matching totals of **1799, 899,
+899 and 899 points**, a host winner headline and shared second-place ranks. The
+host's Back to lobby and Leave actions and the guest's Waiting for the host and
+Leave controls are readable and visible.
+
+The replay capture partially crops the lower Ready button at its current scroll
+position. Claude explicitly did not infer that the action is unreachable. The
+faint border of the light-theme example card and repeated recognition labels were
+cosmetic observations, not material findings. Generated QA drawings were not
+assessed as an app rendering-quality defect.
+
+The exact transcript remains local at
+`/tmp/kritzelguess-claude-ui-three-results-only.json`; the extracted response is
+`/tmp/kritzelguess-claude-ui-three-results-findings.json`. Raw transcripts, image
+payloads and session metadata are not committed. The earlier quota-limited
+attempt remains recorded above and is not counted as an image review.
+
+This completes the requested narrow Claude visual follow-up, not full UI or
+functional acceptance. Stills cannot establish scrolling reachability, touch
+interactions, replay motion, timing, audio, font scaling or accessibility-service
+behavior. The per-round details remain collapsed in these final captures;
+landscape and additional locale/theme/device combinations were not reviewed.
+Contrast was judged visually, without measured ratios.

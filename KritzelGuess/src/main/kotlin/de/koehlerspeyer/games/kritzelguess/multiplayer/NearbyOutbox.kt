@@ -9,7 +9,11 @@ import com.google.android.gms.nearby.connection.Payload
 import com.google.android.gms.nearby.connection.PayloadTransferUpdate
 import de.koehlerspeyer.games.kritzelguess.R
 
-/** A stalled replay must never withhold the next pause, roster, or heartbeat control frame. */
+/**
+ * Advance control after SDK acceptance, retaining bounded delivery tracking until its terminal callback. All frames are
+ * BYTES, whose receive order is guaranteed by Nearby:
+ * https://developers.google.com/nearby/connections/android/exchange-data#ordering_with_multiple_payloads
+ */
 internal class NearbyOutbox(private val owner: NearbyMultiplayerSession) {
     private val queue = NearbySendQueue()
     private val transfers = mutableMapOf<Long, NearbySendQueue.Transfer>()
@@ -82,14 +86,22 @@ internal class NearbyOutbox(private val owner: NearbyMultiplayerSession) {
     private fun send(transfer: NearbySendQueue.Transfer) {
         val payload = Payload.fromBytes(transfer.bytes)
         transfers[payload.id] = transfer
-        owner.client.sendPayload(transfer.endpoint, payload).addOnFailureListener { failure ->
-            // A callback from a removed connection cannot tear down its replacement.
-            if (transfers.remove(payload.id) != null) {
-                owner.diagnostics.taskFailure(endpoint = transfer.endpoint, failure = failure)
-                remove(transfer.endpoint)
-                owner.notice(R.string.mp_connection_failed)
-                owner.dropConnection(endpoint = transfer.endpoint, cause = NearbyDropCause.SEND_TASK)
+        owner.client
+            .sendPayload(transfer.endpoint, payload)
+            .addOnSuccessListener {
+                // Acceptance is not delivery; keep tracking terminal failures and the pending-credit bound.
+                if (transfers[payload.id]?.token == transfer.token) {
+                    queue.sdkAccepted(transfer.token)?.let(::drain)
+                }
             }
-        }
+            .addOnFailureListener { failure ->
+                // A callback from a removed connection cannot tear down its replacement.
+                if (transfers.remove(payload.id) != null) {
+                    owner.diagnostics.taskFailure(endpoint = transfer.endpoint, failure = failure)
+                    remove(transfer.endpoint)
+                    owner.notice(R.string.mp_connection_failed)
+                    owner.dropConnection(endpoint = transfer.endpoint, cause = NearbyDropCause.SEND_TASK)
+                }
+            }
     }
 }

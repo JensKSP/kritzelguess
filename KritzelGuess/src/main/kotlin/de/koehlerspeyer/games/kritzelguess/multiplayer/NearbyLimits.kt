@@ -19,9 +19,11 @@ internal object NearbyLimits {
     const val REPLAY_QUEUE_LENGTH = 8
     const val REPLAY_TRANSFER_TIMEOUT_MS = 3_000L
     const val CONTROL_QUEUE_LENGTH = 64
+    const val CONTROL_PENDING_LENGTH = 64
     const val HEARTBEAT_INTERVAL_MS = 1_000L
     const val DISCONNECT_DRAIN_MS = 1_000L
-    const val SUSPECT_INTERVAL_MS = 5_000L
+    // Four-device measurements showed about 10.3 seconds of SDK teardown blocking otherwise healthy peer traffic.
+    const val SUSPECT_INTERVAL_MS = 12_000L
     const val RECONNECT_TIMEOUT_MS = 20_000L
     const val ADMISSION_TIMEOUT_MS = 30_000L
     const val PROOF_TIMEOUT_MS = 3_000L

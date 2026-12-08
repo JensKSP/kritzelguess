@@ -67,11 +67,17 @@ After acknowledgment or one second, disconnect. A lost removal message cannot
 restore membership. A deliberate fresh join is possible only when the lobby is
 open and requires a new verification and secret.
 
-Send authenticated heartbeats every second. After five seconds without valid
+Send authenticated heartbeats every second. After twelve seconds without valid
 traffic, mark the link suspect, explicitly disconnect the old endpoint, begin
-targeted reconnect and start its 20-second
-reconnect window. An earlier transport-disconnect callback starts the same window
-immediately. A late OS callback cannot extend an already-running window.
+targeted reconnect and start its 20-second reconnect window. Four-device traces
+showed about 10.3 seconds of SDK teardown blocking traffic to an otherwise healthy
+peer; the twelve-second tolerance avoids forcing a disconnect during that measured
+transient. This is an empirical tolerance, not an SDK recovery guarantee.
+An earlier transport-disconnect callback starts the same window immediately.
+A silent failure without that callback can therefore take about 32 seconds from
+its last valid packet through detection and grace, plus scheduler delay. The
+20-second promise applies after separation is detected, not from the last packet.
+A late OS callback cannot extend an already-running window.
 Pause active gameplay/transition time while this grace runs. Return or removal
 at expiry automatically resumes; no additional Ready confirmation is required.
 No active-player reconnect may carry the group into a new round before its outcome

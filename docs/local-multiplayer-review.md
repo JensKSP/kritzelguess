@@ -85,6 +85,12 @@ This is a text-only review against the confirmed requirements. **Defect** marks 
 
 ## P1: Resolve before the connection prototype
 
+Implementation update: the original F1 recommendation below suggested 4–5 seconds
+of idle detection. Four-device measurements later showed about 10.3 seconds of
+Nearby teardown blocking traffic to a healthy peer. The current technical plan
+uses twelve seconds of idle tolerance, followed by the unchanged twenty-second
+reconnection grace after detected separation. The quoted review remains historical.
+
 **F1. Reconnection cannot work as written (§3 table, §9, §10). Defect.**
 - **Scenario:** Guest G drops for 3 s mid-round.
   - "Match running: No new admissions" implies the host has stopped advertising. G also stopped discovery when it joined.
