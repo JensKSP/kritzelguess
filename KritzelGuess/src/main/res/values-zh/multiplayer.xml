@@ -2,7 +2,7 @@
 <resources>
     <string name="mp_play_together">一起玩</string>
     <string name="mp_local_hint">和附近的人玩 · 无需联网或账号</string>
-    <string name="mp_lobby_name">房间名称</string>
+    <string name="mp_lobby_of">%1$s的房间</string>
     <string name="mp_nickname">昵称</string>
     <string name="mp_you">我</string>
     <string name="mp_you_name">%1$s（我）</string>

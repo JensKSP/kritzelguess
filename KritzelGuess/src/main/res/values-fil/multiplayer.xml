@@ -2,7 +2,7 @@
 <resources>
     <string name="mp_play_together">Maglaro nang sama-sama</string>
     <string name="mp_local_hint">Magkakalapit · walang internet o account</string>
-    <string name="mp_lobby_name">Pangalan ng lobi</string>
+    <string name="mp_lobby_of">Lobi ni %1$s</string>
     <string name="mp_nickname">Pangalan mo</string>
     <string name="mp_you">Ikaw</string>
     <string name="mp_you_name">%1$s (ikaw)</string>

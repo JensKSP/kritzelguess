@@ -8,14 +8,15 @@ package de.koehlerspeyer.games.kritzelguess.multiplayer
 import android.annotation.SuppressLint
 import android.content.Context
 import android.os.SystemClock
-import androidx.core.content.edit
 import com.google.android.gms.common.ConnectionResult
 import com.google.android.gms.common.GoogleApiAvailability
 import com.google.android.gms.nearby.Nearby
 import de.koehlerspeyer.games.kritzelguess.R
+import de.koehlerspeyer.games.kritzelguess.data.PlayerRepository
 import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -31,7 +32,7 @@ import kotlinx.coroutines.launch
 @SuppressLint("MissingPermission", "StaticFieldLeak") // Singleton receives applicationContext exclusively.
 internal class NearbyMultiplayerSession private constructor(internal val context: Context) {
     internal val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private val preferences = context.getSharedPreferences("multiplayer", Context.MODE_PRIVATE)
+    private val playerNames = PlayerRepository(context)
     internal val mutableState = MutableStateFlow(MultiplayerLobbyState(UUID.randomUUID().toString()))
     val state = mutableState.asStateFlow()
     internal val mutableMessages = MutableSharedFlow<MultiplayerMessage>(extraBufferCapacity = 128)
@@ -58,6 +59,7 @@ internal class NearbyMultiplayerSession private constructor(internal val context
     internal var joinRequestedAt: Long? = null
     internal var isolatedAt: Long? = null
     private var closingUntil = 0L
+    private var renaming: Job? = null
 
     init {
         scope.launch {
@@ -79,14 +81,14 @@ internal class NearbyMultiplayerSession private constructor(internal val context
         }
         val isAvailable =
             GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(context) == ConnectionResult.SUCCESS
+        // The same name as Player 1 in games on this device; the lobby is shown as that player's lobby.
         val nickname =
-            preferences.getString("nickname", null).orEmpty().ifBlank {
-                android.os.Build.MODEL.take(NearbyLimits.NICKNAME_CHARACTERS)
-            }
-        val name =
-            preferences.getString("lobby_name", null).orEmpty().ifBlank {
-                NearbyPermissions.suggestedDeviceName(context)
-            }
+            LobbyWire.safeName(
+                    value = playerNames.firstName(),
+                    maxBytes = NearbyLimits.NAME_BYTES,
+                    maxCharacters = NearbyLimits.NICKNAME_CHARACTERS,
+                )
+                .ifBlank { context.getString(R.string.player_number, 1) }
         diagnostics.reset()
         ownSessionId = UUID.randomUUID().toString()
         val selfId = UUID.randomUUID().toString()
@@ -94,7 +96,6 @@ internal class NearbyMultiplayerSession private constructor(internal val context
             state.value.copy(
                 selfId = selfId,
                 role = LobbyRole.ALONE,
-                lobbyName = name,
                 nickname = nickname,
                 hostId = selfId,
                 players = listOf(LobbyPlayer(id = selfId, name = nickname)),
@@ -135,11 +136,7 @@ internal class NearbyMultiplayerSession private constructor(internal val context
         isolatedAt = null
         joinRequestedAt = null
         publishState(
-            MultiplayerLobbyState(
-                state.value.selfId,
-                lobbyName = state.value.lobbyName,
-                nickname = state.value.nickname,
-            ),
+            MultiplayerLobbyState(state.value.selfId, nickname = state.value.nickname),
         )
         NearbySessionService.stop(context)
     }
@@ -158,23 +155,6 @@ internal class NearbyMultiplayerSession private constructor(internal val context
         handshake.confirm(accept)
     }
 
-    fun renameLobby(name: String) {
-        if (state.value.role != LobbyRole.ALONE || state.value.verification != null) return
-        val clean =
-            LobbyWire.safeName(
-                    value = name,
-                    maxBytes = NearbyLimits.NAME_BYTES,
-                    maxCharacters = NearbyLimits.LOBBY_CHARACTERS,
-                )
-                .ifBlank {
-                    NearbyPermissions.suggestedDeviceName(context)
-                }
-        preferences.edit { putString("lobby_name", clean) }
-        publishState(state.value.copy(lobbyName = clean))
-        stopRadio()
-        startRadio()
-    }
-
     fun setNickname(name: String) {
         val clean =
             LobbyWire.safeName(
@@ -183,14 +163,16 @@ internal class NearbyMultiplayerSession private constructor(internal val context
                 maxCharacters = NearbyLimits.NICKNAME_CHARACTERS,
             )
         if (clean.isBlank()) return
-        preferences.edit { putString("nickname", clean) }
+        playerNames.saveFirstName(clean)
         publishState(
             state.value.copy(
                 nickname = clean,
                 players = state.value.players.map { if (it.id == state.value.selfId) it.copy(name = clean) else it },
             ),
         )
-        if (state.value.isHost) {
+        if (state.value.isJoinAllowed) {
+            readvertise()
+        } else if (state.value.isHost) {
             protocol.broadcastRoster()
         } else if (state.value.role == LobbyRole.GUEST) {
             peerEndpoints[state.value.hostId]?.let { endpoint ->
@@ -254,6 +236,18 @@ internal class NearbyMultiplayerSession private constructor(internal val context
 
     fun broadcast(payload: ByteArray, lowPriority: Boolean = false) {
         if (state.value.isHost) peerEndpoints.keys.toList().forEach { sendToPlayer(it, payload, lowPriority) }
+    }
+
+    // Nearby carries the lobby name in the advertisement, so a new name needs a new one once typing pauses.
+    private fun readvertise() {
+        renaming?.cancel()
+        renaming = scope.launch {
+            delay(RENAME_SETTLE_MS)
+            if (state.value.isJoinAllowed) {
+                stopRadio()
+                startRadio()
+            }
+        }
     }
 
     fun setForeground(isForeground: Boolean) {
@@ -364,3 +358,6 @@ internal data class FoundEndpoint(
     val name: String,
     val hostId: String = "",
 )
+
+// Long enough to skip the keystrokes of one word, short enough that others see the new name quickly.
+private const val RENAME_SETTLE_MS = 800L

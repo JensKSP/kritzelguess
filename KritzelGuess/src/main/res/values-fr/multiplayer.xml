@@ -2,7 +2,7 @@
 <resources>
     <string name="mp_play_together">Jouer ensemble</string>
     <string name="mp_local_hint">À proximité · sans internet ni compte</string>
-    <string name="mp_lobby_name">Nom du salon</string>
+    <string name="mp_lobby_of">Salon : %1$s</string>
     <string name="mp_nickname">Ton nom</string>
     <string name="mp_you">Toi</string>
     <string name="mp_you_name">%1$s (toi)</string>

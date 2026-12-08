@@ -63,18 +63,14 @@ internal fun ProfileCard(lobby: MultiplayerLobbyState, actions: MultiplayerLobby
             label = { Text(stringResource(R.string.mp_nickname)) },
             leadingIcon = { Icon(Icons.Rounded.Person, contentDescription = null) },
             singleLine = true,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             modifier = Modifier.fillMaxWidth().testTag("multiplayer_nickname"),
         )
-        OutlinedTextField(
-            value = lobby.lobbyName,
-            onValueChange = actions.rename,
-            label = { Text(stringResource(R.string.mp_lobby_name)) },
-            leadingIcon = { Icon(Icons.Rounded.Home, contentDescription = null) },
-            singleLine = true,
-            enabled = lobby.isJoinAllowed,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-            modifier = Modifier.fillMaxWidth().testTag("multiplayer_lobby_name"),
+        // Nearby players find this device under the player's name; the pill shows how it reads to them.
+        StatusPill(
+            icon = Icons.Rounded.Home,
+            text = stringResource(R.string.mp_lobby_of, lobby.nickname),
+            modifier = Modifier.testTag("multiplayer_lobby_name"),
         )
     }
 }
@@ -112,7 +108,7 @@ private fun NearbyLobbyRow(found: DiscoveredLobby, isEnabled: Boolean, onJoin: (
         ) {
             Icon(Icons.Rounded.Devices, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
             Text(
-                text = found.name,
+                text = stringResource(R.string.mp_lobby_of, found.name),
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.titleMedium,
                 maxLines = 2,
@@ -157,7 +153,7 @@ internal fun SeatsCard(lobby: MultiplayerLobbyState, ready: Set<String>, actions
     StickerCard(Modifier.fillMaxWidth()) {
         SectionTitle(
             Icons.Rounded.Groups,
-            lobby.lobbyName,
+            stringResource(R.string.mp_lobby_of, lobby.lobbyName),
             trailing = stringResource(R.string.mp_player_count, lobby.players.size, NearbyLimits.MAX_PLAYERS),
         )
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {

@@ -110,7 +110,6 @@ class LocalPartyMultiplayerTest {
             )
         scenario.await("automatic own lobby") { model().lobby.value.role == LobbyRole.ALONE }
         replace(tag = "multiplayer_nickname", value = config.name())
-        replace(tag = "multiplayer_lobby_name", value = config.lobbyName)
         journal.publish("lobby_created")
     }
 

@@ -112,9 +112,8 @@ class LocalNetworkMultiplayerTest {
             controller = ViewModelProvider(compose.activity).get("nearby-multiplayer", MultiplayerViewModel::class.java)
             model().lobby.value.role == LobbyRole.ALONE
         }
-        replace(tag = "multiplayer_nickname", value = if (config.isHost) "E2E host" else "E2E guest")
-        replace(tag = "multiplayer_lobby_name", value = config.lobbyName)
-        assertEquals(config.lobbyName, model().lobby.value.lobbyName)
+        replace(tag = "multiplayer_nickname", value = config.name())
+        assertEquals(config.name(), model().lobby.value.lobbyName)
         journal.publish("lobby_created")
         journal.screenshot("lobby")
     }

@@ -23,6 +23,14 @@ internal class PlayerRepository(context: Context) {
                 },
         )
 
+    /** Player 1 is also this device's name in nearby games, so both screens show and edit the same name. */
+    fun firstName(): String = load().names.first()
+
+    fun saveFirstName(name: String) {
+        val clean = name.trim().take(MAX_PLAYER_NAME_LENGTH)
+        if (clean.isNotBlank()) preferences.edit { putString("name_0", clean) }
+    }
+
     fun save(setup: PlayerSetup) {
         require(setup.activeNames.all { it.isNotBlank() })
         preferences.edit {

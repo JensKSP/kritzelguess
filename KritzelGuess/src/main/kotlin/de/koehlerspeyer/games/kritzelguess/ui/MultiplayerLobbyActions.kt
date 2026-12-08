@@ -8,7 +8,6 @@ package de.koehlerspeyer.games.kritzelguess.ui
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerSettings
 
 internal data class MultiplayerLobbyActions(
-    val rename: (String) -> Unit,
     val nickname: (String) -> Unit,
     val join: (String) -> Unit,
     val kick: (String) -> Unit,

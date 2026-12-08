@@ -164,7 +164,7 @@ internal class LobbyProtocol(private val owner: NearbyMultiplayerSession) {
                 owner.state.value.copy(
                     role = LobbyRole.GUEST,
                     hostId = hostId,
-                    lobbyName = name,
+                    joinedLobbyName = name,
                     players = players,
                     verification = null,
                     notice = null,

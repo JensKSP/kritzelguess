@@ -14,6 +14,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import de.koehlerspeyer.games.kritzelguess.game.GameMode
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerRound
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerViewModel
+import de.koehlerspeyer.games.kritzelguess.multiplayer.NearbyLimits
 import java.io.File
 import org.json.JSONArray
 import org.json.JSONObject
@@ -41,8 +42,8 @@ internal class LocalPartyConfig(args: Bundle) {
     val isVictim = role in victimRoles
     val isSpectator = role == spectatorRole
     val isSurvival = scenario in setOf("spectator", "normal-survival", "host-elimination")
-    val lobbyName = "Party-$runId-$role"
-    val hostLobbyName = "Party-$runId-host"
+    // A lobby carries its host's name, so the run ID in every name keeps this run apart from older lobbies.
+    val hostLobbyName = name("host")
 
     init {
         require(participantCount in MIN_PLAYERS..MAX_PLAYERS)
@@ -55,7 +56,7 @@ internal class LocalPartyConfig(args: Bundle) {
         check(InstrumentationRegistry.getInstrumentation().targetContext.packageName.endsWith(".qa"))
     }
 
-    fun name(peer: String = role): String = "E2E $peer"
+    fun name(peer: String = role): String = "$peer-$runId".take(NearbyLimits.NICKNAME_CHARACTERS)
 
     companion object {
         const val MIN_PLAYERS = 2

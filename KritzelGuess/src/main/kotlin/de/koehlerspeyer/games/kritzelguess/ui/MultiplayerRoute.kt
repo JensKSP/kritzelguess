@@ -176,7 +176,6 @@ private fun MultiplayerRouteContent(
             ready = state.ready,
             actions =
                 MultiplayerLobbyActions(
-                    rename = controller.session::renameLobby,
                     nickname = controller.session::setNickname,
                     join = controller.session::join,
                     kick = controller.session::kick,

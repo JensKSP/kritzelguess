@@ -24,8 +24,9 @@ internal data class MultiplayerMessage(val senderId: String, val payload: ByteAr
 internal data class MultiplayerLobbyState(
     val selfId: String,
     val role: LobbyRole = LobbyRole.CLOSED,
-    val lobbyName: String = "",
     val nickname: String = "",
+    /** The name the host announced when this device joined as a guest. */
+    val joinedLobbyName: String = "",
     val hostId: String? = null,
     val players: List<LobbyPlayer> = emptyList(),
     val lobbies: List<DiscoveredLobby> = emptyList(),
@@ -44,4 +45,8 @@ internal data class MultiplayerLobbyState(
 
     val isJoinAllowed
         get() = role == LobbyRole.ALONE && verification == null
+
+    /** A lobby carries its host's name; players see it as "Mia’s lobby" and the code tells lobbies apart by ID. */
+    val lobbyName
+        get() = if (role == LobbyRole.GUEST) joinedLobbyName else nickname
 }

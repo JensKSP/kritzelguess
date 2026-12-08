@@ -55,26 +55,26 @@ for other lobbies at the same time. There is no separate Create lobby step.
 
 The initial screen contains:
 
-1. The editable name of the user's own lobby.
-2. The user's nickname and a short explanation of local, account-free play.
+1. The user's nickname and a short explanation of local, account-free play.
+2. The resulting lobby name, for example "Mia’s lobby".
 3. Nearby lobbies, with lobby name, last-known availability and join action.
 4. Search, permission and connection status, plus a way to leave multiplayer.
 
-The default lobby name uses an available user-visible device or Bluetooth name,
-falling back to the device model. Reading the name must not introduce an additional
-permission solely for naming. A user-entered name overrides the default and is
-remembered locally. Proposed limit: 32 grapheme clusters and 64 UTF-8 bytes for a
-lobby name; nicknames retain the existing 16-character limit. Never cut a grapheme
-or UTF-8 sequence. Empty input restores the suggested name. Compute the name after
-the required radio permissions are granted; if unavailable, use the model name.
-Names are presentation only: unique session and player identifiers distinguish
-identical device names. Duplicate visible lobby names receive a short suffix.
+The nickname is the same saved name as Player 1 in solo and pass-and-play games;
+editing it in either place changes both. Without a saved name it is the localized
+"Player 1". A lobby has no name of its own: it carries its host's nickname, and each
+device shows it in its own language, for example "Mia’s lobby". The app reads no
+device or Bluetooth name. Nicknames keep the 16-character limit, 64 UTF-8 bytes on
+the wire, and never cut a grapheme or UTF-8 sequence. Names are presentation only:
+the random session ID, never shown, identifies a lobby for discovery and joining,
+and player IDs identify players, so identical names stay distinct.
 Duplicate nicknames receive a visible slot suffix in player lists and reveal cards.
-Rename while alone; once guests connect, keep the advertised name stable until the
-group returns to an unconnected lobby. Live occupancy is authoritative at admission,
+The nickname can change while alone; a new advertisement follows once typing pauses.
+Once guests connect, the advertised name stays stable until the group returns to an
+unconnected lobby. Live occupancy is authoritative at admission,
 not in cached discovery entries; a discovered lobby may already be full or playing.
 
-Entering this screen intentionally makes the chosen lobby name discoverable.
+Entering this screen intentionally makes the nickname discoverable as the lobby name.
 Discovery and advertising stop when leaving multiplayer. If permissions or radio
 availability prevent advertising, show a recoverable status instead of claiming
 that the lobby is available. Request permissions only when entering multiplayer.

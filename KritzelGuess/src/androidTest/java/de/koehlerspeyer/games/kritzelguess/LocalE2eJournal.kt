@@ -14,6 +14,7 @@ import android.util.Log
 import androidx.test.platform.app.InstrumentationRegistry
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerRound
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerViewModel
+import de.koehlerspeyer.games.kritzelguess.multiplayer.NearbyLimits
 import java.io.File
 import org.json.JSONArray
 import org.json.JSONObject
@@ -25,8 +26,8 @@ internal class LocalE2eConfig(args: Bundle) {
     val isHost = role == "host"
     val isSurvival = scenario == "survival"
     val isIsolation = scenario == "isolation"
-    val hostLobbyName = "E2E-$runId-host"
-    val lobbyName = "E2E-$runId-$role"
+    // A lobby carries its host's name, so the run ID in every name keeps this run apart from older lobbies.
+    val hostLobbyName = name("host")
     val prefix = "$runId-$scenario"
 
     init {
@@ -37,6 +38,8 @@ internal class LocalE2eConfig(args: Bundle) {
             "The two-device harness must never run against the user's production application"
         }
     }
+
+    fun name(peer: String = role): String = "$peer-$runId".take(NearbyLimits.NICKNAME_CHARACTERS)
 }
 
 /** Machine-readable milestones let the host compare physical devices before authorizing confirmation. */

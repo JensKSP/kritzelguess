@@ -2,7 +2,7 @@
 <resources>
     <string name="mp_play_together">Play together</string>
     <string name="mp_local_hint">Nearby · no internet or account needed</string>
-    <string name="mp_lobby_name">Lobby name</string>
+    <string name="mp_lobby_of">%1$s’s lobby</string>
     <string name="mp_nickname">Your name</string>
     <string name="mp_you">You</string>
     <string name="mp_you_name">%1$s (you)</string>

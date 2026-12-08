@@ -2,7 +2,7 @@
 <resources>
     <string name="mp_play_together">Spela tillsammans</string>
     <string name="mp_local_hint">I närheten · utan internet eller konto</string>
-    <string name="mp_lobby_name">Lobbynamn</string>
+    <string name="mp_lobby_of">Lobby: %1$s</string>
     <string name="mp_nickname">Ditt namn</string>
     <string name="mp_you">Du</string>
     <string name="mp_you_name">%1$s (du)</string>
