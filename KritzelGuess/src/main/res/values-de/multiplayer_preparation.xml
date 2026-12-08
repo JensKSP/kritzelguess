@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mp_preparation_timeout">Die Rundenvorbereitung dauert zu lange. Versuche es erneut oder kehre zur Lobby zurück.</string>
+    <string name="mp_recovery_restart">Die Verbindung hat sich beim Start geändert. Diese Runde startet für alle erneut.</string>
+</resources>

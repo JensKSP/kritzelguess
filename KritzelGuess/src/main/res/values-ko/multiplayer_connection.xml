@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mp_connection_unavailable">이 기기에서 Google Play 서비스를 사용할 수 없습니다.</string>
+    <string name="mp_connection_permissions">주변 게임을 찾으려면 주변 기기 권한을 허용하세요.</string>
+    <string name="mp_connection_failed">로컬 연결에 실패했습니다. 블루투스와 Wi-Fi를 확인하고 다시 시도하세요.</string>
+    <string name="mp_connection_removed">대기실에서 내보내졌습니다.</string>
+    <string name="mp_connection_closed">방장이 대기실을 닫았습니다.</string>
+    <string name="mp_connection_lost">방장과의 연결이 끊어졌습니다.</string>
+    <string name="mp_connection_full">대기실이 가득 찼거나 게임 중이거나 요청을 거절하여 참가할 수 없습니다.</string>
+    <string name="mp_connection_cancelled">연결이 취소되었습니다.</string>
+    <string name="mp_connection_rejected">연결이 수락되지 않았습니다.</string>
+    <string name="mp_connection_channel">로컬 멀티플레이</string>
+    <string name="mp_connection_notification_title">주변 기기와 함께 플레이 중</string>
+    <string name="mp_connection_notification_body">로컬 게임 연결을 유지합니다.</string>
+    <string name="mp_connection_leave">게임 나가기</string>
+    <string name="mp_connection_service_failed">연결 서비스를 시작하지 못했습니다. 앱으로 돌아가서 다시 시도하세요.</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mp_preparation_timeout">Det tar för lång tid att förbereda rundan. Försök igen eller gå tillbaka till lobbyn.</string>
+    <string name="mp_recovery_restart">Anslutningen ändrades vid starten. Rundans start görs om för alla.</string>
+</resources>

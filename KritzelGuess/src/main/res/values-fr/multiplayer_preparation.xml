@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mp_preparation_timeout">La préparation de la manche prend trop de temps. Réessayez ou revenez au salon.</string>
+    <string name="mp_recovery_restart">La connexion a changé au démarrage. La manche recommence pour tout le monde.</string>
+</resources>

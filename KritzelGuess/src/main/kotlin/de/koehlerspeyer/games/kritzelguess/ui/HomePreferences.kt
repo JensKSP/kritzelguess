@@ -13,6 +13,7 @@ internal data class HomeActions(
     val onHelp: () -> Unit,
     val onAbout: () -> Unit,
     val onHighScores: () -> Unit,
+    val onTogether: () -> Unit = {},
 )
 
 internal data class HomePreferences(

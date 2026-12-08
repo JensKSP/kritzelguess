@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="multiplayer_replay_title">Zeitraffer der Runde</string>
+    <string name="multiplayer_replay_pause">Pause</string>
+    <string name="multiplayer_replay_play">Abspielen</string>
+    <string name="multiplayer_replay_restart">Von vorn</string>
+    <string name="multiplayer_replay_canvas">Zeitraffer der Zeichnung</string>
+    <string name="multiplayer_replay_expand">Zeichnung von %1$s öffnen</string>
+    <string name="multiplayer_replay_loading">Zeichnung wird geladen…</string>
+    <string name="multiplayer_replay_unavailable">Zeichnung nicht verfügbar</string>
+    <string name="multiplayer_replay_incomplete">Unvollständiger Zeitraffer</string>
+    <string name="multiplayer_replay_recognized">Erkannt</string>
+    <string name="multiplayer_replay_not_recognized">Nicht erkannt</string>
+    <string name="multiplayer_replay_empty">Nichts gezeichnet</string>
+</resources>

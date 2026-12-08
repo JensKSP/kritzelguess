@@ -31,7 +31,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.data.PlayerRepository
@@ -46,19 +45,28 @@ internal fun KritzelGuessApp(gameViewModel: GameViewModel) {
     var isShowPlayerSetup by rememberSaveable { mutableStateOf(false) }
     val scores = rememberGameScores(state)
     var isShowHighScores by rememberSaveable { mutableStateOf(false) }
+    var isShowMultiplayer by rememberSaveable { mutableStateOf(false) }
     val nav = rememberNavController()
-    GameMusicEffect(state, preferences.isMusicEnabled)
+    val onConnectionDefeat =
+        rememberGameMusicEffect(
+            gameViewModel = gameViewModel,
+            state = state,
+            isMusicEnabled = preferences.isMusicEnabled,
+            isMultiplayerVisible = isShowMultiplayer,
+        )
     GameLifecycleEffect(gameViewModel)
-    GameNavigationEffect(state.route, nav)
+    if (!isShowMultiplayer) GameNavigationEffect(state.route, nav)
     var isConfirm by remember { mutableStateOf(false) }
     // Measured here rather than with BoxWithConstraints: subcomposing the NavHost would let the
     // route effect above run before the navigation graph exists.
     var rootSize by remember { mutableStateOf(IntSize.Zero) }
     val isWideDialogs = useWideDialogs(rootSize)
     Surface(Modifier.fillMaxSize().onSizeChanged { rootSize = it }, color = MaterialTheme.colorScheme.background) {
-        NavHost(nav, startDestination = AppRoute.Home.name, modifier = Modifier.safeDrawingPadding()) {
-            gameRoutes(
-                state = state,
+        if (isShowMultiplayer) {
+            MultiplayerContent(gameViewModel, onConnectionDefeat) { isShowMultiplayer = false }
+        } else {
+            GameNavigationHost(
+                nav = nav,
                 gameViewModel = gameViewModel,
                 highScores = scores.current,
                 preferences = preferences,
@@ -67,12 +75,13 @@ internal fun KritzelGuessApp(gameViewModel: GameViewModel) {
                         onPlay = { isShowPlayerSetup = true },
                         onHighScores = { isShowHighScores = true },
                         onExit = { isConfirm = true },
+                        onTogether = { isShowMultiplayer = true },
                     ),
             )
         }
     }
     // Register after NavHost so Back always follows the session's explicit policy.
-    BackHandler(state.route != AppRoute.Home) {
+    BackHandler(!isShowMultiplayer && state.route != AppRoute.Home) {
         if (state.route == AppRoute.Game) isConfirm = true else gameViewModel.home()
     }
     if (isConfirm) {
@@ -84,21 +93,52 @@ internal fun KritzelGuessApp(gameViewModel: GameViewModel) {
             },
         )
     }
-    if (state.error != null) ModelErrorDialog(state, gameViewModel)
-    if (isShowPlayerSetup) {
-        SavedPlayerSetup(solo = state.isAllYouCanDraw, onDismiss = { isShowPlayerSetup = false }) { names ->
-            isShowPlayerSetup = false
-            gameViewModel.playAgain(names)
-        }
+    if (state.error != null && !isShowMultiplayer) ModelErrorDialog(state, gameViewModel)
+    PlayerSetupOverlay(show = isShowPlayerSetup, state = state, gameViewModel = gameViewModel) {
+        isShowPlayerSetup = false
     }
-    if (isShowHighScores) {
+    HighScoresOverlay(scores = scores, state = state, isShown = isShowHighScores, isWide = isWideDialogs) {
+        isShowHighScores = false
+    }
+}
+
+@Composable
+private fun MultiplayerContent(
+    gameViewModel: GameViewModel,
+    onConnectionDefeat: (String) -> Unit,
+    onExit: () -> Unit,
+) {
+    Surface(Modifier.fillMaxSize().safeDrawingPadding()) {
+        MultiplayerRoute(gameViewModel, onConnectionDefeat, onExit)
+    }
+}
+
+@Composable
+private fun HighScoresOverlay(
+    scores: GameScores,
+    state: GameState,
+    isShown: Boolean,
+    isWide: Boolean,
+    onDismiss: () -> Unit,
+) {
+    if (isShown) {
         HighScoresDialog(
             entries = scores.current,
             legacyEntries = scores.legacy,
-            twoColumns = isWideDialogs,
+            twoColumns = isWide,
             explanation = leaderboardExplanation(state),
         ) {
-            isShowHighScores = false
+            onDismiss()
+        }
+    }
+}
+
+@Composable
+private fun PlayerSetupOverlay(show: Boolean, state: GameState, gameViewModel: GameViewModel, onDismiss: () -> Unit) {
+    if (show) {
+        SavedPlayerSetup(solo = state.isAllYouCanDraw, onDismiss = onDismiss) { names ->
+            onDismiss()
+            gameViewModel.playAgain(names)
         }
     }
 }

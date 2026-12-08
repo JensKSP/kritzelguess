@@ -27,6 +27,14 @@ import org.junit.runner.RunWith
 class AboutScreenTest {
     @get:Rule val compose = createComposeRule()
 
+    private fun showAbout() {
+        compose.setContent { KritzelGuessTheme { AboutScreen {} } }
+        // Activity/window attachment can finish after setContent returns when this fixture follows other UI tests.
+        compose.waitUntil(timeoutMillis = ABOUT_READY_MS) {
+            compose.onAllNodesWithTag("privacy_button").fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty()
+        }
+    }
+
     @Test
     fun packagedNoticesComplete() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
@@ -54,7 +62,7 @@ class AboutScreenTest {
     @Test
     fun privacyAvailableOffline() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        compose.setContent { KritzelGuessTheme { AboutScreen {} } }
+        showAbout()
         compose.onNodeWithTag("privacy_button").performScrollTo().performClick()
         compose.onNodeWithText(context.getString(R.string.privacy_policy)).assertExists()
         compose.onNodeWithText(context.getString(R.string.close)).performClick()
@@ -65,7 +73,7 @@ class AboutScreenTest {
     @Test
     fun aboutAndOfflineLicenses() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        compose.setContent { KritzelGuessTheme { AboutScreen {} } }
+        showAbout()
         compose.onNodeWithTag("app_author").assertTextEquals(context.getString(R.string.author))
         compose.onNodeWithTag("app_author_email").assertTextEquals("jens+kritzelguess@koehler-speyer.de")
         compose.onNodeWithTag("licenses_button").performScrollTo().performClick()
@@ -75,5 +83,9 @@ class AboutScreenTest {
         compose.onNodeWithText("Copyright (c) 2026 Jens Köhler", substring = true).assertExists()
         compose.onNodeWithText(context.getString(R.string.close)).performClick()
         compose.onNodeWithTag("license_browser").assertDoesNotExist()
+    }
+
+    private companion object {
+        const val ABOUT_READY_MS = 10_000L
     }
 }

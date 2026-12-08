@@ -68,7 +68,7 @@ internal object RoundTransitions {
             state.copy(
                 elapsedMilliseconds = elapsed,
                 roundTimeLeftMs = timeLeft,
-                remainingScore = state.scoreAt(elapsed),
+                remainingScore = state.scoreAt(elapsedMs = elapsed),
             )
         return if (timeLeft == 0L) finish(updated.copy(remainingScore = 0), RoundOutcome.TIMED_OUT, now) else updated
     }

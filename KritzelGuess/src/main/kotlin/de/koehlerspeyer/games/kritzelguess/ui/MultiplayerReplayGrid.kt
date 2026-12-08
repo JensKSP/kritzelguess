@@ -1,0 +1,344 @@
+/*
+ * Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+ * SPDX-License-Identifier: MIT
+ * See LICENSE in the project root for the full license text.
+ */
+package de.koehlerspeyer.games.kritzelguess.ui
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Fullscreen
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.RestartAlt
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import de.koehlerspeyer.games.kritzelguess.R
+import de.koehlerspeyer.games.kritzelguess.drawing.DrawingReplay
+import de.koehlerspeyer.games.kritzelguess.drawing.DrawingReplayEventType
+import kotlinx.coroutines.launch
+
+private const val REPLAY_PLAYBACK_MS = 10_000
+private const val MAX_REPLAY_PLAYERS = 4
+private val WIDE_REPLAY_WIDTH = 840.dp
+internal val LocalMultiplayerReplayPause = staticCompositionLocalOf { false }
+
+internal data class MultiplayerReplayEntry(
+    val playerId: String,
+    val name: String,
+    val replay: DrawingReplay?,
+    val isRecognized: Boolean,
+    val recognitionTimeMs: Long? = null,
+    val points: Int = 0,
+    val isWaiting: Boolean = false,
+)
+
+/** The caller keys playback by round; late replay arrivals join the existing shared timeline. */
+@Composable
+internal fun MultiplayerReplayGrid(
+    entries: List<MultiplayerReplayEntry>,
+    modifier: Modifier = Modifier,
+    playbackKey: Any = Unit,
+    roundDurationMs: Long = entries.maxOfOrNull { it.replay?.durationMs ?: 0L } ?: 0L,
+    showPoints: Boolean = true,
+) {
+    val playback =
+        rememberReplayPlayback(playbackKey = playbackKey, isExternallyPaused = LocalMultiplayerReplayPause.current)
+    var expandedId by remember(playbackKey) { mutableStateOf<String?>(null) }
+    val timeMs = (roundDurationMs.coerceAtLeast(1L) * playback.progress).toLong()
+    Column(modifier.testTag("multiplayer_replay_grid"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        ReplayControls(playback)
+        // Dispose the grid's playback/path caches while a full-screen renderer is open.
+        if (expandedId == null) {
+            ReplayCards(entries, timeMs, showPoints) { expandedId = it }
+        }
+    }
+    entries
+        .firstOrNull { it.playerId == expandedId }
+        ?.let { entry ->
+            ReplayDialog(
+                entry = entry,
+                timeMs = timeMs,
+                showPoints = showPoints,
+                playback = playback,
+                onDismiss = { expandedId = null },
+            )
+        }
+}
+
+private data class ReplayPlayback(
+    val isPlaying: Boolean,
+    val progress: Float,
+    val onToggle: () -> Unit,
+    val onRestart: () -> Unit,
+    val areControlsEnabled: Boolean,
+)
+
+@Composable
+private fun rememberReplayPlayback(playbackKey: Any, isExternallyPaused: Boolean): ReplayPlayback {
+    val progress = remember(playbackKey) { Animatable(0f) }
+    var isPlaying by remember(playbackKey) { mutableStateOf(true) }
+    var restartGeneration by remember(playbackKey) { mutableIntStateOf(0) }
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(progress, Triple(first = isPlaying, second = restartGeneration, third = isExternallyPaused)) {
+        if (isPlaying && !isExternallyPaused && progress.value < 1f) {
+            val remaining = ((1f - progress.value) * REPLAY_PLAYBACK_MS).toInt().coerceAtLeast(1)
+            progress.animateTo(1f, tween(remaining, easing = LinearEasing))
+            isPlaying = false
+        }
+    }
+    val onRestart: () -> Unit = {
+        if (!isExternallyPaused) {
+            scope.launch {
+                progress.snapTo(0f)
+                restartGeneration++
+                isPlaying = true
+            }
+        }
+    }
+    val onToggle: () -> Unit = {
+        if (!isExternallyPaused) {
+            if (progress.value >= 1f) {
+                onRestart()
+            } else {
+                isPlaying = !isPlaying
+            }
+        }
+    }
+    return ReplayPlayback(
+        isPlaying = isPlaying,
+        progress = progress.value,
+        onToggle = onToggle,
+        onRestart = onRestart,
+        areControlsEnabled = !isExternallyPaused,
+    )
+}
+
+@Composable
+private fun ReplayCards(
+    entries: List<MultiplayerReplayEntry>,
+    timeMs: Long,
+    showPoints: Boolean,
+    onExpand: (String) -> Unit,
+) {
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val columns =
+            minOf(a = entries.size.coerceAtLeast(1), b = if (maxWidth >= WIDE_REPLAY_WIDTH) MAX_REPLAY_PLAYERS else 2)
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            entries.take(MAX_REPLAY_PLAYERS).chunked(columns).forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    row.forEach { entry ->
+                        ReplayCard(
+                            entry = entry,
+                            timeMs = timeMs,
+                            showPoints = showPoints,
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            onExpand(entry.playerId)
+                        }
+                    }
+                    repeat(columns - row.size) { Box(Modifier.weight(1f)) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ReplayControls(playback: ReplayPlayback) {
+    Column {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                stringResource(R.string.multiplayer_replay_title),
+                Modifier.weight(1f),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            TextButton(
+                onClick = playback.onToggle,
+                enabled = playback.areControlsEnabled,
+                modifier = Modifier.testTag("multiplayer_replay_pause"),
+            ) {
+                Icon(
+                    if (playback.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                    contentDescription = null,
+                )
+                Text(
+                    stringResource(
+                        if (playback.isPlaying) R.string.multiplayer_replay_pause else R.string.multiplayer_replay_play,
+                    ),
+                )
+            }
+            TextButton(
+                onClick = playback.onRestart,
+                enabled = playback.areControlsEnabled,
+                modifier = Modifier.testTag("multiplayer_replay_restart"),
+            ) {
+                Icon(Icons.Rounded.RestartAlt, contentDescription = null)
+                Text(stringResource(R.string.multiplayer_replay_restart))
+            }
+        }
+        LinearProgressIndicator(progress = { playback.progress }, modifier = Modifier.fillMaxWidth())
+    }
+}
+
+@Composable
+private fun ReplayCard(
+    entry: MultiplayerReplayEntry,
+    timeMs: Long,
+    showPoints: Boolean,
+    modifier: Modifier,
+    onExpand: () -> Unit,
+) {
+    Surface(
+        modifier.testTag("multiplayer_replay_${entry.playerId}"),
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+    ) {
+        Column(
+            Modifier.clickable(
+                    enabled = entry.replay != null,
+                    onClickLabel = stringResource(R.string.multiplayer_replay_expand, entry.name),
+                    onClick = onExpand,
+                )
+                .padding(8.dp),
+        ) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(entry.name, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+                if (entry.replay != null) {
+                    Icon(
+                        Icons.Rounded.Fullscreen,
+                        contentDescription = null,
+                    )
+                }
+            }
+            ReplayImage(entry, timeMs)
+            ReplayOutcome(entry, showPoints)
+        }
+    }
+}
+
+@Composable
+private fun ReplayImage(entry: MultiplayerReplayEntry, timeMs: Long) {
+    val replay = entry.replay
+    if (replay == null) {
+        Box(Modifier.fillMaxWidth().aspectRatio(1f), contentAlignment = Alignment.Center) {
+            val label =
+                if (entry.isWaiting) {
+                    R.string.multiplayer_replay_loading
+                } else {
+                    R.string.multiplayer_replay_unavailable
+                }
+            Text(stringResource(label))
+        }
+    } else {
+        val hasInk = remember(replay) { replay.events.any { it.type == DrawingReplayEventType.BEGIN } }
+        if (hasInk) {
+            ReplayAvailableImage(entry, replay, timeMs)
+        } else {
+            Box(Modifier.fillMaxWidth().aspectRatio(1f), contentAlignment = Alignment.Center) {
+                Text(stringResource(R.string.multiplayer_replay_empty))
+            }
+        }
+    }
+}
+
+@Composable
+private fun ReplayAvailableImage(entry: MultiplayerReplayEntry, replay: DrawingReplay, timeMs: Long) {
+    val recognizedAt = entry.recognitionTimeMs ?: replay.durationMs
+    Box {
+        MultiplayerReplayDrawing(replay, timeMs, Modifier.fillMaxWidth().aspectRatio(1f))
+        if (entry.isRecognized && timeMs >= recognizedAt) {
+            Surface(Modifier.align(Alignment.TopEnd), color = MaterialTheme.colorScheme.primaryContainer) {
+                Text(
+                    stringResource(R.string.multiplayer_replay_recognized),
+                    Modifier.padding(4.dp),
+                    style = MaterialTheme.typography.labelSmall,
+                )
+            }
+        }
+    }
+    if (replay.isIncomplete) {
+        Text(stringResource(R.string.multiplayer_replay_incomplete), style = MaterialTheme.typography.labelSmall)
+    }
+}
+
+@Composable
+private fun ReplayOutcome(entry: MultiplayerReplayEntry, showPoints: Boolean) {
+    Text(
+        stringResource(
+            if (entry.isRecognized) {
+                R.string.multiplayer_replay_recognized
+            } else {
+                R.string.multiplayer_replay_not_recognized
+            },
+        ),
+        style = MaterialTheme.typography.labelMedium,
+    )
+    if (entry.isRecognized && entry.recognitionTimeMs != null) {
+        Text(
+            stringResource(R.string.time_value, entry.recognitionTimeMs / MILLIS_PER_SECOND.toFloat()),
+            style = MaterialTheme.typography.bodySmall,
+        )
+    }
+    if (showPoints) {
+        Text(stringResource(R.string.points_label, entry.points), style = MaterialTheme.typography.bodySmall)
+    }
+}
+
+@Composable
+private fun ReplayDialog(
+    entry: MultiplayerReplayEntry,
+    timeMs: Long,
+    showPoints: Boolean,
+    playback: ReplayPlayback,
+    onDismiss: () -> Unit,
+) {
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(Modifier.fillMaxSize().padding(12.dp), shape = MaterialTheme.shapes.large) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(entry.name, style = MaterialTheme.typography.headlineSmall)
+                ReplayOutcome(entry, showPoints)
+                ReplayControls(playback)
+                entry.replay?.let { MultiplayerReplayDrawing(it, timeMs, Modifier.fillMaxWidth().weight(1f)) }
+                TextButton(
+                    onClick = onDismiss,
+                    modifier = Modifier.align(Alignment.End).testTag("multiplayer_replay_close"),
+                ) {
+                    Text(stringResource(R.string.close))
+                }
+            }
+        }
+    }
+}

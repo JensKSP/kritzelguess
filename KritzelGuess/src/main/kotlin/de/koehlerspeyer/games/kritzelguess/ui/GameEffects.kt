@@ -20,6 +20,7 @@ import androidx.core.content.edit
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import de.koehlerspeyer.games.kritzelguess.data.HighScoreEntry
 import de.koehlerspeyer.games.kritzelguess.data.HighScoreRepository
@@ -58,8 +59,24 @@ internal fun rememberHomePreferences(gameViewModel: GameViewModel): HomePreferen
 }
 
 @Composable
-internal fun GameMusicEffect(state: GameState, isMusicEnabled: Boolean) {
+internal fun rememberGameMusicEffect(
+    gameViewModel: GameViewModel,
+    state: GameState,
+    isMusicEnabled: Boolean,
+    isMultiplayerVisible: Boolean = false,
+): (String) -> Unit {
     val context = LocalContext.current
+    val networkState =
+        if (isMultiplayerVisible || state.isNetworkGame) {
+            val controller = rememberMultiplayerController(gameViewModel)
+            val lobby by controller.lobby.collectAsStateWithLifecycle()
+            val shared by controller.state.collectAsStateWithLifecycle()
+            Pair(first = lobby, second = shared.match)
+        } else {
+            null
+        }
+    val isLoopAllowed = networkState?.run { isSessionMusicAllowed(first) } ?: true
+    val sharedRound = networkState?.second
     // DisposableEffect owns this controller for the lifetime of the composition.
     @Suppress("MissingUseCall") val music = remember { GameMusicController(context) }
     DisposableEffect(music) { onDispose { music.close() } }
@@ -70,9 +87,13 @@ internal fun GameMusicEffect(state: GameState, isMusicEnabled: Boolean) {
         state.sessionId,
         state.roundResults.size,
         isMusicEnabled,
+        isLoopAllowed,
+        sharedRound?.phase,
+        sharedRound?.isPaused,
     ) {
-        music.update(state, isMusicEnabled)
+        music.update(state = state, enabled = isMusicEnabled, isLoopAllowed = isLoopAllowed, sharedRound = sharedRound)
     }
+    return { key -> music.announceConnectionDefeat(key = key, enabled = isMusicEnabled) }
 }
 
 internal data class GameScores(val current: List<HighScoreEntry>, val legacy: List<HighScoreEntry>)
@@ -87,7 +108,7 @@ internal fun rememberGameScores(state: GameState): GameScores {
     var handledSession by rememberSaveable { mutableLongStateOf(-1L) }
     val isFinished = state.phase == GamePhase.GameComplete || state.isAllYouCanDraw && state.areAllTurnsFinished
     LaunchedEffect(isFinished, state.sessionId) {
-        if (isFinished && state.sessionId != handledSession) {
+        if (!state.isNetworkGame && isFinished && state.sessionId != handledSession) {
             HighScoreTable.completedPlayerEntries(state).forEach { entry ->
                 if (HighScoreTable.qualifies(highScores, entry.score)) {
                     highScores = highScoreRepository.submit(entry.name, entry.score, entry.details)

@@ -63,6 +63,14 @@ internal fun DrawingCanvas(
                         screenHeight = size.height.toFloat(),
                         bounds = document.bounds(),
                     )
+                document.setViewportBounds(
+                    DrawingBounds(
+                        left = viewport.toLogicalX(0f),
+                        top = viewport.toLogicalY(0f),
+                        right = viewport.toLogicalX(size.width.toFloat()),
+                        bottom = viewport.toLogicalY(size.height.toFloat()),
+                    ),
+                )
             }
             .pointerInput(enabled, viewport) {
                 if (enabled) collectDrawingGestures(viewport, callbacks)

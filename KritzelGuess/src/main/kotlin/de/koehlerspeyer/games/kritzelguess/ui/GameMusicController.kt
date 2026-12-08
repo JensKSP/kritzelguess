@@ -11,9 +11,10 @@ import android.media.MediaPlayer
 import androidx.annotation.RawRes
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.AppRoute
-import de.koehlerspeyer.games.kritzelguess.game.GamePhase
 import de.koehlerspeyer.games.kritzelguess.game.GameState
 import de.koehlerspeyer.games.kritzelguess.game.RoundOutcome
+import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerMatchPhase
+import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerMatchState
 
 private const val AMBIENT_VOLUME = .32f
 private const val EVENT_VOLUME = .58f
@@ -29,41 +30,65 @@ internal class GameMusicController(context: Context) : AutoCloseable {
     private var loop: MediaPlayer? = null
     private var loopResource: Int? = null
     private var cue: MediaPlayer? = null
+    private var cueResource: Int? = null
     private var observedResult = ""
+    private var observedDefeat = ""
+    private var cueStarts = 0L
 
-    fun update(state: GameState, enabled: Boolean) {
+    internal val currentLoopResource: Int?
+        get() = loopResource
+
+    internal val currentCueResource: Int?
+        get() = cueResource
+
+    internal val cueStartCount: Long
+        get() = cueStarts
+
+    fun announceConnectionDefeat(key: String, enabled: Boolean) {
+        if (key == observedDefeat) return
+        observedDefeat = key
+        if (!enabled) return
+        claimExclusiveOwnership()
+        stopLoop()
+        playCue(R.raw.round_failure)
+    }
+
+    fun update(
+        state: GameState,
+        enabled: Boolean,
+        isLoopAllowed: Boolean = true,
+        sharedRound: MultiplayerMatchState? = null,
+    ) {
         claimExclusiveOwnership()
         val resultMarker = "${state.sessionId}:${state.roundResults.size}"
         val hasNewResult = state.roundResults.isNotEmpty() && resultMarker != observedResult
-        observedResult = resultMarker
 
-        if (!enabled || state.isPaused) {
+        val isPaused = state.isPaused || sharedRound?.isPaused == true
+        if (!enabled || isPaused) {
+            // Muting consumes existing results; a reconnect pause defers a new cue until resume.
+            if (!enabled) observedResult = resultMarker
             stopAll()
             return
         }
+        observedResult = resultMarker
+        val desiredLoop =
+            gameMusicTrack(state = state, isLoopAllowed = isLoopAllowed, sharedRound = sharedRound)?.resourceId
         if (state.route == AppRoute.Game && hasNewResult) {
-            stopLoop()
-            playCue(
-                if (state.roundResults.last().outcome == RoundOutcome.RECOGNIZED) {
-                    R.raw.round_success
-                } else {
-                    R.raw.round_failure
-                },
-            )
+            if (sharedRound?.phase == MultiplayerMatchPhase.DRAWING && desiredLoop != null) {
+                playLoop(desiredLoop)
+            } else {
+                stopLoop()
+            }
+            playCue(state.roundResults.last().outcome.cueResource)
             return
         }
-        val desiredLoop =
-            when {
-                state.route != AppRoute.Game || state.phase == GamePhase.WaitingToDraw -> R.raw.menu_music
-                state.phase == GamePhase.Drawing -> R.raw.gameplay_music
-                else -> null
-            }
+        // A shared loop can coexist with a local cue; changing shared phase must not truncate that cue.
         if (desiredLoop == null) stopLoop() else playLoop(desiredLoop)
     }
 
     private fun playLoop(@RawRes resource: Int) {
-        stopCue()
         if (loopResource == resource && loop != null) return
+        stopCue()
         stopLoop()
         loop =
             create(resource).also { player ->
@@ -78,10 +103,15 @@ internal class GameMusicController(context: Context) : AutoCloseable {
         stopCue()
         cue =
             create(resource).also { player ->
+                cueResource = resource
+                cueStarts++
                 player.setVolume(EVENT_VOLUME, EVENT_VOLUME)
                 player.setOnCompletionListener { completed ->
                     completed.release()
-                    if (cue === completed) cue = null
+                    if (cue === completed) {
+                        cue = null
+                        cueResource = null
+                    }
                 }
                 player.start()
             }
@@ -98,7 +128,10 @@ internal class GameMusicController(context: Context) : AutoCloseable {
                         loop = null
                         loopResource = null
                     }
-                    if (cue === failed) cue = null
+                    if (cue === failed) {
+                        cue = null
+                        cueResource = null
+                    }
                     true
                 }
             }
@@ -112,6 +145,7 @@ internal class GameMusicController(context: Context) : AutoCloseable {
     private fun stopCue() {
         cue?.stopAndRelease()
         cue = null
+        cueResource = null
     }
 
     private fun stopAll() {
@@ -126,13 +160,6 @@ internal class GameMusicController(context: Context) : AutoCloseable {
                 activeController = this
             }
         }
-
-    private fun MediaPlayer.stopAndRelease() {
-        setOnCompletionListener(null)
-        setOnErrorListener(null)
-        runCatching { if (isPlaying) stop() }
-        release()
-    }
 
     override fun close() =
         synchronized(ownershipLock) {
@@ -151,3 +178,20 @@ internal class GameMusicController(context: Context) : AutoCloseable {
         private var activeController: GameMusicController? = null
     }
 }
+
+private fun MediaPlayer.stopAndRelease() {
+    setOnCompletionListener(null)
+    setOnErrorListener(null)
+    runCatching { if (isPlaying) stop() }
+    release()
+}
+
+private val GameMusicTrack.resourceId: Int
+    get() =
+        when (this) {
+            GameMusicTrack.MENU -> R.raw.menu_music
+            GameMusicTrack.GAMEPLAY -> R.raw.gameplay_music
+        }
+
+private val RoundOutcome.cueResource: Int
+    get() = if (this == RoundOutcome.RECOGNIZED) R.raw.round_success else R.raw.round_failure

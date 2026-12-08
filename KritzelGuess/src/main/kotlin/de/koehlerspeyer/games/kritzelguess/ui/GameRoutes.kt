@@ -5,47 +5,86 @@
  */
 package de.koehlerspeyer.games.kritzelguess.ui
 
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import de.koehlerspeyer.games.kritzelguess.data.HighScoreEntry
 import de.koehlerspeyer.games.kritzelguess.game.AppRoute
-import de.koehlerspeyer.games.kritzelguess.game.GameState
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
 
-internal fun NavGraphBuilder.gameRoutes(
-    state: GameState,
+@Composable
+internal fun GameNavigationHost(
+    nav: NavHostController,
     gameViewModel: GameViewModel,
     highScores: List<HighScoreEntry>,
     preferences: HomePreferences,
     actions: AppActions,
 ) {
+    // NavHost caches its graph builder. Keep changing inputs in stable holders and
+    // read them inside each destination's composition, rather than capturing snapshots.
+    val currentViewModel = rememberUpdatedState(gameViewModel)
+    val currentHighScores = rememberUpdatedState(highScores)
+    val currentPreferences = rememberUpdatedState(preferences)
+    val currentActions = rememberUpdatedState(actions)
+    NavHost(nav, startDestination = AppRoute.Home.name, modifier = Modifier.safeDrawingPadding()) {
+        gameRoutes(
+            gameViewModel = currentViewModel,
+            highScores = currentHighScores,
+            preferences = currentPreferences,
+            actions = currentActions,
+        )
+    }
+}
+
+internal fun NavGraphBuilder.gameRoutes(
+    gameViewModel: State<GameViewModel>,
+    highScores: State<List<HighScoreEntry>>,
+    preferences: State<HomePreferences>,
+    actions: State<AppActions>,
+) {
     composable(AppRoute.Home.name) {
+        val viewModel by gameViewModel
+        val state by viewModel.state.collectAsStateWithLifecycle()
+        val currentActions by actions
         HomeScreen(
             state = state,
             actions =
                 HomeActions(
-                    onPlay = actions.onPlay,
-                    onHelp = gameViewModel::help,
-                    onAbout = gameViewModel::about,
-                    onHighScores = actions.onHighScores,
+                    onPlay = currentActions.onPlay,
+                    onHelp = viewModel::help,
+                    onAbout = viewModel::about,
+                    onHighScores = currentActions.onHighScores,
+                    onTogether = currentActions.onTogether,
                 ),
-            preferences = preferences,
+            preferences = preferences.value,
         )
     }
     composable(AppRoute.Help.name) {
-        HowToPlayScreen(isDemo = state.isDemo, isAllYouCanDraw = state.isAllYouCanDraw, onBack = gameViewModel::home)
+        val viewModel by gameViewModel
+        val state by viewModel.state.collectAsStateWithLifecycle()
+        HowToPlayScreen(isDemo = state.isDemo, isAllYouCanDraw = state.isAllYouCanDraw, onBack = viewModel::home)
     }
-    composable(AppRoute.About.name) { AboutScreen(gameViewModel::home) }
+    composable(AppRoute.About.name) { AboutScreen(gameViewModel.value::home) }
     composable(AppRoute.Game.name) {
+        val viewModel by gameViewModel
+        val currentActions by actions
         GameScreen(
-            viewModel = gameViewModel,
-            highScores = highScores,
-            autoAdvanceSeconds = preferences.autoAdvanceSeconds,
-            onReplay = actions.onPlay,
+            viewModel = viewModel,
+            highScores = highScores.value,
+            autoAdvanceSeconds = preferences.value.autoAdvanceSeconds,
+            onReplay = currentActions.onPlay,
             navigation =
                 GameNavigation(
-                    onExit = actions.onExit,
-                    onHighScores = actions.onHighScores,
+                    onExit = currentActions.onExit,
+                    onHighScores = currentActions.onHighScores,
                 ),
         )
     }

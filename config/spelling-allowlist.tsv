@@ -192,3 +192,14 @@ sv	HUNSPELL_RULE	Rittid	round_duration_setting
 sv	HUNSPELL_RULE	spårnings-SDK	privacy_policy
 sv	HUNSPELL_RULE	you	streak_help_setup
 sv	HUNSPELL_RULE	you	streak_leaderboard
+en	EN_SPECIFIC_CASE	Google Play services	mp_connection_unavailable
+en	EN_SPECIFIC_CASE	Google Play services	privacy_policy
+en	EN_SPECIFIC_CASE	Google Play services	store/full-description.txt
+de	GERMAN_SPELLER_RULE	Google-Nearby-Diagnose	privacy_policy
+de	GERMAN_SPELLER_RULE	Nearby	privacy_policy
+de	GERMAN_SPELLER_RULE	Google-Nearby-Diagnosen	store/full-description.txt
+sv	HUNSPELL_RULE	Nearby-diagnostik	privacy_policy
+sv	HUNSPELL_RULE	Nearby	privacy_policy
+sv	HUNSPELL_RULE	Play-tjänster	privacy_policy
+es	DE_TILDE	de	multiplayer_replay_expand
+sv	HUNSPELL_RULE	Play-tjänster	mp_connection_unavailable

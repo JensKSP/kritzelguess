@@ -32,6 +32,8 @@ internal class DrawingDocument(private val brushWidth: Float = 24f) {
     var editEpoch: Long = 0
         private set
 
+    internal val replayCapture = DrawingReplayCapture(brushWidth) { changed(inkChanged = false) }
+
     val hasActiveStroke
         get() = active.isNotEmpty()
 
@@ -49,6 +51,7 @@ internal class DrawingDocument(private val brushWidth: Float = 24f) {
     fun begin(x: Float, y: Float, time: Long): Boolean {
         if (hasActiveStroke || !x.isFinite() || !y.isFinite()) return false
         active.add(StrokePoint(x = x, y = y, timestampMs = time))
+        replayCapture.recorder?.begin(x = x, y = y)
         changed()
         return true
     }
@@ -60,6 +63,7 @@ internal class DrawingDocument(private val brushWidth: Float = 24f) {
             false
         } else {
             active.add(StrokePoint(x = x, y = y, timestampMs = time))
+            replayCapture.recorder?.point(x = x, y = y)
             changed()
             true
         }
@@ -70,12 +74,14 @@ internal class DrawingDocument(private val brushWidth: Float = 24f) {
         if (!hasActiveStroke) return
         completed.add(Stroke(active.toList(), brushWidth))
         active.clear()
+        replayCapture.recorder?.end()
         changed(inkChanged = false)
     }
 
     fun undo(): Boolean {
         if (!isUndoAvailable) return false
         completed.removeAt(completed.lastIndex)
+        replayCapture.recorder?.undo()
         invalidate()
         return true
     }
@@ -83,11 +89,13 @@ internal class DrawingDocument(private val brushWidth: Float = 24f) {
     fun clear(): Boolean {
         if (hasActiveStroke) return false
         completed.clear()
+        replayCapture.recorder?.clear()
         invalidate()
         return true
     }
 
     fun reset() {
+        stopRecording()
         active.clear()
         completed.clear()
         invalidate()
