@@ -1,23 +1,52 @@
-name: Nightly
+name: Android releases
+run-name: ${{ inputs.release_tag && format('Release {0}', inputs.release_tag) || format('Nightly {0}', github.run_number) }}
 on:
   schedule:
     - cron: '17 2 * * *'
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Stable vMAJOR.MINOR.PATCH tag (leave empty for a nightly)
+        type: string
+      release_sha:
+        description: Expected tag object or commit from the tag push
+        type: string
 permissions:
   contents: read
 concurrency:
-  group: nightly-${{ github.ref }}
+  group: android-release-${{ inputs.release_tag || github.ref }}
   cancel-in-progress: false
 
 jobs:
+  prepare:
+    if: github.ref == 'refs/heads/main' || (github.event_name == 'workflow_dispatch' && !inputs.release_tag)
+    runs-on: ubuntu-24.04
+    outputs:
+      source: ${{ steps.revision.outputs.source }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: revision
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          RELEASE_SHA: ${{ inputs.release_sha }}
+        run: python3 .github/scripts/release_metadata.py source
+
   quality:
+    needs: prepare
     uses: ./.github/workflows/quality.yml
+    with:
+      source_sha: ${{ needs.prepare.outputs.source }}
+      source_ref: ${{ inputs.release_tag && format('refs/tags/{0}', inputs.release_tag) || github.ref }}
     permissions:
       contents: read
       security-events: write
 
   secrets-scan:
-    name: Nightly Gitleaks scan
+    needs: prepare
+    name: Gitleaks scan
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -25,28 +54,58 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          ref: ${{ needs.prepare.outputs.source }}
           persist-credentials: false
       - uses: ./.github/actions/gitleaks
 
   check:
-    name: Nightly Android check
+    needs: prepare
+    name: Android release build and checks
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     outputs:
       artifact: ${{ steps.unsigned.outputs.artifact-id }}
+      prefix: ${{ steps.meta.outputs.prefix }}
+      tag: ${{ steps.meta.outputs.tag }}
+      title: ${{ steps.meta.outputs.title }}
+      notes: ${{ steps.notes.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
+      - id: meta
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          RELEASE_SHA: ${{ needs.prepare.outputs.source }}
+        run: python3 .github/scripts/release_metadata.py
+      - id: notes
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-notes-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/release-notes.md
+            ${{ runner.temp }}/version.json
+          if-no-files-found: error
+          retention-days: 2
+      - name: Check out the selected release source
+        env:
+          SOURCE_SHA: ${{ needs.prepare.outputs.source }}
+        run: python3 .github/scripts/release_metadata.py checkout
       - uses: ./.github/actions/android
       - name: Check and build the unsigned release
         env:
-          BUILD_NUMBER: ${{ github.run_number }}
+          VERSION_NAME: ${{ steps.meta.outputs.version_name }}
+          VERSION_CODE: ${{ steps.meta.outputs.version_code }}
         run: |
           sdkmanager "ndk;28.2.13676358"
           ./gradlew checkSourceFileSize :KritzelGuess:detekt check :KritzelGuess:assembleRelease \
-            -PstandaloneApks=true -PdistributionVersionCode="$(($(date -u +%s) / 60))" -PnightlyNumber="$BUILD_NUMBER"
+            -PstandaloneApks=true -PdistributionVersionCode="$VERSION_CODE" -PdistributionVersionName="$VERSION_NAME"
+          for apk in KritzelGuess/build/outputs/apk/release/*.apk; do
+            [[ $(apkanalyzer manifest version-name "$apk") == "$VERSION_NAME" ]]
+            [[ $(apkanalyzer manifest version-code "$apk") == "$VERSION_CODE" ]]
+          done
           python3 tools/check_standalone_apks.py KritzelGuess/build/outputs/apk/release
       - id: unsigned
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -58,13 +117,15 @@ jobs:
           retention-days: 2
 
   device:
-    name: Nightly Android device tests
+    needs: prepare
+    name: Android device tests
     if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ needs.prepare.outputs.source }}
           persist-credentials: false
       - uses: ./.github/actions/android
       - name: Run instrumentation on Android 16
@@ -106,7 +167,7 @@ jobs:
 
   sign:
     name: Sign and verify APK
-    needs: [check, device, secrets-scan, quality]
+    needs: [prepare, check, device, secrets-scan, quality]
     runs-on: ubuntu-24.04
     environment: nightly-signing
     outputs:
@@ -118,10 +179,16 @@ jobs:
           artifact-ids: ${{ needs.check.outputs.artifact }}
           merge-multiple: true
           path: unsigned
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.check.outputs.notes }}
+          merge-multiple: true
+          path: metadata
       - name: Sign with the release identity
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          APK_PREFIX: ${{ needs.check.outputs.prefix }}
           EXPECTED_SHA256: ${{ vars.ANDROID_CERT_SHA256 }}
         run: |
           set -euo pipefail
@@ -133,7 +200,7 @@ jobs:
           signer=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -1)
           mkdir release
           for suffix in "" -arm64-v8a -armeabi-v7a -x86 -x86_64; do
-            output="release/KritzelGuess-nightly$suffix.apk"
+            output="release/${APK_PREFIX}${suffix:--universal}.apk"
             "$signer" sign --ks "$keydir/release.p12" --ks-key-alias kritzelguess-release \
               --ks-pass env:KEYSTORE_PASSWORD --v4-signing-enabled false \
               --out "$output" "unsigned/KritzelGuess-release$suffix.apk"
@@ -149,8 +216,9 @@ jobs:
             fi
           done
           unset KEYSTORE_PASSWORD
+          cp metadata/version.json release/
           cd release
-          sha256sum ./*.apk > SHA256SUMS
+          sha256sum ./*.apk version.json > SHA256SUMS
       - id: signed
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -161,8 +229,8 @@ jobs:
           retention-days: 2
 
   publish:
-    name: Publish nightly prerelease
-    needs: sign
+    name: Publish verified release
+    needs: [prepare, check, sign]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -173,16 +241,28 @@ jobs:
           artifact-ids: ${{ needs.sign.outputs.artifact }}
           merge-multiple: true
           path: release
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.check.outputs.notes }}
+          merge-multiple: true
+          path: notes
       - name: Publish verified files
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          SOURCE: ${{ needs.prepare.outputs.source }}
+          TITLE: ${{ needs.check.outputs.title }}
+          TAG: ${{ needs.check.outputs.tag }}
         run: |
           set -euo pipefail
           cd release
           sha256sum --check SHA256SUMS
-          tag="nightly-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT"
-          gh release create "$tag" ./*.apk SHA256SUMS \
-            --target "$GITHUB_SHA" --prerelease --latest=false \
-            --title "Nightly $(date -u +%F) (#$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT)" \
-            --notes "Android 12+. For a Galaxy S25 or another ARM64 device, download KritzelGuess-nightly-arm64-v8a.apk. KritzelGuess-nightly.apk supports all four architectures. Built from $GITHUB_SHA. [Build and tests]($GITHUB_SERVER_URL/$GH_REPO/actions/runs/$GITHUB_RUN_ID)."
+          if [[ -n "$RELEASE_TAG" ]]; then
+            [[ $(gh api "repos/$GH_REPO/commits/$TAG" --jq .sha) == "$SOURCE" ]]
+            flags=(--verify-tag)
+          else
+            flags=(--prerelease --latest=false)
+          fi
+          gh release create "$TAG" ./*.apk SHA256SUMS version.json --target "$SOURCE" "${flags[@]}" \
+            --title "$TITLE" --notes-file ../notes/release-notes.md

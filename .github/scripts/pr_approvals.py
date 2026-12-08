@@ -12,8 +12,8 @@ CODERABBIT_BOT = 136622811
 ACTIONS_APP = 15368
 CODERABBIT_APP = 347564
 GATE = "PR approval policy"
-ANDROID_CHECKS = {
-    "Android PR check", "Gitleaks PR scan", "quality / Translations and spelling",
+CI_CHECKS = {
+    "Commit messages", "Android PR check", "Gitleaks PR scan", "quality / Translations and spelling",
     "quality / CodeQL (java-kotlin)", "quality / CodeQL (python)", "quality / CodeQL (actions)",
 }
 
@@ -57,7 +57,7 @@ def missing_approvals(pr, repo_id, reviews):
 
 def branch_protects_merge(branch):
     checks = branch.get("protection", {}).get("required_status_checks", {}).get("checks", [])
-    required = {(name, ACTIONS_APP) for name in ANDROID_CHECKS | {GATE}}
+    required = {(name, ACTIONS_APP) for name in CI_CHECKS | {GATE}}
     required.add(("CodeRabbit", CODERABBIT_APP))
     return branch.get("protected", False) and required <= {(c["context"], c["app_id"]) for c in checks}
 

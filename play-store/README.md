@@ -46,7 +46,7 @@ For a fresh checkout:
 3. Restore `.signing/` and `keystore.properties` from your secure backup. The signing
    file's `storeFile` path is relative to the repository root. Do not generate a new
    upload key for an app that already uses the existing key in Play Console.
-4. Run the command below from the repository root.
+4. Check out the published stable tag in a clean worktree and run the command below. The helper downloads its `version.json` with GitHub CLI. For an offline build, point `KRITZELGUESS_RELEASE_VERSION_FILE` at the saved file. The APK and AAB use the same version name and code as the GitHub release.
 
 All app sources, model/audio/font assets, example doodles, store screenshots and
 release tools are tracked in Git. The large soundtrack working files under

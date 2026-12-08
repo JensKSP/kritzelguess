@@ -5,9 +5,30 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+version_dir=$(mktemp -d)
+trap 'rm -rf "$version_dir"' EXIT
+version_file=${KRITZELGUESS_RELEASE_VERSION_FILE:-}
+if [[ -z "$version_file" ]]; then
+  tag=$(python3 .github/scripts/android_version.py play-tag)
+  gh release download "$tag" --repo JensKSP/kritzelguess --pattern version.json --dir "$version_dir"
+  version_file="$version_dir/version.json"
+fi
+android_version=$(python3 .github/scripts/android_version.py play-version "$version_file")
+read -r version_name version_code <<< "$android_version"
+
 python3 tools/build_store_assets.py
-bash gradlew checkSourceFileSize check :KritzelGuess:assembleRelease :KritzelGuess:bundleRelease
+bash gradlew checkSourceFileSize check :KritzelGuess:assembleRelease :KritzelGuess:bundleRelease \
+  "-PdistributionVersionName=$version_name" "-PdistributionVersionCode=$version_code"
 python3 tools/verify_play_release.py
+python3 - "$version_file" <<'PY_VERSION'
+import json
+import sys
+from pathlib import Path
+expected = json.loads(Path(sys.argv[1]).read_text())
+manifest = json.loads(Path("build/play-release-checks.json").read_text())
+if manifest["versionName"] != expected["versionName"] or int(manifest["versionCode"]) != expected["versionCode"]:
+    raise SystemExit("Play bundle version differs from the published release")
+PY_VERSION
 python3 - <<'PY'
 import hashlib
 import json

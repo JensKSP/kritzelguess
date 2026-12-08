@@ -181,6 +181,14 @@ fun gitValue(vararg arguments: String, fallback: String): Provider<String> =
         .asText
         .map { it.trim().ifEmpty { fallback } }
 
+val firstReleaseVersion = providers.gradleProperty("initialReleaseVersion").get()
+val localVersionBase =
+    gitValue("tag", "--merged", "HEAD", "--sort=-version:refname", "--list", "v*.*.*", fallback = "").map { tags ->
+        tags
+            .lineSequence()
+            .firstOrNull { it.matches(Regex("""v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)""")) }
+            ?.removePrefix("v") ?: firstReleaseVersion
+    }
 val gitCommitValue = gitValue("rev-parse", "HEAD", fallback = "unknown")
 val gitBranchValue =
     gitValue("rev-parse", "--abbrev-ref", "HEAD", fallback = "unknown").map { if (it == "HEAD") "detached" else it }
@@ -264,8 +272,22 @@ android {
         applicationId = "de.koehlerspeyer.games.kritzelguess"
         minSdk = 31
         targetSdk = 37
-        versionCode = providers.gradleProperty("distributionVersionCode").map(String::toInt).getOrElse(6)
-        versionName = "1.0.0" + providers.gradleProperty("nightlyNumber").map { "-nightly.$it" }.getOrElse("")
+        versionCode =
+            providers
+                .gradleProperty("distributionVersionCode")
+                .orElse(gitValue("rev-list", "--count", "HEAD", fallback = "1"))
+                .get()
+                .toInt()
+                .also { require(it in 1..2_100_000_000) { "Android versionCode is outside the Play range." } }
+        versionName =
+            providers
+                .gradleProperty("distributionVersionName")
+                .orElse(
+                    localVersionBase.map { base ->
+                        base + providers.gradleProperty("nightlyNumber").map { "-nightly.$it" }.getOrElse("-dev")
+                    },
+                )
+                .get()
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

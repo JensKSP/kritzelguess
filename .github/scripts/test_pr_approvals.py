@@ -43,7 +43,7 @@ class ApprovalPolicyTest(unittest.TestCase):
         self.assertFalse(policy.missing_approvals(pr, 42, reviews))
 
     def test_missing_or_unpinned_required_checks_disable_auto_merge(self):
-        checks = [{"context": n, "app_id": policy.ACTIONS_APP} for n in policy.ANDROID_CHECKS | {policy.GATE}]
+        checks = [{"context": n, "app_id": policy.ACTIONS_APP} for n in policy.CI_CHECKS | {policy.GATE}]
         branch = {"protected": True, "protection": {"required_status_checks": {"checks": checks}}}
         self.assertFalse(policy.branch_protects_merge(branch))
         checks.append({"context": "CodeRabbit", "app_id": policy.ACTIONS_APP})
