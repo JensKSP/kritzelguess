@@ -2,16 +2,16 @@
 <!-- Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
 SPDX-License-Identifier: MIT -->
 <resources>
-    <string name="multiplayer_replay_title">本轮回放</string>
+    <string name="multiplayer_replay_title">回放</string>
     <string name="multiplayer_replay_pause">暂停</string>
     <string name="multiplayer_replay_play">播放</string>
-    <string name="multiplayer_replay_restart">从头播放</string>
-    <string name="multiplayer_replay_canvas">绘画过程延时回放</string>
+    <string name="multiplayer_replay_restart">重播</string>
+    <string name="multiplayer_replay_canvas">绘画过程回放</string>
     <string name="multiplayer_replay_expand">打开%1$s的画作</string>
-    <string name="multiplayer_replay_loading">正在加载画作…</string>
+    <string name="multiplayer_replay_loading">加载中…</string>
     <string name="multiplayer_replay_unavailable">画作不可用</string>
-    <string name="multiplayer_replay_incomplete">回放不完整</string>
+    <string name="multiplayer_replay_incomplete">不完整</string>
     <string name="multiplayer_replay_recognized">已识别</string>
     <string name="multiplayer_replay_not_recognized">未识别</string>
-    <string name="multiplayer_replay_empty">未绘画</string>
+    <string name="multiplayer_replay_empty">什么都没画</string>
 </resources>

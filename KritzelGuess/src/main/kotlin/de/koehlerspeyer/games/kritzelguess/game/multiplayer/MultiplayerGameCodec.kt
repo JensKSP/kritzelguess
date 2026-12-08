@@ -8,6 +8,7 @@ package de.koehlerspeyer.games.kritzelguess.game.multiplayer
 import de.koehlerspeyer.games.kritzelguess.game.GameFormat
 import de.koehlerspeyer.games.kritzelguess.game.GameMode
 import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
+import de.koehlerspeyer.games.kritzelguess.multiplayer.PlayerSymbol
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.DataInputStream
@@ -18,7 +19,7 @@ import java.io.IOException
 @Suppress("TooManyFunctions") // One versioned wire schema keeps paired readers and writers together.
 internal object MultiplayerGameCodec {
     private const val STATE_FRAME = 3
-    private const val VERSION = 2
+    private const val VERSION = 3
     private const val MAX_BYTES = 30 * 1024
     private const val MAX_STRING_BYTES = 512
 
@@ -51,6 +52,7 @@ internal object MultiplayerGameCodec {
                 writeInt(player.completedRounds)
                 writeInt(player.eliminatedRound ?: -1)
                 writeBoolean(player.isForfeited)
+                writeByte(player.symbol.ordinal)
             }
             writeBoolean(state.round != null)
             state.round?.let { round(it) }
@@ -90,6 +92,7 @@ internal object MultiplayerGameCodec {
                         completedRounds = completed,
                         eliminatedRound = eliminated.takeIf { it > 0 },
                         isForfeited = readBoolean(),
+                        symbol = enumValue<PlayerSymbol>(),
                     )
                 }
             require(players.map { it.id }.distinct().size == players.size)

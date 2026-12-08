@@ -29,6 +29,7 @@ class LobbyWireTest {
                     playerId = player,
                     targetSessionId = target,
                     isReconnect = true,
+                    symbol = PlayerSymbol.STAG,
                 ),
             )
         val decoded = requireNotNull(LobbyWire.endpoint(encoded))
@@ -37,6 +38,7 @@ class LobbyWireTest {
         assertEquals(target, decoded.targetSessionId)
         assertTrue(decoded.isReconnect)
         assertEquals("Drawing tablet", decoded.name)
+        assertEquals(PlayerSymbol.STAG, decoded.symbol)
         assertTrue(encoded.size <= 128)
     }
 
@@ -113,13 +115,45 @@ class LobbyWireTest {
         val encoded =
             LobbyWire.packet(LobbyWire.ROSTER) {
                 writeByte(2)
-                repeat(2) {
+                repeat(2) { seat ->
                     with(LobbyWire) { uuid(player) }
                     writeUTF("Player")
                     writeBoolean(true)
+                    writeByte(seat)
                 }
             }
         assertFalse(LobbyWire.parse(encoded) { _, input -> with(LobbyWire) { input.players() } })
+    }
+
+    @Test
+    fun rosterKeepsSymbols() {
+        val players =
+            listOf(
+                LobbyPlayer(id = player, name = "Anna", symbol = PlayerSymbol.EDELWEISS),
+                LobbyPlayer(id = target, name = "Ben", isConnected = false, symbol = PlayerSymbol.HAT),
+            )
+        val encoded = LobbyWire.packet(LobbyWire.ROSTER) { with(LobbyWire) { players(players) } }
+        assertTrue(LobbyWire.parse(encoded) { _, input -> assertEquals(players, with(LobbyWire) { input.players() }) })
+    }
+
+    @Test
+    fun rejectSharedOrUnknownSymbols() {
+        fun roster(first: Int, second: Int) =
+            LobbyWire.packet(LobbyWire.ROSTER) {
+                writeByte(2)
+                listOf(player to first, target to second).forEach { (id, symbol) ->
+                    with(LobbyWire) { uuid(id) }
+                    writeUTF("Player")
+                    writeBoolean(true)
+                    writeByte(symbol)
+                }
+            }
+        val parse = { encoded: ByteArray ->
+            LobbyWire.parse(encoded) { _, input -> with(LobbyWire) { input.players() } }
+        }
+        assertTrue(parse(roster(first = 0, second = 1)))
+        assertFalse(parse(roster(first = 2, second = 2)))
+        assertFalse(parse(roster(first = 0, second = PlayerSymbol.entries.size)))
     }
 
     @Test

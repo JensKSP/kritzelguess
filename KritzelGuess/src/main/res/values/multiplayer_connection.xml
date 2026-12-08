@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright (c) 2026 Jens Köhler. SPDX-License-Identifier: MIT -->
 <resources>
-    <string name="mp_connection_unavailable">Google Play services are unavailable on this device.</string>
-    <string name="mp_connection_permissions">Allow nearby-device permissions to find local games.</string>
-    <string name="mp_connection_failed">The local connection failed. Check Bluetooth and Wi-Fi, then retry.</string>
-    <string name="mp_connection_removed">You were removed from the lobby.</string>
+    <string name="mp_connection_unavailable">Needs Google Play services.</string>
+    <string name="mp_connection_permissions">Allow access to nearby devices to find games.</string>
+    <string name="mp_connection_failed">Couldn’t connect. Check Bluetooth and Wi-Fi.</string>
+    <string name="mp_connection_removed">The host removed you.</string>
     <string name="mp_connection_closed">The host closed the lobby.</string>
-    <string name="mp_connection_lost">The host connection was lost.</string>
-    <string name="mp_connection_full">This lobby cannot accept a player: it is full, playing, or declined the request.</string>
-    <string name="mp_connection_cancelled">The connection was cancelled.</string>
-    <string name="mp_connection_rejected">The connection was not accepted.</string>
-    <string name="mp_connection_channel">Local multiplayer</string>
+    <string name="mp_connection_lost">Lost connection to the host.</string>
+    <string name="mp_connection_full">The lobby is full, already playing or declined your request.</string>
+    <string name="mp_connection_cancelled">Connection cancelled.</string>
+    <string name="mp_connection_rejected">Connection declined.</string>
+    <string name="mp_connection_channel">Play together</string>
     <string name="mp_connection_notification_title">Playing together nearby</string>
-    <string name="mp_connection_notification_body">Keep your local game connected.</string>
+    <string name="mp_connection_notification_body">Keeps your game connected.</string>
     <string name="mp_connection_leave">Leave game</string>
-    <string name="mp_connection_service_failed">The connection service could not start. Return to the app and retry.</string>
+    <string name="mp_connection_service_failed">Couldn’t start the connection. Open the app and try again.</string>
 </resources>

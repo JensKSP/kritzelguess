@@ -14,6 +14,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import de.koehlerspeyer.games.kritzelguess.game.GameMode
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerRound
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerViewModel
+import de.koehlerspeyer.games.kritzelguess.multiplayer.NearbyLimits
 import java.io.File
 import org.json.JSONArray
 import org.json.JSONObject
@@ -41,8 +42,8 @@ internal class LocalPartyConfig(args: Bundle) {
     val isVictim = role in victimRoles
     val isSpectator = role == spectatorRole
     val isSurvival = scenario in setOf("spectator", "normal-survival", "host-elimination")
-    val lobbyName = "Party-$runId-$role"
-    val hostLobbyName = "Party-$runId-host"
+    // A lobby carries its host's name, so the run ID in every name keeps this run apart from older lobbies.
+    val hostLobbyName = name("host")
 
     init {
         require(participantCount in MIN_PLAYERS..MAX_PLAYERS)
@@ -55,7 +56,7 @@ internal class LocalPartyConfig(args: Bundle) {
         check(InstrumentationRegistry.getInstrumentation().targetContext.packageName.endsWith(".qa"))
     }
 
-    fun name(peer: String = role): String = "E2E $peer"
+    fun name(peer: String = role): String = "$peer-$runId".take(NearbyLimits.NICKNAME_CHARACTERS)
 
     companion object {
         const val MIN_PLAYERS = 2
@@ -83,7 +84,6 @@ internal class LocalPartyJournal(
 ) {
     private val directory = File(InstrumentationRegistry.getInstrumentation().targetContext.filesDir, "e2e")
     private val milestones = linkedSetOf<String>()
-    private val codes = JSONObject()
     private val rounds = JSONArray()
     private var transportCount = 0
 
@@ -93,19 +93,10 @@ internal class LocalPartyJournal(
 
     fun marker(name: String): File = File(directory, "${config.prefix}-$name")
 
-    fun verification(peer: String, code: String) {
-        codes.put(peer, code)
-        publish("verification_$peer")
-    }
-
     fun publish(stage: String, extra: JSONObject = JSONObject()) {
         milestones += stage
         val data =
-            snapshot()
-                .put("stage", stage)
-                .put("milestones", JSONArray(milestones.toList()))
-                .put("verificationCodes", codes)
-                .put("rounds", rounds)
+            snapshot().put("stage", stage).put("milestones", JSONArray(milestones.toList())).put("rounds", rounds)
         extra.keys().forEach { key -> data.put(key, extra.get(key)) }
         val encoded = data.toString()
         val temporary = File(directory, "${config.prefix}-${config.role}.tmp")

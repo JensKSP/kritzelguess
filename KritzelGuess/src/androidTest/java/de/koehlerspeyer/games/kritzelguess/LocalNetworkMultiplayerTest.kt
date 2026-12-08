@@ -111,28 +111,27 @@ class LocalNetworkMultiplayerTest {
             controller = ViewModelProvider(compose.activity).get("nearby-multiplayer", MultiplayerViewModel::class.java)
             model().lobby.value.role == LobbyRole.ALONE
         }
-        replace(tag = "multiplayer_nickname", value = if (config.isHost) "E2E host" else "E2E guest")
-        replace(tag = "multiplayer_lobby_name", value = config.lobbyName)
-        assertEquals(config.lobbyName, model().lobby.value.lobbyName)
+        replace(tag = "multiplayer_nickname", value = config.name())
+        assertEquals(config.name(), model().lobby.value.lobbyName)
         journal.publish("lobby_created")
         journal.screenshot("lobby")
     }
 
     private fun joinAndVerify() {
-        if (!config.isHost) {
+        if (config.isHost) {
+            // The guest chose this lobby by tapping Join; only the host decides, by the guest's name.
+            await("join request", VERIFY_TIMEOUT_MS) {
+                model().lobby.value.verification?.name == config.name("guest")
+            }
+            compose.onNodeWithTag("multiplayer_join_request").assertExists()
+            click("multiplayer_confirm", scroll = false)
+        } else {
             await("host discovery", LOBBY_TIMEOUT_MS) {
                 model().lobby.value.lobbies.any { it.name == config.hostLobbyName }
             }
             val found = model().lobby.value.lobbies.first { it.name == config.hostLobbyName }
             click("join_${found.id}")
         }
-        await("verification", VERIFY_TIMEOUT_MS) { model().lobby.value.verification != null }
-        val code = checkNotNull(model().lobby.value.verification).code
-        compose.onNodeWithText(compose.activity.getString(R.string.mp_verification_code, code)).assertExists()
-        journal.publish("verification", JSONObject().put("verificationCode", code))
-        // The host-side runner reads BOTH displayed codes and creates this marker only if equal.
-        await("cross-device code comparison", VERIFY_TIMEOUT_MS) { journal.marker("confirm").readTextOrNull() == code }
-        click("multiplayer_confirm", scroll = false)
         await("confirmed membership", LOBBY_TIMEOUT_MS) {
             val lobby = model().lobby.value
             lobby.players.size == 2 &&
@@ -147,9 +146,11 @@ class LocalNetworkMultiplayerTest {
     private fun configureAndStart() {
         if (config.isHost) {
             val format = if (config.isSurvival) R.string.all_you_can_draw else R.string.points_challenge
+            compose.onNodeWithTag("multiplayer_settings_edit").performScrollTo().performClick()
             clickText(compose.activity.getString(format))
             clickText(compose.activity.getString(R.string.mode_easy))
             clickText(compose.activity.getString(R.string.seconds_short, ROUND_SECONDS))
+            compose.onNodeWithTag("multiplayer_settings_done").performScrollTo().performClick()
         }
         await("settings synchronization", LOBBY_TIMEOUT_MS) {
             val settings = model().state.value.settings
@@ -276,7 +277,8 @@ class LocalNetworkMultiplayerTest {
         if (expected == 0) {
             assertTrue(round.isExampleShown)
             compose.onNodeWithTag("expected_doodle").assertExists()
-            compose.onNodeWithTag("multiplayer_replay_grid").assertDoesNotExist()
+            // Everyone's time-lapse stays next to the example.
+            compose.onNodeWithTag("multiplayer_replay_grid").assertExists()
         } else {
             assertFalse(round.isExampleShown)
             val hostId = checkNotNull(model().lobby.value.hostId)

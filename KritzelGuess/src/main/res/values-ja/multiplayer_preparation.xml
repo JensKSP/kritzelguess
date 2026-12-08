@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="mp_preparation_timeout">ラウンドの準備に時間がかかっています。再試行するか、ロビーに戻ってください。</string>
-    <string name="mp_recovery_restart">開始中に接続が変更されました。このラウンドを全員でやり直します。</string>
+    <string name="mp_preparation_timeout">時間がかかりすぎています。</string>
+    <string name="mp_recovery_restart">接続が変わりました。ラウンドをやり直します。</string>
 </resources>

@@ -55,26 +55,37 @@ for other lobbies at the same time. There is no separate Create lobby step.
 
 The initial screen contains:
 
-1. The editable name of the user's own lobby.
-2. The user's nickname and a short explanation of local, account-free play.
+1. The user's nickname and a short explanation of local, account-free play.
+2. The resulting lobby name, for example "Mia’s lobby".
 3. Nearby lobbies, with lobby name, last-known availability and join action.
 4. Search, permission and connection status, plus a way to leave multiplayer.
 
-The default lobby name uses an available user-visible device or Bluetooth name,
-falling back to the device model. Reading the name must not introduce an additional
-permission solely for naming. A user-entered name overrides the default and is
-remembered locally. Proposed limit: 32 grapheme clusters and 64 UTF-8 bytes for a
-lobby name; nicknames retain the existing 16-character limit. Never cut a grapheme
-or UTF-8 sequence. Empty input restores the suggested name. Compute the name after
-the required radio permissions are granted; if unavailable, use the model name.
-Names are presentation only: unique session and player identifiers distinguish
-identical device names. Duplicate visible lobby names receive a short suffix.
+The nickname is the same saved name as Player 1 in solo and pass-and-play games;
+editing it in either place changes both. Without a saved name it is the localized
+"Player 1". A lobby has no name of its own: it carries its host's nickname, and each
+device shows it in its own language, for example "Mia’s lobby". The app reads no
+device or Bluetooth name. Nicknames keep the 16-character limit, 64 UTF-8 bytes on
+the wire, and never cut a grapheme or UTF-8 sequence. Names are presentation only:
+the random session ID, never shown, identifies a lobby for discovery and joining,
+and player IDs identify players, so identical names stay distinct.
 Duplicate nicknames receive a visible slot suffix in player lists and reveal cards.
-Rename while alone; once guests connect, keep the advertised name stable until the
-group returns to an unconnected lobby. Live occupancy is authoritative at admission,
+The nickname can change while alone; a new advertisement follows once typing pauses.
+Once guests connect, the advertised name stays stable until the group returns to an
+unconnected lobby. Live occupancy is authoritative at admission,
 not in cached discovery entries; a discovered lobby may already be full or playing.
 
-Entering this screen intentionally makes the chosen lobby name discoverable.
+Every player wears a Bavarian symbol with their initial on it: Trachtenhut,
+Zapfhahn, Brezn, Maßkrug, Lebkuchenherz, Edelweiß, Hirsch or Maibaum. No two
+players in a lobby share one. The device saves the player's choice and sends it
+with the advertisement and the join request. The host keeps it when it is free and
+otherwise hands out the first free symbol, so a joining player never takes one
+from someone already in the lobby. Players can change their symbol in the lobby but
+not during a match. The picker locks symbols other players wear. A guest's change goes through
+the host, who checks it again, so two players picking the same symbol at once
+cannot both get it. Like the name, the advertised symbol stays stable while guests
+are connected.
+
+Entering this screen intentionally makes the nickname discoverable as the lobby name.
 Discovery and advertising stop when leaving multiplayer. If permissions or radio
 availability prevent advertising, show a recoverable status instead of claiming
 that the lobby is available. Request permissions only when entering multiplayer.
@@ -107,17 +118,18 @@ Proposed details:
   request and explain the selected lobby to both.
   Other competing invitations are rejected. A pending attempt reserves capacity,
   expires after 30 seconds, and becomes a player only after verified admission.
-- Use Nearby's connection verification code to confirm the intended devices;
-  both users confirm their first connection. This is a proposed verification step,
-  not an account or separate lobby-creation step. Cancel pending admissions
-  atomically on Start or when capacity is exhausted.
+- A guest chooses the lobby by tapping Join and is not asked again. The host sees
+  "Mia wants to join" and lets the player in or declines; no code is shown on
+  either device. Reconnects skip this request because they prove themselves with
+  their secret. Cancel pending admissions atomically on Start or when capacity is
+  exhausted.
 - When an outgoing join fails, restore the user's own lobby and discovery.
 - If a host becomes alone again before a match, restore discovery and the initial
   screen. A guest who leaves creates their own fresh lobby and resumes discovery.
 - Removing a player immediately revokes their reconnect credential. Send the reason,
   wait for acknowledgment or at most one second, then disconnect. Reject automatic
   reconnects even when the removal message was lost. A deliberate fresh join needs
-  code confirmation and a new credential; removal is not a permanent ban.
+  host approval and a new credential; removal is not a permanent ban.
 - Leaving as host closes the lobby for everyone. Confirm this action when guests
   are present. Guests return to the initial multiplayer screen with an explanation.
 - Full lobbies and running matches reject new members but keep host advertising
@@ -353,7 +365,7 @@ regardless of drawing role. There is no host election, takeover or extra grace.
 
 A kick or voluntary departure is distinct from a recoverable disconnect. Kicked
 or forfeited identities are not automatically reconnected. A deliberate fresh
-join is possible only in an open lobby and requires verification again. Forfeits
+join is possible only in an open lobby and the host must let the player in again. Forfeits
 retain recorded points but appear as Did not finish, outside winning standings.
 An active-player victory still requires the fixed host and another connected
 session member; a disconnected device loses rather than finishing alone. A loser returns to a fresh lobby only

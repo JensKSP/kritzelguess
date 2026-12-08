@@ -8,14 +8,15 @@ package de.koehlerspeyer.games.kritzelguess.multiplayer
 import android.annotation.SuppressLint
 import android.content.Context
 import android.os.SystemClock
-import androidx.core.content.edit
 import com.google.android.gms.common.ConnectionResult
 import com.google.android.gms.common.GoogleApiAvailability
 import com.google.android.gms.nearby.Nearby
 import de.koehlerspeyer.games.kritzelguess.R
+import de.koehlerspeyer.games.kritzelguess.data.PlayerRepository
 import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -31,7 +32,7 @@ import kotlinx.coroutines.launch
 @SuppressLint("MissingPermission", "StaticFieldLeak") // Singleton receives applicationContext exclusively.
 internal class NearbyMultiplayerSession private constructor(internal val context: Context) {
     internal val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private val preferences = context.getSharedPreferences("multiplayer", Context.MODE_PRIVATE)
+    private val playerNames = PlayerRepository(context)
     internal val mutableState = MutableStateFlow(MultiplayerLobbyState(UUID.randomUUID().toString()))
     val state = mutableState.asStateFlow()
     internal val mutableMessages = MutableSharedFlow<MultiplayerMessage>(extraBufferCapacity = 128)
@@ -58,6 +59,10 @@ internal class NearbyMultiplayerSession private constructor(internal val context
     internal var joinRequestedAt: Long? = null
     internal var isolatedAt: Long? = null
     private var closingUntil = 0L
+    private var renaming: Job? = null
+
+    // The advertised name or symbol no longer matches the profile.
+    private var isAdvertisementStale = false
 
     init {
         scope.launch {
@@ -79,25 +84,28 @@ internal class NearbyMultiplayerSession private constructor(internal val context
         }
         val isAvailable =
             GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(context) == ConnectionResult.SUCCESS
+        // The same name as Player 1 in games on this device; the lobby is shown as that player's lobby.
         val nickname =
-            preferences.getString("nickname", null).orEmpty().ifBlank {
-                android.os.Build.MODEL.take(NearbyLimits.NICKNAME_CHARACTERS)
-            }
-        val name =
-            preferences.getString("lobby_name", null).orEmpty().ifBlank {
-                NearbyPermissions.suggestedDeviceName(context)
-            }
+            LobbyWire.safeName(
+                    value = playerNames.firstName(),
+                    maxBytes = NearbyLimits.NAME_BYTES,
+                    maxCharacters = NearbyLimits.NICKNAME_CHARACTERS,
+                )
+                .ifBlank { context.getString(R.string.player_number, 1) }
+        val symbol = PlayerSymbol.fromSaved(playerNames.nearbySymbol())
         diagnostics.reset()
+        // A fresh session advertises the current profile from the start.
+        isAdvertisementStale = false
         ownSessionId = UUID.randomUUID().toString()
         val selfId = UUID.randomUUID().toString()
         publishState(
             state.value.copy(
                 selfId = selfId,
                 role = LobbyRole.ALONE,
-                lobbyName = name,
                 nickname = nickname,
+                symbol = symbol,
                 hostId = selfId,
-                players = listOf(LobbyPlayer(id = selfId, name = nickname)),
+                players = listOf(LobbyPlayer(id = selfId, name = nickname, symbol = symbol)),
                 isAvailable = isAvailable,
                 notice = if (isAvailable) state.value.notice else R.string.mp_connection_unavailable,
             ),
@@ -135,11 +143,7 @@ internal class NearbyMultiplayerSession private constructor(internal val context
         isolatedAt = null
         joinRequestedAt = null
         publishState(
-            MultiplayerLobbyState(
-                state.value.selfId,
-                lobbyName = state.value.lobbyName,
-                nickname = state.value.nickname,
-            ),
+            MultiplayerLobbyState(state.value.selfId, nickname = state.value.nickname, symbol = state.value.symbol),
         )
         NearbySessionService.stop(context)
     }
@@ -158,23 +162,6 @@ internal class NearbyMultiplayerSession private constructor(internal val context
         handshake.confirm(accept)
     }
 
-    fun renameLobby(name: String) {
-        if (state.value.role != LobbyRole.ALONE || state.value.verification != null) return
-        val clean =
-            LobbyWire.safeName(
-                    value = name,
-                    maxBytes = NearbyLimits.NAME_BYTES,
-                    maxCharacters = NearbyLimits.LOBBY_CHARACTERS,
-                )
-                .ifBlank {
-                    NearbyPermissions.suggestedDeviceName(context)
-                }
-        preferences.edit { putString("lobby_name", clean) }
-        publishState(state.value.copy(lobbyName = clean))
-        stopRadio()
-        startRadio()
-    }
-
     fun setNickname(name: String) {
         val clean =
             LobbyWire.safeName(
@@ -183,18 +170,56 @@ internal class NearbyMultiplayerSession private constructor(internal val context
                 maxCharacters = NearbyLimits.NICKNAME_CHARACTERS,
             )
         if (clean.isBlank()) return
-        preferences.edit { putString("nickname", clean) }
+        playerNames.saveFirstName(clean)
         publishState(
             state.value.copy(
                 nickname = clean,
                 players = state.value.players.map { if (it.id == state.value.selfId) it.copy(name = clean) else it },
             ),
         )
-        if (state.value.isHost) {
+        announceProfile()
+    }
+
+    /**
+     * Picks this player's symbol. Symbols other players wear cannot be picked; a guest asks the host, who keeps the old
+     * symbol if someone else got there first. Symbols stay fixed during a match.
+     */
+    fun setSymbol(symbol: PlayerSymbol) {
+        val value = state.value
+        if (value.isInMatch || symbol in value.takenSymbols) return
+        playerNames.saveNearbySymbol(symbol.name)
+        val isOwnRoster = value.role != LobbyRole.GUEST
+        publishState(
+            value.copy(
+                symbol = symbol,
+                players =
+                    if (isOwnRoster) {
+                        value.players.map { if (it.id == value.selfId) it.copy(symbol = symbol) else it }
+                    } else {
+                        value.players
+                    },
+            ),
+        )
+        announceProfile()
+    }
+
+    private fun announceProfile() {
+        val value = state.value
+        if (value.role == LobbyRole.ALONE) {
+            readvertise()
+        } else if (value.isHost) {
+            // Connected lobbies keep their advertisement; it catches up once the host is alone again.
+            isAdvertisementStale = true
             protocol.broadcastRoster()
-        } else if (state.value.role == LobbyRole.GUEST) {
-            peerEndpoints[state.value.hostId]?.let { endpoint ->
-                sendPacket(endpoint, LobbyWire.packet(LobbyWire.NAME) { writeUTF(clean) })
+        } else if (value.role == LobbyRole.GUEST) {
+            peerEndpoints[value.hostId]?.let { endpoint ->
+                sendPacket(
+                    endpoint,
+                    LobbyWire.packet(LobbyWire.NAME) {
+                        writeUTF(value.nickname)
+                        writeByte(value.symbol.ordinal)
+                    },
+                )
             }
         }
     }
@@ -216,6 +241,11 @@ internal class NearbyMultiplayerSession private constructor(internal val context
             }
         }
         restoreAlone()
+    }
+
+    /** Clears a shown connection notice once the player has acknowledged it. */
+    fun dismissNotice() {
+        if (state.value.notice != null) publishState(state.value.copy(notice = null))
     }
 
     fun setInMatch(isInMatch: Boolean) {
@@ -251,6 +281,26 @@ internal class NearbyMultiplayerSession private constructor(internal val context
         if (state.value.isHost) peerEndpoints.keys.toList().forEach { sendToPlayer(it, payload, lowPriority) }
     }
 
+    // Nearby carries the lobby name and symbol in the advertisement, so a change needs a new one once typing pauses.
+    private fun readvertise() {
+        isAdvertisementStale = true
+        renaming?.cancel()
+        renaming = scope.launch {
+            delay(RENAME_SETTLE_MS)
+            // A join request waiting for an answer postpones the restart; resumeStaleAdvertisement picks it up.
+            if (isAdvertisementStale && state.value.isJoinAllowed) {
+                isAdvertisementStale = false
+                stopRadio()
+                startRadio()
+            }
+        }
+    }
+
+    /** Sends a rename or symbol change that a join request or a connected lobby held back, once joins are open. */
+    internal fun resumeStaleAdvertisement() {
+        if (isAdvertisementStale && state.value.isJoinAllowed && renaming?.isActive != true) readvertise()
+    }
+
     fun setForeground(isForeground: Boolean) {
         this.isForeground = isForeground
         if (!isForeground) {
@@ -275,6 +325,7 @@ internal class NearbyMultiplayerSession private constructor(internal val context
                     playerId = value.selfId,
                     targetSessionId = endpoint.sessionId,
                     isReconnect = isReconnect,
+                    symbol = value.ownSymbol,
                 ),
             )
         client.requestConnection(info, endpoint.endpointId, handshake.lifecycle).addOnFailureListener { failure ->
@@ -358,4 +409,8 @@ internal data class FoundEndpoint(
     val sessionId: String,
     val name: String,
     val hostId: String = "",
+    val symbol: PlayerSymbol = PlayerSymbol.HAT,
 )
+
+// Long enough to skip the keystrokes of one word, short enough that others see the new name quickly.
+private const val RENAME_SETTLE_MS = 800L

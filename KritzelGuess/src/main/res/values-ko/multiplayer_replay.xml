@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="multiplayer_replay_title">라운드 다시 보기</string>
-    <string name="multiplayer_replay_pause">일시 정지</string>
+    <string name="multiplayer_replay_title">다시 보기</string>
+    <string name="multiplayer_replay_pause">일시정지</string>
     <string name="multiplayer_replay_play">재생</string>
     <string name="multiplayer_replay_restart">처음부터</string>
-    <string name="multiplayer_replay_canvas">그림 그리기 타임랩스</string>
+    <string name="multiplayer_replay_canvas">그림 타임랩스</string>
     <string name="multiplayer_replay_expand">%1$s의 그림 열기</string>
-    <string name="multiplayer_replay_loading">그림을 불러오는 중…</string>
+    <string name="multiplayer_replay_loading">불러오는 중…</string>
     <string name="multiplayer_replay_unavailable">그림을 볼 수 없음</string>
-    <string name="multiplayer_replay_incomplete">불완전한 다시 보기</string>
+    <string name="multiplayer_replay_incomplete">불완전</string>
     <string name="multiplayer_replay_recognized">인식됨</string>
-    <string name="multiplayer_replay_not_recognized">인식되지 않음</string>
-    <string name="multiplayer_replay_empty">그린 내용 없음</string>
+    <string name="multiplayer_replay_not_recognized">인식 안 됨</string>
+    <string name="multiplayer_replay_empty">그린 것 없음</string>
 </resources>

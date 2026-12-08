@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright (c) 2026 Jens Köhler. SPDX-License-Identifier: MIT -->
 <resources>
-    <string name="mp_connection_unavailable">此设备无法使用 Google Play 服务。</string>
-    <string name="mp_connection_permissions">请允许访问附近的设备，以查找本地游戏。</string>
-    <string name="mp_connection_failed">本地连接失败。请检查蓝牙和 Wi-Fi，然后重试。</string>
-    <string name="mp_connection_removed">你已被移出大厅。</string>
-    <string name="mp_connection_closed">房主已关闭大厅。</string>
+    <string name="mp_connection_unavailable">需要 Google Play 服务。</string>
+    <string name="mp_connection_permissions">请允许访问附近的设备，以查找游戏。</string>
+    <string name="mp_connection_failed">无法连接。请检查蓝牙和 Wi-Fi。</string>
+    <string name="mp_connection_removed">房主已将你移出。</string>
+    <string name="mp_connection_closed">房主已关闭房间。</string>
     <string name="mp_connection_lost">与房主的连接已断开。</string>
-    <string name="mp_connection_full">无法加入此大厅：大厅已满、正在游戏中或拒绝了请求。</string>
+    <string name="mp_connection_full">房间已满、游戏已开始或请求被拒绝。</string>
     <string name="mp_connection_cancelled">连接已取消。</string>
-    <string name="mp_connection_rejected">连接未被接受。</string>
-    <string name="mp_connection_channel">本地多人游戏</string>
-    <string name="mp_connection_notification_title">与附近的人一起玩</string>
-    <string name="mp_connection_notification_body">正在保持本地游戏连接。</string>
+    <string name="mp_connection_rejected">连接被拒绝。</string>
+    <string name="mp_connection_channel">一起玩</string>
+    <string name="mp_connection_notification_title">正在和附近的人一起玩</string>
+    <string name="mp_connection_notification_body">保持游戏连接。</string>
     <string name="mp_connection_leave">离开游戏</string>
-    <string name="mp_connection_service_failed">无法启动连接服务。请返回应用后重试。</string>
+    <string name="mp_connection_service_failed">无法建立连接。请打开应用后重试。</string>
 </resources>

@@ -16,10 +16,19 @@ UNCHECKED = {"ko", "fil"}
 # Japanese conversion/typing mistakes and Chinese word/idiom errors have language-specific categories.
 CATEGORIES = {"ja": {"CAT2", "CAT3"}, "zh-Hans": {"CAT1", "CAT2"}}
 CONTACT = re.compile(r"https?://[^\s]+|[\w.+-]+@[\w.-]+")
+# An escaped backslash is consumed first, so `\\u0041` stays literal; surrogates stay escaped too.
+UNICODE_ESCAPE = re.compile(r"\\\\|\\u([0-9A-Fa-f]{4})")
+
+
+def decode_escape(escape):
+    code = int(escape[1], 16) if escape[1] else None
+    return escape[0] if code is None or 0xD800 <= code <= 0xDFFF else chr(code)
 
 
 def check_language(locale, jar, exceptions):
-    entries = read_resources(RES / LOCALES[locale])
+    # Android resources store \uXXXX escapes; the store listing is published as plain text.
+    resources = read_resources(RES / LOCALES[locale])
+    entries = {key: UNICODE_ESCAPE.sub(decode_escape, value) for key, value in resources.items()}
     store_lang = {"de": "de-DE", "en": "en-US"}.get(locale)
     if store_lang:
         for file in sorted((ROOT / "play-store/listing" / store_lang).glob("*.txt")):
