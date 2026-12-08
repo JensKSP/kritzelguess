@@ -198,3 +198,23 @@ no unrelated overlays, lobby codes or device identifiers:
 - [Four-player round replays](screenshots/multiplayer-four-player-round-replays.png):
   host Round 2 capture from `c141e0bb` on frozen APK `7256ead`; verifies four cards,
   not a current-source four-player final screen.
+
+
+## Current four-player final results
+
+The clean English host tablet and Pixel 10 Pro captures from passing Points/Easy
+run `18a273b8` (matrix `6192d993`) were locally inspected at Round 2 replay and
+rendered COMPLETE results. All four generated names are readable, with matching
+final totals of 1797, 899, 898 and 898 points and the headline E2E host wins.
+The host shows Back to lobby and Leave; the guest shows Waiting for the host and
+Leave. No material clipping or overlap was observed in either final view.
+
+The replay cards form a readable two-by-two grid. Those captures were scrolled;
+headers and buttons partly outside their viewport do not establish an unreachable
+action. These stills do not verify replay motion, audio, expanded per-round
+results, or other matrix cells. This is a local visual check, not a Claude review.
+
+[Four-player final results](screenshots/multiplayer-four-player-final-results.png)
+is the byte-identical screened host capture. It contains the English QA interface,
+generated E2E names and the bundled example, without unrelated content overlays,
+lobby codes or device identifiers.

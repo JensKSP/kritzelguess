@@ -1,10 +1,11 @@
 # Local multiplayer validation checkpoint
 
 Date: 2026-12-08. Status: **incomplete; not release approval**.
-This record combines separate, explicitly scoped runs. It establishes **25/32
-normal matrix cells and 6/10 requested connection/game-ending boundaries passed**.
-Seven four-player normal cells, four four-player boundaries and a real fifth-device
-rejection test remain unexecuted or interrupted. No offline-WAN proof is claimed.
+This record combines separate, explicitly scoped runs. It establishes **27/32
+normal matrix cells and 7/10 requested connection/game-ending boundaries passed**,
+plus a successful fifth-device rejection. Five four-player normal cells and three
+four-player boundaries remain incomplete. The pending transport and input-helper
+changes require fresh physical verification. No offline-WAN proof is claimed.
 Reproduce with the [paired procedure](local-multiplayer-e2e.md),
 [party procedure](local-multiplayer-party-e2e.md) and
 [acceptance matrix](game-acceptance-matrix.md).
@@ -17,9 +18,11 @@ Reproduce with the [paired procedure](local-multiplayer-e2e.md),
 | Independent two-player matrix `45225f8c` | Current default APKs from `08058614e5350deac8f986a2293e3dd877b09db6` | `ef2ac025316ac95d1f540f7d810532b1c44c5831bed4f623d963f61e9dc1d528` / `150b2b5dd7038ef32022cd89cefc9769d343ea7ff1b081f94a1c4bd8dea76041` |
 | Earlier selected follow-up, 14 tests | Working tree based on 7256ead, corrections later committed in 0805861 | `0b79c4904aafbeda03bd2e8b38943d8d9f1b16bd44cc4b005a947166500f971f` / `ed1c1c03afbb2561b174c0e3eea06582620fe4e150d91edbcabe0689ccea895b` |
 
-Later fixes affected presentation, audio and test attachment/capture, not the core
-network/game rules. The two-player matrix supplies independent current-source
-evidence; it does not retroactively change the frozen matrix's binary scope.
+Later committed fixes affected presentation, audio and test attachment/capture.
+The pending outbox change separates control and replay transfer slots and bounds
+stalled replay transfers; its physical regression is still pending. Test tracing
+now reconstructs continuous centerlines instead of repeatedly thickening raster
+pixels. Neither change retroactively alters an earlier run's binary scope.
 The diagnostic Sampling test correction described below changes test code only.
 Older paired builds have no recorded source SHA and remain separate observations.
 All device work uses the isolated QA package, preserving production data.
@@ -39,20 +42,21 @@ Increasing and Random—and the three supported fixed Survival difficulties.
 | 1 | 8/8 | Initial frozen matrix |
 | 2 | 8/8 | Independent current-source matrix |
 | 3 | 8/8 | Initial frozen matrix |
-| 4 | 1/8 | Frozen Points/Easy; seven other cells pending |
+| 4 | 3/8 | Clean Points/Easy, Medium and Difficult; five other cells incomplete |
 
 The initial four-player Medium attempt and an earlier two-player Easy attempt
 were interrupted when an external video app took the S25 foreground. QA lifecycle
 evidence shows pause/stop without a preceding app crash. They are not functional
 passes; the later independent two-player run supersedes that count's incomplete
-attempt. The remaining four-player work waits for confirmation that the S25 is free.
+attempt. The S25 was used for the successful capacity test and then excluded at
+the user's request. The active group is HONOR, Pixel 8, Pixel Tablet and Pixel 10 Pro.
 
 | Boundary group | Passed | Remaining |
 | --- | --- | --- |
 | Two players | Host loss; host elimination | None of the selected two-player boundaries |
 | Three players | Host loss; host elimination; active-guest loss; spectator loss | None of the selected three-player boundaries |
-| Four players | None yet | All four boundaries |
-| Fifth-device capacity | Not executed | A distinct fifth physical device is still missing |
+| Four players | Host loss | Host elimination; active-guest loss; spectator loss |
+| Fifth-device capacity | Passed with five distinct physical devices | None for admission capacity |
 
 Normal runs drive real drawing APIs and bundled ONNX, checking shared targets and
 difficulties, real recognition identities, timeout/early end, transferred replays,
@@ -62,17 +66,38 @@ successive eliminations. These are not simulated recognition or transport result
 Evidence: `/tmp/kritzelguess-acceptance-matrix-current/report.json` and
 `/tmp/kritzelguess-acceptance-two-current/report.json`, with their per-cell JSONL,
 English screenshots and instrumentation output. The reports retain interrupted
-attempts; **25 distinct passed normal cells** combines their successful scopes
-rather than declaring either report alone a complete 32-cell run.
+attempts. The clean four-player run and recovered completed child establish three
+four-player cells: `/tmp/kritzelguess-acceptance-four-clean/6192d993/report.json`
+and `/tmp/kritzelguess-acceptance-four-resumed/report.json`. The latter retains the
+Increasing failure: the old raster input helper did not keep `drawing_compass`
+in the real model's top five. Thus **27 distinct passed normal cells** combines
+successful scopes, rather than declaring a complete 32-cell run.
+
+Four-player host loss passed as `1578bc20` in
+`/tmp/kritzelguess-four-edges/summary.json`. The fifth-device test `589619c4` passed
+all five native role assertions, rejected the extra join, retained the four-member
+roster and completed its final barrier. Its report is
+`/tmp/kritzelguess-new-device-capacity/589619c4-party-capacity/report.json`.
+Both used app SHA-256
+`18d6145f3b0f6de58064cc771d0d8173fadf09dbd770c57ddcc291679cb93fec`
+and test SHA-256
+`20f33eadd3541eb6382ad2f9d4af80689327303230bd3cecb69c633416aece9b`.
+
+The four-player active-loss attempt `d4bbb44b` failed: the remaining connected guest
+also temporarily lost its host link. It is not counted as a pass. The outbox audit
+found that a stalled replay could withhold control frames under the previous
+single-transfer scheduling. The proposed independent control/replay slots need a
+controlled rerun; this diagnosis alone does not establish runtime recovery.
 
 ## Automated and ordinary native checks
 
-The latest central custom `check` and QA APK assembly passed in **12 seconds**
-after the diagnostic-test correction. JUnit reports contain **155 tests across
-25 suites, no failures, errors or skips**. Evidence:
-`/tmp/kritzelguess-sampling-check.log`. The earlier separated follow-up build also
-passed full checks and QA assembly in 43 seconds; its log is
-`/tmp/kritzelguess-followup-separated-build.log`.
+The latest full `check`, source-size check and QA app/test assembly passed in
+**43 seconds**. JUnit reports contain **161 tests, no failures, errors or skips**,
+including six control/replay queue tests. Evidence:
+`/tmp/kritzelguess-pr-sync-check-final.log`. The earlier 155-unit checkpoint
+predates the outbox changes; the new queue tests check control progress during a
+stalled replay, per-peer isolation, ordering and bounds, stale completion handling,
+oversized replay rejection and retention of queued chunks after transfer expiry.
 
 On the quiet Pixel Tablet, the completed raw ordinary batch ran **50 tests:
 49 passed, zero skipped**. Passing coverage includes About 3, Music 9,
@@ -100,6 +125,14 @@ that phone while other devices continued. Both frozen QA APKs were restored
 successfully afterward. The AGP `--serial` path failed before instrumentation and
 is not used for this targeting.
 
+A separate real maximum-duration test passed on Pixel 10 Pro and Pixel Tablet:
+120-second Points rounds remained active after 35 seconds, then timed out exactly
+once at 120 seconds of active game time, with blank input and no guesses. Native
+JUnit wall times were 122.575 and 123.428 seconds. Evidence:
+`/tmp/kritzelguess-duration-pixel10.txt` and
+`/tmp/kritzelguess-duration-tablet-diagnostic.txt`. This closes the maximum-duration
+gap independently of the matrix runner; it is not a fake-clock test.
+
 ## Earlier paired evidence
 
 These runs used the HONOR tablet and Samsung S25. They remain useful point
@@ -122,35 +155,37 @@ Reports and role JSONL remain under `/tmp/kritzelguess-multiplayer-e2e/<run>/`.
 
 ## Visual review, CI and remaining work
 
-Two screened English QA PNGs are included for inspection in the
+Three screened English QA PNGs are included for inspection in the
 [UI review record](local-multiplayer-ui-review.md): a current-source two-player
-final screen and frozen four-player round replays. The initial and three-player
+final screen, four-player final screen and frozen four-player round replays. The initial and three-player
 Claude audits are documented there. The newer four-player captures have local
 visual screening only: a broad twelve-image/source request was rejected by
 automatic approval review; an approved safer three-image-only request then hit
 Claude's usage quota before any image Read call (reported reset: 18:20
 Europe/Berlin). No additional Claude four-player verification is claimed.
 
-On **0805861**, Android PR checks, translation/spelling, all three CodeQL analyses
+On **afdd51a**, Android PR checks, translation/spelling, all three CodeQL analyses
 and their aggregate, Gitleaks and commit-message checks passed. CodeRabbit has
-not approved this head: its reported review limit is 100 files, the PR at that
-checkpoint has 172, and the provider reports a cancelled organization subscription.
+not approved this head: its reported review limit is 100 files, the PR selects
+172 files, and the provider reports a cancelled organization subscription.
 Its required **APPROVED** review remains pending; draft status and protections stay
-in place. [Manual review blocker](https://github.com/JensKSP/kritzelguess/pull/20#issuecomment-7518603836).
+in place. [Manual review blocker](https://github.com/JensKSP/kritzelguess/pull/20#issuecomment-7521168260).
 Later commits need their own CI and review confirmation.
 
 Completed within the scopes above:
 
 - [x] All normal solo, two-player and three-player format/difficulty cells.
-- [x] Four-player Points/Easy, plus all selected two/three-player boundaries.
-- [x] Central 155-unit checks; all 50 unique ordinary native checks across the
+- [x] Four-player Points/Easy, Medium and Difficult, four-player host loss,
+  all selected two/three-player boundaries and fifth-device rejection.
+- [x] Real 120-second solo timeout on two physical devices.
+- [x] Central 161-unit checks; all 50 unique ordinary native checks across the
   completed quiet batch and corrected Sampling follow-up; selected 14 follow-up.
 
 Still incomplete:
 
-- [ ] Seven remaining four-player normal cells and four four-player boundaries,
-  after the S25 is confirmed free for the full run.
-- [ ] Rejection of a fifth distinct physical device.
+- [ ] Five remaining four-player normal cells and three four-player boundaries.
+- [ ] Native input-contract and physical transport regression on the new changes;
+  rerun the four-player matrix using the updated APK pair.
 - [ ] The remaining scoped four-player Claude visual follow-up and required
   CodeRabbit approval, subject to their external service limits.
 - [ ] Offline-router/mobile-data-disabled proof. Existing runs preserve Wi-Fi for
