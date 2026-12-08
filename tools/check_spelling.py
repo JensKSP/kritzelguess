@@ -16,7 +16,13 @@ UNCHECKED = {"ko", "fil"}
 # Japanese conversion/typing mistakes and Chinese word/idiom errors have language-specific categories.
 CATEGORIES = {"ja": {"CAT2", "CAT3"}, "zh-Hans": {"CAT1", "CAT2"}}
 CONTACT = re.compile(r"https?://[^\s]+|[\w.+-]+@[\w.-]+")
-UNICODE_ESCAPE = re.compile(r"\\u([0-9A-Fa-f]{4})")
+# An escaped backslash is consumed first, so `\\u0041` stays literal; surrogates stay escaped too.
+UNICODE_ESCAPE = re.compile(r"\\\\|\\u([0-9A-Fa-f]{4})")
+
+
+def decode_escape(escape):
+    code = int(escape[1], 16) if escape[1] else None
+    return escape[0] if code is None or 0xD800 <= code <= 0xDFFF else chr(code)
 
 
 def check_language(locale, jar, exceptions):
@@ -29,7 +35,7 @@ def check_language(locale, jar, exceptions):
     offset = 0
     for value in entries.values():
         text = CONTACT.sub(" ", FORMAT.sub(" ", value)).replace(r"\n", " ").replace(r"\'", "’")
-        text = UNICODE_ESCAPE.sub(lambda escape: chr(int(escape[1], 16)), text)
+        text = UNICODE_ESCAPE.sub(decode_escape, text)
         if text and text[-1] not in ".!?。！？":
             text += "。" if locale in ("ja", "zh-Hans") else "."
         text += "\n\n"

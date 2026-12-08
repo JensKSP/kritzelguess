@@ -7,7 +7,7 @@
     <string name="mp_connection_removed">房主已将你移出。</string>
     <string name="mp_connection_closed">房主已关闭房间。</string>
     <string name="mp_connection_lost">与房主的连接已断开。</string>
-    <string name="mp_connection_full">房间已满或游戏已开始。</string>
+    <string name="mp_connection_full">房间已满、游戏已开始或请求被拒绝。</string>
     <string name="mp_connection_cancelled">连接已取消。</string>
     <string name="mp_connection_rejected">连接被拒绝。</string>
     <string name="mp_connection_channel">一起玩</string>

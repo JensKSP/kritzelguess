@@ -7,7 +7,7 @@
     <string name="mp_connection_removed">El anfitrión te ha expulsado.</string>
     <string name="mp_connection_closed">El anfitrión ha cerrado la sala.</string>
     <string name="mp_connection_lost">Se ha perdido la conexión con el anfitrión.</string>
-    <string name="mp_connection_full">La sala está llena o la partida ya ha empezado.</string>
+    <string name="mp_connection_full">La sala está llena, la partida ya ha empezado o rechazó tu solicitud.</string>
     <string name="mp_connection_cancelled">Conexión cancelada.</string>
     <string name="mp_connection_rejected">Conexión rechazada.</string>
     <string name="mp_connection_channel">Jugar juntos</string>

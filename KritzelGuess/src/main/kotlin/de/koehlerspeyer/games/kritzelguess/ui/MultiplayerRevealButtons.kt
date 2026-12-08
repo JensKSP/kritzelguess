@@ -118,15 +118,16 @@ internal fun FinalButtons(isHost: Boolean, actions: RevealActions) {
 
 @Composable
 private fun AutoContinue(match: MultiplayerMatchState, hostNowMs: Long) {
-    // The shared reveal moves on by itself; the bar shows how long is left.
+    // The shared reveal moves on by itself after REVEAL_PLAYBACK_MS; the bar shows how much of it is left.
     val deadline = match.phaseDeadlineAtMs ?: return
     val current = match.pausedAtMs ?: hostNowMs
-    val remainingMs = (deadline - current).coerceIn(minimumValue = 0, maximumValue = MultiplayerLimits.PHASE_WAIT_MS)
+    val remainingMs =
+        (deadline - current).coerceIn(minimumValue = 0, maximumValue = MultiplayerLimits.REVEAL_PLAYBACK_MS)
     val seconds = ((remainingMs + MILLIS_PER_SECOND - 1) / MILLIS_PER_SECOND).toInt()
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(stringResource(R.string.mp_auto_continue, seconds), style = MaterialTheme.typography.labelLarge)
         LinearProgressIndicator(
-            progress = { remainingMs / MultiplayerLimits.PHASE_WAIT_MS.toFloat() },
+            progress = { remainingMs / MultiplayerLimits.REVEAL_PLAYBACK_MS.toFloat() },
             modifier = Modifier.fillMaxWidth(),
         )
     }

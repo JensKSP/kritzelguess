@@ -9,7 +9,7 @@ SPDX-License-Identifier: MIT -->
     <string name="multiplayer_replay_canvas">Dessin en accéléré</string>
     <string name="multiplayer_replay_expand">Ouvrir le dessin de %1$s</string>
     <string name="multiplayer_replay_loading">Chargement…</string>
-    <string name="multiplayer_replay_unavailable">Pas de dessin</string>
+    <string name="multiplayer_replay_unavailable">Dessin indisponible</string>
     <string name="multiplayer_replay_incomplete">Incomplet</string>
     <string name="multiplayer_replay_recognized">Reconnu</string>
     <string name="multiplayer_replay_not_recognized">Non reconnu</string>

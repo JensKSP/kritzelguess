@@ -9,7 +9,7 @@ SPDX-License-Identifier: MIT -->
     <string name="multiplayer_replay_canvas">Time-lapse of the drawing</string>
     <string name="multiplayer_replay_expand">Open drawing by %1$s</string>
     <string name="multiplayer_replay_loading">Loading…</string>
-    <string name="multiplayer_replay_unavailable">No drawing</string>
+    <string name="multiplayer_replay_unavailable">Drawing unavailable</string>
     <string name="multiplayer_replay_incomplete">Incomplete</string>
     <string name="multiplayer_replay_recognized">Recognized</string>
     <string name="multiplayer_replay_not_recognized">Not recognized</string>

@@ -318,17 +318,24 @@ private fun ReplayAvailableImage(entry: MultiplayerReplayEntry, replay: DrawingR
 @Composable
 private fun ReplayOutcome(entry: MultiplayerReplayEntry, showPoints: Boolean) {
     // One line: a tick with the recognition time, or just a cross; points on the right in Points challenge.
-    val outcome = outcomeText(entry)
+    // The icon always names the outcome for screen readers, so the time can stay a bare number.
     val time = entry.recognitionTimeMs?.takeIf { entry.isRecognized }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         Icon(
             imageVector = if (entry.isRecognized) Icons.Rounded.CheckCircle else Icons.Rounded.Cancel,
-            contentDescription = outcome.takeIf { time == null },
+            contentDescription =
+                stringResource(
+                    if (entry.isRecognized) {
+                        R.string.multiplayer_replay_recognized
+                    } else {
+                        R.string.multiplayer_replay_not_recognized
+                    },
+                ),
             tint = if (entry.isRecognized) SuccessGreen else MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(18.dp),
         )
         Text(
-            text = if (time == null) "" else outcome,
+            text = time?.let { stringResource(R.string.time_value, it / MILLIS_PER_SECOND.toFloat()) }.orEmpty(),
             modifier = Modifier.weight(1f),
             style = MaterialTheme.typography.labelMedium,
             maxLines = 1,
@@ -337,16 +344,6 @@ private fun ReplayOutcome(entry: MultiplayerReplayEntry, showPoints: Boolean) {
         if (showPoints) {
             Text(stringResource(R.string.points_label, entry.points), style = MaterialTheme.typography.labelLarge)
         }
-    }
-}
-
-@Composable
-private fun outcomeText(entry: MultiplayerReplayEntry): String {
-    val time = entry.recognitionTimeMs
-    return when {
-        entry.isRecognized && time != null -> stringResource(R.string.time_value, time / MILLIS_PER_SECOND.toFloat())
-        entry.isRecognized -> stringResource(R.string.multiplayer_replay_recognized)
-        else -> stringResource(R.string.multiplayer_replay_not_recognized)
     }
 }
 

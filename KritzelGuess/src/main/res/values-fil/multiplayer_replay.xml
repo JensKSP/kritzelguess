@@ -7,7 +7,7 @@
     <string name="multiplayer_replay_canvas">Mabilis na replay ng drowing</string>
     <string name="multiplayer_replay_expand">Buksan ang drowing ni %1$s</string>
     <string name="multiplayer_replay_loading">Naglo-load…</string>
-    <string name="multiplayer_replay_unavailable">Walang drowing</string>
+    <string name="multiplayer_replay_unavailable">Hindi magagamit ang guhit</string>
     <string name="multiplayer_replay_incomplete">Hindi kumpleto</string>
     <string name="multiplayer_replay_recognized">Nahulaan</string>
     <string name="multiplayer_replay_not_recognized">Hindi nahulaan</string>

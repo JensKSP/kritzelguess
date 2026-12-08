@@ -9,7 +9,7 @@ SPDX-License-Identifier: MIT -->
     <string name="multiplayer_replay_canvas">絵のタイムラプス</string>
     <string name="multiplayer_replay_expand">%1$sの絵を開く</string>
     <string name="multiplayer_replay_loading">読み込み中…</string>
-    <string name="multiplayer_replay_unavailable">絵なし</string>
+    <string name="multiplayer_replay_unavailable">絵を表示できません</string>
     <string name="multiplayer_replay_incomplete">不完全</string>
     <string name="multiplayer_replay_recognized">正解</string>
     <string name="multiplayer_replay_not_recognized">不正解</string>

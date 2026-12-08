@@ -9,7 +9,7 @@ SPDX-License-Identifier: MIT -->
     <string name="multiplayer_replay_canvas">绘画过程回放</string>
     <string name="multiplayer_replay_expand">打开%1$s的画作</string>
     <string name="multiplayer_replay_loading">加载中…</string>
-    <string name="multiplayer_replay_unavailable">无画作</string>
+    <string name="multiplayer_replay_unavailable">画作不可用</string>
     <string name="multiplayer_replay_incomplete">不完整</string>
     <string name="multiplayer_replay_recognized">已识别</string>
     <string name="multiplayer_replay_not_recognized">未识别</string>

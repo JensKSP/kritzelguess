@@ -6,7 +6,7 @@
     <string name="mp_connection_removed">Värden tog bort dig.</string>
     <string name="mp_connection_closed">Värden stängde lobbyn.</string>
     <string name="mp_connection_lost">Anslutningen till värden bröts.</string>
-    <string name="mp_connection_full">Lobbyn är full eller så har spelet redan börjat.</string>
+    <string name="mp_connection_full">Lobbyn är full, spelet har redan börjat eller så avböjdes förfrågan.</string>
     <string name="mp_connection_cancelled">Anslutningen avbröts.</string>
     <string name="mp_connection_rejected">Anslutningen nekades.</string>
     <string name="mp_connection_channel">Spela tillsammans</string>

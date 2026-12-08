@@ -7,7 +7,7 @@
     <string name="multiplayer_replay_canvas">Snabbuppspelning av teckningen</string>
     <string name="multiplayer_replay_expand">Öppna teckningen av %1$s</string>
     <string name="multiplayer_replay_loading">Laddar…</string>
-    <string name="multiplayer_replay_unavailable">Ingen teckning</string>
+    <string name="multiplayer_replay_unavailable">Teckningen är inte tillgänglig</string>
     <string name="multiplayer_replay_incomplete">Ofullständig</string>
     <string name="multiplayer_replay_recognized">Igenkänd</string>
     <string name="multiplayer_replay_not_recognized">Inte igenkänd</string>

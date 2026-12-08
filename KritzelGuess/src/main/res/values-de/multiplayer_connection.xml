@@ -7,7 +7,7 @@
     <string name="mp_connection_removed">Der Gastgeber hat dich entfernt.</string>
     <string name="mp_connection_closed">Der Gastgeber hat die Lobby geschlossen.</string>
     <string name="mp_connection_lost">Verbindung zum Gastgeber verloren.</string>
-    <string name="mp_connection_full">Diese Lobby ist voll oder das Spiel läuft schon.</string>
+    <string name="mp_connection_full">Die Lobby ist voll, spielt schon oder hat deine Anfrage abgelehnt.</string>
     <string name="mp_connection_cancelled">Verbindung abgebrochen.</string>
     <string name="mp_connection_rejected">Verbindung abgelehnt.</string>
     <string name="mp_connection_channel">Zusammen spielen</string>

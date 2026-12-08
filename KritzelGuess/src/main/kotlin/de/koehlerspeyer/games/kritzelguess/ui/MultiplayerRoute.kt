@@ -15,6 +15,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -49,10 +50,12 @@ internal fun MultiplayerRoute(
             sessionId = lobby.selfId,
         )
     LaunchedEffect(defeatKey) { defeatKey?.let(onConnectionDefeat) }
+    val leaveConfirmation = rememberSaveable { mutableStateOf(false) }
     val leave =
         rememberMultiplayerLeaveAction(
             isConfirmationRequired = needsMultiplayerLeaveConfirm(lobby, state.match),
             isHost = lobby.isHost,
+            confirmation = leaveConfirmation,
         ) {
             controller.leave()
             onExit()
@@ -75,6 +78,7 @@ internal fun MultiplayerRoute(
         arePermissionsGranted = arePermissionsGranted,
         onRequest = { request.launch(NearbyPermissions.required()) },
         onLeave = leave,
+        isLeaveConfirming = leaveConfirmation.value,
     )
     lobby.verification?.let { VerificationDialog(it, controller.session::confirmConnection) }
     lobby.notice?.let { NoticeDialog(it, controller.session::dismissNotice) }
@@ -132,6 +136,7 @@ private fun MultiplayerRouteContent(
     arePermissionsGranted: Boolean,
     onRequest: () -> Unit,
     onLeave: () -> Unit,
+    isLeaveConfirming: Boolean,
 ) {
     val context = LocalContext.current
     val lobby by controller.lobby.collectAsStateWithLifecycle()
@@ -180,6 +185,12 @@ private fun MultiplayerRouteContent(
             notice = state.notice,
         )
     } else {
-        MultiplayerMatchScreen(controller = controller, ui = state, lobby = lobby, onLeave = onLeave)
+        MultiplayerMatchScreen(
+            controller = controller,
+            ui = state,
+            lobby = lobby,
+            onLeave = onLeave,
+            isLeaveConfirming = isLeaveConfirming,
+        )
     }
 }

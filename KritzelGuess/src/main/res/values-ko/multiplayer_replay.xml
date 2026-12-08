@@ -7,7 +7,7 @@
     <string name="multiplayer_replay_canvas">그림 타임랩스</string>
     <string name="multiplayer_replay_expand">%1$s의 그림 열기</string>
     <string name="multiplayer_replay_loading">불러오는 중…</string>
-    <string name="multiplayer_replay_unavailable">그림 없음</string>
+    <string name="multiplayer_replay_unavailable">그림을 볼 수 없음</string>
     <string name="multiplayer_replay_incomplete">불완전</string>
     <string name="multiplayer_replay_recognized">인식됨</string>
     <string name="multiplayer_replay_not_recognized">인식 안 됨</string>

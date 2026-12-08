@@ -6,7 +6,7 @@
     <string name="mp_connection_removed">Inalis ka ng host.</string>
     <string name="mp_connection_closed">Isinara ng host ang lobi.</string>
     <string name="mp_connection_lost">Nawala ang koneksyon sa host.</string>
-    <string name="mp_connection_full">Puno na ang lobi o nagsimula na ang laro.</string>
+    <string name="mp_connection_full">Puno na ang lobi, nagsimula na ang laro, o tinanggihan ang kahilingan mo.</string>
     <string name="mp_connection_cancelled">Kinansela ang koneksyon.</string>
     <string name="mp_connection_rejected">Tinanggihan ang koneksyon.</string>
     <string name="mp_connection_channel">Maglaro nang sama-sama</string>

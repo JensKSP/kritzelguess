@@ -7,7 +7,7 @@
     <string name="mp_connection_removed">L’hôte t’a retiré du salon.</string>
     <string name="mp_connection_closed">L’hôte a fermé le salon.</string>
     <string name="mp_connection_lost">Connexion avec l’hôte perdue.</string>
-    <string name="mp_connection_full">Ce salon est complet ou la partie a déjà commencé.</string>
+    <string name="mp_connection_full">Ce salon est complet, la partie a déjà commencé ou ta demande a été refusée.</string>
     <string name="mp_connection_cancelled">Connexion annulée.</string>
     <string name="mp_connection_rejected">Connexion refusée.</string>
     <string name="mp_connection_channel">Jouer ensemble</string>

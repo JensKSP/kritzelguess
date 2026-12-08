@@ -9,7 +9,7 @@ SPDX-License-Identifier: MIT -->
     <string name="multiplayer_replay_canvas">Zeitraffer der Zeichnung</string>
     <string name="multiplayer_replay_expand">Zeichnung von %1$s öffnen</string>
     <string name="multiplayer_replay_loading">Wird geladen…</string>
-    <string name="multiplayer_replay_unavailable">Keine Zeichnung</string>
+    <string name="multiplayer_replay_unavailable">Zeichnung nicht verfügbar</string>
     <string name="multiplayer_replay_incomplete">Unvollständig</string>
     <string name="multiplayer_replay_recognized">Erkannt</string>
     <string name="multiplayer_replay_not_recognized">Nicht erkannt</string>

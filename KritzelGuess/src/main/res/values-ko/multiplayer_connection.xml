@@ -6,7 +6,7 @@
     <string name="mp_connection_removed">방장이 대기실에서 내보냈어요.</string>
     <string name="mp_connection_closed">방장이 대기실을 닫았어요.</string>
     <string name="mp_connection_lost">방장과 연결이 끊겼어요.</string>
-    <string name="mp_connection_full">대기실이 가득 찼거나 이미 게임 중이에요.</string>
+    <string name="mp_connection_full">대기실이 가득 찼거나 이미 게임 중이거나 요청이 거절됐어요.</string>
     <string name="mp_connection_cancelled">연결이 취소됐어요.</string>
     <string name="mp_connection_rejected">연결이 거절됐어요.</string>
     <string name="mp_connection_channel">함께 플레이</string>

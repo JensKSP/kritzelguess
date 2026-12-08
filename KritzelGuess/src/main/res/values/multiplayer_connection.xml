@@ -7,7 +7,7 @@
     <string name="mp_connection_removed">The host removed you.</string>
     <string name="mp_connection_closed">The host closed the lobby.</string>
     <string name="mp_connection_lost">Lost connection to the host.</string>
-    <string name="mp_connection_full">This lobby is full or already playing.</string>
+    <string name="mp_connection_full">The lobby is full, already playing or declined your request.</string>
     <string name="mp_connection_cancelled">Connection cancelled.</string>
     <string name="mp_connection_rejected">Connection declined.</string>
     <string name="mp_connection_channel">Play together</string>

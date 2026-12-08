@@ -9,7 +9,7 @@ SPDX-License-Identifier: MIT -->
     <string name="multiplayer_replay_canvas">Cámara rápida del dibujo</string>
     <string name="multiplayer_replay_expand">Abrir dibujo de %1$s</string>
     <string name="multiplayer_replay_loading">Cargando…</string>
-    <string name="multiplayer_replay_unavailable">Sin dibujo</string>
+    <string name="multiplayer_replay_unavailable">Dibujo no disponible</string>
     <string name="multiplayer_replay_incomplete">Incompleto</string>
     <string name="multiplayer_replay_recognized">Reconocido</string>
     <string name="multiplayer_replay_not_recognized">No reconocido</string>
