@@ -38,7 +38,7 @@ Menus, instructions, prompts, guesses and privacy information are available in E
 
 ## Download and build
 
-Download the signed nightly APK for Android 12 or later from GitHub Releases. The nightly workflow is scheduled for 02:17 UTC. The release guide explains how to verify the APK's checksum and signing certificate. [Releases](https://github.com/JensKSP/kritzelguess/releases) · [Release guide](play-store/github-releases.md)
+Download signed APKs for Android 12 or later from GitHub Releases. Stable releases use version tags such as `v1.2.3` and include a changelog. Nightly prereleases are scheduled for 02:17 UTC. Their filenames include the build number and UTC timestamp. The release guide explains how to verify the APK's checksum and signing certificate. [Releases](https://github.com/JensKSP/kritzelguess/releases) · [Release guide](play-store/github-releases.md)
 
 To build locally, open the repository in Android Studio or use JDK 25, Android SDK Platform 37 and the Gradle wrapper. On Windows, use `gradlew.bat`.
 

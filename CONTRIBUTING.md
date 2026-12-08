@@ -28,6 +28,12 @@ Both CI workflows explicitly run Detekt. CodeQL scans Java/Kotlin, Python and Gi
 
 Open a focused pull request against `main`, explain what changed and list the tests you ran. For UI changes, include a screenshot if it helps reviewers. Gitleaks scans the commit history and the current source tree. GitHub Actions also checks formatting, source size, static analysis, unit tests and the debug build. CodeRabbit is configured to review pull requests, including drafts. Maintainers handle security reports [privately](SECURITY.md).
 
+## Commit messages
+
+Write PR titles and commit subjects in English using [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/). Use `type(scope): description` with an optional scope, for example `fix(game): keep guesses unique` or `feat: add a practice round`. Supported types are `feat`, `fix`, `perf`, `revert`, `docs`, `refactor`, `style`, `test`, `build`, `ci` and `chore`. For a breaking change, append `!` before the colon or explain the change in a `BREAKING CHANGE:` footer.
+
+The **Commit messages** PR check validates the title and every new non-merge commit. Title edits run the check again. Squash merges use the PR title as the subject. Stable release notes group the merged commit messages by change type. [Release guide](play-store/github-releases.md)
+
 ## Approvals and merging
 
 Every PR to `main` needs passing Android, Gitleaks, language and CodeQL checks and an **APPROVED** review from the official CodeRabbit account on the current head commit. A skipped CodeRabbit check or a summary comment leaves the PR waiting. For an on-demand review, comment `@coderabbitai full review` on the PR. Address the findings and obtain a fresh approval after changes.

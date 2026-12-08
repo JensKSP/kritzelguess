@@ -1,6 +1,9 @@
 version: 2
 updates:
   - package-ecosystem: github-actions
+    commit-message:
+      prefix: "ci"
+      include: scope
     directory: /
     schedule:
       interval: weekly
@@ -8,6 +11,9 @@ updates:
       actions:
         patterns: ["*"]
   - package-ecosystem: gradle
+    commit-message:
+      prefix: "build"
+      include: scope
     directory: /
     schedule:
       interval: weekly

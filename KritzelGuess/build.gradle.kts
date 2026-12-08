@@ -265,7 +265,9 @@ android {
         minSdk = 31
         targetSdk = 37
         versionCode = providers.gradleProperty("distributionVersionCode").map(String::toInt).getOrElse(6)
-        versionName = "1.0.0" + providers.gradleProperty("nightlyNumber").map { "-nightly.$it" }.getOrElse("")
+        versionName =
+            providers.gradleProperty("distributionVersionName").getOrElse("1.0.0") +
+                providers.gradleProperty("nightlyNumber").map { "-nightly.$it" }.getOrElse("")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

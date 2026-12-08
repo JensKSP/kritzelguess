@@ -1,5 +1,11 @@
 name: Language and security checks
-on: workflow_call
+on:
+  workflow_call:
+    inputs:
+      source_sha:
+        type: string
+      source_ref:
+        type: string
 permissions:
   contents: read
 
@@ -11,6 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.source_sha }}
           persist-credentials: false
       - run: python3 tools/check_translations.py
       - name: Check spelling in every language LanguageTool supports
@@ -35,6 +42,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.source_sha }}
           persist-credentials: false
       - if: matrix.language == 'java-kotlin'
         uses: ./.github/actions/android
@@ -47,6 +55,8 @@ jobs:
         run: ./gradlew --no-daemon --no-build-cache :KritzelGuess:compileDebugKotlin
       - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
+          ref: ${{ inputs.source_ref }}
+          sha: ${{ inputs.source_sha }}
           category: /language:${{ matrix.language }}
           output: ${{ runner.temp }}/codeql-results
       - name: Enforce high and critical findings
