@@ -19,3 +19,8 @@ naming:
   FunctionNaming:
     # Compose UI functions follow the framework's PascalCase convention.
     ignoreAnnotated: ['Composable']
+
+style:
+  # Keep closely related Kotlin types and private UI models together, as described in AGENTS.md.
+  OneTopLevelClassOrObjectPerFile:
+    active: false
