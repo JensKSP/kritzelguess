@@ -82,8 +82,10 @@ def verify_apk(args, path, expected):
 def prepare_device(args, info):
     serial = info["adbSerial"]
     if not args.skip_install:
-        adb(args, serial, "install", "-r", str(args.app_apk), timeout=120)
-        adb(args, serial, "install", "-r", str(args.test_apk), timeout=120)
+        verify_apk(args, args.app_apk, PACKAGE)
+        verify_apk(args, args.test_apk, TEST_PACKAGE)
+        adb(args, serial, "install", "-r", "-d", str(args.app_apk), timeout=120)
+        adb(args, serial, "install", "-r", "-d", str(args.test_apk), timeout=120)
     if not adb(args, serial, "shell", "pm", "path", PACKAGE).strip():
         raise RuntimeError(f"QA package is not installed on {serial}")
     adb(args, serial, "shell", "am", "force-stop", PACKAGE)
@@ -192,20 +194,47 @@ def collect_artifacts(args, info, prefix, role, directory, state):
         (destination / "logcat.txt").write_text(logs)
 
 
+def collect_attempt_artifacts(args, devices, prefix, directory, processes, logs, states):
+    errors = {}
+    for role, info in devices.items():
+        try:
+            state = read_status(args, info, prefix, role)
+            states[role] = state or states.get(role, {})
+            collect_artifacts(args, info, prefix, role, directory, states[role])
+        except (OSError, RuntimeError, subprocess.SubprocessError) as error:
+            errors[role] = str(error)
+        process = processes.get(role)
+        if process and process.poll() is None:
+            try:
+                adb(args, info["adbSerial"], "shell", "am", "force-stop", PACKAGE, check=False)
+            except (OSError, subprocess.SubprocessError) as error:
+                errors[role] = str(error)
+            process.terminate()
+            try:
+                process.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                process.kill()
+    for stream in logs.values():
+        stream.close()
+    return errors
+
+
 def run_case(args, devices, scenario):
     run_id = uuid.uuid4().hex[:8]
     prefix = f"{run_id}-{scenario}"
     directory = args.output / prefix
     directory.mkdir(parents=True)
-    for info in devices.values():
-        prepare_device(args, info)
-    # Installing the second APK can outlast the first device's short display timeout.
-    for info in devices.values():
-        adb(args, info["adbSerial"], "shell", "input", "keyevent", "KEYCODE_WAKEUP")
-        adb(args, info["adbSerial"], "shell", "wm", "dismiss-keyguard", check=False)
     processes, logs, states, released = {}, {}, {}, set()
     failure = None
+    is_setup_complete = False
     try:
+        for info in devices.values():
+            prepare_device(args, info)
+        # Installing the second APK can outlast the first device's short display timeout.
+        for info in devices.values():
+            adb(args, info["adbSerial"], "shell", "input", "keyevent", "KEYCODE_WAKEUP")
+            adb(args, info["adbSerial"], "shell", "wm", "dismiss-keyguard", check=False)
+        is_setup_complete = True
         for role, info in devices.items():
             log = (directory / f"{role}-instrumentation.txt").open("w")
             logs[role] = log
@@ -239,24 +268,14 @@ def run_case(args, devices, scenario):
                 raise AssertionError(f"{role} instrumentation failed:\n{output[-8000:]}")
             if "done" not in states.get(role, {}).get("milestones", []):
                 raise AssertionError(f"{role} did not complete all real-device assertions")
-    except (AssertionError, RuntimeError, TimeoutError, subprocess.SubprocessError) as error:
+    except (AssertionError, OSError, RuntimeError, TimeoutError, subprocess.SubprocessError) as error:
         failure = str(error)
     finally:
-        for role, info in devices.items():
-            state = read_status(args, info, prefix, role)
-            states[role] = state or states.get(role, {})
-            collect_artifacts(args, info, prefix, role, directory, states[role])
-            process = processes.get(role)
-            if process and process.poll() is None:
-                adb(args, info["adbSerial"], "shell", "am", "force-stop", PACKAGE, check=False)
-                process.terminate()
-                try:
-                    process.wait(timeout=10)
-                except subprocess.TimeoutExpired:
-                    process.kill()
-        for log in logs.values():
-            log.close()
+        artifact_errors = collect_attempt_artifacts(args, devices, prefix, directory, processes, logs, states)
+        if failure is None and artifact_errors:
+            failure = "Artifact collection failed: " + json.dumps(artifact_errors)
     report = {"case": scenario, "runId": run_id, "passed": failure is None, "failure": failure,
+              "setupCompleted": is_setup_complete, "artifactErrors": artifact_errors,
               "devices": devices, "barriersReleased": sorted(released), "states": states,
               "internetDisabledByRunner": False,
               "scope": "Real Nearby, drawing input APIs, bundled ONNX, replay transfer and UI; external internet availability is unchanged."}

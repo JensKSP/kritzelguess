@@ -63,9 +63,7 @@ internal fun KritzelGuessApp(gameViewModel: GameViewModel) {
     val isWideDialogs = useWideDialogs(rootSize)
     Surface(Modifier.fillMaxSize().onSizeChanged { rootSize = it }, color = MaterialTheme.colorScheme.background) {
         if (isShowMultiplayer) {
-            Surface(Modifier.fillMaxSize().safeDrawingPadding()) {
-                MultiplayerRoute(gameViewModel, onConnectionDefeat) { isShowMultiplayer = false }
-            }
+            MultiplayerContent(gameViewModel, onConnectionDefeat) { isShowMultiplayer = false }
         } else {
             GameNavigationHost(
                 nav = nav,
@@ -101,6 +99,17 @@ internal fun KritzelGuessApp(gameViewModel: GameViewModel) {
     }
     HighScoresOverlay(scores = scores, state = state, isShown = isShowHighScores, isWide = isWideDialogs) {
         isShowHighScores = false
+    }
+}
+
+@Composable
+private fun MultiplayerContent(
+    gameViewModel: GameViewModel,
+    onConnectionDefeat: (String) -> Unit,
+    onExit: () -> Unit,
+) {
+    Surface(Modifier.fillMaxSize().safeDrawingPadding()) {
+        MultiplayerRoute(gameViewModel, onConnectionDefeat, onExit)
     }
 }
 

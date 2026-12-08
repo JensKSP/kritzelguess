@@ -179,8 +179,8 @@ class MatrixRun:
             if serial not in selected:
                 continue
             if not self.args.skip_install:
-                paired.adb(self.args, serial, "install", "-r", str(self.args.app_apk), timeout=120)
-                paired.adb(self.args, serial, "install", "-r", str(self.args.test_apk), timeout=120)
+                paired.adb(self.args, serial, "install", "-r", "-d", str(self.args.app_apk), timeout=120)
+                paired.adb(self.args, serial, "install", "-r", "-d", str(self.args.test_apk), timeout=120)
             for package in (paired.PACKAGE, paired.TEST_PACKAGE):
                 if not paired.adb(self.args, serial, "shell", "pm", "path", package).strip():
                     raise RuntimeError(f"Missing isolated QA package {package} on {serial}")

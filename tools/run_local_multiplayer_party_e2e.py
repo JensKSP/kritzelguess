@@ -105,14 +105,16 @@ def run_case(args, all_devices, case):
     prefix = f"{run_id}-party-{case}"
     directory = args.output / prefix
     directory.mkdir(parents=True)
-    for info in devices.values():
-        paired.prepare_device(args, info)
-    for info in devices.values():
-        paired.adb(args, info["adbSerial"], "shell", "input", "keyevent", "KEYCODE_WAKEUP")
-        paired.adb(args, info["adbSerial"], "shell", "wm", "dismiss-keyguard", check=False)
     processes, logs, states, released = {}, {}, {}, set()
     failure = None
+    is_setup_complete = False
     try:
+        for info in devices.values():
+            paired.prepare_device(args, info)
+        for info in devices.values():
+            paired.adb(args, info["adbSerial"], "shell", "input", "keyevent", "KEYCODE_WAKEUP")
+            paired.adb(args, info["adbSerial"], "shell", "wm", "dismiss-keyguard", check=False)
+        is_setup_complete = True
         for role, info in devices.items():
             logs[role] = (directory / f"{role}-instrumentation.txt").open("w")
             command = [str(args.adb), "-s", info["adbSerial"], "shell", "am", "instrument", "-w", "-r",
@@ -147,24 +149,14 @@ def run_case(args, all_devices, case):
                 raise AssertionError(f"{role} instrumentation failed:\n{text[-8000:]}")
             if "done" not in milestones(states, role):
                 raise AssertionError(f"{role} did not complete its real-device assertions")
-    except (AssertionError, RuntimeError, TimeoutError, subprocess.SubprocessError) as error:
+    except (AssertionError, OSError, RuntimeError, TimeoutError, subprocess.SubprocessError) as error:
         failure = str(error)
     finally:
-        for role, info in devices.items():
-            state = paired.read_status(args, info, prefix, role)
-            states[role] = state or states.get(role, {})
-            paired.collect_artifacts(args, info, prefix, role, directory, states[role])
-            process = processes.get(role)
-            if process and process.poll() is None:
-                paired.adb(args, info["adbSerial"], "shell", "am", "force-stop", paired.PACKAGE, check=False)
-                process.terminate()
-                try:
-                    process.wait(timeout=10)
-                except subprocess.TimeoutExpired:
-                    process.kill()
-        for stream in logs.values():
-            stream.close()
+        artifact_errors = paired.collect_attempt_artifacts(args, devices, prefix, directory, processes, logs, states)
+        if failure is None and artifact_errors:
+            failure = "Artifact collection failed: " + json.dumps(artifact_errors)
     report = {"case": case, "runId": run_id, "mode": args.mode, "admittedPlayers": 4 if case == "capacity" else args.players, "passed": failure is None, "failure": failure,
+              "setupCompleted": is_setup_complete, "artifactErrors": artifact_errors,
               "devices": devices, "barriersReleased": sorted(released), "states": states,
               "internetDisabledByRunner": False,
               "scope": "Real four-player Nearby, ONNX, spectator/active/host loss; optional fifth actual admission attempt."}

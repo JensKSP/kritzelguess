@@ -75,7 +75,7 @@ internal fun rememberGameMusicEffect(
         } else {
             null
         }
-    val isLoopAllowed = networkState?.first?.let(::isSessionMusicAllowed) ?: true
+    val isLoopAllowed = networkState?.run { isSessionMusicAllowed(first) } ?: true
     val sharedRound = networkState?.second
     // DisposableEffect owns this controller for the lifetime of the composition.
     @Suppress("MissingUseCall") val music = remember { GameMusicController(context) }

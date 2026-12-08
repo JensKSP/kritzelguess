@@ -23,8 +23,8 @@ def prepare_device(args, serial):
     if not args.skip_install:
         verify_apk(args, args.app_apk, PACKAGE)
         verify_apk(args, args.test_apk, TEST_PACKAGE)
-        adb(args, serial, "install", "-r", str(args.app_apk), timeout=120)
-        adb(args, serial, "install", "-r", str(args.test_apk), timeout=120)
+        adb(args, serial, "install", "-r", "-d", str(args.app_apk), timeout=120)
+        adb(args, serial, "install", "-r", "-d", str(args.test_apk), timeout=120)
     if not adb(args, serial, "shell", "pm", "path", PACKAGE).strip():
         raise RuntimeError("The isolated QA package is not installed")
     adb(args, serial, "shell", "am", "force-stop", PACKAGE)
