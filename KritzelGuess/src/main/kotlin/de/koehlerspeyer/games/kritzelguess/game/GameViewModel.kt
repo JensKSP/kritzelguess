@@ -8,9 +8,8 @@ package de.koehlerspeyer.games.kritzelguess.game
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import de.koehlerspeyer.games.kritzelguess.data.LabelCatalog
-import de.koehlerspeyer.games.kritzelguess.data.TargetRepository
-import de.koehlerspeyer.games.kritzelguess.data.labelKey
 import de.koehlerspeyer.games.kritzelguess.drawing.DrawingDocument
+import de.koehlerspeyer.games.kritzelguess.drawing.finishRecording
 import de.koehlerspeyer.games.kritzelguess.ml.AnalysisEngine
 import de.koehlerspeyer.games.kritzelguess.ml.AnalysisRequest
 import de.koehlerspeyer.games.kritzelguess.ml.ClassifierInfo
@@ -18,7 +17,6 @@ import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
 import de.koehlerspeyer.games.kritzelguess.ml.InferenceCallbacks
 import de.koehlerspeyer.games.kritzelguess.ml.InferenceCoordinator
 import de.koehlerspeyer.games.kritzelguess.ml.InferenceSampler
-import de.koehlerspeyer.games.kritzelguess.ml.ModelTiming
 import de.koehlerspeyer.games.kritzelguess.ml.WritingDetection
 import java.util.concurrent.Executors
 import kotlinx.coroutines.CoroutineDispatcher
@@ -26,13 +24,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExecutorCoroutineDispatcher
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.asCoroutineDispatcher
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
-
-private const val STATE_TICK_INTERVAL_MS = 50L
 
 @Suppress("TooManyFunctions") // ViewModel owns the small, explicit UI event surface.
 internal class GameViewModel(
@@ -44,24 +37,7 @@ internal class GameViewModel(
     },
 ) : ViewModel() {
 
-    private val timingProfiles =
-        DrawingDifficulty.entries
-            .associateWith { model ->
-                if (model == DrawingDifficulty.HARD) {
-                    ModelTiming(
-                        firstDelayMs = config.firstGuessDelayMs,
-                        intervalMs = config.guessIntervalMs,
-                        durationMs = config.roundDurationMs,
-                    )
-                } else {
-                    ModelTiming(
-                        firstDelayMs = model.defaultFirstGuessDelayMs,
-                        intervalMs = model.defaultGuessIntervalMs,
-                        durationMs = model.defaultRoundDurationMs,
-                    )
-                }
-            }
-            .toMutableMap()
+    private val timingProfiles = gameTimingProfiles(config)
     val document = DrawingDocument(config.brushWidth)
     private val reducer = GameReducer(config)
     private val mutableState =
@@ -87,15 +63,36 @@ internal class GameViewModel(
     private var selectedMode = config.inferenceMode
     private var isActivityResumed = false
     private val tickerJob: Job
+    private val networkRound by lazy {
+        NetworkRoundBridge(
+            state = mutableState,
+            clock = clock,
+            document = document,
+            reducer = reducer,
+            callbacks =
+                NetworkRoundCallbacks(
+                    worker = { coordinator },
+                    activate = ::activateModel,
+                    resetPending = {
+                        isPendingStart = false
+                        isPendingAdvance = false
+                        sampler.reset()
+                    },
+                    accept = ::acceptState,
+                    synchronize = {
+                        syncDocument()
+                        syncResumedState()
+                    },
+                ),
+        )
+    }
 
     init {
         startWorker()
-        tickerJob = viewModelScope.launch {
-            while (isActive) {
-                delay(STATE_TICK_INTERVAL_MS)
-                acceptState(reducer.tick(state.value, clock.nowMs()))
-                sample()
-            }
+        tickerJob = viewModelScope.gameTicker {
+            networkRound.tick()
+            acceptState(reducer.tick(state.value, clock.nowMs()))
+            sample()
         }
     }
 
@@ -159,7 +156,8 @@ internal class GameViewModel(
             "The configured drawing catalogue has no classes supported by the loaded model"
         }
         availableTargetIds = targetIds
-        mutableState.value = state.value.copy(isLoading = false, isDemo = info.isDemo)
+        mutableState.value = state.value.copy(isLoading = networkRound.isPreparing, isDemo = info.isDemo)
+        networkRound.workerReady()
         syncResumedState()
         if (isPendingStart) {
             isPendingStart = false
@@ -185,14 +183,13 @@ internal class GameViewModel(
     private fun fail(error: Throwable) {
         document.finish()
         document.invalidate()
+        val failed = if (state.value.isNetworkGame) state.value else reducer.pause(state.value, clock.nowMs())
         mutableState.value =
-            reducer
-                .pause(state.value, clock.nowMs())
-                .copy(
-                    isLoading = false,
-                    error = error.message ?: error.javaClass.simpleName,
-                    isDemoAllowed = state.value.route == AppRoute.Home || isPendingStart || isPendingAdvance,
-                )
+            failed.copy(
+                isLoading = false,
+                error = error.message ?: error.javaClass.simpleName,
+                isDemoAllowed = state.value.route == AppRoute.Home || isPendingStart || isPendingAdvance,
+            )
         syncDocument()
         coordinator?.stop()
     }
@@ -235,29 +232,18 @@ internal class GameViewModel(
         sampler.reset()
         usedTargets.clear()
         val target = nextTarget()
-        mutableState.value =
-            reducer
-                .startGame(
-                    previous = state.value,
-                    target = target,
-                    maximumScore = state.value.selectedModel.maximumScore,
-                    timing =
-                        reducer.defaultTiming.copy(
-                            firstDelayMs = state.value.firstGuessDelayMs,
-                            intervalMs = state.value.guessIntervalMs,
-                            durationMs = state.value.roundDurationMs,
-                        ),
-                )
-                .copy(isPaused = !isActivityResumed)
+        mutableState.value = reducer.newLocalSession(state.value, target, isActivityResumed)
         syncDocument()
     }
 
     fun startRound() {
+        if (state.value.isNetworkGame) return
         acceptState(reducer.startRound(state.value, clock.nowMs()))
     }
 
     fun nextRound() {
-        if (!state.value.isTerminal || state.value.isLoading || state.value.error != null) return
+        val isBlocked = state.value.isNetworkGame || !state.value.isTerminal
+        if (isBlocked || state.value.isLoading || state.value.error != null) return
         if (state.value.areAllTurnsFinished) {
             advanceRound()
             return
@@ -299,17 +285,27 @@ internal class GameViewModel(
         syncDocument()
     }
 
-    private fun nextTarget(): String {
-        // Match equivalent IDs across catalogues. Once a pool is exhausted a new cycle can begin.
-        val unused = availableTargetIds.filter { labelKey(it) !in usedTargets }
-        val candidates = unused.ifEmpty {
-            usedTargets.clear()
-            availableTargetIds
+    private fun nextTarget(): String = nextGameTarget(availableTargetIds, usedTargets, state.value.target)
+
+    /** Prepare a host-selected prompt and warm real inference before reporting readiness. */
+    fun prepareNetworkRound(round: LocalMultiplayerRound) {
+        val isUnsupported =
+            !state.value.isLoading &&
+                state.value.selectedModel == round.difficulty &&
+                catalog?.run { round.targetId in ids } == false
+        networkRound.prepare(round)
+        if (isUnsupported) {
+            fail(IllegalArgumentException("Multiplayer target is absent from the loaded label catalog"))
         }
-        val target = TargetRepository(candidates).nextTarget(previous = state.value.target)
-        usedTargets += labelKey(target)
-        return target
     }
+
+    fun startNetworkRound(localStartAtMs: Long): Boolean = networkRound.start(localStartAtMs)
+
+    fun pauseNetworkRound() = networkRound.pause()
+
+    fun resumeNetworkRound() = networkRound.resume()
+
+    fun leaveNetworkRound() = home()
 
     fun begin(x: Float, y: Float) {
         if (state.value.isDrawingEnabled && document.begin(x, y, clock.nowMs())) changed()
@@ -346,6 +342,7 @@ internal class GameViewModel(
     }
 
     fun skip() {
+        if (state.value.isNetworkGame) return
         val updated = reducer.skip(state.value, clock.nowMs())
         if (updated != state.value) {
             document.finish()
@@ -357,12 +354,25 @@ internal class GameViewModel(
 
     fun setResumed(resumed: Boolean) {
         isActivityResumed = resumed
+        if (!resumed && state.value.isNetworkGame) {
+            finish()
+            document.invalidate()
+            syncDocument()
+        }
         syncResumedState()
     }
 
     private fun syncResumedState() {
+        if (state.value.isNetworkGame && networkRound.isPaused) {
+            return
+        }
+
         // Lifecycle callbacks must not restart the clock while a retry is still loading.
-        val isShouldResume = isActivityResumed && !state.value.isLoading && state.value.error == null
+        val isKeepNetworkDeadline =
+            state.value.isNetworkGame && state.value.phase == GamePhase.Drawing && state.value.startedAtMillis != null
+        val isShouldResume =
+            isKeepNetworkDeadline ||
+                (isActivityResumed || state.value.isNetworkGame) && !state.value.isLoading && state.value.error == null
         if (state.value.isPaused == !isShouldResume) return
         finish()
         document.invalidate()
@@ -384,6 +394,7 @@ internal class GameViewModel(
     }
 
     fun home() {
+        networkRound.reset()
         stopWorker()
         isPendingStart = false
         isPendingAdvance = false
@@ -427,22 +438,7 @@ internal class GameViewModel(
 
     private fun activateModel(model: DrawingDifficulty) {
         val timing = timingProfiles.getValue(model)
-        mutableState.value =
-            state.value.copy(
-                selectedModel = model,
-                firstGuessDelayMs = timing.firstDelayMs,
-                guessIntervalMs = timing.intervalMs,
-                nextGuessAtMs = timing.firstDelayMs,
-                roundDurationMs = timing.durationMs,
-                roundTimeLeftMs = timing.durationMs,
-                roundBaseScore = model.maximumScore,
-                remainingScore =
-                    state.value.format.scoreAt(
-                        basePoints = model.maximumScore,
-                        standardMs = model.defaultRoundDurationMs,
-                        roundMs = timing.durationMs,
-                    ),
-            )
+        mutableState.value = state.value.withDifficulty(model, timing)
         selectedMode = config.inferenceMode
         startWorker()
     }
@@ -452,9 +448,16 @@ internal class GameViewModel(
             !state.value.isTerminal &&
                 state.value.phase != GamePhase.GameComplete &&
                 (updated.isTerminal || updated.phase == GamePhase.GameComplete)
+        val end =
+            if (state.value.isNetworkGame) {
+                networkRound.recordingEndAtMs()
+            } else {
+                clock.nowMs()
+            }
         mutableState.value = updated
         if (isBecameTerminal) {
             document.finish()
+            document.finishRecording(end)
             document.invalidate()
             syncDocument()
         }
@@ -466,6 +469,7 @@ internal class GameViewModel(
 
     private fun sample() {
         val current = state.value
+        if (current.isNetworkGame && !isActivityResumed) return
         if (!current.isDrawingEnabled || current.phase != GamePhase.Drawing || document.isEmpty) return
         val worker = coordinator
         if (worker != null) {

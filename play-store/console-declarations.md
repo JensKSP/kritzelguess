@@ -1,6 +1,6 @@
 # Play Console declaration worksheet
 
-Prepared from the app on 2026-12-03. These are reviewable answers, not submitted forms.
+Prepared from the app on 2026-12-08. These are reviewable answers, not submitted forms.
 Use the wording currently shown by Play Console; do not guess an age rating.
 
 ## App setup
@@ -21,27 +21,33 @@ Use the wording currently shown by Play Console; do not guess an age rating.
 | Login/account creation | None; player nicknames are local game labels, not accounts |
 | Payments/subscriptions | None inside the app |
 | News, government, health, financial services | No such functionality |
-| Foreground service declarations | No foreground service permissions in the prepared package |
+| Foreground service declarations | `connectedDevice` for an established nearby multiplayer session; visible notification with Leave action |
 
 ## Data safety
 
-- Collection or sharing of required user data types: **No** for this build.
-- The app has no Internet permission, networking implementation, advertising or analytics.
-- Drawings and predictions are processed in memory on the device. They are not uploaded.
-- Nicknames, player count, scores/game details and preferences are stored privately on-device.
-- Android backup and device transfer are excluded. Other people sharing the device can
-  see the local player names and scores through the game UI.
-- No account-deletion URL is required for local nicknames. Explain local deletion in
-  the privacy policy: Android Settings → Apps → KritzelGuess → Storage → Clear storage.
-- Do not claim encryption-in-transit, an independent security audit or a security badge.
-  Follow Console's branches for an app that does not collect/share data.
-- Voluntary support email is described separately in the policy. There is no in-app
-  feedback/upload SDK; sending mail uses the user's email service.
-- Reassess these answers before introducing any SDK, network feature, advertising or purchase flow.
+- Reassess the Data safety form for the multiplayer build; the former blanket
+  **No collection/sharing** answer is no longer a prepared answer for this package.
+- Optional nearby play exchanges nicknames, game events, results and drawing replays
+  with confirmed local lobby participants. It uses no game backend or online account.
+- Google documents Nearby device/connection diagnostics, controlled by the device's
+  Google Usage & diagnostics setting. Check the exact SDK's published disclosures.
+- Include relevant SDK data types/purposes and applicable local peer-sharing treatment
+  under the current Console guidance; verify actual distributed-build behavior.
+- Solo/pass-and-play drawings and recognition stay on-device and are not uploaded
+  to a game server or used for model training. The app has no advertisements.
+- App-private storage contains nicknames, scores, finalized game details, lobby names
+  and preferences. Replay data is temporary session data. Other users of the device
+  can see saved player names and results through the game UI.
+- Android cloud backup/device transfer remain excluded. Local deletion: Android
+  Settings → Apps → KritzelGuess → Storage → Clear storage. This does not erase
+  results already received by another player.
+- There are no game accounts. Support email uses the user's separate mail provider.
+- Do not claim an independent security audit or Play security badge. The Nearby
+  transport documents encrypted connections; confirm every distributed transport.
 
-Google excludes data processed only on-device from the collection declaration:
-[Data safety guidance](https://support.google.com/googleplay/android-developer/answer/10787469).
-The final declaration must reflect all distributed builds and the owner's actual support practices.
+Sources: [Nearby SDK diagnostics](https://developers.google.com/nearby/connections/overview)
+and [Play Data safety guidance](https://support.google.com/googleplay/android-developer/answer/10787469).
+These are review notes, not submitted forms; final answers must reflect all distributed builds.
 
 ## Target audience and content rating
 
@@ -49,13 +55,16 @@ The final declaration must reflect all distributed builds and the owner's actual
 because the game is broadly accessible. Prompts are available in nine languages and the
 game requires reading and timed drawing. If children are included, review the
 [Families requirements](https://support.google.com/googleplay/android-developer/answer/9893335).
-The prepared app has no ads, social messaging, outbound web navigation or data upload.
+The app has no ads or public social messaging. Optional local multiplayer shares
+player-created drawings and session labels with nearby lobby participants; account
+for this interaction and the SDK diagnostics when completing the audience forms.
 
 Answer the IARC questionnaire from the actual content:
 
 - No combat, depiction of injury, sexual content, gambling, cash prizes or purchases.
-- No online interaction or sharing of player-created drawings. Multiplayer is local
-  turn-taking on one device. Freehand drawing alone is not an online UGC service.
+- Multiplayer includes encrypted nearby sharing of player-created drawing replays,
+  nicknames and match results. There is no public online feed or matchmaking backend.
+  Answer interaction and user-content questions from this actual behavior.
 - The 950-object catalogue includes prompts such as **ice axe, knife,
   rifle, sword, skull, syringe, beer stein and wine glass**. Read the questions about
   weapons, alcohol and disturbing content carefully; do not blindly answer every item "No".
@@ -66,6 +75,12 @@ Answer the IARC questionnaire from the actual content:
 ## App access / reviewer instructions
 
 Choose a format on the home screen. In Points challenge, tap Play and confirm one to four nicknames. Each player gets three timed drawings. Scores from all difficulties share one local top ten. In All you can draw, choose a difficulty on the home screen, tap Play and confirm one nickname. Each correct guess extends the streak. A skip or timeout ends it. Each difficulty has its own local top ten.
+
+For nearby play, choose Play together on both devices, grant nearby-device permissions,
+join a discovered lobby and compare/confirm the connection code. The host can remove
+guests and choose match settings. Guests mark Ready; the host starts a common-object
+match. Each device performs its own recognition; results and drawing replays are
+shared locally. No account or internet is required to play.
 
 Tap Start to reveal the object, then draw it without letters. How to Play opens the guide for the selected format. Both formats use the bundled ViTamin-S model offline. The difficulty determines the drawing prompts. Each sketch is compared with all 950 objects. The privacy policy, model notice and artwork credits are available offline under About.
 

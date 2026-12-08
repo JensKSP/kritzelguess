@@ -21,4 +21,9 @@ internal data class HistoryActions(
     val onHistory: (Int) -> Unit,
 )
 
-internal data class AppActions(val onPlay: () -> Unit, val onHighScores: () -> Unit, val onExit: () -> Unit)
+internal data class AppActions(
+    val onPlay: () -> Unit,
+    val onHighScores: () -> Unit,
+    val onExit: () -> Unit,
+    val onTogether: () -> Unit = {},
+)

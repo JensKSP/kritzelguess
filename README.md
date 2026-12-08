@@ -28,6 +28,14 @@ Choose one difficulty and see how long you can keep a solo streak going. Each co
 
 <img src="docs/images/game-mode.png" width="300" alt="All you can draw selected on the home screen, with Easy, Medium and Difficult options.">
 
+## Play together nearby
+
+Open **Play together** to create a lobby and discover nearby lobbies. Up to four Android devices can join after comparing and confirming their connection codes. Google Play services and nearby-device permissions are required. The game uses Bluetooth or Wi-Fi and needs no internet connection or online account.
+
+The host chooses Points challenge or Survival, the difficulty and timing. Everyone draws the same object simultaneously and runs recognition on their own device. A round ends when everyone has been recognized or time expires. Players then see drawing replays; if nobody succeeds, the example appears instead. Points challenge has three rounds by default. In Survival, unsuccessful players become spectators. Eliminating the host ends the game with shared results.
+
+A missing active player pauses the game for up to 20 seconds. Play resumes automatically when they reconnect or their reservation expires. A missing spectator does not pause the other players. The host stays fixed: losing its connection permanently ends a guest’s match, and a host with no connected players loses too. Nearby players receive nicknames, results and drawing replays; the privacy policy also explains Google Nearby diagnostics.
+
 ## How recognition works
 
 ViTamin-S compares the sketch with all 950 possible answers, on every difficulty. Draw the object without writing its name. The first guess can appear after three, four or five seconds on Easy, Medium or Difficult. Each visible guess starts a new three-second interval. A new stroke updates the ranking. If the drawing stays the same, the game tries the next answer it has not already guessed. If a guess is due before an answer is ready, it appears as soon as one is available.

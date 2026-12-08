@@ -29,9 +29,30 @@ internal class GameMusicController(context: Context) : AutoCloseable {
     private var loop: MediaPlayer? = null
     private var loopResource: Int? = null
     private var cue: MediaPlayer? = null
+    private var cueResource: Int? = null
     private var observedResult = ""
+    private var observedDefeat = ""
+    private var cueStarts = 0L
 
-    fun update(state: GameState, enabled: Boolean) {
+    internal val currentLoopResource: Int?
+        get() = loopResource
+
+    internal val currentCueResource: Int?
+        get() = cueResource
+
+    internal val cueStartCount: Long
+        get() = cueStarts
+
+    fun announceConnectionDefeat(key: String, enabled: Boolean) {
+        if (key == observedDefeat) return
+        observedDefeat = key
+        if (!enabled) return
+        claimExclusiveOwnership()
+        stopLoop()
+        playCue(R.raw.round_failure)
+    }
+
+    fun update(state: GameState, enabled: Boolean, isLoopAllowed: Boolean = true) {
         claimExclusiveOwnership()
         val resultMarker = "${state.sessionId}:${state.roundResults.size}"
         val hasNewResult = state.roundResults.isNotEmpty() && resultMarker != observedResult
@@ -52,8 +73,10 @@ internal class GameMusicController(context: Context) : AutoCloseable {
             )
             return
         }
+        // Guest loop suppression must never stop or suppress that device's result cue.
         val desiredLoop =
             when {
+                !isLoopAllowed -> null
                 state.route != AppRoute.Game || state.phase == GamePhase.WaitingToDraw -> R.raw.menu_music
                 state.phase == GamePhase.Drawing -> R.raw.gameplay_music
                 else -> null
@@ -78,10 +101,15 @@ internal class GameMusicController(context: Context) : AutoCloseable {
         stopCue()
         cue =
             create(resource).also { player ->
+                cueResource = resource
+                cueStarts++
                 player.setVolume(EVENT_VOLUME, EVENT_VOLUME)
                 player.setOnCompletionListener { completed ->
                     completed.release()
-                    if (cue === completed) cue = null
+                    if (cue === completed) {
+                        cue = null
+                        cueResource = null
+                    }
                 }
                 player.start()
             }
@@ -98,7 +126,10 @@ internal class GameMusicController(context: Context) : AutoCloseable {
                         loop = null
                         loopResource = null
                     }
-                    if (cue === failed) cue = null
+                    if (cue === failed) {
+                        cue = null
+                        cueResource = null
+                    }
                     true
                 }
             }
@@ -112,6 +143,7 @@ internal class GameMusicController(context: Context) : AutoCloseable {
     private fun stopCue() {
         cue?.stopAndRelease()
         cue = null
+        cueResource = null
     }
 
     private fun stopAll() {
@@ -126,13 +158,6 @@ internal class GameMusicController(context: Context) : AutoCloseable {
                 activeController = this
             }
         }
-
-    private fun MediaPlayer.stopAndRelease() {
-        setOnCompletionListener(null)
-        setOnErrorListener(null)
-        runCatching { if (isPlaying) stop() }
-        release()
-    }
 
     override fun close() =
         synchronized(ownershipLock) {
@@ -150,4 +175,11 @@ internal class GameMusicController(context: Context) : AutoCloseable {
         private val ownershipLock = Any()
         private var activeController: GameMusicController? = null
     }
+}
+
+private fun MediaPlayer.stopAndRelease() {
+    setOnCompletionListener(null)
+    setOnErrorListener(null)
+    runCatching { if (isPlaying) stop() }
+    release()
 }

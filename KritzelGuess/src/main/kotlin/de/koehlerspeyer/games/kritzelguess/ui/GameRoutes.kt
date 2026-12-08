@@ -5,12 +5,39 @@
  */
 package de.koehlerspeyer.games.kritzelguess.ui
 
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import de.koehlerspeyer.games.kritzelguess.data.HighScoreEntry
 import de.koehlerspeyer.games.kritzelguess.game.AppRoute
 import de.koehlerspeyer.games.kritzelguess.game.GameState
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
+
+@Composable
+internal fun GameNavigationHost(
+    nav: NavHostController,
+    gameViewModel: GameViewModel,
+    highScores: List<HighScoreEntry>,
+    preferences: HomePreferences,
+    actions: AppActions,
+) {
+    val state by gameViewModel.state.collectAsStateWithLifecycle()
+    NavHost(nav, startDestination = AppRoute.Home.name, modifier = Modifier.safeDrawingPadding()) {
+        gameRoutes(
+            state = state,
+            gameViewModel = gameViewModel,
+            highScores = highScores,
+            preferences = preferences,
+            actions = actions,
+        )
+    }
+}
 
 internal fun NavGraphBuilder.gameRoutes(
     state: GameState,
@@ -28,6 +55,7 @@ internal fun NavGraphBuilder.gameRoutes(
                     onHelp = gameViewModel::help,
                     onAbout = gameViewModel::about,
                     onHighScores = actions.onHighScores,
+                    onTogether = actions.onTogether,
                 ),
             preferences = preferences,
         )

@@ -40,6 +40,16 @@ internal interface AnalysisEngine : AutoCloseable {
     val info: ClassifierInfo
 
     suspend fun analyze(request: AnalysisRequest): AnalysisResult
+
+    suspend fun warmUp() {
+        // Engines without native initialization do not need a warmup pass.
+    }
+}
+
+private sealed interface InferenceWork {
+    data class Analyze(val request: AnalysisRequest) : InferenceWork
+
+    data class WarmUp(val ready: () -> Unit) : InferenceWork
 }
 
 /**
@@ -55,7 +65,7 @@ internal class InferenceCoordinator(
 ) {
     private val stopping = AtomicBoolean(false)
     private val busy = AtomicBoolean(true)
-    private val requests = Channel<AnalysisRequest>(capacity = 1)
+    private val requests = Channel<InferenceWork>(capacity = 1)
     private val scope = CoroutineScope(SupervisorJob() + workerDispatcher)
     val completion: Job =
         scope
@@ -103,12 +113,23 @@ internal class InferenceCoordinator(
     }
 
     private suspend fun processRequests(engine: AnalysisEngine, callbacks: InferenceCallbacks) {
-        for (request in requests) {
+        for (work in requests) {
             if (stopping.get()) break
-            val result = engine.analyze(request)
-            withContext(callbackDispatcher) {
-                if (!stopping.get()) callbacks.onResult(request, result)
-                busy.set(false)
+            when (work) {
+                is InferenceWork.Analyze -> {
+                    val result = engine.analyze(work.request)
+                    withContext(callbackDispatcher) {
+                        if (!stopping.get()) callbacks.onResult(work.request, result)
+                        busy.set(false)
+                    }
+                }
+                is InferenceWork.WarmUp -> {
+                    engine.warmUp()
+                    withContext(callbackDispatcher) {
+                        busy.set(false)
+                        if (!stopping.get()) work.ready()
+                    }
+                }
             }
         }
     }
@@ -119,7 +140,14 @@ internal class InferenceCoordinator(
 
     fun submit(request: AnalysisRequest): Boolean {
         if (stopping.get() || !busy.compareAndSet(false, true)) return false
-        val isSubmitted = requests.trySend(request).isSuccess
+        val isSubmitted = requests.trySend(InferenceWork.Analyze(request)).isSuccess
+        if (!isSubmitted) busy.set(false)
+        return isSubmitted
+    }
+
+    fun warmUp(ready: () -> Unit): Boolean {
+        if (stopping.get() || !busy.compareAndSet(false, true)) return false
+        val isSubmitted = requests.trySend(InferenceWork.WarmUp(ready)).isSuccess
         if (!isSubmitted) busy.set(false)
         return isSubmitted
     }

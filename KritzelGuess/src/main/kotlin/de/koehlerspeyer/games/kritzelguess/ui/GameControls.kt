@@ -49,7 +49,7 @@ import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
 import de.koehlerspeyer.games.kritzelguess.ui.theme.LocalDoodlePalette
 
 @Composable
-internal fun DrawingTools(vm: GameViewModel, state: GameState, revision: Long) {
+internal fun DrawingTools(vm: GameViewModel, state: GameState, revision: Long, allowSkip: Boolean = true) {
     @Suppress("UNUSED_VARIABLE") val observed = revision
     val isEditable = state.isDrawingEnabled && !vm.document.hasActiveStroke
     val isUndoEnabled = isEditable && vm.document.isUndoAvailable
@@ -69,12 +69,14 @@ internal fun DrawingTools(vm: GameViewModel, state: GameState, revision: Long) {
             enabled = isClearEnabled,
             onClick = vm::clear,
         )
-        ToolButton(
-            icon = Icons.Rounded.SkipNext,
-            label = stringResource(R.string.skip),
-            enabled = state.isDrawingEnabled,
-            onClick = vm::skip,
-        )
+        if (allowSkip) {
+            ToolButton(
+                icon = Icons.Rounded.SkipNext,
+                label = stringResource(R.string.skip),
+                enabled = state.isDrawingEnabled,
+                onClick = vm::skip,
+            )
+        }
     }
 }
 

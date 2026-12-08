@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mp_connection_unavailable">Hindi magagamit ang Google Play services sa device na ito.</string>
+    <string name="mp_connection_permissions">Payagan ang mga kalapit na device upang makahanap ng lokal na laro.</string>
+    <string name="mp_connection_failed">Nabigo ang lokal na koneksyon. Suriin ang Bluetooth at Wi-Fi, at subukan muli.</string>
+    <string name="mp_connection_removed">Inalis ka sa lobi.</string>
+    <string name="mp_connection_closed">Isinara ng host ang lobi.</string>
+    <string name="mp_connection_lost">Nawala ang koneksyon sa host.</string>
+    <string name="mp_connection_full">Hindi makakatanggap ng manlalaro ang lobi: puno ito, may laban na, o tinanggihan ang kahilingan.</string>
+    <string name="mp_connection_cancelled">Kinansela ang koneksyon.</string>
+    <string name="mp_connection_rejected">Hindi tinanggap ang koneksyon.</string>
+    <string name="mp_connection_channel">Lokal na multiplayer</string>
+    <string name="mp_connection_notification_title">Maglaro nang magkakalapit</string>
+    <string name="mp_connection_notification_body">Panatilihing konektado ang lokal mong laro.</string>
+    <string name="mp_connection_leave">Umalis sa laro</string>
+    <string name="mp_connection_service_failed">Hindi masimulan ang serbisyo ng koneksyon. Bumalik sa app at subukan muli.</string>
+</resources>

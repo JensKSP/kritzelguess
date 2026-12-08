@@ -99,13 +99,14 @@ internal data class GameState(
     val isWritingUnavailable: Boolean = true,
     val error: String? = null,
     val isDemoAllowed: Boolean = false,
+    val isNetworkGame: Boolean = false,
 ) {
 
     val isAllYouCanDraw
         get() = format == GameFormat.ALL_YOU_CAN_DRAW
 
     val roundMaximumScore
-        get() = scoreAt(0)
+        get() = scoreAt(elapsedMs = 0)
 
     val isMultiplayer
         get() = players.size > 1

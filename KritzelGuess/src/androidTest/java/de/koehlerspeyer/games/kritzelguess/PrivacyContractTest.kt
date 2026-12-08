@@ -19,20 +19,29 @@ import org.xmlpull.v1.XmlPullParser
 @RunWith(AndroidJUnit4::class)
 class PrivacyContractTest {
     @Test
-    fun noDownloadPermissions() {
+    fun allowsOnlyLocalPlayPermissions() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val info = context.packageManager.getPackageInfo(context.packageName, PackageManager.GET_PERMISSIONS)
-        val forbidden =
+        val localMultiplayerPermissions =
             setOf(
                 "android.permission.INTERNET",
                 "android.permission.ACCESS_NETWORK_STATE",
+                "android.permission.ACCESS_WIFI_STATE",
+                "android.permission.CHANGE_WIFI_STATE",
+                "android.permission.ACCESS_COARSE_LOCATION",
+                "android.permission.ACCESS_FINE_LOCATION",
+                "android.permission.BLUETOOTH_SCAN",
+                "android.permission.BLUETOOTH_ADVERTISE",
+                "android.permission.BLUETOOTH_CONNECT",
+                "android.permission.NEARBY_WIFI_DEVICES",
+                "android.permission.ACCESS_LOCAL_NETWORK",
                 "android.permission.FOREGROUND_SERVICE",
-                "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
-                "android.permission.WAKE_LOCK",
-                "android.permission.RECEIVE_BOOT_COMPLETED",
-                "com.google.android.gms.permission.AD_ID",
+                "android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE",
+                "android.permission.POST_NOTIFICATIONS",
+                "${context.packageName}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
             )
-        assertEquals(emptySet<String>(), info.requestedPermissions.orEmpty().toSet().intersect(forbidden))
+        // Nearby needs networking permissions for local links; reject unrelated additions from merged SDK manifests.
+        assertEquals(emptySet<String>(), info.requestedPermissions.orEmpty().toSet() - localMultiplayerPermissions)
         assertFalse(context.applicationInfo.flags and ApplicationInfo.FLAG_ALLOW_BACKUP != 0)
     }
 

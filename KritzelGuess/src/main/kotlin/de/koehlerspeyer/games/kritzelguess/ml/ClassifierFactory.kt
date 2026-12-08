@@ -11,6 +11,8 @@ import android.os.Looper
 import de.koehlerspeyer.games.kritzelguess.data.LabelCatalog
 import de.koehlerspeyer.games.kritzelguess.drawing.DrawingBitmapRenderer
 import de.koehlerspeyer.games.kritzelguess.drawing.DrawingSnapshot
+import de.koehlerspeyer.games.kritzelguess.drawing.Stroke
+import de.koehlerspeyer.games.kritzelguess.drawing.StrokePoint
 import de.koehlerspeyer.games.kritzelguess.game.InferenceMode
 
 internal class ClassifierFactory(private val assets: AssetManager) {
@@ -32,6 +34,18 @@ internal class ClassifierFactory(private val assets: AssetManager) {
 
 internal class SketchAnalysisEngine(override val info: ClassifierInfo, private val model: ViTaminClassifier) :
     AnalysisEngine {
+    override suspend fun warmUp() {
+        check(Looper.myLooper() != Looper.getMainLooper())
+        val sample =
+            DrawingSnapshot(
+                strokes =
+                    listOf(Stroke(points = listOf(StrokePoint(x = 512f, y = 512f, timestampMs = 0)), width = 24f)),
+                revision = 0,
+                editEpoch = 0,
+            )
+        model.rank(SketchInk.pixels(sample))
+    }
+
     override suspend fun analyze(request: AnalysisRequest): AnalysisResult {
         check(Looper.myLooper() != Looper.getMainLooper())
         val predictions = if (request.drawing.isEmpty) emptyList() else model.rank(SketchInk.pixels(request.drawing))

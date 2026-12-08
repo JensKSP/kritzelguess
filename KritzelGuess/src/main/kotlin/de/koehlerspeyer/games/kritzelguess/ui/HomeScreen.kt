@@ -171,6 +171,14 @@ private fun HomeMenuButtons(
     preferences: HomePreferences,
 ) {
     PlayButtons(!state.isLoading && state.error == null, actions)
+    OutlinedButton(
+        onClick = actions.onTogether,
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("play_together"),
+        shape = MaterialTheme.shapes.medium,
+        border = inkBorder(),
+    ) {
+        Text(stringResource(R.string.mp_play_together))
+    }
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         MusicToggle(preferences, Modifier.weight(1f))
         optionsButton(Modifier.weight(1f))
