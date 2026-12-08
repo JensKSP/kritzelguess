@@ -57,8 +57,44 @@ class HighScoreTableTest {
 
     @Test
     fun tenthPlaceQualification() {
-        assertTrue(HighScoreTable.qualifies(defaults, 300))
-        assertFalse(HighScoreTable.qualifies(defaults, 299))
+        assertTrue(HighScoreTable.qualifies(defaults, 301))
+        assertFalse(HighScoreTable.qualifies(defaults, 300))
+        // A tie with tenth place would not stay in the table.
+        assertEquals(defaults, HighScoreTable.insert(entries = defaults, name = "New Player", score = 300))
+    }
+
+    @Test
+    fun streakStartersPerLevel() {
+        val tables = DrawingDifficulty.entries.map { HighScoreTable.streakStarterEntries(starterNames, it) }
+        tables.forEach { starters ->
+            assertEquals(10, starters.size)
+            assertEquals(starterNames.toSet(), starters.map { it.name }.toSet())
+            assertEquals(starters.sortedByDescending { it.score }, starters)
+        }
+        // A run has to beat tenth place: five in a row on Easy, four on Medium, three on Difficult.
+        assertEquals(
+            listOf(5, 4, 3),
+            tables.map { starters -> (1..30).first { HighScoreTable.qualifies(starters, it) } },
+        )
+        assertEquals(listOf(20, 15, 10), tables.map { it.first().score })
+        assertEquals(
+            listOf("Easy · 60 s · 20 game pts", "Medium · 45 s · 15 game pts", "Difficult · 30 s · 10 game pts"),
+            tables.map { it.first().details },
+        )
+        assertEquals(3, tables.map { it.first().name }.distinct().size)
+    }
+
+    @Test
+    fun startersJoinEarnedStreaks() {
+        val starters = HighScoreTable.streakStarterEntries(starterNames, DrawingDifficulty.HARD)
+        val earned =
+            listOf(HighScoreEntry("Ada", 12, "Difficult"), HighScoreEntry("Bo", 2, "Difficult")) +
+                List(3) { HighScoreEntry("Tester", 0, "Difficult") }
+        val merged = HighScoreTable.addStarters(earned, starters)
+        assertEquals(listOf(12, 10, 8, 6, 5, 4, 4, 3, 3, 2), merged.map { it.score })
+        assertEquals("Ada", merged.first().name)
+        // An earned streak stays ahead of starters with the same length; empty runs drop out.
+        assertEquals("Bo", merged.last().name)
     }
 
     @Test

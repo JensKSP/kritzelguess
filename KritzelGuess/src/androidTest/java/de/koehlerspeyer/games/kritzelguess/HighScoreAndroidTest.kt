@@ -9,8 +9,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import de.koehlerspeyer.games.kritzelguess.data.HighScoreRepository
 import de.koehlerspeyer.games.kritzelguess.data.HighScoreTable
+import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -46,6 +48,34 @@ class HighScoreAndroidTest {
             assertEquals(expected, HighScoreRepository(context).load())
             val played = HighScoreRepository(context).submit(names[0], 5000, "Difficult")
             assertEquals(played, HighScoreRepository(context).load())
+        } finally {
+            preferences.edit().clear().commit()
+        }
+    }
+
+    @Test
+    fun streakStartersAddedOnce() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val model = DrawingDifficulty.EASY
+        val preferences = context.getSharedPreferences("high_scores_all_you_can_draw_${model.preferenceKey}", 0)
+        val names = context.resources.getStringArray(R.array.high_score_starter_names).toList()
+        val starters = HighScoreTable.streakStarterEntries(names, model)
+        // Versions without starters saved every finished run, including runs of zero.
+        preferences
+            .edit()
+            .clear()
+            .putBoolean("initialized", true)
+            .putString("name_0", "Ada")
+            .putInt("score_0", 0)
+            .putString("details_0", "Easy · 60 s · 0 game pts")
+            .commit()
+        try {
+            assertEquals(starters, HighScoreRepository(context, model).load())
+            assertTrue(preferences.getBoolean(HighScoreRepository.STREAK_STARTERS_KEY, false))
+            val played = HighScoreRepository(context, model).submit("Ada", 7, "Easy · 60 s · 7 game pts")
+            assertEquals(played, HighScoreRepository(context, model).load())
+            preferences.edit().clear().commit()
+            assertEquals(starters, HighScoreRepository(context, model).load())
         } finally {
             preferences.edit().clear().commit()
         }
