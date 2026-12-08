@@ -1,18 +1,14 @@
 """Prepare validated source, package names and release notes before the build."""
 from datetime import datetime, timezone
+import json
 import os
 from pathlib import Path
 import re
 import subprocess
 import sys
 
+from android_version import VERSION, build_code, git, next_version, previous_tag
 from commit_messages import changelog
-
-VERSION = re.compile(r"v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)")
-
-
-def git(*args):
-    return subprocess.check_output(["git", *args], text=True).strip()
 
 
 def stable_source(tag, main, expected):
@@ -33,18 +29,6 @@ def verify_ancestor(sha, tip):
         raise ValueError("Release source must be in the trusted checkout's history.")
 
 
-def previous_tag(tag, sha):
-    current = tuple(map(int, VERSION.fullmatch(tag).groups()))
-    eligible = []
-    for name in git("tag", "--merged", sha, "--list", "v*").splitlines():
-        match = VERSION.fullmatch(name)
-        if match:
-            number = tuple(map(int, match.groups()))
-            if number < current:
-                eligible.append((number, name))
-    return max(eligible)[1] if eligible else None
-
-
 def prepare():
     env = os.environ
     tag = env["RELEASE_TAG"]
@@ -57,18 +41,24 @@ def prepare():
     changes = ""
     if tag:
         sha = stable_source(tag, sha, env.get("RELEASE_SHA", ""))
-        previous = previous_tag(tag, sha)
+        previous = previous_tag(sha, before=tag)
         revision = f"{previous}..{sha}" if previous else sha
         changes = changelog(revision)
         if previous:
             changes += f"\n\n[Full changelog]({repo_url}/compare/{previous}...{tag})"
         prefix = f"KritzelGuess-{tag}"
         title = f"KritzelGuess {tag}"
+        name = tag[1:]
     else:
         prefix = f"KritzelGuess-nightly-{build}-{now:%Y%m%dT%H%M%SZ}"
         title = f"Nightly {now:%Y-%m-%d} (#{build})"
+        name = f"{next_version(sha)}-nightly.{build}"
+        tag = f"nightly-{number}-{attempt}"
 
-    outputs = {"source": sha, "prefix": prefix, "version_code": int(now.timestamp()) // 60, "title": title}
+    code = build_code(int(number), int(attempt))
+    record = {"tag": tag, "source": sha, "versionName": name, "versionCode": code}
+    Path(env["RUNNER_TEMP"], "version.json").write_text(json.dumps(record, indent=2) + "\n")
+    outputs = {"source": sha, "prefix": prefix, "tag": tag, "version_name": name, "version_code": code, "title": title}
     with Path(env["GITHUB_OUTPUT"]).open("a") as out:
         for key, value in outputs.items():
             print(f"{key}={value}", file=out)
