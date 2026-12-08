@@ -45,6 +45,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -283,24 +284,28 @@ private fun MusicToggle(preferences: HomePreferences, modifier: Modifier = Modif
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Text(
-                        text = label,
-                        modifier = Modifier.weight(1f),
-                        style = style,
-                        maxLines = 1,
-                        autoSize =
-                            TextAutoSize.StepBased(minFontSize = MUSIC_LABEL_MIN_SIZE, maxFontSize = style.fontSize),
-                    )
+                    OneLineMusicLabel(label, style, Modifier.weight(1f))
                     MusicSwitch(preferences)
                 }
             } else {
                 Column(Modifier.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(text = label, style = style)
+                    OneLineMusicLabel(label, style)
                     MusicSwitch(preferences)
                 }
             }
         }
     }
+}
+
+@Composable
+private fun OneLineMusicLabel(label: String, style: TextStyle, modifier: Modifier = Modifier) {
+    Text(
+        text = label,
+        modifier = modifier,
+        style = style,
+        maxLines = 1,
+        autoSize = TextAutoSize.StepBased(minFontSize = MUSIC_LABEL_MIN_SIZE, maxFontSize = style.fontSize),
+    )
 }
 
 @Composable
