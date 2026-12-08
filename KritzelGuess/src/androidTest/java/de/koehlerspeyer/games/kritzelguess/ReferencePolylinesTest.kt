@@ -22,15 +22,22 @@ class ReferencePolylinesTest {
     }
 
     @Test
+    fun orthogonalCornerIsOnePath() {
+        val mask = mask(listOf("#.", "##"))
+        val paths = ReferencePolylines.trace(mask = mask, width = 2, height = 2)
+        assertEquals(1, paths.size)
+        assertEquals(setOf(0, 2, 3), paths.single().toSet())
+        assertEquals(3, paths.single().size)
+        assertEdgeCoverage(mask = mask, width = 2, paths = paths)
+    }
+
+    @Test
     fun closedCycleStaysClosed() {
         val mask = mask(listOf("..#..", ".#.#.", "#...#", ".#.#.", "..#.."))
         val paths = ReferencePolylines.trace(mask, width = 5, height = 5)
         assertEdgeCoverage(mask = mask, width = 5, paths = paths)
         val ring = paths.single()
         assertEquals(ring.first(), ring.last())
-        val simplified = ReferencePolylines.simplify(ring, width = 5)
-        assertEquals(simplified.first(), simplified.last())
-        assertTrue(simplified.size >= 4)
     }
 
     @Test
@@ -42,21 +49,6 @@ class ReferencePolylinesTest {
         assertEquals(mask.indices.filter { mask[it] }.toSet(), paths.flatten().toSet())
     }
 
-    @Test
-    fun halfPixelJitterKeepsEndpoints() {
-        val path = listOf(10, 11, 22, 23, 34)
-        val simplified = ReferencePolylines.simplify(path, width = 10)
-        assertEquals(listOf(path.first(), path.last()), simplified)
-        // Each original vertex is within 1/sqrt(5) pixels of that line, strictly below half a pixel.
-        val maxErrorSquared = path.maxOf { point ->
-            val x = (point % 10).toDouble()
-            val y = (point / 10).toDouble()
-            val cross = 2 * x - 4 * (y - 1)
-            cross * cross / 20
-        }
-        assertTrue(maxErrorSquared <= .25)
-    }
-
     private fun mask(rows: List<String>): BooleanArray = rows.joinToString("").map { it == '#' }.toBooleanArray()
 
     private fun assertEdgeCoverage(mask: BooleanArray, width: Int, paths: List<List<Int>>) {
@@ -66,7 +58,11 @@ class ReferencePolylinesTest {
             for (second in mask.indices.filter { mask[it] && it > first }) {
                 val dx = abs(first % width - second % width)
                 val dy = abs(first / width - second / width)
-                if (dx <= 1 && dy <= 1) expected += setOf(first, second)
+                val isCorner =
+                    dx == 1 &&
+                        dy == 1 &&
+                        (mask[first / width * width + second % width] || mask[second / width * width + first % width])
+                if (dx <= 1 && dy <= 1 && !isCorner) expected += setOf(first, second)
             }
         }
         val actual = paths.flatMap { it.zipWithNext().map { pair -> setOf(pair.first, pair.second) } }

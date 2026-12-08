@@ -4,8 +4,8 @@ Date: 2026-12-08. Status: **incomplete; not release approval**.
 This record combines separate, explicitly scoped runs. It establishes **27/32
 normal matrix cells and 7/10 requested connection/game-ending boundaries passed**,
 plus a successful fifth-device rejection. Five four-player normal cells and three
-four-player boundaries remain incomplete. The pending transport and input-helper
-changes require fresh physical verification. No offline-WAN proof is claimed.
+four-player boundaries remain incomplete. The updated transport and input helper are undergoing a fresh four-player
+regression run. No offline-WAN proof is claimed.
 Reproduce with the [paired procedure](local-multiplayer-e2e.md),
 [party procedure](local-multiplayer-party-e2e.md) and
 [acceptance matrix](game-acceptance-matrix.md).
@@ -19,10 +19,11 @@ Reproduce with the [paired procedure](local-multiplayer-e2e.md),
 | Earlier selected follow-up, 14 tests | Working tree based on 7256ead, corrections later committed in 0805861 | `0b79c4904aafbeda03bd2e8b38943d8d9f1b16bd44cc4b005a947166500f971f` / `ed1c1c03afbb2561b174c0e3eea06582620fe4e150d91edbcabe0689ccea895b` |
 
 Later committed fixes affected presentation, audio and test attachment/capture.
-The pending outbox change separates control and replay transfer slots and bounds
-stalled replay transfers; its physical regression is still pending. Test tracing
-now reconstructs continuous centerlines instead of repeatedly thickening raster
-pixels. Neither change retroactively alters an earlier run's binary scope.
+The outbox change separates control and replay transfer slots and bounds stalled
+replay transfers. Its three-player active-loss regression passed; the four-player
+regression is running. Test tracing reconstructs continuous centerlines, removes
+redundant diagonal shortcuts and recovers subpixel centers from the source image's
+antialiased cross sections instead of repeatedly thickening raster pixels. Neither change retroactively alters an earlier run's binary scope.
 The diagnostic Sampling test correction described below changes test code only.
 Older paired builds have no recorded source SHA and remain separate observations.
 All device work uses the isolated QA package, preserving production data.
@@ -87,14 +88,23 @@ The four-player active-loss attempt `d4bbb44b` failed: the remaining connected g
 also temporarily lost its host link. It is not counted as a pass. The outbox audit
 found that a stalled replay could withhold control frames under the previous
 single-transfer scheduling. The proposed independent control/replay slots need a
-controlled rerun; this diagnosis alone does not establish runtime recovery.
+controlled four-player rerun; this diagnosis alone does not establish its recovery.
+The updated app's independent three-player active-loss run `83b3bc11` passed:
+all screens named the missing participant, ink and active time froze, the expired
+guest lost and the remaining pair resumed and recognized ink without Ready.
+Evidence: `/tmp/kritzelguess-three-transport-edde4aa/83b3bc11-party-active-loss/report.json`.
+
+A subsequent two-player follow-up with the intermediate polyline helper failed
+on `pillow` in round two, with nine real guesses and healthy links. This is retained
+at `/tmp/kritzelguess-two-transport-edde4aa/4a010603-party-normal-points/` and is not
+a pass. The final generic ridge-centering helper below replaces that geometry.
 
 ## Automated and ordinary native checks
 
 The latest full `check`, source-size check and QA app/test assembly passed in
-**43 seconds**. JUnit reports contain **161 tests, no failures, errors or skips**,
+**15 seconds**. JUnit reports contain **161 tests, no failures, errors or skips**,
 including six control/replay queue tests. Evidence:
-`/tmp/kritzelguess-pr-sync-check-final.log`. The earlier 155-unit checkpoint
+`/tmp/kritzelguess-ridge-final-check.log`. The earlier 155-unit checkpoint
 predates the outbox changes; the new queue tests check control progress during a
 stalled replay, per-peer isolation, ordering and bounds, stale completion handling,
 oversized replay rejection and retention of queued chunks after transfer expiry.
@@ -133,6 +143,26 @@ JUnit wall times were 122.575 and 123.428 seconds. Evidence:
 `/tmp/kritzelguess-duration-tablet-diagnostic.txt`. This closes the maximum-duration
 gap independently of the matrix runner; it is not a fake-clock test.
 
+
+The final generic reference tracer passed a targeted connected Gradle run on
+Pixel 10 Pro: **10 tests, zero failures/errors/skips**, consisting of nine pure
+geometry checks and the strict native Compass contract. An additional direct
+native Pillow contract passed. The original/reconstructed ranks are Compass
+3/4 and Pillow 2/1, with the same unchanged Top-5 assertion, model and targets.
+Actual normalized input PNGs, ranks and final connected XML are retained under
+`/tmp/kritzelguess-input-diagnostics-ridge/`. Earlier raster and intermediate
+polyline contract failures remain recorded; they are not counted as passes.
+
+The frozen final regression pair uses app SHA-256
+`8f3d1de27d6db1f8b011608c70e43b7fc43b68c1e7d7f12497f9d1988e88279c`
+and instrumentation SHA-256
+`72c7bcfc2d0aad5e1dcbe1025fef512902f49f80803e09c197de79088e62b7fb`.
+It is based on `edde4aa` plus the test-only ridge patch archived alongside the
+APKs in `/tmp/kritzelguess-party-ridge-final/`. The four-player matrix at
+`/tmp/kritzelguess-four-final-regression/report.json` runs all eight normal cells
+and all four boundaries, with active loss first. No outcome is claimed before
+its assertions complete.
+
 ## Earlier paired evidence
 
 These runs used the HONOR tablet and Samsung S25. They remain useful point
@@ -168,8 +198,8 @@ On **afdd51a**, Android PR checks, translation/spelling, all three CodeQL analys
 and their aggregate, Gitleaks and commit-message checks passed. CodeRabbit has
 not approved this head: its reported review limit is 100 files, the PR selects
 172 files, and the provider reports a cancelled organization subscription.
-Its required **APPROVED** review remains pending; draft status and protections stay
-in place. [Manual review blocker](https://github.com/JensKSP/kritzelguess/pull/20#issuecomment-7521168260).
+Its required **APPROVED** review remains pending. The user requested ready for
+review; merge protections remain in place. [Manual review blocker](https://github.com/JensKSP/kritzelguess/pull/20#issuecomment-7521168260).
 Later commits need their own CI and review confirmation.
 
 Completed within the scopes above:
@@ -184,8 +214,9 @@ Completed within the scopes above:
 Still incomplete:
 
 - [ ] Five remaining four-player normal cells and three four-player boundaries.
-- [ ] Native input-contract and physical transport regression on the new changes;
-  rerun the four-player matrix using the updated APK pair.
+- [x] Strict native input contracts for Compass and Pillow; final connected geometry suite.
+- [ ] Complete the four-player matrix using the updated APK pair, including the
+  physical regression for simultaneous active-guest loss.
 - [ ] The remaining scoped four-player Claude visual follow-up and required
   CodeRabbit approval, subject to their external service limits.
 - [ ] Offline-router/mobile-data-disabled proof. Existing runs preserve Wi-Fi for

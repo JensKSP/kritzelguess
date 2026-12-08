@@ -20,7 +20,6 @@ import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
 internal object LocalReferenceTrace {
     private const val BATCH_SIZE = 24
     private const val BATCH_DELAY_MS = 16L
-    private const val PIXEL_CENTER = .5f
     private const val CHANNEL_MASK = 255
     private const val INK_THRESHOLD = 180
 
@@ -66,13 +65,19 @@ internal object LocalReferenceTrace {
         val strokes =
             ReferencePolylines.trace(centerline, width = bitmap.width, height = bitmap.height).map { path ->
                 val points =
-                    ReferencePolylines.simplify(path, width = bitmap.width).map { pixel ->
-                        StrokePoint(
-                            x = (pixel % bitmap.width + PIXEL_CENTER) * scale,
-                            y = (pixel / bitmap.width + PIXEL_CENTER) * scale,
-                            timestampMs = 0,
+                    ReferenceRidge.refine(
+                            path = path,
+                            pixels = pixels,
+                            width = bitmap.width,
+                            height = bitmap.height,
                         )
-                    }
+                        .map { point ->
+                            StrokePoint(
+                                x = point.x.toFloat() * scale,
+                                y = point.y.toFloat() * scale,
+                                timestampMs = 0,
+                            )
+                        }
                 Stroke(points = points, width = brushWidth)
             }
         return DrawingSnapshot(strokes = strokes, revision = 0, editEpoch = 0)

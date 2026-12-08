@@ -5,10 +5,9 @@
  */
 package de.koehlerspeyer.games.kritzelguess
 
-/** Test-only skeleton graph: every undirected 8-neighbor edge belongs to exactly one emitted path. */
+/** Test-only skeleton graph: every nonredundant 8-neighbor edge belongs to exactly one emitted path. */
 internal object ReferencePolylines {
     private const val CHAIN_DEGREE = 2
-    private const val HALF_PIXEL = .5
     private val offsets = listOf(-1 to -1, 0 to -1, 1 to -1, -1 to 0, 1 to 0, -1 to 1, 0 to 1, 1 to 1)
 
     fun trace(mask: BooleanArray, width: Int, height: Int): List<List<Int>> {
@@ -23,7 +22,7 @@ internal object ReferencePolylines {
             }
         val visited = mutableSetOf<Long>()
         val paths = mutableListOf<List<Int>>()
-        // First stop every chain at its actual endpoint or junction; never simplify through a branch.
+        // First stop every chain at its actual endpoint or junction; never combine across a branch.
         for (start in mask.indices.filter { mask[it] && graph[it].size != CHAIN_DEGREE }) {
             if (graph[start].isEmpty()) {
                 paths += listOf(start)
@@ -74,59 +73,16 @@ internal object ReferencePolylines {
 
     private fun neighbors(mask: BooleanArray, width: Int, height: Int, index: Int): List<Int> =
         offsets.mapNotNull { (dx, dy) ->
-            val x = index % width + dx
-            val y = index / width + dy
-            if (x in 0 until width && y in 0 until height && mask[y * width + x]) y * width + x else null
+            val x = index % width
+            val y = index / width
+            val nx = x + dx
+            val ny = y + dy
+            val isInBounds = nx in 0 until width && ny in 0 until height
+            // A diagonal shortcut around an existing orthogonal corner makes a triangle, not extra source ink.
+            val isShortcut = isInBounds && dx != 0 && dy != 0 && (mask[y * width + nx] || mask[ny * width + x])
+            if (isInBounds && mask[ny * width + nx] && !isShortcut) ny * width + nx else null
         }
 
     private fun edge(first: Int, second: Int): Long =
         minOf(a = first, b = second).toLong() shl Int.SIZE_BITS or maxOf(a = first, b = second).toLong()
-
-    /** Ramer-Douglas-Peucker drops only raster jitter within half a source pixel; retained vertices never move. */
-    fun simplify(path: List<Int>, width: Int, tolerance: Double = HALF_PIXEL): List<Int> {
-        require(width > 0 && tolerance >= 0 && tolerance.isFinite())
-        if (path.size <= CHAIN_DEGREE) {
-            return path
-        }
-        val keep = BooleanArray(path.size)
-        keep[0] = true
-        keep[path.lastIndex] = true
-        val pending = ArrayDeque<Pair<Int, Int>>()
-        pending.add(0 to path.lastIndex)
-        while (pending.isNotEmpty()) {
-            val (first, last) = pending.removeLast()
-            val farthest =
-                (first + 1 until last).maxByOrNull { index ->
-                    distanceSquared(point = path[index], first = path[first], last = path[last], width = width)
-                }
-            val maximumError = farthest?.let { index ->
-                distanceSquared(point = path[index], first = path[first], last = path[last], width = width)
-            }
-            if (farthest != null && maximumError != null && maximumError > tolerance * tolerance) {
-                keep[farthest] = true
-                pending.add(first to farthest)
-                pending.add(farthest to last)
-            }
-        }
-        return path.filterIndexed { index, _ -> keep[index] }
-    }
-
-    private fun distanceSquared(point: Int, first: Int, last: Int, width: Int): Double {
-        val x = (point % width).toDouble()
-        val y = (point / width).toDouble()
-        val ax = (first % width).toDouble()
-        val ay = (first / width).toDouble()
-        val dx = (last % width).toDouble() - ax
-        val dy = (last / width).toDouble() - ay
-        val length = dx * dx + dy * dy
-        val t =
-            if (length == 0.0) {
-                0.0
-            } else {
-                (((x - ax) * dx + (y - ay) * dy) / length).coerceIn(minimumValue = 0.0, maximumValue = 1.0)
-            }
-        val errorX = x - (ax + t * dx)
-        val errorY = y - (ay + t * dy)
-        return errorX * errorX + errorY * errorY
-    }
 }
