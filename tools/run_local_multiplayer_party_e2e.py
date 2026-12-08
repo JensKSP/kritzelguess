@@ -27,7 +27,7 @@ def milestones(states, role):
 def release_barriers(args, devices, prefix, states, released):
     roles = tuple(devices)
     members = tuple(role for role in devices if role != "overflow")
-    if "join-guest1" not in released and all("lobby_created" in milestones(states, role) for role in roles):
+    if "join-guest1" not in released and all("lobby_created" in milestones(states, role) for role in members):
         marker(args, devices, prefix, "join-guest1", ("guest1",))
         released.add("join-guest1")
     for index, role in enumerate(members[1:], 1):
@@ -45,12 +45,18 @@ def release_barriers(args, devices, prefix, states, released):
                 marker(args, devices, prefix, next_join, (members[index + 1],))
                 released.add(next_join)
     if "overflow" in devices:
-        if "overflow-join" not in released and all("party_joined" in milestones(states, role) for role in members):
+        is_overflow_ready = "lobby_created" in milestones(states, "overflow")
+        if "overflow-join" not in released and is_overflow_ready and all(
+            "party_joined" in milestones(states, role) for role in members
+        ):
             marker(args, devices, prefix, "overflow-join", ("overflow",))
             released.add("overflow-join")
         if "capacity" not in released and "capacity_rejected" in milestones(states, "overflow"):
             marker(args, devices, prefix, "capacity", roles)
             released.add("capacity")
+        if "capacity-complete" not in released and all("capacity_checked" in milestones(states, role) for role in roles):
+            marker(args, devices, prefix, "capacity-complete", roles)
+            released.add("capacity-complete")
     stage_barriers = {
         "active-drop": "active_loss_ready",
         "active-freeze": "active_loss_paused",
@@ -98,6 +104,12 @@ def read_states(args, devices, prefix):
     return {role: paired.read_status(args, info, prefix, role) for role, info in devices.items()}
 
 
+def should_start_overflow(case, devices, states, processes):
+    members = tuple(role for role in devices if role != "overflow")
+    return (case == "capacity" and "overflow" in devices and "overflow" not in processes
+            and all("party_joined" in milestones(states, role) for role in members))
+
+
 def run_case(args, all_devices, case):
     participants = 5 if case == "capacity" else args.players
     devices = dict(tuple(all_devices.items())[:participants])
@@ -108,24 +120,39 @@ def run_case(args, all_devices, case):
     processes, logs, states, released = {}, {}, {}, set()
     failure = None
     is_setup_complete = False
+    def start_role(role):
+        if role in processes:
+            raise RuntimeError(f"Instrumentation already started for {role}")
+        info = devices[role]
+        logs[role] = (directory / f"{role}-instrumentation.txt").open("w")
+        command = [str(args.adb), "-s", info["adbSerial"], "shell", "am", "instrument", "-w", "-r",
+                   "-e", "class", TEST_CLASS, "-e", "party", "1", "-e", "role", role,
+                   "-e", "case", case, "-e", "runId", run_id,
+                   "-e", "players", str(4 if case == "capacity" else args.players),
+                   "-e", "mode", args.mode, paired.RUNNER]
+        processes[role] = subprocess.Popen(command, stdout=logs[role], stderr=subprocess.STDOUT)
+
     try:
         for info in devices.values():
             paired.prepare_device(args, info)
-        for info in devices.values():
+        for role, info in devices.items():
+            if case == "capacity" and role == "overflow":
+                continue
             paired.adb(args, info["adbSerial"], "shell", "input", "keyevent", "KEYCODE_WAKEUP")
             paired.adb(args, info["adbSerial"], "shell", "wm", "dismiss-keyguard", check=False)
         is_setup_complete = True
-        for role, info in devices.items():
-            logs[role] = (directory / f"{role}-instrumentation.txt").open("w")
-            command = [str(args.adb), "-s", info["adbSerial"], "shell", "am", "instrument", "-w", "-r",
-                       "-e", "class", TEST_CLASS, "-e", "party", "1", "-e", "role", role,
-                       "-e", "case", case, "-e", "runId", run_id,
-                       "-e", "players", str(4 if case == "capacity" else args.players),
-                       "-e", "mode", args.mode, paired.RUNNER]
-            processes[role] = subprocess.Popen(command, stdout=logs[role], stderr=subprocess.STDOUT)
+        for role in devices:
+            if case != "capacity" or role != "overflow":
+                start_role(role)
         deadline, previous = time.monotonic() + args.timeout, None
         while time.monotonic() < deadline:
             states = read_states(args, devices, prefix)
+            if should_start_overflow(case, devices, states, processes):
+                info = devices["overflow"]
+                paired.adb(args, info["adbSerial"], "shell", "input", "keyevent", "KEYCODE_WAKEUP")
+                paired.adb(args, info["adbSerial"], "shell", "wm", "dismiss-keyguard", check=False)
+                start_role("overflow")
+                print("Full admitted group ready; started overflow instrumentation once", flush=True)
             release_barriers(args, devices, prefix, states, released)
             progress = tuple((role, state.get("stage"), state.get("waitingFor"), state.get("round"),
                               state.get("localPhase"), state.get("recognizedCount")) for role, state in states.items())
@@ -143,6 +170,8 @@ def run_case(args, all_devices, case):
         states = read_states(args, devices, prefix)
         for stream in logs.values():
             stream.flush()
+        if set(processes) != set(devices):
+            raise AssertionError("Not every required physical role started instrumentation")
         for role, process in processes.items():
             text = (directory / f"{role}-instrumentation.txt").read_text()
             if process.returncode or not re.search(r"OK \(1 test\)", text):

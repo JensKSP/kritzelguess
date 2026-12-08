@@ -182,6 +182,7 @@ class LocalPartyMultiplayerTest {
             assertNull(model().lobby.value.verification)
         }
         journal.screenshot("capacity")
+        scenario.barrier(stage = "capacity_checked", marker = "capacity-complete")
     }
 
     private fun configureAndStart() {
