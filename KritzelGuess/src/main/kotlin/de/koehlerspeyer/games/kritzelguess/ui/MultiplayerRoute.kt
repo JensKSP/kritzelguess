@@ -28,8 +28,10 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
+import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerUiState
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerViewModel
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.isFinalOutcomeCommitted
+import de.koehlerspeyer.games.kritzelguess.multiplayer.MultiplayerLobbyState
 import de.koehlerspeyer.games.kritzelguess.multiplayer.NearbyPermissions
 
 @Composable
@@ -53,7 +55,9 @@ internal fun MultiplayerRoute(
     val leaveConfirmation = rememberSaveable { mutableStateOf(false) }
     val leave =
         rememberMultiplayerLeaveAction(
-            isConfirmationRequired = needsMultiplayerLeaveConfirm(lobby, state.match),
+            // A lost match is over, so leaving the defeat screen needs no warning.
+            isConfirmationRequired =
+                !isMultiplayerDefeated(lobby, state) && needsMultiplayerLeaveConfirm(lobby, state.match),
             isHost = lobby.isHost,
             confirmation = leaveConfirmation,
         ) {
@@ -141,8 +145,7 @@ private fun MultiplayerRouteContent(
     val context = LocalContext.current
     val lobby by controller.lobby.collectAsStateWithLifecycle()
     val state by controller.state.collectAsStateWithLifecycle()
-    val isDefeated = state.match?.isFinalOutcomeCommitted != true && (lobby.isDefeated || state.isConnectionDefeat)
-    if (isDefeated) {
+    if (isMultiplayerDefeated(lobby, state)) {
         MultiplayerConnectionDefeat(
             missingNames = state.missingPlayerNames,
             lobby = lobby,
@@ -194,3 +197,6 @@ private fun MultiplayerRouteContent(
         )
     }
 }
+
+private fun isMultiplayerDefeated(lobby: MultiplayerLobbyState, state: MultiplayerUiState): Boolean =
+    state.match?.isFinalOutcomeCommitted != true && (lobby.isDefeated || state.isConnectionDefeat)

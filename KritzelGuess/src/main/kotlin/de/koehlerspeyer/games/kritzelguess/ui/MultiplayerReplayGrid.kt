@@ -27,6 +27,7 @@ import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Replay
+import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -233,6 +234,10 @@ private fun ReplayCard(
     modifier: Modifier,
     onExpand: () -> Unit,
 ) {
+    // Nothing to enlarge when the replay is missing or has no strokes, so those cards neither open nor show the hint.
+    val replay = entry.replay
+    val isExpandable =
+        remember(replay) { replay != null && replay.events.any { it.type == DrawingReplayEventType.BEGIN } }
     Surface(
         modifier = modifier.testTag("multiplayer_replay_${entry.playerId}"),
         shape = MaterialTheme.shapes.medium,
@@ -241,7 +246,7 @@ private fun ReplayCard(
     ) {
         Column(
             Modifier.clickable(
-                    enabled = entry.replay != null,
+                    enabled = isExpandable,
                     onClickLabel = stringResource(R.string.multiplayer_replay_expand, entry.name),
                     onClick = onExpand,
                 )
@@ -257,7 +262,7 @@ private fun ReplayCard(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                if (entry.replay != null) {
+                if (isExpandable) {
                     Icon(
                         imageVector = Icons.Rounded.Fullscreen,
                         contentDescription = null,
@@ -317,12 +322,19 @@ private fun ReplayAvailableImage(entry: MultiplayerReplayEntry, replay: DrawingR
 
 @Composable
 private fun ReplayOutcome(entry: MultiplayerReplayEntry, showPoints: Boolean) {
-    // One line: a tick with the recognition time, or just a cross; points on the right in Points challenge.
+    // One line: a stopwatch with the recognition time, or just a cross; points on the right in Points challenge.
+    // The green stamp on the drawing already says "recognized", so the line does not repeat the tick.
     // The icon always names the outcome for screen readers, so the time can stay a bare number.
     val time = entry.recognitionTimeMs?.takeIf { entry.isRecognized }
+    val icon =
+        when {
+            !entry.isRecognized -> Icons.Rounded.Cancel
+            time != null -> Icons.Rounded.Timer
+            else -> Icons.Rounded.CheckCircle
+        }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         Icon(
-            imageVector = if (entry.isRecognized) Icons.Rounded.CheckCircle else Icons.Rounded.Cancel,
+            imageVector = icon,
             contentDescription =
                 stringResource(
                     if (entry.isRecognized) {

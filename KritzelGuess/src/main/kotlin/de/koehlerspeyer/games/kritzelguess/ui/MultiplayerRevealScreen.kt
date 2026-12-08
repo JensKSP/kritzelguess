@@ -60,33 +60,37 @@ internal fun MultiplayerReveal(
     val isFinal = finalResults(match)
     var isOwnReplayShown by remember(match.matchId, match.round?.number) { mutableStateOf(false) }
     val entries = replayEntries(match, ui, hostNowMs)
-    RevealLayout(
-        isFinal = isFinal,
-        header = {
-            if (isFinal) {
-                FinalHeader(match, lobby.hostId)
-            } else {
-                RoundHeader(match)
-            }
-            MissingPlayersPill(ui)
-        },
-        replays = {
-            RoundReveal(match = match, entries = entries, hasOwnReplay = ui.replays[lobby.selfId] != null) {
-                isOwnReplayShown = true
-            }
-        },
-        standings = {
-            Standings(match)
-            if (isFinal) RoundBreakdown(match)
-        },
-        buttons = {
-            if (isFinal) {
-                FinalButtons(lobby.isHost, actions)
-            } else {
-                RoundButtons(ui = ui, lobby = lobby, hostNowMs = hostNowMs, actions = actions)
-            }
-        },
-    )
+    val header: @Composable () -> Unit = {
+        if (isFinal) FinalHeader(match, lobby.hostId) else RoundHeader(match)
+        MissingPlayersPill(ui)
+    }
+    val replays: @Composable () -> Unit = {
+        RoundReveal(match = match, entries = entries, hasOwnReplay = ui.replays[lobby.selfId] != null) {
+            isOwnReplayShown = true
+        }
+    }
+    val standings: @Composable () -> Unit = { Standings(match) }
+    if (isFinal) {
+        // The final screen leads with the standings. Side by side, the buttons stay right under them and the
+        // round details join the replays.
+        val buttons: @Composable () -> Unit = { FinalButtons(lobby.isHost, actions) }
+        val details: @Composable () -> Unit = { RoundBreakdown(match) }
+        RevealLayout(
+            header = header,
+            narrow = listOf(standings, details, buttons, replays),
+            wide = listOf(listOf(replays, details), listOf(standings, buttons)),
+        )
+    } else {
+        // Rounds lead with the drawings and the Next button.
+        val buttons: @Composable () -> Unit = {
+            RoundButtons(ui = ui, lobby = lobby, hostNowMs = hostNowMs, actions = actions)
+        }
+        RevealLayout(
+            header = header,
+            narrow = listOf(replays, buttons, standings),
+            wide = listOf(listOf(replays), listOf(buttons, standings)),
+        )
+    }
     if (isOwnReplayShown) {
         OwnReplayDialog(match, entries.filter { it.playerId == lobby.selfId }) { isOwnReplayShown = false }
     }
@@ -94,15 +98,10 @@ internal fun MultiplayerReveal(
 
 @Composable
 private fun RevealLayout(
-    isFinal: Boolean,
     header: @Composable () -> Unit,
-    replays: @Composable () -> Unit,
-    standings: @Composable () -> Unit,
-    buttons: @Composable () -> Unit,
+    narrow: List<@Composable () -> Unit>,
+    wide: List<List<@Composable () -> Unit>>,
 ) {
-    // Rounds lead with the drawings and the Next button; the final screen leads with the standings.
-    val summary = if (isFinal) listOf(standings, buttons) else listOf(buttons, standings)
-    val narrow = if (isFinal) summary + replays else listOf(replays) + summary
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val isWide = maxWidth >= 840.dp && maxWidth > maxHeight
         FillingScrollColumn(
@@ -115,7 +114,7 @@ private fun RevealLayout(
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 header()
-                if (isWide) RevealColumns(listOf(listOf(replays), summary)) else narrow.forEach { it() }
+                if (isWide) RevealColumns(wide) else narrow.forEach { it() }
             }
         }
     }
