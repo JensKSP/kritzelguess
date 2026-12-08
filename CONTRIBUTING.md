@@ -4,7 +4,7 @@ KritzelGuess is an offline Android drawing game written in Kotlin and Jetpack Co
 
 ## Build and test
 
-Install JDK 25, Android SDK Platform 37 and Android Build Tools 37.0.0. Set `ANDROID_HOME` to the SDK location or set `sdk.dir` in a local `local.properties`. From the project root run:
+Install JDK 25, Android SDK Platform 37.1 and Android Build Tools 37.0.0. Set `ANDROID_HOME` to the SDK location or set `sdk.dir` in a local `local.properties`. From the project root run:
 
 ```sh
 ./gradlew checkSourceFileSize check :KritzelGuess:assembleDebug

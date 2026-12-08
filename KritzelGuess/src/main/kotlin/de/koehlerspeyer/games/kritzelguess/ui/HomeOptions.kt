@@ -32,7 +32,9 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -163,11 +165,12 @@ private fun TimingSettings(state: GameState, preferences: HomePreferences) {
         modifier = Modifier.padding(top = 8.dp),
         style = MaterialTheme.typography.titleSmall,
     )
+    val seconds = state.roundDurationMs / MILLIS_PER_SECOND.toFloat()
+    val sliderState = rememberSliderState(value = seconds, steps = 5, trackRange = 30f..120f)
+    SideEffect { sliderState.value = seconds }
     Slider(
-        value = state.roundDurationMs / MILLIS_PER_SECOND.toFloat(),
+        state = sliderState,
         onValueChange = { preferences.onDuration(round(it / DURATION_STEP_SECONDS).toLong() * DURATION_STEP_MS) },
-        valueRange = 30f..120f,
-        steps = 5,
         modifier = Modifier.testTag("round_duration"),
     )
     Text(

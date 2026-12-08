@@ -34,7 +34,7 @@ The local Play upload credentials belong in the ignored `.signing/` directory an
 ## Build the upload package
 
 Requirements: JDK 25 for Gradle (selected by `gradle/gradle-daemon-jvm.properties`),
-Android SDK Platform 37 and Build Tools 37.0.0, Python 3, ImageMagick 7 (`magick`),
+Android SDK Platform 37.1 and Build Tools 37.0.0, Python 3, ImageMagick 7 (`magick`),
 librsvg, Cairo and the DejaVu Sans font used by the store artwork. Gradle downloads
 its wrapper distribution and Maven dependencies on the first build, so that build
 needs network access unless the dependencies are already cached.
