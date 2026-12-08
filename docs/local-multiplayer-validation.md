@@ -134,8 +134,8 @@ The early raster inversion lost angular detail from `seesaw` and changed the rea
 intermediate Compass/Pillow reconstructions also failed strict contracts. These were QA input fidelity
 failures, not justification to change the model, remove targets or relax Top-5 recognition.
 
-The Android-test-only fixture asset now uses **779 original vector fixtures** whose renderer regenerates the
-bundled reference RGB bytes exactly. The other **171 SVG-derived references** are explicitly labelled raster
+The Android-test-only fixture asset now uses **778 original vector fixtures** whose renderer regenerates the
+bundled reference RGB bytes exactly. The other **172 SVG-derived references** are explicitly labelled raster
 reconstructions, with source archive, SVG and evaluated PNG hashes. Together they cover all 950 current IDs,
 rejecting unknown IDs and changed reference pixels. Verify with `python3 tools/export_qa_reference_fixtures.py
 --check`.
