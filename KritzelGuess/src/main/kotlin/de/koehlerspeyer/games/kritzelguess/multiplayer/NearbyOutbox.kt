@@ -24,7 +24,7 @@ internal class NearbyOutbox(private val owner: NearbyMultiplayerSession) {
             }
             NearbySendQueue.OfferResult.CONTROL_OVERFLOW -> {
                 owner.notice(R.string.mp_connection_failed)
-                owner.dropConnection(endpoint)
+                owner.dropConnection(endpoint = endpoint, cause = NearbyDropCause.QUEUE_FULL)
                 remove(endpoint)
             }
         }
@@ -33,16 +33,22 @@ internal class NearbyOutbox(private val owner: NearbyMultiplayerSession) {
     fun completed(update: PayloadTransferUpdate) {
         if (update.status == PayloadTransferUpdate.Status.IN_PROGRESS) return
         val transfer = transfers.remove(update.payloadId) ?: return
+        owner.diagnostics.terminal(
+            transfer = transfer,
+            status = update.status,
+            isSuccess = update.status == PayloadTransferUpdate.Status.SUCCESS,
+        )
         if (update.status == PayloadTransferUpdate.Status.SUCCESS) {
             queue.complete(transfer.token)?.let(::drain)
         } else {
             remove(transfer.endpoint)
-            owner.dropConnection(transfer.endpoint)
+            owner.dropConnection(endpoint = transfer.endpoint, cause = NearbyDropCause.TRANSFER_FAILURE)
         }
     }
 
     fun tick(nowMs: Long) {
         queue.expiredReplays(nowMs).forEach { expired ->
+            owner.diagnostics.replayExpired(expired)
             val payloadId = transfers.entries.firstOrNull { it.value.token == expired.token }?.key
             if (payloadId != null) {
                 transfers.remove(payloadId)
@@ -51,6 +57,9 @@ internal class NearbyOutbox(private val owner: NearbyMultiplayerSession) {
             drain(expired.endpoint)
         }
     }
+
+    fun snapshot(endpoint: String, nowMs: Long): NearbySendQueue.Snapshot =
+        queue.snapshot(endpoint = endpoint, nowMs = nowMs)
 
     fun remove(endpoint: String) {
         queue.remove(endpoint)
@@ -73,12 +82,13 @@ internal class NearbyOutbox(private val owner: NearbyMultiplayerSession) {
     private fun send(transfer: NearbySendQueue.Transfer) {
         val payload = Payload.fromBytes(transfer.bytes)
         transfers[payload.id] = transfer
-        owner.client.sendPayload(transfer.endpoint, payload).addOnFailureListener {
+        owner.client.sendPayload(transfer.endpoint, payload).addOnFailureListener { failure ->
             // A callback from a removed connection cannot tear down its replacement.
             if (transfers.remove(payload.id) != null) {
+                owner.diagnostics.taskFailure(endpoint = transfer.endpoint, failure = failure)
                 remove(transfer.endpoint)
                 owner.notice(R.string.mp_connection_failed)
-                owner.dropConnection(transfer.endpoint)
+                owner.dropConnection(endpoint = transfer.endpoint, cause = NearbyDropCause.SEND_TASK)
             }
         }
     }

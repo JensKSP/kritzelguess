@@ -26,6 +26,14 @@ internal class LobbyMemberMessages(private val owner: NearbyMultiplayerSession) 
         val players = with(LobbyWire) { input.players() }
         val isInMatch = input.readBoolean()
         require(input.available() == 0 && players.any { it.id == state.selfId })
+        owner.peerEndpoints[sender]?.let { endpoint ->
+            owner.diagnostics.roster(
+                endpoint = endpoint,
+                isIncoming = true,
+                members = players.size,
+                missing = players.count { !it.isConnected },
+            )
+        }
         owner.publishState(
             state.copy(
                 players = players,

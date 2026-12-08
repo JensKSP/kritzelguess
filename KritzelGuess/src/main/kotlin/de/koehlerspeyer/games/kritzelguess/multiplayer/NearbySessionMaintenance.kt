@@ -11,6 +11,7 @@ import de.koehlerspeyer.games.kritzelguess.R
 internal fun NearbyMultiplayerSession.tickSession() {
     if (state.value.isDefeated) return
     val time = now()
+    diagnostics.stalls(time)
     outbox.tick(time)
     checkPeerHealth(time)
     expireReservations(time)
@@ -32,7 +33,7 @@ internal fun NearbyMultiplayerSession.tickSession() {
 private fun NearbyMultiplayerSession.checkPeerHealth(time: Long) {
     peerEndpoints.toMap().forEach { (playerId, endpoint) ->
         if (time - (lastSeen[playerId] ?: time) >= NearbyLimits.SUSPECT_INTERVAL_MS) {
-            dropConnection(endpoint)
+            dropConnection(endpoint = endpoint, cause = NearbyDropCause.IDLE)
         } else {
             sendPacket(endpoint, LobbyWire.packet(LobbyWire.HEARTBEAT))
         }

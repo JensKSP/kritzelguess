@@ -21,6 +21,13 @@ internal class NearbySendQueue {
         val startedAtMs: Long,
     )
 
+    data class Snapshot(
+        val controlAgeMs: Long,
+        val replayAgeMs: Long,
+        val controlQueued: Int,
+        val replayQueued: Int,
+    )
+
     private data class Queue(
         val control: ArrayDeque<ByteArray> = ArrayDeque(),
         val replay: ArrayDeque<ByteArray> = ArrayDeque(),
@@ -66,6 +73,19 @@ internal class NearbySendQueue {
             active[transfer.token] = transfer
         }
         return transfer
+    }
+
+    fun snapshot(endpoint: String, nowMs: Long): Snapshot {
+        val transfers = active.values.filter { it.endpoint == endpoint }
+        val activeControl = transfers.firstOrNull { !it.isReplay }
+        val activeReplay = transfers.firstOrNull { it.isReplay }
+        val queue = queues[endpoint]
+        return Snapshot(
+            controlAgeMs = activeControl?.let { nowMs - it.startedAtMs } ?: -1,
+            replayAgeMs = activeReplay?.let { nowMs - it.startedAtMs } ?: -1,
+            controlQueued = queue?.run { control.size } ?: 0,
+            replayQueued = queue?.run { replay.size } ?: 0,
+        )
     }
 
     fun complete(token: Long): String? = active.remove(token)?.endpoint

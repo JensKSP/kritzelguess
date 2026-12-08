@@ -88,7 +88,15 @@ internal class LobbyProtocol(private val owner: NearbyMultiplayerSession) {
                 with(LobbyWire) { players(owner.state.value.players) }
                 writeBoolean(owner.state.value.isInMatch)
             }
-        owner.peerEndpoints.values.toList().forEach { owner.sendPacket(it, bytes) }
+        owner.peerEndpoints.values.toList().forEach { endpoint ->
+            owner.diagnostics.roster(
+                endpoint = endpoint,
+                isIncoming = false,
+                members = owner.state.value.players.size,
+                missing = owner.state.value.players.count { !it.isConnected },
+            )
+            owner.sendPacket(endpoint, bytes)
+        }
     }
 
     fun disconnected(endpoint: String) {

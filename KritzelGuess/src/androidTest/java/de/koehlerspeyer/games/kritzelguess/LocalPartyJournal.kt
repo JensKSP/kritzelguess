@@ -48,6 +48,7 @@ internal class LocalPartyConfig(args: Bundle) {
         require(participantCount in MIN_PLAYERS..MAX_PLAYERS)
         require(role in memberRoles || isOverflow && scenario == "capacity")
         require(scenario in cases)
+        require(scenario != "settings" || participantCount == MIN_PLAYERS)
         require(runId.matches(Regex("[a-zA-Z0-9_-]{1,16}")))
         require(!isSurvival || mode.fixedModel != null)
         require(scenario !in setOf("active-loss", "spectator") || participantCount >= THREE_PLAYERS)
@@ -64,6 +65,7 @@ internal class LocalPartyConfig(args: Bundle) {
         val cases =
             setOf(
                 "capacity",
+                "settings",
                 "active-loss",
                 "host-loss",
                 "spectator",
@@ -83,6 +85,7 @@ internal class LocalPartyJournal(
     private val milestones = linkedSetOf<String>()
     private val codes = JSONObject()
     private val rounds = JSONArray()
+    private var transportCount = 0
 
     init {
         check(directory.exists() || directory.mkdirs())
@@ -108,7 +111,15 @@ internal class LocalPartyJournal(
         val temporary = File(directory, "${config.prefix}-${config.role}.tmp")
         temporary.writeText(encoded)
         check(temporary.renameTo(File(directory, "${config.prefix}-${config.role}.json")))
-        File(directory, "${config.prefix}-${config.role}.jsonl").appendText(encoded + "\n")
+        val history = data.optJSONArray("transportHistory") ?: JSONArray()
+        val firstNewRecord = if (history.length() < transportCount) 0 else transportCount
+        val delta = JSONArray()
+        for (index in firstNewRecord until history.length()) {
+            delta.put(history.get(index))
+        }
+        transportCount = history.length()
+        data.put("transportHistory", delta)
+        File(directory, "${config.prefix}-${config.role}.jsonl").appendText(data.toString() + "\n")
     }
 
     fun snapshot(): JSONObject {
@@ -138,6 +149,8 @@ internal class LocalPartyJournal(
             .put("isConnectionDefeat", ui.isConnectionDefeat)
             .put("isPaused", match?.isPaused)
             .put("isLocalPaused", game.isPaused)
+            .put("configuredRounds", ui.settings.rounds)
+            .put("configuredDurationMs", ui.settings.durationMs)
             .put("localElapsedMs", game.elapsedMilliseconds)
             .put("localPhase", game.phase.name)
             .put("guessAttempts", game.guessAttempts)
@@ -145,6 +158,7 @@ internal class LocalPartyJournal(
             .put("modelError", game.error)
             .put("notice", lobby.notice)
             .put("missingNames", JSONArray(ui.missingPlayerNames))
+            .put("transportHistory", JSONArray(active.session.diagnostics.historySnapshot))
             .put(
                 "members",
                 JSONArray(

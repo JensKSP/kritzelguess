@@ -47,6 +47,10 @@ internal class NearbyHandshake(private val owner: NearbyMultiplayerSession) {
 
             override fun onDisconnected(endpointId: String) {
                 owner.scope.launch {
+                    owner.diagnostics.sdkDisconnected(
+                        endpoint = endpointId,
+                        isLocallyRequested = endpointId in awaitingDisconnect,
+                    )
                     awaitingDisconnect.remove(endpointId)
                     owner.protocol.disconnected(endpointId)
                 }

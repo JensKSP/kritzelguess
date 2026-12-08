@@ -37,6 +37,7 @@ internal class NearbyMultiplayerSession private constructor(internal val context
     internal val mutableMessages = MutableSharedFlow<MultiplayerMessage>(extraBufferCapacity = 128)
     val messages = mutableMessages.asSharedFlow()
     internal val client by lazy { Nearby.getConnectionsClient(context) }
+    internal val diagnostics = NearbyDiagnostics(this)
     internal val handshake = NearbyHandshake(this)
     internal val protocol = LobbyProtocol(this)
     internal val outbox = NearbyOutbox(this)
@@ -86,6 +87,7 @@ internal class NearbyMultiplayerSession private constructor(internal val context
             preferences.getString("lobby_name", null).orEmpty().ifBlank {
                 NearbyPermissions.suggestedDeviceName(context)
             }
+        diagnostics.reset()
         ownSessionId = UUID.randomUUID().toString()
         val selfId = UUID.randomUUID().toString()
         publishState(
@@ -301,7 +303,8 @@ internal class NearbyMultiplayerSession private constructor(internal val context
 
     internal fun now(): Long = SystemClock.elapsedRealtime()
 
-    internal fun dropConnection(endpoint: String) {
+    internal fun dropConnection(endpoint: String, cause: NearbyDropCause = NearbyDropCause.REQUESTED) {
+        diagnostics.localDrop(endpoint = endpoint, cause = cause)
         handshake.awaitingDisconnect.add(endpoint)
         client.disconnectFromEndpoint(endpoint)
         protocol.disconnected(endpoint)
