@@ -8,6 +8,8 @@ package de.koehlerspeyer.games.kritzelguess.ui
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.PrivacyTip
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -22,11 +24,14 @@ import androidx.compose.ui.res.stringResource
 import de.koehlerspeyer.games.kritzelguess.R
 
 @Composable
-internal fun PrivacyPolicyButton() {
+internal fun PrivacyPolicyButton(modifier: Modifier = Modifier) {
     var isOpen by rememberSaveable { mutableStateOf(false) }
-    TextButton(onClick = { isOpen = true }, modifier = Modifier.testTag("privacy_button")) {
-        Text(stringResource(R.string.privacy_title))
-    }
+    AboutLinkButton(
+        icon = Icons.Rounded.PrivacyTip,
+        label = stringResource(R.string.privacy_title),
+        onClick = { isOpen = true },
+        modifier = modifier.testTag("privacy_button"),
+    )
     if (isOpen) {
         AlertDialog(
             onDismissRequest = { isOpen = false },
