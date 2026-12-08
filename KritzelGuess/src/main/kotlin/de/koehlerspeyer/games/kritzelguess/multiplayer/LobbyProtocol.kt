@@ -49,8 +49,12 @@ internal class LobbyProtocol(private val owner: NearbyMultiplayerSession) {
         owner.endpointPlayers[endpoint] = identity.playerId
         owner.lastSeen[identity.playerId] = owner.now()
         owner.disconnectedAt.remove(identity.playerId)
-        val player = LobbyPlayer(id = identity.playerId, name = identity.name)
-        val players = state.players.filterNot { it.id == identity.playerId } + player
+        val others = state.players.filterNot { it.id == identity.playerId }
+        val name = LobbyNames.forRoster(identity.name, taken = others.map(LobbyPlayer::name))
+        // A returning player keeps the symbol they wore; a new one gets theirs unless someone already has it.
+        val wanted = state.players.firstOrNull { it.id == identity.playerId }?.symbol ?: identity.symbol
+        val symbol = PlayerSymbol.forRoster(wanted, taken = others.map(LobbyPlayer::symbol))
+        val players = others + LobbyPlayer(id = identity.playerId, name = name, symbol = symbol)
         owner.publishState(
             state.copy(
                 role = LobbyRole.HOST,
@@ -164,7 +168,7 @@ internal class LobbyProtocol(private val owner: NearbyMultiplayerSession) {
                 owner.state.value.copy(
                     role = LobbyRole.GUEST,
                     hostId = hostId,
-                    lobbyName = name,
+                    joinedLobbyName = name,
                     players = players,
                     verification = null,
                     notice = null,
@@ -228,7 +232,7 @@ internal class LobbyProtocol(private val owner: NearbyMultiplayerSession) {
             LobbyWire.ACK -> require(input.available() == 0)
             LobbyWire.APPLICATION -> members.application(sender, input)
             LobbyWire.ROSTER -> members.updateRoster(sender, input)
-            LobbyWire.NAME -> members.rename(sender, input)
+            LobbyWire.NAME -> members.updateProfile(sender, input)
             LobbyWire.REMOVE,
             LobbyWire.CLOSE -> members.closedByHost(endpoint = endpoint, sender = sender, type = type, input = input)
             LobbyWire.LEAVE -> members.left(endpoint, sender, input)

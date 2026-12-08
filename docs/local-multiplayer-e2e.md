@@ -42,11 +42,10 @@ override artifact paths. `--case points`, `--case survival` or `--case isolation
 ## Tested behavior
 
 Both instrumentation processes run simultaneously. Each uses UI actions to open
-Play together, rename its automatically created lobby, join, compare/confirm the
-connection, mark Ready, start, advance, return to the lobby and remove a player.
-The host-side runner reads the actual code shown on both devices and releases
-confirmation only when the four digits match. It does not silently accept a code
-on one device or bypass the production verification dialog.
+Play together, set its player name, join, let the guest in, mark Ready, start,
+advance, return to the lobby and remove a player. The guest taps Join on the
+host's lobby. The host lets the guest in from the production join request, which
+must show the guest's name; nothing accepts the connection behind the dialog.
 
 Before setting up either match, both devices register connection-state observers.
 The host drops the real Nearby guest endpoint while preserving Wi-Fi and ADB.
@@ -67,7 +66,7 @@ Points Challenge uses three Easy rounds with a 30-second budget:
 2. Both devices trace their common object. Both must be recognized by the real
    model, and the shared round must end before its deadline.
 3. Both canvases stay blank. The round must end at timeout and show the bundled
-   example instead of the player replay grid.
+   example next to the player replay grid.
 
 Survival uses one Easy, 30-second round: host draws, guest stays blank. After the
 shared reveal, the guest must be eliminated and the host must be the survivor.

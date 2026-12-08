@@ -2,15 +2,15 @@
 <!-- Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
 SPDX-License-Identifier: MIT -->
 <resources>
-    <string name="multiplayer_replay_title">Round replays</string>
+    <string name="multiplayer_replay_title">Replays</string>
     <string name="multiplayer_replay_pause">Pause</string>
     <string name="multiplayer_replay_play">Play</string>
     <string name="multiplayer_replay_restart">Restart</string>
     <string name="multiplayer_replay_canvas">Time-lapse of the drawing</string>
     <string name="multiplayer_replay_expand">Open drawing by %1$s</string>
-    <string name="multiplayer_replay_loading">Loading drawing…</string>
+    <string name="multiplayer_replay_loading">Loading…</string>
     <string name="multiplayer_replay_unavailable">Drawing unavailable</string>
-    <string name="multiplayer_replay_incomplete">Incomplete replay</string>
+    <string name="multiplayer_replay_incomplete">Incomplete</string>
     <string name="multiplayer_replay_recognized">Recognized</string>
     <string name="multiplayer_replay_not_recognized">Not recognized</string>
     <string name="multiplayer_replay_empty">Nothing drawn</string>

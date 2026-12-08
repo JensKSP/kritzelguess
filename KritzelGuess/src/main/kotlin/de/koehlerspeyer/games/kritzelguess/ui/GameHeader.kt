@@ -99,24 +99,31 @@ internal fun GameHeader(state: GameState, onExit: () -> Unit, promptMaxLines: In
                 style = MaterialTheme.typography.labelLarge,
             )
         }
-        Text(
-            text = stringResource(R.string.round_guessing_model, guessingModelName(state)),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.testTag("round_guessing_model"),
-        )
-        if (!state.isAllYouCanDraw) {
-            Text(
-                stringResource(
-                    R.string.banked_progress,
-                    state.currentPlayerResults.count { it.outcome == RoundOutcome.RECOGNIZED },
-                    state.currentPlayerScore,
-                ),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        // A nearby match keeps the header to round, difficulty and points: its shared standings appear between
+        // rounds and the participant strip shows everyone, so the model name and this device's totals stay out.
+        if (!state.isNetworkGame) SoloRoundDetails(state)
         DrawingPrompt(state, promptMaxLines)
+    }
+}
+
+@Composable
+private fun SoloRoundDetails(state: GameState) {
+    Text(
+        text = stringResource(R.string.round_guessing_model, guessingModelName(state)),
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.testTag("round_guessing_model"),
+    )
+    if (!state.isAllYouCanDraw) {
+        Text(
+            stringResource(
+                R.string.banked_progress,
+                state.currentPlayerResults.count { it.outcome == RoundOutcome.RECOGNIZED },
+                state.currentPlayerScore,
+            ),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

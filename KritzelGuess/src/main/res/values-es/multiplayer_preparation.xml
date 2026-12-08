@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="mp_preparation_timeout">La preparación de la ronda está tardando demasiado. Reinténtalo o vuelve a la sala.</string>
-    <string name="mp_recovery_restart">La conexión cambió durante el inicio. La ronda volverá a empezar para todos.</string>
+    <string name="mp_preparation_timeout">Está tardando demasiado.</string>
+    <string name="mp_recovery_restart">La conexión ha cambiado. La ronda vuelve a empezar.</string>
 </resources>

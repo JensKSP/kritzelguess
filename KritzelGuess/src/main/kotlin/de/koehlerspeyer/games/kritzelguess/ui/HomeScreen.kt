@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
@@ -177,7 +178,8 @@ private fun HomeMenuButtons(
         shape = MaterialTheme.shapes.medium,
         border = inkBorder(),
     ) {
-        Text(stringResource(R.string.mp_play_together))
+        Icon(Icons.Rounded.Groups, contentDescription = null, modifier = Modifier.size(20.dp))
+        Text(stringResource(R.string.mp_play_together), Modifier.padding(start = 8.dp))
     }
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         MusicToggle(preferences, Modifier.weight(1f))

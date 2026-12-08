@@ -31,14 +31,6 @@ def release_barriers(args, devices, prefix, states, released):
         marker(args, devices, prefix, "join-guest1", ("guest1",))
         released.add("join-guest1")
     for index, role in enumerate(members[1:], 1):
-        confirmation = "confirm-" + role
-        codes = [states.get(peer, {}).get("verificationCodes", {}).get(role, "") for peer in ("host", role)]
-        if confirmation not in released and all(codes):
-            if codes[0] != codes[1] or not re.fullmatch(r"\d{4}", codes[0]):
-                raise AssertionError(f"Actual host/{role} verification codes differ: {codes}")
-            marker(args, devices, prefix, confirmation, ("host", role), codes[0])
-            released.add(confirmation)
-            print(f"Verified physical host/{role} code {codes[0]}", flush=True)
         if index < len(members) - 1:
             next_join = "join-" + members[index + 1]
             if next_join not in released and all(f"joined_{role}" in milestones(states, peer) for peer in ("host", role)):

@@ -1,5 +1,6 @@
 # Reviewed proper names, regional terms, object names and UI abbreviations.
 # Columns: locale, LanguageTool rule, exact text, resource key (* for vocabulary).
+de	GERMAN_SPELLER_RULE	Brezn	mp_symbol_pretzel
 de	GERMAN_SPELLER_RULE	Chen	*
 de	GERMAN_SPELLER_RULE	Djembe	*
 de	GERMAN_SPELLER_RULE	Doppeldeckerflugzeug	*
@@ -66,6 +67,7 @@ en	MORFOLOGIK_RULE_EN_US	dripper	*
 es	DE_TILDE	de	about
 es	DE_TILDE	de	expected_doodle_description
 es	DE_TILDE	de	help_step_position
+es	DE_TILDE	de	mp_lobby_of
 es	DE_TILDE	de	round_label
 es	MORFOLOGIK_RULE_ES	Bretzel	*
 es	MORFOLOGIK_RULE_ES	Chieh	*
@@ -80,6 +82,7 @@ es	MORFOLOGIK_RULE_ES	Köhler	*
 es	MORFOLOGIK_RULE_ES	Liang	*
 es	MORFOLOGIK_RULE_ES	ONNX	*
 es	MORFOLOGIK_RULE_ES	Palita	*
+es	MORFOLOGIK_RULE_ES	Pretzel	mp_symbol_pretzel
 es	MORFOLOGIK_RULE_ES	Qihang	*
 es	MORFOLOGIK_RULE_ES	Quicksand	*
 es	MORFOLOGIK_RULE_ES	Rickshaw	*

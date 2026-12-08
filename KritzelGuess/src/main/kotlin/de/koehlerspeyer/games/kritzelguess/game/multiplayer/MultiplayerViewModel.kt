@@ -185,7 +185,7 @@ internal class MultiplayerViewModel(
             MultiplayerMatchEngine(
                 matchId = UUID.randomUUID().toString(),
                 settings = state.value.settings,
-                players = members.map { MultiplayerMatchPlayer(id = it.id, name = it.name) },
+                players = members.map { MultiplayerMatchPlayer(id = it.id, name = it.name, symbol = it.symbol) },
                 hostEpoch = lobby.value.hostEpoch,
                 hostPlayerId = lobby.value.selfId,
             )

@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="mp_connection_unavailable">Google Play-tjänster är inte tillgängliga på den här enheten.</string>
-    <string name="mp_connection_permissions">Tillåt enheter i närheten för att hitta lokala spel.</string>
-    <string name="mp_connection_failed">Den lokala anslutningen misslyckades. Kontrollera Bluetooth och Wi-Fi och försök igen.</string>
-    <string name="mp_connection_removed">Du togs bort från lobbyn.</string>
+    <string name="mp_connection_unavailable">Kräver Google Play-tjänster.</string>
+    <string name="mp_connection_permissions">Tillåt åtkomst till enheter i närheten för att hitta spel.</string>
+    <string name="mp_connection_failed">Kunde inte ansluta. Kontrollera Bluetooth och Wi-Fi.</string>
+    <string name="mp_connection_removed">Värden tog bort dig.</string>
     <string name="mp_connection_closed">Värden stängde lobbyn.</string>
-    <string name="mp_connection_lost">Anslutningen till värden förlorades.</string>
-    <string name="mp_connection_full">Lobbyn kan inte ta emot en spelare: den är full, spelar redan eller avböjde förfrågan.</string>
+    <string name="mp_connection_lost">Anslutningen till värden bröts.</string>
+    <string name="mp_connection_full">Lobbyn är full, spelet har redan börjat eller så avböjdes förfrågan.</string>
     <string name="mp_connection_cancelled">Anslutningen avbröts.</string>
-    <string name="mp_connection_rejected">Anslutningen accepterades inte.</string>
-    <string name="mp_connection_channel">Lokalt flerspelarläge</string>
+    <string name="mp_connection_rejected">Anslutningen nekades.</string>
+    <string name="mp_connection_channel">Spela tillsammans</string>
     <string name="mp_connection_notification_title">Spelar tillsammans i närheten</string>
-    <string name="mp_connection_notification_body">Håll anslutningen till ditt lokala spel igång.</string>
+    <string name="mp_connection_notification_body">Håller ditt spel anslutet.</string>
     <string name="mp_connection_leave">Lämna spelet</string>
-    <string name="mp_connection_service_failed">Anslutningstjänsten kunde inte starta. Gå tillbaka till appen och försök igen.</string>
+    <string name="mp_connection_service_failed">Kunde inte starta anslutningen. Öppna appen och försök igen.</string>
 </resources>

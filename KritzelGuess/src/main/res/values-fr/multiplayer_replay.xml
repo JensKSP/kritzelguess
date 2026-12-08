@@ -2,16 +2,16 @@
 <!-- Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
 SPDX-License-Identifier: MIT -->
 <resources>
-    <string name="multiplayer_replay_title">Dessins de la manche</string>
+    <string name="multiplayer_replay_title">Replays</string>
     <string name="multiplayer_replay_pause">Pause</string>
     <string name="multiplayer_replay_play">Lire</string>
     <string name="multiplayer_replay_restart">Recommencer</string>
     <string name="multiplayer_replay_canvas">Dessin en accéléré</string>
     <string name="multiplayer_replay_expand">Ouvrir le dessin de %1$s</string>
-    <string name="multiplayer_replay_loading">Chargement du dessin…</string>
+    <string name="multiplayer_replay_loading">Chargement…</string>
     <string name="multiplayer_replay_unavailable">Dessin indisponible</string>
-    <string name="multiplayer_replay_incomplete">Relecture incomplète</string>
+    <string name="multiplayer_replay_incomplete">Incomplet</string>
     <string name="multiplayer_replay_recognized">Reconnu</string>
     <string name="multiplayer_replay_not_recognized">Non reconnu</string>
-    <string name="multiplayer_replay_empty">Aucun dessin</string>
+    <string name="multiplayer_replay_empty">Aucun trait</string>
 </resources>

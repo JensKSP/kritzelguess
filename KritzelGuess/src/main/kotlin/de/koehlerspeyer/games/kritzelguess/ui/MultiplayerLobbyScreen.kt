@@ -6,313 +6,249 @@
 package de.koehlerspeyer.games.kritzelguess.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.HourglassEmpty
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Warning
+import androidx.compose.material.icons.rounded.WifiTethering
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import de.koehlerspeyer.games.kritzelguess.R
-import de.koehlerspeyer.games.kritzelguess.game.GameFormat
-import de.koehlerspeyer.games.kritzelguess.game.GameMode
-import de.koehlerspeyer.games.kritzelguess.game.MAX_ROUND_DURATION_MS
-import de.koehlerspeyer.games.kritzelguess.game.MIN_ROUND_DURATION_MS
+import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerLimits
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerSettings
-import de.koehlerspeyer.games.kritzelguess.multiplayer.LobbyPlayer
 import de.koehlerspeyer.games.kritzelguess.multiplayer.LobbyRole
 import de.koehlerspeyer.games.kritzelguess.multiplayer.MultiplayerLobbyState
-import kotlin.math.roundToInt
 
+/**
+ * Alone: your name, your lobby and the lobbies nearby. Joining: a short wait. In a group: the seats, the rules and one
+ * main action (Start for the host, Ready for guests).
+ */
 @Composable
 internal fun MultiplayerLobbyScreen(
     lobby: MultiplayerLobbyState,
     settings: MultiplayerSettings,
     ready: Set<String>,
     actions: MultiplayerLobbyActions,
+    notice: Int? = null,
 ) {
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp).testTag("multiplayer_lobby"),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(stringResource(R.string.mp_play_together), style = MaterialTheme.typography.headlineSmall)
-            TextButton(onClick = actions.leave, modifier = Modifier.testTag("multiplayer_leave")) {
-                Text(stringResource(R.string.mp_leave))
-            }
-        }
-        Text(stringResource(R.string.mp_local_hint), style = MaterialTheme.typography.bodyMedium)
-        lobby.notice?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
-        OutlinedTextField(
-            value = lobby.nickname,
-            onValueChange = actions.nickname,
-            label = { Text(stringResource(R.string.mp_nickname)) },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth().testTag("multiplayer_nickname"),
-        )
-        MultiplayerNearbyList(lobby, ready, actions)
-        if (lobby.isHost || lobby.isJoinAllowed) {
-            MultiplayerSettingsEditor(settings, actions.settings)
-        } else if (lobby.role == LobbyRole.GUEST) {
-            MultiplayerGuestSettings(settings)
-        }
-        if (lobby.role in setOf(LobbyRole.HOST, LobbyRole.GUEST)) {
-            MultiplayerLobbyReadiness(lobby, ready, actions)
-        }
-    }
-}
-
-@Composable
-private fun MultiplayerPlayerList(lobby: MultiplayerLobbyState, ready: Set<String>, actions: MultiplayerLobbyActions) {
-    Text(stringResource(R.string.mp_players), style = MaterialTheme.typography.titleMedium)
-    lobby.players.forEach { player ->
-        MultiplayerPlayerRow(player = player, lobby = lobby, ready = ready, actions = actions)
-    }
-}
-
-@Composable
-private fun MultiplayerLobbyReadiness(
-    lobby: MultiplayerLobbyState,
-    ready: Set<String>,
-    actions: MultiplayerLobbyActions,
-) {
-    if (lobby.isHost) {
-        val areOthersReady = lobby.players.filter { it.id != lobby.selfId }.all { it.isConnected && it.id in ready }
-        val hint =
-            when {
-                lobby.players.size < 2 -> R.string.mp_wait_players
-                !areOthersReady -> R.string.mp_wait_ready
-                else -> R.string.mp_everyone_ready
-            }
-        Text(stringResource(hint))
-        Button(
-            onClick = actions.start,
-            enabled = lobby.players.size >= 2 && areOthersReady,
-            modifier = Modifier.fillMaxWidth().testTag("multiplayer_start"),
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val isWide = maxWidth >= 840.dp && maxWidth > maxHeight
+        FillingScrollColumn(
+            Modifier.fillMaxSize().testTag("multiplayer_lobby"),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.Top,
         ) {
-            Text(stringResource(R.string.mp_start))
-        }
-    } else {
-        Button(onClick = actions.ready, modifier = Modifier.fillMaxWidth().testTag("multiplayer_ready")) {
-            Text(stringResource(if (lobby.selfId in ready) R.string.mp_mark_not_ready else R.string.mp_mark_ready))
-        }
-    }
-}
-
-@Composable
-private fun MultiplayerSettingsEditor(settings: MultiplayerSettings, onSettings: (MultiplayerSettings) -> Unit) {
-    Text(stringResource(R.string.mp_settings), style = MaterialTheme.typography.titleMedium)
-    MultiplayerFormatPicker(settings, onSettings)
-    if (settings.format == GameFormat.ALL_YOU_CAN_DRAW) {
-        Text(stringResource(R.string.mp_survival_rules), style = MaterialTheme.typography.bodyMedium)
-    }
-    MultiplayerDifficultyPicker(settings, onSettings)
-    if (settings.format == GameFormat.POINTS_CHALLENGE) {
-        Text(stringResource(R.string.mp_round_count, settings.rounds))
-        val sliderState =
-            rememberSliderState(
-                value = settings.rounds.toFloat(),
-                steps = MAX_MULTIPLAYER_UI_ROUNDS - 2,
-                trackRange = 1f..MAX_MULTIPLAYER_UI_ROUNDS.toFloat(),
-            )
-        SideEffect { sliderState.value = settings.rounds.toFloat() }
-        Slider(
-            state = sliderState,
-            onValueChange = { onSettings(settings.copy(rounds = it.roundToInt())) },
-            modifier = Modifier.testTag("multiplayer_round_count"),
-        )
-    }
-    MultiplayerTimerPicker(settings, onSettings)
-}
-
-@Composable
-private fun MultiplayerGuestSettings(settings: MultiplayerSettings) {
-    val format =
-        if (settings.format == GameFormat.POINTS_CHALLENGE) R.string.points_challenge else R.string.all_you_can_draw
-    Text(stringResource(format), style = MaterialTheme.typography.titleMedium)
-    if (settings.format == GameFormat.ALL_YOU_CAN_DRAW) {
-        Text(stringResource(R.string.mp_survival_rules))
-    } else {
-        Text(stringResource(R.string.mp_round_count, settings.rounds))
-    }
-    val difficulty =
-        when (settings.mode) {
-            GameMode.EASY -> R.string.mode_easy
-            GameMode.MEDIUM -> R.string.mode_medium
-            GameMode.DIFFICULT -> R.string.mode_difficult
-            GameMode.INCREASING -> R.string.mode_increasing
-            GameMode.RANDOM -> R.string.mode_random
-        }
-    val duration = settings.durationMs.takeIf { it > 0 } ?: settings.mode.fixedModel?.defaultRoundDurationMs
-    val time =
-        if (duration != null) {
-            stringResource(R.string.seconds_short, (duration / MILLIS_PER_SECOND).toInt())
-        } else {
-            stringResource(R.string.mp_default_time)
-        }
-    Text(stringResource(R.string.mp_guest_settings, stringResource(difficulty), time))
-}
-
-@Composable
-private fun MultiplayerFormatPicker(settings: MultiplayerSettings, onSettings: (MultiplayerSettings) -> Unit) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        GameFormat.entries.forEach { format ->
-            FilterChip(
-                selected = settings.format == format,
-                onClick = {
-                    onSettings(
-                        settings.copy(
-                            format = format,
-                            mode =
-                                if (format == GameFormat.ALL_YOU_CAN_DRAW) {
-                                    GameMode.EASY
-                                } else {
-                                    settings.mode
-                                },
-                        ),
+            Column(
+                Modifier.widthIn(max = if (isWide) 1040.dp else 600.dp).fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Bunting(Modifier.widthIn(max = 480.dp).align(Alignment.CenterHorizontally), scale = SLIM_BUNTING)
+                    MultiplayerTopBar(stringResource(R.string.mp_play_together), actions.leave) { LocalPlayHint() }
+                }
+                notice?.let { resource ->
+                    StatusPill(
+                        Icons.Rounded.Warning,
+                        stringResource(resource),
+                        color = MaterialTheme.colorScheme.errorContainer,
                     )
-                },
-                label = {
-                    Text(
-                        stringResource(
-                            if (format == GameFormat.POINTS_CHALLENGE) {
-                                R.string.points_challenge
-                            } else {
-                                R.string.all_you_can_draw
-                            },
-                        ),
-                    )
-                },
-            )
+                }
+                LobbyContent(lobby = lobby, settings = settings, ready = ready, actions = actions, isWide = isWide)
+            }
         }
     }
 }
 
 @Composable
-private fun MultiplayerDifficultyPicker(settings: MultiplayerSettings, onSettings: (MultiplayerSettings) -> Unit) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        GameMode.entries
-            .filter { settings.format != GameFormat.ALL_YOU_CAN_DRAW || it.fixedModel != null }
-            .forEach { mode ->
-                FilterChip(
-                    selected = settings.mode == mode,
-                    onClick = { onSettings(settings.copy(mode = mode)) },
-                    label = {
-                        Text(
-                            stringResource(
-                                when (mode) {
-                                    GameMode.EASY -> R.string.mode_easy
-                                    GameMode.MEDIUM -> R.string.mode_medium
-                                    GameMode.DIFFICULT -> R.string.mode_difficult
-                                    GameMode.INCREASING -> R.string.mode_increasing
-                                    GameMode.RANDOM -> R.string.mode_random
-                                },
-                            ),
-                        )
-                    },
-                )
-            }
-    }
-}
-
-@Composable
-private fun MultiplayerTimerPicker(settings: MultiplayerSettings, onSettings: (MultiplayerSettings) -> Unit) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        (listOf(0L) + (MIN_ROUND_DURATION_MS..MAX_ROUND_DURATION_MS step MULTIPLAYER_DURATION_STEP_MS).toList())
-            .forEach { duration ->
-                FilterChip(
-                    selected = settings.durationMs == duration,
-                    onClick = { onSettings(settings.copy(durationMs = duration)) },
-                    label = {
-                        Text(
-                            if (duration == 0L) {
-                                stringResource(R.string.mp_default_time)
-                            } else {
-                                stringResource(R.string.seconds_short, (duration / MILLIS_PER_SECOND).toInt())
-                            },
-                        )
-                    },
-                )
-            }
-    }
-}
-
-private const val MULTIPLAYER_DURATION_STEP_MS = 15_000L
-private const val MAX_MULTIPLAYER_UI_ROUNDS = 12
-
-@Composable
-private fun MultiplayerPlayerRow(
-    player: LobbyPlayer,
+private fun LobbyContent(
     lobby: MultiplayerLobbyState,
+    settings: MultiplayerSettings,
     ready: Set<String>,
     actions: MultiplayerLobbyActions,
+    isWide: Boolean,
 ) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Column(Modifier.weight(1f)) {
-            Text(player.name, style = MaterialTheme.typography.titleSmall)
-            Text(
-                stringResource(
-                    when {
-                        !player.isConnected -> R.string.mp_disconnected
-                        player.id == lobby.hostId -> R.string.mp_host
-                        player.id in ready -> R.string.mp_ready
-                        else -> R.string.mp_not_ready
-                    },
-                ),
-            )
-        }
-        if (lobby.isHost && player.id != lobby.selfId) {
-            TextButton(onClick = { actions.kick(player.id) }, modifier = Modifier.testTag("kick_${player.id}")) {
-                Text(stringResource(R.string.mp_remove))
+    var isSettingsShown by rememberSaveable { mutableStateOf(false) }
+    when (lobby.role) {
+        LobbyRole.CLOSED,
+        LobbyRole.ALONE -> TwoPanes(isWide, { ProfileCard(lobby, actions) }) { NearbyCard(lobby, actions) }
+        LobbyRole.JOINING -> JoiningCard(actions.cancelJoin)
+        LobbyRole.HOST,
+        LobbyRole.GUEST ->
+            TwoPanes(isWide, { SeatsCard(lobby, ready, actions) }) {
+                RulesSummary(settings, onEdit = { isSettingsShown = true }.takeIf { lobby.isHost })
+                LobbyMainAction(lobby, ready, actions)
             }
+    }
+    if (isSettingsShown && lobby.isHost) {
+        SettingsDialog(settings = settings, onSettings = actions.settings) { isSettingsShown = false }
+    }
+}
+
+@Composable
+private fun TwoPanes(
+    isWide: Boolean,
+    first: @Composable ColumnScope.() -> Unit,
+    second: @Composable ColumnScope.() -> Unit,
+) {
+    if (isWide) {
+        Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(16.dp), content = first)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(16.dp), content = second)
+        }
+    } else {
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            first()
+            second()
         }
     }
 }
 
 @Composable
-private fun MultiplayerNearbyList(lobby: MultiplayerLobbyState, ready: Set<String>, actions: MultiplayerLobbyActions) {
-    if (lobby.isJoinAllowed) {
-        Text(stringResource(R.string.mp_your_lobby), style = MaterialTheme.typography.titleMedium)
-        OutlinedTextField(
-            value = lobby.lobbyName,
-            onValueChange = actions.rename,
-            label = { Text(stringResource(R.string.mp_lobby_name)) },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth().testTag("multiplayer_lobby_name"),
+private fun LocalPlayHint() {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Icon(
+            imageVector = Icons.Rounded.WifiTethering,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(16.dp),
         )
-        Text(stringResource(R.string.mp_nearby_lobbies), style = MaterialTheme.typography.titleMedium)
-        if (lobby.lobbies.isEmpty()) {
-            Text(stringResource(R.string.mp_searching))
-        }
-        lobby.lobbies.forEach { found ->
-            OutlinedButton(
-                onClick = { actions.join(found.id) },
-                modifier = Modifier.fillMaxWidth().testTag("join_${found.id}"),
-            ) {
-                Text(found.name, Modifier.weight(1f))
-                Text(stringResource(R.string.mp_join))
-            }
-        }
-    } else if (lobby.role == LobbyRole.JOINING) {
-        Text(stringResource(R.string.mp_joining))
-    } else {
-        Text(lobby.lobbyName, style = MaterialTheme.typography.titleLarge)
-        MultiplayerPlayerList(lobby, ready, actions)
+        Text(
+            stringResource(R.string.mp_local_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
+
+@Composable
+private fun JoiningCard(onCancel: () -> Unit) {
+    StickerCard(Modifier.fillMaxWidth()) {
+        Column(
+            Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            DirndlDancer(height = 72.dp)
+            Text(stringResource(R.string.mp_joining), style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(R.string.mp_joining_hint),
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center,
+            )
+            // Nobody else is asked on this side, so the way back stays here.
+            OutlinedButton(
+                onClick = onCancel,
+                modifier = Modifier.heightIn(min = 48.dp).testTag("multiplayer_join_cancel"),
+                border = inkBorder(),
+            ) {
+                Text(stringResource(R.string.mp_cancel))
+            }
+        }
+    }
+}
+
+/** Start for the host once everyone is ready; a Ready toggle for guests. The reason for waiting sits above. */
+@Composable
+internal fun LobbyMainAction(lobby: MultiplayerLobbyState, ready: Set<String>, actions: MultiplayerLobbyActions) {
+    Column(
+        Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        if (lobby.isHost) {
+            HostStart(lobby, ready, actions.start)
+        } else {
+            GuestReady(isReady = lobby.selfId in ready, onReady = actions.ready)
+        }
+    }
+}
+
+@Composable
+private fun HostStart(lobby: MultiplayerLobbyState, ready: Set<String>, onStart: () -> Unit) {
+    val hasPlayers = lobby.players.size >= MultiplayerLimits.MIN_PLAYERS
+    val others = lobby.players.filter { it.id != lobby.selfId }
+    val isStartAllowed = hasPlayers && others.all { it.isConnected && it.id in ready }
+    if (isStartAllowed) {
+        StatusPill(
+            Icons.Rounded.CheckCircle,
+            stringResource(R.string.mp_everyone_ready),
+            color = MaterialTheme.colorScheme.primaryContainer,
+        )
+    } else {
+        StatusPill(
+            Icons.Rounded.HourglassEmpty,
+            stringResource(if (hasPlayers) R.string.mp_wait_ready else R.string.mp_wait_players),
+        )
+    }
+    Button(
+        onClick = onStart,
+        enabled = isStartAllowed,
+        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("multiplayer_start"),
+    ) {
+        Icon(Icons.Rounded.PlayArrow, contentDescription = null)
+        Text(
+            stringResource(R.string.mp_start),
+            Modifier.padding(start = 8.dp),
+            style = MaterialTheme.typography.titleMedium,
+        )
+    }
+}
+
+@Composable
+private fun GuestReady(isReady: Boolean, onReady: () -> Unit) {
+    if (isReady) {
+        StatusPill(
+            Icons.Rounded.Check,
+            stringResource(R.string.mp_wait_start),
+            color = MaterialTheme.colorScheme.primaryContainer,
+        )
+        OutlinedButton(
+            onClick = onReady,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("multiplayer_ready"),
+            border = inkBorder(),
+        ) {
+            Text(stringResource(R.string.mp_mark_not_ready))
+        }
+    } else {
+        Button(
+            onClick = onReady,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("multiplayer_ready"),
+        ) {
+            Icon(Icons.Rounded.Check, contentDescription = null)
+            Text(
+                stringResource(R.string.mp_mark_ready),
+                Modifier.padding(start = 8.dp),
+                style = MaterialTheme.typography.titleMedium,
+            )
+        }
+    }
+}
+
+private const val SLIM_BUNTING = 0.55f

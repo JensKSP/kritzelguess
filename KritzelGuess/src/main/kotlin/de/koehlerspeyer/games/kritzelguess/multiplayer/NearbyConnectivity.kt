@@ -16,6 +16,7 @@ internal fun NearbyMultiplayerSession.publishState(next: MultiplayerLobbyState) 
     if (connected.isIsolated && isolatedAt == null) isolatedAt = now()
     if (!connected.isIsolated) isolatedAt = null
     mutableState.value = connected
+    resumeStaleAdvertisement()
 }
 
 /** Preserve the session/result identity for the explicit loser screen until the user leaves. */

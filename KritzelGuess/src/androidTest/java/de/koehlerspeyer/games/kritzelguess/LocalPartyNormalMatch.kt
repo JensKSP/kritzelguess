@@ -106,6 +106,8 @@ private fun LocalPartyScenario.checkNormalRound(number: Int) {
     if (recognizedIds.isEmpty()) {
         assertTrue(round.isExampleShown)
         assertTag("expected_doodle")
+        // Everyone's time-lapse stays next to the example.
+        assertTag("multiplayer_replay_grid")
     } else {
         assertFalse(round.isExampleShown)
         await("all recognized players' real replays") {

@@ -35,8 +35,9 @@ Use the wording currently shown by Play Console; do not guess an age rating.
   under the current Console guidance; verify actual distributed-build behavior.
 - Solo/pass-and-play drawings and recognition stay on-device and are not uploaded
   to a game server or used for model training. The app has no advertisements.
-- App-private storage contains nicknames, scores, finalized game details, lobby names
-  and preferences. Replay data is temporary session data. Other users of the device
+- App-private storage contains nicknames, scores, finalized game details and
+  preferences, including the chosen nearby symbol. The nickname and symbol are
+  advertised nearby as the player's lobby. Replay data is temporary session data. Other users of the device
   can see saved player names and results through the game UI.
 - Android cloud backup/device transfer remain excluded. Local deletion: Android
   Settings → Apps → KritzelGuess → Storage → Clear storage. This does not erase

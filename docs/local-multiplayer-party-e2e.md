@@ -38,8 +38,8 @@ is rejected explicitly rather than silently substituted.
 
 Supported cases:
 
-- `settings`: exactly two verified devices. The host changes the rounds slider
-  from 1 to 12 and back to 1, and the timer from 30 to 120 seconds. Both devices
+- `settings`: exactly two verified devices. In the settings popup the host taps the
+  rounds stepper from 1 to 12 and back to 1, and the timer from 30 to 120 seconds. Both devices
   acknowledge each endpoint before the next change. One blank Points round then
   stays active beyond 35 seconds, times out at 120 seconds of actual active time,
   produces exactly one timeout result per player and ends after the configured
@@ -76,8 +76,8 @@ Supported cases:
 Normal matches also return the entire group to its lobby and kick the last guest.
 That guest must receive a fresh own-lobby identity and must not automatically
 rejoin; other identities stay stable. Every connection uses UI actions and actual
-Nearby. The runner compares each actual displayed four-digit code with the particular
-joining guest before releasing confirmation. There are no fake recognition results
+Nearby. Guests join one at a time, and the host lets each one in from the production
+join request, which must show that guest's name. There are no fake recognition results
 or production test overrides; drawing uses real input APIs and bundled ONNX.
 
 `--case all` runs every applicable case for the selected group size and mode.
