@@ -38,6 +38,15 @@ is rejected explicitly rather than silently substituted.
 
 Supported cases:
 
+- `settings`: exactly two verified devices. The host changes the rounds slider
+  from 1 to 12 and back to 1, and the timer from 30 to 120 seconds. Both devices
+  acknowledge each endpoint before the next change. One blank Points round then
+  stays active beyond 35 seconds, times out at 120 seconds of actual active time,
+  produces exactly one timeout result per player and ends after the configured
+  single round. For example, use `--players 2 --case settings --mode easy` with
+  two serials. This checks endpoint propagation and the real clock; completion of
+  twelve configured rounds remains covered separately by the engine unit test.
+
 - `normal-points`: three complete rounds. Only host draws in round 1, all draw in
   round 2, none draw in round 3. Check timeout versus early completion, actual
   recognition identities, nonempty replays, example fallback and shared standings.

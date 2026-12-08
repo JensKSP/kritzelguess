@@ -1,9 +1,9 @@
 # Local multiplayer validation checkpoint
 
 Date: 2026-12-08. Status: **incomplete; not release approval**.
-This record combines separate, explicitly scoped runs. It establishes **27/32
+This record combines separate, explicitly scoped runs. It establishes **29/32
 normal matrix cells and 7/10 requested connection/game-ending boundaries passed**,
-plus a successful fifth-device rejection. Five four-player normal cells and three
+plus a successful fifth-device rejection. Three four-player normal cells and three
 four-player boundaries remain incomplete. The updated transport and input helper are undergoing a fresh four-player
 regression run. No offline-WAN proof is claimed.
 Reproduce with the [paired procedure](local-multiplayer-e2e.md),
@@ -43,7 +43,7 @@ Increasing and Random—and the three supported fixed Survival difficulties.
 | 1 | 8/8 | Initial frozen matrix |
 | 2 | 8/8 | Independent current-source matrix |
 | 3 | 8/8 | Initial frozen matrix |
-| 4 | 3/8 | Clean Points/Easy, Medium and Difficult; five other cells incomplete |
+| 4 | 5/8 | All Points selections; three Survival selections incomplete |
 
 The initial four-player Medium attempt and an earlier two-player Easy attempt
 were interrupted when an external video app took the S25 foreground. QA lifecycle
@@ -71,7 +71,7 @@ attempts. The clean four-player run and recovered completed child establish thre
 four-player cells: `/tmp/kritzelguess-acceptance-four-clean/6192d993/report.json`
 and `/tmp/kritzelguess-acceptance-four-resumed/report.json`. The latter retains the
 Increasing failure: the old raster input helper did not keep `drawing_compass`
-in the real model's top five. Thus **27 distinct passed normal cells** combines
+in the real model's top five. Thus **29 distinct passed normal cells** combines
 successful scopes, rather than declaring a complete 32-cell run.
 
 Four-player host loss passed as `1578bc20` in
@@ -158,10 +158,58 @@ The frozen final regression pair uses app SHA-256
 and instrumentation SHA-256
 `72c7bcfc2d0aad5e1dcbe1025fef512902f49f80803e09c197de79088e62b7fb`.
 It is based on `edde4aa` plus the test-only ridge patch archived alongside the
-APKs in `/tmp/kritzelguess-party-ridge-final/`. The four-player matrix at
-`/tmp/kritzelguess-four-final-regression/report.json` runs all eight normal cells
-and all four boundaries, with active loss first. No outcome is claimed before
-its assertions complete.
+APKs in `/tmp/kritzelguess-party-ridge-final/`. The matrix at `/tmp/kritzelguess-four-final-regression/report.json` stopped at
+the simultaneous active-loss failure. The separate normal run at
+`/tmp/kritzelguess-four-normal-ridge/report.json` passed all five Points selections.
+Survival/Easy failed on the reconstructed `seesaw`; the other two Survival cells
+were blocked by its fail-fast policy. Healthy links and identical nine real
+guesses on drawing devices isolate this additional failure to the test input.
+
+
+## Original drawing fixtures and settings follow-up
+
+Raster inversion also lost angular detail from `seesaw` (original native rank 1,
+intermediate reconstructed rank 10). The QA tracer now uses the original frozen
+stroke records wherever their renderer regenerates the bundled PNG RGB bytes
+exactly: **779 original vector fixtures**. The other **171 SVG-derived references**
+are explicitly declared as raster reconstructions, including their source archive,
+SVG and evaluated PNG hashes; they are not mislabeled as original pen strokes.
+The generated Android-test-only asset covers all 950 current IDs and rejects
+unknown IDs or changed reference pixels. No target, model or recognition threshold
+was changed. Regenerate or verify it with `python3 tools/export_qa_reference_fixtures.py`
+and its `--check` option.
+
+The final original-fixture native follow-up passed **four executions** on Pixel
+10 Pro: all 950 fixture IDs/hashes/provenance, plus strict native Seesaw, Compass
+and Pillow. Original/reconstructed ranks were **1/3, 3/5 and 2/1** respectively.
+Actual normalized input PNGs, ranks and native output are retained under
+`/tmp/kritzelguess-input-diagnostics-original-vectors/`. The source-raster geometry
+suite's earlier passes remain separate evidence.
+
+The two-device `settings` case **00d2f0ae passed** on HONOR and Pixel 8. Both devices
+acknowledged host UI transitions 1 round/30 seconds, 12 rounds/120 seconds, and
+1 round/120 seconds. Blank input remained active after 35 seconds; one real
+120-second round timed out with unique results, unchanged finalization, the
+example and shared zero-point tie. Final results were observed at 122,311 ms
+including delivery grace, with recorded active result time exactly 120,000 ms.
+Evidence: `/tmp/kritzelguess-settings-physical/00d2f0ae-party-settings/report.json`.
+The unit engine test independently completes exactly 1 and 12 rounds.
+
+Transport diagnostic run **214d2e7f** showed the healthy guest's first separation
+was a local IDLE action after 5,144 ms without incoming data, followed by the SDK
+disconnect callback; its own send queues were empty. HONOR Logcat was encrypted,
+so the source of the preceding host silence was not proven. The next debug build
+exports a bounded, sanitized diagnostic history through the QA journal. This is
+observability only; the strict connection assertion and transport policy are
+unchanged. No pass is claimed from the failed run.
+
+The combined original-fixture/settings/debug-ring pair is frozen at
+`/tmp/kritzelguess-transport-ring-qa/manifest.json`: app SHA-256
+`7c7ae9d443e196fe9ee461708ab86b3d794922c743f66d0d7be8a6e5bba81ae6`,
+test SHA-256
+`16e40afbdb881e8ef01a2ee71f454ae0d08965dd243c09f5140242885c3a3e3f`.
+Full checks and assembly passed in 43 seconds, including all 161 unit tests.
+Physical outcomes for this pair must be verified separately.
 
 ## Earlier paired evidence
 
@@ -213,7 +261,7 @@ Completed within the scopes above:
 
 Still incomplete:
 
-- [ ] Five remaining four-player normal cells and three four-player boundaries.
+- [ ] Three remaining four-player Survival cells and three four-player boundaries.
 - [x] Strict native input contracts for Compass and Pillow; final connected geometry suite.
 - [ ] Complete the four-player matrix using the updated APK pair, including the
   physical regression for simultaneous active-guest loss.

@@ -8,12 +8,14 @@ package de.koehlerspeyer.games.kritzelguess
 import android.app.KeyguardManager
 import android.os.SystemClock
 import android.view.WindowManager
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.platform.app.InstrumentationRegistry
@@ -59,6 +61,7 @@ class LocalPartyMultiplayerTest {
             } else {
                 configureAndStart()
                 when (config.scenario) {
+                    "settings" -> scenario.settingsMatch()
                     "active-loss" -> scenario.activeGuestLoss()
                     "host-loss" -> scenario.hostLoss()
                     "spectator" -> scenario.spectatorLoss()
@@ -206,6 +209,7 @@ class LocalPartyMultiplayerTest {
             val settings = model().state.value.settings
             settings.format == expected && settings.mode == config.mode && settings.durationMs == ROUND_MS
         }
+        if (config.scenario == "settings") configureSettingsEndpoints()
         if (config.isHost) {
             scenario.await("all guests ready") {
                 val lobby = model().lobby.value
@@ -215,6 +219,38 @@ class LocalPartyMultiplayerTest {
         } else {
             click("multiplayer_ready")
         }
+    }
+
+    private fun configureSettingsEndpoints() {
+        fun rounds(value: Float) {
+            compose.onNodeWithTag("multiplayer_round_count").performScrollTo().performSemanticsAction(
+                SemanticsActions.SetProgress,
+            ) {
+                it(value)
+            }
+            compose.waitForIdle()
+        }
+        fun shared(roundCount: Int, duration: Long, stage: String) {
+            scenario.await("shared settings $roundCount rounds / $duration ms") {
+                val settings = model().state.value.settings
+                settings.rounds == roundCount && settings.durationMs == duration
+            }
+            journal.publish(
+                stage,
+                JSONObject().put("configuredRounds", roundCount).put("configuredDurationMs", duration),
+            )
+            journal.screenshot(stage)
+            scenario.barrier(stage = stage)
+        }
+        if (config.isHost) rounds(1f)
+        shared(1, ROUND_MS, "settings_minimum")
+        if (config.isHost) {
+            rounds(12f)
+            clickText(compose.activity.getString(R.string.seconds_short, 120))
+        }
+        shared(12, 120_000L, "settings_maximum")
+        if (config.isHost) rounds(1f)
+        shared(1, 120_000L, "settings_final")
     }
 
     private fun model(): MultiplayerViewModel = checkNotNull(controller)

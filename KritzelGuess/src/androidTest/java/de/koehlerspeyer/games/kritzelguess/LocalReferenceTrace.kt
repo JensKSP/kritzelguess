@@ -16,7 +16,7 @@ import de.koehlerspeyer.games.kritzelguess.drawing.StrokePoint
 import de.koehlerspeyer.games.kritzelguess.game.GameConfig
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
 
-/** Test-only raster tracing drives the real drawing document, sampler, cadence and ONNX model. */
+/** Test-only reference tracing drives the real drawing document, sampler, cadence and ONNX model. */
 internal object LocalReferenceTrace {
     private const val BATCH_SIZE = 24
     private const val BATCH_DELAY_MS = 16L
@@ -31,7 +31,7 @@ internal object LocalReferenceTrace {
             }
         val drawing =
             try {
-                snapshot(bitmap, game.config.brushWidth)
+                snapshot(bitmap = bitmap, target = target, brushWidth = game.config.brushWidth)
             } finally {
                 bitmap.recycle()
             }
@@ -56,7 +56,11 @@ internal object LocalReferenceTrace {
     }
 
     /** The live trace and native contract diagnostic share this exact geometry and polyline extraction. */
-    fun snapshot(bitmap: Bitmap, brushWidth: Float = GameConfig().brushWidth): DrawingSnapshot {
+    fun snapshot(bitmap: Bitmap, target: String, brushWidth: Float = GameConfig().brushWidth): DrawingSnapshot =
+        ReferenceFixtures.originalSnapshot(target = target, bitmap = bitmap, brushWidth = brushWidth)
+            ?: rasterSnapshot(bitmap = bitmap, brushWidth = brushWidth)
+
+    private fun rasterSnapshot(bitmap: Bitmap, brushWidth: Float): DrawingSnapshot {
         val pixels = IntArray(bitmap.width * bitmap.height)
         bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
         val foreground = BooleanArray(pixels.size) { isInk(pixels[it]) }

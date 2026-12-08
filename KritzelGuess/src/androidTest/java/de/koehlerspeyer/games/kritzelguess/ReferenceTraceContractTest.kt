@@ -45,7 +45,7 @@ class ReferenceTraceContractTest {
         try {
             assertEquals(SketchInk.SIDE, source.width)
             assertEquals(SketchInk.SIDE, source.height)
-            val drawing = LocalReferenceTrace.snapshot(source)
+            val drawing = LocalReferenceTrace.snapshot(bitmap = source, target = target)
             val originalInput = SketchInk.normalized(source)
             val tracedInput = SketchInk.pixels(drawing)
             ModelInputPng.save(originalInput, File(output, "$target-original-input.png"))

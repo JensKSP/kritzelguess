@@ -64,6 +64,10 @@ def release_barriers(args, devices, prefix, states, released):
         "host-done": "host_loss_defeated",
         "spectator-next": "spectator_eliminated",
         "spectator-drop": "spectator_loss_ready",
+        "settings_minimum": "settings_minimum",
+        "settings_maximum": "settings_maximum",
+        "settings_final": "settings_final",
+        "settings_running": "settings_running",
         "normal-results": "normal_results",
         "normal-removed": "normal_removed",
     }
@@ -188,7 +192,7 @@ def run_case(args, all_devices, case):
               "setupCompleted": is_setup_complete, "artifactErrors": artifact_errors,
               "devices": devices, "barriersReleased": sorted(released), "states": states,
               "internetDisabledByRunner": False,
-              "scope": "Real four-player Nearby, ONNX, spectator/active/host loss; optional fifth actual admission attempt."}
+              "scope": "Real physical Nearby games and connection boundaries; optional settings endpoints or fifth admission."}
     (directory / "report.json").write_text(json.dumps(report, indent=2))
     print(f"{case}: {'PASS' if failure is None else 'FAIL'}; report: {directory / 'report.json'}", flush=True)
     return report
@@ -200,7 +204,7 @@ def parse_args():
     parser.add_argument("--players", type=int, choices=(2, 3, 4), help="Admitted group size, default up to four supplied devices")
     parser.add_argument("--mode", choices=("easy", "medium", "difficult", "increasing", "random"), default="easy")
     parser.add_argument("--case", choices=("all", "normal-points", "normal-survival", "host-elimination",
-                                           "active-loss", "host-loss", "spectator", "capacity"), default="all")
+                                           "active-loss", "host-loss", "spectator", "capacity", "settings"), default="all")
     parser.add_argument("--adb", type=Path, default=paired.DEFAULT_ADB)
     parser.add_argument("--skip-install", action="store_true")
     parser.add_argument("--app-apk", type=Path, default=paired.ROOT / "build/game-qa/KritzelGuess/outputs/apk/debug/KritzelGuess-debug.apk")
@@ -217,6 +221,8 @@ def main():
     args.players = args.players or min(4, len(args.devices))
     if args.players > len(args.devices):
         raise SystemExit("Not enough physical devices for the admitted player count")
+    if args.case == "settings" and args.players != 2:
+        raise SystemExit("The settings endpoint case requires exactly two admitted players")
     if args.case == "capacity" and len(args.devices) != 5:
         raise SystemExit("The fifth-player capacity case requires five physical devices")
     if args.case in ("active-loss", "spectator") and args.players < 3:
@@ -236,6 +242,8 @@ def main():
     cases = [args.case]
     if args.case == "all":
         cases = ["normal-points", "host-loss"]
+        if args.players == 2:
+            cases.append("settings")
         if args.players >= 3:
             cases.append("active-loss")
         if args.mode not in ("random", "increasing"):
