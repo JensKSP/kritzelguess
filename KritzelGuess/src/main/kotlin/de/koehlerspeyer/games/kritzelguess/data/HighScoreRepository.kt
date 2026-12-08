@@ -10,6 +10,7 @@ import android.content.SharedPreferences
 import androidx.core.content.edit
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.GameConfig
+import de.koehlerspeyer.games.kritzelguess.game.GameFormat
 import de.koehlerspeyer.games.kritzelguess.game.GameState
 import de.koehlerspeyer.games.kritzelguess.game.RoundOutcome
 import de.koehlerspeyer.games.kritzelguess.game.RoundResult
@@ -22,6 +23,7 @@ internal data class HighScoreEntry(val name: String, val score: Int, val details
 internal object HighScoreTable {
     const val MAX_ENTRIES = 10
     const val MAX_NAME_LENGTH = 16
+    private const val STREAK_NAME_SHIFT = 3
 
     // Keep the original table solely to recognize an untouched installation.
     private val previousStarterTemplates =
@@ -54,6 +56,15 @@ internal object HighScoreTable {
             starterEntry(DrawingDifficulty.EASY, 54_000),
         )
 
+    // Streak lengths for All you can draw. A run has to beat tenth place, so it takes five drawings
+    // in a row on Easy, four on Medium and three on Difficult. First place takes a long streak.
+    private val streakStarterLengths =
+        mapOf(
+            DrawingDifficulty.EASY to listOf(20, 16, 13, 11, 9, 8, 7, 6, 5, 4),
+            DrawingDifficulty.MEDIUM to listOf(15, 12, 10, 8, 7, 6, 5, 4, 4, 3),
+            DrawingDifficulty.HARD to listOf(10, 8, 6, 5, 4, 4, 3, 3, 2, 2),
+        )
+
     private fun starterEntry(model: DrawingDifficulty, elapsedMs: Long): HighScoreEntry {
         val points =
             ScoreCalculator(model.maximumScore, model.defaultRoundDurationMs, model.defaultRoundDurationMs)
@@ -76,6 +87,36 @@ internal object HighScoreTable {
         return starterTemplates.mapIndexed { index, entry -> entry.copy(name = names[index]) }
     }
 
+    fun streakStarterEntries(names: List<String>, model: DrawingDifficulty): List<HighScoreEntry> {
+        require(names.size == MAX_ENTRIES)
+        // Each level lists the starter names in a different order.
+        val shift = (model.ordinal + 1) * STREAK_NAME_SHIFT % names.size
+        val shiftedNames = names.drop(shift) + names.take(shift)
+        val points =
+            GameFormat.ALL_YOU_CAN_DRAW.scoreAt(
+                basePoints = model.maximumScore,
+                standardMs = model.defaultRoundDurationMs,
+                roundMs = model.defaultRoundDurationMs,
+            )
+        return streakStarterLengths.getValue(model).mapIndexed { index, length ->
+            val rounds =
+                List(length) {
+                    RoundResult(
+                        target = "",
+                        elapsedMilliseconds = 0,
+                        points = points,
+                        outcome = RoundOutcome.RECOGNIZED,
+                        model = model,
+                    )
+                }
+            HighScoreEntry(shiftedNames[index], rounds.sumOf { it.points }, details(rounds))
+        }
+    }
+
+    /** Merge starters into a table. Earned scores keep their places above starters with the same score. */
+    fun addStarters(entries: List<HighScoreEntry>, starters: List<HighScoreEntry>): List<HighScoreEntry> =
+        (entries + starters).sortedByDescending { it.score }.take(MAX_ENTRIES)
+
     /** Refresh only the complete original preset table; preserve every table containing earned scores. */
     fun refreshStarters(entries: List<HighScoreEntry>, names: List<String>): List<HighScoreEntry> {
         val previous = previousStarterTemplates.mapIndexed { index, entry -> entry.copy(name = names[index]) }
@@ -88,8 +129,9 @@ internal object HighScoreTable {
         return (entries + HighScoreEntry(cleanName, score, details)).sortedByDescending { it.score }.take(MAX_ENTRIES)
     }
 
+    // A tie with tenth place does not enter, because insert keeps the earlier entry ahead of a tie.
     fun qualifies(entries: List<HighScoreEntry>, score: Int): Boolean =
-        entries.size < MAX_ENTRIES || score >= entries.minOf { it.score }
+        entries.size < MAX_ENTRIES || score > entries.minOf { it.score }
 
     /** Each player earns a leaderboard entry from their own completed set of rounds. */
     fun completedPlayerEntries(state: GameState): List<HighScoreEntry> =
@@ -131,7 +173,7 @@ internal class HighScoreRepository(context: Context, private val streakDifficult
     private val starterNames = context.resources.getStringArray(R.array.high_score_starter_names).toList()
 
     fun load(): List<HighScoreEntry> {
-        if (streakDifficulty != null) return readEntries(preferences)
+        if (streakDifficulty != null) return loadStreak(streakDifficulty)
         if (!preferences.getBoolean("initialized", false)) {
             save(HighScoreTable.starterEntries(starterNames))
         }
@@ -139,6 +181,14 @@ internal class HighScoreRepository(context: Context, private val streakDifficult
         val refreshed = HighScoreTable.refreshStarters(entries, starterNames)
         if (refreshed != entries) save(refreshed)
         return refreshed
+    }
+
+    // Streak tables get their starters once, including tables saved by versions without starters.
+    private fun loadStreak(model: DrawingDifficulty): List<HighScoreEntry> {
+        val entries = readEntries(preferences)
+        if (preferences.getBoolean(STREAK_STARTERS_KEY, false)) return entries
+        return HighScoreTable.addStarters(entries, HighScoreTable.streakStarterEntries(starterNames, model))
+            .also(::save)
     }
 
     /** Read the original scoring table without migrating, replacing, or deleting its entries. */
@@ -165,6 +215,7 @@ internal class HighScoreRepository(context: Context, private val streakDifficult
         preferences.edit {
             clear()
             putBoolean("initialized", true)
+            if (streakDifficulty != null) putBoolean(STREAK_STARTERS_KEY, true)
             entries.take(HighScoreTable.MAX_ENTRIES).forEachIndexed { index, entry ->
                 putString("name_$index", entry.name)
                 putInt("score_$index", entry.score)
@@ -175,5 +226,6 @@ internal class HighScoreRepository(context: Context, private val streakDifficult
 
     companion object {
         const val PREFERENCES_NAME = "high_scores_time_v1"
+        const val STREAK_STARTERS_KEY = "streak_starters"
     }
 }
