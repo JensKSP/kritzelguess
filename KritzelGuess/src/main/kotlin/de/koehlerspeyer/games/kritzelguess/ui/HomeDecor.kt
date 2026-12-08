@@ -221,8 +221,9 @@ internal fun HomeHero(large: Boolean, modifier: Modifier = Modifier) {
     }
 }
 
+/** The launcher icon as a tilted sticker with an ink outline and a comic shadow. */
 @Composable
-private fun DoodleMark(modifier: Modifier) {
+internal fun DoodleMark(modifier: Modifier) {
     val shape = RoundedCornerShape(28.dp)
     Surface(
         modifier = modifier.rotate(DOODLE_TILT_DEGREES).comicShadow(shape, LocalDoodlePalette.current.shadow, 5.dp),

@@ -20,7 +20,6 @@ See LICENSE in the project root for the full license text.
     <string name="player_scores">Player scores</string>
     <string name="how_to_play">How to Play</string>
     <string name="about">About</string>
-    <string name="about_title">About KritzelGuess</string>
     <string name="version">Version %1$s (%2$d)</string>
     <string name="build_source">Build: %1$s · %2$s · %3$s</string>
     <string name="author">Author: Jens Köhler</string>
