@@ -11,9 +11,10 @@ import android.media.MediaPlayer
 import androidx.annotation.RawRes
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.AppRoute
-import de.koehlerspeyer.games.kritzelguess.game.GamePhase
 import de.koehlerspeyer.games.kritzelguess.game.GameState
 import de.koehlerspeyer.games.kritzelguess.game.RoundOutcome
+import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerMatchPhase
+import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerMatchState
 
 private const val AMBIENT_VOLUME = .32f
 private const val EVENT_VOLUME = .58f
@@ -52,18 +53,30 @@ internal class GameMusicController(context: Context) : AutoCloseable {
         playCue(R.raw.round_failure)
     }
 
-    fun update(state: GameState, enabled: Boolean, isLoopAllowed: Boolean = true) {
+    fun update(
+        state: GameState,
+        enabled: Boolean,
+        isLoopAllowed: Boolean = true,
+        sharedRound: MultiplayerMatchState? = null,
+    ) {
         claimExclusiveOwnership()
         val resultMarker = "${state.sessionId}:${state.roundResults.size}"
         val hasNewResult = state.roundResults.isNotEmpty() && resultMarker != observedResult
         observedResult = resultMarker
 
-        if (!enabled || state.isPaused) {
+        val isPaused = state.isPaused || sharedRound?.isPaused == true
+        if (!enabled || isPaused) {
             stopAll()
             return
         }
+        val desiredLoop =
+            gameMusicTrack(state = state, isLoopAllowed = isLoopAllowed, sharedRound = sharedRound)?.resourceId
         if (state.route == AppRoute.Game && hasNewResult) {
-            stopLoop()
+            if (sharedRound?.phase == MultiplayerMatchPhase.DRAWING && desiredLoop != null) {
+                playLoop(desiredLoop)
+            } else {
+                stopLoop()
+            }
             playCue(
                 if (state.roundResults.last().outcome == RoundOutcome.RECOGNIZED) {
                     R.raw.round_success
@@ -73,20 +86,13 @@ internal class GameMusicController(context: Context) : AutoCloseable {
             )
             return
         }
-        // Guest loop suppression must never stop or suppress that device's result cue.
-        val desiredLoop =
-            when {
-                !isLoopAllowed -> null
-                state.route != AppRoute.Game || state.phase == GamePhase.WaitingToDraw -> R.raw.menu_music
-                state.phase == GamePhase.Drawing -> R.raw.gameplay_music
-                else -> null
-            }
+        // A shared loop can coexist with a local cue; changing shared phase must not truncate that cue.
         if (desiredLoop == null) stopLoop() else playLoop(desiredLoop)
     }
 
     private fun playLoop(@RawRes resource: Int) {
-        stopCue()
         if (loopResource == resource && loop != null) return
+        stopCue()
         stopLoop()
         loop =
             create(resource).also { player ->
@@ -183,3 +189,10 @@ private fun MediaPlayer.stopAndRelease() {
     runCatching { if (isPlaying) stop() }
     release()
 }
+
+private val GameMusicTrack.resourceId: Int
+    get() =
+        when (this) {
+            GameMusicTrack.MENU -> R.raw.menu_music
+            GameMusicTrack.GAMEPLAY -> R.raw.gameplay_music
+        }

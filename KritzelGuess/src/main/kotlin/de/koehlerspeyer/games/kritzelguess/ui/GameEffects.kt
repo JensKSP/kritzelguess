@@ -29,7 +29,6 @@ import de.koehlerspeyer.games.kritzelguess.game.AppRoute
 import de.koehlerspeyer.games.kritzelguess.game.GamePhase
 import de.koehlerspeyer.games.kritzelguess.game.GameState
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
-import de.koehlerspeyer.games.kritzelguess.multiplayer.NearbyMultiplayerSession
 
 @Composable
 internal fun rememberHomePreferences(gameViewModel: GameViewModel): HomePreferences {
@@ -61,21 +60,23 @@ internal fun rememberHomePreferences(gameViewModel: GameViewModel): HomePreferen
 
 @Composable
 internal fun rememberGameMusicEffect(
+    gameViewModel: GameViewModel,
     state: GameState,
     isMusicEnabled: Boolean,
     isMultiplayerVisible: Boolean = false,
 ): (String) -> Unit {
     val context = LocalContext.current
-    val lobby =
+    val networkState =
         if (isMultiplayerVisible || state.isNetworkGame) {
-            val session =
-                remember(context.applicationContext) { NearbyMultiplayerSession.get(context.applicationContext) }
-            val current by session.state.collectAsStateWithLifecycle()
-            current
+            val controller = rememberMultiplayerController(gameViewModel)
+            val lobby by controller.lobby.collectAsStateWithLifecycle()
+            val shared by controller.state.collectAsStateWithLifecycle()
+            Pair(first = lobby, second = shared.match)
         } else {
             null
         }
-    val isLoopAllowed = lobby?.let(::isSessionMusicAllowed) ?: true
+    val isLoopAllowed = networkState?.first?.let(::isSessionMusicAllowed) ?: true
+    val sharedRound = networkState?.second
     // DisposableEffect owns this controller for the lifetime of the composition.
     @Suppress("MissingUseCall") val music = remember { GameMusicController(context) }
     DisposableEffect(music) { onDispose { music.close() } }
@@ -87,8 +88,10 @@ internal fun rememberGameMusicEffect(
         state.roundResults.size,
         isMusicEnabled,
         isLoopAllowed,
+        sharedRound?.phase,
+        sharedRound?.isPaused,
     ) {
-        music.update(state = state, enabled = isMusicEnabled, isLoopAllowed = isLoopAllowed)
+        music.update(state = state, enabled = isMusicEnabled, isLoopAllowed = isLoopAllowed, sharedRound = sharedRound)
     }
     return { key -> music.announceConnectionDefeat(key = key, enabled = isMusicEnabled) }
 }

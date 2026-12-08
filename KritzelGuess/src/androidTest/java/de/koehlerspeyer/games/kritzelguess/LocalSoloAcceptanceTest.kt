@@ -10,7 +10,9 @@ import android.os.SystemClock
 import android.view.WindowManager
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -104,8 +106,12 @@ class LocalSoloAcceptanceTest {
 
     private fun configureOptions() {
         text(R.string.options, scroll = true)
-        click("mode_${config.mode.name.lowercase()}", scroll = true)
-        await("selected model ready") { !model().state.value.isLoading }
+        val modeTag = "mode_${config.mode.name.lowercase()}"
+        awaitEnabled(modeTag)
+        click(modeTag, scroll = true)
+        await("selected model ready") {
+            !model().state.value.isLoading && model().state.value.gameMode == config.mode
+        }
         if (config.isSurvival) {
             compose.onNodeWithTag("mode_random").assertDoesNotExist()
             compose.onNodeWithTag("mode_increasing").assertDoesNotExist()
@@ -130,7 +136,11 @@ class LocalSoloAcceptanceTest {
     }
 
     private fun startGame() {
+        awaitEnabled("play")
         click("play", scroll = true)
+        await("player setup dialog") {
+            compose.onAllNodesWithTag("confirm_players").fetchSemanticsNodes().isNotEmpty()
+        }
         if (!config.isSurvival) click("player_count_1", scroll = true)
         compose.onNodeWithTag("player_name_0").performTextReplacement(config.playerName)
         click("confirm_players")
@@ -266,6 +276,12 @@ class LocalSoloAcceptanceTest {
             HighScoreRepository(compose.activity, difficulty)
         } else {
             HighScoreRepository(compose.activity)
+        }
+    }
+
+    private fun awaitEnabled(tag: String) {
+        await("visible enabled $tag") {
+            compose.onAllNodes(hasTestTag(tag) and isEnabled()).fetchSemanticsNodes().isNotEmpty()
         }
     }
 

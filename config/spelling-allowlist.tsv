@@ -202,3 +202,4 @@ sv	HUNSPELL_RULE	Nearby-diagnostik	privacy_policy
 sv	HUNSPELL_RULE	Nearby	privacy_policy
 sv	HUNSPELL_RULE	Play-tjänster	privacy_policy
 es	DE_TILDE	de	multiplayer_replay_expand
+sv	HUNSPELL_RULE	Play-tjänster	mp_connection_unavailable

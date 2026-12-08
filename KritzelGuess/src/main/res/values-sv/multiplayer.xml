@@ -31,7 +31,7 @@
     <string name="mp_countdown">Startar om %1$d</string>
     <string name="mp_confirming">Igenkänd — bekräftar…</string>
     <string name="mp_spectating">Tittar på den här rundan</string>
-    <string name="mp_reveal">Rundresultat</string>
+    <string name="mp_reveal">Resultat för rundan</string>
     <string name="mp_match_results">Matchresultat</string>
     <string name="mp_next_ready">Redo för nästa runda</string>
     <string name="mp_return_lobby">Tillbaka till lobbyn</string>
@@ -50,7 +50,7 @@
     <string name="mp_outcome_recognized">Igenkänd</string>
     <string name="mp_outcome_timeout">Tiden är slut</string>
     <string name="mp_incompatible">Enheterna behöver samma modell och spelversion.</string>
-    <string name="mp_open_settings">Öppna appinställningar</string>
+    <string name="mp_open_settings">Öppna inställningar för appen</string>
     <string name="mp_interrupted">Matchen avbröts</string>
     <string name="mp_view_drawing">Se din teckning</string>
     <string name="mp_drawing">Ritar</string>

@@ -5,6 +5,9 @@
  */
 package de.koehlerspeyer.games.kritzelguess.ui
 
+import de.koehlerspeyer.games.kritzelguess.game.AppRoute
+import de.koehlerspeyer.games.kritzelguess.game.GamePhase
+import de.koehlerspeyer.games.kritzelguess.game.GameState
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerMatchPhase
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerMatchState
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerRound
@@ -62,5 +65,41 @@ class GameMusicPolicyTest {
             )
         val reveal = committed.copy(phase = MultiplayerMatchPhase.REVEAL, round = finalRound)
         assertNull(multiplayerDefeatCueKey(match = reveal, isConnectionDefeat = true, sessionId = "guest"))
+    }
+
+    @Test
+    fun sharedRoundOutlivesOwnGuess() {
+        val recognized =
+            GameState(route = AppRoute.Game, phase = GamePhase.Recognized, isPaused = false, isNetworkGame = true)
+        val shared = match.copy(phase = MultiplayerMatchPhase.DRAWING)
+        assertEquals(
+            GameMusicTrack.GAMEPLAY,
+            gameMusicTrack(state = recognized, isLoopAllowed = true, sharedRound = shared),
+        )
+        assertNull(
+            gameMusicTrack(
+                state = recognized,
+                isLoopAllowed = true,
+                sharedRound = shared.copy(phase = MultiplayerMatchPhase.REVEAL),
+            ),
+        )
+        assertNull(gameMusicTrack(state = recognized, isLoopAllowed = true, sharedRound = null))
+    }
+
+    @Test
+    fun sharedPauseAndGuestsMuteLoop() {
+        val drawing =
+            GameState(route = AppRoute.Game, phase = GamePhase.Drawing, isPaused = false, isNetworkGame = true)
+        val shared = match.copy(phase = MultiplayerMatchPhase.DRAWING)
+        assertNull(gameMusicTrack(state = drawing, isLoopAllowed = false, sharedRound = shared))
+        assertNull(gameMusicTrack(state = drawing, isLoopAllowed = true, sharedRound = shared.copy(pausedAtMs = 100)))
+        assertNull(
+            gameMusicTrack(
+                state = drawing,
+                isLoopAllowed = true,
+                sharedRound = shared.copy(phase = MultiplayerMatchPhase.COLLECTING),
+            ),
+        )
+        assertEquals(GameMusicTrack.GAMEPLAY, gameMusicTrack(state = drawing, isLoopAllowed = true, sharedRound = null))
     }
 }

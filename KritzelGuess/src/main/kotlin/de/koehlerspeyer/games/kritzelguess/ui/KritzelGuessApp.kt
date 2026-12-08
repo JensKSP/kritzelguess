@@ -49,6 +49,7 @@ internal fun KritzelGuessApp(gameViewModel: GameViewModel) {
     val nav = rememberNavController()
     val onConnectionDefeat =
         rememberGameMusicEffect(
+            gameViewModel = gameViewModel,
             state = state,
             isMusicEnabled = preferences.isMusicEnabled,
             isMultiplayerVisible = isShowMultiplayer,

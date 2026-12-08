@@ -25,6 +25,9 @@ import de.koehlerspeyer.games.kritzelguess.game.GamePhase
 import de.koehlerspeyer.games.kritzelguess.game.GameState
 import de.koehlerspeyer.games.kritzelguess.game.RoundOutcome
 import de.koehlerspeyer.games.kritzelguess.game.RoundResult
+import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerMatchPhase
+import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerMatchState
+import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerSettings
 import de.koehlerspeyer.games.kritzelguess.ui.GameMusicController
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -84,6 +87,48 @@ class MusicTest {
                 )
                 assertEquals(R.raw.round_failure, music.currentCueResource)
                 assertNull(music.currentLoopResource)
+            }
+        }
+    }
+
+    @Test
+    fun hostLoopFollowsSharedRound() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        compose.runOnIdle {
+            GameMusicController(context).use { music ->
+                val shared =
+                    MultiplayerMatchState(
+                        matchId = "match",
+                        settings = MultiplayerSettings(),
+                        players = emptyList(),
+                        phase = MultiplayerMatchPhase.DRAWING,
+                    )
+                val drawing =
+                    GameState(route = AppRoute.Game, phase = GamePhase.Drawing, isPaused = false, isNetworkGame = true)
+                music.update(state = drawing, enabled = true, sharedRound = shared)
+                assertEquals(R.raw.gameplay_music, music.currentLoopResource)
+                val success =
+                    RoundResult(
+                        target = "cat",
+                        elapsedMilliseconds = 3000,
+                        points = 900,
+                        outcome = RoundOutcome.RECOGNIZED,
+                    )
+                val recognized = drawing.copy(phase = GamePhase.Recognized, roundResults = listOf(success))
+                music.update(state = recognized, enabled = true, sharedRound = shared)
+                assertEquals(R.raw.gameplay_music, music.currentLoopResource)
+                assertEquals(R.raw.round_success, music.currentCueResource)
+                music.update(state = recognized, enabled = true, sharedRound = shared)
+                assertEquals(R.raw.round_success, music.currentCueResource)
+                assertEquals(1L, music.cueStartCount)
+                music.update(
+                    state = recognized,
+                    enabled = true,
+                    sharedRound = shared.copy(phase = MultiplayerMatchPhase.REVEAL),
+                )
+                assertNull(music.currentLoopResource)
+                assertEquals(R.raw.round_success, music.currentCueResource)
+                assertEquals(1L, music.cueStartCount)
             }
         }
     }

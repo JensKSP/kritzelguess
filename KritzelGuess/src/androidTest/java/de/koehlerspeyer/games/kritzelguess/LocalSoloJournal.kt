@@ -62,6 +62,8 @@ internal class LocalSoloJournal(private val config: LocalSoloConfig, private val
                 .put("difficulty", state.selectedModel.name)
                 .put("durationMs", state.roundDurationMs)
                 .put("isDemo", state.isDemo)
+                .put("isLoading", state.isLoading)
+                .put("gameMode", state.gameMode.name)
                 .put("error", state.error)
                 .put("guesses", JSONArray(state.guessHistory.map { it.label }))
                 .put("results", results(state.roundResults))

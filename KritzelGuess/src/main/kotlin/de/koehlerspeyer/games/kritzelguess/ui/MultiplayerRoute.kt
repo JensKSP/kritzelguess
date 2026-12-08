@@ -185,7 +185,7 @@ private fun MultiplayerVerificationDialog(
 }
 
 @Composable
-private fun rememberMultiplayerController(gameViewModel: GameViewModel): MultiplayerViewModel {
+internal fun rememberMultiplayerController(gameViewModel: GameViewModel): MultiplayerViewModel {
     val context = LocalContext.current
     val factory =
         remember(context.applicationContext, gameViewModel) {
