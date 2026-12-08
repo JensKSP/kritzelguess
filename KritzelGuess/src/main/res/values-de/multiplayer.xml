@@ -99,4 +99,15 @@
     <string name="mp_notice_left_title">Verbindung getrennt</string>
     <string name="mp_notice_join_title">Beitritt nicht möglich</string>
     <string name="mp_notice_connection_title">Verbindungsproblem</string>
+    <string name="mp_symbol_title">Dein Symbol</string>
+    <string name="mp_symbol_change">Symbol ändern</string>
+    <string name="mp_symbol_taken">%1$s, schon bei %2$s</string>
+    <string name="mp_symbol_hat">Trachtenhut</string>
+    <string name="mp_symbol_tap">Zapfhahn</string>
+    <string name="mp_symbol_pretzel">Brezn</string>
+    <string name="mp_symbol_mug">Maßkrug</string>
+    <string name="mp_symbol_heart">Lebkuchenherz</string>
+    <string name="mp_symbol_edelweiss">Edelweiß</string>
+    <string name="mp_symbol_stag">Hirsch</string>
+    <string name="mp_symbol_maypole">Maibaum</string>
 </resources>

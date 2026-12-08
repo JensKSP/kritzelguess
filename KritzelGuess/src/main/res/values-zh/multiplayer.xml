@@ -99,4 +99,15 @@
     <string name="mp_notice_left_title">已断开连接</string>
     <string name="mp_notice_join_title">无法加入</string>
     <string name="mp_notice_connection_title">连接出现问题</string>
+    <string name="mp_symbol_title">你的标志</string>
+    <string name="mp_symbol_change">更换标志</string>
+    <string name="mp_symbol_taken">%1$s（%2$s 已选用）</string>
+    <string name="mp_symbol_hat">传统帽子</string>
+    <string name="mp_symbol_tap">啤酒龙头</string>
+    <string name="mp_symbol_pretzel">椒盐卷饼</string>
+    <string name="mp_symbol_mug">啤酒杯</string>
+    <string name="mp_symbol_heart">姜饼心</string>
+    <string name="mp_symbol_edelweiss">雪绒花</string>
+    <string name="mp_symbol_stag">雄鹿</string>
+    <string name="mp_symbol_maypole">五月柱</string>
 </resources>

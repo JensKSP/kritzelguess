@@ -44,7 +44,8 @@ internal class LobbyMemberMessages(private val owner: NearbyMultiplayerSession) 
         owner.stopDiscovery()
     }
 
-    fun rename(sender: String, input: DataInputStream) {
+    /** A guest's new name or symbol. A symbol someone else already wears is refused and the old one stays. */
+    fun updateProfile(sender: String, input: DataInputStream) {
         val state = owner.state.value
         require(state.isHost)
         val name =
@@ -53,14 +54,20 @@ internal class LobbyMemberMessages(private val owner: NearbyMultiplayerSession) 
                 maxBytes = NearbyLimits.NAME_BYTES,
                 maxCharacters = NearbyLimits.NICKNAME_CHARACTERS,
             )
+        val symbol = with(LobbyWire) { input.symbol() }
         require(input.available() == 0 && name.isNotBlank())
-        val taken = state.players.filterNot { it.id == sender }.map(LobbyPlayer::name)
-        val unique = LobbyNames.forRoster(name, taken)
+        val others = state.players.filterNot { it.id == sender }
+        val unique = LobbyNames.forRoster(name, others.map(LobbyPlayer::name))
+        val isSymbolFree = !state.isInMatch && symbol !in others.map(LobbyPlayer::symbol)
         owner.publishState(
             state.copy(
                 players =
-                    state.players.map {
-                        if (it.id == sender) it.copy(name = unique) else it
+                    state.players.map { player ->
+                        if (player.id != sender) {
+                            player
+                        } else {
+                            player.copy(name = unique, symbol = if (isSymbolFree) symbol else player.symbol)
+                        }
                     },
             ),
         )

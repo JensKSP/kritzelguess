@@ -84,6 +84,7 @@ private fun StandingRow(player: MultiplayerMatchPlayer, seat: Int, standing: Mul
             PlayerAvatar(
                 name = player.name,
                 seat = seat,
+                symbol = player.symbol,
                 status = if (standing.rank == null) SeatStatus.LEFT else null,
                 size = 40.dp,
             )

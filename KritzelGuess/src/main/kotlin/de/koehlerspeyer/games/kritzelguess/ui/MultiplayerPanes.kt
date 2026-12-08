@@ -47,6 +47,7 @@ import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerUiState
 import de.koehlerspeyer.games.kritzelguess.multiplayer.LobbyRole
 import de.koehlerspeyer.games.kritzelguess.multiplayer.MultiplayerLobbyState
 import de.koehlerspeyer.games.kritzelguess.multiplayer.NearbyLimits
+import de.koehlerspeyer.games.kritzelguess.multiplayer.PlayerSymbol
 
 /**
  * Pops up while the match waits for a lost connection: a ring counts down the reconnect grace, missing players are
@@ -83,6 +84,7 @@ internal fun MultiplayerPauseDialog(
                     MissingPlayerRow(
                         name = player.name,
                         seat = seat,
+                        symbol = player.symbol,
                         onRemove = { onRemove(player.id) }.takeIf { lobby.isHost && !lobby.isIsolated },
                         removeTag = "pause_kick_${player.id}",
                     )
@@ -113,9 +115,15 @@ private fun PauseOutlook(lobby: MultiplayerLobbyState) {
 }
 
 @Composable
-private fun MissingPlayerRow(name: String, seat: Int, onRemove: (() -> Unit)?, removeTag: String) {
+private fun MissingPlayerRow(
+    name: String,
+    seat: Int,
+    symbol: PlayerSymbol,
+    onRemove: (() -> Unit)?,
+    removeTag: String,
+) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        PlayerAvatar(name = name, seat = seat, status = SeatStatus.OFFLINE, size = 40.dp)
+        PlayerAvatar(name = name, seat = seat, symbol = symbol, status = SeatStatus.OFFLINE, size = 40.dp)
         Text(name, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
         onRemove?.let { RemoveButton(name, Modifier.testTag(removeTag), it) }
     }

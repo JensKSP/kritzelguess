@@ -8,6 +8,7 @@ package de.koehlerspeyer.games.kritzelguess.game.multiplayer
 import de.koehlerspeyer.games.kritzelguess.game.GameFormat
 import de.koehlerspeyer.games.kritzelguess.game.GameMode
 import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
+import de.koehlerspeyer.games.kritzelguess.multiplayer.PlayerSymbol
 
 internal const val MULTIPLAYER_DELIVERY_GRACE_MS = 2_000L
 internal const val MULTIPLAYER_MAX_CLOCK_UNCERTAINTY_MS = 250L
@@ -55,6 +56,8 @@ internal data class MultiplayerMatchPlayer(
     val completedRounds: Int = 0,
     val eliminatedRound: Int? = null,
     val isForfeited: Boolean = false,
+    /** The symbol the player wore in the lobby when the match started. */
+    val symbol: PlayerSymbol = PlayerSymbol.HAT,
 )
 
 internal data class MultiplayerRoundResult(

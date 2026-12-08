@@ -40,6 +40,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import de.koehlerspeyer.games.kritzelguess.R
+import de.koehlerspeyer.games.kritzelguess.multiplayer.PlayerSymbol
 import de.koehlerspeyer.games.kritzelguess.ui.theme.Ink
 import de.koehlerspeyer.games.kritzelguess.ui.theme.LocalDoodlePalette
 import de.koehlerspeyer.games.kritzelguess.ui.theme.Senf
@@ -47,16 +48,16 @@ import de.koehlerspeyer.games.kritzelguess.ui.theme.Senf
 // Each seat keeps a light fill so the ink initial reads the same in both themes.
 private val SeatColors = listOf(Color(0xFF9CCBF5), Senf, Color(0xFFA8E0B5), Color(0xFFFFB3AC))
 
-/** A round sticker with the player's initial in their seat colour and an optional status badge. */
+/** A round sticker in the seat colour with the player's Bavarian symbol and initial, and an optional status badge. */
 @Composable
 internal fun PlayerAvatar(
     name: String,
     seat: Int,
+    symbol: PlayerSymbol,
     status: SeatStatus?,
-    modifier: Modifier = Modifier,
     size: Dp = 44.dp,
 ) {
-    Box(modifier.size(size)) {
+    Box(Modifier.size(size)) {
         Surface(
             modifier = Modifier.size(size),
             shape = CircleShape,
@@ -64,14 +65,7 @@ internal fun PlayerAvatar(
             contentColor = Ink,
             border = inkBorder(),
         ) {
-            Box(contentAlignment = Alignment.Center) {
-                Text(
-                    initial(name),
-                    style =
-                        if (size >= 44.dp) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                )
-            }
+            PlayerSymbolArt(symbol = symbol, initial = initial(name), size = size)
         }
         status?.let { StatusBadge(it, Modifier.align(Alignment.BottomEnd), size * BADGE_FRACTION) }
     }
@@ -118,14 +112,20 @@ private fun initial(name: String): String {
 
 /** A compact avatar with the name underneath, read out as "name: status". */
 @Composable
-internal fun PlayerBadge(name: String, seat: Int, status: SeatStatus, modifier: Modifier = Modifier) {
+internal fun PlayerBadge(
+    name: String,
+    seat: Int,
+    symbol: PlayerSymbol,
+    status: SeatStatus,
+    modifier: Modifier = Modifier,
+) {
     val description = "$name: ${stringResource(status.label)}"
     Column(
         modifier.widthIn(max = 72.dp).clearAndSetSemantics { contentDescription = description },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        PlayerAvatar(name = name, seat = seat, status = status, size = 36.dp)
+        PlayerAvatar(name = name, seat = seat, symbol = symbol, status = status, size = 36.dp)
         Text(text = name, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }

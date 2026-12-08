@@ -31,6 +31,7 @@ import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerOutcome
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerRound
 import de.koehlerspeyer.games.kritzelguess.multiplayer.LobbyPlayer
 import de.koehlerspeyer.games.kritzelguess.multiplayer.MultiplayerLobbyState
+import de.koehlerspeyer.games.kritzelguess.multiplayer.PlayerSymbol
 
 /** What a player's avatar badge says: an icon plus a one- or two-word label. */
 internal enum class SeatStatus(val icon: ImageVector, @param:StringRes val label: Int) {
@@ -72,6 +73,9 @@ internal fun matchSeatStatus(player: MultiplayerMatchPlayer, round: MultiplayerR
 /** Seat index of a match player, so avatars keep the colour they had in the lobby. */
 internal fun MultiplayerMatchState.seatOf(playerId: String): Int = players.indexOfFirst { it.id == playerId }
 
+internal fun MultiplayerMatchState.symbolOf(playerId: String): PlayerSymbol =
+    players.firstOrNull { it.id == playerId }?.symbol ?: PlayerSymbol.HAT
+
 /** Everyone in the match as small avatars with a status badge. */
 @Composable
 internal fun MultiplayerParticipantStrip(match: MultiplayerMatchState, modifier: Modifier = Modifier) {
@@ -81,7 +85,12 @@ internal fun MultiplayerParticipantStrip(match: MultiplayerMatchState, modifier:
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         match.players.forEachIndexed { seat, player ->
-            PlayerBadge(name = player.name, seat = seat, status = matchSeatStatus(player, match.round))
+            PlayerBadge(
+                name = player.name,
+                seat = seat,
+                symbol = player.symbol,
+                status = matchSeatStatus(player, match.round),
+            )
         }
     }
 }

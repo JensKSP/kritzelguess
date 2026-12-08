@@ -89,6 +89,7 @@ internal class NearbyMultiplayerSession private constructor(internal val context
                     maxCharacters = NearbyLimits.NICKNAME_CHARACTERS,
                 )
                 .ifBlank { context.getString(R.string.player_number, 1) }
+        val symbol = PlayerSymbol.fromSaved(playerNames.nearbySymbol())
         diagnostics.reset()
         ownSessionId = UUID.randomUUID().toString()
         val selfId = UUID.randomUUID().toString()
@@ -97,8 +98,9 @@ internal class NearbyMultiplayerSession private constructor(internal val context
                 selfId = selfId,
                 role = LobbyRole.ALONE,
                 nickname = nickname,
+                symbol = symbol,
                 hostId = selfId,
-                players = listOf(LobbyPlayer(id = selfId, name = nickname)),
+                players = listOf(LobbyPlayer(id = selfId, name = nickname, symbol = symbol)),
                 isAvailable = isAvailable,
                 notice = if (isAvailable) state.value.notice else R.string.mp_connection_unavailable,
             ),
@@ -136,7 +138,7 @@ internal class NearbyMultiplayerSession private constructor(internal val context
         isolatedAt = null
         joinRequestedAt = null
         publishState(
-            MultiplayerLobbyState(state.value.selfId, nickname = state.value.nickname),
+            MultiplayerLobbyState(state.value.selfId, nickname = state.value.nickname, symbol = state.value.symbol),
         )
         NearbySessionService.stop(context)
     }
@@ -170,13 +172,47 @@ internal class NearbyMultiplayerSession private constructor(internal val context
                 players = state.value.players.map { if (it.id == state.value.selfId) it.copy(name = clean) else it },
             ),
         )
-        if (state.value.isJoinAllowed) {
+        announceProfile()
+    }
+
+    /**
+     * Picks this player's symbol. Symbols other players wear cannot be picked; a guest asks the host, who keeps the old
+     * symbol if someone else got there first. Symbols stay fixed during a match.
+     */
+    fun setSymbol(symbol: PlayerSymbol) {
+        val value = state.value
+        if (value.isInMatch || symbol in value.takenSymbols) return
+        playerNames.saveNearbySymbol(symbol.name)
+        val isOwnRoster = value.role != LobbyRole.GUEST
+        publishState(
+            value.copy(
+                symbol = symbol,
+                players =
+                    if (isOwnRoster) {
+                        value.players.map { if (it.id == value.selfId) it.copy(symbol = symbol) else it }
+                    } else {
+                        value.players
+                    },
+            ),
+        )
+        announceProfile()
+    }
+
+    private fun announceProfile() {
+        val value = state.value
+        if (value.isJoinAllowed) {
             readvertise()
-        } else if (state.value.isHost) {
+        } else if (value.isHost) {
             protocol.broadcastRoster()
-        } else if (state.value.role == LobbyRole.GUEST) {
-            peerEndpoints[state.value.hostId]?.let { endpoint ->
-                sendPacket(endpoint, LobbyWire.packet(LobbyWire.NAME) { writeUTF(clean) })
+        } else if (value.role == LobbyRole.GUEST) {
+            peerEndpoints[value.hostId]?.let { endpoint ->
+                sendPacket(
+                    endpoint,
+                    LobbyWire.packet(LobbyWire.NAME) {
+                        writeUTF(value.nickname)
+                        writeByte(value.symbol.ordinal)
+                    },
+                )
             }
         }
     }
@@ -238,7 +274,7 @@ internal class NearbyMultiplayerSession private constructor(internal val context
         if (state.value.isHost) peerEndpoints.keys.toList().forEach { sendToPlayer(it, payload, lowPriority) }
     }
 
-    // Nearby carries the lobby name in the advertisement, so a new name needs a new one once typing pauses.
+    // Nearby carries the lobby name and symbol in the advertisement, so a change needs a new one once typing pauses.
     private fun readvertise() {
         renaming?.cancel()
         renaming = scope.launch {
@@ -274,6 +310,7 @@ internal class NearbyMultiplayerSession private constructor(internal val context
                     playerId = value.selfId,
                     targetSessionId = endpoint.sessionId,
                     isReconnect = isReconnect,
+                    symbol = value.ownSymbol,
                 ),
             )
         client.requestConnection(info, endpoint.endpointId, handshake.lifecycle).addOnFailureListener { failure ->
@@ -357,6 +394,7 @@ internal data class FoundEndpoint(
     val sessionId: String,
     val name: String,
     val hostId: String = "",
+    val symbol: PlayerSymbol = PlayerSymbol.HAT,
 )
 
 // Long enough to skip the keystrokes of one word, short enough that others see the new name quickly.

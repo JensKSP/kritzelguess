@@ -84,14 +84,18 @@ private val HeartOutline =
         )
         .toPath()
 
-/** A beer-garden string of white-blue pennants sagging across the top of the home screen. */
+/**
+ * A beer-garden string of white-blue pennants sagging across the top of a screen; [scale] shrinks it for a slimmer
+ * garland above the multiplayer lobby.
+ */
 @Composable
-internal fun Bunting(modifier: Modifier = Modifier) {
+internal fun Bunting(modifier: Modifier = Modifier, scale: Float = 1f) {
     val palette = LocalDoodlePalette.current
-    Canvas(modifier.fillMaxWidth().height(BUNTING_HEIGHT)) {
+    Canvas(modifier.fillMaxWidth().height(BUNTING_HEIGHT * scale)) {
         val line = 2.dp.toPx()
-        val sag = BUNTING_SAG.toPx()
-        val pennantWidth = PENNANT_WIDTH.toPx()
+        val sag = BUNTING_SAG.toPx() * scale
+        val pennant = Size(width = PENNANT_WIDTH.toPx() * scale, height = PENNANT_HEIGHT.toPx() * scale)
+        val pennantWidth = pennant.width
         val string =
             Path().apply {
                 moveTo(x = 0f, y = line)
@@ -107,6 +111,7 @@ internal fun Bunting(modifier: Modifier = Modifier) {
             rotateRad(atan(slope), pivot = anchor) {
                 drawPennant(
                     anchor = anchor,
+                    size = pennant,
                     fill = if (index % 2 == 0) Himmelblau else RautenWeiss,
                     outline = palette.outline,
                 )
@@ -115,13 +120,13 @@ internal fun Bunting(modifier: Modifier = Modifier) {
     }
 }
 
-private fun DrawScope.drawPennant(anchor: Offset, fill: Color, outline: Color) {
-    val halfWidth = PENNANT_WIDTH.toPx() / 2
+private fun DrawScope.drawPennant(anchor: Offset, size: Size, fill: Color, outline: Color) {
+    val halfWidth = size.width / 2
     val pennant =
         Path().apply {
             moveTo(x = anchor.x - halfWidth, y = anchor.y)
             lineTo(x = anchor.x + halfWidth, y = anchor.y)
-            lineTo(x = anchor.x, y = anchor.y + PENNANT_HEIGHT.toPx())
+            lineTo(x = anchor.x, y = anchor.y + size.height)
             close()
         }
     drawPath(pennant, fill)

@@ -74,6 +74,17 @@ Once guests connect, the advertised name stays stable until the group returns to
 unconnected lobby. Live occupancy is authoritative at admission,
 not in cached discovery entries; a discovered lobby may already be full or playing.
 
+Every player wears a Bavarian symbol with their initial on it: Trachtenhut,
+Zapfhahn, Brezn, Maßkrug, Lebkuchenherz, Edelweiß, Hirsch or Maibaum. No two
+players in a lobby share one. The device saves the player's choice and sends it
+with the advertisement and the join request. The host keeps it when it is free and
+otherwise hands out the first free symbol, so a joining player never takes one
+from someone already in the lobby. Players can change their symbol in the lobby but
+not during a match. The picker locks symbols other players wear. A guest's change goes through
+the host, who checks it again, so two players picking the same symbol at once
+cannot both get it. Like the name, the advertised symbol stays stable while guests
+are connected.
+
 Entering this screen intentionally makes the nickname discoverable as the lobby name.
 Discovery and advertising stop when leaving multiplayer. If permissions or radio
 availability prevent advertising, show a recoverable status instead of claiming

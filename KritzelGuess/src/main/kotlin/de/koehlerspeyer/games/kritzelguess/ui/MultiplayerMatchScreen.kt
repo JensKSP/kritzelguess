@@ -317,6 +317,7 @@ private fun PreparationProblems(
                     PlayerAvatar(
                         name = player.name,
                         seat = match.seatOf(player.id),
+                        symbol = player.symbol,
                         status = matchSeatStatus(player, match.round),
                         size = 40.dp,
                     )

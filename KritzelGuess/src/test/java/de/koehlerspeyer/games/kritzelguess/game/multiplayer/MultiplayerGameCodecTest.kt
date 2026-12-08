@@ -6,6 +6,7 @@
 package de.koehlerspeyer.games.kritzelguess.game.multiplayer
 
 import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
+import de.koehlerspeyer.games.kritzelguess.multiplayer.PlayerSymbol
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -20,7 +21,7 @@ class MultiplayerGameCodecTest {
                 players =
                     listOf(
                         MultiplayerMatchPlayer(id = "a", name = "Anna"),
-                        MultiplayerMatchPlayer(id = "b", name = "Ben"),
+                        MultiplayerMatchPlayer(id = "b", name = "Ben", symbol = PlayerSymbol.STAG),
                     ),
             )
         engine.prepareRound("cat", DrawingDifficulty.HARD)

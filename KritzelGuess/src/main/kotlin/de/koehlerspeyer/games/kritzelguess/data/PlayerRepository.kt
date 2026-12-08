@@ -31,6 +31,13 @@ internal class PlayerRepository(context: Context) {
         if (clean.isNotBlank()) preferences.edit { putString("name_0", clean) }
     }
 
+    /** The symbol this device's player chose for nearby games, by name; the lobby code checks it. */
+    fun nearbySymbol(): String? = preferences.getString("nearby_symbol", null)
+
+    fun saveNearbySymbol(name: String) {
+        preferences.edit { putString("nearby_symbol", name) }
+    }
+
     fun save(setup: PlayerSetup) {
         require(setup.activeNames.all { it.isNotBlank() })
         preferences.edit {

@@ -22,11 +22,12 @@ internal data class EndpointIdentity(
     val playerId: String = "",
     val targetSessionId: String = "",
     val isReconnect: Boolean = false,
+    val symbol: PlayerSymbol = PlayerSymbol.HAT,
 )
 
 @Suppress("TooManyFunctions") // One bounded wire format shares its framing, typed fields and authentication primitives.
 internal object LobbyWire {
-    const val VERSION = 3
+    const val VERSION = 4
     const val MAX_APPLICATION_BYTES = 32_000
     const val WELCOME = 1
     const val ROSTER = 2
@@ -48,6 +49,7 @@ internal object LobbyWire {
         writeByte(0)
         uuid(identity.sessionId)
         uuid(identity.playerId.ifEmpty { identity.sessionId })
+        writeByte(identity.symbol.ordinal)
         endpointName(value = identity.name, maxCharacters = NearbyLimits.LOBBY_CHARACTERS)
     }
 
@@ -57,6 +59,7 @@ internal object LobbyWire {
         uuid(identity.playerId)
         uuid(identity.targetSessionId)
         writeBoolean(identity.isReconnect)
+        writeByte(identity.symbol.ordinal)
         endpointName(value = identity.name, maxCharacters = NearbyLimits.NICKNAME_CHARACTERS)
     }
 
@@ -70,18 +73,21 @@ internal object LobbyWire {
             val result =
                 if (kind == 0) {
                     val playerId = input.uuid()
+                    val symbol = input.symbol()
                     val name = input.endpointName()
-                    EndpointIdentity(sessionId = sessionId, name = name, playerId = playerId)
+                    EndpointIdentity(sessionId = sessionId, name = name, playerId = playerId, symbol = symbol)
                 } else {
                     val playerId = input.uuid()
                     val target = input.uuid()
                     val isReconnect = input.readBoolean()
+                    val symbol = input.symbol()
                     EndpointIdentity(
                         sessionId = sessionId,
                         name = input.endpointName(),
                         playerId = playerId,
                         targetSessionId = target,
                         isReconnect = isReconnect,
+                        symbol = symbol,
                     )
                 }
             require(input.available() == 0 && result.name.isNotBlank())
@@ -130,6 +136,7 @@ internal object LobbyWire {
                 ),
             )
             writeBoolean(player.isConnected)
+            writeByte(player.symbol.ordinal)
         }
     }
 
@@ -148,9 +155,10 @@ internal object LobbyWire {
                             maxCharacters = NearbyLimits.NICKNAME_CHARACTERS,
                         ) == name,
                 )
-                LobbyPlayer(id = id, name = name, isConnected = readBoolean())
+                LobbyPlayer(id = id, name = name, isConnected = readBoolean(), symbol = symbol())
             }
         require(players.map(LobbyPlayer::id).distinct().size == count)
+        require(players.map(LobbyPlayer::symbol).distinct().size == count)
         return players
     }
 
@@ -205,6 +213,12 @@ internal object LobbyWire {
     }
 
     fun DataInputStream.uuid(): String = UUID(readLong(), readLong()).toString()
+
+    fun DataInputStream.symbol(): PlayerSymbol {
+        val index = readUnsignedByte()
+        require(index < PlayerSymbol.entries.size)
+        return PlayerSymbol.fromWire(index)
+    }
 
     private fun DataOutputStream.endpointName(value: String, maxCharacters: Int) {
         val name = safeName(value = value, maxBytes = NearbyLimits.NAME_BYTES, maxCharacters = maxCharacters)

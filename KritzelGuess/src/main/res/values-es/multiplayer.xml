@@ -99,4 +99,15 @@
     <string name="mp_notice_left_title">Desconectado</string>
     <string name="mp_notice_join_title">No has podido unirte</string>
     <string name="mp_notice_connection_title">Problema de conexión</string>
+    <string name="mp_symbol_title">Tu símbolo</string>
+    <string name="mp_symbol_change">Cambiar símbolo</string>
+    <string name="mp_symbol_taken">%1$s, ya lo tiene %2$s</string>
+    <string name="mp_symbol_hat">Sombrero tradicional</string>
+    <string name="mp_symbol_tap">Grifo de cerveza</string>
+    <string name="mp_symbol_pretzel">Pretzel</string>
+    <string name="mp_symbol_mug">Jarra de cerveza</string>
+    <string name="mp_symbol_heart">Corazón de jengibre</string>
+    <string name="mp_symbol_edelweiss">Edelweiss</string>
+    <string name="mp_symbol_stag">Ciervo</string>
+    <string name="mp_symbol_maypole">Árbol de mayo</string>
 </resources>

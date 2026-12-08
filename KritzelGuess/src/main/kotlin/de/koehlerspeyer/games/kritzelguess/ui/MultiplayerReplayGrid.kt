@@ -55,6 +55,7 @@ import androidx.compose.ui.window.DialogProperties
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.drawing.DrawingReplay
 import de.koehlerspeyer.games.kritzelguess.drawing.DrawingReplayEventType
+import de.koehlerspeyer.games.kritzelguess.multiplayer.PlayerSymbol
 import de.koehlerspeyer.games.kritzelguess.ui.theme.Paper
 import kotlinx.coroutines.launch
 
@@ -73,6 +74,7 @@ internal data class MultiplayerReplayEntry(
     val points: Int = 0,
     val isWaiting: Boolean = false,
     val seat: Int = 0,
+    val symbol: PlayerSymbol = PlayerSymbol.HAT,
 )
 
 /** The caller keys playback by round; late replay arrivals join the existing shared timeline. */
@@ -256,7 +258,7 @@ private fun ReplayCard(
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PlayerAvatar(name = entry.name, seat = entry.seat, status = null, size = 28.dp)
+                PlayerAvatar(name = entry.name, seat = entry.seat, symbol = entry.symbol, status = null, size = 28.dp)
                 Text(
                     text = entry.name,
                     modifier = Modifier.weight(1f),

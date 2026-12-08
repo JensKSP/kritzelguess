@@ -99,4 +99,15 @@
     <string name="mp_notice_left_title">Disconnected</string>
     <string name="mp_notice_join_title">Couldn’t join</string>
     <string name="mp_notice_connection_title">Connection problem</string>
+    <string name="mp_symbol_title">Your symbol</string>
+    <string name="mp_symbol_change">Change symbol</string>
+    <string name="mp_symbol_taken">%1$s, taken by %2$s</string>
+    <string name="mp_symbol_hat">Traditional hat</string>
+    <string name="mp_symbol_tap">Beer tap</string>
+    <string name="mp_symbol_pretzel">Pretzel</string>
+    <string name="mp_symbol_mug">Beer stein</string>
+    <string name="mp_symbol_heart">Gingerbread heart</string>
+    <string name="mp_symbol_edelweiss">Edelweiss</string>
+    <string name="mp_symbol_stag">Stag</string>
+    <string name="mp_symbol_maypole">Maypole</string>
 </resources>

@@ -196,6 +196,7 @@ private fun replayEntries(
             points = result?.points ?: 0,
             isWaiting = effectiveNow < replayWaitEnd,
             seat = match.seatOf(id),
+            symbol = match.symbolOf(id),
         )
     }
 }

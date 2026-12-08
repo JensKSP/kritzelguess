@@ -56,11 +56,16 @@ internal fun FinalHeader(match: MultiplayerMatchState, hostId: String?) {
                 content = scheme.onErrorContainer,
             )
         } else {
-            HeroIcon(
-                icon = Icons.Rounded.EmojiEvents,
-                container = scheme.secondaryContainer,
-                content = scheme.onSecondaryContainer,
-            )
+            // A finished match is a little Kirchweih: a lad and a lass dance either side of the trophy.
+            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Schuhplattler()
+                HeroIcon(
+                    icon = Icons.Rounded.EmojiEvents,
+                    container = scheme.secondaryContainer,
+                    content = scheme.onSecondaryContainer,
+                )
+                DirndlDancer()
+            }
         }
         Text(
             stringResource(if (isInterrupted) R.string.mp_interrupted else R.string.mp_match_results),
@@ -145,7 +150,13 @@ private fun RoundBreakdownEntry(match: MultiplayerMatchState, round: Multiplayer
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                PlayerAvatar(name = name, seat = match.seatOf(result.playerId), status = null, size = 24.dp)
+                PlayerAvatar(
+                    name = name,
+                    seat = match.seatOf(result.playerId),
+                    symbol = match.symbolOf(result.playerId),
+                    status = null,
+                    size = 24.dp,
+                )
                 Text(name, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                 Text(stringResource(R.string.points_label, result.points), style = MaterialTheme.typography.labelLarge)
             }

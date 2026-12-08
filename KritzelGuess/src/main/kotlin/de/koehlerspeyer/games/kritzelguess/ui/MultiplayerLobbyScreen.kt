@@ -25,7 +25,6 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material.icons.rounded.WifiTethering
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -70,7 +69,10 @@ internal fun MultiplayerLobbyScreen(
                 Modifier.widthIn(max = if (isWide) 1040.dp else 600.dp).fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                MultiplayerTopBar(stringResource(R.string.mp_play_together), actions.leave) { LocalPlayHint() }
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Bunting(Modifier.widthIn(max = 480.dp).align(Alignment.CenterHorizontally), scale = SLIM_BUNTING)
+                    MultiplayerTopBar(stringResource(R.string.mp_play_together), actions.leave) { LocalPlayHint() }
+                }
                 notice?.let { resource ->
                     StatusPill(
                         Icons.Rounded.Warning,
@@ -153,7 +155,7 @@ private fun JoiningCard(onCancel: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            CircularProgressIndicator()
+            DirndlDancer(height = 72.dp)
             Text(stringResource(R.string.mp_joining), style = MaterialTheme.typography.titleMedium)
             Text(
                 stringResource(R.string.mp_joining_hint),
@@ -248,3 +250,5 @@ private fun GuestReady(isReady: Boolean, onReady: () -> Unit) {
         }
     }
 }
+
+private const val SLIM_BUNTING = 0.55f

@@ -80,6 +80,7 @@ internal class NearbySessionRadio(private val owner: NearbyMultiplayerSession) {
                             sessionId = owner.ownSessionId,
                             name = owner.state.value.lobbyName,
                             playerId = owner.state.value.selfId,
+                            symbol = owner.state.value.ownSymbol,
                         ),
                 ),
                 serviceId,
@@ -124,6 +125,7 @@ internal class NearbySessionRadio(private val owner: NearbyMultiplayerSession) {
                 sessionId = identity.sessionId,
                 name = identity.name,
                 hostId = identity.playerId,
+                symbol = identity.symbol,
             )
         owner.found[identity.sessionId] = endpoint
         if (owner.reconnectStartedAt != null && identity.sessionId == owner.hostSessionId) {
@@ -135,7 +137,8 @@ internal class NearbySessionRadio(private val owner: NearbyMultiplayerSession) {
     private fun publishFound() {
         owner.publishState(
             owner.state.value.copy(
-                lobbies = owner.found.values.map { DiscoveredLobby(id = it.sessionId, name = it.name) },
+                lobbies =
+                    owner.found.values.map { DiscoveredLobby(id = it.sessionId, name = it.name, symbol = it.symbol) },
             ),
         )
     }
