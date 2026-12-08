@@ -69,7 +69,13 @@ def prepare():
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["checkout"]:
+    if sys.argv[1:] == ["source"]:
+        tag = os.environ["RELEASE_TAG"]
+        main = os.environ["GITHUB_SHA"]
+        source = stable_source(tag, main, os.environ.get("RELEASE_SHA", "")) if tag else main
+        with Path(os.environ["GITHUB_OUTPUT"]).open("a") as out:
+            print(f"source={source}", file=out)
+    elif sys.argv[1:] == ["checkout"]:
         source = os.environ["SOURCE_SHA"]
         verify_ancestor(source, "HEAD")
         git("checkout", "--detach", source)

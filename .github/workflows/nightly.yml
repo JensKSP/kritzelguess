@@ -22,32 +22,17 @@ jobs:
     if: github.ref == 'refs/heads/main' || (github.event_name == 'workflow_dispatch' && !inputs.release_tag)
     runs-on: ubuntu-24.04
     outputs:
-      source: ${{ steps.meta.outputs.source }}
-      prefix: ${{ steps.meta.outputs.prefix }}
-      tag: ${{ steps.meta.outputs.tag }}
-      version_name: ${{ steps.meta.outputs.version_name }}
-      title: ${{ steps.meta.outputs.title }}
-      version_code: ${{ steps.meta.outputs.version_code }}
-      notes: ${{ steps.notes.outputs.artifact-id }}
+      source: ${{ steps.revision.outputs.source }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
-      - id: meta
+      - id: revision
         env:
           RELEASE_TAG: ${{ inputs.release_tag }}
           RELEASE_SHA: ${{ inputs.release_sha }}
-        run: python3 .github/scripts/release_metadata.py
-      - id: notes
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: release-notes-${{ github.run_attempt }}
-          path: |
-            ${{ runner.temp }}/release-notes.md
-            ${{ runner.temp }}/version.json
-          if-no-files-found: error
-          retention-days: 2
+        run: python3 .github/scripts/release_metadata.py source
 
   quality:
     needs: prepare
@@ -81,16 +66,38 @@ jobs:
     timeout-minutes: 60
     outputs:
       artifact: ${{ steps.unsigned.outputs.artifact-id }}
+      prefix: ${{ steps.meta.outputs.prefix }}
+      tag: ${{ steps.meta.outputs.tag }}
+      title: ${{ steps.meta.outputs.title }}
+      notes: ${{ steps.notes.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.prepare.outputs.source }}
+          fetch-depth: 0
           persist-credentials: false
+      - id: meta
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          RELEASE_SHA: ${{ needs.prepare.outputs.source }}
+        run: python3 .github/scripts/release_metadata.py
+      - id: notes
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-notes-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/release-notes.md
+            ${{ runner.temp }}/version.json
+          if-no-files-found: error
+          retention-days: 2
+      - name: Check out the selected release source
+        env:
+          SOURCE_SHA: ${{ needs.prepare.outputs.source }}
+        run: python3 .github/scripts/release_metadata.py checkout
       - uses: ./.github/actions/android
       - name: Check and build the unsigned release
         env:
-          VERSION_NAME: ${{ needs.prepare.outputs.version_name }}
-          VERSION_CODE: ${{ needs.prepare.outputs.version_code }}
+          VERSION_NAME: ${{ steps.meta.outputs.version_name }}
+          VERSION_CODE: ${{ steps.meta.outputs.version_code }}
         run: |
           sdkmanager "ndk;28.2.13676358"
           ./gradlew checkSourceFileSize :KritzelGuess:detekt check :KritzelGuess:assembleRelease \
@@ -174,14 +181,14 @@ jobs:
           path: unsigned
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          artifact-ids: ${{ needs.prepare.outputs.notes }}
+          artifact-ids: ${{ needs.check.outputs.notes }}
           merge-multiple: true
           path: metadata
       - name: Sign with the release identity
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          APK_PREFIX: ${{ needs.prepare.outputs.prefix }}
+          APK_PREFIX: ${{ needs.check.outputs.prefix }}
           EXPECTED_SHA256: ${{ vars.ANDROID_CERT_SHA256 }}
         run: |
           set -euo pipefail
@@ -223,7 +230,7 @@ jobs:
 
   publish:
     name: Publish verified release
-    needs: [prepare, sign]
+    needs: [prepare, check, sign]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -236,7 +243,7 @@ jobs:
           path: release
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          artifact-ids: ${{ needs.prepare.outputs.notes }}
+          artifact-ids: ${{ needs.check.outputs.notes }}
           merge-multiple: true
           path: notes
       - name: Publish verified files
@@ -245,8 +252,8 @@ jobs:
           GH_REPO: ${{ github.repository }}
           RELEASE_TAG: ${{ inputs.release_tag }}
           SOURCE: ${{ needs.prepare.outputs.source }}
-          TITLE: ${{ needs.prepare.outputs.title }}
-          TAG: ${{ needs.prepare.outputs.tag }}
+          TITLE: ${{ needs.check.outputs.title }}
+          TAG: ${{ needs.check.outputs.tag }}
         run: |
           set -euo pipefail
           cd release
