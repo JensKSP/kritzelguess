@@ -1,54 +1,107 @@
 # Screenshot provenance
 
-These captures document the earlier three-model build. The current game uses ViTamin-S in Points challenge and All you can draw. Refresh the listing captures from the current game before submission.
+The current captures show `1.0.0-dev (107)` with ViTamin-S, both local game formats and
+the nearby lobby. They were recorded on 2026-12-09 from the isolated debug package
+`de.koehlerspeyer.games.kritzelguess.qa`, with the current working tree based on
+`cbc511b3a20b45247504b70f140dd8474f9d3b41`. This is a modified working tree,
+not an assertion that the base commit alone reproduces these images.
+`captures.json` records the APK and image hashes and actual recognition results.
 
-All sixteen images were captured on 2026-12-07 from the `1.0.0 (6)` debug APK of
-commit `7135a8e` plus the syllable-break fix for long object names, package
-`de.koehlerspeyer.games.kritzelguess`. They show the one-screen phone and tablet
-layouts, the covered prompt before Start and the six-language build, and replace
-every earlier capture. The debug and release builds share all resources, layouts
-and model pipelines; only signing and R8 differ. Images show the actual app UI; no
-mock interface or simulated recognition was added. Only PNG format was normalized to
-24-bit RGB for Play's upload requirements.
+## Profiles and upload order
 
-| Folder | Listing | App language |
-| --- | --- | --- |
-| `phone/`, `tablet/` | en-US | English |
-| `de-DE/phone/`, `de-DE/tablet/` | de-DE | German |
+All images show the English app. The English and German store listings can use
+these same captures. The previous German and three-model images are superseded.
 
-- Phone: 1080 × 2400 captures from an Android 17 (API 37) x86_64 emulator with the
-  Pixel 7 profile at 420 dpi.
-- Tablet: 2560 × 1600 captures of the responsive tablet layout from the same
-  emulator, with the display overridden to 2560 × 1600 at 320 dpi.
-- The app language was set per app with `cmd locale set-app-locales`. The status bar
-  uses Android's SystemUI demo mode (12:00, full battery, Wi-Fi only, no
-  notifications) with gesture navigation. The app UI is not altered.
-- Local multiplayer screenshots use the default Player 1–4 nicknames in each
-  language. No real player data or Google-account details are present.
-- Gameplay used one player in the default Increasing mode (Easy 60 s, Medium 45 s,
-  Difficult 30 s), so each game ran all three models. Images `03` and `04` show the
-  Difficult round with Sketchformer, whose prompt the game chose at random:
+| Folder | Emulator display | Density | Orientation |
+| --- | --- | --- | --- |
+| `phone/` | 1080 × 1920 | 420 dpi | Portrait |
+| `tablet/` | 2560 × 1440 | 320 dpi | Landscape |
+| `tablet-portrait/` | 1440 × 2560 | 320 dpi | Portrait |
 
-  | Set | Object | Interim guess on the banner |
-  | --- | --- | --- |
-  | English phone | Violin | Rain |
-  | German phone | Kanu (canoe) | Regen (rain) |
-  | English tablet | Nail | Rain |
-  | German tablet | Känguru (kangaroo) | Regen (rain) |
+The profiles use 9:16 portrait and 16:9 landscape framing, matching the
+[Play preview-asset guidance](https://support.google.com/googleplay/android-developer/answer/9866151).
+The captures use one Android 16/API 36 x86_64 emulator with display overrides.
+They show the actual responsive app layouts, rather than photographs of physical
+devices or evidence of tablet hardware performance.
 
-- Gameplay drawings were entered through Android touch events (`cmd input
-  motionevent`), replaying the example geometry bundled in
-  `KritzelGuess/src/main/assets/examples/doodles.bin`. The banner guesses are the
-  model's genuine interim guesses while the strokes were still arriving. Model
-  outputs, scores and timings are the app's actual results, not manually edited
-  values. Two sets were replayed from the start with newly drawn prompts: one whose
-  Difficult round timed out, and one that caught the guess banner mid-fade.
+Upload the numbered files from each selected folder in order:
 
-Drawings originate from Google's [Quick, Draw! dataset](https://github.com/googlecreativelab/quickdraw-dataset),
-© Google Inc., licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-Geometry was selected, scaled, smoothed and replayed for screenshots. The app also
-includes dataset attribution and the license in About. App UI and the pretzel
-vector mark are covered by the repository's MIT license.
+1. Home with Points challenge selected.
+2. Four-player pass-and-play setup on one device.
+3. A real drawing round after the initial prompt overlay disappears.
+4. The model's actual recognized result and score.
+5. Home with All you can draw selected.
+6. Nearby lobby profile and discovery.
 
-Upload the four numbered files from each device folder in order, using the
-`de-DE/` folders for the German listing.
+The lobby image shows preparation before another player joins. It is not evidence
+of a completed multi-device match. No participants or network results are fabricated.
+
+`alt-text.json` provides English and German descriptions (at most 140 characters)
+for each numbered image, suitable for the corresponding Play upload field on all
+three profiles.
+
+Play accepts at most eight screenshots for each device type. Choose one six-image
+profile or combine portrait and landscape images within that limit.
+
+## Reproduce
+
+Build the isolated app and tests, then supply an unlocked emulator with working
+Google Play services, such as a Google APIs or Google Play system image. A plain
+AOSP image cannot show nearby discovery and will not complete the capture:
+
+```bash
+bash gradlew -PisolatedGameTest=true :KritzelGuess:assembleDebug :KritzelGuess:assembleDebugAndroidTest
+python3 tools/capture_store_screenshots.py --adb /path/to/adb --serial emulator-5554
+```
+
+The runner checks both QA package IDs, installs them and resets only QA data.
+Its opt-in instrumentation drives the real app UI and production drawing document.
+It traces the original reference vectors where available, with the explicit QA
+reconstruction for other bundled references, and waits for actual
+ONNX recognition; targets, guesses, scores and game clocks are not substituted. The drawing capture
+is accepted only while the real game remains in its drawing phase across image
+acquisition; if recognition wins that race, the image is discarded and a new
+round is tried.
+Reference tracing is synthetic input and does not establish human recognition
+accuracy. Only PNG encoding is normalized to 24-bit RGB, without changing pixels.
+
+SystemUI demo mode displays 12:00, a full battery and no notification icons. The
+runner restores display, rotation and demo settings afterward. It refuses to
+override a physical device's display. Evidence and instrumentation logs are saved
+under `build/store-screenshots/<profile>/`. Recapturing chooses fresh random game
+prompts, so exact pixels and scores will differ.
+
+After recapturing all profiles, rebuild the tracked aggregate manifest from the
+new per-profile records. Run this from the repository root before committing the
+PNGs; it refreshes the date and verifies every image hash before writing:
+
+```bash
+PYTHONPATH=tools python3 - <<'PY'
+from datetime import date
+import hashlib
+import json
+from pathlib import Path
+from capture_store_screenshots import IMAGES, PROFILES
+
+root = Path("play-store/screenshots")
+records = []
+for profile in PROFILES:
+    record = json.loads((Path("build/store-screenshots") / profile / "capture.json").read_text())
+    assert record["profile"] == profile
+    assert set(record["images"]) == {name + ".png" for name in IMAGES}
+    for name, digest in record["images"].items():
+        image = root / profile / name
+        assert hashlib.sha256(image.read_bytes()).hexdigest() == digest, image
+    records.append(record)
+(root / "captures.json").write_text(json.dumps({"date": date.today().isoformat(), "captures": records}, indent=2) + "\n")
+PY
+```
+
+Commit `captures.json` together with the images. Keep the recorded APK/source
+provenance and recognition results from the actual capture; do not relabel an
+older capture as a run on the current commit.
+
+The reference artwork's authors and licenses are listed in
+`KritzelGuess/src/main/assets/licenses/artwork/`. The app's About screen includes
+these notices. App UI and the pretzel mark are covered by the repository's MIT
+license. See the [third-party notices](../../THIRD_PARTY_NOTICES.md) for all credits.

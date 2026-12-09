@@ -1,6 +1,6 @@
 # Play Console declaration worksheet
 
-Prepared from the app on 2026-12-08. These are reviewable answers, not submitted forms.
+Prepared from the app and owner decisions on 2026-12-09. These are reviewable answers, not submitted forms.
 Use the wording currently shown by Play Console; do not guess an age rating.
 
 ## App setup
@@ -12,9 +12,9 @@ Use the wording currently shown by Play Console; do not guess an age rating.
 | Default language | English (United States), `en-US` |
 | Type | Game |
 | Suggested category | Casual |
-| Price | Pending owner decision; listing draft assumes free |
-| Countries | Owner chooses distribution countries in Console |
-| Support email | jens+kritzelguess@koehler-speyer.de |
+| Price | Free; owner confirmed 2026-12-09 |
+| Countries | Broad availability with reviewed exclusions; no final country selection; see `legal/release-review.md` |
+| Support email | anliegen.jk@koehler-speyer.de |
 | Privacy policy URL | Pending public hosting of `privacy/index.html` |
 | Advertising | No ads; no advertising SDK or advertising ID permission |
 | App access | All functionality available without credentials or membership |
@@ -29,6 +29,11 @@ Use the wording currently shown by Play Console; do not guess an age rating.
   **No collection/sharing** answer is no longer a prepared answer for this package.
 - Optional nearby play exchanges nicknames, game events, results and drawing replays
   with confirmed local lobby participants. It uses no game backend or online account.
+- Discovery also advertises the host-derived lobby name, symbol and random player/
+  session IDs to nearby devices before admission. Reconnect credentials support
+  admitted local connections. See the [processing inventory](privacy/review.md).
+- ONNX Runtime telemetry is explicitly disabled before initialization; the merged
+  manifest must not contain its telemetry initializer.
 - Google documents Nearby device/connection diagnostics, controlled by the device's
   Google Usage & diagnostics setting. Check the exact SDK's published disclosures.
 - Include relevant SDK data types/purposes and applicable local peer-sharing treatment
@@ -50,10 +55,13 @@ Sources: [Nearby SDK diagnostics](https://developers.google.com/nearby/connectio
 and [Play Data safety guidance](https://support.google.com/googleplay/android-developer/answer/10787469).
 These are review notes, not submitted forms; final answers must reflect all distributed builds.
 
+The owner chose to retain Nearby initially with accurate diagnostic disclosures.
+Child-audience and privacy approval remain pending; this is not approval to submit
+unsupported Data safety or Families declarations.
+
 ## Target audience and content rating
 
-**Audience is pending the owner's decision.** Do not select every age group merely
-because the game is broadly accessible. Prompts are available in nine languages and the
+**Owner intends ages 4 and older, including children** (2026-12-09). This is a target audience decision, not an awarded content rating. Map the intended audience to Console age bands after verifying suitability, including the ages-5-and-under band. Do not select every age group merely because the game is broadly accessible. Prompts are available in nine languages and the
 game requires reading and timed drawing. If children are included, review the
 [Families requirements](https://support.google.com/googleplay/android-developer/answer/9893335).
 The app has no ads or public social messaging. Optional local multiplayer shares
@@ -78,7 +86,7 @@ Answer the IARC questionnaire from the actual content:
 Choose a format on the home screen. In Points challenge, tap Play and confirm one to four nicknames. Each player gets three timed drawings. Scores from all difficulties share one local top ten. In All you can draw, choose a difficulty on the home screen, tap Play and confirm one nickname. Each correct guess extends the streak. A skip or timeout ends it. Each difficulty has its own local top ten.
 
 For nearby play, choose Play together on both devices, grant nearby-device permissions,
-join a discovered lobby and compare/confirm the connection code. The host can remove
+join a discovered lobby and let the host approve the guest by nickname. The host can remove
 guests and choose match settings. Guests mark Ready; the host starts a common-object
 match. Each device performs its own recognition; results and drawing replays are
 shared locally. No account or internet is required to play.
@@ -87,7 +95,17 @@ Tap Start to reveal the object, then draw it without letters. How to Play opens 
 
 ## Owner information
 
+The owner confirmed that no Play Console developer account exists yet (2026-12-09). Account registration, payment, identity/device verification and the applicable testing track must be completed by the owner. Never report an uploaded or reviewed Play release before this exists.
+
+
 Complete identity and device verification with your own accurate details. Decide
 personal vs organization account, distribution countries, pricing and any trader
 status/contact disclosures requested for those countries. These are not inferred
 from the repository and have not been submitted.
+
+The owner supplied the public provider details: Koehler, Jens, c/o Impressumservice
+Dein-Impressum, Stettiner Str. 41, 35410 Hungen; email
+anliegen.jk@koehler-speyer.de. See the [German imprint draft](legal/imprint-de.html).
+Use accurate identity-verification details as required by Google; these public
+provider details have not been submitted to or verified by Google through this
+preparation. Hosting/domain is still open.

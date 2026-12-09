@@ -7,6 +7,7 @@ package de.koehlerspeyer.games.kritzelguess
 
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
+import android.system.Os
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
@@ -18,6 +19,14 @@ import org.xmlpull.v1.XmlPullParser
 /** Checks the installed, merged package so SDK updates cannot silently change the privacy contract. */
 @RunWith(AndroidJUnit4::class)
 class PrivacyContractTest {
+    @Test
+    fun disablesInferenceTelemetry() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        assertEquals("1", Os.getenv("ORT_DISABLE_TELEMETRY"))
+        val info = context.packageManager.getPackageInfo(context.packageName, PackageManager.GET_PROVIDERS)
+        assertFalse(info.providers.orEmpty().any { it.name == "ai.onnxruntime.TelemetryInitializer" })
+    }
+
     @Test
     fun allowsOnlyLocalPlayPermissions() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext

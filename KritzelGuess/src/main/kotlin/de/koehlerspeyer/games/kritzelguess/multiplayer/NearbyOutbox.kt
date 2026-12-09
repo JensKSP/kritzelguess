@@ -70,6 +70,14 @@ internal class NearbyOutbox(private val owner: NearbyMultiplayerSession) {
         transfers.entries.removeAll { it.value.endpoint == endpoint }
     }
 
+    fun clearReplays() {
+        queue.clearReplays()
+        val payloadIds = transfers.filterValues { it.isReplay }.keys.toList()
+        // Remove all tracking before cancellation can produce a late SDK callback.
+        payloadIds.forEach { transfers.remove(it) }
+        payloadIds.forEach { owner.client.cancelPayload(it) }
+    }
+
     fun clear() {
         queue.clear()
         transfers.clear()

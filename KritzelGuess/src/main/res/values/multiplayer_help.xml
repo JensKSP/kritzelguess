@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler. SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="mp_help_label">Connection &amp; help</string>
+    <string name="mp_help_title">Play together nearby</string>
+    <string name="mp_help_nearby_title">How close do we need to be?</string>
+    <string name="mp_help_nearby">Two to four people can play on separate Android devices. Stay close together, ideally in the same room. Everyone plays locally within radio range.</string>
+    <string name="mp_help_radio_title">Bluetooth or Wi-Fi?</string>
+    <string name="mp_help_radio">Turn on Bluetooth and Wi-Fi on every device. The app chooses the connection automatically. You do not need internet, mobile data, a shared Wi-Fi network or a router. No manual Bluetooth pairing is needed.</string>
+    <string name="mp_help_join_title">Connect and start</string>
+    <string name="mp_help_join">Open Play together on every device. One person keeps their lobby open; the others select that lobby and tap Join. The host checks the guest’s name and taps Let in. The host chooses the settings. Guests then tap I’m ready, and the host starts the match.</string>
+    <string name="mp_help_permissions_title">Which permissions are needed?</string>
+    <string name="mp_help_permissions">Allow access to nearby devices when Android asks. On Android 12/12L, also allow location access for device discovery. Allow nearby Wi-Fi or local-network access if requested. Google Play services must be available on every device.</string>
+    <string name="mp_help_trouble_title">Cannot find each other?</string>
+    <string name="mp_help_trouble">Move closer, check Bluetooth, Wi-Fi and app permissions, then reopen the lobby. On Android 12/12L, turn on Location for device discovery. Use the same current app version on every device and keep the host device unlocked with the app open.</string>
+</resources>

@@ -80,7 +80,7 @@ class LocalizationTest {
             // Formatting must remain valid in every translation, including reordered placeholders.
             assertTrue(localized.getString(R.string.round_label, 1, 3).isNotBlank())
             assertTrue(localized.getString(R.string.time_value, 2.5).isNotBlank())
-            assertTrue(localized.getString(R.string.privacy_policy).contains("jens+kritzelguess@koehler-speyer.de"))
+            assertTrue(localized.getString(R.string.privacy_policy).contains("anliegen.jk@koehler-speyer.de"))
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val locales = requireNotNull(LocaleConfig(context).supportedLocales)

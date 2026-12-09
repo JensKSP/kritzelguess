@@ -1,0 +1,77 @@
+{
+  "date": "2026-12-09",
+  "captures": [
+    {
+      "target": "banana",
+      "model": "ViTamin-S",
+      "versionName": "1.0.0-dev",
+      "versionCode": 107,
+      "points": 950,
+      "elapsedMs": 3008,
+      "package": "de.koehlerspeyer.games.kritzelguess.qa",
+      "profile": "phone",
+      "size": "1080x1920",
+      "density": "420",
+      "fingerprint": "google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.F3/13894323:userdebug/dev-keys",
+      "appSha256": "de67735f056464e776904c170557a575336e98174f778e0882a2c207a1834df2",
+      "gitCommit": "cbc511b3a20b45247504b70f140dd8474f9d3b41",
+      "workingTreeModified": true,
+      "images": {
+        "01-home.png": "c415e7ba9f676cae6a08915543a056a3de8ce34eb9d312be6f537ab6036ae324",
+        "02-pass-and-play.png": "63cd1991fdf4a3a037305413fb765ad2c19b4dda05597610cfb9df09bdd9ff05",
+        "03-drawing.png": "ceb7bf05e0b2599263f241850aadd859e5dff28095db088df9b66798dffd2395",
+        "04-recognized.png": "acafbdce34e9f19fb181a66bc7bb86dca7e979b3ce9548abdcc4b73f75f15431",
+        "05-all-you-can-draw.png": "3c20734612943e601b58a251084fdf4f68f0424883f7e97e164b27d2f007ce2a",
+        "06-nearby-lobby.png": "07559698f6083500e36a2198ee5129d63ce706460da8dea421ed59918eed2d5b"
+      }
+    },
+    {
+      "target": "hockey_puck",
+      "model": "ViTamin-S",
+      "versionName": "1.0.0-dev",
+      "versionCode": 107,
+      "points": 949,
+      "elapsedMs": 3033,
+      "package": "de.koehlerspeyer.games.kritzelguess.qa",
+      "profile": "tablet",
+      "size": "2560x1440",
+      "density": "320",
+      "fingerprint": "google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.F3/13894323:userdebug/dev-keys",
+      "appSha256": "de67735f056464e776904c170557a575336e98174f778e0882a2c207a1834df2",
+      "gitCommit": "cbc511b3a20b45247504b70f140dd8474f9d3b41",
+      "workingTreeModified": true,
+      "images": {
+        "01-home.png": "df6d8f7722cc5d4268b553733e3acf05a7537db762b85c15b788be6417c11a0d",
+        "02-pass-and-play.png": "c45fbc94d03bdefb4825a1afce32d330616382e761c129bb2cca247778896929",
+        "03-drawing.png": "92126d35e46fbeca46171dc239c8496ce23d59f6522e57ce7617d47d29a94c0d",
+        "04-recognized.png": "faeb6bb8cea3514ad9fa6dc7014b9b6e430c35278a5782ca0fad39c0b9b19135",
+        "05-all-you-can-draw.png": "6713b1ec8752d7545f8e8e2ebaadefb6f34f26c9ab85c36a920d0e39e1e659dd",
+        "06-nearby-lobby.png": "3691840a84f645630fa498f07a580d948a21677c10aa58730843c2d4c3397974"
+      }
+    },
+    {
+      "target": "wrapped_candy",
+      "model": "ViTamin-S",
+      "versionName": "1.0.0-dev",
+      "versionCode": 107,
+      "points": 899,
+      "elapsedMs": 6044,
+      "package": "de.koehlerspeyer.games.kritzelguess.qa",
+      "profile": "tablet-portrait",
+      "size": "1440x2560",
+      "density": "320",
+      "fingerprint": "google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.F3/13894323:userdebug/dev-keys",
+      "appSha256": "de67735f056464e776904c170557a575336e98174f778e0882a2c207a1834df2",
+      "gitCommit": "cbc511b3a20b45247504b70f140dd8474f9d3b41",
+      "workingTreeModified": true,
+      "images": {
+        "01-home.png": "b6a97be8305bc363ae1ea2a4c76818dae1229320bda8dd175f31830b350f0a43",
+        "02-pass-and-play.png": "edcfc2444792d28c845f36a65e336e20b7aebca058ed5dc45fc8ea5daf6a6e16",
+        "03-drawing.png": "061a3babf556e12b2ac12c3074941e75cc36d6d9bfffc9297a9378eb2f00af96",
+        "04-recognized.png": "c5a68359e7a08494819446ff24b008a5797d89a11b5d9700c7e78df3af844bf0",
+        "05-all-you-can-draw.png": "c0bf3cc36ef7ee77820f8ec4e178742ba1277b6ebd435e36ec30b1d408862a2e",
+        "06-nearby-lobby.png": "c2b3ef15340d2131bcecc2f57f026833a47bef38ba66ceb54559763789358979"
+      }
+    }
+  ]
+}

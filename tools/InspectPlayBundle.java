@@ -14,6 +14,23 @@ import java.util.zip.ZipFile;
 /** Reads the actual bundle's protobuf manifest/config, using the Gradle toolchain jars. */
 public class InspectPlayBundle {
     private static final String APP_ID = "de.koehlerspeyer.games.kritzelguess";
+    // Keep this explicit list aligned with PrivacyContractTest and the published policy.
+    private static final Set<String> ALLOWED_PERMISSIONS = Set.of(
+            "android.permission.INTERNET",
+            "android.permission.ACCESS_NETWORK_STATE",
+            "android.permission.ACCESS_WIFI_STATE",
+            "android.permission.CHANGE_WIFI_STATE",
+            "android.permission.ACCESS_COARSE_LOCATION",
+            "android.permission.ACCESS_FINE_LOCATION",
+            "android.permission.BLUETOOTH_SCAN",
+            "android.permission.BLUETOOTH_ADVERTISE",
+            "android.permission.BLUETOOTH_CONNECT",
+            "android.permission.NEARBY_WIFI_DEVICES",
+            "android.permission.ACCESS_LOCAL_NETWORK",
+            "android.permission.FOREGROUND_SERVICE",
+            "android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE",
+            "android.permission.POST_NOTIFICATIONS",
+            APP_ID + ".DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION");
 
     private static String attribute(XmlElement element, String name) {
         return element.getAttributeList().stream()
@@ -39,14 +56,23 @@ public class InspectPlayBundle {
                 break;
             case "uses-permission":
                 var name = attribute(element, "name");
-                require(Set.of(APP_ID + ".DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION").contains(name),
+                require(ALLOWED_PERMISSIONS.contains(name),
                         "Review new permission before publishing: " + name);
+                if (name.equals("android.permission.ACCESS_COARSE_LOCATION")
+                        || name.equals("android.permission.ACCESS_FINE_LOCATION")) {
+                    require(attribute(element, "maxSdkVersion").equals("32"),
+                            "Location permission must be limited to Android 12 discovery");
+                }
                 break;
             case "application":
                 require(!attribute(element, "debuggable").equals("true"), "Bundle is debuggable");
                 require(attribute(element, "allowBackup").equals("false"), "Backup must be disabled");
                 require(attribute(element, "dataExtractionRules").equals("@xml/data_extraction_rules"),
                         "Missing data transfer exclusions");
+                break;
+            case "provider":
+                require(!attribute(element, "name").equals("ai.onnxruntime.TelemetryInitializer"),
+                        "ONNX Runtime telemetry initializer must not be packaged");
                 break;
             default:
                 break;

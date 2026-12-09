@@ -131,6 +131,12 @@ internal class NearbySendQueue {
         accepted.retainAll(active.keys)
     }
 
+    fun clearReplays() {
+        queues.values.forEach { it.replay.clear() }
+        active.entries.removeAll { it.value.isReplay }
+        accepted.retainAll(active.keys)
+    }
+
     fun clear() {
         queues.clear()
         active.clear()

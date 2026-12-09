@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler. SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="mp_help_label">接続とヘルプ</string>
+    <string name="mp_help_title">近くの人と一緒に遊ぶ</string>
+    <string name="mp_help_nearby_title">どのくらい近くにいる必要がありますか？</string>
+    <string name="mp_help_nearby">2〜4人がそれぞれのAndroid端末で遊べます。できるだけ同じ部屋で、近くに集まってください。電波の届く範囲でローカル接続して遊びます。</string>
+    <string name="mp_help_radio_title">BluetoothとWi-Fiのどちらを使いますか？</string>
+    <string name="mp_help_radio">すべての端末でBluetoothとWi-Fiをオンにしてください。接続方法はアプリが自動で選びます。インターネット、モバイルデータ、共通のWi-Fiネットワーク、ルーターは不要です。手動でBluetoothをペアリングする必要もありません。</string>
+    <string name="mp_help_join_title">接続してゲームを始める</string>
+    <string name="mp_help_join">全員の端末で「みんなであそぶ」を開きます。1人がロビーを開いたままにし、ほかの人はそのロビーを選んで参加します。ホストはゲストの名前を確認し、「参加OK」を押します。ホストが設定を選びます。ゲストが「準備OK」を押してから、ホストが対戦を始めます。</string>
+    <string name="mp_help_permissions_title">必要な権限は何ですか？</string>
+    <string name="mp_help_permissions">Androidから求められたら、付近のデバイスへのアクセスを許可してください。Android 12/12Lでは、端末の検索に位置情報へのアクセスも必要です。付近のWi-Fiデバイスやローカルネットワークへのアクセスも、求められたら許可してください。すべての端末でGoogle Play開発者サービスが利用できる必要があります。</string>
+    <string name="mp_help_trouble_title">お互いの端末が見つからない場合</string>
+    <string name="mp_help_trouble">近づいてBluetooth、Wi-Fi、アプリの権限を確認し、ロビーを開き直してください。Android 12/12Lでは、端末の検索のために位置情報をオンにします。すべての端末で同じ最新バージョンのアプリを使い、ホストの端末はロックせずアプリを開いたままにしてください。</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler. SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="mp_help_label">Anslutning och hjälp</string>
+    <string name="mp_help_title">Spela tillsammans i närheten</string>
+    <string name="mp_help_nearby_title">Hur nära måste vi vara?</string>
+    <string name="mp_help_nearby">Två till fyra personer kan spela på varsin Android-enhet. Håll er nära varandra, helst i samma rum. Spelet sker lokalt inom enheternas räckvidd.</string>
+    <string name="mp_help_radio_title">Bluetooth eller Wi-Fi?</string>
+    <string name="mp_help_radio">Slå på Bluetooth och Wi-Fi på alla enheter. Appen väljer anslutning automatiskt. Internet, mobildata, ett gemensamt Wi-Fi-nätverk eller en router behövs inte. Ingen manuell Bluetooth-parkoppling krävs.</string>
+    <string name="mp_help_join_title">Anslut och börja spela</string>
+    <string name="mp_help_join">Öppna Spela tillsammans på varje enhet. En person håller sin lobby öppen; de andra väljer den och går med. Värden kontrollerar gästens namn och trycker på Släpp in. Värden väljer inställningar. Sedan trycker gästerna på Jag är redo, och värden startar matchen.</string>
+    <string name="mp_help_permissions_title">Vilka behörigheter behövs?</string>
+    <string name="mp_help_permissions">Tillåt åtkomst till enheter i närheten när Android frågar. På Android 12/12L behövs även platsåtkomst för att hitta enheter. Tillåt åtkomst till Wi-Fi-enheter i närheten eller det lokala nätverket om du blir tillfrågad. Google Play-tjänster måste vara tillgängliga på alla enheter.</string>
+    <string name="mp_help_trouble_title">Hittar ni inte varandra?</string>
+    <string name="mp_help_trouble">Gå närmare, kontrollera Bluetooth, Wi-Fi och appens behörigheter och öppna lobbyn igen. Slå på Plats på Android 12/12L för att hitta enheter. Använd samma aktuella appversion på alla enheter och håll värdens enhet upplåst med appen öppen.</string>
+</resources>

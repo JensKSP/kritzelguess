@@ -158,6 +158,30 @@ class MultiplayerReplayTransferTest {
     }
 
     @Test
+    fun closedSessionDoesNotResend() {
+        val world = World()
+        world.guest.offer(fixture(), finished = true)
+        world.pump()
+        // Both the original owner and the host relay have buffered the finished drawing.
+        world.guest.transfer.reset("", 0)
+        world.host.transfer.reset("", 0)
+        world.sent.clear()
+        world.guest.transfer.tick(world.now + 1_000, listOf("host"))
+        world.host.transfer.tick(world.now + 1_000, listOf("guest", "other", "new-peer"))
+        assertTrue("A closed session must not resend its retained drawings", world.sent.isEmpty())
+
+        // Unacknowledged chunks must also stop retrying after closure.
+        world.guest.transfer.reset("another-match", 1)
+        world.guest.offer(fixture(), finished = true)
+        world.guest.transfer.tick(world.now + 2_000, listOf("host"))
+        assertTrue(world.sent.isNotEmpty())
+        world.guest.transfer.reset("", 0)
+        world.sent.clear()
+        world.guest.transfer.tick(world.now + 10_000, listOf("host"))
+        assertTrue(world.sent.isEmpty())
+    }
+
+    @Test
     fun identityChangesBeforeSend() {
         var localId = "before-open"
         val packets = mutableListOf<MultiplayerPacket>()

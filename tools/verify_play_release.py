@@ -109,11 +109,14 @@ def inspect_listing():
 
 
 def inspect_apk():
-    properties = dict(line.split("=", 1) for line in (ROOT / "local.properties").read_text().splitlines()
-                      if "=" in line and not line.startswith("#"))
+    properties_file = ROOT / "local.properties"
+    properties = dict(line.split("=", 1) for line in properties_file.read_text().splitlines()
+                      if "=" in line and not line.startswith("#")) if properties_file.is_file() else {}
+    sdk = properties.get("sdk.dir") or os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT")
+    require(sdk, "Set sdk.dir in local.properties or ANDROID_HOME to verify the release APK")
     build = (ROOT / "KritzelGuess/build.gradle.kts").read_text()
     tools_version = re.search(r'buildToolsVersion = "([^"]+)"', build).group(1)
-    sdk_tools = Path(properties["sdk.dir"]) / "build-tools" / tools_version
+    sdk_tools = Path(sdk) / "build-tools" / tools_version
     apk = ROOT / "KritzelGuess/build/outputs/apk/release/KritzelGuess-release.apk"
     for command in ([str(sdk_tools / "apksigner"), "verify", str(apk)],
                     [str(sdk_tools / "zipalign"), "-c", "-P", "16", "4", str(apk)]):

@@ -97,6 +97,7 @@ internal fun MultiplayerPauseDialog(
             )
         }
         PauseOutlook(lobby)
+        MultiplayerConnectionHelp()
         LeaveTextButton(onLeave)
     }
 }
@@ -205,6 +206,7 @@ internal fun MultiplayerPermissionPane(onRequest: () -> Unit, onSettings: () -> 
             Icon(Icons.Rounded.Settings, contentDescription = null, modifier = Modifier.size(18.dp))
             Text(stringResource(R.string.mp_open_settings), Modifier.padding(start = 8.dp))
         }
+        MultiplayerConnectionHelp()
         LeaveTextButton(onLeave)
     }
 }
@@ -220,6 +222,7 @@ internal fun MultiplayerUnavailablePane(onRetry: () -> Unit, onLeave: () -> Unit
             Icon(Icons.Rounded.Replay, contentDescription = null)
             Text(stringResource(R.string.mp_retry), Modifier.padding(start = 8.dp))
         }
+        MultiplayerConnectionHelp()
         LeaveTextButton(onLeave)
     }
 }

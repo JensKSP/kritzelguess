@@ -205,6 +205,45 @@ class NearbySendQueueTest {
         assertEquals(LIVE, queue.sdkAccepted(second.token))
     }
 
+    @Test
+    fun lobbyResetKeepsControl() {
+        val queue = NearbySendQueue()
+        queue.offer(endpoint = LIVE, bytes = byteArrayOf(1), isReplay = true)
+        val oldReplay = checkNotNull(queue.take(endpoint = LIVE, nowMs = 0))
+        queue.offer(endpoint = LIVE, bytes = byteArrayOf(2), isReplay = false)
+        val activeControl = checkNotNull(queue.take(endpoint = LIVE, nowMs = 0))
+        queue.offer(endpoint = LIVE, bytes = byteArrayOf(3), isReplay = false)
+        queue.offer(endpoint = LIVE, bytes = byteArrayOf(4), isReplay = true)
+        queue.offer(endpoint = "other", bytes = byteArrayOf(5), isReplay = true)
+        queue.offer(endpoint = "other", bytes = byteArrayOf(6), isReplay = false)
+
+        queue.clearReplays()
+        queue.clearReplays()
+
+        assertEquals(-1L, queue.snapshot(endpoint = LIVE, nowMs = 1).replayAgeMs)
+        assertEquals(0, queue.snapshot(endpoint = LIVE, nowMs = 1).replayQueued)
+        assertEquals(0, queue.snapshot(endpoint = "other", nowMs = 1).replayQueued)
+        assertNull(queue.complete(oldReplay.token))
+        assertNull(queue.sdkAccepted(oldReplay.token))
+        assertEquals(emptyList<NearbySendQueue.Transfer>(), queue.expiredReplays(TIMEOUT_MS))
+        assertNull(queue.take(endpoint = LIVE, nowMs = 1))
+        assertEquals(LIVE, queue.complete(activeControl.token))
+        val lobbyControl = checkNotNull(queue.take(endpoint = LIVE, nowMs = 1))
+        assertArrayEquals(byteArrayOf(3), lobbyControl.bytes)
+        queue.complete(lobbyControl.token)
+        val otherControl = checkNotNull(queue.take(endpoint = "other", nowMs = 1))
+        assertArrayEquals(byteArrayOf(6), otherControl.bytes)
+        queue.complete(otherControl.token)
+        assertNull(queue.take(endpoint = LIVE, nowMs = 1))
+        assertNull(queue.take(endpoint = "other", nowMs = 1))
+
+        queue.offer(endpoint = LIVE, bytes = byteArrayOf(7), isReplay = true)
+        val newReplay = checkNotNull(queue.take(endpoint = LIVE, nowMs = 1))
+        assertNull(queue.complete(oldReplay.token))
+        assertNull(queue.take(endpoint = LIVE, nowMs = 1))
+        assertEquals(LIVE, queue.complete(newReplay.token))
+    }
+
     private companion object {
         const val TIMEOUT_MS = NearbyLimits.REPLAY_TRANSFER_TIMEOUT_MS
         const val LIVE = "live"

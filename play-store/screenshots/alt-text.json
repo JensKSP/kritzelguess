@@ -1,0 +1,18 @@
+{
+  "en-US": {
+    "01-home.png": "Home screen with Points challenge selected and Play together for nearby games.",
+    "02-pass-and-play.png": "Pass-and-play setup for four players sharing one Android device.",
+    "03-drawing.png": "An active drawing round with the sketch, remaining time and local model guess panel.",
+    "04-recognized.png": "Recognized drawing result with points and elapsed time.",
+    "05-all-you-can-draw.png": "Home screen with All you can draw selected.",
+    "06-nearby-lobby.png": "Nearby lobby with nickname, player symbol, nearby discovery and connection help."
+  },
+  "de-DE": {
+    "01-home.png": "Startseite mit gewählter Punkte-Challenge und Zugang zum lokalen Mehrspielermodus.",
+    "02-pass-and-play.png": "Vorbereitung für vier Spieler, die abwechselnd auf einem Android-Gerät zeichnen.",
+    "03-drawing.png": "Laufende Zeichenrunde mit Zeichnung, verbleibender Zeit und lokaler Bilderkennung.",
+    "04-recognized.png": "Erkannte Zeichnung mit Punktzahl und benötigter Zeit.",
+    "05-all-you-can-draw.png": "Startseite mit gewähltem Modus All you can draw.",
+    "06-nearby-lobby.png": "Lokale Lobby mit Spitzname, Spielsymbol, Suche nach Geräten in der Nähe und Verbindungshilfe."
+  }
+}
