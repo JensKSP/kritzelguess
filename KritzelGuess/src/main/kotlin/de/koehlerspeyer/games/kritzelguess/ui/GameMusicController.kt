@@ -230,7 +230,7 @@ internal class GameMusicController(
     }
 
     private fun releaseIdleFocus() {
-        if (loop == null && cue == null) focus.end()
+        if (loop == null && cue == null && !focus.isPaused) focus.end()
     }
 
     private fun stopAll(releaseFocus: Boolean = true) {

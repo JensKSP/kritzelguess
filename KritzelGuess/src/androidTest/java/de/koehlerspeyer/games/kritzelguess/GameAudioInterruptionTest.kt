@@ -8,6 +8,7 @@ package de.koehlerspeyer.games.kritzelguess
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
+import android.os.SystemClock
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import de.koehlerspeyer.games.kritzelguess.game.AppRoute
 import de.koehlerspeyer.games.kritzelguess.game.GamePhase
@@ -76,8 +77,11 @@ class GameAudioInterruptionTest {
         }
     }
 
-    @Test
-    fun transientTickResumesMusic() {
+    @Test fun transientTickResumesMusic() = verifyTransientUpdates(isBeepPending = false)
+
+    @Test fun transientBeepResumesMusic() = verifyTransientUpdates(isBeepPending = true)
+
+    private fun verifyTransientUpdates(isBeepPending: Boolean) {
         val manager = compose.activity.getSystemService(AudioManager::class.java)
         val interruption =
             AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
@@ -87,6 +91,7 @@ class GameAudioInterruptionTest {
                 .build()
         val drawing = GameState(route = AppRoute.Game, phase = GamePhase.Drawing, isPaused = false)
         var music: GameMusicController? = null
+        var cleanupAfter = 0L
         try {
             compose.runOnIdle {
                 // Closed on main in finally, after asynchronous platform focus callbacks finish.
@@ -95,9 +100,15 @@ class GameAudioInterruptionTest {
                 controller.update(drawing, enabled = true)
                 assertEquals(R.raw.gameplay_music, controller.currentLoopResource)
                 assertTrue(controller.isLoopPlaying)
+                if (isBeepPending) {
+                    controller.wrongGuess()
+                    cleanupAfter = SystemClock.elapsedRealtime() + 500
+                }
                 assertEquals(AudioManager.AUDIOFOCUS_REQUEST_GRANTED, manager.requestAudioFocus(interruption))
             }
             compose.waitUntil(5_000) { music?.currentLoopResource == null }
+            // Exercise the scheduled beep cleanup while the transient interruption still owns focus.
+            if (isBeepPending) compose.waitUntil(5_000) { SystemClock.elapsedRealtime() >= cleanupAfter }
             compose.runOnIdle {
                 val controller = requireNotNull(music)
                 controller.update(drawing.copy(elapsedMilliseconds = 1_000), enabled = true)
