@@ -287,5 +287,54 @@
     "globalSettingsChanged": false,
     "physicalDevicesUsed": false,
     "earlierEvidence": "The original 86-test run, captures and process-death evidence above retain their original source commits; they were not rerun or relabelled for this audio patch."
+  },
+  "reconciledCanonicalAudio": {
+    "sourceCommit": "6151de139831bb4529988ec197249d10ec1fc26d",
+    "canonicalFollowUpCommit": "612f06f162cc4db45f6c8eb979e0135c16c55433",
+    "package": "de.koehlerspeyer.games.kritzelguess.pr32canonical.qa",
+    "apkSha256": "5f46fbb1c458a415e9fe164d38686eea62fe9b6180e31c803bad4f071a7dcce1",
+    "unitTests": {
+      "tests": 195,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "emulatorTests": {
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "testCases": {
+        "de.koehlerspeyer.games.kritzelguess.GameAudioInterruptionTest": [
+          "permanentFocusNeedsForeground",
+          "transientAudioFocus",
+          "deniedAndBackgroundAudio"
+        ],
+        "de.koehlerspeyer.games.kritzelguess.PermanentAudioFocusTest": [
+          "beepCleanupPreservesYield",
+          "inGamePausePreservesYield",
+          "idleCleanupPreservesYield"
+        ],
+        "de.koehlerspeyer.games.kritzelguess.MusicPlaybackPositionTest": [
+          "transientFocusContinuesTrack",
+          "pauseAndBackgroundSeek"
+        ],
+        "de.koehlerspeyer.games.kritzelguess.MusicTest": [
+          "mutedResultDoesNotReplay",
+          "pausedResultPlaysAfterResume",
+          "orientationKeepsMusic",
+          "musicPauseAndSettingStillApply",
+          "musicSettingSurvivesRecreation",
+          "hostLoopFollowsSharedRound",
+          "tracksDecode",
+          "guestCuesWithoutLoop",
+          "defeatCueIsPlayedOnce"
+        ]
+      }
+    },
+    "reportSha256": [
+      "90fc0feae0b69577582e48d5b2cdeb12f194a3c0c78c936d15ad2e3a813d69e5"
+    ],
+    "scope": "Exact committed merged source: canonical beginForeground API and cleanup regressions plus later transient-focus and playback-position work. Original 86-case and canonical 14-case records retain their original source hashes."
   }
 }

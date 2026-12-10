@@ -407,3 +407,15 @@ three seconds; resumed playback must seek near the saved position within one
 second and keep advancing. An elapsed-time assertion rejects a restart naturally
 catching up from zero. These tests are separate from the earlier 12-case audio and
 86-case combined runs. The emulator was released with its display profile intact.
+
+
+## Reconciled canonical audio follow-up — 2026-12-10
+
+Source `6151de1` includes exact canonical commits `505b0ee`, `4d27057` and
+`612f06f`, keeping the corrected console text and later transient-focus/position
+work. Full Gradle checks passed with **195 JVM tests**, formatting, Detekt and lint.
+**17 combined audio emulator tests passed**, with zero failures/errors/skips, in
+`.pr32canonical.qa`: the canonical cleanup regressions, direct playback-position
+checks and existing music/focus tests. Exact source/APK/XML hashes and test names
+are in the evidence JSON. Original 86-case and 14-case records retain their source
+attribution. The QA package was cleaned up and emulator display settings retained.
