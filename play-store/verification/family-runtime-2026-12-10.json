@@ -196,5 +196,47 @@
       "appSha256": "cd0e44accd1abc0b7f01318da17401cbdf5f621ffb2632e1d4f404e956c3ec8c"
     }
   ],
-  "processRestoredImageSha256": "758086245a23052565c56a31da4cebb31f0fdd27a73165735ae640dc03b3196c"
+  "processRestoredImageSha256": "758086245a23052565c56a31da4cebb31f0fdd27a73165735ae640dc03b3196c",
+  "audioFocusFollowUp": {
+    "gitCommit": "4d270578b79424551a5bf4644cd0f1cad21fae60",
+    "workingTreeModified": false,
+    "change": "Idle cleanup, in-game pauses and delayed beep completion preserve permanent focus loss. Only a background-to-foreground transition clears the yielded state.",
+    "jvmTests": 195,
+    "instrumentation": {
+      "device": "emulator-5554 (Android 16/API 36)",
+      "package": "de.koehlerspeyer.games.kritzelguess.focusfix.qa",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "methodsByClass": {
+        "de.koehlerspeyer.games.kritzelguess.GameAudioInterruptionTest": [
+          "permanentFocusNeedsForeground",
+          "transientAudioFocus",
+          "deniedAndBackgroundAudio"
+        ],
+        "de.koehlerspeyer.games.kritzelguess.PermanentAudioFocusTest": [
+          "beepCleanupPreservesYield",
+          "inGamePausePreservesYield",
+          "idleCleanupPreservesYield"
+        ],
+        "de.koehlerspeyer.games.kritzelguess.MusicTest": [
+          "mutedResultDoesNotReplay",
+          "pausedResultPlaysAfterResume",
+          "musicPauseAndSettingStillApply",
+          "musicSettingSurvivesRecreation",
+          "hostLoopFollowsSharedRound",
+          "tracksDecode",
+          "guestCuesWithoutLoop",
+          "defeatCueIsPlayedOnce"
+        ]
+      },
+      "reportSha256": "ec579b0f8fcc15e84d2b896eab2c66e39215448c967426101b5b6631a2754127"
+    },
+    "apkSha256": "8316b1da286d07e3e6f4119d72a60da65b632076ba3cf7d90865c98bd6babef5",
+    "emulatorReleased": true,
+    "globalSettingsChanged": false,
+    "physicalDevicesUsed": false,
+    "earlierEvidence": "The original 86-test run, captures and process-death evidence above retain their original source commits; they were not rerun or relabelled for this audio patch."
+  }
 }

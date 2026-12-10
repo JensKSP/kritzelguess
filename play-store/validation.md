@@ -363,3 +363,13 @@ per-class counts, process-state evidence and capture timing. The
 [restored-screen image](verification/local-process-restored.png) shows the paused
 restored game. These are implementation checks, not a real-player recognition
 study, live Family Link validation or Google SDK/policy approval.
+
+Audio follow-up source `4d27057` preserves permanent focus loss through idle
+cleanup, in-game pauses and delayed wrong-guess beep completion. Only a real
+background-to-foreground transition clears that interruption. Full `check`
+passed again (**195 JVM tests**), and **14 affected audio emulator tests** passed
+with no failures/errors/skips, including three new platform-focus regressions.
+This separate run used `.focusfix.qa`; the original 86-test result, screenshots
+and process-death check above remain attributed to their original source. Exact
+source/APK/report hashes and test names are in the evidence JSON. The temporary
+package was removed and the emulator released without changing global settings.
