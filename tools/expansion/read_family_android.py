@@ -5,19 +5,19 @@ import hashlib
 import json
 import re
 
-from family_catalog import DATA, MODEL, ROOT
+from family_catalog import DATA, MODEL, ROOT, write_text
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--results", type=type(ROOT), default=ROOT / "KritzelGuess/build/outputs/androidTest-results")
     args = parser.parse_args()
-    manifest = json.loads((MODEL / "manifest.json").read_text())
-    expected = json.loads((DATA / "device-fixtures/family/expected.json").read_text())["inputs"]
+    manifest = json.loads((MODEL / "manifest.json").read_text(encoding="utf-8"))
+    expected = json.loads((DATA / "device-fixtures/family/expected.json").read_text(encoding="utf-8"))["inputs"]
     found = 0
     for path in args.results.rglob("*FamilyRecognitionTest-drawingsMatchDesktop.txt"):
         parts, checksum = {}, None
-        for line in path.read_text(errors="replace").splitlines():
+        for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
             part = re.search(r"FamilyEvidence\s*:\s*part:(\d+):(.*)$", line)
             if part:
                 parts[int(part[1])] = part[2]
@@ -43,7 +43,7 @@ def main():
         )
         name = re.sub(r"[^a-z0-9]+", "-", report["device"].lower()).strip("-")
         destination = DATA / f"android-{name}.json"
-        destination.write_text(json.dumps(report, indent=2) + "\n")
+        write_text(destination, json.dumps(report, indent=2) + "\n")
         print(f"{report['device']} (API {report['android_api']}): {len(expected)} matching ranks; {destination.name}")
         found += 1
     if not found:

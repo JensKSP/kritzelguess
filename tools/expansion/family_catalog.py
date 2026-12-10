@@ -23,6 +23,11 @@ COUNTS = {"easy": 150, "medium": 300, "hard": 500}
 BUNDLE_VERSION = "2.0.0"
 
 
+def write_text(path, text):
+    with path.open("w", encoding="utf-8", newline="\n") as stream:
+        stream.write(text)
+
+
 def model_manifest():
     files = ["vision.onnx", "text-vectors.bin", "ids.txt", "easy.txt", "medium.txt", "hard.txt"]
     return {
@@ -48,7 +53,7 @@ def sha(data):
 
 
 def frozen():
-    selection = json.loads((DATA / "selection.json").read_text())
+    selection = json.loads((DATA / "selection.json").read_text(encoding="utf-8"))
     vectors = (DATA / "text-vectors.bin").read_bytes()
     assert sha(vectors) == selection["incoming_vectors_sha256"]
     assert sha((DATA / "artwork.zip").read_bytes()) == selection["artwork_sha256"]
@@ -75,14 +80,14 @@ def replace_items(path, replacements):
         text = escape(replacements[index]).replace("'", "\\'")
         return f"<item>{text}</item>"
 
-    path.write_text(re.sub(r"<item>.*?</item>", replace, path.read_text()))
+    write_text(path, re.sub(r"<item>.*?</item>", replace, path.read_text(encoding="utf-8")))
 
 
 def export():
     selection, vectors = frozen()
     changes = selection["replacements"]
     replacements = {r["old_id"]: r["id"] for r in changes}
-    ids = (MODEL / "ids.txt").read_text().splitlines()
+    ids = (MODEL / "ids.txt").read_text(encoding="utf-8").splitlines()
     baseline = ids.copy()
     for row in changes:
         assert ids[row["position"]] in (row["id"], row["old_id"])
@@ -95,18 +100,18 @@ def export():
         head[start:start + STRIDE] = vectors[index * STRIDE:(index + 1) * STRIDE]
     assert sha(head) == selection["matrix_sha256"]
     (MODEL / "text-vectors.bin").write_bytes(head)
-    (MODEL / "ids.txt").write_text("\n".join(ids) + "\n")
+    write_text(MODEL / "ids.txt", "\n".join(ids) + "\n")
     for group in COUNTS:
         path = MODEL / f"{group}.txt"
-        pool = [replacements.get(key, key) for key in path.read_text().splitlines()]
-        path.write_text("\n".join(pool) + "\n")
-    translations = json.loads((DATA / "translations.json").read_text())
+        pool = [replacements.get(key, key) for key in path.read_text(encoding="utf-8").splitlines()]
+        write_text(path, "\n".join(pool) + "\n")
+    translations = json.loads((DATA / "translations.json").read_text(encoding="utf-8"))
     canonical = MAIN / "res/values/doodle_ids.xml"
     assert items(canonical) in (baseline, ids)
     replace_items(canonical, {r["position"]: r["id"] for r in changes})
     for locale in next(iter(translations.values())):
         path = MAIN / f"res/{locale}/doodles.xml"
-        replace_items(path, {r["position"]: translations[r["id"]][locale] for r in changes})
+        replace_items(path, {ids.index(key): names[locale] for key, names in translations.items() if locale in names})
     folder = MAIN / "assets/references"
     with zipfile.ZipFile(DATA / "artwork.zip") as archive:
         for row in changes:
@@ -115,7 +120,7 @@ def export():
             (folder / f"{row['id']}.png").write_bytes(data)
             (folder / f"{row['old_id']}.png").unlink(missing_ok=True)
     credits = MAIN / "assets/licenses/artwork/credits.txt"
-    prefix, entries = credits.read_text().split("\n\n", 1)
+    prefix, entries = credits.read_text(encoding="utf-8").split("\n\n", 1)
     notices = {}
     for block in entries.strip().split("\n\n"):
         key = re.search(r"\[([^]]+)\]", block.splitlines()[0]).group(1)
@@ -127,19 +132,19 @@ def export():
             f"{row['author']} · {row['license']}\n{row['source']}"
         )
     assert set(notices) == set(ids)
-    credits.write_text(prefix + "\n\n" + "\n\n".join(notices[k] for k in sorted(notices)) + "\n")
-    (MODEL / "manifest.json").write_text(json.dumps(model_manifest(), indent=2) + "\n")
+    write_text(credits, prefix + "\n\n" + "\n\n".join(notices[k] for k in sorted(notices)) + "\n")
+    write_text(MODEL / "manifest.json", json.dumps(model_manifest(), indent=2) + "\n")
     check()
 
 
 def check():
     selection, vectors = frozen()
     changes = selection["replacements"]
-    ids = (MODEL / "ids.txt").read_text().splitlines()
+    ids = (MODEL / "ids.txt").read_text(encoding="utf-8").splitlines()
     assert len(ids) == len(set(ids)) == 950
     assert not {r["old_id"] for r in changes}.intersection(ids)
     assert sha((MODEL / "ids.txt").read_bytes()) == selection["ids_sha256"]
-    assert json.loads((MODEL / "manifest.json").read_text()) == model_manifest()
+    assert json.loads((MODEL / "manifest.json").read_text(encoding="utf-8")) == model_manifest()
     head = (MODEL / "text-vectors.bin").read_bytes()
     assert len(head) == len(ids) * STRIDE and sha(head) == selection["matrix_sha256"]
     for i, row in enumerate(changes):
@@ -151,18 +156,19 @@ def check():
     assert sha(retained) == selection["retained_matrix_sha256"]
     pools = []
     for group, count in COUNTS.items():
-        pool = (MODEL / f"{group}.txt").read_text().splitlines()
+        pool = (MODEL / f"{group}.txt").read_text(encoding="utf-8").splitlines()
         assert len(pool) == len(set(pool)) == count
         assert all(r["id"] in pool for r in changes if r["difficulty"] == group)
         pools += pool
     assert len(set(pools)) == len(pools) == 950 and set(pools) == set(ids)
     assert items(MAIN / "res/values/doodle_ids.xml") == ids
-    translations = json.loads((DATA / "translations.json").read_text())
+    translations = json.loads((DATA / "translations.json").read_text(encoding="utf-8"))
     for locale in next(iter(translations.values())):
         labels = items(MAIN / f"res/{locale}/doodles.xml")
         assert len(labels) == 950 and all(labels)
-        for row in changes:
-            assert labels[row["position"]] == translations[row["id"]][locale]
+        for key, names in translations.items():
+            if locale in names:
+                assert labels[ids.index(key)] == names[locale]
     pictures = MAIN / "assets/references"
     assert {p.stem for p in pictures.glob("*.png")} == set(ids)
     for row in changes:

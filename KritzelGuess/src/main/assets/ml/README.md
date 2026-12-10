@@ -47,7 +47,7 @@ Run `BundledRecognitionTest`, `FamilyRecognitionTest`, `LocalizationTest` and `u
 
 Connected tests may remove the QA app after completion. The test also writes the complete report as checksummed chunks to its captured log. Run `python3 tools/expansion/read_family_android.py --results <connected-test-results-directory>` afterward to preserve the verified device reports in the family dataset. Use an isolated QA package for local device tests when another debug signing key is already installed; no production app data needs to be removed.
 
-For example, select one test device with `ANDROID_SERIAL=<test-device>` and pass `-PisolatedGameTest=true -PqaApplicationIdSuffix=.familyqa` to Gradle. The default isolated suffix remains `.qa`. Isolated results are written under `build/game-qa/KritzelGuess/outputs/androidTest-results/connected/debug`.
+For example, select one test device with `ANDROID_SERIAL=<test-device>` and pass `-PisolatedGameTest=true -PqaApplicationIdSuffix=.family.qa` to Gradle. The default isolated suffix remains `.qa`. Isolated results are written under `build/game-qa/KritzelGuess/outputs/androidTest-results/connected/debug`.
 
 | File | SHA-256 |
 | --- | --- |

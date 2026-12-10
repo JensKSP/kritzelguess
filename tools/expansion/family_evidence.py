@@ -17,7 +17,7 @@ from collections import Counter
 import numpy as np
 from PIL import Image
 
-from family_catalog import DATA, MAIN, MODEL, check
+from family_catalog import DATA, MAIN, MODEL, check, write_text
 
 sys.path.insert(0, str(MAIN.parents[2] / "tools"))
 from evaluate_tinyclip import session
@@ -46,8 +46,8 @@ def write_csv(name, rows):
 
 def main():
     check()
-    selection = json.loads((DATA / "selection.json").read_text())
-    ids = (MODEL / "ids.txt").read_text().splitlines()
+    selection = json.loads((DATA / "selection.json").read_text(encoding="utf-8"))
+    ids = (MODEL / "ids.txt").read_text(encoding="utf-8").splitlines()
     positions = {key: i for i, key in enumerate(ids)}
     head = np.fromfile(MODEL / "text-vectors.bin", "<f4").reshape(950, 384)
     model = session(MODEL / "vision.onnx")
@@ -107,7 +107,7 @@ def main():
         for row in selection["replacements"]
     ])
     report = {
-        "bundle": json.loads((MODEL / "manifest.json").read_text()),
+        "bundle": json.loads((MODEL / "manifest.json").read_text(encoding="utf-8")),
         "reference_histogram": dict(sorted(histogram.items())),
         "fresh_reference_inferences": 950 + 19 * 9,
         "drawing_summary": summaries,
@@ -120,8 +120,8 @@ def main():
             "No age-specific recognition rate or timed child-play success rate has been established.",
         ],
     }
-    (DATA / "desktop-results.json").write_text(json.dumps(report, indent=2) + "\n")
-    (FIXTURES / "expected.json").write_text(json.dumps({
+    write_text(DATA / "desktop-results.json", json.dumps(report, indent=2) + "\n")
+    write_text(FIXTURES / "expected.json", json.dumps({
         "matrix_sha256": selection["matrix_sha256"],
         "encoder_sha256": selection["encoder_sha256"],
         "archive_sha256": report["evaluation_archive_sha256"],

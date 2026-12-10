@@ -319,7 +319,12 @@ android {
         debug {
             if (isolatedGameTest) {
                 // Keep another locally signed QA installation intact when choosing a separate test package.
-                applicationIdSuffix = providers.gradleProperty("qaApplicationIdSuffix").orElse(".qa").get()
+                applicationIdSuffix =
+                    providers.gradleProperty("qaApplicationIdSuffix").orElse(".qa").get().also {
+                        require(it.startsWith(".") && it.endsWith(".qa")) {
+                            "qaApplicationIdSuffix must start with '.' and end with '.qa' for isolated-test safety."
+                        }
+                    }
             }
         }
         release {

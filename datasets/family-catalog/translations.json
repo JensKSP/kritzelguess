@@ -207,5 +207,8 @@
     "values-ko": "타워 브리지",
     "values-fil": "Tower Bridge",
     "values-sv": "Tower Bridge"
+  },
+  "drum": {
+    "values-zh": "鼓"
   }
 }
