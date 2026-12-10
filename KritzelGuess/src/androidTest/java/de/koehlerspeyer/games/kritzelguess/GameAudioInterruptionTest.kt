@@ -8,6 +8,7 @@ package de.koehlerspeyer.games.kritzelguess
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
+import android.os.SystemClock
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import de.koehlerspeyer.games.kritzelguess.game.AppRoute
 import de.koehlerspeyer.games.kritzelguess.game.GamePhase
@@ -95,7 +96,12 @@ class GameAudioInterruptionTest {
                 assertEquals(AudioManager.AUDIOFOCUS_REQUEST_GRANTED, manager.requestAudioFocus(interruption))
             }
             compose.waitUntil(5_000) { music?.currentLoopResource == null }
-            compose.runOnIdle { manager.abandonAudioFocusRequest(interruption) }
+            compose.runOnIdle {
+                // The game clock keeps publishing state while another app temporarily owns focus.
+                music?.update(GameState(isPaused = false), enabled = true)
+                assertNull(music?.currentLoopResource)
+                manager.abandonAudioFocusRequest(interruption)
+            }
             compose.waitUntil(5_000) { music?.currentLoopResource == R.raw.menu_music }
         } finally {
             compose.runOnIdle {
@@ -121,11 +127,21 @@ class GameAudioInterruptionTest {
                 music = controller
                 controller.update(GameState(isPaused = false), enabled = true)
                 assertEquals(R.raw.menu_music, controller.currentLoopResource)
+                controller.wrongGuess()
                 assertEquals(AudioManager.AUDIOFOCUS_REQUEST_GRANTED, manager.requestAudioFocus(interruption))
             }
             compose.waitUntil(5_000) { music?.currentLoopResource == null }
+            // Let the pending tone's idle-focus callback run after the permanent loss.
+            val afterToneRelease = SystemClock.uptimeMillis() + 300
+            compose.waitUntil(5_000) { SystemClock.uptimeMillis() >= afterToneRelease }
             compose.runOnIdle {
                 manager.abandonAudioFocusRequest(interruption)
+                music?.update(GameState(isPaused = false), enabled = true)
+                assertNull(music?.currentLoopResource)
+                music?.update(GameState(isPaused = false), enabled = true, isLoopAllowed = false)
+                music?.update(GameState(isPaused = false), enabled = true)
+                assertNull(music?.currentLoopResource)
+                music?.update(GameState(isPaused = true), enabled = true)
                 music?.update(GameState(isPaused = false), enabled = true)
                 assertNull(music?.currentLoopResource)
                 music?.setForeground(false)

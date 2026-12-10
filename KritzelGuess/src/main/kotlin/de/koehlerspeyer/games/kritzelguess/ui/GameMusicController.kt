@@ -130,6 +130,7 @@ internal class GameMusicController(
 
     /** Visibility is independent of the shared network clock and stops audio immediately on pause. */
     fun setForeground(foreground: Boolean) {
+        if (foreground && !isForeground) focus.resetInterruption()
         isForeground = foreground
         if (!foreground) {
             desiredLoop = null
@@ -155,8 +156,13 @@ internal class GameMusicController(
         Handler(Looper.getMainLooper()).postDelayed({ releaseIdleFocus() }, WRONG_GUESS_DURATION_MS.toLong())
     }
 
+    private fun acquirePlaybackFocus(): Boolean {
+        if (isClosed || !isForeground) return false
+        return focus.acquire() && !focus.isPaused
+    }
+
     private fun playLoop(@RawRes resource: Int) {
-        if (isClosed || !isForeground || !focus.acquire()) return
+        if (!acquirePlaybackFocus()) return
         if (loopResource == resource && loop != null) return
         val position = resumeAt?.takeIf { it.first == resource }?.second
         resumeAt = null
@@ -173,7 +179,7 @@ internal class GameMusicController(
     }
 
     private fun playCue(@RawRes resource: Int) {
-        if (isClosed || !isForeground || !focus.acquire()) return
+        if (!acquirePlaybackFocus()) return
         stopCue()
         cue =
             create(resource).also { player ->
