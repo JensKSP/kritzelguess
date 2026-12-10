@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="age_check_title">생년월일을 입력하세요</string>
+    <string name="age_check_body">이 기기에서 한 번만 묻습니다. 생년월일은 저장되지 않습니다.</string>
+    <string name="age_check_continue">계속</string>
+    <string name="play_together_rules_title">함께 플레이 규칙</string>
+    <string name="play_together_rules_body">• 함께 있는 사람들과만 플레이하세요.\n• 실명 대신 닉네임을 사용하세요.\n• 부적절하거나 해로운 그림은 금지예요. 성적이거나 혐오를 담거나 폭력적이거나 남에게 상처를 주는 그림은 그리지 마세요.\n• 함께 플레이하는 모든 사람이 내 닉네임, 그림, 결과를 볼 수 있습니다.\n• 방장은 플레이어를 내보낼 수 있습니다. 누구나 다른 플레이어의 그림을 숨길 수 있습니다.</string>
+    <string name="play_together_rules_accept">동의합니다</string>
+    <string name="feature_unavailable_title">이 기기에서는 사용할 수 없음</string>
+    <string name="feature_unavailable_body">이 기기에서는 함께 플레이와 그림 공유를 사용할 수 없습니다. 점수 챌린지와 All you can draw는 평소처럼 플레이할 수 있습니다.</string>
+    <string name="multiplayer_replay_hide">%1$s의 그림 숨기기</string>
+    <string name="multiplayer_replay_show">%1$s의 그림 보기</string>
+    <string name="multiplayer_replay_hidden">숨긴 그림</string>
+</resources>

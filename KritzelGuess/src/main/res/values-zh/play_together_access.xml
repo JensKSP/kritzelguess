@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="age_check_title">请输入你的出生日期</string>
+    <string name="age_check_body">本设备只询问一次，不会保存你的出生日期。</string>
+    <string name="age_check_continue">继续</string>
+    <string name="play_together_rules_title">“一起玩”规则</string>
+    <string name="play_together_rules_body">• 只和在你身边的人一起玩。\n• 使用昵称，不要用真实姓名。\n• 禁止不当或伤人的画：不画色情、仇恨、暴力或故意伤害他人的内容。\n• 和你一起玩的每个人都能看到你的昵称、画作和结果。\n• 房主可以移除玩家。任何人都可以隐藏其他玩家的画作。</string>
+    <string name="play_together_rules_accept">我同意</string>
+    <string name="feature_unavailable_title">此设备不可用</string>
+    <string name="feature_unavailable_body">此设备无法使用“一起玩”和分享画作。积分挑战和 All you can draw 照常可玩。</string>
+    <string name="multiplayer_replay_hide">隐藏 %1$s 的画作</string>
+    <string name="multiplayer_replay_show">显示 %1$s 的画作</string>
+    <string name="multiplayer_replay_hidden">画作已隐藏</string>
+</resources>

@@ -10,6 +10,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -20,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -33,6 +35,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,6 +48,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import de.koehlerspeyer.games.kritzelguess.R
+import de.koehlerspeyer.games.kritzelguess.drawing.DrawingSnapshot
 import de.koehlerspeyer.games.kritzelguess.game.GameState
 import de.koehlerspeyer.games.kritzelguess.game.RoundOutcome
 import de.koehlerspeyer.games.kritzelguess.game.RoundResult
@@ -61,12 +65,14 @@ internal fun RoundResultContent(
     state: GameState,
     autoAdvanceSeconds: Int,
     actions: RoundResultActions,
+    drawing: () -> DrawingSnapshot,
 ) {
     val result = state.roundResults.last()
     val isRecognized = result.outcome == RoundOutcome.RECOGNIZED
     val isAutoAdvanceAvailable = isRecognized && !state.areAllTurnsFinished && autoAdvanceSeconds > 0
-    var isAutoAdvance by remember(result, autoAdvanceSeconds) { mutableStateOf(isAutoAdvanceAvailable) }
-    var secondsLeft by remember(result, autoAdvanceSeconds) { mutableIntStateOf(autoAdvanceSeconds) }
+    // Saved, so a share cancelled before the Activity is recreated does not restart the countdown.
+    var isAutoAdvance by rememberSaveable(result, autoAdvanceSeconds) { mutableStateOf(isAutoAdvanceAvailable) }
+    var secondsLeft by rememberSaveable(result, autoAdvanceSeconds) { mutableIntStateOf(autoAdvanceSeconds) }
     var isShown by remember(result) { mutableStateOf(false) }
     LaunchedEffect(result) { isShown = true }
     LaunchedEffect(result, isAutoAdvance) {
@@ -79,6 +85,14 @@ internal fun RoundResultContent(
         }
     }
     val scale by animateFloatAsState(if (isShown) 1f else .85f, spring(), label = "success")
+    val share = rememberRoundShare(state = state, result = result, drawing = drawing)
+    // The share sheet takes a while, so the next round must not start behind it.
+    val onShare = {
+        isAutoAdvance = false
+        share.request()
+    }
+    // One dialog at a time: the age check never ends up below this card, also after the Activity is recreated.
+    if (share.isPending) return
     Dialog(onDismissRequest = actions.onExit) {
         Surface(
             shape = RoundedCornerShape(28.dp),
@@ -101,20 +115,12 @@ internal fun RoundResultContent(
                     ) {
                         RoundResultTitle(state, result, isShortWindow)
                         RoundResultScore(state, result)
-                        if (isAutoAdvance) {
-                            Text(
-                                stringResource(R.string.auto_advance_countdown, secondsLeft),
-                                style = MaterialTheme.typography.titleMedium,
-                                modifier = Modifier.testTag("auto_advance_countdown"),
-                            )
-                            TextButton(
-                                onClick = { isAutoAdvance = false },
-                                modifier = Modifier.testTag("cancel_auto_advance"),
-                            ) {
-                                Text(stringResource(R.string.cancel_auto_advance))
-                            }
-                        }
-                        RoundResultNavigation(state = state, onNext = actions.onNext, onHistory = actions.onHistory)
+                        if (isAutoAdvance) AutoAdvanceCountdown(secondsLeft) { isAutoAdvance = false }
+                        RoundResultNavigation(
+                            state = state,
+                            actions = actions,
+                            onShare = onShare.takeIf { share.isOffered },
+                        )
                     }
                 }
             }
@@ -197,12 +203,32 @@ private fun RoundResultScore(state: GameState, result: RoundResult) {
 }
 
 @Composable
-private fun RoundResultNavigation(state: GameState, onNext: () -> Unit, onHistory: () -> Unit) {
-    TextButton(onClick = onHistory, modifier = Modifier.testTag("result_history")) {
-        Text(stringResource(R.string.guess_history))
+private fun AutoAdvanceCountdown(secondsLeft: Int, onCancel: () -> Unit) {
+    Text(
+        stringResource(R.string.auto_advance_countdown, secondsLeft),
+        style = MaterialTheme.typography.titleMedium,
+        modifier = Modifier.testTag("auto_advance_countdown"),
+    )
+    TextButton(onClick = onCancel, modifier = Modifier.testTag("cancel_auto_advance")) {
+        Text(stringResource(R.string.cancel_auto_advance))
+    }
+}
+
+@Composable
+private fun RoundResultNavigation(state: GameState, actions: RoundResultActions, onShare: (() -> Unit)?) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
+        TextButton(onClick = actions.onHistory, modifier = Modifier.testTag("result_history")) {
+            Text(stringResource(R.string.guess_history))
+        }
+        if (onShare != null) {
+            TextButton(onClick = onShare, modifier = Modifier.testTag("share_drawing")) {
+                Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(18.dp))
+                Text(stringResource(R.string.share_drawing), Modifier.padding(start = 6.dp))
+            }
+        }
     }
     Button(
-        onClick = onNext,
+        onClick = actions.onNext,
         modifier =
             Modifier.fillMaxWidth()
                 .heightIn(min = 52.dp)

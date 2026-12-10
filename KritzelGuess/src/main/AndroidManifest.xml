@@ -41,6 +41,16 @@ See LICENSE in the project root for the full license text.
         android:theme="@style/Theme.KritzelGuess">
         <!-- Inference has no analytics; prevent the SDK telemetry initializer from starting. -->
         <provider android:name="ai.onnxruntime.TelemetryInitializer" tools:node="remove" />
+        <!-- Lends one shared drawing to the app the player picks; nothing else is readable. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.share"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/share_paths" />
+        </provider>
         <service
             android:name=".multiplayer.NearbySessionService"
             android:exported="false"

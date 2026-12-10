@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="share_drawing">分享画作</string>
+    <string name="share_message">我在 KritzelGuess 里画的画</string>
+    <string name="share_recognized_in">%1$s 内猜中</string>
+    <string name="share_not_recognized">没有猜中</string>
+    <string name="share_last_guess">应用猜的是：%1$s</string>
+</resources>

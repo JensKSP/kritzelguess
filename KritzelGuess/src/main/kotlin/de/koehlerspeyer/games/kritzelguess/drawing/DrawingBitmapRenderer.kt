@@ -11,6 +11,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import androidx.core.graphics.createBitmap
+import androidx.core.graphics.withSave
 
 internal object DrawingBitmapRenderer {
     const val SIZE = 512
@@ -47,11 +48,22 @@ internal object DrawingBitmapRenderer {
         return bitmap
     }
 
-    private fun drawStroke(canvas: Canvas, points: List<StrokePoint>, width: Float) {
+    /** Draws the strokes framed as on the drawing canvas into a [size] square at the canvas origin. */
+    fun drawInto(canvas: Canvas, snapshot: DrawingSnapshot, size: Float, color: Int) {
+        val bounds = drawingBounds { block -> snapshot.strokes.forEach { block(it.points, it.width) } }
+        val side = maxOf(a = bounds.width, b = bounds.height)
+        canvas.withSave {
+            scale(size / side, size / side)
+            translate((side - bounds.width) / 2 - bounds.left, (side - bounds.height) / 2 - bounds.top)
+            snapshot.strokes.forEach { drawStroke(canvas = this, points = it.points, width = it.width, ink = color) }
+        }
+    }
+
+    private fun drawStroke(canvas: Canvas, points: List<StrokePoint>, width: Float, ink: Int = Color.BLACK) {
         if (points.isEmpty()) return
         val paint =
             Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = Color.BLACK
+                color = ink
                 strokeWidth = width
                 strokeCap = Paint.Cap.ROUND
                 strokeJoin = Paint.Join.ROUND

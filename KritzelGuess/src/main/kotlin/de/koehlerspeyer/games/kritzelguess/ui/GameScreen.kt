@@ -69,6 +69,7 @@ internal fun GameScreen(
                     onExit = navigation.onExit,
                     onHistory = { isHistoryOpen = true },
                 ),
+            drawing = viewModel.document::snapshot,
         )
     }
     if (isHistoryOpen) {

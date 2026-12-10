@@ -10,6 +10,7 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -77,13 +78,16 @@ internal fun MultiplayerRoute(
         if (isGranted && !arePermissionsGranted) controller.open()
         arePermissionsGranted = isGranted
     }
-    MultiplayerRouteContent(
-        controller = controller,
-        arePermissionsGranted = arePermissionsGranted,
-        onRequest = { request.launch(NearbyPermissions.required()) },
-        onLeave = leave,
-        isLeaveConfirming = leaveConfirmation.value,
-    )
+    val hiddenReplays = rememberHiddenReplays(lobby.selfId)
+    CompositionLocalProvider(LocalHiddenReplays provides hiddenReplays) {
+        MultiplayerRouteContent(
+            controller = controller,
+            arePermissionsGranted = arePermissionsGranted,
+            onRequest = { request.launch(NearbyPermissions.required()) },
+            onLeave = leave,
+            isLeaveConfirming = leaveConfirmation.value,
+        )
+    }
     lobby.verification?.let { JoinRequestDialog(it, controller.session::confirmConnection) }
     lobby.notice?.let { NoticeDialog(it, controller.session::dismissNotice) }
 }

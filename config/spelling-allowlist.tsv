@@ -223,3 +223,8 @@ sv	HUNSPELL_RULE	Wi-Fi-enheter	mp_help_permissions
 sv	HUNSPELL_RULE	Play-tjänster	mp_help_permissions
 es	MORFOLOGIK_RULE_ES	12L	*
 sv	HUNSPELL_RULE	12L	*
+es	DE_TILDE	de	multiplayer_replay_hide
+es	DE_TILDE	de	multiplayer_replay_show
+sv	HUNSPELL_RULE	can	feature_unavailable_body
+sv	HUNSPELL_RULE	draw	feature_unavailable_body
+sv	HUNSPELL_RULE	you	feature_unavailable_body
