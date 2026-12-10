@@ -19,6 +19,7 @@ import de.koehlerspeyer.games.kritzelguess.ui.AudioFocusOwner
 import de.koehlerspeyer.games.kritzelguess.ui.FocusChange
 import de.koehlerspeyer.games.kritzelguess.ui.GameMusicController
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -76,8 +77,11 @@ class GameAudioInterruptionTest {
         }
     }
 
-    @Test
-    fun transientAudioFocus() {
+    @Test fun transientTickResumesMusic() = verifyTransientUpdates(isBeepPending = false)
+
+    @Test fun transientBeepResumesMusic() = verifyTransientUpdates(isBeepPending = true)
+
+    private fun verifyTransientUpdates(isBeepPending: Boolean) {
         val manager = compose.activity.getSystemService(AudioManager::class.java)
         val interruption =
             AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
@@ -85,27 +89,38 @@ class GameAudioInterruptionTest {
                     AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE).build(),
                 )
                 .build()
+        val drawing = GameState(route = AppRoute.Game, phase = GamePhase.Drawing, isPaused = false)
         var music: GameMusicController? = null
+        var cleanupAfter = 0L
         try {
             compose.runOnIdle {
                 // Closed on main in finally, after asynchronous platform focus callbacks finish.
                 @Suppress("MissingUseCall") val controller = GameMusicController(compose.activity)
                 music = controller
-                controller.update(GameState(isPaused = false), enabled = true)
-                assertEquals(R.raw.menu_music, controller.currentLoopResource)
-                controller.wrongGuess()
+                controller.update(drawing, enabled = true)
+                assertEquals(R.raw.gameplay_music, controller.currentLoopResource)
+                assertTrue(controller.isLoopPlaying)
+                if (isBeepPending) {
+                    controller.wrongGuess()
+                    cleanupAfter = SystemClock.elapsedRealtime() + 500
+                }
                 assertEquals(AudioManager.AUDIOFOCUS_REQUEST_GRANTED, manager.requestAudioFocus(interruption))
             }
             compose.waitUntil(5_000) { music?.currentLoopResource == null }
-            val afterToneRelease = SystemClock.uptimeMillis() + 300
-            compose.waitUntil(5_000) { SystemClock.uptimeMillis() >= afterToneRelease }
+            // Exercise the scheduled beep cleanup while the transient interruption still owns focus.
+            if (isBeepPending) compose.waitUntil(5_000) { SystemClock.elapsedRealtime() >= cleanupAfter }
             compose.runOnIdle {
-                // The game clock keeps publishing state while another app temporarily owns focus.
-                music?.update(GameState(isPaused = false), enabled = true)
-                assertNull(music?.currentLoopResource)
+                val controller = requireNotNull(music)
+                controller.update(drawing.copy(elapsedMilliseconds = 1_000), enabled = true)
+                assertNull(controller.currentLoopResource)
+                assertFalse(controller.isLoopPlaying)
+                controller.announceConnectionDefeat("during-call", enabled = true)
+                assertNull(controller.currentCueResource)
+                controller.update(drawing.copy(elapsedMilliseconds = 2_000), enabled = true)
                 manager.abandonAudioFocusRequest(interruption)
             }
-            compose.waitUntil(5_000) { music?.currentLoopResource == R.raw.menu_music }
+            compose.waitUntil(5_000) { music?.currentLoopResource == R.raw.gameplay_music }
+            compose.runOnIdle { assertTrue(requireNotNull(music).isLoopPlaying) }
         } finally {
             compose.runOnIdle {
                 manager.abandonAudioFocusRequest(interruption)

@@ -63,6 +63,9 @@ internal class GameMusicController(
     internal val currentLoopPositionMs: Int?
         get() = loop?.currentPosition
 
+    internal val isLoopPlaying: Boolean
+        get() = loop?.isPlaying == true
+
     internal val currentCueResource: Int?
         get() = cueResource
 
@@ -178,7 +181,7 @@ internal class GameMusicController(
                 player.isLooping = true
                 player.setVolume(AMBIENT_VOLUME, AMBIENT_VOLUME)
                 if (position != null) player.seekTo(position)
-                if (!focus.isPaused) player.start()
+                player.start()
             }
     }
 
