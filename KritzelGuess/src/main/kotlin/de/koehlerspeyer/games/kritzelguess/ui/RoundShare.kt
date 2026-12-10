@@ -38,8 +38,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Shares this round's drawing as a picture. It is not offered when the age check failed on this device, when there is
- * no ink to show or for a simulated demo round. Only the player's own drawing is ever shared.
+ * Shares this round's drawing as a picture after checking eligibility. The button is hidden when there is no ink or for
+ * a simulated demo round. Only the player's own drawing is ever shared.
  */
 @Composable
 internal fun rememberRoundShare(state: GameState, result: RoundResult, drawing: () -> DrawingSnapshot): FeatureGate {

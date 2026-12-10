@@ -7,25 +7,16 @@ package de.koehlerspeyer.games.kritzelguess.data
 
 import android.content.Context
 import androidx.core.content.edit
-import java.time.LocalDate
-import java.time.Period
 
-/** Outcome of the one-time neutral age check. The date of birth itself is never stored. */
+/** Outcome of the neutral manual age check. The entered age itself is never stored. */
 internal enum class PlayTogetherAccess {
     UNCHECKED,
     ALLOWED,
     UNAVAILABLE,
 }
 
-/**
- * Play together runs Google Nearby and Bluetooth, and sharing sends drawings to other apps. Google Play's Families
- * policy keeps such SDKs and social features away from children, so both stay behind this age. Never show it in the age
- * check itself: a neutral age screen must not tell players which answer unlocks a feature.
- */
+/** App minimum age for Nearby and sharing. The manual age question does not advertise an unlocking answer. */
 internal const val PLAY_TOGETHER_MINIMUM_AGE = 16
-
-internal fun isPlayTogetherAge(birth: LocalDate, today: LocalDate): Boolean =
-    !birth.isAfter(today) && Period.between(birth, today).years >= PLAY_TOGETHER_MINIMUM_AGE
 
 internal class PlayTogetherAccessRepository(context: Context) {
     private val preferences = context.applicationContext.getSharedPreferences(PREFERENCES, 0)
@@ -42,6 +33,12 @@ internal class PlayTogetherAccessRepository(context: Context) {
         preferences.edit(commit = true) { putString(KEY_ACCESS, if (isAllowed) VALUE_ALLOWED else VALUE_UNAVAILABLE) }
     }
 
+    fun isGoogleBlocked(): Boolean = preferences.getBoolean(KEY_GOOGLE_BLOCKED, false)
+
+    fun saveGoogleBlock(isBlocked: Boolean) {
+        preferences.edit(commit = true) { putBoolean(KEY_GOOGLE_BLOCKED, isBlocked) }
+    }
+
     fun isRulesAccepted(): Boolean = preferences.getInt(KEY_RULES, 0) >= RULES_VERSION
 
     fun acceptRules() {
@@ -52,10 +49,11 @@ internal class PlayTogetherAccessRepository(context: Context) {
         const val PREFERENCES = "play_together"
         private const val KEY_ACCESS = "age_check"
         private const val KEY_RULES = "rules_version"
+        private const val KEY_GOOGLE_BLOCKED = "google_blocked"
         private const val VALUE_ALLOWED = "allowed"
         private const val VALUE_UNAVAILABLE = "unavailable"
 
-        // Raise when the Play together rules change, so every player accepts the new rules once.
+        // Existing acceptance stays valid across wording updates; never ask again for a new round or app launch.
         private const val RULES_VERSION = 1
     }
 }

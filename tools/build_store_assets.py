@@ -190,7 +190,8 @@ a{color:#0b62ad}
 <h2>Official Google information</h2>
 <p>For details of Google's own services, see
 <a href="https://developers.google.com/nearby/connections/overview#data_collection">Nearby data collection</a>,
-<a href="https://support.google.com/accounts/answer/6078260?hl=en">Usage and diagnostics controls</a>, and
+<a href="https://support.google.com/accounts/answer/6078260?hl=en">Usage and diagnostics controls</a>,
+<a href="https://developer.android.com/google/play/age-signals/overview#data-safety">Play Age Signals</a>, and
 <a href="https://policies.google.com/privacy?hl=en">Google's Privacy Policy</a>.
 These references supplement the KritzelGuess processing notice above.
 Opening an external link loads that provider's website in your browser.</p>

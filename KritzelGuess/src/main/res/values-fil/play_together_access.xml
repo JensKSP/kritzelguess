@@ -2,15 +2,22 @@
 <!-- Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
 SPDX-License-Identifier: MIT -->
 <resources>
-    <string name="age_check_title">Ilagay ang petsa ng iyong kapanganakan</string>
-    <string name="age_check_body">Isang beses lang namin itong itatanong sa device na ito. Hindi sine-save ang petsa ng iyong kapanganakan.</string>
+    <string name="age_check_title">Ilang taon ka na?</string>
+    <string name="age_check_body">Itinatala lang namin kung magagamit ang mga tampok na ito. Hindi itinatala ang edad mo.</string>
     <string name="age_check_continue">Magpatuloy</string>
     <string name="play_together_rules_title">Mga patakaran sa Maglaro nang sama-sama</string>
-    <string name="play_together_rules_body">• Makipaglaro lang sa mga taong kasama mo.\n• Gumamit ng palayaw, hindi ang tunay mong pangalan.\n• Bawal ang hindi angkop o nakakasakit na guhit: walang sekswal, mapoot, marahas, o sinadyang manakit.\n• Makikita ng lahat ng kalaro mo ang iyong palayaw, mga guhit at mga resulta.\n• Puwedeng mag-alis ng manlalaro ang host. Puwedeng itago ng sinuman ang mga guhit ng ibang manlalaro.</string>
+    <string name="play_together_rules_body">• Makipaglaro lang sa mga taong kasama mo.\n• Gumamit ng palayaw, hindi ang tunay mong pangalan.\n• Huwag gumuhit ng hindi angkop o anumang hindi komportable para sa iba.\n• Makikita ng lahat ng kalaro mo ang iyong palayaw, mga guhit at mga resulta.\n• Puwedeng mag-alis ng manlalaro ang host. Puwedeng itago ng sinuman ang mga guhit ng ibang manlalaro.</string>
     <string name="play_together_rules_accept">Sumasang-ayon ako</string>
     <string name="feature_unavailable_title">Hindi magagamit sa device na ito</string>
     <string name="feature_unavailable_body">Hindi magagamit sa device na ito ang Maglaro nang sama-sama at ang pagbabahagi ng mga guhit. Gumagana pa rin gaya ng dati ang Hamon sa Puntos at All you can draw.</string>
     <string name="multiplayer_replay_hide">Itago ang mga guhit ni %1$s</string>
     <string name="multiplayer_replay_show">Ipakita ang mga guhit ni %1$s</string>
     <string name="multiplayer_replay_hidden">Nakatago ang mga guhit</string>
+    <string name="age_check_age">Edad</string>
+    <string name="age_check_status_title">Pagsusuri ng edad</string>
+    <string name="age_check_checking">Sinusuri ang edad mo gamit ang Google Play…</string>
+    <string name="age_check_verify_play">Suriin ang pagkumpirma ng edad at mga setting ng pagbabahagi ng edad sa Google Play o Family Link, pagkatapos ay subukan muli.</string>
+    <string name="age_check_parent_approval">Hilingin sa magulang o tagapag-alaga mo na suriin ang pahintulot sa Google Play.</string>
+    <string name="age_check_retry_body">Hindi masuri ang edad sa ngayon. Subukan muli mamaya.</string>
+    <string name="age_check_retry">Subukan muli</string>
 </resources>

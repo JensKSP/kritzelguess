@@ -5,6 +5,8 @@
  */
 package de.koehlerspeyer.games.kritzelguess.ui
 
+import android.graphics.Bitmap
+import android.os.SystemClock
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
@@ -13,7 +15,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
-import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -26,15 +28,16 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import de.koehlerspeyer.games.kritzelguess.PlayTogetherAccessRule
 import de.koehlerspeyer.games.kritzelguess.R
+import de.koehlerspeyer.games.kritzelguess.data.AgeCheckDecision
+import de.koehlerspeyer.games.kritzelguess.data.AgeChecker
+import de.koehlerspeyer.games.kritzelguess.data.PlayTogetherAccessRepository
 import de.koehlerspeyer.games.kritzelguess.game.GamePhase
 import de.koehlerspeyer.games.kritzelguess.game.GameState
 import de.koehlerspeyer.games.kritzelguess.game.RoundOutcome
 import de.koehlerspeyer.games.kritzelguess.game.RoundResult
 import de.koehlerspeyer.games.kritzelguess.ui.theme.KritzelGuessTheme
-import java.text.DateFormat
-import java.text.SimpleDateFormat
-import java.time.LocalDate
-import java.util.Locale
+import java.io.File
+import kotlinx.coroutines.awaitCancellation
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -47,19 +50,24 @@ import org.junit.runner.RunWith
 class PlayTogetherGateTest {
     private val compose = createComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(PlayTogetherAccessRule(isAllowed = null)).around(compose)
+    private val gateRestoration = StateRestorationTester(compose)
     private var opened = 0
     private lateinit var gate: FeatureGate
     private val context
         get() = InstrumentationRegistry.getInstrumentation().targetContext
 
+    private val manualAgeChecker = AgeChecker { _, _ -> AgeCheckDecision.MANUAL_AGE }
+
     @Test
     fun adultAcceptsRulesOnce() {
         show(GatedFeature.PLAY_TOGETHER)
         request()
-        enterBirthDate(LocalDate.of(2000, 1, 1))
+        enterAge(30)
         compose.onNodeWithTag("play_together_rules").assertIsDisplayed()
+        captureAgeScreen("rules")
         compose.onNodeWithTag("play_together_rules_accept").performClick()
         compose.runOnIdle { assertEquals(1, opened) }
+        gateRestoration.emulateSavedInstanceStateRestore()
         request()
         compose.onNodeWithTag("age_check").assertDoesNotExist()
         compose.onNodeWithTag("play_together_rules").assertDoesNotExist()
@@ -70,11 +78,11 @@ class PlayTogetherGateTest {
     fun youngerPlayerStaysLocked() {
         show(GatedFeature.PLAY_TOGETHER)
         request()
-        enterBirthDate(LocalDate.now().minusYears(10).withDayOfYear(1))
+        enterAge(10)
         compose.onNodeWithTag("feature_unavailable").assertIsDisplayed()
         compose.runOnIdle {
             assertEquals(0, opened)
-            assertFalse(gate.isOffered)
+            assertTrue(gate.isOffered)
         }
         compose.onNodeWithText(context.getString(R.string.close)).performClick()
         request()
@@ -89,13 +97,15 @@ class PlayTogetherGateTest {
         val restoration = StateRestorationTester(compose)
         compose.mainClock.autoAdvance = false
         restoration.setContent {
-            KritzelGuessTheme {
-                RoundResultContent(
-                    state = SHAREABLE_ROUND,
-                    autoAdvanceSeconds = 3,
-                    actions = RoundResultActions(onNext = { advances++ }, onExit = {}, onHistory = {}),
-                    drawing = { INKED_DRAWING },
-                )
+            CompositionLocalProvider(LocalAgeChecker provides manualAgeChecker) {
+                KritzelGuessTheme {
+                    RoundResultContent(
+                        state = SHAREABLE_ROUND,
+                        autoAdvanceSeconds = 3,
+                        actions = RoundResultActions(onNext = { advances++ }, onExit = {}, onHistory = {}),
+                        drawing = { INKED_DRAWING },
+                    )
+                }
             }
         }
         compose.mainClock.advanceTimeByFrame()
@@ -105,10 +115,10 @@ class PlayTogetherGateTest {
         // The restore needs frames to tear the content down and rebuild it.
         compose.mainClock.autoAdvance = true
         restoration.emulateSavedInstanceStateRestore()
-        // The pending age check comes back and the cancelled countdown does not restart behind it.
+        // Restoring requires a fresh check; the cancelled countdown does not restart behind it.
         compose.mainClock.advanceTimeBy(5000)
         compose.waitForIdle()
-        compose.onNodeWithTag("age_check").assertExists()
+        compose.onNodeWithTag("age_status_retry").assertExists()
         compose.runOnIdle { assertEquals(0, advances) }
     }
 
@@ -116,7 +126,7 @@ class PlayTogetherGateTest {
     fun sharingSkipsRules() {
         show(GatedFeature.SHARING)
         request()
-        enterBirthDate(LocalDate.of(1990, 1, 1))
+        enterAge(35)
         compose.onNodeWithTag("play_together_rules").assertDoesNotExist()
         compose.runOnIdle {
             assertEquals(1, opened)
@@ -150,34 +160,134 @@ class PlayTogetherGateTest {
         compose.onNodeWithTag("replay_bo").assertIsDisplayed()
     }
 
-    private fun show(feature: GatedFeature) {
-        compose.setContent { KritzelGuessTheme { gate = rememberFeatureGate(feature) { opened++ } } }
+    @Test
+    fun googleApprovalSkipsAgeEntry() {
+        show(GatedFeature.PLAY_TOGETHER, AgeChecker { _, _ -> AgeCheckDecision.ALLOWED })
+        request()
+        compose.onNodeWithTag("age_check").assertDoesNotExist()
+        compose.onNodeWithTag("play_together_rules").assertIsDisplayed()
+        compose.onNodeWithTag("play_together_rules_accept").performClick()
+        gateRestoration.emulateSavedInstanceStateRestore()
+        request()
+        compose.onNodeWithTag("play_together_rules").assertDoesNotExist()
+        compose.runOnIdle { assertEquals(2, opened) }
+    }
+
+    @Test
+    fun parentBlockPreventsManualRetry() {
+        var decision = AgeCheckDecision.PARENT_APPROVAL
+        val requests = mutableListOf<Boolean>()
+        val repository = PlayTogetherAccessRepository(context)
+        repository.saveAgeCheck(isAllowed = true)
+        show(
+            GatedFeature.PLAY_TOGETHER,
+            AgeChecker { _, sharing ->
+                requests.add(sharing)
+                decision
+            },
+        )
+        request()
+        compose.onNodeWithTag("age_status_parent_approval").assertIsDisplayed()
+        decision = AgeCheckDecision.MANUAL_AGE
+        compose.onNodeWithTag("age_check_retry").performClick()
+        compose.onNodeWithTag("age_check").assertDoesNotExist()
+        compose.onNodeWithTag("age_status_verify_play").assertIsDisplayed()
+        compose.runOnIdle {
+            assertEquals(0, opened)
+            assertEquals(listOf(false, true), requests)
+        }
+        decision = AgeCheckDecision.ALLOWED
+        compose.onNodeWithTag("age_check_retry").performClick()
+        compose.onNodeWithTag("play_together_rules").assertIsDisplayed()
+        compose.runOnIdle { assertFalse(repository.isGoogleBlocked()) }
+    }
+
+    @Test
+    fun interruptedCheckNeedsNewTap() {
+        var calls = 0
+        show(
+            GatedFeature.SHARING,
+            AgeChecker { _, _ ->
+                calls++
+                awaitCancellation()
+            },
+        )
+        request()
+        compose.onNodeWithTag("age_status_checking").assertIsDisplayed()
+        gateRestoration.emulateSavedInstanceStateRestore()
+        compose.onNodeWithTag("age_status_retry").assertIsDisplayed()
+        compose.runOnIdle { assertEquals(1, calls) }
+        compose.onNodeWithTag("age_check_retry").performClick()
+        compose.onNodeWithTag("age_status_checking").assertIsDisplayed()
+        compose.runOnIdle { assertEquals(2, calls) }
+    }
+
+    @Test
+    fun enteredAgeIsNotSaved() {
+        show(GatedFeature.SHARING)
+        request()
+        compose.onNodeWithTag("age_check_age").performTextInput("17")
+        compose.onNodeWithTag("age_check_confirm").assertIsEnabled()
+        gateRestoration.emulateSavedInstanceStateRestore()
+        compose.onNodeWithTag("age_status_retry").assertIsDisplayed()
+        compose.onNodeWithTag("age_check_retry").performClick()
+        compose.onNodeWithTag("age_check").assertIsDisplayed()
+        compose.onNodeWithTag("age_check_confirm").assertIsNotEnabled()
+        compose.runOnIdle { assertEquals(0, opened) }
+    }
+
+    @Test
+    fun googleCanUpdateCachedDenial() {
+        val repository = PlayTogetherAccessRepository(context)
+        repository.saveAgeCheck(isAllowed = false)
+        show(GatedFeature.SHARING, AgeChecker { _, _ -> AgeCheckDecision.ALLOWED })
+        request()
+        compose.onNodeWithTag("age_check").assertDoesNotExist()
+        compose.runOnIdle { assertEquals(1, opened) }
+    }
+
+    @Test
+    fun manualAnswerChecksNewBlock() {
+        show(GatedFeature.SHARING)
+        request()
+        compose.onNodeWithTag("age_check_age").performTextInput("30")
+        PlayTogetherAccessRepository(context).saveGoogleBlock(isBlocked = true)
+        compose.onNodeWithTag("age_check_confirm").performClick()
+        compose.onNodeWithTag("age_status_verify_play").assertIsDisplayed()
+        compose.runOnIdle { assertEquals(0, opened) }
+    }
+
+    private fun show(feature: GatedFeature, checker: AgeChecker = manualAgeChecker) {
+        gateRestoration.setContent {
+            CompositionLocalProvider(LocalAgeChecker provides checker) {
+                KritzelGuessTheme { gate = rememberFeatureGate(feature) { opened++ } }
+            }
+        }
     }
 
     private fun request() {
         compose.runOnIdle { gate.request() }
     }
 
-    // Types the date the way the picker's input field expects it in the device locale.
-    private fun enterBirthDate(date: LocalDate) {
+    private fun captureAgeScreen(name: String) {
+        if (InstrumentationRegistry.getArguments().getString("captureAgeScreens") != "1") return
+        compose.waitForIdle()
+        SystemClock.sleep(350)
+        val bitmap = checkNotNull(InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot())
+        try {
+            val directory = File(context.filesDir, "age-screenshots").also { check(it.exists() || it.mkdirs()) }
+            File(directory, "$name.png").outputStream().use { output ->
+                check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, output))
+            }
+        } finally {
+            bitmap.recycle()
+        }
+    }
+
+    private fun enterAge(age: Int) {
         compose.onNodeWithTag("age_check").assertIsDisplayed()
-        val pattern =
-            (DateFormat.getDateInstance(DateFormat.SHORT, Locale.getDefault()) as SimpleDateFormat).toPattern()
-        val day = "%02d".format(Locale.ROOT, date.dayOfMonth)
-        val month = "%02d".format(Locale.ROOT, date.monthValue)
-        val fields =
-            pattern
-                .filter { it in "dMy" }
-                .toList()
-                .distinct()
-                .joinToString("") { field ->
-                    when (field) {
-                        'd' -> day
-                        'M' -> month
-                        else -> "%04d".format(Locale.ROOT, date.year)
-                    }
-                }
-        compose.onNode(hasSetTextAction()).performTextInput(fields)
+        captureAgeScreen("age-input")
+        compose.onNodeWithTag("age_check_age").performTextInput(age.toString())
         compose.onNodeWithTag("age_check_confirm").assertIsEnabled().performClick()
     }
 }

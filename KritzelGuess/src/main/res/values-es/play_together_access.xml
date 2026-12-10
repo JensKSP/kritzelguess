@@ -2,15 +2,22 @@
 <!-- Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
 SPDX-License-Identifier: MIT -->
 <resources>
-    <string name="age_check_title">Introduce tu fecha de nacimiento</string>
-    <string name="age_check_body">Lo preguntamos una sola vez en este dispositivo. Tu fecha de nacimiento no se guarda.</string>
+    <string name="age_check_title">¿Cuántos años tienes?</string>
+    <string name="age_check_body">Solo guardamos si estas funciones están disponibles. Tu edad no se guarda.</string>
     <string name="age_check_continue">Continuar</string>
     <string name="play_together_rules_title">Reglas de Jugar juntos</string>
-    <string name="play_together_rules_body">• Juega solo con personas que estén contigo.\n• Usa un apodo, no tu nombre real.\n• Nada de dibujos inapropiados o dañinos: nada sexual, de odio, violento ni hecho para herir a alguien.\n• Todas las personas con las que juegas ven tu apodo, tus dibujos y los resultados.\n• El anfitrión puede quitar jugadores. Cualquiera puede ocultar los dibujos de otro jugador.</string>
+    <string name="play_together_rules_body">• Juega solo con personas que estén contigo.\n• Usa un apodo, no tu nombre real.\n• No dibujes nada inapropiado ni que incomode a otras personas.\n• Todas las personas con las que juegas ven tu apodo, tus dibujos y los resultados.\n• El anfitrión puede quitar jugadores. Cualquiera puede ocultar los dibujos de otro jugador.</string>
     <string name="play_together_rules_accept">Acepto</string>
     <string name="feature_unavailable_title">No disponible en este dispositivo</string>
     <string name="feature_unavailable_body">Jugar juntos y compartir dibujos no están disponibles en este dispositivo. El Reto de puntos y All you can draw funcionan como siempre.</string>
     <string name="multiplayer_replay_hide">Ocultar dibujos de %1$s</string>
     <string name="multiplayer_replay_show">Mostrar dibujos de %1$s</string>
     <string name="multiplayer_replay_hidden">Dibujos ocultos</string>
+    <string name="age_check_age">Edad en años</string>
+    <string name="age_check_status_title">Comprobación de edad</string>
+    <string name="age_check_checking">Comprobando tu edad con Google Play…</string>
+    <string name="age_check_verify_play">Revisa la verificación de tu edad y los ajustes para compartirla en Google Play o Family Link y vuelve a intentarlo.</string>
+    <string name="age_check_parent_approval">Pide a tu madre, padre o tutor que revise la autorización en Google Play.</string>
+    <string name="age_check_retry_body">La comprobación de edad no está disponible ahora. Inténtalo más tarde.</string>
+    <string name="age_check_retry">Volver a intentar</string>
 </resources>

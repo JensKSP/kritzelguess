@@ -5,32 +5,57 @@
  */
 package de.koehlerspeyer.games.kritzelguess.data
 
-import java.time.LocalDate
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
+import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class PlayTogetherAgeTest {
-    private val today = LocalDate.of(2026, 12, 10)
-    private val minimumAgeBirthday = today.minusYears(PLAY_TOGETHER_MINIMUM_AGE.toLong())
-
     @Test
-    fun unlocksOnMinimumAgeBirthday() {
-        assertTrue(isPlayTogetherAge(birth = minimumAgeBirthday, today = today))
-        assertFalse(isPlayTogetherAge(birth = minimumAgeBirthday.plusDays(1), today = today))
+    fun knownBandsRespectMinimumAge() {
+        assertEquals(
+            AgeCheckDecision.UNDER_AGE,
+            decideAgeBand(lower = 13, upper = 15, isApprovalBlocked = false, isSharingRequired = false),
+        )
+        assertEquals(
+            AgeCheckDecision.ALLOWED,
+            decideAgeBand(lower = 16, upper = 17, isApprovalBlocked = false, isSharingRequired = false),
+        )
+        assertEquals(
+            AgeCheckDecision.ALLOWED,
+            decideAgeBand(lower = 18, upper = null, isApprovalBlocked = false, isSharingRequired = true),
+        )
     }
 
     @Test
-    fun leapDayBirthdaysUnlock() {
-        val leapBirthday = LocalDate.of(2008, 2, 29)
-        assertFalse(isPlayTogetherAge(birth = leapBirthday, today = LocalDate.of(2024, 2, 28)))
-        assertTrue(isPlayTogetherAge(birth = leapBirthday, today = LocalDate.of(2024, 2, 29)))
+    fun parentApprovalOverridesAge() {
+        assertEquals(
+            AgeCheckDecision.PARENT_APPROVAL,
+            decideAgeBand(lower = 18, upper = null, isApprovalBlocked = true, isSharingRequired = false),
+        )
     }
 
     @Test
-    fun rejectsChildrenAndFutureDates() {
-        assertFalse(isPlayTogetherAge(birth = today.minusYears(12), today = today))
-        assertFalse(isPlayTogetherAge(birth = today.plusDays(1), today = today))
-        assertTrue(isPlayTogetherAge(birth = today.minusYears(40), today = today))
+    fun unknownMandatoryAgeIsBlocked() {
+        assertEquals(
+            AgeCheckDecision.VERIFY_WITH_PLAY,
+            decideAgeBand(lower = null, upper = null, isApprovalBlocked = false, isSharingRequired = true),
+        )
+        assertEquals(
+            AgeCheckDecision.MANUAL_AGE,
+            decideAgeBand(lower = null, upper = null, isApprovalBlocked = false, isSharingRequired = false),
+        )
+    }
+
+    @Test
+    fun ambiguousAndInvalidBandsRetry() {
+        listOf(13 to 17, 15 to 13, -1 to 5, 130 to 140).forEach { (lower, upper) ->
+            assertEquals(
+                AgeCheckDecision.RETRY,
+                decideAgeBand(lower = lower, upper = upper, isApprovalBlocked = false, isSharingRequired = false),
+            )
+        }
+        assertEquals(
+            AgeCheckDecision.RETRY,
+            decideAgeBand(lower = null, upper = 15, isApprovalBlocked = false, isSharingRequired = false),
+        )
     }
 }

@@ -55,6 +55,7 @@ class StoreScreenshotCaptureTest {
         compose.waitUntil(LOAD_TIMEOUT_MS) {
             compose.onAllNodes(hasTestTag("play") and isEnabled()).fetchSemanticsNodes().isNotEmpty()
         }
+        compose.activity.useTestAgeChecker()
         assertFalse(game.state.value.isDemo)
         capture("01-home")
         click("play", scroll = true)

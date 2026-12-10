@@ -2,15 +2,22 @@
 <!-- Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
 SPDX-License-Identifier: MIT -->
 <resources>
-    <string name="age_check_title">Ange ditt födelsedatum</string>
-    <string name="age_check_body">Vi frågar bara en gång på den här enheten. Ditt födelsedatum sparas inte.</string>
+    <string name="age_check_title">Hur gammal är du?</string>
+    <string name="age_check_body">Vi sparar bara om de här funktionerna är tillgängliga. Din ålder sparas inte.</string>
     <string name="age_check_continue">Fortsätt</string>
     <string name="play_together_rules_title">Regler för Spela tillsammans</string>
-    <string name="play_together_rules_body">• Spela bara med personer som är med dig.\n• Använd ett smeknamn, inte ditt riktiga namn.\n• Inga olämpliga eller skadliga teckningar: inget sexuellt, hatiskt eller våldsamt och inget som är tänkt att såra någon.\n• Alla du spelar med ser ditt smeknamn, dina teckningar och resultaten.\n• Värden kan ta bort spelare. Alla kan dölja en annan spelares teckningar.</string>
+    <string name="play_together_rules_body">• Spela bara med personer som är med dig.\n• Använd ett smeknamn, inte ditt riktiga namn.\n• Rita inget olämpligt eller något som gör andra obekväma.\n• Alla du spelar med ser ditt smeknamn, dina teckningar och resultaten.\n• Värden kan ta bort spelare. Alla kan dölja en annan spelares teckningar.</string>
     <string name="play_together_rules_accept">Jag godkänner</string>
     <string name="feature_unavailable_title">Inte tillgängligt på den här enheten</string>
     <string name="feature_unavailable_body">Spela tillsammans och delning av teckningar är inte tillgängliga på den här enheten. Poängutmaning och All you can draw fungerar som vanligt.</string>
     <string name="multiplayer_replay_hide">Dölj teckningar av %1$s</string>
     <string name="multiplayer_replay_show">Visa teckningar av %1$s</string>
     <string name="multiplayer_replay_hidden">Teckningar dolda</string>
+    <string name="age_check_age">Ålder i år</string>
+    <string name="age_check_status_title">Ålderskontroll</string>
+    <string name="age_check_checking">Kontrollerar din ålder med Google Play…</string>
+    <string name="age_check_verify_play">Kontrollera åldersverifieringen och inställningarna för att dela din ålder i Google Play eller Family Link och försök sedan igen.</string>
+    <string name="age_check_parent_approval">Be din förälder eller vårdnadshavare kontrollera godkännandet i Google Play.</string>
+    <string name="age_check_retry_body">Ålderskontrollen är inte tillgänglig just nu. Försök igen senare.</string>
+    <string name="age_check_retry">Försök igen</string>
 </resources>

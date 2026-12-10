@@ -99,6 +99,7 @@ class LocalNetworkMultiplayerTest {
         compose.waitUntil(timeoutMillis = ACTIVITY_TIMEOUT_MS) {
             compose.onAllNodesWithTag("play_together").fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty()
         }
+        compose.activity.useTestAgeChecker()
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
             compose.activity.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         }

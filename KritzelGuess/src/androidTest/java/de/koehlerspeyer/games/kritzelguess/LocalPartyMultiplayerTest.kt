@@ -97,6 +97,7 @@ class LocalPartyMultiplayerTest {
         compose.waitUntil(timeoutMillis = ACTIVITY_WAIT_MS) {
             compose.onAllNodesWithTag("play_together").fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty()
         }
+        compose.activity.useTestAgeChecker()
         click("play_together")
         compose.waitForIdle()
         controller = ViewModelProvider(compose.activity).get("nearby-multiplayer", MultiplayerViewModel::class.java)
