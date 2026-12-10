@@ -2,6 +2,127 @@
 
 The current game uses ViTamin-S in Points challenge and All you can draw. The [950-object test report](../datasets/catalog-950/top5/README.md) records the S25 results for this model.
 
+## Release follow-up — 2026-12-09
+
+This work uses current GitHub main `0fc911f` plus the release branch changes.
+The earlier local release preparation used an older working tree; its binaries
+are not substituted for this source. Nine supported languages, the newer
+navigation fix, revised multiplayer transport and stable version allocation are
+retained. Development builds are `1.0.0-dev` with the reachable commit count;
+published APKs and Play bundles use the existing protected release version record.
+
+- Source size, formatting, Detekt, Android lint, debug/test APK assembly and full
+  `check` pass. Current JVM reports contain **179 tests with no failures or skips**.
+- Full Android 16/API 36 x86_64 `connectedDebugAndroidTest`: **66 passed, zero
+  failures and four intentional opt-in skips** (70 discovered). This includes
+  all 950 bundled references, the installed telemetry guard, real 120-second
+  timeout and existing UI regressions. Screenshot capture passed separately on
+  all three profiles.
+- Additional full Android 12/API 31 x86_64 run on `kg_release_api31`:
+  **66 passed, zero failures/errors, four intentional opt-in skips**. This QA
+  build is `1.0.0-dev (106)` from `4d939aa`; the run includes the installed
+  privacy checks and all 950 bundled references. The same source’s signed,
+  optimized APK installed and started successfully on this fresh emulator;
+  injected touch strokes produced actual ONNX model guesses.
+- Optimized APK and AAB signed with the separate upload key pass the release
+  verifier: 967 matching assets, all four ABIs, 16 KB ELF/ZIP alignment, final
+  manifest/configuration and valid signatures. This is a **development build**,
+  not a published stable version or a GitHub-update APK signed by the app key.
+  The review-fix build from `c380ac1` plus the uncommitted compact-header
+  correction, development version 112, verified AAB SHA-256
+  `1024d0f51e04c4895e5eccc514bd12730cb1793cfd9470fb5811c427be3d58a4`.
+- Review follow-up: session exit and return to the lobby now release the replay
+  transfer's encoded buffers and pending chunks. A regression checks that closed
+  transfers cannot resend prior drawings or retry old unacknowledged chunks.
+  Settings-before-readiness instructions and visible button labels are corrected
+  across the nine locales. All **seven affected Android 16 privacy, lifecycle and
+  localization tests passed**, with no failures or skips, after these changes.
+  The full 66-pass runs above retain their earlier binary scopes.
+- Compact-help follow-up: the header title reserves space for the connection-help
+  button. A 320 dp French viewport with 2× font scale reproduced the missing button
+  before the fix; it passes with a real touch after the fix. All **eight affected
+  Android privacy, lifecycle, localization and help-layout tests pass**, without
+  failures or skips. Capture instructions now require working Google Play services;
+  English/German lobby alt text describes the actual profile/discovery screen.
+- Translation completeness covers all nine app languages, including the added
+  connection help. LanguageTool checks supported languages; Korean and Filipino
+  remain explicitly unsupported by that checker, rather than claimed as checked.
+- **18 current English captures** cover phone portrait and tablet portrait/landscape.
+  All three opt-in capture runs passed using actual ONNX recognition and current
+  lobby presentation. [APK/image hashes and reproduction](screenshots/README.md).
+- Inference telemetry is disabled before native initialization, the SDK initializer
+  is removed, and the installed privacy regression verifies that configuration.
+  The Play inspector now guards the explicit Nearby permissions, Android 12-only
+  location scope and absent ONNX telemetry provider. SDK-provided Nearby diagnostics
+  remain a separate unresolved privacy question.
+- The physical multiplayer work is **32/32 normal format/difficulty/player-count
+  cells and 10/10 selected boundaries across documented APK scopes**, plus the
+  separate fifth-device rejection proof. These passes were already completed;
+  they are not described as an unstarted matrix or one run on this branch.
+  [Full evidence, scope and remaining limits](../docs/local-multiplayer-validation.md).
+- Owner decisions: free, intended ages four and older, broad availability with
+  reviewed country exclusions; public GitHub APKs remain desired.
+  No Play Console account exists yet. The intended age is not a granted content
+  rating or a verified Families approval.
+- The [German privacy draft](privacy/draft-de.html) and [EU/German review](privacy/review.md)
+  record actual local data flows, rights and outstanding legal/SDK/hosting details.
+  The owner chose to retain Nearby with its diagnostics disclosed. The public
+  service-provider address and email have been supplied and incorporated.
+  They must not be presented as final GDPR certification or as zero third-party
+  processing while Nearby diagnostics remain possible.
+
+- Contact update (2026-12-09): incorporated the owner-supplied service-provider
+  address and `anliegen.jk@koehler-speyer.de`. Updated About, all nine privacy
+  notices, support/security contacts
+  and the own license notices displayed by the app, without changing license terms.
+  Existing source copyright-header metadata is preserved. Full local
+  `checkSourceFileSize check`, QA APK assembly, translation completeness and
+  supported-language spelling passed. All three existing `AboutScreenTest` cases
+  passed on Android 16/API 36 emulator `kg_pixel`, covering the visible email,
+  offline privacy dialog and packaged licenses. No physical device was targeted.
+
+- Review follow-up: hosting instructions require deploying the finalized imprint
+  and linked legal notices at the policy's relative paths and checking every link
+  in an incognito browser. Screenshot provenance is now captured before output
+  files are written and reused for all profiles. Two regression tests replace
+  tracked outputs in temporary Git checkouts: the old code failed the clean-source
+  case, while the fix preserves both clean and pre-existing modified states and
+  still records hashes of the converted images. Both tests pass.
+
+- Public provider contacts: the owner chose to omit the telephone number. All
+  five legal/privacy HTML pages retain the publication address and email; local
+  links resolve. Applicable provider and communication requirements, hosting and
+  legal publication approval remain separate review gates.
+- Screenshot review follow-up: emulator restoration attempts every cleanup
+  command even after earlier failures and reports all failures afterward. A new
+  regression covers a capture failure plus two cleanup failures; it fails on the
+  previous implementation. All **10 Python tool tests** pass. The documented
+  manifest rebuild was executed against temporary per-profile copies of the
+  committed evidence and verified all 18 PNG hashes before writing the aggregate.
+- Nearby replay cleanup now also discards queued transport replays and requests
+  cancellation of active replay payloads when returning to the lobby or closing.
+  Control frames and their delivery tracking are preserved; late replay callbacks
+  cannot release a new transfer. The targeted queue regression passes in the
+  **179-test JVM suite**. All **11 affected Android tests** pass with no skips,
+  failures or errors on API 36 emulator `kg_pixel`, including the actual session's
+  lobby transition, leave UI, localization, About and privacy contracts. This is
+  not a new physical multi-device run; the earlier physical scopes are retained.
+- The guide uses the visible **Start** label. Permission guidance explicitly
+  includes Android 12L/API 32, including all nine bundled help/privacy notices.
+  Both store listings disclose nickname/symbol discovery before admission, and
+  retain the separate confirmed-member disclosure. All supported spelling checks
+  pass, with Android's `12L` name allowed in Spanish and Swedish; store text limits
+  and all-nine-language resource completeness pass.
+
+Publication still requires the owner's developer registration/identity verification,
+chosen hosting details and final child-audience/privacy approval,
+liability/country review, Play signing/enrollment and testing, and current-head CI
+and review. GitHub release
+signing already exists in the protected CI environment; private key restoration is
+not a prerequisite for that path. Do not generate a replacement app signing key.
+
+## Historical checks
+
 The checks below are historical results from the earlier three-model builds of `de.koehlerspeyer.games.kritzelguess` (version `1.0.0`, through version code `6`, min SDK `31`, target SDK `37`). Release validation for the current model requires a new signed build.
 
 ## One-screen layout verification — 2026-12-06
@@ -140,10 +261,28 @@ listing's explanation of imperfect recognition anticipates.
 ## Still external or unverified
 
 - Public privacy-policy hosting and its final URL, reachability and hosting disclosures.
-- Owner's pricing, target audience, countries and Console identity/trader disclosures.
+- Console registration, identity/device verification and applicable trader disclosures.
+  Pricing, intended audience and broad-distribution intent are confirmed;
+  the final country selection remains pending.
 - Play App Signing enrollment and an install delivered by Play from the uploaded AAB.
 - Play pre-launch report, real tester feedback and the required closed-test period.
-- Additional coverage on the oldest supported Android version (Android 12/API 31).
+- Play-delivered installation coverage; Android 12/API 31 local coverage is now
+  recorded in the release follow-up above.
 - Final IARC rating and Play production-access/release review decisions.
 
 Keep the upload key and credentials in a separate secure backup. This kit excludes them.
+
+## Prepared Play upload identity — 2026-12-09
+
+A separate first-time upload key was generated after the owner confirmed there
+is no Play account yet. Its public certificate is `upload-certificate.pem`, with
+SHA-256 `04f83fa780f31d9dfff61b197d2053e70eb9edc0c10f98bc411f064c2b26d2c0`.
+The private PKCS#12 and random password remain in the ignored `.signing/` and
+`keystore.properties` of the persistent project checkout, with owner-only
+permissions. They are not committed. Keep a secure external backup before use.
+
+This upload identity does not replace the existing GitHub app signing identity.
+When enrolling in Play App Signing, preserve the established app key and register
+the separate upload certificate. The final Play package must use the version
+record of the actual stable release; the verified `1.0.0-dev` artifact must not
+be substituted for that release.

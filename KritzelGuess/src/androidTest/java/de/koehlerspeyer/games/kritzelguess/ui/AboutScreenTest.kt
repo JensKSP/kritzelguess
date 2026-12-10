@@ -45,7 +45,7 @@ class AboutScreenTest {
             notices
                 .single { it.id == "licenses/KritzelGuess-MIT.txt" }
                 .text
-                .contains("Jens Köhler <jens+kritzelguess@koehler-speyer.de>"),
+                .contains("Jens Köhler <anliegen.jk@koehler-speyer.de>"),
         )
         assertTrue(notices.single { it.id == "ml/ViTamin-LICENSE.txt" }.text.contains("Jieneng Chen"))
         val credits = notices.single { it.id == "licenses/artwork/credits.txt" }.text
@@ -75,7 +75,7 @@ class AboutScreenTest {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         showAbout()
         compose.onNodeWithTag("app_author").assertTextEquals(context.getString(R.string.author))
-        compose.onNodeWithTag("app_author_email").assertTextEquals("jens+kritzelguess@koehler-speyer.de")
+        compose.onNodeWithTag("app_author_email").assertTextEquals("anliegen.jk@koehler-speyer.de")
         compose.onNodeWithTag("licenses_button").performScrollTo().performClick()
         compose.waitUntil(10_000) { compose.onAllNodesWithTag("license_list").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("license_entry_licenses/KritzelGuess-MIT.txt").performClick()

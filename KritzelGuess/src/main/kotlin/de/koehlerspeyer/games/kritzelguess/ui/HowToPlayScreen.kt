@@ -151,7 +151,12 @@ private fun HelpHeader(mode: HelpMode, onBack: () -> Unit, compact: Boolean) {
             IconButton(onClick = onBack) {
                 Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back))
             }
-            Text(stringResource(R.string.how_to_play), style = MaterialTheme.typography.headlineMedium)
+            Text(
+                stringResource(R.string.how_to_play),
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.headlineMedium,
+            )
+            MultiplayerConnectionHelp(compact = true)
         }
     } else {
         TextButton(onClick = onBack, modifier = Modifier.heightIn(min = 48.dp)) {
@@ -165,6 +170,7 @@ private fun HelpHeader(mode: HelpMode, onBack: () -> Unit, compact: Boolean) {
             color = MaterialTheme.colorScheme.primary,
         )
         Text(stringResource(R.string.how_to_play), style = MaterialTheme.typography.headlineLarge)
+        MultiplayerConnectionHelp(compact = true)
     }
     ModeChips(mode)
     Text(

@@ -115,6 +115,7 @@ internal class NearbyMultiplayerSession private constructor(internal val context
 
     fun close() {
         if (state.value.role == LobbyRole.CLOSED) return
+        outbox.clearReplays()
         val packet = LobbyWire.packet(if (state.value.isHost) LobbyWire.CLOSE else LobbyWire.LEAVE)
         peerEndpoints.values.toList().forEach { sendPacket(it, packet) }
         secrets.clear()
@@ -249,6 +250,7 @@ internal class NearbyMultiplayerSession private constructor(internal val context
     }
 
     fun setInMatch(isInMatch: Boolean) {
+        if (!isInMatch) outbox.clearReplays()
         publishState(state.value.copy(isInMatch = isInMatch))
         if (isInMatch) handshake.cancelNewAdmissions() else restoreAlone()
         refreshConnectivity()

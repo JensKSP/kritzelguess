@@ -1,6 +1,7 @@
 Die erste Version von KritzelGuess!
 • Zeichne gegen die Zeit mit lokaler KI-Erkennung.
-• Spiele die Punktechallenge mit 1–4 Personen oder sammle solo Treffer in Folge in All you can draw.
+• Spiele solo, reiche ein Gerät herum oder tritt auf 2–4 Geräten in der Nähe an.
+• Sammle Punkte in der Punktechallenge oder überlebe in All you can draw.
 • 950 Zeichenbegriffe auf drei Schwierigkeitsstufen und lokale Bestenlisten.
-• Beispielzeichnungen nach Ablauf der Zeit.
+• Zeichnungs-Zeitraffer und Beispiele nach Ablauf der Zeit.
 • Keine Werbung, Käufe oder Online-Konten.

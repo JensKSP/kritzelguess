@@ -11,13 +11,13 @@ How many sketches can you get the app to guess in a row? Choose a difficulty and
 950 DRAWING PROMPTS
 Easy has 150 objects, Medium has 300 and Difficult has 500. The default time per drawing is 60, 45 and 30 seconds respectively. In Points challenge you can also play the three levels in increasing or random order. The app guesses from all 950 objects. Add details as it guesses, or use Undo and Clear to change your picture. After a timeout, see an example sketch of the object.
 
-READY WHEN YOU ARE
-The next player starts when they are ready, and leaving the app pauses the clock. Choose music on or off and whether rounds advance automatically.
-
 PLAY TOGETHER NEARBY
-Play on up to four Android devices over Bluetooth or Wi-Fi. Open Play together to create a lobby or discover one nearby, then compare and confirm the connection code. Everyone draws the same object at once. The host chooses Points challenge or Survival; unsuccessful Survival players become spectators. Watch the drawing replays after each round, or see the example if nobody succeeds. Google Play services and nearby-device permissions are required. No internet connection or account is needed to play.
+Compete with two to four people on separate Android phones or tablets. Everyone draws the same object at the same time. The host lets guests in by name; guests mark themselves ready before the host starts. Points challenge rewards faster recognition. In All you can draw, players whose sketches are not recognized are eliminated; the match ends with one survivor or when the host is eliminated. Watch each other's drawing time-lapses after the round.
+
+READY WHEN YOU ARE
+In solo and pass-and-play games, the next player starts when ready and leaving the app pauses the clock. Choose music on or off and whether rounds advance automatically. Nearby matches pause briefly to reconnect when an active player loses the connection; losing the host for 20 seconds ends the match.
 
 OFFLINE FROM THE FIRST DRAWING
-The included ViTamin-S model runs offline. Menus and drawing prompts support English, German, Spanish, French, Japanese, Simplified Chinese, Korean, Filipino and Swedish. Recognition runs on your device, and we do not use drawings to train models. Solo drawings stay on-device; nearby multiplayer shares nicknames, results and drawing replays with confirmed lobby members. Google Nearby diagnostics follow the device’s Google Usage & diagnostics setting. There are no ads, in-app purchases or online accounts. Nicknames, high scores and preferences stay on your device; clearing app storage removes them.
+The included ViTamin-S model runs on your device. Menus and drawing prompts support English, German, Spanish, French, Japanese, Simplified Chinese, Korean, Filipino and Swedish. There are no ads, in-app purchases or online accounts. Solo and pass-and-play drawings stay on your device. Opening Play together advertises your nickname and symbol to nearby devices before anyone joins. Nearby play shares nicknames, match results and drawing replays with confirmed lobby members. Drawings are not sent to a game server or used to train models. Scores and preferences are stored locally; clearing app storage removes your local data, but not results already received by other players.
 
-Requires Android 12 or later. Pass one device between players or use nearby devices for simultaneous multiplayer.
+Requires Android 12 or later. Nearby play also requires Google Play services and nearby-device permissions. Enable Bluetooth and Wi-Fi on every device; no router, shared Wi-Fi network or internet connection is needed to play. On Android 12 and 12L, discovery also needs location access. Google Nearby may process device and connection diagnostics according to Android's Usage & diagnostics setting.

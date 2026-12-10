@@ -18,7 +18,7 @@ import java.nio.channels.FileChannel
 import kotlin.math.exp
 
 internal class ViTaminClassifier(assets: AssetManager) : AutoCloseable {
-    private val environment = OrtEnvironment.getEnvironment()
+    private val environment = OrtEnvironment.getEnvironment().apply { setTelemetry(false) }
     private val labels = assets.open("ml/ids.txt").bufferedReader().use { it.readLines() }
     private val weights = coefficients(assets, "text-vectors.bin", labels.size * FEATURES)
     private val model =

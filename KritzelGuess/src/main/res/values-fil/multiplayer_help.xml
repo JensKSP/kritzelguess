@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler. SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="mp_help_label">Koneksyon at tulong</string>
+    <string name="mp_help_title">Maglaro nang magkakalapit</string>
+    <string name="mp_help_nearby_title">Gaano tayo dapat kalapit?</string>
+    <string name="mp_help_nearby">Maaaring maglaro ang dalawa hanggang apat na tao sa kani-kanilang Android device. Manatiling magkakalapit, mas mabuti kung nasa iisang silid. Lokal ang laro sa abot ng wireless signal ng mga device.</string>
+    <string name="mp_help_radio_title">Bluetooth o Wi-Fi?</string>
+    <string name="mp_help_radio">I-on ang Bluetooth at Wi-Fi sa lahat ng device. Awtomatikong pinipili ng app ang koneksyon. Hindi kailangan ng internet, mobile data, iisang Wi-Fi network o router. Hindi rin kailangan ng manu-manong Bluetooth pairing.</string>
+    <string name="mp_help_join_title">Kumonekta at magsimula</string>
+    <string name="mp_help_join">Buksan ang Maglaro nang sama-sama sa bawat device. Panatilihing bukas ng isang tao ang lobby; piliin ito ng iba at i-tap ang Sumali. Sinusuri ng host ang pangalan ng bisita at tina-tap ang Papasukin. Pinipili muna ng host ang mga setting. Saka tina-tap ng mga bisita ang Handa na ako at sinisimulan ng host ang laro.</string>
+    <string name="mp_help_permissions_title">Anong mga pahintulot ang kailangan?</string>
+    <string name="mp_help_permissions">Payagan ang access sa mga kalapit na device kapag hiniling ng Android. Sa Android 12/12L, payagan din ang lokasyon para sa paghahanap ng mga device. Payagan ang access sa mga kalapit na Wi-Fi device o lokal na network kung hihilingin. Kailangang available ang Google Play services sa bawat device.</string>
+    <string name="mp_help_trouble_title">Hindi ninyo mahanap ang isa’t isa?</string>
+    <string name="mp_help_trouble">Lumapit sa isa’t isa, suriin ang Bluetooth, Wi-Fi at mga pahintulot ng app, at buksan muli ang lobby. Sa Android 12/12L, i-on ang Lokasyon para sa paghahanap ng mga device. Gamitin ang parehong pinakabagong bersyon ng app sa lahat ng device at panatilihing naka-unlock ang device ng host habang bukas ang app.</string>
+</resources>

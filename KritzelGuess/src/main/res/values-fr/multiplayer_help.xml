@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler. SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="mp_help_label">Connexion et aide</string>
+    <string name="mp_help_title">Jouer ensemble à proximité</string>
+    <string name="mp_help_nearby_title">À quelle distance pouvons-nous jouer ?</string>
+    <string name="mp_help_nearby">Deux à quatre personnes peuvent jouer sur leurs propres appareils Android. Restez proches, de préférence dans la même pièce. La partie se déroule en local, à portée des appareils.</string>
+    <string name="mp_help_radio_title">Bluetooth ou Wi-Fi ?</string>
+    <string name="mp_help_radio">Activez le Bluetooth et le Wi-Fi sur tous les appareils. L’application choisit automatiquement la connexion. Vous n’avez besoin ni d’internet, ni de données mobiles, ni du même réseau Wi-Fi, ni d’un routeur. Aucun appairage Bluetooth manuel n’est nécessaire.</string>
+    <string name="mp_help_join_title">Se connecter et commencer</string>
+    <string name="mp_help_join">Ouvrez Jouer ensemble sur chaque appareil. Une personne garde son salon ouvert ; les autres le sélectionnent et appuient sur Rejoindre. L’hôte vérifie le nom de l’invité et appuie sur Accepter. L’hôte choisit les réglages. Les invités appuient ensuite sur Je suis prêt, puis l’hôte lance la partie.</string>
+    <string name="mp_help_permissions_title">Quelles autorisations sont nécessaires ?</string>
+    <string name="mp_help_permissions">Autorisez l’accès aux appareils à proximité lorsque Android le demande. Sous Android 12/12L, autorisez aussi la localisation pour rechercher les appareils. Autorisez l’accès aux appareils Wi-Fi à proximité ou au réseau local si cela est demandé. Les services Google Play doivent être disponibles sur chaque appareil.</string>
+    <string name="mp_help_trouble_title">Vous ne vous trouvez pas ?</string>
+    <string name="mp_help_trouble">Rapprochez-vous, vérifiez le Bluetooth, le Wi-Fi et les autorisations de l’application, puis rouvrez le salon. Sous Android 12/12L, activez la localisation pour rechercher les appareils. Utilisez la même version à jour de l’application partout et gardez l’appareil de l’hôte déverrouillé avec l’application ouverte.</string>
+</resources>

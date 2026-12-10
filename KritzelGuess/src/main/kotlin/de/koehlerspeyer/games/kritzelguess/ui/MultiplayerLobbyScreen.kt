@@ -73,6 +73,7 @@ internal fun MultiplayerLobbyScreen(
                     Bunting(Modifier.widthIn(max = 480.dp).align(Alignment.CenterHorizontally), scale = SLIM_BUNTING)
                     MultiplayerTopBar(stringResource(R.string.mp_play_together), actions.leave) { LocalPlayHint() }
                 }
+                MultiplayerConnectionHelp()
                 notice?.let { resource ->
                     StatusPill(
                         Icons.Rounded.Warning,

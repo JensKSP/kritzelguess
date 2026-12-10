@@ -127,8 +127,8 @@ def write_artwork():
 <path d="M58 216Q300 236 540 200" fill="none" stroke="{SENF}" stroke-width="17" stroke-linecap="round"/>
 <text x="52" y="208" font-family="DejaVu Sans" font-size="76" font-weight="bold" letter-spacing="-4" fill="{INK}">KritzelGuess</text>
 <text x="58" y="300" font-family="DejaVu Sans" font-size="30" fill="{PRIMARY}">Draw. Let the AI guess.</text>
-<text x="58" y="344" font-family="DejaVu Sans" font-size="30" fill="{INK}">Pass it on to the next player.</text>
-<text x="58" y="440" font-family="DejaVu Sans" font-size="18" fill="{MUTED}">1–4 players · One device · Works offline</text>
+<text x="58" y="344" font-family="DejaVu Sans" font-size="30" fill="{INK}">Play solo or compete nearby.</text>
+<text x="58" y="440" font-family="DejaVu Sans" font-size="18" fill="{MUTED}">1–4 players · Phones &amp; tablets · Works offline</text>
 <g transform="translate(713 67) rotate(7 110 175)">
 <rect x="9" y="9" width="230" height="345" rx="20" fill="{INK}"/>
 <rect width="230" height="345" rx="20" fill="#FFFDF7" stroke="{INK}" stroke-width="4"/>
@@ -187,7 +187,17 @@ a{color:#0b62ad}
 '''
         + "\n".join(sections)
         + '''
-<footer>Contact: <a href="mailto:jens+kritzelguess@koehler-speyer.de">jens+kritzelguess@koehler-speyer.de</a></footer>
+<h2>Official Google information</h2>
+<p>For details of Google's own services, see
+<a href="https://developers.google.com/nearby/connections/overview#data_collection">Nearby data collection</a>,
+<a href="https://support.google.com/accounts/answer/6078260?hl=en">Usage and diagnostics controls</a>, and
+<a href="https://policies.google.com/privacy?hl=en">Google's Privacy Policy</a>.
+These references supplement the KritzelGuess processing notice above.
+Opening an external link loads that provider's website in your browser.</p>
+<footer>Contact: <a href="mailto:anliegen.jk@koehler-speyer.de">anliegen.jk@koehler-speyer.de</a><br>
+Provider information: Koehler, Jens, c/o Impressumservice Dein-Impressum,
+Stettiner Str. 41, 35410 Hungen.<br>
+<a href="../legal/imprint-de.html">Imprint (German)</a></footer>
 </main></body></html>
 ''', encoding="utf-8",
     )

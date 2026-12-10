@@ -2,15 +2,24 @@
 
 # KritzelGuess
 
+[![Android build and device tests](https://github.com/JensKSP/kritzelguess/actions/workflows/nightly.yml/badge.svg?branch=main)](https://github.com/JensKSP/kritzelguess/actions/workflows/nightly.yml)
+[![Pull request checks](https://github.com/JensKSP/kritzelguess/actions/workflows/pr.yml/badge.svg)](https://github.com/JensKSP/kritzelguess/actions/workflows/pr.yml)
+
+[**Download APKs from GitHub Releases**](https://github.com/JensKSP/kritzelguess/releases)
+
 Draw with your finger and see whether KritzelGuess can name your sketch before time runs out. This offline Android game brings Bavarian music and humor to 950 drawing prompts. The model runs on your phone or tablet. If its first guess misses, keep drawing.
 
-<img src="docs/images/drawing-round.png" width="300" alt="A quad bike drawn in round three. With 22.6 seconds left, the latest guess is Crab.">
+<img src="docs/images/drawing-round.png" width="300" alt="A live Points challenge round with the drawing, remaining time and ViTamin-S guess panel.">
 
 ## Points challenge
 
 Play solo or pass one device between up to four players. Confirm your nicknames, then take turns drawing three prompts each. The clock starts when the next player taps **Start**. Faster correct guesses earn more points. Skipping a prompt or running out of time scores zero for that round.
 
-<img src="docs/images/round-result.png" width="300" alt="The game recognizes the quad bike in 8.1 seconds and awards 1,463 points.">
+<img src="docs/images/round-result.png" width="300" alt="The actual recognized result with elapsed time and points earned.">
+
+The tablet layout gives the drawing and controls their own space in landscape:
+
+<img src="docs/images/tablet-landscape.png" width="800" alt="A live drawing round on a tablet-sized landscape display.">
 
 With increasing difficulty, each round draws from a different set of prompts.
 
@@ -30,11 +39,38 @@ Choose one difficulty and see how long you can keep a solo streak going. Each co
 
 ## Play together nearby
 
-Open **Play together** to create a lobby and discover nearby lobbies. Up to four Android devices can join after comparing and confirming their connection codes. Google Play services and nearby-device permissions are required. The game uses Bluetooth or Wi-Fi and needs no internet connection or online account.
+Two to four people can compete on separate Android phones or tablets nearby.
+Everyone draws the same object at the same time, and each device recognizes its
+own drawing with the bundled offline model.
 
-The host chooses Points challenge or Survival, the difficulty and timing. Everyone draws the same object simultaneously and runs recognition on their own device. A round ends when everyone has been recognized or time expires. Players then see drawing replays; if nobody succeeds, the example appears instead. Points challenge has three rounds by default. In Survival, unsuccessful players become spectators. Eliminating the host ends the game with shared results.
+1. Enable Bluetooth and Wi-Fi, then open **Play together** on each device. Use the
+   same current app version; Google Play services must be available on every device.
+2. One person hosts a lobby. The others select it under **Nearby lobbies** and tap
+   **Join**. The host checks the guest’s nickname and taps **Let in**.
+3. The host chooses the format, difficulty and round settings. Guests tap
+   **I’m ready**, then the host starts the match.
 
-A missing active player pauses the game for up to 20 seconds. Play resumes automatically when they reconnect or their reservation expires. A missing spectator does not pause the other players. The host stays fixed: losing its connection permanently ends a guest’s match, and a host with no connected players loses too. Nearby players receive nicknames, results and drawing replays; the privacy policy also explains Google Nearby diagnostics.
+In **Points challenge**, faster recognition earns more points; the highest total
+wins after the selected rounds. In **All you can draw**, players whose drawings
+are not recognized are eliminated and can watch the remaining rounds. The match
+ends when one player remains, nobody survives a round or the host is eliminated.
+Round results include drawing time-lapses so you can watch each other's sketches.
+
+Keep the host’s app open and all devices nearby. A detected connection loss pauses
+active play for a 20-second reconnection grace. A completely silent link can take
+about 12 seconds to be detected before that grace starts. Missing spectators do
+not pause active players. The host remains fixed throughout the match.
+Opening Play together advertises your nickname and symbol to nearby devices before
+anyone joins. Nicknames, match results and drawing replays are shared with confirmed lobby
+members. Recognition stays on each device.
+
+The app chooses the connection automatically. You do not need internet, a router,
+the same Wi-Fi network or manual Bluetooth pairing. Allow nearby-device access
+when asked; Android 12 and 12L also need location access for discovery.
+[Connection requirements and troubleshooting](docs/multiplayer.md) are also
+available offline inside the app under **Connection & help**.
+
+<img src="docs/images/nearby-lobby.png" width="300" alt="Play together profile, nearby discovery and connection help before another player joins.">
 
 ## How recognition works
 
@@ -75,6 +111,8 @@ Pull requests and nightlies run Android checks, Gitleaks, CodeQL, translation co
 
 ## License and credits
 
-The original source code is copyright Jens Köhler and is available under the MIT license. Libraries, models, artwork, datasets and fonts retain their respective licenses. The app includes their credits under **About**. [MIT license](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+The original source code is copyright Jens Köhler and is available under the MIT license. Libraries, models, artwork, datasets and fonts retain their respective licenses. The app includes their credits under **About**. [MIT license](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Warranty/liability review drafts](play-store/legal/release-review.md)
 
-The quad bike shown in the screenshots was drawn in the game from an original MIT-licensed KritzelGuess reference.
+The screenshots show the English app on phone and tablet emulator profiles.
+Reference drawings are traced into the real game and recognized locally.
+[Capture details and artwork credits](play-store/screenshots/README.md)

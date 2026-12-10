@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler. SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="mp_help_label">Verbindung &amp; Hilfe</string>
+    <string name="mp_help_title">Gemeinsam in der Nähe spielen</string>
+    <string name="mp_help_nearby_title">Wie nah müssen wir beieinander sein?</string>
+    <string name="mp_help_nearby">Zwei bis vier Personen können auf eigenen Android-Geräten spielen. Bleibt nah beieinander, am besten im selben Raum. Ihr spielt lokal innerhalb der Funkreichweite.</string>
+    <string name="mp_help_radio_title">Bluetooth oder WLAN?</string>
+    <string name="mp_help_radio">Schaltet auf allen Geräten Bluetooth und WLAN ein. Die App wählt die Verbindung automatisch. Internet, mobile Daten, dasselbe WLAN oder ein Router sind nicht nötig. Ihr müsst die Geräte nicht manuell per Bluetooth koppeln.</string>
+    <string name="mp_help_join_title">Verbinden und losspielen</string>
+    <string name="mp_help_join">Öffne Zusammen spielen auf jedem Gerät. Eine Person lässt ihre Lobby offen; die anderen wählen sie aus und tippen auf Beitreten. Der Gastgeber prüft den Namen des Gastes und tippt auf Reinlassen. Der Gastgeber wählt die Einstellungen. Anschließend tippen Gäste auf Ich bin bereit, und der Gastgeber startet das Spiel.</string>
+    <string name="mp_help_permissions_title">Welche Berechtigungen sind nötig?</string>
+    <string name="mp_help_permissions">Erlaubt den Zugriff auf Geräte in der Nähe, wenn Android danach fragt. Unter Android 12/12L ist für die Gerätesuche auch der Standortzugriff nötig. Erlaubt bei Nachfrage den Zugriff auf WLAN-Geräte in der Nähe oder das lokale Netzwerk. Auf allen Geräten müssen Google Play-Dienste verfügbar sein.</string>
+    <string name="mp_help_trouble_title">Ihr findet euch nicht?</string>
+    <string name="mp_help_trouble">Rückt näher zusammen, prüft Bluetooth, WLAN und die App-Berechtigungen und öffnet die Lobby erneut. Schaltet unter Android 12/12L für die Gerätesuche den Standort ein. Verwendet auf allen Geräten dieselbe aktuelle App-Version. Lasst das Gerät des Gastgebers entsperrt und die App geöffnet.</string>
+</resources>

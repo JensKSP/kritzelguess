@@ -386,6 +386,7 @@ internal class MultiplayerViewModel(
     }
 
     private fun resetRoundTracking() {
+        replayTransfer.reset(id = "", number = 0)
         preparedKey = ""
         reportedReadyKey = ""
         startedKey = ""

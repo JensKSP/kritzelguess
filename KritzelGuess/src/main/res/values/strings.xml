@@ -154,7 +154,7 @@ See LICENSE in the project root for the full license text.
     <string name="high_score_explanation">Points challenge has one top ten across all difficulties. Your score is the sum of your three rounds.</string>
     <string name="font_license_title" translatable="false">SIL Open Font License 1.1</string>
     <string name="font_license_notice">Headings use Quicksand by the Quicksand Project Authors. Body text uses Noto Sans by Google. Both fonts are bundled with the app under the SIL Open Font License 1.1.</string>
-    <string name="author_email" translatable="false">jens+kritzelguess@koehler-speyer.de</string>
+    <string name="author_email" translatable="false">anliegen.jk@koehler-speyer.de</string>
     <string name="app_license_title">KritzelGuess · MIT License</string>
     <string name="app_license_notice">KritzelGuess’s own source code is licensed under the MIT License. Third-party components retain their original licenses and copyrights.</string>
     <string name="libraries_title">Software libraries</string>

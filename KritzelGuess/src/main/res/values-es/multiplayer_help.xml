@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler. SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="mp_help_label">Conexión y ayuda</string>
+    <string name="mp_help_title">Jugar juntos cerca</string>
+    <string name="mp_help_nearby_title">¿A qué distancia podemos jugar?</string>
+    <string name="mp_help_nearby">De dos a cuatro personas pueden jugar en sus propios dispositivos Android. Manteneos cerca, preferiblemente en la misma habitación. La partida es local, dentro del alcance de la señal.</string>
+    <string name="mp_help_radio_title">¿Bluetooth o Wi-Fi?</string>
+    <string name="mp_help_radio">Activad Bluetooth y Wi-Fi en todos los dispositivos. La aplicación elige la conexión automáticamente. No hacen falta internet, datos móviles, una red Wi-Fi compartida ni un router. No es necesario emparejar los dispositivos por Bluetooth manualmente.</string>
+    <string name="mp_help_join_title">Conectarse y empezar</string>
+    <string name="mp_help_join">Abre Jugar juntos en cada dispositivo. Una persona mantiene abierta su sala; las demás la seleccionan y tocan Unirse. El anfitrión comprueba el nombre del invitado y toca Dejar entrar. El anfitrión elige los ajustes. Después, los invitados tocan Estoy listo y el anfitrión inicia la partida.</string>
+    <string name="mp_help_permissions_title">¿Qué permisos hacen falta?</string>
+    <string name="mp_help_permissions">Permitid el acceso a dispositivos cercanos cuando Android lo solicite. En Android 12/12L, permitid también el acceso a la ubicación para buscar dispositivos. Permitid el acceso a dispositivos Wi-Fi cercanos o a la red local si se solicita. Todos los dispositivos necesitan los servicios de Google Play.</string>
+    <string name="mp_help_trouble_title">¿No os encontráis?</string>
+    <string name="mp_help_trouble">Acercaos, comprobad Bluetooth, Wi-Fi y los permisos de la aplicación y volved a abrir la sala. En Android 12/12L, activad la ubicación para buscar dispositivos. Usad la misma versión actual de la aplicación en todos los dispositivos y mantened el del anfitrión desbloqueado con la aplicación abierta.</string>
+</resources>

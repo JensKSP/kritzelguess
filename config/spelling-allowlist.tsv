@@ -206,3 +206,19 @@ sv	HUNSPELL_RULE	Nearby	privacy_policy
 sv	HUNSPELL_RULE	Play-tjänster	privacy_policy
 es	DE_TILDE	de	multiplayer_replay_expand
 sv	HUNSPELL_RULE	Play-tjänster	mp_connection_unavailable
+
+# Official product names; reviewed Nearby help vocabulary and context.
+en	EN_SPECIFIC_CASE	Google Play services	*
+de	GERMAN_SPELLER_RULE	Nearby	store/full-description.txt
+de	GERMAN_SPELLER_RULE	Nearby-Spiel	store/full-description.txt
+de	GERMAN_SPELLER_RULE	Nearby-Spiele	store/full-description.txt
+es	NO_SEPARADO	Wi-Fi	*
+# Spanish preposition in “Abrir dibujo de …”, not the verb “dé”.
+
+# Reviewed Swedish connection vocabulary and product names in the new help.
+sv	HUNSPELL_RULE	Wi-Fi-nätverk	mp_help_radio
+sv	HUNSPELL_RULE	anslutningskoden	mp_help_join
+sv	HUNSPELL_RULE	Wi-Fi-enheter	mp_help_permissions
+sv	HUNSPELL_RULE	Play-tjänster	mp_help_permissions
+es	MORFOLOGIK_RULE_ES	12L	*
+sv	HUNSPELL_RULE	12L	*
