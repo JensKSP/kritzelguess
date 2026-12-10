@@ -1,75 +1,219 @@
 {
-  "date": "2026-12-09",
+  "date": "2026-12-10",
   "captures": [
     {
-      "target": "banana",
+      "target": "pear",
       "model": "ViTamin-S",
       "versionName": "1.0.0-dev",
-      "versionCode": 107,
+      "versionCode": 118,
       "points": 950,
-      "elapsedMs": 3008,
+      "elapsedMs": 3000,
       "package": "de.koehlerspeyer.games.kritzelguess.qa",
+      "drawingPlacement": {
+        "canvas": [
+          0,
+          109,
+          1080,
+          1857
+        ],
+        "content": [
+          0,
+          566,
+          1080,
+          1364
+        ],
+        "safe": [
+          63,
+          629,
+          1017,
+          1301
+        ],
+        "ink": [
+          314.13284,
+          629,
+          765.8672,
+          1301
+        ],
+        "marginPx": 63,
+        "world": [
+          0,
+          0,
+          1024,
+          1024
+        ],
+        "controls": [
+          [
+            32,
+            141,
+            1048,
+            566
+          ],
+          [
+            32,
+            1364,
+            1048,
+            1825
+          ]
+        ],
+        "target": "pear",
+        "plannedStrokes": 3,
+        "drawnStrokes": 3
+      },
       "profile": "phone",
       "size": "1080x1920",
       "density": "420",
       "fingerprint": "google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.F3/13894323:userdebug/dev-keys",
-      "appSha256": "de67735f056464e776904c170557a575336e98174f778e0882a2c207a1834df2",
-      "gitCommit": "cbc511b3a20b45247504b70f140dd8474f9d3b41",
+      "appSha256": "07aa389b555a2a4f37511cec6d99606aefa99b49a50256dc9b6ab475bf54d48f",
+      "gitCommit": "1f8d16ebaee5214713d9ff82f395029906dce357",
       "workingTreeModified": true,
       "images": {
         "01-home.png": "c415e7ba9f676cae6a08915543a056a3de8ce34eb9d312be6f537ab6036ae324",
-        "02-pass-and-play.png": "63cd1991fdf4a3a037305413fb765ad2c19b4dda05597610cfb9df09bdd9ff05",
-        "03-drawing.png": "ceb7bf05e0b2599263f241850aadd859e5dff28095db088df9b66798dffd2395",
-        "04-recognized.png": "acafbdce34e9f19fb181a66bc7bb86dca7e979b3ce9548abdcc4b73f75f15431",
-        "05-all-you-can-draw.png": "3c20734612943e601b58a251084fdf4f68f0424883f7e97e164b27d2f007ce2a",
+        "02-pass-and-play.png": "230f03d596134ab29cfb7ecf0fc06a5e1bb198679f2cfddf1e7f8b1f1c7b9bb9",
+        "03-drawing.png": "9c2b3a6dd28d4c3fd2301fd8e939c306f32185d196fc460839125be1ee4f0d8f",
+        "04-recognized.png": "e951c1b2ea97f90745d441c335f78b0b2bfb26645e321e468c3f33313e8891bd",
+        "05-all-you-can-draw.png": "50689f5abf56b72ac5b0015e0e3c4544f7b05dbf5f843e6e26b8ca72ce98b4dd",
         "06-nearby-lobby.png": "07559698f6083500e36a2198ee5129d63ce706460da8dea421ed59918eed2d5b"
       }
     },
     {
-      "target": "hockey_puck",
+      "target": "worm",
       "model": "ViTamin-S",
       "versionName": "1.0.0-dev",
-      "versionCode": 107,
-      "points": 949,
-      "elapsedMs": 3033,
+      "versionCode": 118,
+      "points": 950,
+      "elapsedMs": 3015,
       "package": "de.koehlerspeyer.games.kritzelguess.qa",
+      "drawingPlacement": {
+        "canvas": [
+          0,
+          82,
+          1848,
+          1376
+        ],
+        "content": [
+          0,
+          82,
+          1848,
+          1376
+        ],
+        "safe": [
+          48,
+          130,
+          1800,
+          1328
+        ],
+        "ink": [
+          262.53784,
+          130,
+          1585.4622,
+          1328
+        ],
+        "marginPx": 48,
+        "world": [
+          0,
+          0,
+          1024,
+          1024
+        ],
+        "controls": [
+          [
+            1864,
+            98,
+            2544,
+            1360
+          ]
+        ],
+        "target": "worm",
+        "plannedStrokes": 3,
+        "drawnStrokes": 3
+      },
       "profile": "tablet",
       "size": "2560x1440",
       "density": "320",
       "fingerprint": "google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.F3/13894323:userdebug/dev-keys",
-      "appSha256": "de67735f056464e776904c170557a575336e98174f778e0882a2c207a1834df2",
-      "gitCommit": "cbc511b3a20b45247504b70f140dd8474f9d3b41",
+      "appSha256": "07aa389b555a2a4f37511cec6d99606aefa99b49a50256dc9b6ab475bf54d48f",
+      "gitCommit": "1f8d16ebaee5214713d9ff82f395029906dce357",
       "workingTreeModified": true,
       "images": {
         "01-home.png": "df6d8f7722cc5d4268b553733e3acf05a7537db762b85c15b788be6417c11a0d",
-        "02-pass-and-play.png": "c45fbc94d03bdefb4825a1afce32d330616382e761c129bb2cca247778896929",
-        "03-drawing.png": "92126d35e46fbeca46171dc239c8496ce23d59f6522e57ce7617d47d29a94c0d",
-        "04-recognized.png": "faeb6bb8cea3514ad9fa6dc7014b9b6e430c35278a5782ca0fad39c0b9b19135",
-        "05-all-you-can-draw.png": "6713b1ec8752d7545f8e8e2ebaadefb6f34f26c9ab85c36a920d0e39e1e659dd",
+        "02-pass-and-play.png": "9759b5180c1a0c9a5a02ff750be56d13ff46ce918aa1c22ee12dda1861735711",
+        "03-drawing.png": "ef595f441d6165d0103ea1f1d92fe349a687843fac07363bbb6fd2b9fd87847a",
+        "04-recognized.png": "53446cfa3e6602ad11d793b41b6b645983065eea6ea6ec5f5045173e7f51e784",
+        "05-all-you-can-draw.png": "40a1b4e26b99ee2dd976ad277fc90423aad204f15f49e26389b606fb5bd75d9d",
         "06-nearby-lobby.png": "3691840a84f645630fa498f07a580d948a21677c10aa58730843c2d4c3397974"
       }
     },
     {
-      "target": "wrapped_candy",
+      "target": "easter_egg",
       "model": "ViTamin-S",
       "versionName": "1.0.0-dev",
-      "versionCode": 107,
-      "points": 899,
-      "elapsedMs": 6044,
+      "versionCode": 118,
+      "points": 949,
+      "elapsedMs": 3042,
       "package": "de.koehlerspeyer.games.kritzelguess.qa",
+      "drawingPlacement": {
+        "canvas": [
+          0,
+          145,
+          1440,
+          2496
+        ],
+        "content": [
+          0,
+          492,
+          1440,
+          2121
+        ],
+        "safe": [
+          48,
+          540,
+          1392,
+          2073
+        ],
+        "ink": [
+          213.80986,
+          540,
+          1226.1902,
+          2073
+        ],
+        "marginPx": 48,
+        "world": [
+          0,
+          0,
+          1024,
+          1024
+        ],
+        "controls": [
+          [
+            120,
+            169,
+            1320,
+            492
+          ],
+          [
+            120,
+            2121,
+            1320,
+            2472
+          ]
+        ],
+        "target": "easter_egg",
+        "plannedStrokes": 59,
+        "drawnStrokes": 59
+      },
       "profile": "tablet-portrait",
       "size": "1440x2560",
       "density": "320",
       "fingerprint": "google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.F3/13894323:userdebug/dev-keys",
-      "appSha256": "de67735f056464e776904c170557a575336e98174f778e0882a2c207a1834df2",
-      "gitCommit": "cbc511b3a20b45247504b70f140dd8474f9d3b41",
+      "appSha256": "07aa389b555a2a4f37511cec6d99606aefa99b49a50256dc9b6ab475bf54d48f",
+      "gitCommit": "1f8d16ebaee5214713d9ff82f395029906dce357",
       "workingTreeModified": true,
       "images": {
         "01-home.png": "b6a97be8305bc363ae1ea2a4c76818dae1229320bda8dd175f31830b350f0a43",
-        "02-pass-and-play.png": "edcfc2444792d28c845f36a65e336e20b7aebca058ed5dc45fc8ea5daf6a6e16",
-        "03-drawing.png": "061a3babf556e12b2ac12c3074941e75cc36d6d9bfffc9297a9378eb2f00af96",
-        "04-recognized.png": "c5a68359e7a08494819446ff24b008a5797d89a11b5d9700c7e78df3af844bf0",
-        "05-all-you-can-draw.png": "c0bf3cc36ef7ee77820f8ec4e178742ba1277b6ebd435e36ec30b1d408862a2e",
+        "02-pass-and-play.png": "20dfd6c5370b101eb8c529c14ef15770b3c38fe105db7e6b587b9bcc4c5979a0",
+        "03-drawing.png": "41561f312953939cceeb239a60c698ebb8c63f4bcea63ef7041d90a3f077aedd",
+        "04-recognized.png": "4159f1e2bb47fdbc30155ede51bd85a2b8dce966c79c3b53b870cc3bb4120b72",
+        "05-all-you-can-draw.png": "7537f2fb6dccf6a8a0bf9ddac43ef5b535c53f8d43c960b5c2c6b7498ca06178",
         "06-nearby-lobby.png": "c2b3ef15340d2131bcecc2f57f026833a47bef38ba66ceb54559763789358979"
       }
     }

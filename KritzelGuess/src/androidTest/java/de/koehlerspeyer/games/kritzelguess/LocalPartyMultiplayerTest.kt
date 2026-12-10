@@ -107,6 +107,7 @@ class LocalPartyMultiplayerTest {
                 controller = model(),
                 assertTag = ::assertTag,
                 awaitFinalResultsUi = ::awaitFinalResultsUi,
+                awaitDrawingUi = { compose.awaitDrawingPrompt() },
                 click = { click(it) },
             )
         scenario.await("automatic own lobby") { model().lobby.value.role == LobbyRole.ALONE }

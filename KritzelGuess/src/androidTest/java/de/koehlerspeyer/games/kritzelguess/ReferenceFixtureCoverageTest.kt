@@ -24,7 +24,7 @@ class ReferenceFixtureCoverageTest {
         assertEquals(950, ids.size)
         assertEquals(ids, entries.keys().asSequence().toSet())
         val counts = ids.groupingBy { entries.getJSONObject(it).getString("kind") }.eachCount()
-        assertEquals(mapOf("original_vectors" to 778, "source_raster" to 172), counts)
+        assertEquals(mapOf("original_vectors" to 764, "source_raster" to 186), counts)
         assertEquals(counts["original_vectors"], manifest.getJSONObject("counts").getInt("original_vectors"))
         assertEquals(counts["source_raster"], manifest.getJSONObject("counts").getInt("source_raster"))
         for (target in ids) {
