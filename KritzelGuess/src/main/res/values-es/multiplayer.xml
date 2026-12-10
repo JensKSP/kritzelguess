@@ -103,9 +103,9 @@
     <string name="mp_symbol_change">Cambiar símbolo</string>
     <string name="mp_symbol_taken">%1$s, ya lo tiene %2$s</string>
     <string name="mp_symbol_hat">Sombrero tradicional</string>
-    <string name="mp_symbol_tap">Grifo de cerveza</string>
+    <string name="mp_symbol_tree">Árbol</string>
     <string name="mp_symbol_pretzel">Pretzel</string>
-    <string name="mp_symbol_mug">Jarra de cerveza</string>
+    <string name="mp_symbol_chocolate">Tableta de chocolate</string>
     <string name="mp_symbol_heart">Corazón de jengibre</string>
     <string name="mp_symbol_edelweiss">Edelweiss</string>
     <string name="mp_symbol_stag">Ciervo</string>

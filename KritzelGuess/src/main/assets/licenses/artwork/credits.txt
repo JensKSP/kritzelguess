@@ -288,30 +288,6 @@ Bienenstock / beehive [beehive]
 Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
 https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/beehive.svg
 
-Bierdeckel / beer coaster [beer_coaster]
-KritzelGuess contributors · MIT
-KritzelGuess original vector drawing
-
-Bierbank / beer garden bench [beer_garden_bench]
-KritzelGuess contributors · MIT
-KritzelGuess original vector drawing
-
-Maß / beer stein [beer_stein]
-KritzelGuess contributors · MIT
-KritzelGuess original vector drawing
-
-Zapfhahn / beer tap [beer_tap]
-KritzelGuess contributors · MIT
-KritzelGuess original vector drawing
-
-Bierzelteingang / beer tent entrance [beer_tent_entrance]
-KritzelGuess contributors · MIT
-KritzelGuess original vector drawing
-
-Bierfass auf Pferdewagen / beer wagon [beer_wagon]
-KritzelGuess contributors · MIT
-Originalzeichnung für die Fünf-Tipp-Prüfung
-
 Glocke / bell [bell]
 Lucide Contributors · ISC
 https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/lucide.json#bell
@@ -363,6 +339,10 @@ https://game-icons.net/1x1/delapouite/bison.html
 Brombeere / blackberry [blackberry]
 Jens Köhler / KritzelGuess · MIT
 KritzelGuess original vector drawing
+
+Decke / blanket [blanket]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/blanket.svg
 
 Standmixer / blender [blender]
 Paweł Kuna · MIT
@@ -592,6 +572,10 @@ Registrierkasse / cash register [cash_register]
 Paweł Kuna · MIT
 https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/tabler.json#cash-register
 
+Cashewnuss / cashew [cashew]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/cashew.svg
+
 Auflaufform / casserole [casserole]
 Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
 https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/casserole.svg
@@ -676,10 +660,6 @@ Chamäleon / chameleon [chameleon]
 Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
 https://github.com/mulberrysymbols/mulberry-symbols
 
-Champagner / champagne [champagne]
-Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
-https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/champagne.svg
-
 Kronleuchter / chandelier [chandelier]
 Jens Köhler / KritzelGuess · MIT
 KritzelGuess original vector drawing
@@ -735,6 +715,10 @@ https://game-icons.net/1x1/delapouite/chili-pepper.html
 Streifenhörnchen / chipmunk [chipmunk]
 Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
 https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/chipmunk.svg
+
+Schokoladentafel / chocolate bar [chocolate_bar]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/chocolate-bar.html
 
 Essstäbchen / chopsticks [chopsticks]
 OpenMoji · CC-BY-SA-4.0
@@ -819,10 +803,6 @@ https://github.com/mulberrysymbols/mulberry-symbols
 Kaffeekanne / coffee pot [coffee_pot]
 delapouite · CC-BY-3.0
 https://game-icons.net/1x1/delapouite/coffee-pot.html
-
-Sarg / coffin [coffin]
-Paweł Kuna · MIT
-https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/tabler.json#coffin
 
 Schraubenfeder / coil spring [coil_spring]
 delapouite · CC-BY-3.0
@@ -1103,6 +1083,10 @@ https://github.com/lucide-icons/lucide
 Trommel / drum [drum]
 Lucide Contributors · ISC
 https://github.com/lucide-icons/lucide
+
+Schlagzeug / drum kit [drum_kit]
+caro-asercion · CC-BY-3.0
+https://game-icons.net/1x1/caro-asercion/drum-kit.html
 
 Wäscheständer / drying rack [drying_rack]
 KritzelGuess contributors · MIT
@@ -1428,10 +1412,6 @@ Gecko / gecko [gecko]
 lorc · CC-BY-3.0
 https://game-icons.net/1x1/lorc/gecko.html
 
-Gespenst / ghost [ghost]
-Paweł Kuna · MIT
-https://github.com/tabler/tabler-icons
-
 Geschenk / gift [gift]
 Paweł Kuna · MIT
 https://github.com/tabler/tabler-icons
@@ -1628,6 +1608,10 @@ Hörgerät / hearing aid [hearing_aid]
 OpenMoji · CC-BY-SA-4.0
 https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/openmoji.json#ear-with-hearing-aid
 
+Herz / heart [heart]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
 Igel / hedgehog [hedgehog]
 caro-asercion · CC-BY-3.0
 https://game-icons.net/1x1/caro-asercion/hedgehog.html
@@ -1820,6 +1804,10 @@ Marmelade / jam [jam]
 Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
 https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/jam.svg
 
+Japanische Burg / Japanese castle [japanese_castle]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/openmoji.json#japanese-castle
+
 Honigglas / jar of honey [jar_of_honey]
 Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
 https://github.com/mulberrysymbols/mulberry-symbols
@@ -1843,6 +1831,10 @@ https://github.com/lucide-icons/lucide
 Känguru / kangaroo [kangaroo]
 delapouite · CC-BY-3.0
 https://game-icons.net/1x1/delapouite/kangaroo.html
+
+Ketchupflasche / ketchup [ketchup]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/ketchup.html
 
 Schlüssel / key [key]
 Paweł Kuna · MIT
@@ -1883,10 +1875,6 @@ KritzelGuess original vector drawing
 Koala / koala [koala]
 delapouite · CC-BY-3.0
 https://game-icons.net/1x1/delapouite/koala.html
-
-Krampus / krampus [krampus]
-KritzelGuess contributors · MIT
-KritzelGuess original vector drawing
 
 Laborkittel / lab coat [lab_coat]
 OpenMoji · CC-BY-SA-4.0
@@ -1972,6 +1960,10 @@ Schwimmweste / life jacket [life_jacket]
 delapouite · CC-BY-3.0
 https://game-icons.net/1x1/delapouite/life-jacket.html
 
+Rettungsring / lifebuoy [lifebuoy]
+Paweł Kuna · MIT
+https://github.com/tabler/tabler-icons
+
 Glühbirne / light bulb [light_bulb]
 lorc · CC-BY-3.0
 https://game-icons.net/1x1/lorc/light-bulb.html
@@ -2036,6 +2028,10 @@ Briefkasten / mailbox [mailbox]
 Paweł Kuna · MIT
 https://github.com/tabler/tabler-icons
 
+Mammut / woolly mammoth [mammoth]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/openmoji.json#mammoth
+
 Maracas / maracas [maracas]
 delapouite · CC-BY-3.0
 https://game-icons.net/1x1/delapouite/maracas.html
@@ -2087,6 +2083,10 @@ https://github.com/lucide-icons/lucide
 Metronom / metronome [metronome]
 Lucide Contributors · ISC
 https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/lucide.json#metronome
+
+Mikrochip / microchip [microchip]
+lorc · CC-BY-3.0
+https://game-icons.net/1x1/lorc/microchip.html
 
 Mikrofon / microphone [microphone]
 Paweł Kuna · MIT
@@ -2248,6 +2248,10 @@ Schreibtischstuhl / office chair [office_chair]
 delapouite · CC-BY-3.0
 https://game-icons.net/1x1/delapouite/office-chair.html
 
+Ölförderpumpe / oil pumpjack [oil_pump]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/oil-pump.html
+
 Bohrinsel / oil rig [oil_rig]
 delapouite · CC-BY-3.0
 https://game-icons.net/1x1/delapouite/oil-rig.html
@@ -2255,6 +2259,10 @@ https://game-icons.net/1x1/delapouite/oil-rig.html
 Zwiebel / onion [onion]
 OpenMoji · CC-BY-SA-4.0
 https://github.com/hfg-gmuend/openmoji
+
+Schwertwal / orca [orca]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/openmoji.json#orca
 
 Orchidee / orchid [orchid]
 KritzelGuess contributors · MIT
@@ -2588,6 +2596,10 @@ Gartenschere / pruning shears [pruning_shears]
 delapouite · CC-BY-3.0
 https://game-icons.net/1x1/delapouite/gardening-shears.html
 
+Flugsaurier / pterodactyl [pterodactylus]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/pterodactylus.html
+
 Kugelfisch / pufferfish [pufferfish]
 OpenMoji · CC-BY-SA-4.0
 https://github.com/hfg-gmuend/openmoji
@@ -2804,10 +2816,6 @@ Sandale / sandal [sandal]
 delapouite · CC-BY-3.0
 https://game-icons.net/1x1/delapouite/sandal.html
 
-Sarkophag / sarcophagus [sarcophagus]
-delapouite · CC-BY-3.0
-https://game-icons.net/1x1/delapouite/sarcophagus.html
-
 Satellit / satellite [satellite]
 Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
 https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/satellite.svg
@@ -2892,6 +2900,10 @@ Nähmaschine / sewing machine [sewing_machine]
 caro-asercion · CC-BY-3.0
 https://game-icons.net/1x1/caro-asercion/sewing-machine.html
 
+Nähnadel / sewing needle [sewing_needle]
+lorc · CC-BY-3.0
+https://game-icons.net/1x1/lorc/sewing-needle.html
+
 Sextant / sextant [sextant]
 delapouite · CC-BY-3.0
 https://game-icons.net/1x1/delapouite/sextant.html
@@ -2960,17 +2972,9 @@ Skateboard / skateboard [skateboard]
 Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
 https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/skateboard.svg
 
-Skelett / skeleton [skeleton]
-skoll · CC-BY-3.0
-https://game-icons.net/1x1/skoll/skeleton.html
-
 Ski / skis [skis]
 delapouite · CC-BY-3.0
 https://game-icons.net/1x1/delapouite/skis.html
-
-Totenkopf / skull [skull]
-Paweł Kuna · MIT
-https://github.com/tabler/tabler-icons
 
 Stinktier / skunk [skunk]
 OpenMoji · CC-BY-SA-4.0
@@ -2991,10 +2995,6 @@ KritzelGuess original vector drawing
 Rechenschieber / slide rule [slide_rule]
 KritzelGuess contributors · MIT
 KritzelGuess original vector drawing
-
-Spielautomat / slot machine [slot_machine]
-OpenMoji · CC-BY-SA-4.0
-https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/openmoji.json#slot-machine
 
 Smartphone / smartphone [smartphone]
 Lucide Contributors · ISC
@@ -3175,10 +3175,6 @@ KritzelGuess original vector drawing
 Stethoskop / stethoscope [stethoscope]
 Paweł Kuna · MIT
 https://github.com/tabler/tabler-icons
-
-Wundnaht / stitches [stitches]
-Jens Köhler / KritzelGuess · MIT
-KritzelGuess original vector drawing
 
 Magen / stomach [stomach]
 Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
@@ -3424,6 +3420,10 @@ Handtuchhalter / towel rack [towel_rack]
 Lucide Contributors · ISC
 https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/lucide.json#towel-rack
 
+Tower Bridge / Tower Bridge [tower_bridge]
+delapouite · CC-BY-3.0
+https://game-icons.net/1x1/delapouite/tower-bridge.html
+
 Baukran / tower crane [tower_crane]
 KritzelGuess contributors · MIT
 KritzelGuess original vector drawing
@@ -3464,6 +3464,10 @@ Notenschlüssel / treble clef [treble_clef]
 KritzelGuess contributors · MIT
 KritzelGuess original vector drawing
 
+Baum / tree [tree]
+Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
+https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/tree.svg
+
 Baumhaus / tree house [tree_house]
 caro-asercion · CC-BY-3.0
 https://game-icons.net/1x1/caro-asercion/treehouse.html
@@ -3484,6 +3488,10 @@ Dreizack / trident [trident]
 Paweł Kuna · MIT
 https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/tabler.json#trident
 
+Trilobit / trilobite fossil [trilobite]
+lorc · CC-BY-3.0
+https://game-icons.net/1x1/lorc/trilobite.html
+
 Triumphbogen / triumphal arch [triumphal_arch]
 Dave Gandy · CC-BY-4.0
 https://github.com/FortAwesome/Font-Awesome
@@ -3503,6 +3511,10 @@ https://game-icons.net/1x1/delapouite/trumpet.html
 Tuba / tuba [tuba]
 caro-asercion · CC-BY-3.0
 https://game-icons.net/1x1/caro-asercion/tuba.html
+
+Truthahn / turkey [turkey]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/hfg-gmuend/openmoji
 
 Schildkröte / turtle [turtle]
 Lucide Contributors · ISC
@@ -3547,10 +3559,6 @@ https://github.com/tabler/tabler-icons
 USB-Stick / usb flash drive [usb_flash_drive]
 delapouite · CC-BY-3.0
 https://game-icons.net/1x1/delapouite/usb-key.html
-
-Vampir / vampire [vampire]
-OpenMoji · CC-BY-SA-4.0
-https://github.com/hfg-gmuend/openmoji
 
 Transporter / van [van]
 Lucide Contributors · ISC
@@ -3640,6 +3648,10 @@ Wespennest / wasp nest [wasp_nest]
 KritzelGuess contributors · MIT
 KritzelGuess original vector drawing
 
+Wasserbüffel / water buffalo [water_buffalo]
+OpenMoji · CC-BY-SA-4.0
+https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/openmoji.json#water-buffalo
+
 Seerose / water lily [water_lily]
 OpenMoji · CC-BY-SA-4.0
 https://github.com/hfg-gmuend/openmoji
@@ -3677,10 +3689,6 @@ Lucide Contributors · ISC
 https://github.com/lucide-icons/lucide
 
 Taucheranzug / wetsuit [wetsuit]
-KritzelGuess contributors · MIT
-KritzelGuess original vector drawing
-
-Hefeweizenbier im Glas / wheat beer glass [wheat_beer_glass]
 KritzelGuess contributors · MIT
 KritzelGuess original vector drawing
 
@@ -3727,10 +3735,6 @@ KritzelGuess original vector drawing
 Fenster / window [window]
 Paweł Kuna · MIT
 https://github.com/tabler/tabler-icons
-
-Weinglas / wine glass [wine_glass]
-lorc · CC-BY-3.0
-https://game-icons.net/1x1/lorc/wine-glass.html
 
 Flügel / wing [wing]
 Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
@@ -3795,7 +3799,3 @@ https://github.com/hfg-gmuend/openmoji
 Joghurtbecher / yogurt [yogurt]
 Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
 https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/yogurt.svg
-
-Zombie / zombie [zombie]
-OpenMoji · CC-BY-SA-4.0
-https://github.com/hfg-gmuend/openmoji

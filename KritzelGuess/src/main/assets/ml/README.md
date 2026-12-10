@@ -13,10 +13,44 @@ The renderer centers the strokes drawn so far on white, preserves their aspect r
 
 The first guess can appear after three seconds on Easy, four on Medium and five on Difficult. Each visible guess starts a three-second wait. Drawing changes update the ranking. Otherwise the game continues down the existing ranking, skipping guesses already shown this round. The shipped recognition pipeline classifies objects. It does not detect handwriting.
 
-The weights come from [ViTamin-S revision a331613](https://huggingface.co/jienengchen/ViTamin-S/tree/a33161305bb0c4154173fdb306de6a224440f616). See `ViTamin-LICENSE.txt` for the model license. The 950 PNGs in `references/` contain the exact pixels evaluated in the [catalog study](../../../../../datasets/catalog-950/top5/README.md), which reports reference and held-out phone results separately. See `assets/licenses/artwork/` and the in-app About screen for attribution. Use `tools/expansion/export_game.py` to export the prepared text matrix, prompt lists and images from the study data.
+The weights come from [ViTamin-S revision a331613](https://huggingface.co/jienengchen/ViTamin-S/tree/a33161305bb0c4154173fdb306de6a224440f616). See `ViTamin-LICENSE.txt` for the model license. The current bundle applies the frozen [family catalog](../../../../../datasets/family-catalog/selection.json) to the earlier [catalog study](../../../../../datasets/catalog-950/top5/README.md). Nineteen objects were replaced; the encoder and the other 931 text rows are unchanged. Weapon and religious subjects remain by editorial choice. See `assets/licenses/artwork/` and the in-app About screen for attribution.
+
+## Recognition bundle version
+
+`manifest.json` identifies **bundle 2.0.0**, catalog revision `family-1` and preprocessing revision `sketch-ink-v1`. This version describes the complete recognition bundle, independently of the Android app version. The upstream encoder revision still identifies the original, unchanged image encoder; this update is not a retrained encoder.
+
+Bump `BUNDLE_VERSION` in `tools/expansion/family_catalog.py` when the encoder, text matrix, answer IDs, difficulty pools or preprocessing contract changes. Update the corresponding component revision and regenerate the manifest. Its SHA-256 entries bind the version to the exact shipped files. The nearby compatibility fingerprint includes both the manifest and those files, so mixed recognition bundles cannot start a match together.
+
+## Export and verification
+
+The frozen family dataset contains the 19 ordered text rows, complete PNG/SVG artwork with sources and licenses, translations, and expected file hashes. Incoming prompts inherit the outgoing difficulty slots. Turkey, sewing needle and microchip have an editorial Difficult rating in this bundle.
+
+`tools/expansion/export_game.py` rebuilds the historical baseline and then applies `family_catalog.py`. The family exporter removes replaced references, updates all nine locales and credits, and checks that every retained text row is unchanged. To reapply or verify the frozen overlay without the earlier model-research caches:
+
+```sh
+python3 tools/expansion/family_catalog.py --export
+python3 tools/expansion/family_catalog.py
+python3 tools/check_translations.py
+```
+
+For fresh desktop CPU inference, use the existing evaluation environment with NumPy, ONNX Runtime, ONNX, Pillow and tokenizers:
+
+```sh
+OPENBLAS_NUM_THREADS=1 python tools/expansion/family_evidence.py
+```
+
+The script checks every shipped reference against all 950 answers, runs each new reference ten times, and evaluates the frozen 160 additional inputs: 19 references, 114 rotated or line-width variants, 15 alternative icon styles and 12 freehand examples. [Reference results](../../../../../datasets/family-catalog/reference-results.csv), [per-object evidence](../../../../../datasets/family-catalog/replacement-results.csv) and [every evaluated drawing, including misses](../../../../../datasets/family-catalog/drawing-results.csv) are separate reports.
+
+Rotations and stroke changes are correlated copies, and repeated identical runs establish repeatability only. The alternative icons were used during development. Existing freehand evaluation samples cover only tree and heart, six drawings each; they are reused from the previous study, not a new independent study. This evidence does not establish a recognition rate for children's drawings or timed child play.
+
+Run `BundledRecognitionTest`, `FamilyRecognitionTest`, `LocalizationTest` and `ui.SymbolPickerTest` with `:KritzelGuess:connectedDebugAndroidTest` to check the packaged Android bundle. `FamilyRecognitionTest` compares all 160 frozen inputs with the desktop ranks, records misses rather than dropping them, repeats the new reference rankings, and writes `family-recognition-report.json` to the app's external files directory. `datasets/family-catalog/device-fixtures` is included only in the instrumentation APK, not in the distributed game.
+
+Connected tests may remove the QA app after completion. The test also writes the complete report as checksummed chunks to its captured log. Run `python3 tools/expansion/read_family_android.py --results <connected-test-results-directory>` afterward to preserve the verified device reports in the family dataset. Report filenames include the device model and Android API so runs on different API levels remain separate. Use an isolated QA package for local device tests when another debug signing key is already installed; no production app data needs to be removed.
+
+For example, select one test device with `ANDROID_SERIAL=<test-device>` and pass `-PisolatedGameTest=true -PqaApplicationIdSuffix=.family.qa` to Gradle. The default isolated suffix remains `.qa`. Isolated results are written under `build/game-qa/KritzelGuess/outputs/androidTest-results/connected/debug`.
 
 | File | SHA-256 |
 | --- | --- |
 | `vision.onnx` | `8fa56cf03648b938a3b97006edf3d74d5d5725191333b7ee3910d80318d30fc0` |
-| `ids.txt` | `2899db8c33722721a329507ce2d1dd488f462fe746fdb1f4205dd3dfcf9bcc32` |
-| `text-vectors.bin` | `4ae575163785b65c3095cd4afff1e43f6c25a652cda93f3513f43d19f061a4b3` |
+| `ids.txt` | `1205d838845e6b2900c6e741c28995e3feccea92b4fc29a6feebc90e4be4a380` |
+| `text-vectors.bin` | `784e676c6fda0339ccd14b27746ff7722dcfed8910453a0818623c160d8e0d69` |

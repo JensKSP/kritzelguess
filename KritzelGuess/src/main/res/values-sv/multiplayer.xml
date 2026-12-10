@@ -103,9 +103,9 @@
     <string name="mp_symbol_change">Byt symbol</string>
     <string name="mp_symbol_taken">%1$s, tagen av %2$s</string>
     <string name="mp_symbol_hat">Folkdräktshatt</string>
-    <string name="mp_symbol_tap">Ölkran</string>
+    <string name="mp_symbol_tree">Träd</string>
     <string name="mp_symbol_pretzel">Kringla</string>
-    <string name="mp_symbol_mug">Ölsejdel</string>
+    <string name="mp_symbol_chocolate">Chokladkaka</string>
     <string name="mp_symbol_heart">Pepparkakshjärta</string>
     <string name="mp_symbol_edelweiss">Edelweiss</string>
     <string name="mp_symbol_stag">Hjort</string>

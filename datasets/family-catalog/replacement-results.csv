@@ -1,0 +1,20 @@
+﻿old_id,new_id,difficulty,reference_rank,variation,alternate,freehand
+wine_glass,tree,easy,2,6/6,2/2,4/6
+skull,heart,easy,1,6/6,2/2,4/6
+beer_stein,chocolate_bar,medium,1,6/6,3/4,not evaluated
+ghost,blanket,medium,2,6/6,0/1,not evaluated
+beer_garden_bench,lifebuoy,medium,4,6/6,2/2,not evaluated
+wheat_beer_glass,cashew,medium,5,6/6,not evaluated,not evaluated
+coffin,ketchup,medium,3,6/6,not evaluated,not evaluated
+skeleton,trilobite,hard,2,6/6,not evaluated,not evaluated
+krampus,turkey,hard,4,6/6,1/1,not evaluated
+beer_wagon,sewing_needle,hard,2,6/6,1/1,not evaluated
+beer_tent_entrance,water_buffalo,hard,5,6/6,not evaluated,not evaluated
+zombie,orca,hard,2,6/6,not evaluated,not evaluated
+vampire,mammoth,hard,3,6/6,1/1,not evaluated
+beer_tap,oil_pump,hard,1,6/6,not evaluated,not evaluated
+beer_coaster,drum_kit,hard,1,6/6,not evaluated,not evaluated
+stitches,microchip,hard,1,6/6,0/1,not evaluated
+champagne,japanese_castle,hard,2,6/6,not evaluated,not evaluated
+sarcophagus,pterodactylus,hard,1,6/6,not evaluated,not evaluated
+slot_machine,tower_bridge,hard,2,6/6,not evaluated,not evaluated

@@ -22,6 +22,7 @@ import de.koehlerspeyer.games.kritzelguess.data.DoodleNames
 import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -73,6 +74,11 @@ class LocalizationTest {
             assertTrue("Blank label for $tag", labels.all { it.isNotBlank() })
             assertEquals(play, localized.getString(R.string.play))
             assertEquals(cat, DoodleNames(localized).displayName("cat"))
+            assertNotEquals(
+                "A single drum and a drum kit need distinct labels in $tag",
+                DoodleNames(localized).displayName("drum"),
+                DoodleNames(localized).displayName("drum_kit"),
+            )
             assertEquals(
                 DoodleNames(localized).displayName("coffee pot"),
                 DoodleNames(localized).displayName("COFFEE_POT"),

@@ -1,6 +1,6 @@
 cactus
 elephant
-skeleton
+trilobite
 sailboat
 castle
 blender
@@ -74,7 +74,7 @@ waffle
 nail_clipper
 cassette_recorder
 pegasus
-krampus
+turkey
 badger
 handcar
 viaduct
@@ -144,7 +144,7 @@ chef_hat
 soap_dispenser
 film_projector
 yeti
-beer_wagon
+sewing_needle
 cave
 anchor
 hose_reel_cart
@@ -152,7 +152,7 @@ harmonica
 marble_run
 toilet_plunger
 newtons_cradle
-beer_tent_entrance
+water_buffalo
 walrus
 carriage
 treble_clef
@@ -163,7 +163,7 @@ folding_screen
 cream_puff
 sombrero
 toothpaste
-zombie
+orca
 water_lily
 shopping_cart
 egg_slicer
@@ -172,8 +172,8 @@ ocarina
 coat_rack
 dropper
 oscilloscope
-vampire
-beer_tap
+mammoth
+oil_pump
 beach
 otter
 boules_balls
@@ -183,7 +183,7 @@ shoe_rack
 earmuffs
 blood_pressure_monitor
 video_projector
-beer_coaster
+drum_kit
 camping_stove
 aquarium
 hydrofoil
@@ -422,13 +422,13 @@ seagull
 eiffel_tower
 great_wall_of_china
 mona_lisa
-stitches
+microchip
 waterslide
 weather_house
 antenna
 bra
 casserole
-champagne
+japanese_castle
 cheetah
 chipmunk
 cornucopia
@@ -462,11 +462,11 @@ raft
 ram
 reindeer
 saddle
-sarcophagus
+pterodactylus
 scallop
 scalpel
 scoreboard
-slot_machine
+tower_bridge
 speedometer
 spool
 squid

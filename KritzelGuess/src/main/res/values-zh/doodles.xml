@@ -4,7 +4,7 @@
     <item>太阳</item><item>苹果</item><item>猫</item><item>眼睛</item>
     <item>帽子</item><item>杯子</item><item>椅子</item><item>钥匙</item>
     <item>汽车</item><item>房子</item><item>雨伞</item><item>天使</item>
-    <item>鱼</item><item>耳朵</item><item>短裤</item><item>葡萄酒杯</item>
+    <item>鱼</item><item>耳朵</item><item>短裤</item><item>树</item>
     <item>闹钟</item><item>车轮</item><item>公共汽车</item><item>浇水壶</item>
     <item>栅栏</item><item>狗</item><item>毛线帽</item><item>盘子</item>
     <item>桌子</item><item>剪刀</item><item>礼物</item><item>自行车</item>
@@ -31,14 +31,14 @@
     <item>领结</item><item>闪电</item><item>棒棒糖</item><item>蚯蚓</item>
     <item>手指</item><item>花瓶</item><item>雪花</item><item>葡萄</item>
     <item>刺猬</item><item>山</item><item>糖果</item><item>腿</item>
-    <item>骷髅头</item><item>饼干</item><item>胡萝卜</item><item>碱水扭结面包</item>
+    <item>爱心</item><item>饼干</item><item>胡萝卜</item><item>碱水扭结面包</item>
     <item>洋葱</item><item>生日蛋糕</item><item>奶牛</item><item>菠萝</item>
     <item>沙发</item><item>电视</item><item>书包</item><item>连衣裙</item>
     <item>摩托车</item><item>风车</item><item>足球</item><item>吉他</item>
-    <item>机器人</item><item>巴伐利亚啤酒杯</item><item>篮球</item><item>消防栓</item>
+    <item>机器人</item><item>巧克力块</item><item>篮球</item><item>消防栓</item>
     <item>剑</item><item>汉堡包</item><item>烤箱</item><item>钳子</item>
     <item>电话</item><item>夹克</item><item>火车</item><item>篮球架</item>
-    <item>小提琴</item><item>望远镜</item><item>鬼魂</item><item>巴伐利亚皮短裤</item>
+    <item>小提琴</item><item>望远镜</item><item>毯子</item><item>巴伐利亚皮短裤</item>
     <item>头盔</item><item>篝火</item><item>海豚</item><item>黑莓</item>
     <item>电热水壶</item><item>长椅</item><item>锯子</item><item>笔记本电脑</item>
     <item>大衣</item><item>摩天大楼</item><item>网球拍</item><item>大提琴</item>
@@ -63,12 +63,12 @@
     <item>阿尔卑斯山木屋</item><item>猴子</item><item>锅</item><item>落地灯</item>
     <item>修枝剪</item><item>扬声器</item><item>打孔器</item><item>拖拉机</item>
     <item>轮滑鞋</item><item>单簧管</item><item>注射器</item><item>飞碟</item>
-    <item>啤酒花园长凳</item><item>绵羊</item><item>滤盆</item><item>壁炉</item>
+    <item>救生圈</item><item>绵羊</item><item>滤盆</item><item>壁炉</item>
     <item>浇水软管</item><item>收音机</item><item>护照</item><item>手提包</item>
     <item>降落伞</item><item>长笛</item><item>创可贴</item><item>恐龙</item>
     <item>木桶</item><item>长颈鹿</item><item>开瓶螺旋</item><item>洗手池</item>
     <item>花盆</item><item>游戏机</item><item>订书机</item><item>钱包</item>
-    <item>喷泉</item><item>双板滑雪板</item><item>架子鼓</item><item>独角兽</item>
+    <item>喷泉</item><item>双板滑雪板</item><item>鼓</item><item>独角兽</item>
     <item>提灯</item><item>鲨鱼</item><item>浴缸</item><item>烧烤架</item>
     <item>游戏摇杆</item><item>明信片</item><item>行李箱</item><item>悬挂式滑翔翼</item>
     <item>狗屋</item><item>单板滑雪板</item><item>手风琴</item><item>轮椅</item>
@@ -91,7 +91,7 @@
     <item>熊猫</item><item>猫头鹰</item><item>浣熊</item><item>鸵鸟</item>
     <item>蕨类植物</item><item>野猪</item><item>松果</item><item>松鼠</item>
     <item>橡子</item><item>狐狸</item><item>仙人掌</item><item>大象</item>
-    <item>骷髅</item><item>帆船</item><item>城堡</item><item>搅拌机</item>
+    <item>三叶虫化石</item><item>帆船</item><item>城堡</item><item>搅拌机</item>
     <item>扳手</item><item>乒乓球台</item><item>低音提琴</item><item>棒球棒</item>
     <item>枝形吊灯</item><item>朝鲜蓟</item><item>背带裤</item><item>盔甲</item>
     <item>吹风机</item><item>唱片机</item><item>半人马</item><item>巴伐利亚拍腿舞者</item>
@@ -109,7 +109,7 @@
     <item>凤凰</item><item>狂欢节面具</item><item>棕榈树</item><item>蜈蚣</item>
     <item>垃圾车</item><item>马戏团帐篷</item><item>蛋杯</item><item>壁球拍</item>
     <item>弹簧小丑盒</item><item>摇椅</item><item>华夫饼</item><item>指甲剪</item>
-    <item>盒式录音机</item><item>飞马</item><item>坎卜斯</item><item>獾</item>
+    <item>盒式录音机</item><item>飞马</item><item>火鸡</item><item>獾</item>
     <item>手摇轨道车</item><item>高架桥</item><item>压薯器</item><item>吹叶机</item>
     <item>长曲棍球杆</item><item>发条老鼠</item><item>办公椅</item><item>睫毛夹</item>
     <item>礼炮</item><item>三叶草</item><item>鸟笼</item><item>热气球</item>
@@ -127,16 +127,16 @@
     <item>游行旗幡</item><item>攀岩安全带</item><item>冰川</item><item>瓢虫</item>
     <item>鸡舍</item><item>量角器</item><item>风笛</item><item>玩偶屋</item>
     <item>厨师帽</item><item>皂液器</item><item>电影放映机</item><item>雪人怪</item>
-    <item>运啤酒桶的马车</item><item>洞穴</item><item>船锚</item><item>水管卷盘车</item>
+    <item>缝衣针</item><item>洞穴</item><item>船锚</item><item>水管卷盘车</item>
     <item>口琴</item><item>弹珠轨道</item><item>马桶吸盘</item><item>牛顿摆</item>
-    <item>啤酒帐篷入口</item><item>海象</item><item>马车</item><item>高音谱号</item>
+    <item>水牛</item><item>海象</item><item>马车</item><item>高音谱号</item>
     <item>蔬菜甩干篮</item><item>排箫</item><item>魔方</item><item>屏风</item>
-    <item>奶油泡芙</item><item>墨西哥宽边帽</item><item>牙膏</item><item>僵尸</item>
+    <item>奶油泡芙</item><item>墨西哥宽边帽</item><item>牙膏</item><item>虎鲸</item>
     <item>睡莲</item><item>购物车</item><item>切蛋器</item><item>堆肥箱</item>
     <item>陶笛</item><item>落地衣帽架</item><item>滴管</item><item>示波器</item>
-    <item>吸血鬼</item><item>啤酒龙头</item><item>海滩</item><item>水獭</item>
+    <item>猛犸象</item><item>抽油机</item><item>海滩</item><item>水獭</item>
     <item>法式滚球</item><item>巴松管</item><item>形状配对盒</item><item>鞋架</item>
-    <item>耳罩</item><item>血压计</item><item>投影仪</item><item>啤酒杯垫</item>
+    <item>耳罩</item><item>血压计</item><item>投影仪</item><item>架子鼓</item>
     <item>野营炉</item><item>水族箱</item><item>水翼船</item><item>雨水桶</item>
     <item>飞盘</item><item>泡泡水瓶</item><item>雨伞架</item><item>睡眠眼罩</item>
     <item>牙套</item><item>保温瓶</item><item>天然石拱</item><item>秃鹫</item>
@@ -198,8 +198,8 @@
     <item>海鹦</item><item>壁虎</item><item>海鸥</item><item>埃菲尔铁塔</item>
     <item>长城</item><item>蒙娜丽莎</item><item>棒球</item><item>台式电脑</item>
     <item>钻石</item><item>冰球</item><item>游泳池</item><item>步枪</item>
-    <item>立体声音响</item><item>伤口缝线</item><item>停车标志</item><item>路灯</item>
-    <item>水滑梯</item><item>巴伐利亚传统帽子</item><item>高杯小麦啤酒</item><item>巴伐利亚马克杯</item>
+    <item>立体声音响</item><item>芯片</item><item>停车标志</item><item>路灯</item>
+    <item>水滑梯</item><item>巴伐利亚传统帽子</item><item>腰果</item><item>巴伐利亚马克杯</item>
     <item>晴雨屋</item><item>杏仁</item><item>围裙</item><item>骨头</item>
     <item>书签</item><item>保龄球</item><item>纽扣</item><item>拐杖糖</item>
     <item>毛毛虫</item><item>筷子</item><item>晾衣夹</item><item>硬币</item>
@@ -209,7 +209,7 @@
     <item>蜂箱</item><item>钟</item><item>花束</item><item>公文包</item>
     <item>带扣</item><item>房车</item><item>收银机</item><item>芹菜</item>
     <item>早餐麦片</item><item>小鸡</item><item>写字夹板</item><item>晾衣绳</item>
-    <item>咖啡壶</item><item>棺材</item><item>束腰衣</item><item>信用卡</item>
+    <item>咖啡壶</item><item>番茄酱瓶</item><item>束腰衣</item><item>信用卡</item>
     <item>尿布</item><item>玩偶</item><item>抽屉</item><item>画架</item>
     <item>指纹</item><item>钓鱼竿</item><item>美式橄榄球头盔</item><item>漏斗</item>
     <item>大门</item><item>金鱼</item><item>豚鼠</item><item>发梳</item>
@@ -220,7 +220,7 @@
     <item>李子</item><item>大鼠</item><item>凉鞋</item><item>购物篮</item>
     <item>凳子</item><item>秒表</item><item>头冠</item><item>核桃</item>
     <item>黄蜂</item><item>哨子</item><item>翅膀</item><item>酸奶杯</item>
-    <item>天线</item><item>胸罩</item><item>烤盘</item><item>香槟</item>
+    <item>天线</item><item>胸罩</item><item>烤盘</item><item>日本城堡</item>
     <item>猎豹</item><item>花栗鼠</item><item>丰饶角</item><item>雪貂</item>
     <item>文件柜</item><item>冰柜</item><item>熔炉</item><item>滴水兽</item>
     <item>防毒面具</item><item>护目镜</item><item>发胶</item><item>热巧克力</item>
@@ -229,8 +229,8 @@
     <item>折纸作品</item><item>碧根果</item><item>钟摆</item><item>潜望镜</item>
     <item>鸽子</item><item>怀表</item><item>北极熊</item><item>马球衫</item>
     <item>棱柱</item><item>木筏</item><item>公羊</item><item>驯鹿</item>
-    <item>马鞍</item><item>石棺</item><item>扇贝</item><item>手术刀</item>
-    <item>记分牌</item><item>老虎机</item><item>车速表</item><item>线轴</item>
+    <item>马鞍</item><item>翼手龙</item><item>扇贝</item><item>手术刀</item>
+    <item>记分牌</item><item>伦敦塔桥</item><item>车速表</item><item>线轴</item>
     <item>鱿鱼</item><item>胃</item><item>地铁</item><item>出租车</item>
     <item>蟾蜍</item><item>工具箱</item><item>毛巾架</item><item>跑步机</item>
     <item>三叉戟</item><item>自动售货机</item><item>录像带</item><item>排球</item>

@@ -1,0 +1,3 @@
+# Keep recognition bundle hashes identical across Git checkout settings.
+KritzelGuess/src/main/assets/ml/*.txt text eol=lf
+KritzelGuess/src/main/assets/ml/manifest.json text eol=lf

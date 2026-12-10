@@ -103,9 +103,9 @@
     <string name="mp_symbol_change">シンボルを変更</string>
     <string name="mp_symbol_taken">%1$s（%2$sが使用中）</string>
     <string name="mp_symbol_hat">民族衣装の帽子</string>
-    <string name="mp_symbol_tap">ビールサーバー</string>
+    <string name="mp_symbol_tree">木</string>
     <string name="mp_symbol_pretzel">プレッツェル</string>
-    <string name="mp_symbol_mug">ビールジョッキ</string>
+    <string name="mp_symbol_chocolate">板チョコ</string>
     <string name="mp_symbol_heart">ジンジャーブレッドハート</string>
     <string name="mp_symbol_edelweiss">エーデルワイス</string>
     <string name="mp_symbol_stag">雄鹿</string>
