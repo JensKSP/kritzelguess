@@ -19,7 +19,7 @@ Play solo or pass one device between up to four players. Confirm your nicknames,
 
 The tablet layout gives the drawing and controls their own space in landscape:
 
-<img src="docs/images/tablet-landscape.png" width="800" alt="A live drawing round on a tablet-sized landscape display.">
+<img src="docs/images/tablet-landscape.png" width="800" alt="A recognized drawing and its result in separate areas on a tablet-sized landscape display.">
 
 With increasing difficulty, each round draws from a different set of prompts.
 
