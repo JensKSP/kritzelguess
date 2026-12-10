@@ -18,8 +18,6 @@ TEST_PACKAGE = PACKAGE + ".test"
 RUNNER = TEST_PACKAGE + "/androidx.test.runner.AndroidJUnitRunner"
 TEST_CLASS = "de.koehlerspeyer.games.kritzelguess.LocalNetworkMultiplayerTest"
 DEFAULT_ADB = Path("/tmp/kritzelguess-android-sdk/platform-tools/adb")
-DEFAULT_HOST = "adb-A4XDCP5319402408-n6w1dG._adb-tls-connect._tcp"
-DEFAULT_GUEST = "adb-RZCY11G78CL-N5tpL0._adb-tls-connect._tcp"
 
 
 def adb(args, serial, *command, timeout=30, check=True, binary=False):
@@ -279,8 +277,8 @@ def run_case(args, devices, scenario):
 def parse_args():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--adb", type=Path, default=DEFAULT_ADB)
-    parser.add_argument("--host", default=DEFAULT_HOST, help="Tablet ADB endpoint")
-    parser.add_argument("--guest", default=DEFAULT_GUEST, help="S25 ADB endpoint, not its duplicate TCP alias")
+    parser.add_argument("--host", required=True, help="Host ADB serial or wireless service name")
+    parser.add_argument("--guest", required=True, help="Guest ADB serial on another physical device")
     parser.add_argument("--case", choices=("all", "points", "survival", "isolation"), default="all")
     parser.add_argument("--skip-install", action="store_true", help="Use already installed QA APKs")
     parser.add_argument("--app-apk", type=Path, default=ROOT / "build/game-qa/KritzelGuess/outputs/apk/debug/KritzelGuess-debug.apk")
