@@ -14,6 +14,7 @@ Keep hand-maintained source, configuration and documentation files within 500 li
 
 - After editing source, configuration or documentation, run `bash gradlew checkSourceFileSize`. On Windows use `gradlew.bat checkSourceFileSize`.
 - For behavior changes, run the affected tests and `bash gradlew check`. For changes to device behavior, touch input or real inference, run the relevant instrumentation tests with `:KritzelGuess:connectedDebugAndroidTest` on a device or emulator.
+- For representative drawing tests and screenshots, wait for the prompt to disappear, measure the unobstructed canvas and keep the entire brush away from edges and UI panels. Center the drawing in the actual free area and scale it as large as possible while leaving 24 dp of clearance around the full brush. Measure visible overlays rather than reserving unused space for possible future UI. Use `LocalReferenceTrace.draw` and its shared `DrawingTraceArea` placement; apply the same spacing to manual touch or ADB drawing. Explicit edge and overlay hit-testing may exercise those boundaries.
 - Keep local signing data, including `keystore.properties` and private keystores, out of Git. Use `keystore.properties.example` as a template.
 
 ## Pull request ownership

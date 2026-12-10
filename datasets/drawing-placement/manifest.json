@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "reports": {
+    "phone.json": {
+      "sha256": "8eb193276d2efed37bce5cc03e9cd991ac75bac3cc55a2eb96354e3080702a49",
+      "bytes": 338399,
+      "summary": {
+        "total": 950,
+        "baselineTop5": 926,
+        "placedTop5": 926,
+        "regressions": 0,
+        "identicalTop5Lists": 946
+      }
+    },
+    "tablet-portrait.json": {
+      "sha256": "ddb58bed4b925a488fb709b120cb7f5a6beb84444203d14bebe3586b553bd189",
+      "bytes": 338428,
+      "summary": {
+        "total": 950,
+        "baselineTop5": 926,
+        "placedTop5": 926,
+        "regressions": 0,
+        "identicalTop5Lists": 949
+      }
+    },
+    "tablet.json": {
+      "sha256": "239760a40e3b2d908d445a3e393c47eb383a9fb848f415e41cc082bef96309ea",
+      "bytes": 338321,
+      "summary": {
+        "total": 950,
+        "baselineTop5": 926,
+        "placedTop5": 926,
+        "regressions": 0,
+        "identicalTop5Lists": 949
+      }
+    }
+  },
+  "archive_sha256": "bc852969855c168b9240bdd59084a38b68593d26af4dfccb8b50b77812809408"
+}

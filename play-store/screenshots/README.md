@@ -1,9 +1,9 @@
 # Screenshot provenance
 
-The current captures show `1.0.0-dev (107)` with ViTamin-S, both local game formats and
-the nearby lobby. They were recorded on 2026-12-09 from the isolated debug package
+The current captures show `1.0.0-dev (118)` with ViTamin-S, both local game formats and
+the nearby lobby. They were recorded on 2026-12-10 from the isolated debug package
 `de.koehlerspeyer.games.kritzelguess.qa`, with the current working tree based on
-`cbc511b3a20b45247504b70f140dd8474f9d3b41`. This is a modified working tree,
+`1f8d16ebaee5214713d9ff82f395029906dce357`. This is a modified working tree,
 not an assertion that the base commit alone reproduces these images.
 `captures.json` records the APK and image hashes and actual recognition results.
 
@@ -62,6 +62,12 @@ ONNX recognition; targets, guesses, scores and game clocks are not substituted. 
 is accepted only while the real game remains in its drawing phase across image
 acquisition; if recognition wins that race, the image is discarded and a new
 round is tried.
+The trace waits for the prompt to disappear, measures the visible canvas and control panels,
+and centers the largest uniformly scaled drawing in the actual free area. The complete
+brush keeps 24 dp of clearance from the edges and visible panels. `drawingPlacement`
+in each capture record stores the canvas, controls, free area, viewport and ink bounds.
+[Recognition comparisons for all 950 traces](../../datasets/drawing-placement/README.md)
+verify the measured phone and tablet placements.
 Reference tracing is synthetic input and does not establish human recognition
 accuracy. Only PNG encoding is normalized to 24-bit RGB, without changing pixels.
 

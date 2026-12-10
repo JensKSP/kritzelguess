@@ -166,14 +166,20 @@ class LocalSoloAcceptanceTest {
     }
 
     private fun drawTinyStroke() {
+        compose.awaitDrawingPrompt()
+        val area = DrawingTraceArea.read(model())
+        val center = area.safe.center - area.canvas.topLeft
+        val x = area.viewport.toLogicalX(center.x)
+        val y = area.viewport.toLogicalY(center.y)
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
-            model().begin(x = 100f, y = 100f)
-            model().point(x = 150f, y = 150f)
+            model().begin(x = x, y = y)
+            model().point(x = x + 10f, y = y + 10f)
             model().finish()
         }
     }
 
     private fun recognizeObject(name: String) {
+        compose.awaitDrawingPrompt()
         val target = model().state.value.target
         val strokes = LocalReferenceTrace.draw(model(), target) {}
         assertTrue(strokes > 0)

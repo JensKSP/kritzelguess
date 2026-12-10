@@ -32,10 +32,13 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import de.koehlerspeyer.games.kritzelguess.drawing.DrawingCallbacks
@@ -53,13 +56,14 @@ private data class GameLayout(val isLandscape: Boolean, val isExpandedLandscape:
 internal data class GamePlayExtras(val isSkipAllowed: Boolean = true, val status: (@Composable () -> Unit)? = null)
 
 @Composable
+@OptIn(ExperimentalComposeUiApi::class)
 internal fun GamePlayContent(
     presentation: GamePresentation,
     onExit: () -> Unit,
     onHistory: () -> Unit,
     extras: GamePlayExtras = GamePlayExtras(),
 ) {
-    BoxWithConstraints(Modifier.fillMaxSize().background(Paper)) {
+    BoxWithConstraints(Modifier.fillMaxSize().background(Paper).semantics { testTagsAsResourceId = true }) {
         val isLandscape = maxWidth > maxHeight
         val isExpandedLandscape = isLandscape && maxWidth >= 840.dp
         val panelWidth = if (isExpandedLandscape) 340.dp else 310.dp
@@ -133,7 +137,7 @@ private fun LandscapePanel(presentation: GamePresentation, actions: PanelActions
     // The panel never grows into the canvas: status and guesses on top, the drawing tools
     // pinned to the bottom edge where the hand rests.
     Surface(
-        modifier = modifier.comicShadow(PanelShape, LocalDoodlePalette.current.shadow),
+        modifier = modifier.comicShadow(PanelShape, LocalDoodlePalette.current.shadow).testTag("game_side_panel"),
         shape = PanelShape,
         color = MaterialTheme.colorScheme.surface,
         border = inkBorder(),
@@ -198,7 +202,8 @@ private fun BoxScope.PortraitPanels(presentation: GamePresentation, actions: Pan
                 .padding(12.dp)
                 .widthIn(max = 600.dp)
                 .fillMaxWidth()
-                .comicShadow(PanelShape, LocalDoodlePalette.current.shadow),
+                .comicShadow(PanelShape, LocalDoodlePalette.current.shadow)
+                .testTag("game_tools_panel"),
         shape = PanelShape,
         color = MaterialTheme.colorScheme.surface,
         border = inkBorder(),
