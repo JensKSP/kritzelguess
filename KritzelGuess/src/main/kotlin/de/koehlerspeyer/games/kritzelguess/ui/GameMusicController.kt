@@ -60,6 +60,9 @@ internal class GameMusicController(
     internal val currentLoopResource: Int?
         get() = loopResource
 
+    internal val isLoopPlaying: Boolean
+        get() = loop?.isPlaying == true
+
     internal val currentCueResource: Int?
         get() = cueResource
 
@@ -159,7 +162,7 @@ internal class GameMusicController(
 
     private fun playLoop(@RawRes resource: Int) {
         if (isClosed || !isForeground || !focus.acquire()) return
-        if (loopResource == resource && loop != null) return
+        if (focus.isPaused || loopResource == resource && loop != null) return
         val position = resumeAt?.takeIf { it.first == resource }?.second
         resumeAt = null
         stopCue()
@@ -170,12 +173,13 @@ internal class GameMusicController(
                 player.isLooping = true
                 player.setVolume(AMBIENT_VOLUME, AMBIENT_VOLUME)
                 if (position != null) player.seekTo(position)
-                if (!focus.isPaused) player.start()
+                player.start()
             }
     }
 
     private fun playCue(@RawRes resource: Int) {
         if (isClosed || !isForeground || !focus.acquire()) return
+        if (focus.isPaused) return
         stopCue()
         cue =
             create(resource).also { player ->
