@@ -8,7 +8,9 @@ These are emulator layouts, rather than measurements of physical tablet hardware
 Drawings are centered in the measured space between the visible panels. Uniform
 scaling makes each complete drawing as large as possible with 24 dp of clearance,
 including the brush radius. The encoder, text vectors and inference preprocessing
-are unchanged. Each report includes the screenshot/APK hashes, model manifest,
+are unchanged. `reports.zip` preserves the three complete JSON reports byte for byte;
+`manifest.json` records their hashes and summaries. Unzip it to inspect individual
+objects. Each report includes the screenshot/APK hashes, model manifest,
 measured canvas, controls, viewport, margins and per-object results.
 
 | Profile | Display | Margin | Top-five recognition, before / after | Unchanged target ranks |
