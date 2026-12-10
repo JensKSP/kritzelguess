@@ -54,6 +54,7 @@ class LocalNetworkMultiplayerTest {
     fun nearbyDrawingAndRemoval() {
         val args = InstrumentationRegistry.getArguments()
         assumeTrue("Two-device runner arguments required", args.containsKey("role"))
+        compose.activity.useTestAgeChecker()
         config = LocalE2eConfig(args)
         journal = LocalE2eJournal(config) { controller }
         try {

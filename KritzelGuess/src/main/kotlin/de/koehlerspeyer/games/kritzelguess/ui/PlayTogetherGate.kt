@@ -80,10 +80,14 @@ internal fun rememberFeatureGate(feature: GatedFeature, onAllowed: () -> Unit): 
         onDismiss = { step = null },
         onRetry = { step = GateStep.CHECKING },
         onAge = { age ->
-            val isAllowed = age >= PLAY_TOGETHER_MINIMUM_AGE
-            repository.saveAgeCheck(isAllowed)
-            access = repository.load()
-            if (isAllowed) proceed() else step = GateStep.UNAVAILABLE
+            if (repository.isGoogleBlocked()) {
+                step = GateStep.VERIFY_PLAY
+            } else {
+                val isAllowed = age >= PLAY_TOGETHER_MINIMUM_AGE
+                repository.saveAgeCheck(isAllowed)
+                access = repository.load()
+                if (isAllowed) proceed() else step = GateStep.UNAVAILABLE
+            }
         },
         onRules = {
             repository.acceptRules()
@@ -168,7 +172,9 @@ private val gateStepSaver =
             mutableStateOf(
                 when (saved) {
                     "" -> null
-                    GateStep.CHECKING.name -> GateStep.RETRY
+                    GateStep.CHECKING.name,
+                    GateStep.AGE_INPUT.name,
+                    GateStep.RULES.name -> GateStep.RETRY
                     else -> GateStep.entries.firstOrNull { it.name == saved } ?: GateStep.RETRY
                 },
             )

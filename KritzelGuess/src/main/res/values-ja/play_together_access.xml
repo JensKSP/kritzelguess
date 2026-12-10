@@ -16,7 +16,7 @@ SPDX-License-Identifier: MIT -->
     <string name="age_check_age">年齢</string>
     <string name="age_check_status_title">年齢の確認</string>
     <string name="age_check_checking">Google Playで年齢を確認しています…</string>
-    <string name="age_check_verify_play">Google Play または Family Link で年齢確認と年齢情報の共有設定を確認してから、もう一度試してください。</string>
+    <string name="age_check_verify_play">Google PlayまたはFamily Linkで年齢確認と年齢情報の共有設定を確認してから、もう一度試してください。</string>
     <string name="age_check_parent_approval">保護者にGoogle Playで承認を確認してもらってください。</string>
     <string name="age_check_retry_body">今は年齢を確認できません。後でもう一度試してください。</string>
     <string name="age_check_retry">もう一度試す</string>

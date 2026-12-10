@@ -17,6 +17,8 @@ import com.google.android.play.agesignals.model.AgeSignalsStatus
 import com.google.android.play.agesignals.model.ApplicableAgeFeature
 import com.google.android.play.agesignals.model.SignificantChangeStatus
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.tasks.await
 
 internal fun interface AgeChecker {
@@ -25,8 +27,10 @@ internal fun interface AgeChecker {
 
 /** Requests only the age range and approval status. Install IDs and exact ages are never retained. */
 internal class PlayAgeSignalsChecker(private val manager: AgeSignalsManager) : AgeChecker {
-    // Play tasks may fail with non-SDK exceptions; cancellation must still reach the caller.
-    @Suppress("TooGenericExceptionCaught")
+    @Suppress(
+        "TooGenericExceptionCaught", // Play tasks may fail with non-SDK exceptions.
+        "SuspendFunSwallowedCancellation", // ensureActive rethrows caller cancellation; a cancelled Play task retries.
+    )
     override suspend fun check(activity: Activity, requestSharing: Boolean): AgeCheckDecision {
         var isSharingRequired: Boolean? = null
         return try {
@@ -39,8 +43,9 @@ internal class PlayAgeSignalsChecker(private val manager: AgeSignalsManager) : A
                 !requestSharing && !isSharingRequired -> AgeCheckDecision.MANUAL_AGE
                 else -> requestConsent(activity = activity, isSharingRequired = isSharingRequired)
             }
-        } catch (cancelled: CancellationException) {
-            throw cancelled
+        } catch (_: CancellationException) {
+            currentCoroutineContext().ensureActive()
+            AgeCheckDecision.RETRY
         } catch (error: Exception) {
             if (canUseManualAge(error = error, isSharingRequired = isSharingRequired)) {
                 AgeCheckDecision.MANUAL_AGE

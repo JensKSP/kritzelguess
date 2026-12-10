@@ -8,6 +8,7 @@ package de.koehlerspeyer.games.kritzelguess.ui
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import androidx.activity.compose.setContent
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -21,6 +22,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import de.koehlerspeyer.games.kritzelguess.MainActivity
 import de.koehlerspeyer.games.kritzelguess.PlayTogetherAccessRule
+import de.koehlerspeyer.games.kritzelguess.data.AgeCheckDecision
+import de.koehlerspeyer.games.kritzelguess.data.AgeChecker
 import de.koehlerspeyer.games.kritzelguess.drawing.DrawingShareCard
 import de.koehlerspeyer.games.kritzelguess.drawing.DrawingSnapshot
 import de.koehlerspeyer.games.kritzelguess.drawing.ShareCardText
@@ -124,14 +127,16 @@ class RoundResultUiTest {
         var advances = 0
         compose.mainClock.autoAdvance = false
         compose.activity.setContent {
-            KritzelGuessTheme {
-                RoundResultContent(
-                    // A simulated demo result is never shared, so this round is a real one.
-                    state = recognized.copy(isDemo = false),
-                    autoAdvanceSeconds = 3,
-                    actions = RoundResultActions(onNext = { advances++ }, onExit = {}, onHistory = {}),
-                    drawing = { INKED_DRAWING },
-                )
+            CompositionLocalProvider(LocalAgeChecker provides AgeChecker { _, _ -> AgeCheckDecision.MANUAL_AGE }) {
+                KritzelGuessTheme {
+                    RoundResultContent(
+                        // A simulated demo result is never shared, so this round is a real one.
+                        state = recognized.copy(isDemo = false),
+                        autoAdvanceSeconds = 3,
+                        actions = RoundResultActions(onNext = { advances++ }, onExit = {}, onHistory = {}),
+                        drawing = { INKED_DRAWING },
+                    )
+                }
             }
         }
         compose.mainClock.advanceTimeByFrame()
@@ -139,7 +144,7 @@ class RoundResultUiTest {
         compose.onNodeWithTag("share_drawing").performScrollTo().performClick()
         compose.mainClock.advanceTimeBy(5000)
         compose.waitForIdle()
-        // The first share asks for the date of birth, and the round waits behind it.
+        // The first share asks for an age in years, and the round waits behind it.
         compose.onNodeWithTag("age_check").assertExists()
         compose.runOnIdle { assertEquals(0, advances) }
     }

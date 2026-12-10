@@ -26,7 +26,8 @@ Google sharing prompts are requested only when needed. A saved manual answer doe
 not repeatedly trigger optional sharing prompts. All feature requests still check
 available Google signals so current parent and verification restrictions take
 precedence. Google and Family Link determine whether age information is shared. Restoring an
-interrupted check offers a retry instead of relaunching consent automatically.
+interrupted check or input dialog offers a retry instead of relaunching consent
+automatically or trusting an old decision.
 
 ## Stored data and wording
 
@@ -55,10 +56,12 @@ with controlled test decisions. They show the app dialogs, not Google's consent 
   ambiguous bands and malformed responses.
 - Device tests use Google's `FakeAgeSignalsManager` to exercise SDK responses,
   unowned installations, unknown requirements, network errors, unexpected task
-  failures and cancellation.
+  failures, cancelled tasks and caller cancellation.
 - UI tests cover numeric fallback, saved rules after state recreation, sharing,
   changed Google approval, recovery after a Google block and interruption without
-  automatically repeating a Google request.
+  automatically repeating a Google request. Existing share-result tests inject a
+  controlled age decision; opt-in full-app multiplayer and screenshot scenarios
+  replace only the age provider and keep the real game and inference.
 - About-screen tests check the packaged dependency notices and offline privacy.
 
 For live Google/Family Link testing, use an app updated by Google Play or a

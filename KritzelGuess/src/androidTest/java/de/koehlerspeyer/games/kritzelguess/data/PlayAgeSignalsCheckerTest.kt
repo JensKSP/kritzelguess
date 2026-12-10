@@ -6,6 +6,7 @@
 package de.koehlerspeyer.games.kritzelguess.data
 
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import com.google.android.gms.tasks.TaskCompletionSource
 import com.google.android.gms.tasks.Tasks
 import com.google.android.play.agesignals.AgeSignalsAccessResult
 import com.google.android.play.agesignals.AgeSignalsException
@@ -20,10 +21,13 @@ import com.google.android.play.agesignals.model.ApplicableAgeFeature
 import com.google.android.play.agesignals.model.SignificantChangeStatus
 import com.google.android.play.agesignals.testing.FakeAgeSignalsManager
 import de.koehlerspeyer.games.kritzelguess.MainActivity
-import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Rule
 import org.junit.Test
 
@@ -142,13 +146,13 @@ class PlayAgeSignalsCheckerTest {
     }
 
     @Test
-    fun cancellationReachesCaller() {
+    fun cancelledTaskOffersRetry() {
         val manager =
             object : AgeSignalsManager by manager() {
                 override fun getApplicableAgeFeatures(request: ApplicableAgeFeaturesRequest) =
                     Tasks.forCanceled<ApplicableAgeFeaturesResult>()
             }
-        assertThrows(CancellationException::class.java) { check(manager) }
+        assertEquals(AgeCheckDecision.RETRY, check(manager))
     }
 
     @Test
@@ -165,6 +169,23 @@ class PlayAgeSignalsCheckerTest {
             AgeCheckDecision.VERIFY_WITH_PLAY,
             check(manager = manager(isRequired = true), requestSharing = false),
         )
+    }
+
+    @Test
+    @Suppress("CoroutineLaunchedInTestWithoutRunTest") // Real Play tasks are not controlled by virtual time.
+    fun cancelledCallerStaysCancelled() = runBlocking {
+        val pending = TaskCompletionSource<ApplicableAgeFeaturesResult>()
+        val manager =
+            object : AgeSignalsManager by manager() {
+                override fun getApplicableAgeFeatures(request: ApplicableAgeFeaturesRequest) = pending.task
+            }
+        val checking =
+            launch(start = CoroutineStart.UNDISPATCHED) {
+                PlayAgeSignalsChecker(manager).check(activity = compose.activity, requestSharing = true)
+                fail("A cancelled caller must not receive an age decision")
+            }
+        checking.cancelAndJoin()
+        assertTrue(checking.isCancelled)
     }
 
     private fun manager(isRequired: Boolean = false): FakeAgeSignalsManager =

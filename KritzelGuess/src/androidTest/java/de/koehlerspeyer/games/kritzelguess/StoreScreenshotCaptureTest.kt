@@ -51,6 +51,7 @@ class StoreScreenshotCaptureTest {
         instrumentation.runOnMainSync {
             compose.activity.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         }
+        compose.activity.useTestAgeChecker()
         val game = ViewModelProvider(compose.activity)[GameViewModel::class.java]
         compose.waitUntil(LOAD_TIMEOUT_MS) {
             compose.onAllNodes(hasTestTag("play") and isEnabled()).fetchSemanticsNodes().isNotEmpty()

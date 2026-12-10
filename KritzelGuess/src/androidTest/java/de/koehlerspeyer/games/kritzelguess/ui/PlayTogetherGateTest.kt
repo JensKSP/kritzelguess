@@ -115,10 +115,10 @@ class PlayTogetherGateTest {
         // The restore needs frames to tear the content down and rebuild it.
         compose.mainClock.autoAdvance = true
         restoration.emulateSavedInstanceStateRestore()
-        // The pending age check comes back and the cancelled countdown does not restart behind it.
+        // Restoring requires a fresh check; the cancelled countdown does not restart behind it.
         compose.mainClock.advanceTimeBy(5000)
         compose.waitForIdle()
-        compose.onNodeWithTag("age_check").assertExists()
+        compose.onNodeWithTag("age_status_retry").assertExists()
         compose.runOnIdle { assertEquals(0, advances) }
     }
 
@@ -229,6 +229,8 @@ class PlayTogetherGateTest {
         compose.onNodeWithTag("age_check_age").performTextInput("17")
         compose.onNodeWithTag("age_check_confirm").assertIsEnabled()
         gateRestoration.emulateSavedInstanceStateRestore()
+        compose.onNodeWithTag("age_status_retry").assertIsDisplayed()
+        compose.onNodeWithTag("age_check_retry").performClick()
         compose.onNodeWithTag("age_check").assertIsDisplayed()
         compose.onNodeWithTag("age_check_confirm").assertIsNotEnabled()
         compose.runOnIdle { assertEquals(0, opened) }
@@ -242,6 +244,17 @@ class PlayTogetherGateTest {
         request()
         compose.onNodeWithTag("age_check").assertDoesNotExist()
         compose.runOnIdle { assertEquals(1, opened) }
+    }
+
+    @Test
+    fun manualAnswerChecksNewBlock() {
+        show(GatedFeature.SHARING)
+        request()
+        compose.onNodeWithTag("age_check_age").performTextInput("30")
+        PlayTogetherAccessRepository(context).saveGoogleBlock(isBlocked = true)
+        compose.onNodeWithTag("age_check_confirm").performClick()
+        compose.onNodeWithTag("age_status_verify_play").assertIsDisplayed()
+        compose.runOnIdle { assertEquals(0, opened) }
     }
 
     private fun show(feature: GatedFeature, checker: AgeChecker = manualAgeChecker) {

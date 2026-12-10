@@ -54,6 +54,7 @@ class LocalPartyMultiplayerTest {
     fun nearbyPartyRecovery() {
         val args = InstrumentationRegistry.getArguments()
         assumeTrue("Dedicated party runner required", args.getString("party") == "1")
+        compose.activity.useTestAgeChecker()
         config = LocalPartyConfig(args)
         journal = LocalPartyJournal(config) { controller }
         try {
