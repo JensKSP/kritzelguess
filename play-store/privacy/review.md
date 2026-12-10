@@ -1,4 +1,4 @@
-# EU and German privacy review — 2026-12-09
+# EU and German privacy review — 2026-12-10
 
 Status: review draft; publication is blocked by the open items below. This record
 is not an assertion of GDPR compliance or an approved age rating.
@@ -14,6 +14,11 @@ settings, saved results and data necessary for nearby play.
 The owner confirmed that the initial release preparation retains Google Nearby,
 with its diagnostics disclosed and child/privacy publication approval left open.
 Transport replacement is not part of this release-preparation change.
+
+On 2026-12-10, the owner requested Play Age Signals for the existing nearby-play
+and drawing-sharing age gate. Its current feature minimum stays 16; solo and
+pass-and-play remain available without this gate. The implementation and live
+license-tester limitations are documented in [Age checks](../age-check.md).
 
 The owner supplied these public provider details on 2026-12-09:
 
@@ -39,6 +44,8 @@ account registration or independently certified as satisfying provider obligatio
 | High scores and preferences | Requested local scoreboard and settings; no developer access | App-private storage; no cloud backup/device transfer |
 | Support email, if voluntarily sent | Answer the sender; developer and the selected email providers | Keep only while needed to handle the request or required by law |
 | ONNX telemetry | Not required for gameplay | Disabled before native startup; SDK initializer removed and covered by tests |
+| Play Age Signals request | Google Play supplies a shared age band and approval status before nearby play or drawing sharing; sharing is controlled in Google Play/Family Link and the request may need internet | Responses are used in memory; the app retains no age bands, age sources or install IDs; see Google's Age Signals documentation below |
+| Manual eligibility, Google block and rules acceptance | Enforce the feature gate and remember one-time rules; app-private preferences, no developer access | Only the manual outcome (`age_check`), Google block (`google_blocked`) and acceptance (`rules_version`) persist; no entered age or birth date; clear storage/uninstall to delete |
 | Google Nearby diagnostics | Google's documented performance/device analytics | Controlled by Android Google Usage & diagnostics; not covered by the ONNX switch |
 | Public privacy-page access | Serve the page; chosen host processes request metadata such as IP addresses | Hosting provider, retention and transfer arrangements still to be selected |
 
@@ -102,7 +109,8 @@ on other devices cannot be recalled by clearing the local app.
 
 The owner requests direct references to Google's documentation wherever suitable.
 The web notices link the SDK-specific Nearby data collection disclosure, Android's
-Usage & diagnostics instructions, and Google's Privacy Policy. The latter covers
+Usage & diagnostics instructions, Play Age Signals data handling, and Google's
+Privacy Policy. The latter covers
 Google's general practices, rights, retention and international-transfer details.
 Keep the app's specific recipients/data, controller, purposes, legal bases and
 rights information in its own notice. A third-party link alone does not establish
@@ -115,6 +123,7 @@ third-party scripts, frames or tracking resources in the privacy page.
 - [GDPR, especially Articles 5, 6, 8, 12–22 and 44–49](https://eur-lex.europa.eu/eli/reg/2016/679/oj)
 - [Section 25 TDDDG](https://www.gesetze-im-internet.de/ttdsg/__25.html)
 - [Section 5 DDG](https://www.gesetze-im-internet.de/ddg/__5.html)
+- [Play Age Signals data handling](https://developer.android.com/google/play/age-signals/overview#data-safety)
 - [Nearby data collection](https://developers.google.com/nearby/connections/overview#data_collection)
 - [Families data practices](https://support.google.com/googleplay/android-developer/answer/11043825)
 - [Google Play Families policy](https://support.google.com/googleplay/android-developer/answer/9893335)

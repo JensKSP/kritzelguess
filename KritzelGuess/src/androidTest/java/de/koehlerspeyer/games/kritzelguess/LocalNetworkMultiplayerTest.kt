@@ -54,7 +54,6 @@ class LocalNetworkMultiplayerTest {
     fun nearbyDrawingAndRemoval() {
         val args = InstrumentationRegistry.getArguments()
         assumeTrue("Two-device runner arguments required", args.containsKey("role"))
-        compose.activity.useTestAgeChecker()
         config = LocalE2eConfig(args)
         journal = LocalE2eJournal(config) { controller }
         try {
@@ -100,6 +99,7 @@ class LocalNetworkMultiplayerTest {
         compose.waitUntil(timeoutMillis = ACTIVITY_TIMEOUT_MS) {
             compose.onAllNodesWithTag("play_together").fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty()
         }
+        compose.activity.useTestAgeChecker()
         InstrumentationRegistry.getInstrumentation().runOnMainSync {
             compose.activity.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         }

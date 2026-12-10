@@ -54,7 +54,6 @@ class LocalPartyMultiplayerTest {
     fun nearbyPartyRecovery() {
         val args = InstrumentationRegistry.getArguments()
         assumeTrue("Dedicated party runner required", args.getString("party") == "1")
-        compose.activity.useTestAgeChecker()
         config = LocalPartyConfig(args)
         journal = LocalPartyJournal(config) { controller }
         try {
@@ -98,6 +97,7 @@ class LocalPartyMultiplayerTest {
         compose.waitUntil(timeoutMillis = ACTIVITY_WAIT_MS) {
             compose.onAllNodesWithTag("play_together").fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty()
         }
+        compose.activity.useTestAgeChecker()
         click("play_together")
         compose.waitForIdle()
         controller = ViewModelProvider(compose.activity).get("nearby-multiplayer", MultiplayerViewModel::class.java)
