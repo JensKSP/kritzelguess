@@ -93,9 +93,12 @@ class GameAudioInterruptionTest {
                 music = controller
                 controller.update(GameState(isPaused = false), enabled = true)
                 assertEquals(R.raw.menu_music, controller.currentLoopResource)
+                controller.wrongGuess()
                 assertEquals(AudioManager.AUDIOFOCUS_REQUEST_GRANTED, manager.requestAudioFocus(interruption))
             }
             compose.waitUntil(5_000) { music?.currentLoopResource == null }
+            val afterToneRelease = SystemClock.uptimeMillis() + 300
+            compose.waitUntil(5_000) { SystemClock.uptimeMillis() >= afterToneRelease }
             compose.runOnIdle {
                 // The game clock keeps publishing state while another app temporarily owns focus.
                 music?.update(GameState(isPaused = false), enabled = true)
