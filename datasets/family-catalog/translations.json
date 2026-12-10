@@ -209,6 +209,8 @@
     "values-sv": "Tower Bridge"
   },
   "drum": {
+    "values-es": "Tambor",
+    "values-fr": "Tambour",
     "values-zh": "鼓"
   }
 }

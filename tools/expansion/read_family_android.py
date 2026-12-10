@@ -42,7 +42,7 @@ def main():
             for actual, baseline in zip(report["results"], expected)
         )
         name = re.sub(r"[^a-z0-9]+", "-", report["device"].lower()).strip("-")
-        destination = DATA / f"android-{name}.json"
+        destination = DATA / f"android-{name}-api-{report['android_api']}.json"
         write_text(destination, json.dumps(report, indent=2) + "\n")
         print(f"{report['device']} (API {report['android_api']}): {len(expected)} matching ranks; {destination.name}")
         found += 1
