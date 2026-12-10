@@ -54,6 +54,7 @@ class LifecycleDrawingTest {
             .assertTextEquals(activity.getString(R.string.version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE))
         compose.onNodeWithTag("build_source").assertExists()
         compose.onNodeWithText(activity.getString(R.string.oss_title)).assertExists()
+        // Back is the first item on the About page, and the wide layout keeps it outside the scrolling column.
         compose.onNodeWithText(activity.getString(R.string.back)).performClick()
         for ((format, firstStep) in
             listOf(
