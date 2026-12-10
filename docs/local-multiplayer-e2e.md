@@ -3,9 +3,10 @@
 The harness exercises real Nearby connections, real bundled ONNX recognition and
 real replay transfer. It is not a fake-transport or simulated-recognition test.
 Use two physically different devices. Current target devices are the ELN2_W29
-tablet and the Samsung S25 (SM_S931B). The S25's wireless ADB service and its
-`192.168.77.152:41803` TCP endpoint are two addresses for the same phone.
-The runner checks hardware serials and refuses to count them as separate devices.
+tablet and the Samsung S25 (SM_S931B). A phone with wireless ADB can appear twice
+in `adb devices`: as its `adb-<serial>-<suffix>._adb-tls-connect._tcp` service
+and as an `<ip>:<port>` TCP endpoint. The runner checks hardware serials and
+refuses to count two addresses of one phone as separate devices.
 
 ## Build and run
 
@@ -23,14 +24,16 @@ bash gradlew -PisolatedGameTest=true \
 
 python3 tools/run_local_multiplayer_e2e.py \
   --adb /tmp/kritzelguess-android-sdk/platform-tools/adb \
-  --host adb-A4XDCP5319402408-n6w1dG._adb-tls-connect._tcp \
-  --guest adb-RZCY11G78CL-N5tpL0._adb-tls-connect._tcp \
+  --host "$HOST_SERIAL" \
+  --guest "$GUEST_SERIAL" \
   --case all
 ```
 
-Defaults use those same endpoints. If the wireless service suffix changes, the
-runner can match the hardware identifier in a new connected service name. Use
-`--host` and `--guest` to override explicitly. Both devices must be unlocked and
+`--host` and `--guest` are required. Set `HOST_SERIAL` and `GUEST_SERIAL` to
+the device names that `adb devices` lists. If a wireless service suffix changes
+after reconnecting, the runner selects the connected service whose hardware
+identifier is exactly the same. It stops if several services match, or if none
+does. Both devices must be unlocked and
 available to the same ADB server. They need Google Play services and usable radios.
 The runner grants the declared Nearby permissions for each Android version.
 The test changes only the QA app's locale to English.
