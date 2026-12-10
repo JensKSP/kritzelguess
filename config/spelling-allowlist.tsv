@@ -242,3 +242,9 @@ es	MORFOLOGIK_RULE_ES	Anthropic	creation_tools_notice
 fr	FR_SPELLING_RULE	Anthropic	creation_tools_notice
 sv	HUNSPELL_RULE	Codex	creation_tools_notice
 sv	HUNSPELL_RULE	Anthropic	creation_tools_notice
+
+# Google Nearby product name in the parent permission notice.
+de	GERMAN_SPELLER_RULE	Nearby	parent_data_notice
+es	MORFOLOGIK_RULE_ES	Nearby	parent_data_notice
+fr	FR_SPELLING_RULE	Nearby	parent_data_notice
+sv	HUNSPELL_RULE	Nearby	parent_data_notice

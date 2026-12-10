@@ -127,7 +127,7 @@ class RoundResultUiTest {
         var advances = 0
         compose.mainClock.autoAdvance = false
         compose.activity.setContent {
-            CompositionLocalProvider(LocalAgeChecker provides AgeChecker { _, _ -> AgeCheckDecision.MANUAL_AGE }) {
+            CompositionLocalProvider(LocalAgeChecker provides AgeChecker { _, _ -> AgeCheckDecision.NO_SIGNAL }) {
                 KritzelGuessTheme {
                     RoundResultContent(
                         // A simulated demo result is never shared, so this round is a real one.
@@ -144,8 +144,8 @@ class RoundResultUiTest {
         compose.onNodeWithTag("share_drawing").performScrollTo().performClick()
         compose.mainClock.advanceTimeBy(5000)
         compose.waitForIdle()
-        // The first share asks for an age in years, and the round waits behind it.
-        compose.onNodeWithTag("age_check").assertExists()
+        // The first share asks for parental permission, and the round waits behind it.
+        compose.onNodeWithTag("parent_permission_required").assertExists()
         compose.runOnIdle { assertEquals(0, advances) }
     }
 

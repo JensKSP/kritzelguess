@@ -10,6 +10,7 @@ import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import de.koehlerspeyer.games.kritzelguess.R
+import de.koehlerspeyer.games.kritzelguess.data.ParentControlsRepository
 import de.koehlerspeyer.games.kritzelguess.data.TargetRepository
 import de.koehlerspeyer.games.kritzelguess.drawing.DrawingReplay
 import de.koehlerspeyer.games.kritzelguess.drawing.ReplayMemoryBudget
@@ -74,6 +75,7 @@ internal class MultiplayerViewModel(
     internal var lastPreparedReport = 0L
     internal var lastScheduleAck = 0L
     private val resultCache = MultiplayerResultCache(appContext)
+    private val parents = ParentControlsRepository(appContext)
     internal var hostFingerprint = ""
     internal var isReplayEncoding = false
     private val targets = mutableMapOf<DrawingDifficulty, TargetRepository>()
@@ -83,6 +85,10 @@ internal class MultiplayerViewModel(
         MultiplayerReplayTransfer(selfId = { lobby.value.selfId }, send = ::send) { id, replay ->
             mutableState.value = state.value.copy(replays = ReplayMemoryBudget.retain(state.value.replays, id, replay))
         }
+
+    private val parentObservation = parents.observe {
+        viewModelScope.launch { if (isOpened && !parents.read().isNearbyEnabled) leave() }
+    }
 
     init {
         viewModelScope.launch { lobby.collect { if (isOpened) membershipChanged(it) } }
@@ -97,6 +103,10 @@ internal class MultiplayerViewModel(
 
     fun open() {
         if (isOpened) return
+        if (!parents.read().isNearbyEnabled) {
+            mutableState.value = state.value.copy(notice = R.string.parent_required_body)
+            return
+        }
         isOpened = true
         if (resultCache.hasAbandonedMatch && state.value.match == null) {
             val checkpoint = resultCache.load()
@@ -130,6 +140,10 @@ internal class MultiplayerViewModel(
     }
 
     fun backToLobbyAfterDefeat() {
+        if (!parents.read().isNearbyEnabled) {
+            leave()
+            return
+        }
         resetMatch()
         session.close()
         rosterKey = ""
@@ -397,6 +411,7 @@ internal class MultiplayerViewModel(
     internal fun cacheMatch(match: MultiplayerMatchState) = resultCache.store(match, lobby.value.selfId)
 
     override fun onCleared() {
+        parentObservation.close()
         if (isOpened) {
             session.close()
         }

@@ -17,6 +17,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -47,6 +48,10 @@ internal fun KritzelGuessApp(gameViewModel: GameViewModel) {
     val scores = rememberGameScores(state)
     var isShowHighScores by rememberSaveable { mutableStateOf(false) }
     var isShowMultiplayer by rememberSaveable { mutableStateOf(false) }
+    val parentPermissions by rememberParentPermissions(rememberParentRepository())
+    LaunchedEffect(parentPermissions.isNearbyEnabled) {
+        if (!parentPermissions.isNearbyEnabled) isShowMultiplayer = false
+    }
     val togetherGate = rememberFeatureGate(GatedFeature.PLAY_TOGETHER) { isShowMultiplayer = true }
     val nav = rememberNavController()
     val onConnectionDefeat =
@@ -66,7 +71,7 @@ internal fun KritzelGuessApp(gameViewModel: GameViewModel) {
     var rootSize by remember { mutableStateOf(IntSize.Zero) }
     val isWideDialogs = useWideDialogs(rootSize)
     Surface(Modifier.fillMaxSize().onSizeChanged { rootSize = it }, color = MaterialTheme.colorScheme.background) {
-        if (isShowMultiplayer) {
+        if (isShowMultiplayer && parentPermissions.isNearbyEnabled) {
             MultiplayerContent(gameViewModel, onConnectionDefeat) { isShowMultiplayer = false }
         } else {
             GameNavigationHost(

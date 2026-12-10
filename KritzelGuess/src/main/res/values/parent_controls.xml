@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="parent_controls_title">Parental controls</string>
+    <string name="parent_setup_body">Parents and guardians: enter your own date of birth and create a private PIN. The date is checked on this device and is not saved.</string>
+    <string name="parent_enter_pin">Enter the parent PIN to change these settings.</string>
+    <string name="parent_year">Year</string>
+    <string name="parent_month">Month</string>
+    <string name="parent_day">Day</string>
+    <string name="parent_pin">6-digit parent PIN</string>
+    <string name="parent_pin_confirm">Repeat PIN</string>
+    <string name="parent_intro">Choose which features everyone using this device may use. Both are off until you allow them.</string>
+    <string name="parent_data_notice">Play together shares nicknames, drawings and results with approved nearby players. Google Nearby can also collect usage and device diagnostics. Read the privacy notice before allowing play.</string>
+    <string name="parent_nearby">Allow Play together</string>
+    <string name="parent_sharing">Allow sharing drawings</string>
+    <string name="parent_required_title">Ask a grown-up</string>
+    <string name="parent_required_body">A parent or guardian needs to allow this feature on this device.</string>
+    <string name="parent_open">For parents</string>
+    <string name="parent_pin_error">PIN not accepted. Wait a little and try again.</string>
+    <string name="parent_adult_only">These controls are for parents and guardians.</string>
+    <string name="parent_save">Save choices</string>
+    <string name="parent_pin_keep">Keep the PIN private. Resetting it requires clearing app data, which also removes saved games and scores.</string>
+    <string name="parent_continue">Continue</string>
+</resources>

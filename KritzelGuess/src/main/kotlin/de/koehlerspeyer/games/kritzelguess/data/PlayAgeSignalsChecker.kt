@@ -39,21 +39,21 @@ internal class PlayAgeSignalsChecker(private val manager: AgeSignalsManager) : A
             val current = manager.checkAgeSignals(AgeSignalsRequest.builder().build()).await()
             val decision = evaluate(result = current, isSharingRequired = isSharingRequired)
             when {
-                decision != AgeCheckDecision.MANUAL_AGE && decision != AgeCheckDecision.VERIFY_WITH_PLAY -> decision
-                !requestSharing && !isSharingRequired -> AgeCheckDecision.MANUAL_AGE
+                decision != AgeCheckDecision.NO_SIGNAL && decision != AgeCheckDecision.VERIFY_WITH_PLAY -> decision
+                !requestSharing && !isSharingRequired -> AgeCheckDecision.NO_SIGNAL
                 else -> requestConsent(activity = activity, isSharingRequired = isSharingRequired)
             }
         } catch (_: CancellationException) {
             currentCoroutineContext().ensureActive()
             AgeCheckDecision.RETRY
         } catch (error: Exception) {
-            if (canUseManualAge(error = error, isSharingRequired = isSharingRequired)) {
-                AgeCheckDecision.MANUAL_AGE
+            if (canUseNoSignal(error = error, isSharingRequired = isSharingRequired)) {
+                AgeCheckDecision.NO_SIGNAL
             } else AgeCheckDecision.RETRY
         }
     }
 
-    private fun canUseManualAge(error: Exception, isSharingRequired: Boolean?): Boolean =
+    private fun canUseNoSignal(error: Exception, isSharingRequired: Boolean?): Boolean =
         when {
             error !is AgeSignalsException -> false
             isSharingRequired == true -> false
@@ -68,7 +68,7 @@ internal class PlayAgeSignalsChecker(private val manager: AgeSignalsManager) : A
             AgeSignalsStatus.SHARED -> sharedDecision(isSharingRequired)
             AgeSignalsStatus.VERIFICATION_REQUIRED -> AgeCheckDecision.VERIFY_WITH_PLAY
             AgeSignalsStatus.NOT_SHARED ->
-                if (isSharingRequired) AgeCheckDecision.VERIFY_WITH_PLAY else AgeCheckDecision.MANUAL_AGE
+                if (isSharingRequired) AgeCheckDecision.VERIFY_WITH_PLAY else AgeCheckDecision.NO_SIGNAL
             else -> AgeCheckDecision.RETRY
         }
     }
@@ -79,7 +79,7 @@ internal class PlayAgeSignalsChecker(private val manager: AgeSignalsManager) : A
                 result = manager.checkAgeSignals(AgeSignalsRequest.builder().build()).await(),
                 isSharingRequired = isSharingRequired,
             )
-        return if (decision == AgeCheckDecision.MANUAL_AGE) AgeCheckDecision.RETRY else decision
+        return if (decision == AgeCheckDecision.NO_SIGNAL) AgeCheckDecision.RETRY else decision
     }
 
     private fun evaluate(result: AgeSignalsResult, isSharingRequired: Boolean): AgeCheckDecision =

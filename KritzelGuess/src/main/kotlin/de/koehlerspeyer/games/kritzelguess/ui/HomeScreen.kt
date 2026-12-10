@@ -64,13 +64,14 @@ internal fun HomeScreen(
     preferences: HomePreferences,
 ) {
     var isOptionsOpen by rememberSaveable { mutableStateOf(false) }
+    var isParentsOpen by rememberSaveable { mutableStateOf(false) }
+    val openParents = {
+        isOptionsOpen = false
+        isParentsOpen = true
+    }
     val toggleOptions = { isOptionsOpen = !isOptionsOpen }
     val options: @Composable (Boolean) -> Unit = { twoColumns ->
-        OptionsContent(
-            state = state,
-            twoColumns = twoColumns,
-            preferences = preferences,
-        )
+        OptionsContent(state = state, twoColumns = twoColumns, preferences = preferences)
     }
     val selector: @Composable () -> Unit = { FormatSelector(state, preferences) }
     val buttons: @Composable () -> Unit = {
@@ -89,11 +90,13 @@ internal fun HomeScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(48.dp),
             ) {
-                if (isOptionsOpen) {
-                    OptionsPanel(toggleOptions, Modifier.weight(1f).fillMaxHeight()) { options(true) }
-                } else {
-                    HomeHero(large = true, modifier = Modifier.weight(1f))
-                }
+                HomeHeroOrOptions(
+                    isOptionsOpen = isOptionsOpen,
+                    onClose = toggleOptions,
+                    onParents = openParents,
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    options = options,
+                )
                 FillingScrollColumn(
                     Modifier.weight(1f).fillMaxHeight(),
                     contentPadding = PaddingValues(vertical = 28.dp),
@@ -109,7 +112,25 @@ internal fun HomeScreen(
                 buttons = buttons,
             )
         }
-        if (isOptionsOpen && !isExpanded) OptionsDialog(onClose = toggleOptions) { options(false) }
+        if (isOptionsOpen && !isExpanded) {
+            OptionsDialog(onClose = toggleOptions, onParents = openParents) { options(false) }
+        }
+        if (isParentsOpen) ParentControlsDialog { isParentsOpen = false }
+    }
+}
+
+@Composable
+private fun HomeHeroOrOptions(
+    isOptionsOpen: Boolean,
+    onClose: () -> Unit,
+    onParents: () -> Unit,
+    modifier: Modifier,
+    options: @Composable (Boolean) -> Unit,
+) {
+    if (isOptionsOpen) {
+        OptionsPanel(onClose = onClose, modifier = modifier, onParents = onParents) { options(true) }
+    } else {
+        HomeHero(large = true, modifier = modifier)
     }
 }
 

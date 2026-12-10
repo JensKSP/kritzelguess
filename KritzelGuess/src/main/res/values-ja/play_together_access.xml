@@ -2,18 +2,12 @@
 <!-- Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
 SPDX-License-Identifier: MIT -->
 <resources>
-    <string name="age_check_title">何歳ですか？</string>
-    <string name="age_check_body">この機能が使えるかどうかだけを保存します。年齢は保存しません。</string>
-    <string name="age_check_continue">次へ</string>
     <string name="play_together_rules_title">「みんなであそぶ」のルール</string>
     <string name="play_together_rules_body">• いっしょにいる人とだけ遊ぼう。\n• 本名ではなくニックネームを使おう。\n• 不適切な絵や、ほかの人がいやな気持ちになる絵は描かないでね。\n• いっしょに遊ぶ全員に、ニックネーム、絵、結果が見えます。\n• ホストはプレイヤーを外せます。だれでも他のプレイヤーの絵を非表示にできます。</string>
     <string name="play_together_rules_accept">同意する</string>
-    <string name="feature_unavailable_title">この端末では利用できません</string>
-    <string name="feature_unavailable_body">この端末では「みんなであそぶ」と絵の共有は利用できません。ポイントチャレンジとAll you can drawはいつもどおり遊べます。</string>
     <string name="multiplayer_replay_hide">%1$sの絵を非表示</string>
     <string name="multiplayer_replay_show">%1$sの絵を表示</string>
     <string name="multiplayer_replay_hidden">非表示の絵</string>
-    <string name="age_check_age">年齢</string>
     <string name="age_check_status_title">年齢の確認</string>
     <string name="age_check_checking">Google Playで年齢を確認しています…</string>
     <string name="age_check_verify_play">Google PlayまたはFamily Linkで年齢確認と年齢情報の共有設定を確認してから、もう一度試してください。</string>

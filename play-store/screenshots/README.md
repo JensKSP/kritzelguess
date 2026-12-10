@@ -1,11 +1,11 @@
 # Screenshot provenance
 
-The current captures show `1.0.0-dev (118)` with ViTamin-S, both local game formats and
-the nearby lobby. They were recorded on 2026-12-10 from the isolated debug package
-`de.koehlerspeyer.games.kritzelguess.qa`, with the current working tree based on
-`1f8d16ebaee5214713d9ff82f395029906dce357`. This is a modified working tree,
-not an assertion that the base commit alone reproduces these images.
-`captures.json` records the APK and image hashes and actual recognition results.
+The current captures show the development build with ViTamin-S, both local game
+formats and the nearby lobby. They were recorded on 2026-12-10 from the isolated
+debug package `de.koehlerspeyer.games.kritzelguess.qa`. `captures.json` records
+each capture's exact source commit, working-tree state, app version, APK/image
+hashes, paced touch input and actual recognition results. Use that record for
+reproduction rather than assuming a later documentation commit is the source.
 
 ## Profiles and upload order
 

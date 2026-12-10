@@ -68,15 +68,19 @@ The app has no ads or public social messaging. Optional local multiplayer shares
 player-created drawings and session labels with nearby lobby participants; account
 for this interaction and the SDK diagnostics when completing the audience forms.
 
-**Families policy, Bluetooth and location.** The Families policy says apps "must use
-the Companion Device Manager (CDM) when requesting Bluetooth" and does not limit that
-sentence to apps that solely target children. Nearby requests the Bluetooth permissions
-directly. Those requests, Google Nearby and drawing sharing are reachable only after
-the age check for ages 16 and older, which serves as the neutral age screen for a
-mixed audience. Select child age bands together with older bands, never child bands
-only: apps that solely target children may also not request location permission, which
-discovery needs on Android 12 and 12L. Keep this explanation ready in case review asks
-about Bluetooth or the Nearby SDK; it is the developer's reading, not a Google ruling.
+**Families policy, Bluetooth and location.** There is no blanket 16+ gate or
+child age-entry screen. A grown-up enables nearby play and external sharing
+separately using the local parental controls; Google restrictions remain
+independent. Do not treat this PIN as a neutral child-age screen, proof of
+statutory consent or approval of the Nearby SDK.
+
+The Families policy requires Companion Device Manager when requesting Bluetooth,
+subject to its stated OS exception. The current Nearby integration requests
+Bluetooth directly and location on Android 12/12L. Its child-directed SDK use,
+diagnostics and discovery permissions remain publication blockers. Do not choose
+an artificial audience to bypass these requirements. Complete the target-audience
+and regional assessment before submitting; see [Parent controls](parental-controls.md)
+and [privacy review](privacy/review.md).
 Source: [Families policies](https://support.google.com/googleplay/android-developer/answer/9893335),
 checked 2026-12-10.
 
