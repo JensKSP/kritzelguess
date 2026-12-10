@@ -233,7 +233,7 @@
       "skipped": 0,
       "class": "de.koehlerspeyer.games.kritzelguess.MusicPlaybackPositionTest"
     },
-    "behavior": "Reads actual MediaPlayer playback position after local pause, backgrounding and transient Android focus loss. Playback must first reach 3000 ms, return within 250 ms of its saved position within 1000 ms, and then advance another 100 ms. The elapsed-time assertion excludes natural catch-up from zero.",
+    "behavior": "Reads actual MediaPlayer playback position after local pause, backgrounding and transient Android focus loss. Playback must first reach 3000 ms, return to at least its saved position minus 250 ms within 1000 ms, and then advance another 100 ms. The elapsed-time assertion excludes natural catch-up from zero.",
     "reportSha256": [
       "a3c859cb87d8dfadb9001859905787d7c6916cc0afa7d4b160db999c680b48a8"
     ],
