@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export explicit QA drawing provenance: 778 original vectors and 172 source-raster reconstructions.
+"""Export explicit QA drawing provenance for the current 950-answer catalog.
 
 Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
 SPDX-License-Identifier: MIT
@@ -25,6 +25,7 @@ BASE = "datasets/reference-artwork/catalog.json.gz"
 EDITABLE = "datasets/reference-artwork/editable-sources.zip"
 REVISIONS = ("datasets/catalog-950/neue-referenzen.zip", "datasets/catalog-950/top5/zeichnungen.zip")
 CORAL = "datasets/expansion-pilot/catalog-screen/korallenriff.svg"
+FAMILY = "datasets/family-catalog/artwork.zip"
 OUTPUT = ROOT / "KritzelGuess/src/androidTest/assets/reference-fixtures.json.gz"
 
 
@@ -36,9 +37,11 @@ def build():
     ids = (ROOT / "KritzelGuess/src/main/assets/ml/ids.txt").read_text().splitlines()
     base = {r["candidate_id"]: r for r in json.loads(gzip.decompress((ROOT / BASE).read_bytes()))["items"]}
     revisions = {}
-    for path in REVISIONS:
+    for path in (*REVISIONS, FAMILY):
         with zipfile.ZipFile(ROOT / path) as archive:
             for row in json.loads(archive.read("index.json")):
+                if path == FAMILY:
+                    row = dict(row, candidate_id=row["id"], input_sha256=row["rgb_sha256"])
                 key = row["candidate_id"]
                 asset = row.get("asset", key)
                 svg = archive.read(f"sources/{asset}.svg")
@@ -54,7 +57,8 @@ def build():
             image_path = ROOT / f"KritzelGuess/src/main/assets/references/{key}.png"
             image = Image.open(image_path).convert("RGB")
             rgb_sha = digest(image.tobytes())
-            assert rgb_sha == frozen[key]["RGB_SHA256"], key
+            expected_sha = revisions[key]["input_sha256"] if key in revisions else frozen[key]["RGB_SHA256"]
+            assert rgb_sha == expected_sha, key
             item = dict(referencePngSha256=digest(image_path.read_bytes()), referenceRgbSha256=rgb_sha)
             if key in revisions:
                 row = revisions[key]
@@ -76,9 +80,9 @@ def build():
                             strokes=row["strokes"], author=row["author"], license=row["license"])
             entries[key] = item
     counts = {kind: sum(item["kind"] == kind for item in entries.values()) for kind in ("original_vectors", "source_raster")}
-    assert len(entries) == 950 and set(entries) == set(frozen) == set(ids)
-    assert counts == {"original_vectors": 778, "source_raster": 172}, counts
-    sources = {path: digest((ROOT / path).read_bytes()) for path in (BASE, EDITABLE, *REVISIONS, CORAL)}
+    assert len(entries) == 950 and set(entries) == set(ids)
+    assert counts == {"original_vectors": 764, "source_raster": 186}, counts
+    sources = {path: digest((ROOT / path).read_bytes()) for path in (BASE, EDITABLE, *REVISIONS, CORAL, FAMILY)}
     result = dict(schema=1, counts=counts, sourceArchives=sources, entries=entries,
                   rasterReconstruction="Zhang-Suen thinning, nonredundant pixel graph and subpixel source-intensity ridges")
     payload = json.dumps(result, ensure_ascii=False, separators=(",", ":")).encode()

@@ -77,6 +77,7 @@ class StoreScreenshotCaptureTest {
                 .put("points", result.points)
                 .put("elapsedMs", result.elapsedMilliseconds)
                 .put("package", instrumentation.targetContext.packageName)
+                .put("drawingPlacement", drawingPlacement())
         File(directory(), "capture.json").writeText(metadata.toString(2) + "\n")
         instrumentation.runOnMainSync { game.home() }
         text(R.string.all_you_can_draw)
@@ -94,16 +95,23 @@ class StoreScreenshotCaptureTest {
         click("multiplayer_help_close")
     }
 
+    private fun drawingPlacement(): JSONObject =
+        JSONObject(
+            File(
+                    InstrumentationRegistry.getInstrumentation().targetContext.filesDir,
+                    "drawing-trace/placement.json",
+                )
+                .readText(),
+        )
+
     private fun captureDrawingRound(game: GameViewModel): String {
         repeat(MAX_CAPTURE_ATTEMPTS) {
             compose.waitUntil(LOAD_TIMEOUT_MS) { game.state.value.isRoundStartEnabled }
             click("start_round")
             compose.waitUntil(LOAD_TIMEOUT_MS) { game.state.value.isDrawingEnabled }
             val target = game.state.value.target
+            compose.awaitDrawingPrompt()
             assertTrue(LocalReferenceTrace.draw(game, target) {} > 0)
-            compose.waitUntil(LOAD_TIMEOUT_MS) {
-                compose.onAllNodesWithTag("prompt_flash").fetchSemanticsNodes().isEmpty()
-            }
             if (capture("03-drawing") { game.state.value.phase == GamePhase.Drawing }) return target
             InstrumentationRegistry.getInstrumentation().runOnMainSync {
                 game.home()

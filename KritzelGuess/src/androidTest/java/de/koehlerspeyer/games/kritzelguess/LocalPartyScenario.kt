@@ -14,6 +14,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 
+// The real UI fixture supplies its drawing and result waits alongside the existing UI actions.
+@Suppress("LongParameterList")
 internal class LocalPartyScenario(
     val config: LocalPartyConfig,
     val journal: LocalPartyJournal,
@@ -21,6 +23,7 @@ internal class LocalPartyScenario(
     val assertTag: (String) -> Unit,
     val click: (String) -> Unit,
     val awaitFinalResultsUi: () -> Unit,
+    val awaitDrawingUi: () -> Unit,
 ) {
     fun await(label: String, timeout: Long = WAIT_MS, condition: () -> Boolean) {
         val deadline = SystemClock.elapsedRealtime() + timeout
@@ -54,6 +57,7 @@ internal class LocalPartyScenario(
     }
 
     fun trace() {
+        awaitDrawingUi()
         val round = checkNotNull(checkNotNull(controller.state.value.match).round)
         assertFalse("Bundled ONNX is required", controller.game.state.value.isDemo)
         val strokes =

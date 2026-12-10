@@ -26,7 +26,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Compares the exact E2E trace geometry with its source image using the bundled native classifier. */
+/** Compares reference reconstruction before screen placement with its source using the native classifier. */
 @RunWith(AndroidJUnit4::class)
 class ReferenceTraceContractTest {
     @Test

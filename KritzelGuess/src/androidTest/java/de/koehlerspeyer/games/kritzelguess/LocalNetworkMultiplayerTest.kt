@@ -208,6 +208,7 @@ class LocalNetworkMultiplayerTest {
     }
 
     private fun traceRound(target: String, number: Int) {
+        compose.awaitDrawingPrompt()
         val strokes =
             LocalReferenceTrace.draw(model().game, target) { count ->
                 journal.publish("tracing", JSONObject().put("tracedStrokes", count))

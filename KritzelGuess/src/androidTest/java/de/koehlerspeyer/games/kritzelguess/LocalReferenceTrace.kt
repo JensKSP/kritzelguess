@@ -15,6 +15,7 @@ import de.koehlerspeyer.games.kritzelguess.drawing.Stroke
 import de.koehlerspeyer.games.kritzelguess.drawing.StrokePoint
 import de.koehlerspeyer.games.kritzelguess.game.GameConfig
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
+import java.io.File
 
 /** Test-only reference tracing drives the real drawing document, sampler, cadence and ONNX model. */
 internal object LocalReferenceTrace {
@@ -25,13 +26,14 @@ internal object LocalReferenceTrace {
 
     fun draw(game: GameViewModel, target: String, onProgress: (Int) -> Unit): Int {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val area = DrawingTraceArea.read(game)
         val bitmap =
             instrumentation.targetContext.assets.open("references/$target.png").use {
                 requireNotNull(BitmapFactory.decodeStream(it))
             }
         val drawing =
             try {
-                snapshot(bitmap = bitmap, target = target, brushWidth = game.config.brushWidth)
+                area.fit(snapshot(bitmap = bitmap, target = target, brushWidth = game.config.brushWidth))
             } finally {
                 bitmap.recycle()
             }
@@ -52,10 +54,23 @@ internal object LocalReferenceTrace {
             onProgress(drawn)
             SystemClock.sleep(BATCH_DELAY_MS)
         }
+        val evidence =
+            File(instrumentation.targetContext.filesDir, "drawing-trace").also {
+                check(it.exists() || it.mkdirs())
+            }
+        File(evidence, "placement.json")
+            .writeText(
+                area
+                    .report(drawing)
+                    .put("target", target)
+                    .put("plannedStrokes", drawing.strokes.size)
+                    .put("drawnStrokes", drawn)
+                    .toString(2) + "\n",
+            )
         return drawn
     }
 
-    /** The live trace and native contract diagnostic share this exact geometry and polyline extraction. */
+    /** Shared source geometry; live traces additionally fit the measured unobstructed screen area. */
     fun snapshot(bitmap: Bitmap, target: String, brushWidth: Float = GameConfig().brushWidth): DrawingSnapshot =
         ReferenceFixtures.originalSnapshot(target = target, bitmap = bitmap, brushWidth = brushWidth)
             ?: rasterSnapshot(bitmap = bitmap, brushWidth = brushWidth)
