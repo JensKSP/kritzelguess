@@ -10,23 +10,38 @@ No question has been submitted to Google Play by this change.
   transport or SDK question.
 - Keep existing Nearby multiplayer. The user selected: “Keep nearby multiplayer;
   leave this specific policy question for Google Play confirmation”.
-- Preserve the existing feature age restriction in main until a reviewed
-  alternative is agreed. Parent-controlled child play on
-  `codex/stable-recognition-feedback` is an unmerged proposal, not release approval.
-- The user separately asked this family-safety chat to remove the old player-age
-  question and implement parent controls. That proposal requires its own review;
-  an answer about the former 16+ design cannot approve it by implication.
+- The user confirmed that the parent-permission flow supersedes the earlier
+  main-branch 16+ assumption. This family-safety chat owns the corresponding
+  age/parent wording in store listings and privacy notices. Do not reintroduce the
+  removed child-age question or 16+ listing copy while integrating.
+- Parent-controlled child play on `codex/stable-recognition-feedback` is the
+  intended product flow. The unmerged implementation still needs normal review;
+  parent permission alone is not proof of Nearby child-service approval.
+  An answer about the former 16+ design cannot approve this flow by implication.
 - Real-player recognition is a separate concern. Paced synthetic reference traces,
   emulator checks and store captures do not establish children's freehand accuracy.
 
 The adjacent review chat owns pause confirmation, completed-score persistence,
-process-death restoration, audio focus/background audio, stale writing-detection
-instructions and store age-gate disclosure in `/home/jens/Projects/kritzelguess`.
-This coordination update edits documentation only in the separate
-`/home/jens/.codex/worktrees/recognition-feedback/kritzelguess` worktree. Do not
-copy over that chat's in-progress files. Earlier family changes overlap in app
-navigation, round-result UI, privacy resources and store descriptions; reconcile
-those explicitly when integrating the branches.
+process-death restoration, audio focus/background audio and stale writing-detection
+instructions in `/home/jens/Projects/kritzelguess`. The family-safety chat owns
+store/privacy age and parent wording, including merging the checkpoint disclosure
+from that chat into all nine privacy strings and the generated English notice.
+
+Interrupted local games, including drawing and recognition history, are saved
+privately until End Game deletes the checkpoint. Nearby replays remain temporary.
+Retain both disclosures alongside the parent-permission wording. The persistence
+implementation remains owned by the adjacent chat: this branch's notice update
+must be integrated with that code before release.
+
+Edits remain in `/home/jens/.codex/worktrees/recognition-feedback/kritzelguess`.
+Do not overwrite the adjacent chat's in-progress files. Earlier family changes
+overlap in app navigation, round-result UI, privacy resources and store
+descriptions; reconcile those explicitly when integrating the branches.
+
+For this wording-only update, the family-safety chat does not use or reconfigure
+`emulator-5554`; it is available for the adjacent chat's `.releasefix.qa` package.
+Distinct package IDs isolate app data, not display, rotation, locale or emulator
+resources. Coordinate any later device use before starting instrumentation.
 
 ## Google sources rechecked
 
@@ -57,9 +72,10 @@ those explicitly when integrating the branches.
 
 ## Questions for Google Play
 
-The following is the user's exact supplied question for the existing restricted
-architecture. Its assumptions must be checked against the build submitted for
-review; it does not describe the parent-control proposal in this branch.
+The following is the user's exact supplied question for the former restricted
+architecture, retained as historical review context. Its assumptions do not
+describe the intended parent-control flow and must not be used as current store
+copy or submitted as the only question about the proposed build.
 
 > For an Android 12+ mixed-audience drawing game intended for ages 4+, where a neutral age screen prevents anyone under 16 or of unknown age from initializing Nearby Connections or requesting Bluetooth access, does the Families CDM requirement still require a CDM association flow for the adult-only multiplayer feature? Google's Nearby integration guide requires direct runtime Bluetooth permission requests and provides no documented CDM integration.
 
@@ -73,7 +89,8 @@ The proposed alternative needs a separate answer:
 
 Keep the feature, the truthful diagnostics disclosure and the pending policy
 question. Do not claim either architecture approved or rejected without evidence.
-Keep the existing restriction in main while the alternative awaits review.
+The earlier instruction to preserve the 16+ product gate has been superseded by
+the user's parent-permission decision; the CDM/SDK policy question remains open.
 Record Google's response, date, case reference and the exact reviewed app build
 before changing the release decision.
 

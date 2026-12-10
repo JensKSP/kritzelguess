@@ -248,3 +248,9 @@ de	GERMAN_SPELLER_RULE	Nearby	parent_data_notice
 es	MORFOLOGIK_RULE_ES	Nearby	parent_data_notice
 fr	FR_SPELLING_RULE	Nearby	parent_data_notice
 sv	HUNSPELL_RULE	Nearby	parent_data_notice
+
+# Google Nearby product name in the merged checkpoint/privacy disclosure.
+de	GERMAN_SPELLER_RULE	Nearby-Spielen	privacy_policy
+es	MORFOLOGIK_RULE_ES	Nearby	privacy_policy
+fr	FR_SPELLING_RULE	Nearby	privacy_policy
+sv	HUNSPELL_RULE	Nearby-repriser	privacy_policy

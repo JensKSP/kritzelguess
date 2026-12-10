@@ -10,9 +10,11 @@ chose Google Play confirmation of the specific Families/CDM question rather than
 transport replacement or raising the target age. The [coordination record](nearby-families-confirmation.md)
 preserves the supplied question, checked sources and cross-chat boundaries.
 
-This branch is an unmerged parent-control proposal. Preserve the existing
-restriction in main until a reviewed alternative is agreed. The supplied 16+
-question does not establish approval of this proposal, which allows child users
+The user confirmed that the parent-permission flow supersedes the former 16+
+assumption. This chat owns the corresponding store and privacy wording. The
+implementation remains unmerged and subject to normal review; the intended
+product flow does not establish approval of Nearby for child-directed services.
+The supplied historical 16+ question cannot establish approval of child access
 with local parental permission. Neither architecture is labeled approved or
 rejected without evidence from Google Play.
 

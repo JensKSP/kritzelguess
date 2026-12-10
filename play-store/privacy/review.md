@@ -34,6 +34,11 @@ The [German imprint draft](../legal/imprint-de.html) contains the supplied detai
 Hosting/domain selection remains open; the address has not been used for any
 account registration or independently certified as satisfying provider obligations.
 
+The family-safety chat owns store/privacy age and parent wording. Preserve the
+adjacent release-fix chat's local checkpoint disclosure when integrating: saved
+interrupted local drawings/history and temporary nearby replays have different
+retention. Integrate the notice with its persistence implementation before release.
+
 ## Audited processing and recipients
 
 | Processing | Purpose and recipient | Storage/deletion |
@@ -43,7 +48,7 @@ account registration or independently certified as satisfying provider obligatio
 | Match/player/owner IDs in the last-match cache | Associate the locally saved interrupted/finished game and identify the local player; app-private storage | Retained until overwritten by a later cached match, clear storage or uninstall; leaving only clears the active marker |
 | Reconnect credentials | Authenticate and restore an admitted local connection; not public discovery metadata | Temporary local session state; exchanged with the admitted peer |
 | Match settings, clock/game events and results | Coordinate the requested game; confirmed lobby devices | Local finalized results may remain until clear storage/uninstall |
-| Drawings and recognition | Bundled local ONNX model; no developer server or model training | Current session; shared replays received only by confirmed lobby peers |
+| Drawings and recognition | Bundled local ONNX model; no developer server or model training | Interrupted local games, including drawing and recognition history, are saved in app-private storage until End Game deletes the checkpoint; nearby replays remain temporary and are received only by confirmed lobby peers |
 | High scores and preferences | Requested local scoreboard and settings; no developer access | App-private storage; no cloud backup/device transfer |
 | Support email, if voluntarily sent | Answer the sender; developer and the selected email providers | Keep only while needed to handle the request or required by law |
 | ONNX telemetry | Not required for gameplay | Disabled before native startup; SDK initializer removed and covered by tests |
