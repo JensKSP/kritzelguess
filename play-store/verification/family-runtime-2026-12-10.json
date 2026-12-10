@@ -336,5 +336,99 @@
       "90fc0feae0b69577582e48d5b2cdeb12f194a3c0c78c936d15ad2e3a813d69e5"
     ],
     "scope": "Exact committed merged source: canonical beginForeground API and cleanup regressions plus later transient-focus and playback-position work. Original 86-case and canonical 14-case records retain their original source hashes."
+  },
+  "transientFocusFollowUp": {
+    "gitCommit": "bbf2a4170cf8d5255ea4b8d1f2102cdf89654519",
+    "workingTreeModified": false,
+    "change": "Timer updates defer loop creation while transient focus is paused; actual playback resumes after gain. Cues remain silent and pending beep cleanup preserves the interrupted focus request.",
+    "jvmTests": 195,
+    "instrumentation": {
+      "device": "emulator-5554 (Android 16/API 36)",
+      "package": "de.koehlerspeyer.games.kritzelguess.focusfix.qa",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "methodsByClass": {
+        "de.koehlerspeyer.games.kritzelguess.GameAudioInterruptionTest": [
+          "transientBeepResumesMusic",
+          "permanentFocusNeedsForeground",
+          "deniedAndBackgroundAudio",
+          "transientTickResumesMusic"
+        ],
+        "de.koehlerspeyer.games.kritzelguess.PermanentAudioFocusTest": [
+          "beepCleanupPreservesYield",
+          "inGamePausePreservesYield",
+          "idleCleanupPreservesYield"
+        ],
+        "de.koehlerspeyer.games.kritzelguess.MusicTest": [
+          "mutedResultDoesNotReplay",
+          "pausedResultPlaysAfterResume",
+          "musicPauseAndSettingStillApply",
+          "musicSettingSurvivesRecreation",
+          "hostLoopFollowsSharedRound",
+          "tracksDecode",
+          "guestCuesWithoutLoop",
+          "defeatCueIsPlayedOnce"
+        ]
+      },
+      "reportSha256": "94d11261d529a426719666fbf4606aa90f47f72197ee2e42750147f5556768d1"
+    },
+    "apkSha256": "d352cc9d85fed5084c6769694b93adac40721be07a7cd691705649b01d0afcb1",
+    "emulatorReleased": true,
+    "globalSettingsChanged": false,
+    "physicalDevicesUsed": false,
+    "earlierEvidence": "Earlier 86-case and 14-case runs retain their recorded source commits. This 15-case run is separate; actual phone calls and other apps were not exercised."
+  },
+  "reconciledTransientAudio": {
+    "verifiedAtUtc": "2026-12-10T23:03:10.855416+00:00",
+    "sourceCommit": "eaeb6ec8c79ccad118a9341b13a27e58a0aff8bb",
+    "canonicalTransientSource": "bbf2a4170cf8d5255ea4b8d1f2102cdf89654519",
+    "package": "de.koehlerspeyer.games.kritzelguess.pr32transient.qa",
+    "apkSha256": "2687e0b091584daeb51a9e6d2dd3ac11342fcba449496a30123c6b79868a0b0d",
+    "unitTests": {
+      "tests": 195,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "emulatorTests": {
+      "tests": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "testCases": {
+        "de.koehlerspeyer.games.kritzelguess.GameAudioInterruptionTest": [
+          "transientBeepResumesMusic",
+          "permanentFocusNeedsForeground",
+          "deniedAndBackgroundAudio",
+          "transientTickResumesMusic"
+        ],
+        "de.koehlerspeyer.games.kritzelguess.PermanentAudioFocusTest": [
+          "beepCleanupPreservesYield",
+          "inGamePausePreservesYield",
+          "idleCleanupPreservesYield"
+        ],
+        "de.koehlerspeyer.games.kritzelguess.MusicPlaybackPositionTest": [
+          "transientFocusContinuesTrack",
+          "pauseAndBackgroundSeek"
+        ],
+        "de.koehlerspeyer.games.kritzelguess.MusicTest": [
+          "mutedResultDoesNotReplay",
+          "pausedResultPlaysAfterResume",
+          "orientationKeepsMusic",
+          "musicPauseAndSettingStillApply",
+          "musicSettingSurvivesRecreation",
+          "hostLoopFollowsSharedRound",
+          "tracksDecode",
+          "guestCuesWithoutLoop",
+          "defeatCueIsPlayedOnce"
+        ]
+      }
+    },
+    "reportSha256": [
+      "6c1da507fa2a1cc75ce3f6783f32c3f7c135c5726bf7b5b6e597f2ad2e6cbecb"
+    ],
+    "scope": "Committed merged source with separate transient tick/beep regressions, actual MediaPlayer.isPlaying/cue checks, expanded permanent-loss coverage and position tests. Historical 86-, 14-, 15- and previous merged-source runs remain separately attributed."
   }
 }

@@ -375,6 +375,17 @@ and process-death check above remain attributed to their original source. Exact
 source/APK/report hashes and test names are in the evidence JSON. The temporary
 package was removed and the emulator released without changing global settings.
 
+Transient-focus follow-up source `bbf2a41` also passed full `check` (**195 JVM
+tests**) and **15 affected audio emulator tests**, with no failures/errors/skips.
+Real Android focus requests exercise timer updates before transient focus gain,
+with and without pending beep cleanup. The checks verify silence during the
+interruption and actual `MediaPlayer.isPlaying` after gain, plus permanent loss
+followed by no-loop/new-loop updates and delayed beep cleanup. These are platform
+focus tests, not actual phone calls or cross-app trials. This separate run has its
+own source/APK/report hashes in the JSON; earlier evidence keeps its original
+source attribution. The emulator was released with QA packages removed and
+without changing global settings.
+
 ## Final PR audio integration — 2026-12-10
 
 Source `d1bc0b4` completes the audio fixes from `d8799a4` after the canonical branch
@@ -419,3 +430,16 @@ work. Full Gradle checks passed with **195 JVM tests**, formatting, Detekt and l
 checks and existing music/focus tests. Exact source/APK/XML hashes and test names
 are in the evidence JSON. Original 86-case and 14-case records retain their source
 attribution. The QA package was cleaned up and emulator display settings retained.
+
+
+## Combined transient-focus reconciliation — 2026-12-11
+
+Source `eaeb6ec` includes exact canonical `03f3118` and `bbf2a41` while retaining
+the earlier cleanup and position work. Full Gradle checks passed with **195 JVM
+tests**, formatting, Detekt and lint. **18 combined audio emulator tests passed**
+in `.pr32transient.qa`, with zero failures/errors/skips. Separate transient tick
+and pending-beep tests verify deferred loop/cue allocation and actual playback
+after real focus gain; permanent-loss and position regressions also passed.
+Exact source/APK/XML hashes and test names are in the evidence JSON. The canonical
+15-case result and historical records retain their original attribution. Device
+cleanup confirmed no QA package or active instrumentation and unchanged display.
