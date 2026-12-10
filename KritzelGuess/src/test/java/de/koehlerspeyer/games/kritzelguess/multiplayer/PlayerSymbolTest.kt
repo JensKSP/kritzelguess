@@ -17,8 +17,8 @@ class PlayerSymbolTest {
 
     @Test
     fun clashTakesFirstFreeSymbol() {
-        val taken = listOf(PlayerSymbol.HAT, PlayerSymbol.TAP, PlayerSymbol.MUG)
-        assertEquals(PlayerSymbol.PRETZEL, PlayerSymbol.forRoster(PlayerSymbol.TAP, taken = taken))
+        val taken = listOf(PlayerSymbol.HAT, PlayerSymbol.TREE, PlayerSymbol.CHOCOLATE)
+        assertEquals(PlayerSymbol.PRETZEL, PlayerSymbol.forRoster(PlayerSymbol.TREE, taken = taken))
     }
 
     @Test
@@ -33,5 +33,13 @@ class PlayerSymbolTest {
         assertEquals(PlayerSymbol.HAT, PlayerSymbol.fromSaved(null))
         assertEquals(PlayerSymbol.HAT, PlayerSymbol.fromSaved("UNICORN"))
         assertEquals(PlayerSymbol.MAYPOLE, PlayerSymbol.fromSaved("MAYPOLE"))
+    }
+
+    @Test
+    fun savedSymbolsKeepWireOrder() {
+        assertEquals(PlayerSymbol.TREE, PlayerSymbol.fromSaved("TAP"))
+        assertEquals(PlayerSymbol.CHOCOLATE, PlayerSymbol.fromSaved("MUG"))
+        assertEquals(PlayerSymbol.TREE, PlayerSymbol.fromWire(1))
+        assertEquals(PlayerSymbol.CHOCOLATE, PlayerSymbol.fromWire(3))
     }
 }

@@ -103,9 +103,9 @@
     <string name="mp_symbol_change">Palitan ang simbolo</string>
     <string name="mp_symbol_taken">%1$s, gamit na ni %2$s</string>
     <string name="mp_symbol_hat">Tradisyonal na sombrero</string>
-    <string name="mp_symbol_tap">Gripo ng beer</string>
+    <string name="mp_symbol_tree">Puno</string>
     <string name="mp_symbol_pretzel">Pretzel</string>
-    <string name="mp_symbol_mug">Tarro ng beer</string>
+    <string name="mp_symbol_chocolate">Tsokolate</string>
     <string name="mp_symbol_heart">Pusong gingerbread</string>
     <string name="mp_symbol_edelweiss">Edelweiss</string>
     <string name="mp_symbol_stag">Usa</string>

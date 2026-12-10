@@ -8,13 +8,13 @@ package de.koehlerspeyer.games.kritzelguess.multiplayer
 /**
  * Every nearby player wears a Bavarian symbol with their initial, and no two players in a lobby share one. The order is
  * the order of hand-out: the first player gets the hat, the next free symbol goes to whoever would clash. The wire
- * carries the position in this list, so new symbols go at the end.
+ * carries the position in this list, so replacements keep their positions and new symbols go at the end.
  */
 internal enum class PlayerSymbol {
     HAT,
-    TAP,
+    TREE,
     PRETZEL,
-    MUG,
+    CHOCOLATE,
     HEART,
     EDELWEISS,
     STAG,
@@ -27,7 +27,12 @@ internal enum class PlayerSymbol {
 
         fun fromWire(index: Int): PlayerSymbol = entries[index]
 
-        /** A saved choice from an older or unknown build falls back to the first symbol. */
-        fun fromSaved(name: String?): PlayerSymbol = entries.firstOrNull { it.name == name } ?: HAT
+        /** Legacy choices migrate to their replacement; unknown choices fall back to the hat. */
+        fun fromSaved(name: String?): PlayerSymbol =
+            when (name) {
+                "TAP" -> TREE
+                "MUG" -> CHOCOLATE
+                else -> entries.firstOrNull { it.name == name } ?: HAT
+            }
     }
 }

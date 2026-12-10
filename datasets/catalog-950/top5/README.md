@@ -1,10 +1,12 @@
 # Five-guess study with 950 possible answers
 
+This is the historical study before the family-content update. Recognition bundle 2.0.0 replaces 19 entries while preserving the original image encoder and 931 text rows. The [current model contract](../../../KritzelGuess/src/main/assets/ml/README.md) and [family evidence](../../family-catalog/desktop-results.json) describe the shipped catalog. The measurements below remain evidence for the earlier, frozen selection.
+
 The revised catalog contains 150 easy, 300 medium and 500 difficult prompts. Every drawing competes against all 950 answers. Difficulty is an editorial rating. The desktop experiment uses unmodified ViTamin-S. Guess number is the target's rank for the finished image. Timing during live drawing is measured separately.
 
 ## Android verification
 
-The game ships the same encoder, 950 text vectors and the 950 tested PNGs. On a Samsung Galaxy S25 (SM-S931B, Android 17), the instrumentation test loaded every packaged reference and evaluated it against all 950 IDs. Its histogram matched the desktop result.
+The pre-family game shipped the same encoder, 950 text vectors and the 950 tested PNGs. On a Samsung Galaxy S25 (SM-S931B, Android 17), the instrumentation test loaded every packaged reference and evaluated it against all 950 IDs. Its histogram matched the desktop result.
 
 | Rank of the target | 1 | 2 | 3 | 4 | 5 | Later |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |

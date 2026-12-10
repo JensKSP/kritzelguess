@@ -4,7 +4,7 @@
     <item>Sol</item><item>Manzana</item><item>Gato</item><item>Ojo</item>
     <item>Sombrero</item><item>Vaso</item><item>Silla</item><item>Llave</item>
     <item>Coche</item><item>Casa</item><item>Paraguas</item><item>Ángel</item>
-    <item>Pez</item><item>Oreja</item><item>Pantalones cortos</item><item>Copa de vino</item>
+    <item>Pez</item><item>Oreja</item><item>Pantalones cortos</item><item>Árbol</item>
     <item>Despertador</item><item>Rueda</item><item>Autobús</item><item>Regadera</item>
     <item>Valla</item><item>Perro</item><item>Gorro de lana</item><item>Plato</item>
     <item>Mesa</item><item>Tijeras</item><item>Regalo</item><item>Bicicleta</item>
@@ -31,14 +31,14 @@
     <item>Pajarita</item><item>Rayo</item><item>Piruleta</item><item>Gusano</item>
     <item>Dedo</item><item>Jarrón</item><item>Copo de nieve</item><item>Uvas</item>
     <item>Erizo</item><item>Montaña</item><item>Caramelo</item><item>Pierna</item>
-    <item>Calavera</item><item>Galleta</item><item>Zanahoria</item><item>Bretzel</item>
+    <item>Corazón</item><item>Galleta</item><item>Zanahoria</item><item>Bretzel</item>
     <item>Cebolla</item><item>Tarta de cumpleaños</item><item>Vaca</item><item>Piña</item>
     <item>Sofá</item><item>Televisor</item><item>Cartera escolar</item><item>Vestido</item>
     <item>Motocicleta</item><item>Molino de viento</item><item>Balón de fútbol</item><item>Guitarra</item>
-    <item>Robot</item><item>Jarra bávara de cerveza</item><item>Balón de baloncesto</item><item>Boca de incendios</item>
+    <item>Robot</item><item>Tableta de chocolate</item><item>Balón de baloncesto</item><item>Boca de incendios</item>
     <item>Espada</item><item>Hamburguesa</item><item>Horno</item><item>Alicates</item>
     <item>Teléfono</item><item>Chaqueta</item><item>Tren</item><item>Canasta de baloncesto</item>
-    <item>Violín</item><item>Telescopio</item><item>Fantasma</item><item>Pantalones cortos bávaros de cuero</item>
+    <item>Violín</item><item>Telescopio</item><item>Manta</item><item>Pantalones cortos bávaros de cuero</item>
     <item>Casco</item><item>Hoguera</item><item>Delfín</item><item>Mora</item>
     <item>Hervidor eléctrico</item><item>Banco</item><item>Sierra</item><item>Portátil</item>
     <item>Abrigo</item><item>Rascacielos</item><item>Raqueta de tenis</item><item>Violonchelo</item>
@@ -63,7 +63,7 @@
     <item>Cabaña alpina</item><item>Mono</item><item>Olla</item><item>Lámpara de pie</item>
     <item>Tijeras de podar</item><item>Altavoz</item><item>Perforadora de papel</item><item>Tractor</item>
     <item>Patines</item><item>Clarinete</item><item>Jeringa</item><item>Platillo volante</item>
-    <item>Banco de cervecería</item><item>Oveja</item><item>Colador</item><item>Chimenea</item>
+    <item>Salvavidas</item><item>Oveja</item><item>Colador</item><item>Chimenea</item>
     <item>Manguera</item><item>Radio</item><item>Pasaporte</item><item>Bolso de mano</item>
     <item>Paracaídas</item><item>Flauta travesera</item><item>Venda</item><item>Dinosaurio</item>
     <item>Barril</item><item>Jirafa</item><item>Sacacorchos</item><item>Lavabo</item>
@@ -91,7 +91,7 @@
     <item>Panda</item><item>Búho</item><item>Mapache</item><item>Avestruz</item>
     <item>Helecho</item><item>Jabalí</item><item>Piña de pino</item><item>Ardilla</item>
     <item>Bellota</item><item>Zorro</item><item>Cactus</item><item>Elefante</item>
-    <item>Esqueleto</item><item>Velero</item><item>Castillo</item><item>Batidora de vaso</item>
+    <item>Fósil de trilobite</item><item>Velero</item><item>Castillo</item><item>Batidora de vaso</item>
     <item>Llave inglesa</item><item>Mesa de ping-pong</item><item>Contrabajo</item><item>Bate de béisbol</item>
     <item>Lámpara de araña</item><item>Alcachofa</item><item>Peto vaquero</item><item>Armadura</item>
     <item>Secador de pelo</item><item>Tocadiscos</item><item>Centauro</item><item>Bailarín de Schuhplattler</item>
@@ -109,7 +109,7 @@
     <item>Ave fénix</item><item>Máscara de carnaval</item><item>Palmera</item><item>Ciempiés</item>
     <item>Camión de basura</item><item>Carpa de circo</item><item>Huevera individual</item><item>Raqueta de squash</item>
     <item>Caja de sorpresas con resorte</item><item>Mecedora</item><item>Gofre</item><item>Cortaúñas</item>
-    <item>Grabadora de casetes</item><item>Pegaso</item><item>Krampus</item><item>Tejón</item>
+    <item>Grabadora de casetes</item><item>Pegaso</item><item>Pavo</item><item>Tejón</item>
     <item>Vagoneta de palanca</item><item>Viaducto</item><item>Prensa de patatas</item><item>Soplador de hojas</item>
     <item>Palo de lacrosse</item><item>Ratón de cuerda</item><item>Silla de oficina</item><item>Rizador de pestañas</item>
     <item>Cañón de salvas</item><item>Trébol</item><item>Jaula de pájaros</item><item>Globo aerostático</item>
@@ -127,16 +127,16 @@
     <item>Estandarte de procesión</item><item>Arnés de escalada</item><item>Glaciar</item><item>Mariquita</item>
     <item>Gallinero</item><item>Transportador de ángulos</item><item>Gaita</item><item>Casa de muñecas</item>
     <item>Gorro de cocinero</item><item>Dispensador de jabón</item><item>Proyector de cine</item><item>Yeti</item>
-    <item>Carro de caballos con barriles de cerveza</item><item>Cueva</item><item>Ancla</item><item>Carro portamanguera</item>
+    <item>Aguja de coser</item><item>Cueva</item><item>Ancla</item><item>Carro portamanguera</item>
     <item>Armónica</item><item>Circuito de canicas</item><item>Desatascador</item><item>Péndulo de Newton</item>
-    <item>Entrada a una carpa cervecera</item><item>Morsa</item><item>Carruaje</item><item>Clave de sol</item>
+    <item>Búfalo de agua</item><item>Morsa</item><item>Carruaje</item><item>Clave de sol</item>
     <item>Centrifugadora de ensalada</item><item>Flauta de Pan</item><item>Cubo de Rubik</item><item>Biombo</item>
-    <item>Buñuelo de crema</item><item>Sombrero mexicano</item><item>Pasta de dientes</item><item>Zombi</item>
+    <item>Buñuelo de crema</item><item>Sombrero mexicano</item><item>Pasta de dientes</item><item>Orca</item>
     <item>Nenúfar</item><item>Carrito de la compra</item><item>Cortador de huevos</item><item>Compostador</item>
     <item>Ocarina</item><item>Perchero de pie</item><item>Cuentagotas</item><item>Osciloscopio</item>
-    <item>Vampiro</item><item>Grifo de cerveza</item><item>Playa</item><item>Nutria</item>
+    <item>Mamut lanudo</item><item>Bomba extractora de petróleo</item><item>Playa</item><item>Nutria</item>
     <item>Bolas de petanca</item><item>Fagot</item><item>Juego de encajar formas</item><item>Zapatero</item>
-    <item>Orejeras</item><item>Tensiómetro</item><item>Videoproyector</item><item>Posavasos de cerveza</item>
+    <item>Orejeras</item><item>Tensiómetro</item><item>Videoproyector</item><item>Batería musical</item>
     <item>Hornillo de camping</item><item>Acuario</item><item>Hidroala</item><item>Barril de agua de lluvia</item>
     <item>Disco volador</item><item>Bote de pompas de jabón</item><item>Paragüero</item><item>Antifaz para dormir</item>
     <item>Aparato de ortodoncia</item><item>Termo</item><item>Arco de roca</item><item>Buitre</item>
@@ -198,8 +198,8 @@
     <item>Frailecillo</item><item>Geco</item><item>Gaviota</item><item>Torre Eiffel</item>
     <item>Gran Muralla China</item><item>Mona Lisa</item><item>Pelota de béisbol</item><item>Ordenador de sobremesa</item>
     <item>Diamante</item><item>Disco de hockey</item><item>Piscina</item><item>Fusil</item>
-    <item>Equipo de música</item><item>Puntos de sutura</item><item>Señal de stop</item><item>Farola</item>
-    <item>Tobogán acuático</item><item>Sombrero tradicional bávaro</item><item>Cerveza de trigo en vaso alto</item><item>Taza tradicional bávara</item>
+    <item>Equipo de música</item><item>Microchip</item><item>Señal de stop</item><item>Farola</item>
+    <item>Tobogán acuático</item><item>Sombrero tradicional bávaro</item><item>Anacardo</item><item>Taza tradicional bávara</item>
     <item>Casita meteorológica</item><item>Almendra</item><item>Delantal</item><item>Hueso</item>
     <item>Marcapáginas</item><item>Bola de bolos</item><item>Botón</item><item>Bastón de caramelo</item>
     <item>Oruga</item><item>Palillos chinos</item><item>Pinza de la ropa</item><item>Moneda</item>
@@ -209,7 +209,7 @@
     <item>Colmena</item><item>Campana</item><item>Ramo de flores</item><item>Maletín</item>
     <item>Hebilla</item><item>Autocaravana</item><item>Caja registradora</item><item>Apio</item>
     <item>Cereales de desayuno</item><item>Pollito</item><item>Tablilla con pinza</item><item>Cuerda de tender</item>
-    <item>Jarra de café</item><item>Ataúd</item><item>Corsé</item><item>Tarjeta de crédito</item>
+    <item>Jarra de café</item><item>Botella de kétchup</item><item>Corsé</item><item>Tarjeta de crédito</item>
     <item>Pañal</item><item>Muñeca</item><item>Cajón</item><item>Caballete</item>
     <item>Huella dactilar</item><item>Caña de pescar</item><item>Casco de fútbol americano</item><item>Embudo</item>
     <item>Portón</item><item>Pez dorado</item><item>Cobaya</item><item>Cepillo de pelo</item>
@@ -220,7 +220,7 @@
     <item>Ciruela</item><item>Rata</item><item>Sandalia</item><item>Cesta de la compra</item>
     <item>Taburete</item><item>Cronómetro</item><item>Tiara</item><item>Nuez</item>
     <item>Avispa</item><item>Silbato</item><item>Ala</item><item>Vaso de yogur</item>
-    <item>Antena</item><item>Sujetador</item><item>Fuente de horno</item><item>Champán</item>
+    <item>Antena</item><item>Sujetador</item><item>Fuente de horno</item><item>Castillo japonés</item>
     <item>Guepardo</item><item>Ardilla listada</item><item>Cuerno de la abundancia</item><item>Hurón</item>
     <item>Archivador de oficina</item><item>Arcón congelador</item><item>Horno de fundición</item><item>Gárgola</item>
     <item>Máscara antigás</item><item>Gafas de protección</item><item>Laca para el pelo</item><item>Chocolate caliente</item>
@@ -229,8 +229,8 @@
     <item>Figura de origami</item><item>Nuez pecana</item><item>Péndulo</item><item>Periscopio</item>
     <item>Paloma</item><item>Reloj de bolsillo</item><item>Oso polar</item><item>Polo</item>
     <item>Prisma</item><item>Balsa</item><item>Carnero</item><item>Reno</item>
-    <item>Silla de montar</item><item>Sarcófago</item><item>Vieira</item><item>Bisturí</item>
-    <item>Marcador deportivo</item><item>Máquina tragaperras</item><item>Velocímetro</item><item>Carrete de hilo</item>
+    <item>Silla de montar</item><item>Pterodáctilo</item><item>Vieira</item><item>Bisturí</item>
+    <item>Marcador deportivo</item><item>Puente de la Torre</item><item>Velocímetro</item><item>Carrete de hilo</item>
     <item>Calamar</item><item>Estómago</item><item>Metro</item><item>Taxi</item>
     <item>Sapo</item><item>Caja de herramientas</item><item>Toallero</item><item>Cinta de correr</item>
     <item>Tridente</item><item>Máquina expendedora</item><item>Videocasete</item><item>Balón de voleibol</item>

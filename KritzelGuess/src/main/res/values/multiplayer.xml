@@ -103,9 +103,9 @@
     <string name="mp_symbol_change">Change symbol</string>
     <string name="mp_symbol_taken">%1$s, taken by %2$s</string>
     <string name="mp_symbol_hat">Traditional hat</string>
-    <string name="mp_symbol_tap">Beer tap</string>
+    <string name="mp_symbol_tree">Tree</string>
     <string name="mp_symbol_pretzel">Pretzel</string>
-    <string name="mp_symbol_mug">Beer stein</string>
+    <string name="mp_symbol_chocolate">Chocolate bar</string>
     <string name="mp_symbol_heart">Gingerbread heart</string>
     <string name="mp_symbol_edelweiss">Edelweiss</string>
     <string name="mp_symbol_stag">Stag</string>

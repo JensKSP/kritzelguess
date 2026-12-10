@@ -31,7 +31,7 @@ import de.koehlerspeyer.games.kritzelguess.ui.theme.Zuckerguss
 
 /**
  * A player's Bavarian symbol with their initial on it, drawn in a 48-unit box that fits inside the round avatar. Each
- * symbol leaves a light patch for the letter: the hat's crown, the tap's valve, the mug's glass and so on.
+ * symbol leaves a light patch for the letter: the hat's crown, the tree's canopy, the chocolate wrapper and so on.
  */
 @Composable
 internal fun PlayerSymbolArt(symbol: PlayerSymbol, initial: String, size: Dp, modifier: Modifier = Modifier) {
@@ -84,9 +84,9 @@ private data class SymbolArt(
         private val all by lazy {
             mapOf(
                 PlayerSymbol.HAT to hat(),
-                PlayerSymbol.TAP to tap(),
+                PlayerSymbol.TREE to tree(),
                 PlayerSymbol.PRETZEL to pretzel(),
-                PlayerSymbol.MUG to mug(),
+                PlayerSymbol.CHOCOLATE to chocolate(),
                 PlayerSymbol.HEART to heart(),
                 PlayerSymbol.EDELWEISS to edelweiss(),
                 PlayerSymbol.STAG to stag(),
@@ -121,25 +121,21 @@ private fun hat() =
         letterSize = 10.5f,
     )
 
-// A brass beer tap on a wall plate with a black lever; the initial sits on the round valve.
-private fun tap() =
+// A leafy tree with a broad light canopy for the initial.
+private fun tree() =
     SymbolArt(
         layers =
             listOf(
-                DoodleLayer("M6.5,21.5 L11,21.5 L11,30.5 L6.5,30.5 Z", fill = Brass),
-                DoodleLayer("M11,23.6 L14.4,23.6 L14.4,28.4 L11,28.4 Z", fill = Brass),
+                DoodleLayer("M21,26 L27,26 L27,42 L21,42 Z", fill = EarBrown),
                 DoodleLayer(
-                    "M28,22.6 L35.4,22.6 C37.8,22.6 38.6,24 38.6,26 L38.6,35.6 L34.6,35.6 L34.6,27.6 L28,27.6 Z",
-                    fill = Brass,
+                    "M12,31 C5,30 4,21 10,18 C6,10 16,5 21,9 C26,3 36,7 35,14 " +
+                        "C44,15 44,26 37,29 C32,36 23,32 21,31 C18,34 14,34 12,31 Z",
+                    fill = Felt,
                 ),
-                DoodleLayer("M34,35.6 L39.2,35.6 L39.2,37.6 L34,37.6 Z", fill = Brass),
-                DoodleLayer("M19.2,15.2 L20,6.8 C20.2,5.2 22.8,5.2 23,6.8 L23.8,15.2 Z", fill = Coal),
-                DoodleLayer("M12.9,25.5 A8.6,8.6 0 1,0 30.1,25.5 A8.6,8.6 0 1,0 12.9,25.5 Z", fill = BrassLight),
-                DoodleLayer("M18.2,15 L24.8,15 L24.8,17.8 L18.2,17.8 Z", fill = Brass),
             ),
-        letterX = 21.5f,
-        letterY = 25.5f,
-        letterSize = 11.5f,
+        letterX = 24f,
+        letterY = 21f,
+        letterSize = 12f,
     )
 
 // A salted pretzel drawn as one rope with the arms crossed high; the initial sits in the big lower opening.
@@ -165,28 +161,18 @@ private fun pretzel(): SymbolArt {
     )
 }
 
-// A litre stein with a foam crown; the initial sits on the beer.
-private fun mug() =
+// A chocolate bar with a pale paper wrapper carrying the initial.
+private fun chocolate() =
     SymbolArt(
         layers =
             listOf(
-                DoodleLayer(MUG_HANDLE, pen = DoodlePen(HANDLE_OUTLINE)),
-                DoodleLayer(MUG_HANDLE, pen = DoodlePen(HANDLE, MugGlass)),
-                DoodleLayer(
-                    "M12.4,16.6 L30.6,16.6 L30.6,37.6 C30.6,39.4 29.6,40.2 27.8,40.2 L15.2,40.2 " +
-                        "C13.4,40.2 12.4,39.4 12.4,37.6 Z",
-                    fill = BeerLight,
-                ),
-                DoodleLayer("M15.2,22 L15.2,36.4 M27.8,22 L27.8,36.4", pen = DoodlePen(THIN, Color.White)),
-                DoodleLayer(
-                    "M11,18.4 C9.6,14 13.4,11 16.4,12.6 C17.6,9 23.4,8.4 25,11.8 C27.6,9.4 33.2,10.6 32.6,14.6 " +
-                        "C35,15.4 34.4,19.2 31.8,19.2 L12.4,19.2 C11.6,19.2 11.1,18.9 11,18.4 Z",
-                    fill = Color.White,
-                ),
+                DoodleLayer("M14,6 L34,6 L34,41 L14,41 Z", fill = PretzelBrown),
+                DoodleLayer("M24,6 L24,23 M14,15 L34,15", pen = DoodlePen(THIN)),
+                DoodleLayer("M12,22 L24,25 L36,22 L36,42 L12,42 Z", fill = Paper),
             ),
-        letterX = 21.5f,
-        letterY = 29.4f,
-        letterSize = 11.5f,
+        letterX = 24f,
+        letterY = 33f,
+        letterSize = 11f,
     )
 
 // A fairground gingerbread heart with dotted icing and a red bow; the initial is piped in icing.
@@ -304,9 +290,6 @@ private fun maypole(): SymbolArt {
     )
 }
 
-private const val MUG_HANDLE =
-    "M30.6,20.6 L35.2,20.6 C37.8,20.6 38.4,21.6 38.4,24 L38.4,31.2 C38.4,33.6 37.8,34.6 35.2,34.6 L30.6,34.6"
-
 private const val PETALS = 8
 private const val HALF_PETAL_TURN = FULL_TURN / PETALS / 2
 private const val THIN = 1f
@@ -315,21 +298,15 @@ private const val ICING = 1.3f
 private const val SALT = 1.6f
 private const val ROPE = 4.6f
 private const val ROPE_OUTLINE = 7f
-private const val HANDLE = 3f
-private const val HANDLE_OUTLINE = 5.2f
 private const val ANTLER = 2.4f
 private const val ANTLER_OUTLINE = 4.4f
 private const val WREATH = 1.8f
 private const val WREATH_OUTLINE = 3.4f
 
-private val Brass = Color(0xFFE0AE3A)
 private val EarBrown = Color(0xFFB97B45)
 private val PineGreen = Color(0xFF4E8B3A)
 private val Felt = Color(0xFFCADBB2)
-private val BrassLight = Color(0xFFF6DC8F)
 private val PretzelBrown = Color(0xFFB8692F)
-private val MugGlass = Color(0xFFF2C14E)
-private val BeerLight = Color(0xFFFBE08C)
 private val CentreYellow = Color(0xFFF2E39B)
 private val AntlerBrown = Color(0xFF8B5A2B)
 private val Fawn = Color(0xFFE3B57F)

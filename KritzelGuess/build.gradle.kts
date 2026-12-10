@@ -263,6 +263,9 @@ tasks.withType<dev.detekt.gradle.Detekt>().configureEach {
 }
 
 android {
+    sourceSets.named("androidTest") {
+        assets.srcDir(rootProject.file("datasets/family-catalog/device-fixtures"))
+    }
     namespace = "de.koehlerspeyer.games.kritzelguess"
     compileSdk { version = release(37) { minorApiLevel = 1 } }
     buildToolsVersion = "37.0.0"
@@ -314,7 +317,10 @@ android {
 
     buildTypes {
         debug {
-            if (isolatedGameTest) applicationIdSuffix = ".qa"
+            if (isolatedGameTest) {
+                // Keep another locally signed QA installation intact when choosing a separate test package.
+                applicationIdSuffix = providers.gradleProperty("qaApplicationIdSuffix").orElse(".qa").get()
+            }
         }
         release {
             isMinifyEnabled = true

@@ -85,8 +85,8 @@ private val HeartOutline =
         .toPath()
 
 /**
- * A beer-garden string of white-blue pennants sagging across the top of a screen; [scale] shrinks it for a slimmer
- * garland above the multiplayer lobby.
+ * A festive string of white-blue pennants sagging across the top of a screen; [scale] shrinks it for a slimmer garland
+ * above the multiplayer lobby.
  */
 @Composable
 internal fun Bunting(modifier: Modifier = Modifier, scale: Float = 1f) {

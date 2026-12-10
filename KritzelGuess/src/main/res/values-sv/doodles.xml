@@ -4,7 +4,7 @@
     <item>Sol</item><item>Äpple</item><item>Katt</item><item>Öga</item>
     <item>Hatt</item><item>Kopp</item><item>Stol</item><item>Nyckel</item>
     <item>Bil</item><item>Hus</item><item>Paraply</item><item>Ängel</item>
-    <item>Fisk</item><item>Öra</item><item>Shorts</item><item>Vinglas</item>
+    <item>Fisk</item><item>Öra</item><item>Shorts</item><item>Träd</item>
     <item>Väckarklocka</item><item>Hjul</item><item>Buss</item><item>Vattenkanna</item>
     <item>Staket</item><item>Hund</item><item>Mössa</item><item>Tallrik</item>
     <item>Bord</item><item>Sax</item><item>Present</item><item>Cykel</item>
@@ -31,14 +31,14 @@
     <item>Fluga (slips)</item><item>Blixt</item><item>Slickepinne</item><item>Daggmask</item>
     <item>Finger</item><item>Vas</item><item>Snöflinga</item><item>Vindruvor</item>
     <item>Igelkott</item><item>Berg</item><item>Karamell</item><item>Ben</item>
-    <item>Dödskalle</item><item>Kaka</item><item>Morot</item><item>Saltkringla</item>
+    <item>Hjärta</item><item>Kaka</item><item>Morot</item><item>Saltkringla</item>
     <item>Lök</item><item>Tårta</item><item>Ko</item><item>Ananas</item>
     <item>Soffa</item><item>TV</item><item>Skolväska</item><item>Klänning</item>
     <item>Motorcykel</item><item>Väderkvarn</item><item>Fotboll</item><item>Gitarr</item>
-    <item>Robot</item><item>Ölsejdel</item><item>Basketboll</item><item>Brandpost</item>
+    <item>Robot</item><item>Chokladkaka</item><item>Basketboll</item><item>Brandpost</item>
     <item>Svärd</item><item>Hamburgare</item><item>Ugn</item><item>Tång</item>
     <item>Telefon</item><item>Jacka</item><item>Ånglok</item><item>Basketkorg</item>
-    <item>Fiol</item><item>Teleskop</item><item>Spöke</item><item>Lederhosen</item>
+    <item>Fiol</item><item>Teleskop</item><item>Filt</item><item>Lederhosen</item>
     <item>Cykelhjälm</item><item>Lägereld</item><item>Delfin</item><item>Björnbär</item>
     <item>Vattenkokare</item><item>Parkbänk</item><item>Såg</item><item>Laptop</item>
     <item>Rock</item><item>Skyskrapa</item><item>Tennisracket</item><item>Cello</item>
@@ -63,7 +63,7 @@
     <item>Fjällstuga</item><item>Apa</item><item>Kastrull</item><item>Golvlampa</item>
     <item>Sekatör</item><item>Högtalare</item><item>Hålslag</item><item>Traktor</item>
     <item>Rullskridskor</item><item>Klarinett</item><item>Spruta</item><item>Ufo</item>
-    <item>Ölträdgårdsbänk</item><item>Får</item><item>Durkslag</item><item>Öppen spis</item>
+    <item>Livboj</item><item>Får</item><item>Durkslag</item><item>Öppen spis</item>
     <item>Trädgårdsslang</item><item>Radio</item><item>Pass</item><item>Handväska</item>
     <item>Fallskärm</item><item>Tvärflöjt</item><item>Plåster</item><item>Dinosaurie</item>
     <item>Tunna</item><item>Giraff</item><item>Korkskruv</item><item>Handfat</item>
@@ -91,7 +91,7 @@
     <item>Panda</item><item>Uggla</item><item>Tvättbjörn</item><item>Struts</item>
     <item>Ormbunke</item><item>Vildsvin</item><item>Kotte</item><item>Ekorre</item>
     <item>Ekollon</item><item>Räv</item><item>Kaktus</item><item>Elefant</item>
-    <item>Skelett</item><item>Segelbåt</item><item>Slott</item><item>Mixer</item>
+    <item>Trilobit</item><item>Segelbåt</item><item>Slott</item><item>Mixer</item>
     <item>Skruvnyckel</item><item>Pingisbord</item><item>Kontrabas</item><item>Basebollträ</item>
     <item>Ljuskrona</item><item>Kronärtskocka</item><item>Hängselbyxor</item><item>Rustning</item>
     <item>Hårtork</item><item>Skivspelare</item><item>Kentaur</item><item>Schuhplattlerdansare</item>
@@ -109,7 +109,7 @@
     <item>Fenix</item><item>Karnevalsmask</item><item>Palm</item><item>Tusenfoting</item>
     <item>Sopbil</item><item>Cirkustält</item><item>Äggkopp</item><item>Squashracket</item>
     <item>Gubben i lådan</item><item>Gungstol</item><item>Våffla</item><item>Nagelklippare</item>
-    <item>Kassettbandspelare</item><item>Pegasus</item><item>Krampus</item><item>Grävling</item>
+    <item>Kassettbandspelare</item><item>Pegasus</item><item>Kalkon</item><item>Grävling</item>
     <item>Dressin</item><item>Viadukt</item><item>Potatispress</item><item>Lövblås</item>
     <item>Lacrosseklubba</item><item>Uppdragbar mus</item><item>Kontorsstol</item><item>Fransböjare</item>
     <item>Salutkanon</item><item>Klöverblad</item><item>Fågelbur</item><item>Luftballong</item>
@@ -127,16 +127,16 @@
     <item>Processionsfana</item><item>Klättersele</item><item>Glaciär</item><item>Nyckelpiga</item>
     <item>Hönshus</item><item>Gradskiva</item><item>Säckpipa</item><item>Dockskåp</item>
     <item>Kockmössa</item><item>Tvålpump</item><item>Filmprojektor</item><item>Yeti</item>
-    <item>Ölvagn</item><item>Grotta</item><item>Ankare</item><item>Slangvagn</item>
+    <item>Synål</item><item>Grotta</item><item>Ankare</item><item>Slangvagn</item>
     <item>Munspel</item><item>Kulbana</item><item>Vaskrensare</item><item>Newtons vagga</item>
-    <item>Ingång till öltält</item><item>Valross</item><item>Hästvagn</item><item>G-klav</item>
+    <item>Vattenbuffel</item><item>Valross</item><item>Hästvagn</item><item>G-klav</item>
     <item>Salladsslunga</item><item>Panflöjt</item><item>Rubiks kub</item><item>Skärmvägg</item>
-    <item>Petit-chou</item><item>Sombrero</item><item>Tandkräm</item><item>Zombie</item>
+    <item>Petit-chou</item><item>Sombrero</item><item>Tandkräm</item><item>Späckhuggare</item>
     <item>Näckros</item><item>Kundvagn</item><item>Äggdelare</item><item>Kompost</item>
     <item>Okarina</item><item>Klädhängare</item><item>Pipett</item><item>Oscilloskop</item>
-    <item>Vampyr</item><item>Ölkran</item><item>Strand</item><item>Utter</item>
+    <item>Ullhårig mammut</item><item>Oljepump</item><item>Strand</item><item>Utter</item>
     <item>Boulekulor</item><item>Fagott</item><item>Plocklåda</item><item>Skohylla</item>
-    <item>Öronmuffar</item><item>Blodtrycksmätare</item><item>Videoprojektor</item><item>Ölunderlägg</item>
+    <item>Öronmuffar</item><item>Blodtrycksmätare</item><item>Videoprojektor</item><item>Trumset</item>
     <item>Campingkök</item><item>Akvarium</item><item>Bärplansbåt</item><item>Regntunna</item>
     <item>Frisbee</item><item>Såpbubbelflaska</item><item>Paraplyställ</item><item>Sovmask</item>
     <item>Tandställning</item><item>Termos</item><item>Klippbåge</item><item>Gam</item>
@@ -198,8 +198,8 @@
     <item>Lunnefågel</item><item>Gecko</item><item>Mås</item><item>Eiffeltornet</item>
     <item>Kinesiska muren</item><item>Mona Lisa</item><item>Baseboll</item><item>Dator</item>
     <item>Diamant</item><item>Hockeypuck</item><item>Pool</item><item>Gevär</item>
-    <item>Stereoanläggning</item><item>Stygn</item><item>Stoppskylt</item><item>Gatlykta</item>
-    <item>Vattenrutschbana</item><item>Tyrolerhatt</item><item>Veteölsglas</item><item>Bayersk keramikmugg</item>
+    <item>Stereoanläggning</item><item>Mikrochipp</item><item>Stoppskylt</item><item>Gatlykta</item>
+    <item>Vattenrutschbana</item><item>Tyrolerhatt</item><item>Cashewnöt</item><item>Bayersk keramikmugg</item>
     <item>Väderhus</item><item>Mandel</item><item>Förkläde</item><item>Benknota</item>
     <item>Bokmärke</item><item>Bowlingklot</item><item>Knapp</item><item>Polkagris</item>
     <item>Larv</item><item>Ätpinnar</item><item>Klädnypa</item><item>Mynt</item>
@@ -209,7 +209,7 @@
     <item>Bikupa</item><item>Kyrkklocka</item><item>Bukett</item><item>Portfölj</item>
     <item>Spänne</item><item>Husbil</item><item>Kassaapparat</item><item>Blekselleri</item>
     <item>Flingor</item><item>Kyckling</item><item>Skrivplatta</item><item>Klädstreck</item>
-    <item>Kaffekanna</item><item>Kista</item><item>Korsett</item><item>Kreditkort</item>
+    <item>Kaffekanna</item><item>Ketchupflaska</item><item>Korsett</item><item>Kreditkort</item>
     <item>Blöja</item><item>Docka</item><item>Byrålåda</item><item>Staffli</item>
     <item>Fingeravtryck</item><item>Fiskespö</item><item>Fotbollshjälm</item><item>Tratt</item>
     <item>Grind</item><item>Guldfisk</item><item>Marsvin</item><item>Hårborste</item>
@@ -220,7 +220,7 @@
     <item>Plommon</item><item>Råtta</item><item>Sandal</item><item>Kundkorg</item>
     <item>Pall</item><item>Stoppur</item><item>Tiara</item><item>Valnöt</item>
     <item>Geting</item><item>Visselpipa</item><item>Vinge</item><item>Yoghurt</item>
-    <item>Antenn</item><item>Behå</item><item>Ugnsform</item><item>Champagne</item>
+    <item>Antenn</item><item>Behå</item><item>Ugnsform</item><item>Japanskt slott</item>
     <item>Gepard</item><item>Jordekorre</item><item>Ymnighetshorn</item><item>Iller</item>
     <item>Arkivskåp</item><item>Frysbox</item><item>Smältugn</item><item>Gargoyle</item>
     <item>Gasmask</item><item>Skyddsglasögon</item><item>Hårspray</item><item>Varm choklad</item>
@@ -229,8 +229,8 @@
     <item>Origami</item><item>Pekannöt</item><item>Pendel</item><item>Periskop</item>
     <item>Duva</item><item>Fickur</item><item>Isbjörn</item><item>Pikétröja</item>
     <item>Prisma</item><item>Flotte</item><item>Bagge</item><item>Ren</item>
-    <item>Sadel</item><item>Sarkofag</item><item>Pilgrimsmussla</item><item>Skalpell</item>
-    <item>Resultattavla</item><item>Spelautomat</item><item>Hastighetsmätare</item><item>Trådrulle</item>
+    <item>Sadel</item><item>Flygödla</item><item>Pilgrimsmussla</item><item>Skalpell</item>
+    <item>Resultattavla</item><item>Tower Bridge</item><item>Hastighetsmätare</item><item>Trådrulle</item>
     <item>Kalmar</item><item>Mage</item><item>Tunnelbana</item><item>Taxi</item>
     <item>Padda</item><item>Verktygslåda</item><item>Handdukshängare</item><item>Löpband</item>
     <item>Treudd</item><item>Varuautomat</item><item>Videokassett</item><item>Volleyboll</item>

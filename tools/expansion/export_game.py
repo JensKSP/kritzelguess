@@ -31,6 +31,9 @@ def export():
         (MODEL / (filename + ".txt")).write_text("\n".join(labels) + "\n")
     folder = ASSETS / "references"
     folder.mkdir(exist_ok=True)
+    for path in folder.glob("*.png"):
+        if path.stem not in words:
+            path.unlink()
     for k, img in reference_images():
         if k not in words:
             continue
@@ -48,6 +51,9 @@ def export():
     for src in (ROOT / "datasets/reference-artwork/licenses").iterdir():
         shutil.copyfile(src, art / src.name)
     (art / "credits.txt").write_text(prefix + "\n\n".join(credits) + "\n")
+    from family_catalog import export as export_family_catalog
+
+    export_family_catalog()
     print(len(ids), "labels and references, normalized text vectors", head.shape)
 
 

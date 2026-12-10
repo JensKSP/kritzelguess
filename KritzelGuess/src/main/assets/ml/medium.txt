@@ -9,7 +9,7 @@ windmill
 soccer_ball
 guitar
 robot
-beer_stein
+chocolate_bar
 basketball
 fire_hydrant
 sword
@@ -22,7 +22,7 @@ steam_locomotive
 basketball_hoop
 violin
 telescope
-ghost
+blanket
 lederhosen
 helmet
 campfire
@@ -120,7 +120,7 @@ roller_skates
 clarinet
 syringe
 ufo
-beer_garden_bench
+lifebuoy
 sheep
 colander
 fireplace
@@ -236,7 +236,7 @@ rifle
 stereo_system
 streetlight
 bavarian_hat
-wheat_beer_glass
+cashew
 ankle
 baby
 beaker
@@ -254,7 +254,7 @@ chick
 clipboard
 clothesline
 coffee_pot
-coffin
+ketchup
 corset
 credit_card
 diaper
