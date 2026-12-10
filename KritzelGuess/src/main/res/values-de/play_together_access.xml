@@ -2,15 +2,22 @@
 <!-- Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
 SPDX-License-Identifier: MIT -->
 <resources>
-    <string name="age_check_title">Gib dein Geburtsdatum ein</string>
-    <string name="age_check_body">Wir fragen einmal auf diesem Gerät. Dein Geburtsdatum wird nicht gespeichert.</string>
+    <string name="age_check_title">Wie alt bist du?</string>
+    <string name="age_check_body">Wir speichern nur, ob diese Funktionen verfügbar sind. Dein Alter wird nicht gespeichert.</string>
     <string name="age_check_continue">Weiter</string>
     <string name="play_together_rules_title">Regeln für Zusammen spielen</string>
-    <string name="play_together_rules_body">• Spiele nur mit Leuten, die bei dir sind.\n• Nutze einen Spitznamen, nicht deinen echten Namen.\n• Keine unangemessenen oder verletzenden Zeichnungen: nichts Sexuelles, Hasserfülltes oder Gewalttätiges und nichts, was andere verletzen soll.\n• Alle, mit denen du spielst, sehen deinen Spitznamen, deine Zeichnungen und die Ergebnisse.\n• Der Gastgeber kann Spieler entfernen. Alle können die Zeichnungen anderer ausblenden.</string>
+    <string name="play_together_rules_body">• Spiele nur mit Leuten, die bei dir sind.\n• Nutze einen Spitznamen, nicht deinen echten Namen.\n• Zeichne nichts Unanständiges und nichts, was anderen unangenehm ist.\n• Alle, mit denen du spielst, sehen deinen Spitznamen, deine Zeichnungen und die Ergebnisse.\n• Der Gastgeber kann Spieler entfernen. Alle können die Zeichnungen anderer ausblenden.</string>
     <string name="play_together_rules_accept">Einverstanden</string>
     <string name="feature_unavailable_title">Auf diesem Gerät nicht verfügbar</string>
     <string name="feature_unavailable_body">Zusammen spielen und das Teilen von Zeichnungen sind auf diesem Gerät nicht verfügbar. Die Punktechallenge und All you can draw funktionieren wie gewohnt.</string>
     <string name="multiplayer_replay_hide">Zeichnungen von %1$s ausblenden</string>
     <string name="multiplayer_replay_show">Zeichnungen von %1$s zeigen</string>
     <string name="multiplayer_replay_hidden">Zeichnungen ausgeblendet</string>
+    <string name="age_check_age">Alter in Jahren</string>
+    <string name="age_check_status_title">Altersprüfung</string>
+    <string name="age_check_checking">Dein Alter wird mit Google Play geprüft…</string>
+    <string name="age_check_verify_play">Bitte bestätige dein Alter im Play Store und versuche es danach erneut.</string>
+    <string name="age_check_parent_approval">Bitte deine Eltern oder deine erziehungsberechtigte Person, die Freigabe in Google Play zu prüfen.</string>
+    <string name="age_check_retry_body">Die Altersprüfung ist gerade nicht möglich. Bitte versuche es später erneut.</string>
+    <string name="age_check_retry">Erneut versuchen</string>
 </resources>

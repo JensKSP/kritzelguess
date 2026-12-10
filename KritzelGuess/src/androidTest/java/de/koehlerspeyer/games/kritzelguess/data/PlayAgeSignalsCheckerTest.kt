@@ -1,0 +1,119 @@
+/*
+ * Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+ * SPDX-License-Identifier: MIT
+ * See LICENSE in the project root for the full license text.
+ */
+package de.koehlerspeyer.games.kritzelguess.data
+
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import com.google.android.play.agesignals.AgeSignalsAccessResult
+import com.google.android.play.agesignals.AgeSignalsException
+import com.google.android.play.agesignals.AgeSignalsResult
+import com.google.android.play.agesignals.ApplicableAgeFeaturesResult
+import com.google.android.play.agesignals.model.AgeRangeSource
+import com.google.android.play.agesignals.model.AgeSignalsErrorCode
+import com.google.android.play.agesignals.model.AgeSignalsStatus
+import com.google.android.play.agesignals.model.ApplicableAgeFeature
+import com.google.android.play.agesignals.model.SignificantChangeStatus
+import com.google.android.play.agesignals.testing.FakeAgeSignalsManager
+import de.koehlerspeyer.games.kritzelguess.MainActivity
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+
+class PlayAgeSignalsCheckerTest {
+    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+
+    @Test
+    fun sharedAdultNeedsNoManualAge() {
+        val manager = manager()
+        manager.setNextAgeSignalsResult(
+            AgeSignalsResult.builder().setAgeLower(18).setAgeRangeSource(AgeRangeSource.TIER_A).build(),
+        )
+        assertEquals(AgeCheckDecision.ALLOWED, check(manager))
+    }
+
+    @Test
+    fun supervisedChildStaysBlocked() {
+        val manager = manager()
+        manager.setNextAgeSignalsResult(
+            AgeSignalsResult.builder().setAgeLower(13).setAgeUpper(15).setAgeRangeSource(AgeRangeSource.TIER_B).build(),
+        )
+        assertEquals(AgeCheckDecision.UNDER_AGE, check(manager))
+    }
+
+    @Test
+    fun parentApprovalOverridesAdult() {
+        listOf(SignificantChangeStatus.PENDING, SignificantChangeStatus.DECLINED).forEach { status ->
+            val manager = manager()
+            manager.setNextAgeSignalsResult(
+                AgeSignalsResult.builder()
+                    .setAgeLower(18)
+                    .setAgeRangeSource(AgeRangeSource.TIER_B)
+                    .setSignificantChangeStatus(status)
+                    .build(),
+            )
+            assertEquals(AgeCheckDecision.PARENT_APPROVAL, check(manager))
+        }
+    }
+
+    @Test
+    fun mandatorySharingCannotFallback() {
+        val manager = manager(isRequired = true)
+        listOf(AgeSignalsStatus.VERIFICATION_REQUIRED, AgeSignalsStatus.NOT_SHARED).forEach { status ->
+            manager.setNextAgeSignalsAccessResult(AgeSignalsAccessResult.builder().setAgeSignalsStatus(status).build())
+            assertEquals(AgeCheckDecision.VERIFY_WITH_PLAY, check(manager))
+        }
+        manager.setNextAgeSignalsException(AgeSignalsException(AgeSignalsErrorCode.API_NOT_AVAILABLE))
+        assertEquals(AgeCheckDecision.RETRY, check(manager))
+    }
+
+    @Test
+    fun optionalUnsharedAgeCanFallback() {
+        assertEquals(AgeCheckDecision.MANUAL_AGE, check(manager()))
+    }
+
+    @Test
+    fun unavailableStoreCanFallback() {
+        val manager = manager()
+        manager.setNextApplicableAgeFeaturesException(AgeSignalsException(AgeSignalsErrorCode.APP_NOT_OWNED))
+        assertEquals(AgeCheckDecision.MANUAL_AGE, check(manager))
+    }
+
+    @Test
+    fun networkErrorCannotBypassCheck() {
+        val manager = manager()
+        manager.setNextApplicableAgeFeaturesException(AgeSignalsException(AgeSignalsErrorCode.NETWORK_ERROR))
+        assertEquals(AgeCheckDecision.RETRY, check(manager))
+    }
+
+    @Test
+    fun malformedSharedSignalRetries() {
+        val incomplete = manager()
+        incomplete.setNextAgeSignalsResult(AgeSignalsResult.builder().setAgeUpper(15).build())
+        assertEquals(AgeCheckDecision.RETRY, check(incomplete))
+        val missing = manager()
+        missing.setNextAgeSignalsAccessResult(
+            AgeSignalsAccessResult.builder().setAgeSignalsStatus(AgeSignalsStatus.SHARED).build(),
+        )
+        assertEquals(AgeCheckDecision.RETRY, check(missing))
+    }
+
+    private fun manager(isRequired: Boolean = false): FakeAgeSignalsManager =
+        FakeAgeSignalsManager().apply {
+            setNextApplicableAgeFeaturesResult(
+                ApplicableAgeFeaturesResult.builder()
+                    .setFeatures(if (isRequired) setOf(ApplicableAgeFeature.MANDATORY_SHARING) else emptySet())
+                    .build(),
+            )
+            setNextAgeSignalsResult(AgeSignalsResult.builder().build())
+            setNextAgeSignalsAccessResult(
+                AgeSignalsAccessResult.builder().setAgeSignalsStatus(AgeSignalsStatus.NOT_SHARED).build(),
+            )
+        }
+
+    private fun check(manager: FakeAgeSignalsManager): AgeCheckDecision = runBlocking {
+        PlayAgeSignalsChecker(manager).check(activity = compose.activity, requestSharing = true)
+    }
+}

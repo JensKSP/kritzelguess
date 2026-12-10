@@ -228,3 +228,7 @@ es	DE_TILDE	de	multiplayer_replay_show
 sv	HUNSPELL_RULE	can	feature_unavailable_body
 sv	HUNSPELL_RULE	draw	feature_unavailable_body
 sv	HUNSPELL_RULE	you	feature_unavailable_body
+
+# Google Family Link product name in the age-signal privacy explanation.
+sv	HUNSPELL_RULE	Family	privacy_policy
+sv	HUNSPELL_RULE	Link	privacy_policy
