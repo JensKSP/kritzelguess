@@ -70,6 +70,8 @@ See LICENSE in the project root for the full license text.
     <string name="end_body">Den pågående spelomgången går förlorad.</string>
     <string name="end_game">Avsluta</string>
     <string name="resume">Fortsätt</string>
+    <string name="paused_title">Pausat</string>
+    <string name="paused_body">Klockan stannade medan du var borta. Fortsätt när du är redo.</string>
     <string name="recognized">Igenkänd!</string>
     <string name="writing_detected">Text upptäckt</string>
     <string name="skipped">Överhoppad</string>
@@ -92,11 +94,12 @@ See LICENSE in the project root for the full license text.
     <string name="retry">Försök igen</string>
     <string name="continue_demo">Fortsätt i demoläge</string>
     <string name="error_title">Igenkänning otillgänglig</string>
+    <string name="error_body">Teckningsigenkänningen kunde inte starta på den här enheten. Stäng andra appar och försök igen.</string>
     <string name="help_caption">DITT NÄSTA MÄSTERKLOTTER BÖRJAR HÄR</string>
     <string name="result_caption">RUNDAN KLAR</string>
     <string name="summary_caption">SPELOMGÅNGEN KLAR</string>
     <string name="options">Alternativ</string>
-    <string name="music">Musik</string>
+    <string name="music">Ljud</string>
     <string name="game_mode_setting">Svårighet</string>
     <string name="points_challenge">Poängutmaning</string>
     <string name="streak_rules">Spela ensam. Varje rätt gissning ger en poäng. Sviten tar slut om tiden rinner ut eller om du hoppar över.</string>

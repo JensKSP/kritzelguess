@@ -19,7 +19,12 @@ import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerMatchStat
 private const val AMBIENT_VOLUME = .32f
 private const val EVENT_VOLUME = .58f
 
-/** Owns one background loop and one round-result cue. All calls are made on main. */
+/**
+ * Owns one background loop and one round-result cue. All calls are made on main.
+ *
+ * Loops play only while the game holds audio focus. If another app takes focus for good, the game stays quiet until it
+ * is paused, for example by leaving the app. Short cues still play.
+ */
 internal class GameMusicController(context: Context) : AutoCloseable {
     private val appContext = context.applicationContext
     private val attributes =
@@ -34,6 +39,22 @@ internal class GameMusicController(context: Context) : AutoCloseable {
     private var observedResult = ""
     private var observedDefeat = ""
     private var cueStarts = 0L
+    private val focus =
+        GameAudioFocus(appContext, attributes) { change ->
+            when (change) {
+                FocusChange.PAUSED -> loop?.takeIf { it.isPlaying }?.pause()
+                FocusChange.RESUMED -> loop?.takeUnless { it.isPlaying }?.start()
+                FocusChange.LOST -> stopLoop()
+            }
+        }
+    private var resumeAt: Pair<Int, Int>? = null
+
+    // Where the loop stands, so a paused game continues it instead of starting the track again.
+    private val loopPosition: Pair<Int, Int>?
+        get() {
+            val resource = loopResource ?: return null
+            return loop?.let { resource to it.currentPosition }
+        }
 
     internal val currentLoopResource: Int?
         get() = loopResource
@@ -67,6 +88,7 @@ internal class GameMusicController(context: Context) : AutoCloseable {
         if (!enabled || isPaused) {
             // Muting consumes existing results; a reconnect pause defers a new cue until resume.
             if (!enabled) observedResult = resultMarker
+            loopPosition?.let { resumeAt = it }
             stopAll()
             return
         }
@@ -88,6 +110,12 @@ internal class GameMusicController(context: Context) : AutoCloseable {
 
     private fun playLoop(@RawRes resource: Int) {
         if (loopResource == resource && loop != null) return
+        if (!focus.acquire()) {
+            stopLoop()
+            return
+        }
+        val position = resumeAt?.takeIf { it.first == resource }?.second
+        resumeAt = null
         stopCue()
         stopLoop()
         loop =
@@ -95,7 +123,8 @@ internal class GameMusicController(context: Context) : AutoCloseable {
                 loopResource = resource
                 player.isLooping = true
                 player.setVolume(AMBIENT_VOLUME, AMBIENT_VOLUME)
-                player.start()
+                if (position != null) player.seekTo(position)
+                if (!focus.isPaused) player.start()
             }
     }
 
@@ -151,6 +180,7 @@ internal class GameMusicController(context: Context) : AutoCloseable {
     private fun stopAll() {
         stopLoop()
         stopCue()
+        focus.end()
     }
 
     private fun claimExclusiveOwnership() =

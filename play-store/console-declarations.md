@@ -21,7 +21,7 @@ Use the wording currently shown by Play Console; do not guess an age rating.
 | Login/account creation | None; player nicknames are local game labels, not accounts |
 | Payments/subscriptions | None inside the app |
 | News, government, health, financial services | No such functionality |
-| Foreground service declarations | `connectedDevice` for an established nearby multiplayer session; visible notification with Leave action |
+| Foreground service declarations | `connectedDevice` for an established nearby multiplayer session; visible notification with Leave action. The form needs a description, the user impact of an interruption and a video link; the video must show the in-app setup and the device interaction, not system settings |
 
 ## Data safety
 
@@ -68,6 +68,18 @@ The app has no ads or public social messaging. Optional local multiplayer shares
 player-created drawings and session labels with nearby lobby participants; account
 for this interaction and the SDK diagnostics when completing the audience forms.
 
+**Families policy, Bluetooth and location.** The Families policy says apps "must use
+the Companion Device Manager (CDM) when requesting Bluetooth" and does not limit that
+sentence to apps that solely target children. Nearby requests the Bluetooth permissions
+directly. Those requests, Google Nearby and drawing sharing are reachable only after
+the age check for ages 16 and older, which serves as the neutral age screen for a
+mixed audience. Select child age bands together with older bands, never child bands
+only: apps that solely target children may also not request location permission, which
+discovery needs on Android 12 and 12L. Keep this explanation ready in case review asks
+about Bluetooth or the Nearby SDK; it is the developer's reading, not a Google ruling.
+Source: [Families policies](https://support.google.com/googleplay/android-developer/answer/9893335),
+checked 2026-12-10.
+
 Answer the IARC questionnaire from the actual content:
 
 - No combat, depiction of injury, sexual content, gambling, cash prizes or purchases.
@@ -87,8 +99,11 @@ Answer the IARC questionnaire from the actual content:
 
 Choose a format on the home screen. In Points challenge, tap Play and confirm one to four nicknames. Each player gets three timed drawings. Scores from all difficulties share one local top ten. In All you can draw, choose a difficulty on the home screen, tap Play and confirm one nickname. Each correct guess extends the streak. A skip or timeout ends it. Each difficulty has its own local top ten.
 
-For nearby play, choose Play together on both devices, grant nearby-device permissions,
-join a discovered lobby and let the host approve the guest by nickname. The host can remove
+For nearby play, choose Play together on both devices. The app first checks age through
+Google Play Age Signals. If Google shares no usable signal, it asks once for an age in
+years: enter 16 or older. The device keeps that outcome, so a lower answer keeps Play
+together and sharing unavailable until app storage is cleared. Accept the one-time
+rules, grant nearby-device permissions, join a discovered lobby and let the host approve the guest by nickname. The host can remove
 guests and choose match settings. Guests mark Ready; the host starts a common-object
 match. Each device performs its own recognition; results and drawing replays are
 shared locally. No account or internet is required to play.

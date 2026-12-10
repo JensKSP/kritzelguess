@@ -70,6 +70,8 @@ See LICENSE in the project root for the full license text.
     <string name="end_body">Mawawala ang larong hindi pa tapos.</string>
     <string name="end_game">Tapusin</string>
     <string name="resume">Ituloy</string>
+    <string name="paused_title">Naka-pause</string>
+    <string name="paused_body">Huminto ang oras habang wala ka. Ituloy kapag handa ka na.</string>
     <string name="recognized">Nahulaan!</string>
     <string name="writing_detected">May nakitang sulat</string>
     <string name="skipped">Nilaktawan</string>
@@ -92,11 +94,12 @@ See LICENSE in the project root for the full license text.
     <string name="retry">Subukan ulit</string>
     <string name="continue_demo">Ituloy sa Demo</string>
     <string name="error_title">Hindi makahula ang AI</string>
+    <string name="error_body">Hindi masimulan ang pagkilala ng drowing sa device na ito. Isara ang ibang app at subukan ulit.</string>
     <string name="help_caption">DITO NAGSISIMULA ANG SUSUNOD MONG OBRA</string>
     <string name="result_caption">TAPOS ANG ROUND</string>
     <string name="summary_caption">TAPOS ANG LARO</string>
     <string name="options">Mga Opsyon</string>
-    <string name="music">Musika</string>
+    <string name="music">Tunog</string>
     <string name="game_mode_setting">Antas</string>
     <string name="points_challenge">Hamon sa Puntos</string>
     <string name="streak_rules">Solo ka lang. Isang puntos bawat tamang hula. Tapos ang streak kapag naubos ang oras o lumaktaw ka.</string>

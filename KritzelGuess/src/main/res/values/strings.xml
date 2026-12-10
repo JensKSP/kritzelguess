@@ -72,6 +72,8 @@ See LICENSE in the project root for the full license text.
     <string name="end_body">Your unfinished session will be discarded.</string>
     <string name="end_game">End Game</string>
     <string name="resume">Resume</string>
+    <string name="paused_title">Paused</string>
+    <string name="paused_body">The clock stopped while you were away. Resume when you are ready.</string>
     <string name="recognized">Recognized!</string>
     <string name="writing_detected">Writing detected</string>
     <string name="skipped">Skipped</string>
@@ -95,11 +97,12 @@ See LICENSE in the project root for the full license text.
     <string name="retry">Retry</string>
     <string name="continue_demo">Continue in Demo</string>
     <string name="error_title">Recognition unavailable</string>
+    <string name="error_body">Drawing recognition could not start on this device. Close other apps and try again.</string>
     <string name="help_caption">YOUR NEXT GREAT DOODLE STARTS HERE</string>
     <string name="result_caption">ROUND COMPLETE</string>
     <string name="summary_caption">SESSION COMPLETE</string>
     <string name="options">Options</string>
-    <string name="music">Music</string>
+    <string name="music">Sound</string>
     <string name="game_mode_setting">Difficulty</string>
     <string name="all_you_can_draw" translatable="false">All you can draw</string>
     <string name="points_challenge">Points challenge</string>

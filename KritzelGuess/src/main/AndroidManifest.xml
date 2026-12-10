@@ -32,6 +32,7 @@ See LICENSE in the project root for the full license text.
     <application
         android:name=".KritzelGuessApplication"
         android:label="@string/app_name" android:icon="@mipmap/ic_launcher"
+        android:appCategory="game"
         android:allowBackup="false"
         android:fullBackupContent="false"
         android:dataExtractionRules="@xml/data_extraction_rules"

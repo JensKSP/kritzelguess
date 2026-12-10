@@ -1,0 +1,83 @@
+/*
+ * Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+ * SPDX-License-Identifier: MIT
+ * See LICENSE in the project root for the full license text.
+ */
+package de.koehlerspeyer.games.kritzelguess.ui
+
+import android.content.Context
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
+import android.os.Handler
+import android.os.Looper
+
+internal enum class FocusChange {
+    PAUSED,
+    RESUMED,
+    LOST,
+}
+
+/**
+ * Background music plays only while the game holds audio focus, so starting it pauses other apps' music as Android
+ * expects. When another app takes focus for good, the game yields: its music stays quiet until [end], for example when
+ * the game pauses because the player left the app. Android ducks the loop for short notifications by itself.
+ */
+internal class GameAudioFocus(context: Context, attributes: AudioAttributes, onChange: (FocusChange) -> Unit) {
+    private var isHeld = false
+    private var isYielded = false
+
+    /** A call or another short focus request has paused the loop; it continues when focus returns. */
+    var isPaused = false
+        private set
+
+    private val audio = context.getSystemService(AudioManager::class.java)
+    private val request =
+        AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+            .setAudioAttributes(attributes)
+            .setOnAudioFocusChangeListener(
+                { change -> onFocusChange(change, onChange) },
+                Handler(Looper.getMainLooper()),
+            )
+            .build()
+
+    /** Returns whether a loop may play. */
+    fun acquire(): Boolean {
+        if (!isHeld && !isYielded) {
+            isHeld = audio.requestAudioFocus(request) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+        }
+        return isHeld
+    }
+
+    /** Gives focus back and lets the next [acquire] decide afresh. */
+    fun end() {
+        release()
+        isYielded = false
+    }
+
+    private fun onFocusChange(change: Int, onChange: (FocusChange) -> Unit) {
+        when (change) {
+            AudioManager.AUDIOFOCUS_GAIN -> {
+                isPaused = false
+                onChange(FocusChange.RESUMED)
+            }
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
+                isPaused = true
+                onChange(FocusChange.PAUSED)
+            }
+            AudioManager.AUDIOFOCUS_LOSS -> {
+                // Android has already removed this request from the focus stack.
+                isHeld = false
+                isPaused = false
+                isYielded = true
+                onChange(FocusChange.LOST)
+            }
+        }
+    }
+
+    private fun release() {
+        if (isHeld) audio.abandonAudioFocusRequest(request)
+        isHeld = false
+        isPaused = false
+    }
+}

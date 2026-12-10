@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.rememberNavController
+import de.koehlerspeyer.games.kritzelguess.BuildConfig
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.data.PlayerRepository
 import de.koehlerspeyer.games.kritzelguess.game.AppRoute
@@ -58,6 +59,8 @@ internal fun KritzelGuessApp(gameViewModel: GameViewModel) {
     GameLifecycleEffect(gameViewModel)
     if (!isShowMultiplayer) GameNavigationEffect(state.route, nav)
     var isConfirm by remember { mutableStateOf(false) }
+    PauseMenuEffect(gameViewModel, isConfirm)
+    KeepScreenOnEffect(!isShowMultiplayer && state.route == AppRoute.Game && !state.isResumeHeld)
     // Measured here rather than with BoxWithConstraints: subcomposing the NavHost would let the
     // route effect above run before the navigation graph exists.
     var rootSize by remember { mutableStateOf(IntSize.Zero) }
@@ -85,15 +88,7 @@ internal fun KritzelGuessApp(gameViewModel: GameViewModel) {
     BackHandler(!isShowMultiplayer && state.route != AppRoute.Home) {
         if (state.route == AppRoute.Game) isConfirm = true else gameViewModel.home()
     }
-    if (isConfirm) {
-        EndGameDialog(
-            onDismiss = { isConfirm = false },
-            onConfirm = {
-                isConfirm = false
-                gameViewModel.home()
-            },
-        )
-    }
+    PauseDialogs(state = state, viewModel = gameViewModel, isMenuOpen = isConfirm) { isConfirm = it }
     if (state.error != null && !isShowMultiplayer) ModelErrorDialog(state, gameViewModel)
     PlayerSetupOverlay(show = isShowPlayerSetup, state = state, gameViewModel = gameViewModel) {
         isShowPlayerSetup = false
@@ -145,26 +140,17 @@ private fun PlayerSetupOverlay(show: Boolean, state: GameState, gameViewModel: G
 }
 
 @Composable
-private fun EndGameDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.end_title)) },
-        text = { Text(stringResource(R.string.end_body)) },
-        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.end_game)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.resume)) } },
-    )
-}
-
-@Composable
 private fun ModelErrorDialog(state: GameState, gameViewModel: GameViewModel) {
     AlertDialog(
         onDismissRequest = {},
         title = { Text(stringResource(R.string.error_title)) },
-        text = { Text(state.error.orEmpty()) },
+        // state.error keeps the technical cause for tests and diagnostics; players get a translated explanation.
+        text = { Text(stringResource(R.string.error_body)) },
         confirmButton = {
             Column {
                 TextButton(onClick = gameViewModel::retry) { Text(stringResource(R.string.retry)) }
-                if (state.isDemoAllowed) {
+                // Demo mode never recognizes drawings, so store builds do not offer it.
+                if (state.isDemoAllowed && BuildConfig.DEBUG) {
                     TextButton(onClick = gameViewModel::continueInDemo) {
                         Text(stringResource(R.string.continue_demo))
                     }

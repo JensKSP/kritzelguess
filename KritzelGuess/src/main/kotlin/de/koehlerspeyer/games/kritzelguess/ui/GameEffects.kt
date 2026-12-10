@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.core.content.edit
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -132,6 +133,17 @@ internal fun GameLifecycleEffect(gameViewModel: GameViewModel) {
             owner.lifecycle.removeObserver(observer)
             gameViewModel.setResumed(false)
         }
+    }
+}
+
+/** Keeps the display awake during a local game, also while the device is handed to the next player. */
+@Composable
+internal fun KeepScreenOnEffect(isOn: Boolean) {
+    val view = LocalView.current
+    DisposableEffect(view, isOn) {
+        val isPreviouslyOn = view.keepScreenOn
+        if (isOn) view.keepScreenOn = true
+        onDispose { view.keepScreenOn = isPreviouslyOn }
     }
 }
 
