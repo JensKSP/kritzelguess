@@ -68,9 +68,6 @@
     "newPid": "20284",
     "exitMenuTimerBefore": [],
     "exitMenuTimerAfter": [],
-    "restoredTimer": [
-      "47.6 s"
-    ],
     "exitMenuTimerVisibleToAccessibility": false,
     "drawingPlacement": {
       "canvas": [
@@ -126,7 +123,12 @@
       "verifiedMinimumClearancePx": 48.0859375
     },
     "checkpointIdenticalAfterProcessDeath": true,
-    "endGameDeletedCheckpoint": true
+    "endGameDeletedCheckpoint": true,
+    "resumedTimer": [
+      "47.6 s"
+    ],
+    "restoredPausedScreenshotTimer": "50.7 s",
+    "timerSampleNote": "The original script sampled resumedTimer after tapping Resume. The paused restored-screen image shows 50.7 s before Resume."
   },
   "earlierInterruptedRun": "Discarded; an overlapping play-release test run replaced the same combined QA package. The isolated familyintegration run above is the final result.",
   "physicalDevicesUsed": false,
@@ -187,5 +189,31 @@
       "appSha256": "cd0e44accd1abc0b7f01318da17401cbdf5f621ffb2632e1d4f404e956c3ec8c"
     }
   ],
-  "processRestoredImageSha256": "758086245a23052565c56a31da4cebb31f0fdd27a73165735ae640dc03b3196c"
+  "processRestoredImageSha256": "758086245a23052565c56a31da4cebb31f0fdd27a73165735ae640dc03b3196c",
+  "postIntegrationAudio": {
+    "sourceCommit": "d8799a4ed1420387d15a1ae8d64399b6a563aa07",
+    "combinedMergeCommit": "c4f4227f58b75d64dd60b07d05560cd5e0e0014e",
+    "package": "de.koehlerspeyer.games.kritzelguess.pr32final.qa",
+    "unitTests": {
+      "tests": 195,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "emulatorTests": {
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classes": {
+        "de.koehlerspeyer.games.kritzelguess.GameAudioInterruptionTest": 3,
+        "de.koehlerspeyer.games.kritzelguess.MusicTest": 9
+      }
+    },
+    "reproduction": "Expanded transientAudioFocus and permanentFocusNeedsForeground both failed against the pre-fix runtime, then passed after the fix. The former publishes game state during transient loss; the latter waits for delayed tone cleanup, idle updates and in-app pause/resume after permanent loss.",
+    "reportSha256": [
+      "7c15867af21c49f9fc073996747cecfe21108f6b38c5e77f56e64269394ebf51"
+    ],
+    "scope": "Focused audio verification after integrating the canonical source; the earlier 86-case run and captures retain their original source scope."
+  }
 }

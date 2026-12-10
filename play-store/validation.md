@@ -360,3 +360,21 @@ per-class counts, process-state evidence and capture timing. The
 [restored-screen image](verification/local-process-restored.png) shows the paused
 restored game. These are implementation checks, not a real-player recognition
 study, live Family Link validation or Google SDK/policy approval.
+
+
+## Final PR audio integration — 2026-12-10
+
+Source `d8799a4` follows the canonical branch merge in `c4f4227`. Expanded platform
+focus tests reproduced two additional failures: a state update during transient
+loss could create a loop that never started on focus gain, and delayed tone/idle
+cleanup could reset permanent loss without a new foreground cycle.
+
+The fix keeps permanent loss through idle cleanup and in-app pauses, resets it
+only on a new foreground cycle, and defers loop/cue creation during transient
+loss. The full Gradle check passed with **195 JVM tests**, formatting, Detekt and
+Android lint. **12 affected emulator audio tests passed**, with zero failures or
+skips, using the separate `.pr32final.qa` package. These counts are separate from
+the canonical branch's 86-case run and its process-death/capture evidence above.
+The original capture script sampled 47.6 seconds after Resume; the paused image
+shows 50.7 seconds. The machine-readable record now names these samples explicitly.
+The temporary QA package was cleaned up; display settings were left unchanged.
