@@ -18,6 +18,7 @@ TEST_PACKAGE = PACKAGE + ".test"
 RUNNER = TEST_PACKAGE + "/androidx.test.runner.AndroidJUnitRunner"
 TEST_CLASS = "de.koehlerspeyer.games.kritzelguess.LocalNetworkMultiplayerTest"
 DEFAULT_ADB = Path("/tmp/kritzelguess-android-sdk/platform-tools/adb")
+WIRELESS_SERVICE = re.compile(r"adb-(?P<hardware>.+)-[^-.]+\._adb-tls-connect\._tcp\.?")
 
 
 def adb(args, serial, *command, timeout=30, check=True, binary=False):
@@ -44,18 +45,31 @@ def device_info(args, serial):
     }
 
 
+def wireless_hardware_id(serial):
+    """Return the hardware ID inside a wireless ADB service name, or None for other serials."""
+    match = WIRELESS_SERVICE.fullmatch(serial)
+    return match["hardware"] if match else None
+
+
+def select_serial(role, requested, serials):
+    """Pick the requested serial, or the one wireless service with its exact hardware ID."""
+    if requested in serials:
+        return requested
+    hardware_id = wireless_hardware_id(requested)
+    matches = [serial for serial in serials if hardware_id and wireless_hardware_id(serial) == hardware_id]
+    if len(matches) > 1:
+        raise RuntimeError(f"{role} hardware ID {hardware_id} matches several services: {matches}")
+    if not matches:
+        raise RuntimeError(f"{role} device {requested} is not connected; available: {serials}")
+    return matches[0]
+
+
 def resolve_devices(args):
     output = subprocess.check_output([str(args.adb), "devices"], text=True)
     serials = [line.split()[0] for line in output.splitlines()[1:] if line.endswith("\tdevice")]
     result = {}
     for role, requested in (("host", args.host), ("guest", args.guest)):
-        hardware_hint = requested.removeprefix("adb-").split("-")[0] if requested.startswith("adb-") else None
-        selected = requested if requested in serials else next(
-            (serial for serial in serials if hardware_hint and hardware_hint in serial), None
-        )
-        if selected is None:
-            raise RuntimeError(f"{role} device {requested} is not connected; available: {serials}")
-        result[role] = device_info(args, selected)
+        result[role] = device_info(args, select_serial(role, requested, serials))
     identities = [device["hardwareSerial"] for device in result.values()]
     if any(not value or value.lower() == "unknown" for value in identities):
         raise RuntimeError("Cannot verify two physical devices without their hardware serials")

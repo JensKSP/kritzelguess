@@ -31,8 +31,9 @@ python3 tools/run_local_multiplayer_e2e.py \
 
 `--host` and `--guest` are required. Set `HOST_SERIAL` and `GUEST_SERIAL` to
 the device names that `adb devices` lists. If a wireless service suffix changes
-after reconnecting, the runner matches the hardware identifier in the new
-service name. Both devices must be unlocked and
+after reconnecting, the runner selects the connected service whose hardware
+identifier is exactly the same. It stops if several services match, or if none
+does. Both devices must be unlocked and
 available to the same ADB server. They need Google Play services and usable radios.
 The runner grants the declared Nearby permissions for each Android version.
 The test changes only the QA app's locale to English.
