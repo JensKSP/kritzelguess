@@ -354,6 +354,7 @@ class GameViewModelTest {
             runCurrent()
             assertEquals(1, calls)
             vm.setResumed(true)
+            vm.continueRound()
             advanceTimeBy(200)
             runCurrent()
             assertEquals(2, calls)

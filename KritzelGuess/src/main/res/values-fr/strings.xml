@@ -70,6 +70,8 @@ See LICENSE in the project root for the full license text.
     <string name="end_body">La partie en cours sera abandonnée.</string>
     <string name="end_game">Terminer</string>
     <string name="resume">Reprendre</string>
+    <string name="paused_title">Pause</string>
+    <string name="paused_body">Le chrono s’est arrêté pendant ton absence. Reprends quand tu veux.</string>
     <string name="recognized">Reconnu !</string>
     <string name="writing_detected">Écriture détectée</string>
     <string name="skipped">Passé</string>
@@ -92,11 +94,12 @@ See LICENSE in the project root for the full license text.
     <string name="retry">Réessayer</string>
     <string name="continue_demo">Continuer en démo</string>
     <string name="error_title">Reconnaissance indisponible</string>
+    <string name="error_body">La reconnaissance des dessins n’a pas pu démarrer sur cet appareil. Ferme d’autres applications et réessaie.</string>
     <string name="help_caption">TON PROCHAIN CHEF-D’ŒUVRE COMMENCE ICI</string>
     <string name="result_caption">MANCHE TERMINÉE</string>
     <string name="summary_caption">PARTIE TERMINÉE</string>
     <string name="options">Options</string>
-    <string name="music">Musique</string>
+    <string name="music">Son</string>
     <string name="game_mode_setting">Difficulté</string>
     <string name="points_challenge">Défi de points</string>
     <string name="streak_rules">Joue en solo. Chaque bonne réponse rapporte un point. La série prend fin si le temps est écoulé ou si tu passes un dessin.</string>

@@ -70,6 +70,8 @@ See LICENSE in the project root for the full license text.
     <string name="end_body">Se perderá la partida sin terminar.</string>
     <string name="end_game">Terminar partida</string>
     <string name="resume">Continuar</string>
+    <string name="paused_title">Pausa</string>
+    <string name="paused_body">El reloj se detuvo mientras no estabas. Continúa cuando quieras.</string>
     <string name="recognized">¡Acertado!</string>
     <string name="writing_detected">Texto detectado</string>
     <string name="skipped">Saltado</string>
@@ -92,11 +94,12 @@ See LICENSE in the project root for the full license text.
     <string name="retry">Reintentar</string>
     <string name="continue_demo">Continuar en demo</string>
     <string name="error_title">Reconocimiento no disponible</string>
+    <string name="error_body">El reconocimiento de dibujos no pudo iniciarse en este dispositivo. Cierra otras apps e inténtalo de nuevo.</string>
     <string name="help_caption">TU PRÓXIMO GRAN DIBUJO EMPIEZA AQUÍ</string>
     <string name="result_caption">RONDA TERMINADA</string>
     <string name="summary_caption">PARTIDA TERMINADA</string>
     <string name="options">Opciones</string>
-    <string name="music">Música</string>
+    <string name="music">Sonido</string>
     <string name="game_mode_setting">Dificultad</string>
     <string name="points_challenge">Reto de puntos</string>
     <string name="streak_rules">Juega en solitario. Cada acierto vale un punto. La racha termina si se agota el tiempo o saltas un dibujo.</string>

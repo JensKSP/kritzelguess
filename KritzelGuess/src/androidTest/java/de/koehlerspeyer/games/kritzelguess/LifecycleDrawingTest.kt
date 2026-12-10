@@ -116,14 +116,28 @@ class LifecycleDrawingTest {
             assertEquals(target, model.state.value.target)
             assertEquals(strokes.strokes, model.document.snapshot().strokes)
         }
+        // Recreating the Activity mid-drawing counts as leaving: the clock waits for Resume.
+        compose.onNodeWithTag("paused_dialog").assertExists()
+        compose.onNodeWithTag("continue_round").performClick()
         compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
         val pausedTime = model.state.value.elapsedMilliseconds
         Thread.sleep(600)
         assertEquals(pausedTime, model.state.value.elapsedMilliseconds)
         compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
         compose.waitForIdle()
+        compose.onNodeWithTag("paused_dialog").assertExists()
+        Thread.sleep(600)
+        assertEquals(pausedTime, model.state.value.elapsedMilliseconds)
+        compose.onNodeWithTag("continue_round").performClick()
+        compose.runOnIdle { assertTrue(model.state.value.isDrawingEnabled) }
+        // The end-game question works as a pause menu.
         compose.onNodeWithContentDescription("Leave game").performClick()
+        compose.waitForIdle()
+        val menuTime = model.state.value.elapsedMilliseconds
+        Thread.sleep(600)
+        assertEquals(menuTime, model.state.value.elapsedMilliseconds)
         compose.onNodeWithText("Resume").performClick()
+        compose.runOnIdle { assertTrue(model.state.value.isDrawingEnabled) }
         compose.onNodeWithTag("drawing_canvas").assertExists()
         compose.onNodeWithContentDescription("Leave game").performClick()
         compose.onNodeWithText("End Game").performClick()

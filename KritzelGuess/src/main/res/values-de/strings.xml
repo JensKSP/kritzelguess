@@ -70,6 +70,8 @@ See LICENSE in the project root for the full license text.
     <string name="end_body">Die laufende Partie wird verworfen.</string>
     <string name="end_game">Spiel beenden</string>
     <string name="resume">Fortsetzen</string>
+    <string name="paused_title">Pause</string>
+    <string name="paused_body">Die Uhr wurde angehalten, während du weg warst. Mach weiter, sobald du bereit bist.</string>
     <string name="recognized">Erkannt!</string>
     <string name="writing_detected">Schrift erkannt</string>
     <string name="skipped">Übersprungen</string>
@@ -92,11 +94,12 @@ See LICENSE in the project root for the full license text.
     <string name="retry">Erneut versuchen</string>
     <string name="continue_demo">Als Demo fortsetzen</string>
     <string name="error_title">Erkennung nicht verfügbar</string>
+    <string name="error_body">Die Zeichenerkennung konnte auf diesem Gerät nicht starten. Schließe andere Apps und versuche es noch einmal.</string>
     <string name="help_caption">DEIN NÄCHSTES KRITZELMEISTERWERK WARTET</string>
     <string name="result_caption">RUNDE GESCHAFFT</string>
     <string name="summary_caption">SPIEL BEENDET</string>
     <string name="options">Optionen</string>
-    <string name="music">Musik</string>
+    <string name="music">Ton</string>
     <string name="game_mode_setting">Schwierigkeit</string>
     <string name="points_challenge">Punktechallenge</string>
     <string name="streak_rules">Du spielst solo. Jeder Treffer zählt einen Punkt. Läuft die Zeit ab oder überspringst du einen Begriff, endet deine Serie.</string>

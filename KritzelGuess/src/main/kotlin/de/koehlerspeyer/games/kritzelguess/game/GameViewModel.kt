@@ -61,7 +61,7 @@ internal class GameViewModel(
     private var roundModels: List<DrawingDifficulty> = emptyList()
     private val usedTargets = mutableSetOf<String>()
     private var selectedMode = config.inferenceMode
-    private var isActivityResumed = false
+    private var holds = ClockHolds()
     private val tickerJob: Job
     private val networkRound by lazy {
         NetworkRoundBridge(
@@ -232,7 +232,7 @@ internal class GameViewModel(
         sampler.reset()
         usedTargets.clear()
         val target = nextTarget()
-        mutableState.value = reducer.newLocalSession(state.value, target, isActivityResumed)
+        mutableState.value = reducer.newLocalSession(state.value, target, holds.isActivityResumed)
         syncDocument()
     }
 
@@ -353,7 +353,8 @@ internal class GameViewModel(
     }
 
     fun setResumed(resumed: Boolean) {
-        isActivityResumed = resumed
+        holds = holds.copy(isActivityResumed = resumed)
+        if (!resumed) mutableState.value = holdOnLeave(state.value)
         if (!resumed && state.value.isNetworkGame) {
             finish()
             document.invalidate()
@@ -362,26 +363,27 @@ internal class GameViewModel(
         syncResumedState()
     }
 
+    /** A game menu over the canvas, such as the end-game question, stops a local clock while it is open. */
+    fun setMenuOpen(open: Boolean) {
+        holds = holds.copy(isMenuOpen = open)
+        syncResumedState()
+    }
+
+    fun continueRound() {
+        if (!state.value.isResumeHeld) return
+        mutableState.value = state.value.copy(isResumeHeld = false)
+        syncResumedState()
+    }
+
     private fun syncResumedState() {
         if (state.value.isNetworkGame && networkRound.isPaused) {
             return
         }
-
-        // Lifecycle callbacks must not restart the clock while a retry is still loading.
-        val isKeepNetworkDeadline =
-            state.value.isNetworkGame && state.value.phase == GamePhase.Drawing && state.value.startedAtMillis != null
-        val isShouldResume =
-            isKeepNetworkDeadline ||
-                (isActivityResumed || state.value.isNetworkGame) && !state.value.isLoading && state.value.error == null
+        val isShouldResume = isClockAllowed(state.value, holds)
         if (state.value.isPaused == !isShouldResume) return
         finish()
         document.invalidate()
-        mutableState.value =
-            if (isShouldResume) {
-                reducer.resume(state.value, clock.nowMs())
-            } else {
-                reducer.pause(state.value, clock.nowMs())
-            }
+        mutableState.value = reducer.setClockRunning(state.value, isShouldResume, clock.nowMs())
         syncDocument()
     }
 
@@ -394,12 +396,13 @@ internal class GameViewModel(
     }
 
     fun home() {
+        holds = holds.copy(isMenuOpen = false)
         networkRound.reset()
         stopWorker()
         isPendingStart = false
         isPendingAdvance = false
         document.reset()
-        mutableState.value = reducer.endGame(state.value).copy(isPaused = !isActivityResumed)
+        mutableState.value = reducer.endGame(state.value).copy(isPaused = !holds.isActivityResumed)
         syncDocument()
     }
 
@@ -469,7 +472,7 @@ internal class GameViewModel(
 
     private fun sample() {
         val current = state.value
-        if (current.isNetworkGame && !isActivityResumed) return
+        if (current.isNetworkGame && !holds.isActivityResumed) return
         if (!current.isDrawingEnabled || current.phase != GamePhase.Drawing || document.isEmpty) return
         val worker = coordinator
         if (worker != null) {

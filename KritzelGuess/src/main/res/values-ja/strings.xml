@@ -70,6 +70,8 @@ See LICENSE in the project root for the full license text.
     <string name="end_body">途中のゲームは破棄されます。</string>
     <string name="end_game">終了する</string>
     <string name="resume">再開</string>
+    <string name="paused_title">一時停止中</string>
+    <string name="paused_body">アプリを離れている間、時計を止めました。準備ができたら再開してください。</string>
     <string name="recognized">正解！</string>
     <string name="writing_detected">文字を検出</string>
     <string name="skipped">スキップ済み</string>
@@ -92,11 +94,12 @@ See LICENSE in the project root for the full license text.
     <string name="retry">もう一度試す</string>
     <string name="continue_demo">デモで続ける</string>
     <string name="error_title">認識を利用できません</string>
+    <string name="error_body">この端末では絵の認識を開始できませんでした。ほかのアプリを閉じて、もう一度お試しください。</string>
     <string name="help_caption">次の傑作はここから</string>
     <string name="result_caption">ラウンド終了</string>
     <string name="summary_caption">ゲーム終了</string>
     <string name="options">設定</string>
-    <string name="music">音楽</string>
+    <string name="music">サウンド</string>
     <string name="game_mode_setting">難易度</string>
     <string name="points_challenge">ポイントチャレンジ</string>
     <string name="streak_rules">1人で連続記録に挑戦します。正解するたびに1点。時間切れかスキップで終了します。</string>
