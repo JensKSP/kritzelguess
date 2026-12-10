@@ -5,7 +5,18 @@ legal opinion or an assertion of Google Play approval.
 
 ## Product decisions
 
-Play together has no blanket 16+ minimum. Children may use it after a grown-up
+The overall target remains ages four and older. Keep Nearby Connections; the user
+chose Google Play confirmation of the specific Families/CDM question rather than
+transport replacement or raising the target age. The [coordination record](nearby-families-confirmation.md)
+preserves the supplied question, checked sources and cross-chat boundaries.
+
+This branch is an unmerged parent-control proposal. Preserve the existing
+restriction in main until a reviewed alternative is agreed. The supplied 16+
+question does not establish approval of this proposal, which allows child users
+with local parental permission. Neither architecture is labeled approved or
+rejected without evidence from Google Play.
+
+In this proposal, Play together has no blanket 16+ minimum. Children may use it after a grown-up
 explicitly enables it on the device. Sharing a drawing through Android's share
 sheet is a separate permission. Both permissions default to off, including on an
 upgrade: a previous manual age answer is not parental permission.
@@ -72,6 +83,10 @@ local parental permission. Shared child bands are no longer treated as a denial.
 A stored Google block needs a new eligible Google response before it clears.
 
 ## Nearby SDK: unresolved publication requirements
+
+This is a pending publication decision, not a confirmed Google rejection or a
+finding that Nearby Connections is discontinued or must be replaced. See the
+[exact Play confirmation questions](nearby-families-confirmation.md#questions-for-google-play).
 
 The bundled `play-services-nearby:19.5.1` remains in use. Its
 [official overview](https://developers.google.com/nearby/connections/overview)
