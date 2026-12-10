@@ -216,5 +216,27 @@
     ],
     "scope": "Focused audio verification after integrating the canonical source; the earlier 86-case run and captures retain their original source scope.",
     "initialAudioFixCommit": "d8799a4ed1420387d15a1ae8d64399b6a563aa07"
+  },
+  "playbackPositionRegression": {
+    "sourceCommit": "274cddbb18854a21a0d276527450caf6caa94dfd",
+    "package": "de.koehlerspeyer.games.kritzelguess.pr32position.qa",
+    "unitTests": {
+      "tests": 195,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "emulatorTests": {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "class": "de.koehlerspeyer.games.kritzelguess.MusicPlaybackPositionTest"
+    },
+    "behavior": "Reads actual MediaPlayer playback position after local pause, backgrounding and transient Android focus loss. Playback must first reach 3000 ms, return within 250 ms of its saved position within 1000 ms, and then advance another 100 ms. The elapsed-time assertion excludes natural catch-up from zero.",
+    "reportSha256": [
+      "a3c859cb87d8dfadb9001859905787d7c6916cc0afa7d4b160db999c680b48a8"
+    ],
+    "scope": "Separate position-specific coverage. Playback behavior is unchanged; the production addition is a read-only position accessor. Earlier 86-case and 12-case runs retain their own source attribution."
   }
 }

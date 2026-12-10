@@ -380,3 +380,17 @@ the canonical branch's 86-case run and its process-death/capture evidence above.
 The original capture script sampled 47.6 seconds after Resume; the paused image
 shows 50.7 seconds. The machine-readable record now names these samples explicitly.
 The temporary QA package was cleaned up; display settings were left unchanged.
+
+
+## Playback-position regression coverage — 2026-12-10
+
+Source `274cddb` adds a read-only playback-position accessor and two device tests.
+It preserves the existing loop-position capture and seek behavior. Full Gradle
+checks passed with **195 JVM tests**, formatting, Detekt and Android lint.
+**Two position-specific emulator tests passed** in `.pr32position.qa`, with zero
+failures or skips. They measure actual MediaPlayer milliseconds after local pause,
+backgrounding and transient Android focus loss. Each track first reaches at least
+three seconds; resumed playback must seek near the saved position within one
+second and keep advancing. An elapsed-time assertion rejects a restart naturally
+catching up from zero. These tests are separate from the earlier 12-case audio and
+86-case combined runs. The emulator was released with its display profile intact.
