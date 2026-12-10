@@ -68,9 +68,6 @@
     "newPid": "20284",
     "exitMenuTimerBefore": [],
     "exitMenuTimerAfter": [],
-    "restoredTimer": [
-      "47.6 s"
-    ],
     "exitMenuTimerVisibleToAccessibility": false,
     "drawingPlacement": {
       "canvas": [
@@ -126,7 +123,19 @@
       "verifiedMinimumClearancePx": 48.0859375
     },
     "checkpointIdenticalAfterProcessDeath": true,
-    "endGameDeletedCheckpoint": true
+    "endGameDeletedCheckpoint": true,
+    "timerObservations": {
+      "beforeResume": {
+        "text": "50.7 s",
+        "source": "Visual inspection of local-process-restored.png while the restored game was paused.",
+        "matchesSavedRemainingMs": 50675
+      },
+      "afterResume": {
+        "text": "47.6 s",
+        "source": "Accessibility dump after tapping Resume, waiting 1.6 seconds and collecting the UI dump.",
+        "originalScriptField": "restoredTimer"
+      }
+    }
   },
   "earlierInterruptedRun": "Discarded; an overlapping play-release test run replaced the same combined QA package. The isolated familyintegration run above is the final result.",
   "physicalDevicesUsed": false,

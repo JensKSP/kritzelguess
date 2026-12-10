@@ -347,7 +347,10 @@ all nine checkpoint disclosures are retained.
 - A real background process kill on committed source restored the ink, target,
   local session identity, saved time and two guesses. The saved checkpoint bytes
   were identical after relaunch. Resume was explicit; End Game removed the file.
-  The restored UI showed 50.7 seconds before Resume, matching the saved 50,675 ms.
+  The paused restored screenshot showed 50.7 seconds before Resume, matching the
+  saved 50,675 ms. The accessibility reading of 47.6 seconds was collected after
+  tapping Resume, waiting 1.6 seconds and dumping the UI; it is a later measurement,
+  not the restored paused timer. The evidence JSON labels both observations.
 - Fresh real-ONNX captures passed on phone, landscape tablet and portrait tablet
   with paced strokes, full-brush clearance and unchanged result panel bounds.
   Their exact source/APK/image hashes and playback are in `screenshots/captures.json`.
