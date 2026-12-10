@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="share_drawing">Partager le dessin</string>
+    <string name="share_message">Mon dessin dans KritzelGuess</string>
+    <string name="share_recognized_in">Reconnu en %1$s</string>
+    <string name="share_not_recognized">Non reconnu</string>
+    <string name="share_last_guess">L’appli a proposé : %1$s</string>
+</resources>

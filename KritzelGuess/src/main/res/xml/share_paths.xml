@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT
+See LICENSE in the project root for the full license text.
+-->
+<!-- Only the folder of rendered share pictures, never the drawings or preferences of the game. -->
+<paths>
+    <cache-path name="shared" path="shared/" />
+</paths>

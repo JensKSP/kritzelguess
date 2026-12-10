@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="share_drawing">絵を共有</string>
+    <string name="share_message">KritzelGuessで描いた絵</string>
+    <string name="share_recognized_in">%1$sで正解</string>
+    <string name="share_not_recognized">正解ならず</string>
+    <string name="share_last_guess">アプリの予想：%1$s</string>
+</resources>

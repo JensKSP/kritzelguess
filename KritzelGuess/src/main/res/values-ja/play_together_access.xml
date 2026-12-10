@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="age_check_title">生年月日を入力してください</string>
+    <string name="age_check_body">この端末で一度だけ確認します。生年月日は保存されません。</string>
+    <string name="age_check_continue">次へ</string>
+    <string name="play_together_rules_title">「みんなであそぶ」のルール</string>
+    <string name="play_together_rules_body">• いっしょにいる人とだけ遊ぼう。\n• 本名ではなくニックネームを使おう。\n• 不適切な絵や人を傷つける絵は禁止です。性的な絵、憎しみや暴力の絵、いじわるな絵は描かないでね。\n• いっしょに遊ぶ全員に、ニックネーム、絵、結果が見えます。\n• ホストはプレイヤーを外せます。だれでも他のプレイヤーの絵を非表示にできます。</string>
+    <string name="play_together_rules_accept">同意する</string>
+    <string name="feature_unavailable_title">この端末では利用できません</string>
+    <string name="feature_unavailable_body">この端末では「みんなであそぶ」と絵の共有は利用できません。ポイントチャレンジとAll you can drawはいつもどおり遊べます。</string>
+    <string name="multiplayer_replay_hide">%1$sの絵を非表示</string>
+    <string name="multiplayer_replay_show">%1$sの絵を表示</string>
+    <string name="multiplayer_replay_hidden">非表示の絵</string>
+</resources>

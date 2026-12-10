@@ -240,8 +240,10 @@ private fun ReplayCard(
 ) {
     // Nothing to enlarge when the replay is missing or has no strokes, so those cards neither open nor show the hint.
     val replay = entry.replay
+    val isHidden = LocalHiddenReplays.current?.isHidden(entry.playerId) == true
     val isExpandable =
-        remember(replay) { replay != null && replay.events.any { it.type == DrawingReplayEventType.BEGIN } }
+        remember(replay) { replay != null && replay.events.any { it.type == DrawingReplayEventType.BEGIN } } &&
+            !isHidden
     Surface(
         modifier = modifier.testTag("multiplayer_replay_${entry.playerId}"),
         shape = MaterialTheme.shapes.medium,
@@ -275,7 +277,11 @@ private fun ReplayCard(
                     )
                 }
             }
-            ReplayImage(entry, timeMs)
+            if (isHidden) {
+                HiddenReplayPlaceholder(playerId = entry.playerId, name = entry.name, aspectRatio = REPLAY_CARD_ASPECT)
+            } else {
+                ReplayImage(entry, timeMs)
+            }
             ReplayOutcome(entry, showPoints)
         }
     }
@@ -378,11 +384,11 @@ private fun ReplayDialog(
                 ReplayOutcome(entry, showPoints)
                 ReplayControls(playback)
                 entry.replay?.let { MultiplayerReplayDrawing(it, timeMs, Modifier.fillMaxWidth().weight(1f)) }
-                TextButton(
-                    onClick = onDismiss,
-                    modifier = Modifier.align(Alignment.End).testTag("multiplayer_replay_close"),
-                ) {
-                    Text(stringResource(R.string.close))
+                Row(Modifier.align(Alignment.End), verticalAlignment = Alignment.CenterVertically) {
+                    HideReplayButton(playerId = entry.playerId, name = entry.name, onHidden = onDismiss)
+                    TextButton(onClick = onDismiss, modifier = Modifier.testTag("multiplayer_replay_close")) {
+                        Text(stringResource(R.string.close))
+                    }
                 }
             }
         }

@@ -6,6 +6,7 @@
 package de.koehlerspeyer.games.kritzelguess.ui
 
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import androidx.activity.compose.setContent
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertContentDescriptionEquals
@@ -19,6 +20,12 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import de.koehlerspeyer.games.kritzelguess.MainActivity
+import de.koehlerspeyer.games.kritzelguess.PlayTogetherAccessRule
+import de.koehlerspeyer.games.kritzelguess.drawing.DrawingShareCard
+import de.koehlerspeyer.games.kritzelguess.drawing.DrawingSnapshot
+import de.koehlerspeyer.games.kritzelguess.drawing.ShareCardText
+import de.koehlerspeyer.games.kritzelguess.drawing.Stroke
+import de.koehlerspeyer.games.kritzelguess.drawing.StrokePoint
 import de.koehlerspeyer.games.kritzelguess.game.GamePhase
 import de.koehlerspeyer.games.kritzelguess.game.GameState
 import de.koehlerspeyer.games.kritzelguess.game.RoundOutcome
@@ -29,9 +36,11 @@ import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.RuleChain
 
 class RoundResultUiTest {
-    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+    private val compose = createAndroidComposeRule<MainActivity>()
+    @get:Rule val rules: RuleChain = RuleChain.outerRule(PlayTogetherAccessRule(isAllowed = null)).around(compose)
 
     private val recognized =
         GameState(
@@ -73,6 +82,7 @@ class RoundResultUiTest {
                     state = timedOut,
                     autoAdvanceSeconds = 3,
                     actions = RoundResultActions(onNext = { advances++ }, onExit = {}, onHistory = {}),
+                    drawing = { EMPTY_DRAWING },
                 )
             }
         }
@@ -100,10 +110,55 @@ class RoundResultUiTest {
                     state = recognized,
                     autoAdvanceSeconds = 0,
                     actions = RoundResultActions(onNext = {}, onExit = {}, onHistory = {}),
+                    drawing = { EMPTY_DRAWING },
                 )
             }
         }
         compose.onNodeWithTag("expected_doodle").assertDoesNotExist()
+        // There is nothing to share without ink.
+        compose.onNodeWithTag("share_drawing").assertDoesNotExist()
+    }
+
+    @Test
+    fun shareStopsAutoAdvance() {
+        var advances = 0
+        compose.mainClock.autoAdvance = false
+        compose.activity.setContent {
+            KritzelGuessTheme {
+                RoundResultContent(
+                    // A simulated demo result is never shared, so this round is a real one.
+                    state = recognized.copy(isDemo = false),
+                    autoAdvanceSeconds = 3,
+                    actions = RoundResultActions(onNext = { advances++ }, onExit = {}, onHistory = {}),
+                    drawing = { INKED_DRAWING },
+                )
+            }
+        }
+        compose.mainClock.advanceTimeByFrame()
+        compose.waitForIdle()
+        compose.onNodeWithTag("share_drawing").performScrollTo().performClick()
+        compose.mainClock.advanceTimeBy(5000)
+        compose.waitForIdle()
+        // The first share asks for the date of birth, and the round waits behind it.
+        compose.onNodeWithTag("age_check").assertExists()
+        compose.runOnIdle { assertEquals(0, advances) }
+    }
+
+    @Test
+    fun shareCardRenders() {
+        val text = ShareCardText("Alarm clock", listOf("Recognized in 4.2 s", "950 pts"), "KritzelGuess")
+        val card = DrawingShareCard.render(INKED_DRAWING, text, shareCardStyle(compose.activity))
+        assertEquals(DrawingShareCard.SIZE, card.width)
+        assertEquals(DrawingShareCard.SIZE, card.height)
+        File(compose.activity.getExternalFilesDir("test-screenshots"), "share-card.png").outputStream().use {
+            card.compress(Bitmap.CompressFormat.PNG, 100, it)
+        }
+        // Other apps read the picture through the file provider, never through a file path.
+        val uri = writeSharePicture(compose.activity, card)
+        val resolver = compose.activity.contentResolver
+        assertEquals("image/png", resolver.getType(uri))
+        val shared = resolver.openInputStream(uri).use { BitmapFactory.decodeStream(it) }
+        assertEquals(DrawingShareCard.SIZE, shared.width)
     }
 
     @Test
@@ -127,6 +182,7 @@ class RoundResultUiTest {
                     state = skipped,
                     autoAdvanceSeconds = 3,
                     actions = RoundResultActions(onNext = {}, onExit = {}, onHistory = {}),
+                    drawing = { EMPTY_DRAWING },
                 )
             }
         }
@@ -147,6 +203,7 @@ class RoundResultUiTest {
                     state = recognized,
                     autoAdvanceSeconds = 3,
                     actions = RoundResultActions(onNext = { advances++ }, onExit = {}, onHistory = {}),
+                    drawing = { EMPTY_DRAWING },
                 )
             }
         }
@@ -168,6 +225,7 @@ class RoundResultUiTest {
                     state = recognized,
                     autoAdvanceSeconds = 3,
                     actions = RoundResultActions(onNext = { advances++ }, onExit = {}, onHistory = {}),
+                    drawing = { EMPTY_DRAWING },
                 )
             }
         }
@@ -179,3 +237,25 @@ class RoundResultUiTest {
         compose.runOnIdle { assertEquals(0, advances) }
     }
 }
+
+private val EMPTY_DRAWING = DrawingSnapshot(strokes = emptyList(), revision = 0, editEpoch = 0)
+
+// A small house in the middle of the logical canvas.
+private val INKED_DRAWING =
+    DrawingSnapshot(
+        strokes =
+            listOf(
+                stroke(300f, 480f, 300f, 760f, 720f, 760f, 720f, 480f, 300f, 480f),
+                stroke(260f, 500f, 510f, 260f, 760f, 500f),
+                stroke(460f, 760f, 460f, 620f, 560f, 620f, 560f, 760f),
+            ),
+        revision = 1,
+        editEpoch = 0,
+    )
+
+private fun stroke(vararg xy: Float) =
+    Stroke(
+        points =
+            xy.toList().chunked(2).mapIndexed { index, (x, y) -> StrokePoint(x = x, y = y, timestampMs = index * 10L) },
+        width = 14f,
+    )

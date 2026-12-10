@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="age_check_title">Enter your date of birth</string>
+    <string name="age_check_body">We ask once on this device. Your date of birth is not saved.</string>
+    <string name="age_check_continue">Continue</string>
+    <string name="play_together_rules_title">Play together rules</string>
+    <string name="play_together_rules_body">• Play only with people who are with you.\n• Use a nickname, not your real name.\n• No inappropriate or harmful drawings: nothing sexual, hateful, violent or meant to hurt someone.\n• Everyone you play with sees your nickname, drawings and results.\n• The host can remove players. Anyone can hide another player’s drawings.</string>
+    <string name="play_together_rules_accept">I agree</string>
+    <string name="feature_unavailable_title">Not available on this device</string>
+    <string name="feature_unavailable_body">Play together and sharing drawings are not available on this device. Points challenge and All you can draw work as usual.</string>
+    <string name="multiplayer_replay_hide">Hide drawings by %1$s</string>
+    <string name="multiplayer_replay_show">Show drawings by %1$s</string>
+    <string name="multiplayer_replay_hidden">Drawings hidden</string>
+</resources>

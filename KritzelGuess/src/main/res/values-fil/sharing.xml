@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="share_drawing">I-share ang drowing</string>
+    <string name="share_message">Ang drowing ko mula sa KritzelGuess</string>
+    <string name="share_recognized_in">Nahulaan sa loob ng %1$s</string>
+    <string name="share_not_recognized">Hindi nahulaan</string>
+    <string name="share_last_guess">Hula ng app: %1$s</string>
+</resources>

@@ -35,7 +35,9 @@ import org.junit.rules.RuleChain
 /** Opt-in captures of the actual English app, real reference ink and local ONNX recognition. */
 class StoreScreenshotCaptureTest {
     private val compose = createAndroidComposeRule<MainActivity>()
-    @get:Rule val rules: RuleChain = RuleChain.outerRule(LocalE2eLocaleRule()).around(compose)
+    @get:Rule
+    val rules: RuleChain =
+        RuleChain.outerRule(LocalE2eLocaleRule()).around(PlayTogetherAccessRule(isAllowed = true)).around(compose)
 
     @Test
     fun captureCurrentGame() {

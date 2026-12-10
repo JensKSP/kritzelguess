@@ -38,7 +38,9 @@ import org.junit.rules.RuleChain
 @Suppress("TooManyFunctions") // Real UI setup and isolated scenario dispatch share one retained controller.
 class LocalPartyMultiplayerTest {
     private val compose = createAndroidComposeRule<MainActivity>()
-    @get:Rule val rules: RuleChain = RuleChain.outerRule(LocalE2eLocaleRule()).around(compose)
+    @get:Rule
+    val rules: RuleChain =
+        RuleChain.outerRule(LocalE2eLocaleRule()).around(PlayTogetherAccessRule(isAllowed = true)).around(compose)
     private lateinit var config: LocalPartyConfig
     private lateinit var journal: LocalPartyJournal
     private lateinit var scenario: LocalPartyScenario

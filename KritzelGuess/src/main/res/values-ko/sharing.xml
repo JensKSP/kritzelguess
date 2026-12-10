@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="share_drawing">그림 공유</string>
+    <string name="share_message">KritzelGuess에서 그린 내 그림</string>
+    <string name="share_recognized_in">%1$s 만에 정답</string>
+    <string name="share_not_recognized">정답을 맞히지 못함</string>
+    <string name="share_last_guess">앱의 추측: %1$s</string>
+</resources>

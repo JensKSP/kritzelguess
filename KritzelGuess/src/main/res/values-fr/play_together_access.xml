@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="age_check_title">Saisis ta date de naissance</string>
+    <string name="age_check_body">Nous ne le demandons qu’une fois sur cet appareil. Ta date de naissance n’est pas enregistrée.</string>
+    <string name="age_check_continue">Continuer</string>
+    <string name="play_together_rules_title">Règles de Jouer ensemble</string>
+    <string name="play_together_rules_body">• Joue seulement avec des personnes qui sont avec toi.\n• Utilise un pseudo, pas ton vrai nom.\n• Pas de dessins inappropriés ou blessants : rien de sexuel, haineux, violent ou destiné à faire du mal.\n• Toutes les personnes avec qui tu joues voient ton pseudo, tes dessins et les résultats.\n• L’hôte peut retirer des joueurs. Chacun peut masquer les dessins d’un autre joueur.</string>
+    <string name="play_together_rules_accept">J’accepte</string>
+    <string name="feature_unavailable_title">Indisponible sur cet appareil</string>
+    <string name="feature_unavailable_body">Jouer ensemble et le partage de dessins ne sont pas disponibles sur cet appareil. Le Défi de points et All you can draw fonctionnent comme d’habitude.</string>
+    <string name="multiplayer_replay_hide">Masquer les dessins de %1$s</string>
+    <string name="multiplayer_replay_show">Afficher les dessins de %1$s</string>
+    <string name="multiplayer_replay_hidden">Dessins masqués</string>
+</resources>

@@ -39,7 +39,9 @@ import org.junit.rules.RuleChain
 @Suppress("TooManyFunctions") // One real-device scenario keeps its explicit UI steps together.
 class LocalNetworkMultiplayerTest {
     val compose = createAndroidComposeRule<MainActivity>()
-    @get:Rule val rules: RuleChain = RuleChain.outerRule(LocalE2eLocaleRule()).around(compose)
+    @get:Rule
+    val rules: RuleChain =
+        RuleChain.outerRule(LocalE2eLocaleRule()).around(PlayTogetherAccessRule(isAllowed = true)).around(compose)
     private lateinit var config: LocalE2eConfig
     private lateinit var journal: LocalE2eJournal
     private var controller: MultiplayerViewModel? = null
