@@ -103,11 +103,14 @@ Answer the IARC questionnaire from the actual content:
 
 Choose a format on the home screen. In Points challenge, tap Play and confirm one to four nicknames. Each player gets three timed drawings. Scores from all difficulties share one local top ten. In All you can draw, choose a difficulty on the home screen, tap Play and confirm one nickname. Each correct guess extends the streak. A skip or timeout ends it. Each difficulty has its own local top ten.
 
-For nearby play, choose Play together on both devices. The app first checks age through
-Google Play Age Signals. If Google shares no usable signal, it asks once for an age in
-years: enter 16 or older. The device keeps that outcome, so a lower answer keeps Play
-together and sharing unavailable until app storage is cleared. Accept the one-time
-rules, grant nearby-device permissions, join a discovered lobby and let the host approve the guest by nickname. The host can remove
+For nearby play, a parent or guardian opens Options → For parents on each device.
+Initial setup asks for the adult's own birth date and a six-digit PIN. Enable Play
+together there; drawing sharing is a separate permission. Both default to off.
+Later changes require the parent PIN. Google Play approval or verification
+restrictions remain independent and cannot be bypassed with that PIN. The app does
+not ask for the child's age. Choose Play together, accept the one-time rules,
+grant nearby-device permissions, join a discovered lobby and let the host approve
+the guest by nickname. The host can remove
 guests and choose match settings. Guests mark Ready; the host starts a common-object
 match. Each device performs its own recognition; results and drawing replays are
 shared locally. No account or internet is required to play.
