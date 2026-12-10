@@ -130,12 +130,14 @@ internal class GameMusicController(
 
     /** Visibility is independent of the shared network clock and stops audio immediately on pause. */
     fun setForeground(foreground: Boolean) {
+        if (isForeground == foreground) return
         isForeground = foreground
         if (!foreground) {
             desiredLoop = null
             loopPosition?.let { resumeAt = it }
             stopAll()
         } else {
+            focus.beginForeground()
             lastRequest?.let { request ->
                 update(
                     state = request.state,
