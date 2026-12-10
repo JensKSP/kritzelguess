@@ -60,6 +60,9 @@ internal class GameMusicController(
     internal val currentLoopResource: Int?
         get() = loopResource
 
+    internal val currentLoopPositionMs: Int?
+        get() = loop?.currentPosition
+
     internal val currentCueResource: Int?
         get() = cueResource
 
