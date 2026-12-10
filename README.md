@@ -7,7 +7,7 @@
 
 [**Download APKs from GitHub Releases**](https://github.com/JensKSP/kritzelguess/releases)
 
-Draw with your finger and see whether KritzelGuess can name your sketch before time runs out. This offline Android game brings Bavarian music and humor to 950 drawing prompts. The model runs on your phone or tablet. If its first guess misses, keep drawing.
+Draw with your finger and see whether KritzelGuess can name your sketch before time runs out. Designed for ages 4 and up, this offline Android game brings Bavarian music and humor to 950 drawing prompts. The model runs on your phone or tablet. If its first guess misses, keep drawing.
 
 <img src="docs/images/drawing-round.png" width="300" alt="A live Points challenge round with the drawing, remaining time and ViTamin-S guess panel.">
 

@@ -1,7 +1,7 @@
 # Parent permissions and Google Play signals
 
-The app uses explicit parent-controlled permissions for Play together and sharing
-drawings. It has no blanket 16+ minimum for these features. A grown-up enables
+KritzelGuess is designed for ages 4+ and uses explicit parent-controlled
+permissions for Play together and sharing drawings. A grown-up enables
 each permission separately in **Options → For parents**. Both default to off.
 Existing manual age answers are ignored for permission decisions. Solo and
 pass-and-play remain available without the gate.

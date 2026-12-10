@@ -68,8 +68,8 @@ The app has no ads or public social messaging. Optional local multiplayer shares
 player-created drawings and session labels with nearby lobby participants; account
 for this interaction and the SDK diagnostics when completing the audience forms.
 
-**Families policy, Bluetooth and location.** There is no blanket 16+ gate or
-child age-entry screen. A grown-up enables nearby play and external sharing
+**Families policy, Bluetooth and location.** KritzelGuess is designed for ages
+four and older. A grown-up enables nearby play and external sharing
 separately using the local parental controls; Google restrictions remain
 independent. Do not treat this PIN as a neutral child-age screen, proof of
 statutory consent or approval of the Nearby SDK.

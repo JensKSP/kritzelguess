@@ -1,6 +1,6 @@
 Big ideas. Wobbly lines.
 
-Can you draw it before the clock runs out? KritzelGuess gives you an object to sketch and tries to recognize your drawing right on your Android device.
+Can you draw it before the clock runs out? Designed for ages 4 and up, KritzelGuess gives you an object to sketch and tries to recognize your drawing right on your Android device.
 
 POINTS CHALLENGE
 Play solo or take turns with up to four people on one device. Each player gets three rounds. The sooner the app recognizes your picture, the more points you keep. Skipping or running out of time scores zero for that round. Each player’s three-round total goes toward one local top ten shared across difficulties.

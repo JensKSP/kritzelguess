@@ -15,9 +15,8 @@ The owner confirmed that the initial release preparation retains Google Nearby,
 with its diagnostics disclosed and child/privacy publication approval left open.
 Transport replacement is not part of this release-preparation change.
 
-On 2026-12-10, the owner requested replacing the blanket 16+ gate with
-parent-controlled nearby play and drawing sharing. Both permissions default to
-off. Adult setup uses a local birth-date declaration and PIN; there is no child
+On 2026-12-10, the owner requested parent-controlled nearby play and drawing
+sharing for the ages-4+ game. Both permissions default to off. Adult setup uses a local birth-date declaration and PIN; there is no child
 age question. Solo and pass-and-play remain available without this setup.
 Google Play restrictions remain independent. Implementation, regional checks,
 SDK publication blockers and live license-tester limitations are documented in
@@ -35,10 +34,9 @@ Hosting/domain selection remains open; the address has not been used for any
 account registration or independently certified as satisfying provider obligations.
 
 The family-safety chat owns the proposal's store/privacy age and parent wording.
-Current main and the adjacent source fixes retain the 16+ feature gate; their
-disclosures must match that behavior until the parent proposal is reviewed and
-merged. The overall target remains ages four and older. Preserve the adjacent
-release-fix chat's local checkpoint disclosure when integrating: saved
+The target is ages four and older, including parent-controlled nearby play and
+sharing. Preserve the adjacent release-fix chat's local checkpoint disclosure
+when integrating: saved
 interrupted local drawings/history and temporary nearby replays have different
 retention. Integrate the notice with its persistence implementation before release.
 
