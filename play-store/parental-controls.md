@@ -10,13 +10,15 @@ chose Google Play confirmation of the specific Families/CDM question rather than
 transport replacement or raising the target age. The [coordination record](nearby-families-confirmation.md)
 preserves the supplied question, checked sources and cross-chat boundaries.
 
-The user confirmed that the parent-permission flow supersedes the former 16+
-assumption. This chat owns the corresponding store and privacy wording. The
-implementation remains unmerged and subject to normal review; the intended
-product flow does not establish approval of Nearby for child-directed services.
-The supplied historical 16+ question cannot establish approval of child access
-with local parental permission. Neither architecture is labeled approved or
-rejected without evidence from Google Play.
+This document describes the unmerged parent-permission proposal. Current main
+and the adjacent release fixes retain the existing 16+ feature gate and transport;
+store/privacy disclosures for those builds must say so while preserving the
+overall ages-4+ target. This chat owns the proposal's age/parent wording and will
+update the public disclosure with the proposal when reviewed and merged. The
+intended product flow does not establish approval of Nearby for child-directed
+services. The supplied current-main 16+ question cannot establish approval of
+child access with local parental permission. Neither architecture is labeled
+approved or rejected without evidence from Google Play.
 
 In this proposal, Play together has no blanket 16+ minimum. Children may use it after a grown-up
 explicitly enables it on the device. Sharing a drawing through Android's share

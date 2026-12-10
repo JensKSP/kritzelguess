@@ -34,8 +34,11 @@ The [German imprint draft](../legal/imprint-de.html) contains the supplied detai
 Hosting/domain selection remains open; the address has not been used for any
 account registration or independently certified as satisfying provider obligations.
 
-The family-safety chat owns store/privacy age and parent wording. Preserve the
-adjacent release-fix chat's local checkpoint disclosure when integrating: saved
+The family-safety chat owns the proposal's store/privacy age and parent wording.
+Current main and the adjacent source fixes retain the 16+ feature gate; their
+disclosures must match that behavior until the parent proposal is reviewed and
+merged. The overall target remains ages four and older. Preserve the adjacent
+release-fix chat's local checkpoint disclosure when integrating: saved
 interrupted local drawings/history and temporary nearby replays have different
 retention. Integrate the notice with its persistence implementation before release.
 

@@ -10,22 +10,26 @@ No question has been submitted to Google Play by this change.
   transport or SDK question.
 - Keep existing Nearby multiplayer. The user selected: “Keep nearby multiplayer;
   leave this specific policy question for Google Play confirmation”.
-- The user confirmed that the parent-permission flow supersedes the earlier
-  main-branch 16+ assumption. This family-safety chat owns the corresponding
-  age/parent wording in store listings and privacy notices. Do not reintroduce the
-  removed child-age question or 16+ listing copy while integrating.
-- Parent-controlled child play on `codex/stable-recognition-feedback` is the
-  intended product flow. The unmerged implementation still needs normal review;
-  parent permission alone is not proof of Nearby child-service approval.
-  An answer about the former 16+ design cannot approve this flow by implication.
+- Keep disclosures accurate for the build being shipped: current main and the
+  adjacent source fixes retain nearby play/sharing for ages 16+ without changing
+  the overall ages-4+ target. The adjacent chat owns that current-main disclosure.
+- The family-safety chat owns the parent-permission proposal's store/privacy
+  wording. Update the public disclosure with that proposal when reviewed and
+  merged; do not describe the unmerged proposal as current-main behavior.
+- Parent-controlled child play on `codex/stable-recognition-feedback` remains
+  unmerged and subject to normal review. Parent permission alone is not proof of
+  Nearby child-service approval. An answer about the current 16+ design cannot
+  approve child access by implication.
 - Real-player recognition is a separate concern. Paced synthetic reference traces,
   emulator checks and store captures do not establish children's freehand accuracy.
 
 The adjacent review chat owns pause confirmation, completed-score persistence,
 process-death restoration, audio focus/background audio and stale writing-detection
 instructions in `/home/jens/Projects/kritzelguess`. The family-safety chat owns
-store/privacy age and parent wording, including merging the checkpoint disclosure
-from that chat into all nine privacy strings and the generated English notice.
+the proposed store/privacy age and parent wording, including merging the
+checkpoint disclosure from that chat into all nine privacy strings and the
+generated English notice. The adjacent chat keeps current-main wording accurate
+until the proposal is reviewed and merged.
 
 Interrupted local games, including drawing and recognition history, are saved
 privately until End Game deletes the checkpoint. Nearby replays remain temporary.
@@ -72,10 +76,15 @@ resources. Coordinate any later device use before starting instrumentation.
 
 ## Questions for Google Play
 
-The following is the user's exact supplied question for the former restricted
-architecture, retained as historical review context. Its assumptions do not
-describe the intended parent-control flow and must not be used as current store
-copy or submitted as the only question about the proposed build.
+| Build scenario | Nearby play and sharing | Store/privacy disclosure |
+| --- | --- | --- |
+| Current main and the adjacent source fixes | Existing 16+ gate and transport retained | State that feature restriction; preserve the overall ages-4+ target |
+| Unmerged parent-control proposal | Adult-managed feature permissions; Google restrictions remain independent | Keep proposed wording on this branch; publish it with the reviewed/merged behavior |
+
+The following is the user's exact supplied question for the current 16+
+architecture. Its assumptions must match the build submitted for review. It does
+not describe the parent-control proposal and cannot serve as the only question
+about child access in that proposal.
 
 > For an Android 12+ mixed-audience drawing game intended for ages 4+, where a neutral age screen prevents anyone under 16 or of unknown age from initializing Nearby Connections or requesting Bluetooth access, does the Families CDM requirement still require a CDM association flow for the adult-only multiplayer feature? Google's Nearby integration guide requires direct runtime Bluetooth permission requests and provides no documented CDM integration.
 
@@ -89,8 +98,9 @@ The proposed alternative needs a separate answer:
 
 Keep the feature, the truthful diagnostics disclosure and the pending policy
 question. Do not claim either architecture approved or rejected without evidence.
-The earlier instruction to preserve the 16+ product gate has been superseded by
-the user's parent-permission decision; the CDM/SDK policy question remains open.
+Retain the truthful current-main 16+ feature disclosure until the parent proposal
+is reviewed and merged, then update it with the new behavior. The CDM/SDK policy
+question remains separate in both scenarios.
 Record Google's response, date, case reference and the exact reviewed app build
 before changing the release decision.
 
