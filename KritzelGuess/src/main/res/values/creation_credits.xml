@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="creation_tools_title">Creation tools</string>
+    <string name="creation_tools_notice">This game and its pages were created using OpenAI Codex and Anthropic Claude.</string>
+</resources>

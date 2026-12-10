@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="creation_tools_title">제작 도구</string>
+    <string name="creation_tools_notice">이 게임과 웹페이지는 OpenAI Codex와 Anthropic Claude를 사용하여 제작되었습니다.</string>
+</resources>

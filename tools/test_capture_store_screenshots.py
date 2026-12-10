@@ -15,6 +15,12 @@ import capture_store_screenshots as screenshots
 
 
 class CaptureProvenanceTest(unittest.TestCase):
+    def test_rejects_complete_drawing_injection(self):
+        for playback in ({}, {"input": "document", "strokeByStroke": True},
+                         {"input": "touchscreen", "strokeByStroke": False}):
+            with self.subTest(playback=playback), self.assertRaises(ValueError):
+                screenshots.validate_playback({"drawingPlacement": {"playback": playback}})
+
     def test_clean_checkout_stays_clean_in_all_capture_records(self):
         self.capture_profiles(initially_dirty=False)
 
@@ -59,7 +65,11 @@ class CaptureProvenanceTest(unittest.TestCase):
                 if binary:
                     return image
                 if command[-1] == "files/store-screenshots/capture.json":
-                    return "{}"
+                    return json.dumps({
+                        "drawingPlacement": {"playback": {"input": "touchscreen", "strokeByStroke": True,
+                                                        "deliveredFrames": 20, "penLiftPauseMs": 180}},
+                        "drawingCapture": {"frameCount": 8, "visibleStrokes": 1},
+                    })
                 return "OK (1 test)"
 
             def convert(command, *args, **kwargs):

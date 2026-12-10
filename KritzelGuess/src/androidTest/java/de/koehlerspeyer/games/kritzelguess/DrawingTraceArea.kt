@@ -153,7 +153,17 @@ internal class DrawingTraceArea(
             var lastNodes: Map<String, Rect> = emptyMap()
             while (SystemClock.elapsedRealtime() < deadline) {
                 val nodes = mutableMapOf<String, Rect>()
-                instrumentation.uiAutomation.rootInActiveWindow?.let { collect(it, nodes) }
+                instrumentation.uiAutomation.rootInActiveWindow?.let { root ->
+                    if (root.packageName == "com.android.systemui") {
+                        // Android's first fullscreen visit has a Got it hint; dismiss it like a player before tracing.
+                        root
+                            .findAccessibilityNodeInfosByViewId("com.android.systemui:id/ok")
+                            .firstOrNull()
+                            ?.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+                    } else {
+                        collect(root, nodes)
+                    }
+                }
                 lastNodes = nodes
                 if (isReady(nodes)) {
                     if (settledAt == 0L) settledAt = SystemClock.elapsedRealtime()

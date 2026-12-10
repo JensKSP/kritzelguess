@@ -116,3 +116,8 @@ The original source code is copyright Jens Köhler and is available under the MI
 The screenshots show the English app on phone and tablet emulator profiles.
 Reference drawings are traced into the real game and recognized locally.
 [Capture details and artwork credits](play-store/screenshots/README.md)
+
+## Creation tools
+
+This game and its pages were created using OpenAI Codex and Anthropic Claude.
+The same acknowledgement is available in the app's credits and on the web pages.
