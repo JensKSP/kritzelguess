@@ -29,8 +29,8 @@ private const val WRONG_GUESS_DURATION_MS = 140
 @Suppress("TooManyFunctions") // Playback, focus and lifecycle share one audio owner.
 internal class GameMusicController(
     context: Context,
-    focusFactory: ((Boolean) -> Unit) -> GameAudioFocus = { changed ->
-        AndroidGameAudioFocus(context.applicationContext, gameAudioAttributes(), changed)
+    focusFactory: ((FocusChange) -> Unit) -> AudioFocusOwner = { changed ->
+        GameAudioFocus(context.applicationContext, gameAudioAttributes(), changed)
     },
 ) : AutoCloseable {
     private val appContext = context.applicationContext
@@ -49,6 +49,13 @@ internal class GameMusicController(
     private var cueStarts = 0L
 
     private val focus = focusFactory(::focusChanged)
+    private var resumeAt: Pair<Int, Int>? = null
+
+    private val loopPosition: Pair<Int, Int>?
+        get() {
+            val resource = loopResource ?: return null
+            return loop?.let { resource to it.currentPosition }
+        }
 
     internal val currentLoopResource: Int?
         get() = loopResource
@@ -59,8 +66,13 @@ internal class GameMusicController(
     internal val cueStartCount: Long
         get() = cueStarts
 
-    private fun focusChanged(granted: Boolean) {
-        if (granted && isForeground && !isClosed) desiredLoop?.let(::playLoop) else stopAll(releaseFocus = false)
+    private fun focusChanged(change: FocusChange) {
+        if (change == FocusChange.RESUMED && isForeground && !isClosed) {
+            desiredLoop?.let(::playLoop)
+        } else {
+            loopPosition?.let { resumeAt = it }
+            stopAll(releaseFocus = false)
+        }
     }
 
     fun announceConnectionDefeat(key: String, enabled: Boolean) {
@@ -79,9 +91,8 @@ internal class GameMusicController(
         isLoopAllowed: Boolean = true,
         sharedRound: MultiplayerMatchState? = null,
     ) {
-        storeRequest(
-            MusicRequest(state = state, isEnabled = enabled, isLoopAllowed = isLoopAllowed, sharedRound = sharedRound),
-        )
+        lastRequest =
+            MusicRequest(state = state, isEnabled = enabled, isLoopAllowed = isLoopAllowed, sharedRound = sharedRound)
         claimExclusiveOwnership()
         val resultMarker = "${state.sessionId}:${state.roundResults.size}"
         val hasNewResult = state.roundResults.isNotEmpty() && resultMarker != observedResult
@@ -91,6 +102,7 @@ internal class GameMusicController(
             desiredLoop = null
             // Muting consumes existing results; a reconnect pause defers a new cue until resume.
             if (!enabled || !isForeground) observedResult = resultMarker
+            loopPosition?.let { resumeAt = it }
             stopAll()
             return
         }
@@ -116,17 +128,12 @@ internal class GameMusicController(
         }
     }
 
-    private fun storeRequest(request: MusicRequest) {
-        if (request.isEnabled && lastRequest?.isEnabled == false) focus.resetInterruption()
-        lastRequest = request
-    }
-
     /** Visibility is independent of the shared network clock and stops audio immediately on pause. */
     fun setForeground(foreground: Boolean) {
-        if (foreground && !isForeground) focus.resetInterruption()
         isForeground = foreground
         if (!foreground) {
             desiredLoop = null
+            loopPosition?.let { resumeAt = it }
             stopAll()
         } else {
             lastRequest?.let { request ->
@@ -141,15 +148,18 @@ internal class GameMusicController(
     }
 
     fun wrongGuess() {
-        if (!isForeground || lastRequest?.isEnabled != true || !focus.request()) return
+        if (isClosed || !isForeground || lastRequest?.isEnabled != true) return
+        if (!focus.acquire() || focus.isPaused) return
         val player = tone ?: ToneGenerator(AudioManager.STREAM_MUSIC, WRONG_GUESS_VOLUME).also { tone = it }
         player.startTone(ToneGenerator.TONE_PROP_BEEP, WRONG_GUESS_DURATION_MS)
         Handler(Looper.getMainLooper()).postDelayed({ releaseIdleFocus() }, WRONG_GUESS_DURATION_MS.toLong())
     }
 
     private fun playLoop(@RawRes resource: Int) {
-        if (isClosed || !isForeground || !focus.request()) return
+        if (isClosed || !isForeground || !focus.acquire()) return
         if (loopResource == resource && loop != null) return
+        val position = resumeAt?.takeIf { it.first == resource }?.second
+        resumeAt = null
         stopCue()
         stopLoop()
         loop =
@@ -157,12 +167,13 @@ internal class GameMusicController(
                 loopResource = resource
                 player.isLooping = true
                 player.setVolume(AMBIENT_VOLUME, AMBIENT_VOLUME)
-                player.start()
+                if (position != null) player.seekTo(position)
+                if (!focus.isPaused) player.start()
             }
     }
 
     private fun playCue(@RawRes resource: Int) {
-        if (isClosed || !isForeground || !focus.request()) return
+        if (isClosed || !isForeground || !focus.acquire()) return
         stopCue()
         cue =
             create(resource).also { player ->
@@ -213,7 +224,7 @@ internal class GameMusicController(
     }
 
     private fun releaseIdleFocus() {
-        if (loop == null && cue == null) focus.abandon()
+        if (loop == null && cue == null) focus.end()
     }
 
     private fun stopAll(releaseFocus: Boolean = true) {
@@ -221,7 +232,7 @@ internal class GameMusicController(
         stopCue()
         tone?.release()
         tone = null
-        if (releaseFocus) focus.abandon()
+        if (releaseFocus) focus.end()
     }
 
     private fun claimExclusiveOwnership() =

@@ -71,6 +71,8 @@ class LocalGameRecoveryTest {
             first.setResumed(false)
             val suspended = first.state.value
             val ink = first.document.snapshot().strokes
+            first.leaveNetworkRound()
+            assertEquals(suspended.target, first.state.value.target)
             assertEquals(1, suspended.guessHistory.size)
             owner.clear()
             advanceTimeBy(60_000)
@@ -84,6 +86,9 @@ class LocalGameRecoveryTest {
             assertEquals(ink, restored.document.snapshot().strokes)
             assertNull(restored.state.value.pendingToken)
             restored.setResumed(true)
+            advanceTimeBy(1_000)
+            runCurrent()
+            assertEquals(suspended.roundTimeLeftMs, restored.state.value.roundTimeLeftMs)
             assertTrue(restored.state.value.isResumeHeld)
             restored.continueRound()
             advanceTimeBy(1_000)
@@ -145,7 +150,6 @@ class LocalGameRecoveryTest {
         assertEquals(listOf(result), restored.state.roundResults)
         assertEquals(900, restored.state.currentPlayerScore)
         assertFalse(restored.state.isDrawingEnabled)
-        assertFalse(restored.state.isResumeHeld)
         assertTrue(restored.state.guesses.isEmpty())
         assertEquals(4_000L, restored.state.elapsedMilliseconds)
     }

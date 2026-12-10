@@ -312,7 +312,9 @@ internal class GameViewModel(
 
     fun resumeNetworkRound() = networkRound.resume()
 
-    fun leaveNetworkRound() = home()
+    fun leaveNetworkRound() {
+        if (state.value.isNetworkGame) home()
+    }
 
     fun begin(x: Float, y: Float) {
         if (state.value.isDrawingEnabled && document.begin(x, y, clock.nowMs())) changed()
@@ -415,8 +417,8 @@ internal class GameViewModel(
     fun clearSavedSession() = sessionStore?.clear()
 
     fun home() {
-        sessionStore?.clear()
         holds = holds.copy(isMenuOpen = false)
+        sessionStore?.clear()
         networkRound.reset()
         stopWorker()
         isPendingStart = false

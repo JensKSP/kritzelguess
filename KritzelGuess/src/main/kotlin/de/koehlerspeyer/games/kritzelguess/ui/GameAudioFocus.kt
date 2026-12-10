@@ -12,58 +12,82 @@ import android.media.AudioManager
 import android.os.Handler
 import android.os.Looper
 
-internal interface GameAudioFocus {
-    fun request(): Boolean
+internal interface AudioFocusOwner {
+    val isPaused: Boolean
 
-    fun abandon()
+    fun acquire(): Boolean
 
-    fun resetInterruption() = abandon()
+    fun end()
 }
 
-/** Android owns interruptions; the game resumes only its loop when transient focus returns. */
-internal class AndroidGameAudioFocus(
-    context: Context,
-    attributes: AudioAttributes,
-    onChanged: (Boolean) -> Unit,
-) : GameAudioFocus {
-    private val manager = context.getSystemService(AudioManager::class.java)
-    private var isRequested = false
-    private var isGranted = false
+internal enum class FocusChange {
+    PAUSED,
+    RESUMED,
+    LOST,
+}
+
+/**
+ * Background music plays only while the game holds audio focus, so starting it pauses other apps' music as Android
+ * expects. When another app takes focus for good, the game yields: its music stays quiet until [end], for example when
+ * the game pauses because the player left the app. Android ducks the loop for short notifications by itself.
+ */
+internal class GameAudioFocus(context: Context, attributes: AudioAttributes, onChange: (FocusChange) -> Unit) :
+    AudioFocusOwner {
+    private var isHeld = false
     private var isYielded = false
-    private val focus =
+
+    /** A call or another short focus request has paused the loop; it continues when focus returns. */
+    override var isPaused = false
+        private set
+
+    private val audio = context.getSystemService(AudioManager::class.java)
+    private val request =
         AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
             .setAudioAttributes(attributes)
-            .setWillPauseWhenDucked(true)
             .setOnAudioFocusChangeListener(
-                { change ->
-                    if (isRequested) {
-                        isGranted = change == AudioManager.AUDIOFOCUS_GAIN
-                        if (change == AudioManager.AUDIOFOCUS_LOSS) {
-                            isRequested = false
-                            isYielded = true
-                        }
-                        onChanged(isGranted)
-                    }
-                },
+                { change -> onFocusChange(change, onChange) },
                 Handler(Looper.getMainLooper()),
             )
             .build()
 
-    override fun request(): Boolean {
-        if (!isRequested && !isYielded) {
-            isGranted = manager.requestAudioFocus(focus) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
-            isRequested = isGranted
+    /** Returns whether a loop may play. */
+    override fun acquire(): Boolean {
+        if (!isHeld && !isYielded) {
+            isHeld = audio.requestAudioFocus(request) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
         }
-        return isGranted
+        return isHeld
     }
 
-    override fun resetInterruption() {
+    /** Gives focus back and lets the next [acquire] decide afresh. */
+    override fun end() {
+        release()
         isYielded = false
     }
 
-    override fun abandon() {
-        if (isRequested) manager.abandonAudioFocusRequest(focus)
-        isRequested = false
-        isGranted = false
+    private fun onFocusChange(change: Int, onChange: (FocusChange) -> Unit) {
+        if (!isHeld) return
+        when (change) {
+            AudioManager.AUDIOFOCUS_GAIN -> {
+                isPaused = false
+                onChange(FocusChange.RESUMED)
+            }
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
+                isPaused = true
+                onChange(FocusChange.PAUSED)
+            }
+            AudioManager.AUDIOFOCUS_LOSS -> {
+                // Android has already removed this request from the focus stack.
+                isHeld = false
+                isPaused = false
+                isYielded = true
+                onChange(FocusChange.LOST)
+            }
+        }
+    }
+
+    private fun release() {
+        if (isHeld) audio.abandonAudioFocusRequest(request)
+        isHeld = false
+        isPaused = false
     }
 }

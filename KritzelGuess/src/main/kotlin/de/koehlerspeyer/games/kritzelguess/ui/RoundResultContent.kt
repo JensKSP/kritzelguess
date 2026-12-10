@@ -76,7 +76,7 @@ internal fun RoundResultContent(
     // Saved, so a share cancelled before the Activity is recreated does not restart the countdown.
     var isAutoAdvance by rememberSaveable(result, autoAdvanceSeconds) { mutableStateOf(isAutoAdvanceAvailable) }
     var secondsLeft by rememberSaveable(result, autoAdvanceSeconds) { mutableIntStateOf(autoAdvanceSeconds) }
-    val isCountingDown = isResultCountdownAllowed(isAutoAdvance, state)
+    val isCountingDown = isAutoAdvance && !state.isPaused
     LaunchedEffect(result, isCountingDown) {
         if (isCountingDown) {
             while (secondsLeft > 0) {
@@ -309,5 +309,3 @@ private fun RoundShareAction(onShare: () -> Unit, isCompact: Boolean) {
         if (!isCompact) Text(stringResource(R.string.share_drawing), Modifier.padding(start = 6.dp))
     }
 }
-
-private fun isResultCountdownAllowed(isAutoAdvance: Boolean, state: GameState) = isAutoAdvance && !state.isPaused

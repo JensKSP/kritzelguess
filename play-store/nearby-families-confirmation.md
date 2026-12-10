@@ -23,8 +23,9 @@ process-death restoration, audio focus/background audio and stale writing-detect
 instructions in `/home/jens/Projects/kritzelguess`. Preserve its source changes.
 The combined privacy notices retain interrupted local games, including drawing
 and recognition history, privately until End Game deletes the checkpoint.
-Nearby replays remain temporary. Integrate these notices with the corresponding
-persistence implementation before release.
+Nearby replays remain temporary. The full family branch now includes the
+persistence implementation and matching notices; validate the combined release
+head before publication.
 
 Family edits remain in
 `/home/jens/.codex/worktrees/recognition-feedback/kritzelguess`. Do not overwrite
@@ -82,6 +83,8 @@ Current connection help tells players to enable Bluetooth and Wi-Fi.
 discovery failures; explicit radio-state preflight and radios-off device
 validation remain follow-up work. Do not claim that workflow already validated.
 
-The implementation's 192 unit tests, 52 affected emulator tests and three real
-ONNX capture journeys do not establish Google policy approval, live Family Link
-validation or children's real-player/freehand recognition accuracy.
+The combined full family branch passed 195 unit tests, 86 affected emulator tests,
+a real process-death check and three real ONNX capture journeys. The exact scope
+is recorded in [validation.md](validation.md). Those checks do not establish
+Google policy approval, live Family Link validation or children's freehand
+recognition accuracy.

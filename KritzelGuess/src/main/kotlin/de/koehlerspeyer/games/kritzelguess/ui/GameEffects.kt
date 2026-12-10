@@ -131,11 +131,10 @@ internal fun rememberGameScores(state: GameState): GameScores {
 }
 
 @Composable
-internal fun GameLifecycleEffect(gameViewModel: GameViewModel, isModalPaused: Boolean = false) {
+internal fun GameLifecycleEffect(gameViewModel: GameViewModel) {
     val owner = LocalLifecycleOwner.current
-    DisposableEffect(owner, isModalPaused) {
-        fun update() =
-            gameViewModel.setResumed(!isModalPaused && owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))
+    DisposableEffect(owner) {
+        fun update() = gameViewModel.setResumed(owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))
         val observer = LifecycleEventObserver { _, _ -> update() }
         owner.lifecycle.addObserver(observer)
         update()

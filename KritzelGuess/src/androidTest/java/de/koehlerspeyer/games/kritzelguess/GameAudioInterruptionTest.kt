@@ -14,7 +14,8 @@ import de.koehlerspeyer.games.kritzelguess.game.GamePhase
 import de.koehlerspeyer.games.kritzelguess.game.GameState
 import de.koehlerspeyer.games.kritzelguess.game.RoundOutcome
 import de.koehlerspeyer.games.kritzelguess.game.RoundResult
-import de.koehlerspeyer.games.kritzelguess.ui.GameAudioFocus
+import de.koehlerspeyer.games.kritzelguess.ui.AudioFocusOwner
+import de.koehlerspeyer.games.kritzelguess.ui.FocusChange
 import de.koehlerspeyer.games.kritzelguess.ui.GameMusicController
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -29,7 +30,7 @@ class GameAudioInterruptionTest {
     fun deniedAndBackgroundAudio() {
         compose.runOnIdle {
             val focus = TestFocus()
-            var change: (Boolean) -> Unit = {}
+            var change: (FocusChange) -> Unit = {}
             GameMusicController(compose.activity) { callback ->
                     change = callback
                     focus
@@ -48,10 +49,10 @@ class GameAudioInterruptionTest {
                     music.update(drawing, enabled = true)
                     assertEquals(R.raw.gameplay_music, music.currentLoopResource)
                     focus.isGranted = false
-                    change(false)
+                    change(FocusChange.PAUSED)
                     assertNull(music.currentLoopResource)
                     focus.isGranted = true
-                    change(true)
+                    change(FocusChange.RESUMED)
                     assertEquals(R.raw.gameplay_music, music.currentLoopResource)
                     music.setForeground(false)
                     assertNull(music.currentLoopResource)
@@ -71,38 +72,6 @@ class GameAudioInterruptionTest {
                     music.setForeground(true)
                     assertEquals(0L, music.cueStartCount)
                 }
-        }
-    }
-
-    @Test
-    fun permanentFocusStaysYielded() {
-        val manager = compose.activity.getSystemService(AudioManager::class.java)
-        val interruption = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN).build()
-        var music: GameMusicController? = null
-        try {
-            compose.runOnIdle {
-                // Closed on main in finally after the platform callback has been observed.
-                @Suppress("MissingUseCall") val controller = GameMusicController(compose.activity)
-                music = controller
-                controller.update(GameState(isPaused = false), enabled = true)
-                assertEquals(R.raw.menu_music, controller.currentLoopResource)
-                assertEquals(AudioManager.AUDIOFOCUS_REQUEST_GRANTED, manager.requestAudioFocus(interruption))
-            }
-            compose.waitUntil(5_000) { music?.currentLoopResource == null }
-            compose.runOnIdle {
-                val controller = requireNotNull(music)
-                controller.update(GameState(route = AppRoute.Game, phase = GamePhase.Drawing, isPaused = false), true)
-                assertNull(controller.currentLoopResource)
-                manager.abandonAudioFocusRequest(interruption)
-                controller.setForeground(false)
-                controller.setForeground(true)
-                assertEquals(R.raw.gameplay_music, controller.currentLoopResource)
-            }
-        } finally {
-            compose.runOnIdle {
-                manager.abandonAudioFocusRequest(interruption)
-                music?.close()
-            }
         }
     }
 
@@ -135,15 +104,52 @@ class GameAudioInterruptionTest {
             }
         }
     }
+
+    @Test
+    fun permanentFocusNeedsForeground() {
+        val manager = compose.activity.getSystemService(AudioManager::class.java)
+        val interruption =
+            AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+                .setAudioAttributes(
+                    AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).build(),
+                )
+                .build()
+        var music: GameMusicController? = null
+        try {
+            compose.runOnIdle {
+                @Suppress("MissingUseCall") val controller = GameMusicController(compose.activity)
+                music = controller
+                controller.update(GameState(isPaused = false), enabled = true)
+                assertEquals(R.raw.menu_music, controller.currentLoopResource)
+                assertEquals(AudioManager.AUDIOFOCUS_REQUEST_GRANTED, manager.requestAudioFocus(interruption))
+            }
+            compose.waitUntil(5_000) { music?.currentLoopResource == null }
+            compose.runOnIdle {
+                manager.abandonAudioFocusRequest(interruption)
+                music?.update(GameState(isPaused = false), enabled = true)
+                assertNull(music?.currentLoopResource)
+                music?.setForeground(false)
+                music?.setForeground(true)
+            }
+            compose.waitUntil(5_000) { music?.currentLoopResource == R.raw.menu_music }
+        } finally {
+            compose.runOnIdle {
+                manager.abandonAudioFocusRequest(interruption)
+                music?.close()
+            }
+        }
+    }
 }
 
-private class TestFocus : GameAudioFocus {
+private class TestFocus : AudioFocusOwner {
     var isGranted = false
     var abandoned = 0
 
-    override fun request() = isGranted
+    override val isPaused = false
 
-    override fun abandon() {
+    override fun acquire() = isGranted
+
+    override fun end() {
         abandoned++
     }
 }
