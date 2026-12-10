@@ -18,6 +18,7 @@ import de.koehlerspeyer.games.kritzelguess.ml.InferenceCallbacks
 import de.koehlerspeyer.games.kritzelguess.ml.InferenceCoordinator
 import de.koehlerspeyer.games.kritzelguess.ml.InferenceSampler
 import de.koehlerspeyer.games.kritzelguess.ml.WritingDetection
+import java.util.UUID
 import java.util.concurrent.Executors
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -35,16 +36,16 @@ internal class GameViewModel(
     private val workerDispatcherFactory: () -> CoroutineDispatcher = {
         Executors.newSingleThreadExecutor { task -> Thread(task, "KritzelGuess-inference") }.asCoroutineDispatcher()
     },
+    private val sessionStore: LocalGameSessionStore? = null,
 ) : ViewModel() {
 
-    private val timingProfiles = gameTimingProfiles(config)
+    private val restoredSession = sessionStore?.load()
+    private val timingProfiles = gameTimingProfiles(config).apply { restoredSession?.run { putAll(timings) } }
     val document = DrawingDocument(config.brushWidth)
     private val reducer = GameReducer(config)
     private val mutableState =
         MutableStateFlow(
-            GameState(
-                totalRounds = config.rounds,
-            ),
+            restoredSession?.state ?: GameState(totalRounds = config.rounds),
         )
     val state = mutableState.asStateFlow()
     var catalog: LabelCatalog? = null
@@ -57,9 +58,11 @@ internal class GameViewModel(
     private var workerGeneration = 0L
     private var isPendingStart = false
     private var isPendingAdvance = false
-    private val difficulties = mutableMapOf<GameFormat, GameMode>()
-    private var roundModels: List<DrawingDifficulty> = emptyList()
-    private val usedTargets = mutableSetOf<String>()
+    private val settings = GameSettings(mutableState, timingProfiles, ::activateModel)
+    private var roundModels = restoredSession?.roundModels.orEmpty()
+    private val usedTargets =
+        restoredSession?.run { with(state) { (roundResults.map { it.target } + target).toMutableSet() } }
+            ?: mutableSetOf()
     private var selectedMode = config.inferenceMode
     private var holds = ClockHolds()
     private val tickerJob: Job
@@ -88,6 +91,7 @@ internal class GameViewModel(
     }
 
     init {
+        restoredSession?.let { document.restore(it.drawing) }
         startWorker()
         tickerJob = viewModelScope.gameTicker {
             networkRound.tick()
@@ -232,7 +236,10 @@ internal class GameViewModel(
         sampler.reset()
         usedTargets.clear()
         val target = nextTarget()
-        mutableState.value = reducer.newLocalSession(state.value, target, holds.isActivityResumed)
+        mutableState.value =
+            reducer
+                .newLocalSession(state.value, target, holds.isActivityResumed)
+                .copy(localSessionId = UUID.randomUUID().toString())
         syncDocument()
     }
 
@@ -305,7 +312,9 @@ internal class GameViewModel(
 
     fun resumeNetworkRound() = networkRound.resume()
 
-    fun leaveNetworkRound() = home()
+    fun leaveNetworkRound() {
+        if (state.value.isNetworkGame) home()
+    }
 
     fun begin(x: Float, y: Float) {
         if (state.value.isDrawingEnabled && document.begin(x, y, clock.nowMs())) changed()
@@ -361,6 +370,16 @@ internal class GameViewModel(
             syncDocument()
         }
         syncResumedState()
+        if (!resumed && !state.value.isNetworkGame) saveSession()
+    }
+
+    private fun saveSession() {
+        sessionStore?.save(
+            state = state.value,
+            drawing = document.snapshot(),
+            models = roundModels,
+            timings = timingProfiles,
+        )
     }
 
     /** A game menu over the canvas, such as the end-game question, stops a local clock while it is open. */
@@ -395,8 +414,11 @@ internal class GameViewModel(
         if (state.value.route == AppRoute.Home) mutableState.value = state.value.copy(route = AppRoute.About)
     }
 
+    fun clearSavedSession() = sessionStore?.clear()
+
     fun home() {
         holds = holds.copy(isMenuOpen = false)
+        sessionStore?.clear()
         networkRound.reset()
         stopWorker()
         isPendingStart = false
@@ -406,38 +428,13 @@ internal class GameViewModel(
         syncDocument()
     }
 
-    fun setRoundDuration(durationMs: Long) {
-        if (state.value.route != AppRoute.Home) return
-        require(durationMs in MIN_ROUND_DURATION_MS..MAX_ROUND_DURATION_MS)
-        val updated = state.value.copy(roundDurationMs = durationMs, roundTimeLeftMs = durationMs)
-        mutableState.value = updated.copy(remainingScore = updated.roundMaximumScore)
-        timingProfiles[state.value.selectedModel] =
-            timingProfiles.getValue(state.value.selectedModel).copy(durationMs = durationMs)
-    }
+    fun setRoundDuration(durationMs: Long) = settings.setRoundDuration(durationMs)
 
-    fun setModel(model: DrawingDifficulty) {
-        if (state.value.route != AppRoute.Home || state.value.selectedModel == model) return
-        activateModel(model)
-    }
+    fun setModel(model: DrawingDifficulty) = settings.setModel(model)
 
-    fun setFormat(format: GameFormat) {
-        val current = state.value
-        if (current.route != AppRoute.Home || current.format == format) return
-        val updated = current.copy(format = format)
-        mutableState.value = updated.copy(remainingScore = updated.roundMaximumScore)
-        difficulties[current.format] = current.gameMode
-        setGameMode(difficulties[format] ?: GameMode.entries.first { it.fixedModel == current.selectedModel })
-    }
+    fun setFormat(format: GameFormat) = settings.setFormat(format)
 
-    fun setGameMode(mode: GameMode) {
-        val current = state.value
-        if (current.route != AppRoute.Home || current.gameMode == mode) return
-        if (current.isAllYouCanDraw && mode.fixedModel == null) return
-        mutableState.value = current.copy(gameMode = mode)
-        val preview =
-            mode.fixedModel ?: if (mode == GameMode.INCREASING) DrawingDifficulty.EASY else current.selectedModel
-        if (preview != current.selectedModel) activateModel(preview)
-    }
+    fun setGameMode(mode: GameMode) = settings.setGameMode(mode)
 
     private fun activateModel(model: DrawingDifficulty) {
         val timing = timingProfiles.getValue(model)

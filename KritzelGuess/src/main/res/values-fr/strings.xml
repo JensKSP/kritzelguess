@@ -113,7 +113,7 @@ See LICENSE in the project root for the full license text.
     <string name="streak_help_streak_title">Garde la série</string>
     <string name="streak_help_streak">Chaque dessin reconnu rapporte un point, puis le sujet suivant arrive aussitôt. Il n’y a pas de limite de manches : dessine-en autant que possible.</string>
     <string name="streak_help_end_title">Une erreur et c’est fini</string>
-    <string name="streak_help_end">La série prend fin si le temps est écoulé, si tu passes ou si le jeu détecte de l’écriture. Ton score est le nombre de dessins reconnus à la suite ; les meilleures séries de chaque niveau entrent dans les meilleurs scores.</string>
+    <string name="streak_help_end">La série prend fin si le temps est écoulé ou si tu passes. Ton score est le nombre de dessins reconnus à la suite ; les meilleures séries de chaque niveau entrent dans les meilleurs scores.</string>
     <string name="mode_easy">Facile</string>
     <string name="mode_medium">Moyen</string>
     <string name="mode_difficult">Difficile</string>

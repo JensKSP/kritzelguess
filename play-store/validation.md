@@ -286,3 +286,41 @@ When enrolling in Play App Signing, preserve the established app key and registe
 the separate upload certificate. The final Play package must use the version
 record of the actual stable release; the verified `1.0.0-dev` artifact must not
 be substituted for that release.
+
+## Local session and interruption fixes — 2026-12-10
+
+Scope: the release-behavior change based on `e121bc9`; this is separate from the
+parent-permission proposal and its screenshots. Real-player recognition testing
+is owned by the maintainer and is not part of this verification.
+
+- The exit confirmation pauses local play and keeps that pause across Activity
+  recreation. Result auto-advance also waits while the game is paused.
+- Completed Points scores are committed before opening the summary. A persistent
+  session identity prevents awarding the same restored final result twice.
+- An atomic private checkpoint preserves local ink, guesses, results, custom
+  timers and the selected round sequence across background process reclamation.
+  Worker tokens and uptime-based start times are discarded. Ending the game
+  removes the checkpoint; incompatible or corrupt files are ignored.
+- Game audio requests Android focus, yields to interruptions and stops when the
+  Activity leaves the foreground, including during network rounds. Wrong-guess
+  sounds use the same audio owner and respect the sound preference.
+- Removed the unsupported automatic handwriting-detection promise in all nine
+  instruction translations. Privacy notices describe checkpoint retention.
+- `checkSourceFileSize check` passed: **186 JVM tests**, formatting, Detekt and
+  Android lint. Translation completeness, release-tool tests, store text/image
+  validation and `git diff --check` passed.
+- **41 affected emulator cases have passing results across targeted runs** on
+  Android 16/API 36 using `.releasefix.qa`. The first 40-case run passed 39; its
+  countdown fixture incorrectly described a paused game while expecting progress.
+  After correcting the fixture and adding a paused-countdown regression, all
+  eight result-dialog tests passed. The other 33 cases passed in the first run,
+  including real Android audio-focus interruption, lifecycle, scoring, privacy,
+  existing recognition flows and the existing access gate.
+- The overall ages-four-and-older goal and Nearby transport are unchanged by this
+  runtime patch. The adjacent family-safety work owns the parent-permission
+  proposal and its age wording; the final combined release must use that reviewed
+  build's disclosures. Google Families/CDM/child-service SDK eligibility remains
+  an independent confirmation question, not an asserted approval or rejection.
+- A separate emulator UI check backgrounded the local game and killed its actual
+  process. Relaunch restored the game, target, remaining time and guess history.
+  The temporary app was removed and the original display profile restored.

@@ -113,7 +113,7 @@ See LICENSE in the project root for the full license text.
     <string name="streak_help_streak_title">連続正解を目指そう</string>
     <string name="streak_help_streak">絵が当たるたびに1点。すぐに次のお題が出ます。ラウンド数の制限はないので、描けるだけ描こう。</string>
     <string name="streak_help_end_title">ひとつ外したら終了</string>
-    <string name="streak_help_end">時間切れ、スキップ、文字の検出で終了します。得点は連続で正解した絵の数。難易度ごとのベスト記録がハイスコアに残ります。</string>
+    <string name="streak_help_end">時間切れやスキップで終了します。得点は連続で正解した絵の数。難易度ごとのベスト記録がハイスコアに残ります。</string>
     <string name="mode_easy">かんたん</string>
     <string name="mode_medium">ふつう</string>
     <string name="mode_difficult">むずかしい</string>

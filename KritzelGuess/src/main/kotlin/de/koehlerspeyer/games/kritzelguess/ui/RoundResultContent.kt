@@ -76,8 +76,9 @@ internal fun RoundResultContent(
     // Saved, so a share cancelled before the Activity is recreated does not restart the countdown.
     var isAutoAdvance by rememberSaveable(result, autoAdvanceSeconds) { mutableStateOf(isAutoAdvanceAvailable) }
     var secondsLeft by rememberSaveable(result, autoAdvanceSeconds) { mutableIntStateOf(autoAdvanceSeconds) }
-    LaunchedEffect(result, isAutoAdvance) {
-        if (isAutoAdvance) {
+    val isCountingDown = isAutoAdvance && !state.isPaused
+    LaunchedEffect(result, isCountingDown) {
+        if (isCountingDown) {
             while (secondsLeft > 0) {
                 delay(RESULT_COUNTDOWN_INTERVAL_MS)
                 secondsLeft--

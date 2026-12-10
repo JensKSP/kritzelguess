@@ -12,6 +12,14 @@ import android.media.AudioManager
 import android.os.Handler
 import android.os.Looper
 
+internal interface AudioFocusOwner {
+    val isPaused: Boolean
+
+    fun acquire(): Boolean
+
+    fun end()
+}
+
 internal enum class FocusChange {
     PAUSED,
     RESUMED,
@@ -23,12 +31,13 @@ internal enum class FocusChange {
  * expects. When another app takes focus for good, the game yields: its music stays quiet until [end], for example when
  * the game pauses because the player left the app. Android ducks the loop for short notifications by itself.
  */
-internal class GameAudioFocus(context: Context, attributes: AudioAttributes, onChange: (FocusChange) -> Unit) {
+internal class GameAudioFocus(context: Context, attributes: AudioAttributes, onChange: (FocusChange) -> Unit) :
+    AudioFocusOwner {
     private var isHeld = false
     private var isYielded = false
 
     /** A call or another short focus request has paused the loop; it continues when focus returns. */
-    var isPaused = false
+    override var isPaused = false
         private set
 
     private val audio = context.getSystemService(AudioManager::class.java)
@@ -42,7 +51,7 @@ internal class GameAudioFocus(context: Context, attributes: AudioAttributes, onC
             .build()
 
     /** Returns whether a loop may play. */
-    fun acquire(): Boolean {
+    override fun acquire(): Boolean {
         if (!isHeld && !isYielded) {
             isHeld = audio.requestAudioFocus(request) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
         }
@@ -50,12 +59,13 @@ internal class GameAudioFocus(context: Context, attributes: AudioAttributes, onC
     }
 
     /** Gives focus back and lets the next [acquire] decide afresh. */
-    fun end() {
+    override fun end() {
         release()
         isYielded = false
     }
 
     private fun onFocusChange(change: Int, onChange: (FocusChange) -> Unit) {
+        if (!isHeld) return
         when (change) {
             AudioManager.AUDIOFOCUS_GAIN -> {
                 isPaused = false

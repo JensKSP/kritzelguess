@@ -9,6 +9,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import de.koehlerspeyer.games.kritzelguess.data.HighScoreRepository
 import de.koehlerspeyer.games.kritzelguess.data.HighScoreTable
+import de.koehlerspeyer.games.kritzelguess.game.GameState
+import de.koehlerspeyer.games.kritzelguess.game.RoundOutcome
+import de.koehlerspeyer.games.kritzelguess.game.RoundResult
 import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -18,6 +21,35 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class HighScoreAndroidTest {
+
+    @Test
+    fun completedAwardsAreIdempotent() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val preferences = context.getSharedPreferences(HighScoreRepository.PREFERENCES_NAME, 0)
+        preferences.edit().clear().putBoolean("initialized", true).commit()
+        try {
+            val result =
+                RoundResult(
+                    target = "cat",
+                    elapsedMilliseconds = 4_000,
+                    points = 900,
+                    outcome = RoundOutcome.RECOGNIZED,
+                )
+            val state =
+                GameState(
+                    players = listOf("Ada", "Lin"),
+                    totalRounds = 1,
+                    localSessionId = "first",
+                    roundResults = listOf(result, result.copy(playerIndex = 1)),
+                )
+            val awarded = HighScoreRepository(context).submitCompleted(state)
+            assertEquals(2, awarded.size)
+            assertEquals(awarded, HighScoreRepository(context).submitCompleted(state))
+            assertEquals(4, HighScoreRepository(context).submitCompleted(state.copy(localSessionId = "second")).size)
+        } finally {
+            preferences.edit().clear().commit()
+        }
+    }
 
     @Test
     fun untouchedStartersRefresh() {

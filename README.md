@@ -29,7 +29,7 @@ With increasing difficulty, each round draws from a different set of prompts.
 | Medium | 300 | 45 seconds | 1,500 |
 | Difficult | 500 | 30 seconds | 2,000 |
 
-If you change the timer, starting points are multiplied by `min(1, default time / selected time)`. A correct guess earns the fraction of those points corresponding to the time remaining, rounded to the nearest integer. Pauses stop the clock. Each player's three-round total competes for one local top ten across all difficulties. Qualifying scores and nicknames are saved on the device. Scores saved under the earlier rules appear under **Previous scores**.
+If you change the timer, starting points are multiplied by `min(1, default time / selected time)`. A correct guess earns the fraction of those points corresponding to the time remaining, rounded to the nearest integer. Pauses stop the clock, including while the exit confirmation is open. An interrupted local game resumes with its drawing, remaining time and scores after Android restarts the app. Ending the game deletes its saved checkpoint. Each player's three-round total competes for one local top ten across all difficulties. Qualifying scores and nicknames are saved on the device. Scores saved under the earlier rules appear under **Previous scores**.
 
 ## All you can draw
 

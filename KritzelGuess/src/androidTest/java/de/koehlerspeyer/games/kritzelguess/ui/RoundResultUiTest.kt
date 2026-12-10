@@ -9,6 +9,9 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -48,6 +51,7 @@ class RoundResultUiTest {
     private val recognized =
         GameState(
             phase = GamePhase.Recognized,
+            isPaused = false,
             currentRound = 1,
             totalRounds = 3,
             roundResults =
@@ -216,6 +220,34 @@ class RoundResultUiTest {
         compose.waitForIdle()
         compose.onNodeWithTag("auto_advance_countdown").assertTextEquals("Next round in 3 s")
         compose.mainClock.advanceTimeBy(3200)
+        compose.waitForIdle()
+        compose.runOnIdle { assertEquals(1, advances) }
+    }
+
+    @Test
+    fun pausedResultWaitsToAdvance() {
+        var advances = 0
+        var isPaused by mutableStateOf(true)
+        compose.mainClock.autoAdvance = false
+        compose.activity.setContent {
+            KritzelGuessTheme {
+                RoundResultContent(
+                    state = recognized.copy(isPaused = isPaused),
+                    autoAdvanceSeconds = 3,
+                    actions = RoundResultActions(onNext = { advances++ }, onExit = {}, onHistory = {}),
+                    drawing = { EMPTY_DRAWING },
+                )
+            }
+        }
+        compose.mainClock.advanceTimeBy(6_000)
+        compose.waitForIdle()
+        compose.runOnIdle {
+            assertEquals(0, advances)
+            isPaused = false
+        }
+        compose.mainClock.advanceTimeByFrame()
+        compose.waitForIdle()
+        compose.mainClock.advanceTimeBy(3_200)
         compose.waitForIdle()
         compose.runOnIdle { assertEquals(1, advances) }
     }

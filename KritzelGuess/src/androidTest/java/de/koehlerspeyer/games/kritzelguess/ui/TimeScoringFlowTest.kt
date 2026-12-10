@@ -93,6 +93,11 @@ class TimeScoringFlowTest {
         compose.onNodeWithText("Next Round").performClick()
         now.set(300_000)
         compose.waitUntil(5000) { vm.state.value.phase == GamePhase.TurnFailed }
+        compose.waitForIdle()
+        compose.runOnIdle {
+            // The final round already earned this score before the summary is opened.
+            assertEquals(250, HighScoreRepository(compose.activity).load().single().score)
+        }
         compose.onNodeWithText("View Summary").performClick()
         compose.onNodeWithText("That’s a wrap!").assertIsDisplayed()
         compose.runOnIdle {
