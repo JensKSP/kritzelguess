@@ -154,7 +154,7 @@ class RoundResultUiTest {
             card.compress(Bitmap.CompressFormat.PNG, 100, it)
         }
         // Other apps read the picture through the file provider, never through a file path.
-        val uri = writeSharePicture(compose.activity, card)
+        val uri = checkNotNull(writeSharePicture(compose.activity, card))
         val resolver = compose.activity.contentResolver
         assertEquals("image/png", resolver.getType(uri))
         val shared = resolver.openInputStream(uri).use { BitmapFactory.decodeStream(it) }
@@ -241,7 +241,7 @@ class RoundResultUiTest {
 private val EMPTY_DRAWING = DrawingSnapshot(strokes = emptyList(), revision = 0, editEpoch = 0)
 
 // A small house in the middle of the logical canvas.
-private val INKED_DRAWING =
+internal val INKED_DRAWING =
     DrawingSnapshot(
         strokes =
             listOf(

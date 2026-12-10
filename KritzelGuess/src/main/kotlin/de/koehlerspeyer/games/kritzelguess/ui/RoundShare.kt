@@ -31,17 +31,18 @@ import de.koehlerspeyer.games.kritzelguess.ui.theme.Ink
 import de.koehlerspeyer.games.kritzelguess.ui.theme.Paper
 import de.koehlerspeyer.games.kritzelguess.ui.theme.RautenWeiss
 import java.io.File
+import java.io.IOException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Returns the action that shares this round's drawing as a picture, or null when sharing is not offered: the age check
- * failed on this device, or there is no ink to show. Only the player's own drawing is ever shared.
+ * Shares this round's drawing as a picture. It is not offered when the age check failed on this device, when there is
+ * no ink to show or for a simulated demo round. Only the player's own drawing is ever shared.
  */
 @Composable
-internal fun rememberRoundShare(state: GameState, result: RoundResult, drawing: () -> DrawingSnapshot): (() -> Unit)? {
+internal fun rememberRoundShare(state: GameState, result: RoundResult, drawing: () -> DrawingSnapshot): FeatureGate {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val text = roundShareText(state, result)
@@ -52,8 +53,7 @@ internal fun rememberRoundShare(state: GameState, result: RoundResult, drawing: 
             scope.launch { shareDrawing(context = context, snapshot = snapshot, text = text, message = message) }
         }
     val hasInk = remember(result) { drawing().strokes.isNotEmpty() }
-    // A simulated demo result is not a real round, so it is never shared.
-    return gate.request.takeIf { gate.isOffered && hasInk && !state.isDemo }
+    return gate.copy(isOffered = gate.isOffered && hasInk && !state.isDemo)
 }
 
 @Composable
@@ -83,11 +83,18 @@ private suspend fun shareDrawing(
     message: String,
     ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) {
+    // A full or failing storage only skips this share; the result screen stays usable.
     val uri =
         withContext(ioDispatcher) {
             val card = DrawingShareCard.render(snapshot, text, shareCardStyle(context))
-            writeSharePicture(context, card).also { card.recycle() }
-        }
+            try {
+                writeSharePicture(context, card)
+            } catch (_: IOException) {
+                null
+            } finally {
+                card.recycle()
+            }
+        } ?: return
     val send =
         Intent(Intent.ACTION_SEND).apply {
             type = "image/png"
@@ -112,15 +119,21 @@ internal fun shareCardStyle(context: Context) =
     )
 
 /**
- * Saves a fresh picture per share in the app's cache and returns the content URI other apps may read once granted.
- * Older pictures are removed once the receiving app had time to copy them.
+ * Saves a fresh picture per share in the app's cache and returns the content URI other apps may read once granted, or
+ * null when the picture could not be written completely. Older pictures are removed once the receiving app had time to
+ * copy them.
  */
-internal fun writeSharePicture(context: Context, card: Bitmap): Uri {
+internal fun writeSharePicture(context: Context, card: Bitmap): Uri? {
     val directory = File(context.cacheDir, SHARE_DIRECTORY).apply { mkdirs() }
     val now = System.currentTimeMillis()
     directory.listFiles().orEmpty().filter { now - it.lastModified() > STALE_SHARE_MS }.forEach(File::delete)
     val file = File(directory, "kritzelguess-$now.png")
-    file.outputStream().use { card.compress(Bitmap.CompressFormat.PNG, PNG_QUALITY, it) }
+    // Compression reports a full disk by returning false, not by throwing, so an incomplete file is never shared.
+    val isWritten = file.outputStream().use { card.compress(Bitmap.CompressFormat.PNG, PNG_QUALITY, it) }
+    if (!isWritten) {
+        file.delete()
+        return null
+    }
     return FileProvider.getUriForFile(context, "${context.packageName}$SHARE_AUTHORITY_SUFFIX", file)
 }
 

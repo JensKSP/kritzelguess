@@ -35,6 +35,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -69,8 +70,9 @@ internal fun RoundResultContent(
     val result = state.roundResults.last()
     val isRecognized = result.outcome == RoundOutcome.RECOGNIZED
     val isAutoAdvanceAvailable = isRecognized && !state.areAllTurnsFinished && autoAdvanceSeconds > 0
-    var isAutoAdvance by remember(result, autoAdvanceSeconds) { mutableStateOf(isAutoAdvanceAvailable) }
-    var secondsLeft by remember(result, autoAdvanceSeconds) { mutableIntStateOf(autoAdvanceSeconds) }
+    // Saved, so a share cancelled before the Activity is recreated does not restart the countdown.
+    var isAutoAdvance by rememberSaveable(result, autoAdvanceSeconds) { mutableStateOf(isAutoAdvanceAvailable) }
+    var secondsLeft by rememberSaveable(result, autoAdvanceSeconds) { mutableIntStateOf(autoAdvanceSeconds) }
     var isShown by remember(result) { mutableStateOf(false) }
     LaunchedEffect(result) { isShown = true }
     LaunchedEffect(result, isAutoAdvance) {
@@ -82,15 +84,15 @@ internal fun RoundResultContent(
             actions.onNext()
         }
     }
+    val scale by animateFloatAsState(if (isShown) 1f else .85f, spring(), label = "success")
     val share = rememberRoundShare(state = state, result = result, drawing = drawing)
     // The share sheet takes a while, so the next round must not start behind it.
-    val onShare = share?.let { request ->
-        {
-            isAutoAdvance = false
-            request()
-        }
+    val onShare = {
+        isAutoAdvance = false
+        share.request()
     }
-    val scale by animateFloatAsState(if (isShown) 1f else .85f, spring(), label = "success")
+    // One dialog at a time: the age check never ends up below this card, also after the Activity is recreated.
+    if (share.isPending) return
     Dialog(onDismissRequest = actions.onExit) {
         Surface(
             shape = RoundedCornerShape(28.dp),
@@ -114,7 +116,11 @@ internal fun RoundResultContent(
                         RoundResultTitle(state, result, isShortWindow)
                         RoundResultScore(state, result)
                         if (isAutoAdvance) AutoAdvanceCountdown(secondsLeft) { isAutoAdvance = false }
-                        RoundResultNavigation(state = state, actions = actions, onShare = onShare)
+                        RoundResultNavigation(
+                            state = state,
+                            actions = actions,
+                            onShare = onShare.takeIf { share.isOffered },
+                        )
                     }
                 }
             }

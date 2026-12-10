@@ -14,16 +14,22 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import de.koehlerspeyer.games.kritzelguess.PlayTogetherAccessRule
 import de.koehlerspeyer.games.kritzelguess.R
+import de.koehlerspeyer.games.kritzelguess.game.GamePhase
+import de.koehlerspeyer.games.kritzelguess.game.GameState
+import de.koehlerspeyer.games.kritzelguess.game.RoundOutcome
+import de.koehlerspeyer.games.kritzelguess.game.RoundResult
 import de.koehlerspeyer.games.kritzelguess.ui.theme.KritzelGuessTheme
 import java.text.DateFormat
 import java.text.SimpleDateFormat
@@ -75,6 +81,35 @@ class PlayTogetherGateTest {
         compose.onNodeWithTag("age_check").assertDoesNotExist()
         compose.onNodeWithTag("feature_unavailable").assertIsDisplayed()
         compose.runOnIdle { assertEquals(0, opened) }
+    }
+
+    @Test
+    fun shareSurvivesRecreation() {
+        var advances = 0
+        val restoration = StateRestorationTester(compose)
+        compose.mainClock.autoAdvance = false
+        restoration.setContent {
+            KritzelGuessTheme {
+                RoundResultContent(
+                    state = SHAREABLE_ROUND,
+                    autoAdvanceSeconds = 3,
+                    actions = RoundResultActions(onNext = { advances++ }, onExit = {}, onHistory = {}),
+                    drawing = { INKED_DRAWING },
+                )
+            }
+        }
+        compose.mainClock.advanceTimeByFrame()
+        compose.waitForIdle()
+        compose.onNodeWithTag("share_drawing").performScrollTo().performClick()
+        compose.waitForIdle()
+        // The restore needs frames to tear the content down and rebuild it.
+        compose.mainClock.autoAdvance = true
+        restoration.emulateSavedInstanceStateRestore()
+        // The pending age check comes back and the cancelled countdown does not restart behind it.
+        compose.mainClock.advanceTimeBy(5000)
+        compose.waitForIdle()
+        compose.onNodeWithTag("age_check").assertExists()
+        compose.runOnIdle { assertEquals(0, advances) }
     }
 
     @Test
@@ -146,3 +181,21 @@ class PlayTogetherGateTest {
         compose.onNodeWithTag("age_check_confirm").assertIsEnabled().performClick()
     }
 }
+
+// A real (not demo) recognized round with auto-advance, so its Share button and countdown are both active.
+private val SHAREABLE_ROUND =
+    GameState(
+        phase = GamePhase.Recognized,
+        currentRound = 1,
+        totalRounds = 3,
+        isDemo = false,
+        roundResults =
+            listOf(
+                RoundResult(
+                    target = "cat",
+                    elapsedMilliseconds = 4200,
+                    points = 950,
+                    outcome = RoundOutcome.RECOGNIZED,
+                ),
+            ),
+    )

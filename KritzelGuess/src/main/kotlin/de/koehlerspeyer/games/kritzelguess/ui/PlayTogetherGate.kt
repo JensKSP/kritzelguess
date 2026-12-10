@@ -52,8 +52,11 @@ private enum class GateStep {
     UNAVAILABLE,
 }
 
-/** [request] opens the feature, asking first for whatever this device has not answered yet. */
-@Stable internal data class FeatureGate(val isOffered: Boolean, val request: () -> Unit)
+/**
+ * [request] opens the feature, asking first for whatever this device has not answered yet. [isPending] is true while
+ * one of the gate's dialogs is open.
+ */
+@Stable internal data class FeatureGate(val isOffered: Boolean, val isPending: Boolean, val request: () -> Unit)
 
 /**
  * Keeps Google Nearby, Bluetooth and outgoing drawings away from children. The first request asks for a date of birth
@@ -87,7 +90,7 @@ internal fun rememberFeatureGate(feature: GatedFeature, onAllowed: () -> Unit): 
         GateStep.UNAVAILABLE -> UnavailableDialog { step = null }
         null -> Unit
     }
-    return FeatureGate(isOffered = access != PlayTogetherAccess.UNAVAILABLE) {
+    return FeatureGate(isOffered = access != PlayTogetherAccess.UNAVAILABLE, isPending = step != null) {
         access = repository.load()
         when (access) {
             PlayTogetherAccess.UNCHECKED -> step = GateStep.BIRTH_DATE
