@@ -1,0 +1,138 @@
+/*
+ * Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+ * SPDX-License-Identifier: MIT
+ * See LICENSE in the project root for the full license text.
+ */
+package de.koehlerspeyer.games.kritzelguess.ui
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.DeviceConfigurationOverride
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.FontScale
+import androidx.compose.ui.test.ForcedSize
+import androidx.compose.ui.test.Locales
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.then
+import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import de.koehlerspeyer.games.kritzelguess.game.GameFormat
+import de.koehlerspeyer.games.kritzelguess.game.GameMode
+import de.koehlerspeyer.games.kritzelguess.game.GameState
+import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerSettings
+import de.koehlerspeyer.games.kritzelguess.multiplayer.MultiplayerLobbyState
+import de.koehlerspeyer.games.kritzelguess.ui.theme.KritzelGuessTheme
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+
+// The Galaxy S25 at its default display size: 1080 × 2340 px at 480 dpi is 360 × 780 dp, and the status bar (34.3 dp)
+// and three-button navigation bar (48 dp) leave 697.7 dp.
+private val S25_VIEWPORT = DpSize(width = 360.dp, height = 697.dp)
+private val LOCALES = listOf("en", "de", "es", "fil", "fr", "ja", "ko", "sv", "zh")
+
+/** Checks that the title screens fit an S25 without scrolling, in every language. */
+@OptIn(ExperimentalTestApi::class)
+class PhoneFitLayoutTest {
+    @get:Rule val compose = createComposeRule()
+
+    private var shown by mutableStateOf<FitCase?>(null)
+
+    @Test
+    fun titleScreensFitTheS25() {
+        lateinit var density: Density
+        compose.setContent {
+            density = LocalDensity.current
+            shown?.let { case ->
+                DeviceConfigurationOverride(
+                    DeviceConfigurationOverride.ForcedSize(S25_VIEWPORT) then
+                        DeviceConfigurationOverride.FontScale(1f) then
+                        DeviceConfigurationOverride.Locales(LocaleList(case.locale)),
+                ) {
+                    KritzelGuessTheme { key(case) { case.screen.content() } }
+                }
+            }
+        }
+        val overflows =
+            LOCALES.flatMap { locale -> FitScreen.entries.map { FitCase(locale = locale, screen = it) } }
+                .mapNotNull { case ->
+                    shown = case
+                    compose.waitForIdle()
+                    val overflow = with(density) { scrollRange().toDp() }
+                    "$case scrolls by $overflow".takeIf { overflow > 0.dp }
+                }
+        assertTrue(overflows.joinToString(separator = "\n", prefix = "\n"), overflows.isEmpty())
+    }
+
+    private fun scrollRange(): Float {
+        val axis = SemanticsProperties.VerticalScrollAxisRange
+        return compose.onAllNodes(SemanticsMatcher.keyIsDefined(axis)).fetchSemanticsNodes().maxOfOrNull {
+            it.config[axis].maxValue()
+        } ?: 0f
+    }
+}
+
+private data class FitCase(val locale: String, val screen: FitScreen) {
+    override fun toString() = "${screen.name.lowercase()} [$locale]"
+}
+
+private enum class FitScreen(val content: @Composable () -> Unit) {
+    HOME_POINTS({ FitHome(GameState(isLoading = false, isDemo = false)) }),
+    HOME_STREAK_EASY({ FitHome(streak(GameMode.EASY)) }),
+    HOME_STREAK_MEDIUM({ FitHome(streak(GameMode.MEDIUM)) }),
+    HOME_STREAK_DIFFICULT({ FitHome(streak(GameMode.DIFFICULT)) }),
+    HELP_POINTS({ HowToPlayScreen(isDemo = false, isAllYouCanDraw = false, onBack = {}) }),
+    HELP_STREAK({ HowToPlayScreen(isDemo = false, isAllYouCanDraw = true, onBack = {}) }),
+    ABOUT({ AboutScreen(onBack = {}) }),
+    LOBBY({ FitLobby() }),
+}
+
+private fun streak(mode: GameMode) =
+    GameState(isLoading = false, isDemo = false, format = GameFormat.ALL_YOU_CAN_DRAW, gameMode = mode)
+
+@Composable
+private fun FitHome(state: GameState) {
+    HomeScreen(
+        state = state,
+        actions = HomeActions(onPlay = {}, onHelp = {}, onAbout = {}, onHighScores = {}),
+        preferences =
+            HomePreferences(
+                onFormat = {},
+                onMode = {},
+                onDuration = {},
+                isMusicEnabled = true,
+                onMusicEnabled = {},
+                autoAdvanceSeconds = 0,
+                onAutoAdvance = {},
+            ),
+    )
+}
+
+@Composable
+private fun FitLobby() {
+    MultiplayerLobbyScreen(
+        lobby = MultiplayerLobbyState(selfId = "self", nickname = "Jens"),
+        settings = MultiplayerSettings(),
+        ready = emptySet(),
+        actions =
+            MultiplayerLobbyActions(
+                nickname = {},
+                symbol = {},
+                join = {},
+                cancelJoin = {},
+                kick = {},
+                ready = {},
+                start = {},
+                settings = {},
+                leave = {},
+            ),
+    )
+}
