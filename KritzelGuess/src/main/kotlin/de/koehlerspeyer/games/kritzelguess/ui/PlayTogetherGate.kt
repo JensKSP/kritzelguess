@@ -9,11 +9,13 @@ import android.app.Activity
 import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -54,7 +56,7 @@ internal fun rememberFeatureGate(feature: GatedFeature, onAllowed: () -> Unit): 
     val repository = remember(context) { PlayTogetherAccessRepository(context) }
     val checker = rememberAgeChecker()
     var access by remember(repository) { mutableStateOf(repository.load()) }
-    var step by rememberSaveable(feature) { mutableStateOf<GateStep?>(null) }
+    var step by rememberSaveable(feature, saver = gateStepSaver) { mutableStateOf<GateStep?>(null) }
     val open by rememberUpdatedState(onAllowed)
     val proceed = {
         step = if (feature == GatedFeature.PLAY_TOGETHER && !repository.isRulesAccepted()) GateStep.RULES else null
@@ -115,7 +117,7 @@ private suspend fun checkActivityAge(
     } else
         checker.check(
             activity,
-            requestSharing = access == PlayTogetherAccess.UNCHECKED && !repository.isGoogleBlocked(),
+            requestSharing = access == PlayTogetherAccess.UNCHECKED || repository.isGoogleBlocked(),
         )
 
 private fun applyAgeDecision(
@@ -132,7 +134,7 @@ private fun applyAgeDecision(
         }
         AgeCheckDecision.MANUAL_AGE -> {
             when {
-                repository.isGoogleBlocked() -> onStep(GateStep.RETRY)
+                repository.isGoogleBlocked() -> onStep(GateStep.VERIFY_PLAY)
                 access == PlayTogetherAccess.ALLOWED -> onAllowed()
                 access == PlayTogetherAccess.UNAVAILABLE -> onStep(GateStep.UNAVAILABLE)
                 else -> onStep(GateStep.AGE_INPUT)
@@ -157,3 +159,18 @@ private fun blockGoogleAccess(repository: PlayTogetherAccessRepository, step: Ga
     repository.saveGoogleBlock(isBlocked = true)
     onStep(step)
 }
+
+// A restored request needs a new tap, rather than relaunching Google's consent UI automatically.
+private val gateStepSaver =
+    Saver<MutableState<GateStep?>, String>(
+        save = { it.value?.name.orEmpty() },
+        restore = { saved ->
+            mutableStateOf(
+                when (saved) {
+                    "" -> null
+                    GateStep.CHECKING.name -> GateStep.RETRY
+                    else -> GateStep.entries.firstOrNull { it.name == saved } ?: GateStep.RETRY
+                },
+            )
+        },
+    )

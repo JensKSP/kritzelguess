@@ -12,25 +12,28 @@ and pass-and-play do not use this gate.
 | Shared band wholly below 16 | Keep the features unavailable |
 | Parent approval pending or declined | Ask for the approval to be checked; no manual override |
 | Mandatory sharing without a usable age signal | Require Google Play verification; no manual override |
-| Optional signal not shared, or SDK unavailable for this installation | Use the saved manual outcome, or ask once for age in years |
-| Transient error or a band spanning the minimum age | Offer retry; no manual override |
+| Optional signal not shared or unavailable after checking requirements, or installation not owned by Google Play | Use the saved manual outcome, or ask once for age in years |
+| Transient error, unknown sharing requirement or a band spanning the minimum age | Offer retry; no manual override |
 
 A previously observed Google block is retained until Google supplies an eligible
 response. An optional or unavailable signal cannot clear it. A fresh Google
 response can update a previous manual denial when age or parent settings change.
+After a Google block, a retry can request sharing again so changed family settings
+can take effect. Without a new eligible signal, Google verification remains required.
 The entry point therefore remains visible; the gate checks access when requested.
 
 Google sharing prompts are requested only when needed. A saved manual answer does
 not repeatedly trigger optional sharing prompts. All feature requests still check
 available Google signals so current parent and verification restrictions take
-precedence. Google and Family Link determine whether age information is shared.
+precedence. Google and Family Link determine whether age information is shared. Restoring an
+interrupted check offers a retry instead of relaunching consent automatically.
 
 ## Stored data and wording
 
 The app stores only the manual eligibility outcome, whether Google blocked access,
 and the one-time rule acceptance. It does not retain birth dates, entered ages,
 Google age bands, age-range sources or install identifiers. The initial manual age
-field is empty, uses a numeric keyboard and does not advertise an unlocking age.
+field is empty, is not saved during recreation, uses a numeric keyboard and does not advertise an unlocking age.
 Checking age through Google Play may require a connection; the game transport
 continues to use the local connection.
 
@@ -51,9 +54,11 @@ with controlled test decisions. They show the app dialogs, not Google's consent 
 - Unit tests cover the age boundary, mandatory verification, parental vetoes,
   ambiguous bands and malformed responses.
 - Device tests use Google's `FakeAgeSignalsManager` to exercise SDK responses,
-  unavailable installations and network errors.
+  unowned installations, unknown requirements, network errors, unexpected task
+  failures and cancellation.
 - UI tests cover numeric fallback, saved rules after state recreation, sharing,
-  changed Google approval and rejection of a manual retry after a Google block.
+  changed Google approval, recovery after a Google block and interruption without
+  automatically repeating a Google request.
 - About-screen tests check the packaged dependency notices and offline privacy.
 
 For live Google/Family Link testing, use an app updated by Google Play or a

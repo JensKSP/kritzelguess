@@ -17,7 +17,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -28,7 +28,7 @@ import de.koehlerspeyer.games.kritzelguess.data.MAX_PLAYER_AGE
 
 @Composable
 internal fun AgeInputDialog(onDismiss: () -> Unit, onConfirm: (Int) -> Unit) {
-    var input by rememberSaveable { mutableStateOf("") }
+    var input by remember { mutableStateOf("") }
     val age = input.toIntOrNull()?.takeIf { it in 0..MAX_PLAYER_AGE }
     AlertDialog(
         onDismissRequest = onDismiss,

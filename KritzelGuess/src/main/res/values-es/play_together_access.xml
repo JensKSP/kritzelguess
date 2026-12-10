@@ -16,7 +16,7 @@ SPDX-License-Identifier: MIT -->
     <string name="age_check_age">Edad en años</string>
     <string name="age_check_status_title">Comprobación de edad</string>
     <string name="age_check_checking">Comprobando tu edad con Google Play…</string>
-    <string name="age_check_verify_play">Confirma tu edad en Play Store y vuelve a intentarlo.</string>
+    <string name="age_check_verify_play">Revisa la verificación de tu edad y los ajustes para compartirla en Google Play o Family Link y vuelve a intentarlo.</string>
     <string name="age_check_parent_approval">Pide a tu madre, padre o tutor que revise la autorización en Google Play.</string>
     <string name="age_check_retry_body">La comprobación de edad no está disponible ahora. Inténtalo más tarde.</string>
     <string name="age_check_retry">Volver a intentar</string>

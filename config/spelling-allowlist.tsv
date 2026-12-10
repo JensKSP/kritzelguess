@@ -232,3 +232,5 @@ sv	HUNSPELL_RULE	you	feature_unavailable_body
 # Google Family Link product name in the age-signal privacy explanation.
 sv	HUNSPELL_RULE	Family	privacy_policy
 sv	HUNSPELL_RULE	Link	privacy_policy
+sv	HUNSPELL_RULE	Family	age_check_verify_play
+sv	HUNSPELL_RULE	Link	age_check_verify_play

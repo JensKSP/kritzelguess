@@ -16,6 +16,7 @@ import com.google.android.play.agesignals.model.AgeSignalsErrorCode
 import com.google.android.play.agesignals.model.AgeSignalsStatus
 import com.google.android.play.agesignals.model.ApplicableAgeFeature
 import com.google.android.play.agesignals.model.SignificantChangeStatus
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.tasks.await
 
 internal fun interface AgeChecker {
@@ -24,6 +25,8 @@ internal fun interface AgeChecker {
 
 /** Requests only the age range and approval status. Install IDs and exact ages are never retained. */
 internal class PlayAgeSignalsChecker(private val manager: AgeSignalsManager) : AgeChecker {
+    // Play tasks may fail with non-SDK exceptions; cancellation must still reach the caller.
+    @Suppress("TooGenericExceptionCaught")
     override suspend fun check(activity: Activity, requestSharing: Boolean): AgeCheckDecision {
         var isSharingRequired: Boolean? = null
         return try {
@@ -36,12 +39,22 @@ internal class PlayAgeSignalsChecker(private val manager: AgeSignalsManager) : A
                 !requestSharing && !isSharingRequired -> AgeCheckDecision.MANUAL_AGE
                 else -> requestConsent(activity = activity, isSharingRequired = isSharingRequired)
             }
-        } catch (error: AgeSignalsException) {
-            if (isSharingRequired != true && error.errorCode in unavailableErrors) {
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            if (canUseManualAge(error = error, isSharingRequired = isSharingRequired)) {
                 AgeCheckDecision.MANUAL_AGE
             } else AgeCheckDecision.RETRY
         }
     }
+
+    private fun canUseManualAge(error: Exception, isSharingRequired: Boolean?): Boolean =
+        when {
+            error !is AgeSignalsException -> false
+            isSharingRequired == true -> false
+            error.errorCode == AgeSignalsErrorCode.APP_NOT_OWNED -> true
+            else -> isSharingRequired == false && error.errorCode in unavailableErrors
+        }
 
     private suspend fun requestConsent(activity: Activity, isSharingRequired: Boolean): AgeCheckDecision {
         val access =
@@ -80,7 +93,6 @@ internal class PlayAgeSignalsChecker(private val manager: AgeSignalsManager) : A
     private companion object {
         val unavailableErrors =
             setOf(
-                AgeSignalsErrorCode.APP_NOT_OWNED,
                 AgeSignalsErrorCode.API_NOT_AVAILABLE,
                 AgeSignalsErrorCode.PLAY_STORE_NOT_FOUND,
                 AgeSignalsErrorCode.PLAY_SERVICES_NOT_FOUND,

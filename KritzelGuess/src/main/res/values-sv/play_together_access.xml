@@ -16,7 +16,7 @@ SPDX-License-Identifier: MIT -->
     <string name="age_check_age">Ålder i år</string>
     <string name="age_check_status_title">Ålderskontroll</string>
     <string name="age_check_checking">Kontrollerar din ålder med Google Play…</string>
-    <string name="age_check_verify_play">Bekräfta din ålder i Google Play och försök sedan igen.</string>
+    <string name="age_check_verify_play">Kontrollera åldersverifieringen och inställningarna för att dela din ålder i Google Play eller Family Link och försök sedan igen.</string>
     <string name="age_check_parent_approval">Be din förälder eller vårdnadshavare kontrollera godkännandet i Google Play.</string>
     <string name="age_check_retry_body">Ålderskontrollen är inte tillgänglig just nu. Försök igen senare.</string>
     <string name="age_check_retry">Försök igen</string>

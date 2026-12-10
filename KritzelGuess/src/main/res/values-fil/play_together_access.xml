@@ -16,7 +16,7 @@ SPDX-License-Identifier: MIT -->
     <string name="age_check_age">Edad</string>
     <string name="age_check_status_title">Pagsusuri ng edad</string>
     <string name="age_check_checking">Sinusuri ang edad mo gamit ang Google Play…</string>
-    <string name="age_check_verify_play">Kumpirmahin ang edad mo sa Play Store, pagkatapos ay subukan muli.</string>
+    <string name="age_check_verify_play">Suriin ang pagkumpirma ng edad at mga setting ng pagbabahagi ng edad sa Google Play o Family Link, pagkatapos ay subukan muli.</string>
     <string name="age_check_parent_approval">Hilingin sa magulang o tagapag-alaga mo na suriin ang pahintulot sa Google Play.</string>
     <string name="age_check_retry_body">Hindi masuri ang edad sa ngayon. Subukan muli mamaya.</string>
     <string name="age_check_retry">Subukan muli</string>

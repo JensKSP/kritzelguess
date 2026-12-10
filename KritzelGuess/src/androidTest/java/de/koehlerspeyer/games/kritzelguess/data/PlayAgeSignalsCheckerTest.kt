@@ -6,9 +6,12 @@
 package de.koehlerspeyer.games.kritzelguess.data
 
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import com.google.android.gms.tasks.Tasks
 import com.google.android.play.agesignals.AgeSignalsAccessResult
 import com.google.android.play.agesignals.AgeSignalsException
+import com.google.android.play.agesignals.AgeSignalsManager
 import com.google.android.play.agesignals.AgeSignalsResult
+import com.google.android.play.agesignals.ApplicableAgeFeaturesRequest
 import com.google.android.play.agesignals.ApplicableAgeFeaturesResult
 import com.google.android.play.agesignals.model.AgeRangeSource
 import com.google.android.play.agesignals.model.AgeSignalsErrorCode
@@ -17,13 +20,23 @@ import com.google.android.play.agesignals.model.ApplicableAgeFeature
 import com.google.android.play.agesignals.model.SignificantChangeStatus
 import com.google.android.play.agesignals.testing.FakeAgeSignalsManager
 import de.koehlerspeyer.games.kritzelguess.MainActivity
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Rule
 import org.junit.Test
 
 class PlayAgeSignalsCheckerTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+
+    private val unavailableErrors =
+        listOf(
+            AgeSignalsErrorCode.API_NOT_AVAILABLE,
+            AgeSignalsErrorCode.PLAY_STORE_NOT_FOUND,
+            AgeSignalsErrorCode.PLAY_SERVICES_NOT_FOUND,
+            AgeSignalsErrorCode.DEVICE_NOT_SUPPORTED,
+        )
 
     @Test
     fun sharedAdultNeedsNoManualAge() {
@@ -75,7 +88,7 @@ class PlayAgeSignalsCheckerTest {
     }
 
     @Test
-    fun unavailableStoreCanFallback() {
+    fun unownedInstallationCanFallback() {
         val manager = manager()
         manager.setNextApplicableAgeFeaturesException(AgeSignalsException(AgeSignalsErrorCode.APP_NOT_OWNED))
         assertEquals(AgeCheckDecision.MANUAL_AGE, check(manager))
@@ -100,6 +113,60 @@ class PlayAgeSignalsCheckerTest {
         assertEquals(AgeCheckDecision.RETRY, check(missing))
     }
 
+    @Test
+    fun unknownRequirementRetries() {
+        unavailableErrors.forEach { code ->
+            val manager = manager()
+            manager.setNextApplicableAgeFeaturesException(AgeSignalsException(code))
+            assertEquals(AgeCheckDecision.RETRY, check(manager))
+        }
+    }
+
+    @Test
+    fun knownOptionalErrorCanFallback() {
+        unavailableErrors.forEach { code ->
+            val manager = manager()
+            manager.setNextAgeSignalsException(AgeSignalsException(code))
+            assertEquals(AgeCheckDecision.MANUAL_AGE, check(manager))
+        }
+    }
+
+    @Test
+    fun unexpectedTaskFailureRetries() {
+        val manager =
+            object : AgeSignalsManager by manager() {
+                override fun getApplicableAgeFeatures(request: ApplicableAgeFeaturesRequest) =
+                    Tasks.forException<ApplicableAgeFeaturesResult>(IllegalStateException("Activity closed"))
+            }
+        assertEquals(AgeCheckDecision.RETRY, check(manager))
+    }
+
+    @Test
+    fun cancellationReachesCaller() {
+        val manager =
+            object : AgeSignalsManager by manager() {
+                override fun getApplicableAgeFeatures(request: ApplicableAgeFeaturesRequest) =
+                    Tasks.forCanceled<ApplicableAgeFeaturesResult>()
+            }
+        assertThrows(CancellationException::class.java) { check(manager) }
+    }
+
+    @Test
+    fun cachedManualSkipsConsent() {
+        val manager = manager()
+        manager.setNextRequestAgeSignalsAccessException(AgeSignalsException(AgeSignalsErrorCode.NETWORK_ERROR))
+        assertEquals(AgeCheckDecision.MANUAL_AGE, check(manager = manager, requestSharing = false))
+        assertEquals(AgeCheckDecision.RETRY, check(manager))
+    }
+
+    @Test
+    fun mandatoryConsentStillRequired() {
+        assertEquals(
+            AgeCheckDecision.VERIFY_WITH_PLAY,
+            check(manager = manager(isRequired = true), requestSharing = false),
+        )
+    }
+
     private fun manager(isRequired: Boolean = false): FakeAgeSignalsManager =
         FakeAgeSignalsManager().apply {
             setNextApplicableAgeFeaturesResult(
@@ -113,7 +180,7 @@ class PlayAgeSignalsCheckerTest {
             )
         }
 
-    private fun check(manager: FakeAgeSignalsManager): AgeCheckDecision = runBlocking {
-        PlayAgeSignalsChecker(manager).check(activity = compose.activity, requestSharing = true)
+    private fun check(manager: AgeSignalsManager, requestSharing: Boolean = true): AgeCheckDecision = runBlocking {
+        PlayAgeSignalsChecker(manager).check(activity = compose.activity, requestSharing = requestSharing)
     }
 }

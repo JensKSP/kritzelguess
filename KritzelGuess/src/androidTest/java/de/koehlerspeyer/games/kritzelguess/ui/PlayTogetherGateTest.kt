@@ -15,6 +15,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -36,7 +37,9 @@ import de.koehlerspeyer.games.kritzelguess.game.RoundOutcome
 import de.koehlerspeyer.games.kritzelguess.game.RoundResult
 import de.koehlerspeyer.games.kritzelguess.ui.theme.KritzelGuessTheme
 import java.io.File
+import kotlinx.coroutines.awaitCancellation
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -173,13 +176,61 @@ class PlayTogetherGateTest {
     @Test
     fun parentBlockPreventsManualRetry() {
         var decision = AgeCheckDecision.PARENT_APPROVAL
-        show(GatedFeature.PLAY_TOGETHER, AgeChecker { _, _ -> decision })
+        val requests = mutableListOf<Boolean>()
+        val repository = PlayTogetherAccessRepository(context)
+        repository.saveAgeCheck(isAllowed = true)
+        show(
+            GatedFeature.PLAY_TOGETHER,
+            AgeChecker { _, sharing ->
+                requests.add(sharing)
+                decision
+            },
+        )
         request()
         compose.onNodeWithTag("age_status_parent_approval").assertIsDisplayed()
         decision = AgeCheckDecision.MANUAL_AGE
         compose.onNodeWithTag("age_check_retry").performClick()
         compose.onNodeWithTag("age_check").assertDoesNotExist()
+        compose.onNodeWithTag("age_status_verify_play").assertIsDisplayed()
+        compose.runOnIdle {
+            assertEquals(0, opened)
+            assertEquals(listOf(false, true), requests)
+        }
+        decision = AgeCheckDecision.ALLOWED
+        compose.onNodeWithTag("age_check_retry").performClick()
+        compose.onNodeWithTag("play_together_rules").assertIsDisplayed()
+        compose.runOnIdle { assertFalse(repository.isGoogleBlocked()) }
+    }
+
+    @Test
+    fun interruptedCheckNeedsNewTap() {
+        var calls = 0
+        show(
+            GatedFeature.SHARING,
+            AgeChecker { _, _ ->
+                calls++
+                awaitCancellation()
+            },
+        )
+        request()
+        compose.onNodeWithTag("age_status_checking").assertIsDisplayed()
+        gateRestoration.emulateSavedInstanceStateRestore()
         compose.onNodeWithTag("age_status_retry").assertIsDisplayed()
+        compose.runOnIdle { assertEquals(1, calls) }
+        compose.onNodeWithTag("age_check_retry").performClick()
+        compose.onNodeWithTag("age_status_checking").assertIsDisplayed()
+        compose.runOnIdle { assertEquals(2, calls) }
+    }
+
+    @Test
+    fun enteredAgeIsNotSaved() {
+        show(GatedFeature.SHARING)
+        request()
+        compose.onNodeWithTag("age_check_age").performTextInput("17")
+        compose.onNodeWithTag("age_check_confirm").assertIsEnabled()
+        gateRestoration.emulateSavedInstanceStateRestore()
+        compose.onNodeWithTag("age_check").assertIsDisplayed()
+        compose.onNodeWithTag("age_check_confirm").assertIsNotEnabled()
         compose.runOnIdle { assertEquals(0, opened) }
     }
 
