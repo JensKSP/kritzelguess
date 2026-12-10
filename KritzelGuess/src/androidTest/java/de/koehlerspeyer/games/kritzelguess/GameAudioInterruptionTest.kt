@@ -171,4 +171,6 @@ private class TestFocus : AudioFocusOwner {
     override fun end() {
         abandoned++
     }
+
+    override fun beginForeground() = Unit
 }

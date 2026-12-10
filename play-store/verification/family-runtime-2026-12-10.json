@@ -124,11 +124,18 @@
     },
     "checkpointIdenticalAfterProcessDeath": true,
     "endGameDeletedCheckpoint": true,
-    "resumedTimer": [
-      "47.6 s"
-    ],
-    "restoredPausedScreenshotTimer": "50.7 s",
-    "timerSampleNote": "The original script sampled resumedTimer after tapping Resume. The paused restored-screen image shows 50.7 s before Resume."
+    "timerObservations": {
+      "beforeResume": {
+        "text": "50.7 s",
+        "source": "Visual inspection of local-process-restored.png while the restored game was paused.",
+        "matchesSavedRemainingMs": 50675
+      },
+      "afterResume": {
+        "text": "47.6 s",
+        "source": "Accessibility dump after tapping Resume, waiting 1.6 seconds and collecting the UI dump.",
+        "originalScriptField": "restoredTimer"
+      }
+    }
   },
   "earlierInterruptedRun": "Discarded; an overlapping play-release test run replaced the same combined QA package. The isolated familyintegration run above is the final result.",
   "physicalDevicesUsed": false,
@@ -238,5 +245,47 @@
       "a3c859cb87d8dfadb9001859905787d7c6916cc0afa7d4b160db999c680b48a8"
     ],
     "scope": "Separate position-specific coverage. Playback behavior is unchanged; the production addition is a read-only position accessor. Earlier 86-case and 12-case runs retain their own source attribution."
+  },
+  "audioFocusFollowUp": {
+    "gitCommit": "4d270578b79424551a5bf4644cd0f1cad21fae60",
+    "workingTreeModified": false,
+    "change": "Idle cleanup, in-game pauses and delayed beep completion preserve permanent focus loss. Only a background-to-foreground transition clears the yielded state.",
+    "jvmTests": 195,
+    "instrumentation": {
+      "device": "emulator-5554 (Android 16/API 36)",
+      "package": "de.koehlerspeyer.games.kritzelguess.focusfix.qa",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "methodsByClass": {
+        "de.koehlerspeyer.games.kritzelguess.GameAudioInterruptionTest": [
+          "permanentFocusNeedsForeground",
+          "transientAudioFocus",
+          "deniedAndBackgroundAudio"
+        ],
+        "de.koehlerspeyer.games.kritzelguess.PermanentAudioFocusTest": [
+          "beepCleanupPreservesYield",
+          "inGamePausePreservesYield",
+          "idleCleanupPreservesYield"
+        ],
+        "de.koehlerspeyer.games.kritzelguess.MusicTest": [
+          "mutedResultDoesNotReplay",
+          "pausedResultPlaysAfterResume",
+          "musicPauseAndSettingStillApply",
+          "musicSettingSurvivesRecreation",
+          "hostLoopFollowsSharedRound",
+          "tracksDecode",
+          "guestCuesWithoutLoop",
+          "defeatCueIsPlayedOnce"
+        ]
+      },
+      "reportSha256": "ec579b0f8fcc15e84d2b896eab2c66e39215448c967426101b5b6631a2754127"
+    },
+    "apkSha256": "8316b1da286d07e3e6f4119d72a60da65b632076ba3cf7d90865c98bd6babef5",
+    "emulatorReleased": true,
+    "globalSettingsChanged": false,
+    "physicalDevicesUsed": false,
+    "earlierEvidence": "The original 86-test run, captures and process-death evidence above retain their original source commits; they were not rerun or relabelled for this audio patch."
   }
 }

@@ -19,7 +19,7 @@ internal interface AudioFocusOwner {
 
     fun end()
 
-    fun resetInterruption() = end()
+    fun beginForeground()
 }
 
 internal enum class FocusChange {
@@ -30,8 +30,8 @@ internal enum class FocusChange {
 
 /**
  * Background music plays only while the game holds audio focus, so starting it pauses other apps' music as Android
- * expects. After permanent focus loss, music stays quiet until a new foreground cycle resets the interruption. Android
- * ducks the loop for short notifications by itself.
+ * expects. When another app takes focus for good, the game yields until the next foreground cycle. Idle cleanup and
+ * in-game pauses release focus without clearing that decision. Android ducks short notifications by itself.
  */
 internal class GameAudioFocus(context: Context, attributes: AudioAttributes, onChange: (FocusChange) -> Unit) :
     AudioFocusOwner {
@@ -60,11 +60,11 @@ internal class GameAudioFocus(context: Context, attributes: AudioAttributes, onC
         return isHeld
     }
 
-    /** Gives focus back while preserving another app's permanent interruption. */
+    /** Gives focus back without overriding another app's permanent interruption. */
     override fun end() = release()
 
-    override fun resetInterruption() {
-        release()
+    /** Only returning from the background starts a new opportunity to acquire focus. */
+    override fun beginForeground() {
         isYielded = false
     }
 

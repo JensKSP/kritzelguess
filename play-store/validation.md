@@ -347,7 +347,10 @@ all nine checkpoint disclosures are retained.
 - A real background process kill on committed source restored the ink, target,
   local session identity, saved time and two guesses. The saved checkpoint bytes
   were identical after relaunch. Resume was explicit; End Game removed the file.
-  The restored UI showed 50.7 seconds before Resume, matching the saved 50,675 ms.
+  The paused restored screenshot showed 50.7 seconds before Resume, matching the
+  saved 50,675 ms. The accessibility reading of 47.6 seconds was collected after
+  tapping Resume, waiting 1.6 seconds and dumping the UI; it is a later measurement,
+  not the restored paused timer. The evidence JSON labels both observations.
 - Fresh real-ONNX captures passed on phone, landscape tablet and portrait tablet
   with paced strokes, full-brush clearance and unchanged result panel bounds.
   Their exact source/APK/image hashes and playback are in `screenshots/captures.json`.
@@ -361,6 +364,16 @@ per-class counts, process-state evidence and capture timing. The
 restored game. These are implementation checks, not a real-player recognition
 study, live Family Link validation or Google SDK/policy approval.
 
+
+Audio follow-up source `4d27057` preserves permanent focus loss through idle
+cleanup, in-game pauses and delayed wrong-guess beep completion. Only a real
+background-to-foreground transition clears that interruption. Full `check`
+passed again (**195 JVM tests**), and **14 affected audio emulator tests** passed
+with no failures/errors/skips, including three new platform-focus regressions.
+This separate run used `.focusfix.qa`; the original 86-test result, screenshots
+and process-death check above remain attributed to their original source. Exact
+source/APK/report hashes and test names are in the evidence JSON. The temporary
+package was removed and the emulator released without changing global settings.
 
 ## Final PR audio integration — 2026-12-10
 
