@@ -238,5 +238,48 @@
     "globalSettingsChanged": false,
     "physicalDevicesUsed": false,
     "earlierEvidence": "The original 86-test run, captures and process-death evidence above retain their original source commits; they were not rerun or relabelled for this audio patch."
+  },
+  "transientFocusFollowUp": {
+    "gitCommit": "bbf2a4170cf8d5255ea4b8d1f2102cdf89654519",
+    "workingTreeModified": false,
+    "change": "Timer updates defer loop creation while transient focus is paused; actual playback resumes after gain. Cues remain silent and pending beep cleanup preserves the interrupted focus request.",
+    "jvmTests": 195,
+    "instrumentation": {
+      "device": "emulator-5554 (Android 16/API 36)",
+      "package": "de.koehlerspeyer.games.kritzelguess.focusfix.qa",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "methodsByClass": {
+        "de.koehlerspeyer.games.kritzelguess.GameAudioInterruptionTest": [
+          "transientBeepResumesMusic",
+          "permanentFocusNeedsForeground",
+          "deniedAndBackgroundAudio",
+          "transientTickResumesMusic"
+        ],
+        "de.koehlerspeyer.games.kritzelguess.PermanentAudioFocusTest": [
+          "beepCleanupPreservesYield",
+          "inGamePausePreservesYield",
+          "idleCleanupPreservesYield"
+        ],
+        "de.koehlerspeyer.games.kritzelguess.MusicTest": [
+          "mutedResultDoesNotReplay",
+          "pausedResultPlaysAfterResume",
+          "musicPauseAndSettingStillApply",
+          "musicSettingSurvivesRecreation",
+          "hostLoopFollowsSharedRound",
+          "tracksDecode",
+          "guestCuesWithoutLoop",
+          "defeatCueIsPlayedOnce"
+        ]
+      },
+      "reportSha256": "94d11261d529a426719666fbf4606aa90f47f72197ee2e42750147f5556768d1"
+    },
+    "apkSha256": "d352cc9d85fed5084c6769694b93adac40721be07a7cd691705649b01d0afcb1",
+    "emulatorReleased": true,
+    "globalSettingsChanged": false,
+    "physicalDevicesUsed": false,
+    "earlierEvidence": "Earlier 86-case and 14-case runs retain their recorded source commits. This 15-case run is separate; actual phone calls and other apps were not exercised."
   }
 }

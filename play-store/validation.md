@@ -373,3 +373,14 @@ This separate run used `.focusfix.qa`; the original 86-test result, screenshots
 and process-death check above remain attributed to their original source. Exact
 source/APK/report hashes and test names are in the evidence JSON. The temporary
 package was removed and the emulator released without changing global settings.
+
+Transient-focus follow-up source `bbf2a41` also passed full `check` (**195 JVM
+tests**) and **15 affected audio emulator tests**, with no failures/errors/skips.
+Real Android focus requests exercise timer updates before transient focus gain,
+with and without pending beep cleanup. The checks verify silence during the
+interruption and actual `MediaPlayer.isPlaying` after gain, plus permanent loss
+followed by no-loop/new-loop updates and delayed beep cleanup. These are platform
+focus tests, not actual phone calls or cross-app trials. This separate run has its
+own source/APK/report hashes in the JSON; earlier evidence keeps its original
+source attribution. The emulator was released with QA packages removed and
+without changing global settings.
