@@ -364,10 +364,12 @@ study, live Family Link validation or Google SDK/policy approval.
 
 ## Final PR audio integration — 2026-12-10
 
-Source `d8799a4` follows the canonical branch merge in `c4f4227`. Expanded platform
-focus tests reproduced two additional failures: a state update during transient
+Source `d1bc0b4` completes the audio fixes from `d8799a4` after the canonical branch
+merge in `c4f4227`. Expanded platform focus tests reproduced two initial failures: a state update during transient
 loss could create a loop that never started on focus gain, and delayed tone/idle
-cleanup could reset permanent loss without a new foreground cycle.
+cleanup could reset permanent loss without a new foreground cycle. A further
+wrong-guess/transient-loss case reproduced idle cleanup abandoning the paused
+request before focus returned; the final fix preserves that request too.
 
 The fix keeps permanent loss through idle cleanup and in-app pauses, resets it
 only on a new foreground cycle, and defers loop/cue creation during transient

@@ -191,7 +191,7 @@
   ],
   "processRestoredImageSha256": "758086245a23052565c56a31da4cebb31f0fdd27a73165735ae640dc03b3196c",
   "postIntegrationAudio": {
-    "sourceCommit": "d8799a4ed1420387d15a1ae8d64399b6a563aa07",
+    "sourceCommit": "d1bc0b46a58a3ab062273b213f5a33fbc3cfb112",
     "combinedMergeCommit": "c4f4227f58b75d64dd60b07d05560cd5e0e0014e",
     "package": "de.koehlerspeyer.games.kritzelguess.pr32final.qa",
     "unitTests": {
@@ -210,10 +210,11 @@
         "de.koehlerspeyer.games.kritzelguess.MusicTest": 9
       }
     },
-    "reproduction": "Expanded transientAudioFocus and permanentFocusNeedsForeground both failed against the pre-fix runtime, then passed after the fix. The former publishes game state during transient loss; the latter waits for delayed tone cleanup, idle updates and in-app pause/resume after permanent loss.",
+    "reproduction": "Expanded transientAudioFocus and permanentFocusNeedsForeground both failed against the pre-fix runtime, then passed after the fix. The former publishes game state during transient loss; the latter waits for delayed tone cleanup, idle updates and in-app pause/resume after permanent loss. A further wrong-guess/transient-loss case failed until idle cleanup preserved the paused focus request; all 12 affected audio tests then passed again.",
     "reportSha256": [
-      "7c15867af21c49f9fc073996747cecfe21108f6b38c5e77f56e64269394ebf51"
+      "5bb24d0e92f3523e4954ac77ff398db81950c4d863428744f335abc450764522"
     ],
-    "scope": "Focused audio verification after integrating the canonical source; the earlier 86-case run and captures retain their original source scope."
+    "scope": "Focused audio verification after integrating the canonical source; the earlier 86-case run and captures retain their original source scope.",
+    "initialAudioFixCommit": "d8799a4ed1420387d15a1ae8d64399b6a563aa07"
   }
 }
