@@ -38,7 +38,8 @@ The target is ages four and older, including parent-controlled nearby play and
 sharing. Preserve the adjacent release-fix chat's local checkpoint disclosure
 when integrating: saved
 interrupted local drawings/history and temporary nearby replays have different
-retention. Integrate the notice with its persistence implementation before release.
+retention. The combined family branch includes the persistence implementation and
+matching notice; verify both on the final release head before publication.
 
 ## Audited processing and recipients
 

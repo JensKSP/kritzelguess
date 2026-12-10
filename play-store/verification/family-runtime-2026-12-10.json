@@ -1,0 +1,191 @@
+{
+  "date": "2026-12-10",
+  "sourceCommit": "3ba081ac4ab13e58851e25212c02283ce0325d8c",
+  "portedRuntimeCommit": "47bdae300db230fa4eab03300ceeaca8dd3d9249",
+  "integrationCommit": "241ab75",
+  "sourceReview": "local checks; external PR review and Google confirmation remain pending",
+  "unitTests": {
+    "tests": 195,
+    "failures": 0,
+    "errors": 0
+  },
+  "emulatorTests": {
+    "tests": 86,
+    "failures": 0,
+    "errors": 0,
+    "package": "de.koehlerspeyer.games.kritzelguess.familyintegration.qa",
+    "classes": {
+      "de.koehlerspeyer.games.kritzelguess.ParentSessionPermissionTest": 2,
+      "de.koehlerspeyer.games.kritzelguess.data.ParentControlsRepositoryTest": 5,
+      "de.koehlerspeyer.games.kritzelguess.data.PlayAgeSignalsCheckerTest": 15,
+      "de.koehlerspeyer.games.kritzelguess.ui.ParentControlsDialogTest": 2,
+      "de.koehlerspeyer.games.kritzelguess.ui.PlayTogetherGateTest": 10,
+      "de.koehlerspeyer.games.kritzelguess.ui.PhoneFitLayoutTest": 1,
+      "de.koehlerspeyer.games.kritzelguess.ui.RoundResultUiTest": 8,
+      "de.koehlerspeyer.games.kritzelguess.ui.TimeScoringFlowTest": 3,
+      "de.koehlerspeyer.games.kritzelguess.ui.AboutScreenTest": 3,
+      "de.koehlerspeyer.games.kritzelguess.MusicTest": 9,
+      "de.koehlerspeyer.games.kritzelguess.GameAudioInterruptionTest": 3,
+      "de.koehlerspeyer.games.kritzelguess.HighScoreAndroidTest": 5,
+      "de.koehlerspeyer.games.kritzelguess.LifecycleDrawingTest": 2,
+      "de.koehlerspeyer.games.kritzelguess.DrawingFlowTest": 2,
+      "de.koehlerspeyer.games.kritzelguess.AnalysisPipelineTest": 1,
+      "de.koehlerspeyer.games.kritzelguess.PrivacyContractTest": 3,
+      "de.koehlerspeyer.games.kritzelguess.MultiplayerFlowTest": 4,
+      "de.koehlerspeyer.games.kritzelguess.FullScreenHistoryTest": 2,
+      "de.koehlerspeyer.games.kritzelguess.ui.GuessFeedbackTest": 2,
+      "de.koehlerspeyer.games.kritzelguess.ui.NetworkRecognitionLayoutTest": 1,
+      "de.koehlerspeyer.games.kritzelguess.RecognitionJourneyTest": 1,
+      "de.koehlerspeyer.games.kritzelguess.SoloAutoAdvanceTest": 2
+    },
+    "reportSha256": "645b43578308f2e699ab7a134d6a205a4568198d4fe9bbc403e9bfdd45d7710a"
+  },
+  "releaseToolTests": {
+    "tests": 18,
+    "failures": 0
+  },
+  "processDeath": {
+    "package": "de.koehlerspeyer.games.kritzelguess.familyintegration.qa",
+    "gitCommit": "3ba081ac4ab13e58851e25212c02283ce0325d8c",
+    "workingTreeModified": false,
+    "apkSha256": "ac7e1646104909ec6f33057860bcf55dcdc1b52509e72383d51e23f168823757",
+    "savedState": {
+      "version": 1,
+      "target": "onion",
+      "phase": 1,
+      "round": 1,
+      "players": [
+        "Player 1"
+      ],
+      "localSessionId": "a7313835-1afd-471f-8fbc-8d99a8d99dc5",
+      "elapsedMs": 9325,
+      "remainingMs": 50675,
+      "guessCount": 2
+    },
+    "targetText": "Onion",
+    "checkpointSha256": "ceeb6e1fe8d8dada4140231b99095191cb2807712d740d868e1e373a6fe9fd72",
+    "oldPid": "19960",
+    "newPid": "20284",
+    "exitMenuTimerBefore": [],
+    "exitMenuTimerAfter": [],
+    "restoredTimer": [
+      "47.6 s"
+    ],
+    "exitMenuTimerVisibleToAccessibility": false,
+    "drawingPlacement": {
+      "canvas": [
+        0,
+        82,
+        1848,
+        1440
+      ],
+      "content": [
+        0,
+        82,
+        1848,
+        1440
+      ],
+      "marginDp": 24,
+      "brushRadiusPx": 15.9140625,
+      "points": [
+        [
+          63.9140625,
+          1376.0859375
+        ],
+        [
+          924.0,
+          145.9140625
+        ],
+        [
+          1784.0859375,
+          1376.0859375
+        ],
+        [
+          63.9140625,
+          1376.0859375
+        ]
+      ],
+      "deliveredPoints": [
+        [
+          64,
+          1376
+        ],
+        [
+          924,
+          146
+        ],
+        [
+          1784,
+          1376
+        ],
+        [
+          64,
+          1376
+        ]
+      ],
+      "verifiedMinimumClearancePx": 48.0859375
+    },
+    "checkpointIdenticalAfterProcessDeath": true,
+    "endGameDeletedCheckpoint": true
+  },
+  "earlierInterruptedRun": "Discarded; an overlapping play-release test run replaced the same combined QA package. The isolated familyintegration run above is the final result.",
+  "physicalDevicesUsed": false,
+  "policyApprovalClaimed": false,
+  "realModelCaptures": [
+    {
+      "profile": "phone",
+      "target": "apron",
+      "elapsedMs": 24952,
+      "playback": {
+        "input": "touchscreen",
+        "strokeByStroke": true,
+        "frameIntervalMs": 16,
+        "penLiftPauseMs": 180,
+        "speedDpPerSecond": 260,
+        "startedStrokes": 52,
+        "completedStrokes": 51,
+        "deliveredFrames": 340,
+        "elapsedMs": 22720,
+        "stopPhase": "Recognized"
+      },
+      "appSha256": "cd0e44accd1abc0b7f01318da17401cbdf5f621ffb2632e1d4f404e956c3ec8c"
+    },
+    {
+      "profile": "tablet",
+      "target": "spoon",
+      "elapsedMs": 6245,
+      "playback": {
+        "input": "touchscreen",
+        "strokeByStroke": true,
+        "frameIntervalMs": 16,
+        "penLiftPauseMs": 180,
+        "speedDpPerSecond": 260,
+        "startedStrokes": 1,
+        "completedStrokes": 1,
+        "deliveredFrames": 104,
+        "elapsedMs": 4239,
+        "stopPhase": "Recognized"
+      },
+      "appSha256": "cd0e44accd1abc0b7f01318da17401cbdf5f621ffb2632e1d4f404e956c3ec8c"
+    },
+    {
+      "profile": "tablet-portrait",
+      "target": "tennis_ball",
+      "elapsedMs": 15496,
+      "playback": {
+        "input": "touchscreen",
+        "strokeByStroke": true,
+        "frameIntervalMs": 16,
+        "penLiftPauseMs": 180,
+        "speedDpPerSecond": 260,
+        "startedStrokes": 6,
+        "completedStrokes": 6,
+        "deliveredFrames": 346,
+        "elapsedMs": 13276,
+        "stopPhase": "Recognized"
+      },
+      "appSha256": "cd0e44accd1abc0b7f01318da17401cbdf5f621ffb2632e1d4f404e956c3ec8c"
+    }
+  ],
+  "processRestoredImageSha256": "758086245a23052565c56a31da4cebb31f0fdd27a73165735ae640dc03b3196c"
+}

@@ -324,3 +324,39 @@ is owned by the maintainer and is not part of this verification.
 - A separate emulator UI check backgrounded the local game and killed its actual
   process. Relaunch restored the game, target, remaining time and guess history.
   The temporary app was removed and the original display profile restored.
+
+
+## Combined family/runtime validation — 2026-12-10
+
+Runtime fixes from `47bdae3` are integrated in `241ab75` on
+`codex/stable-recognition-feedback`. Source `3ba081a` also incorporates current
+main; that merge added only an equivalent test comment, not a behavior change.
+The current ClockHolds/PauseDialogs, parent gates, compact results, paced input,
+immersive gameplay and creation credits remain in place. The ages-4+ wording and
+all nine checkpoint disclosures are retained.
+
+- Full `check`: **195 JVM tests**, formatting, Detekt and Android lint passed.
+- **86 affected emulator tests passed in one complete run**, with no failures or
+  skips, using `.familyintegration.qa` on emulator-5554. This covers parent PINs,
+  Google vetoes, revocation/reopen, all-language phone fit, paused result countdowns,
+  permanent/transient/denied audio focus, completed-score idempotency, lifecycle,
+  shared-device games, actual recognition layout and real-clock auto-advance.
+- An earlier run was interrupted by overlapping instrumentation replacing the same
+  QA package. It is not counted as a pass. The final unique-package run above is
+  the combined result; the adjacent branch's test results are not substituted.
+- A real background process kill on committed source restored the ink, target,
+  local session identity, saved time and two guesses. The saved checkpoint bytes
+  were identical after relaunch. Resume was explicit; End Game removed the file.
+  The restored UI showed 50.7 seconds before Resume, matching the saved 50,675 ms.
+- Fresh real-ONNX captures passed on phone, landscape tablet and portrait tablet
+  with paced strokes, full-brush clearance and unchanged result panel bounds.
+  Their exact source/APK/image hashes and playback are in `screenshots/captures.json`.
+- All-nine translation completeness, supported-language spelling, **18 release-tool
+  tests**, store listing/image validation and diff checks passed. Korean/Filipino
+  have no LanguageTool spelling support. No physical devices were used.
+
+[Machine-readable evidence](verification/family-runtime-2026-12-10.json) records
+per-class counts, process-state evidence and capture timing. The
+[restored-screen image](verification/local-process-restored.png) shows the paused
+restored game. These are implementation checks, not a real-player recognition
+study, live Family Link validation or Google SDK/policy approval.
