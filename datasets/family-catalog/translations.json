@@ -1,0 +1,216 @@
+{
+  "tree": {
+    "values": "Tree",
+    "values-de": "Baum",
+    "values-es": "Árbol",
+    "values-fr": "Arbre",
+    "values-ja": "木",
+    "values-zh": "树",
+    "values-ko": "나무",
+    "values-fil": "Puno",
+    "values-sv": "Träd"
+  },
+  "heart": {
+    "values": "Heart",
+    "values-de": "Herz",
+    "values-es": "Corazón",
+    "values-fr": "Cœur",
+    "values-ja": "ハート",
+    "values-zh": "爱心",
+    "values-ko": "하트",
+    "values-fil": "Puso",
+    "values-sv": "Hjärta"
+  },
+  "chocolate_bar": {
+    "values": "Chocolate bar",
+    "values-de": "Schokoladentafel",
+    "values-es": "Tableta de chocolate",
+    "values-fr": "Tablette de chocolat",
+    "values-ja": "板チョコ",
+    "values-zh": "巧克力块",
+    "values-ko": "초콜릿 바",
+    "values-fil": "Tsokolate",
+    "values-sv": "Chokladkaka"
+  },
+  "blanket": {
+    "values": "Blanket",
+    "values-de": "Decke",
+    "values-es": "Manta",
+    "values-fr": "Couverture",
+    "values-ja": "毛布",
+    "values-zh": "毯子",
+    "values-ko": "담요",
+    "values-fil": "Kumot",
+    "values-sv": "Filt"
+  },
+  "lifebuoy": {
+    "values": "Lifebuoy",
+    "values-de": "Rettungsring",
+    "values-es": "Salvavidas",
+    "values-fr": "Bouée de sauvetage",
+    "values-ja": "救命浮き輪",
+    "values-zh": "救生圈",
+    "values-ko": "구명 튜브",
+    "values-fil": "Salbabida",
+    "values-sv": "Livboj"
+  },
+  "cashew": {
+    "values": "Cashew",
+    "values-de": "Cashewkern",
+    "values-es": "Anacardo",
+    "values-fr": "Noix de cajou",
+    "values-ja": "カシューナッツ",
+    "values-zh": "腰果",
+    "values-ko": "캐슈너트",
+    "values-fil": "Kasoy",
+    "values-sv": "Cashewnöt"
+  },
+  "ketchup": {
+    "values": "Ketchup bottle",
+    "values-de": "Ketchupflasche",
+    "values-es": "Botella de kétchup",
+    "values-fr": "Bouteille de ketchup",
+    "values-ja": "ケチャップのボトル",
+    "values-zh": "番茄酱瓶",
+    "values-ko": "케첩 병",
+    "values-fil": "Bote ng ketchup",
+    "values-sv": "Ketchupflaska"
+  },
+  "trilobite": {
+    "values": "Trilobite fossil",
+    "values-de": "Trilobit",
+    "values-es": "Fósil de trilobite",
+    "values-fr": "Fossile de trilobite",
+    "values-ja": "三葉虫の化石",
+    "values-zh": "三叶虫化石",
+    "values-ko": "삼엽충 화석",
+    "values-fil": "Trilobite fossil",
+    "values-sv": "Trilobit"
+  },
+  "turkey": {
+    "values": "Turkey",
+    "values-de": "Truthahn",
+    "values-es": "Pavo",
+    "values-fr": "Dindon",
+    "values-ja": "シチメンチョウ",
+    "values-zh": "火鸡",
+    "values-ko": "칠면조",
+    "values-fil": "Pabo",
+    "values-sv": "Kalkon"
+  },
+  "sewing_needle": {
+    "values": "Sewing needle",
+    "values-de": "Nähnadel",
+    "values-es": "Aguja de coser",
+    "values-fr": "Aiguille à coudre",
+    "values-ja": "縫い針",
+    "values-zh": "缝衣针",
+    "values-ko": "바느질 바늘",
+    "values-fil": "Karayom",
+    "values-sv": "Synål"
+  },
+  "water_buffalo": {
+    "values": "Water buffalo",
+    "values-de": "Wasserbüffel",
+    "values-es": "Búfalo de agua",
+    "values-fr": "Buffle domestique",
+    "values-ja": "スイギュウ",
+    "values-zh": "水牛",
+    "values-ko": "물소",
+    "values-fil": "Kalabaw",
+    "values-sv": "Vattenbuffel"
+  },
+  "orca": {
+    "values": "Orca",
+    "values-de": "Schwertwal",
+    "values-es": "Orca",
+    "values-fr": "Orque",
+    "values-ja": "シャチ",
+    "values-zh": "虎鲸",
+    "values-ko": "범고래",
+    "values-fil": "Orca",
+    "values-sv": "Späckhuggare"
+  },
+  "mammoth": {
+    "values": "Woolly mammoth",
+    "values-de": "Wollhaarmammut",
+    "values-es": "Mamut lanudo",
+    "values-fr": "Mammouth laineux",
+    "values-ja": "マンモス",
+    "values-zh": "猛犸象",
+    "values-ko": "매머드",
+    "values-fil": "Mammoth",
+    "values-sv": "Ullhårig mammut"
+  },
+  "oil_pump": {
+    "values": "Oil pump jack",
+    "values-de": "Ölförderpumpe",
+    "values-es": "Bomba extractora de petróleo",
+    "values-fr": "Chevalet de pompage",
+    "values-ja": "石油採掘ポンプ",
+    "values-zh": "抽油机",
+    "values-ko": "석유 펌프",
+    "values-fil": "Bomba ng langis",
+    "values-sv": "Oljepump"
+  },
+  "drum_kit": {
+    "values": "Drum kit",
+    "values-de": "Schlagzeug",
+    "values-es": "Batería musical",
+    "values-fr": "Batterie de musique",
+    "values-ja": "ドラムセット",
+    "values-zh": "架子鼓",
+    "values-ko": "드럼 세트",
+    "values-fil": "Drum set",
+    "values-sv": "Trumset"
+  },
+  "microchip": {
+    "values": "Microchip",
+    "values-de": "Mikrochip",
+    "values-es": "Microchip",
+    "values-fr": "Puce électronique",
+    "values-ja": "マイクロチップ",
+    "values-zh": "芯片",
+    "values-ko": "마이크로칩",
+    "values-fil": "Microchip",
+    "values-sv": "Mikrochipp"
+  },
+  "japanese_castle": {
+    "values": "Japanese castle",
+    "values-de": "Japanische Burg",
+    "values-es": "Castillo japonés",
+    "values-fr": "Château japonais",
+    "values-ja": "日本の城",
+    "values-zh": "日本城堡",
+    "values-ko": "일본 성",
+    "values-fil": "Kastilyong Hapones",
+    "values-sv": "Japanskt slott"
+  },
+  "pterodactylus": {
+    "values": "Pterodactyl",
+    "values-de": "Flugsaurier",
+    "values-es": "Pterodáctilo",
+    "values-fr": "Ptérodactyle",
+    "values-ja": "翼竜",
+    "values-zh": "翼手龙",
+    "values-ko": "프테로닥틸루스",
+    "values-fil": "Pterodactyl",
+    "values-sv": "Flygödla"
+  },
+  "tower_bridge": {
+    "values": "Tower Bridge",
+    "values-de": "Tower Bridge",
+    "values-es": "Puente de la Torre",
+    "values-fr": "Tower Bridge",
+    "values-ja": "タワーブリッジ",
+    "values-zh": "伦敦塔桥",
+    "values-ko": "타워 브리지",
+    "values-fil": "Tower Bridge",
+    "values-sv": "Tower Bridge"
+  },
+  "drum": {
+    "values-es": "Tambor",
+    "values-fr": "Tambour",
+    "values-zh": "鼓"
+  }
+}

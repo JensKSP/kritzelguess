@@ -4,7 +4,7 @@
     <item>Sun</item><item>Apple</item><item>Cat</item><item>Eye</item>
     <item>Hat</item><item>Cup</item><item>Chair</item><item>Key</item>
     <item>Car</item><item>House</item><item>Umbrella</item><item>Angel</item>
-    <item>Fish</item><item>Ear</item><item>Shorts</item><item>Wine glass</item>
+    <item>Fish</item><item>Ear</item><item>Shorts</item><item>Tree</item>
     <item>Alarm clock</item><item>Wheel</item><item>Bus</item><item>Watering can</item>
     <item>Fence</item><item>Dog</item><item>Beanie</item><item>Plate</item>
     <item>Table</item><item>Scissors</item><item>Gift</item><item>Bicycle</item>
@@ -31,14 +31,14 @@
     <item>Bowtie</item><item>Lightning</item><item>Lollipop</item><item>Worm</item>
     <item>Finger</item><item>Vase</item><item>Snowflake</item><item>Grapes</item>
     <item>Hedgehog</item><item>Mountain</item><item>Wrapped candy</item><item>Leg</item>
-    <item>Skull</item><item>Cookie</item><item>Carrot</item><item>Pretzel</item>
+    <item>Heart</item><item>Cookie</item><item>Carrot</item><item>Pretzel</item>
     <item>Onion</item><item>Layer cake</item><item>Cow</item><item>Pineapple</item>
     <item>Couch</item><item>Television</item><item>School satchel</item><item>Dress</item>
     <item>Motorcycle</item><item>Windmill</item><item>Soccer ball</item><item>Guitar</item>
-    <item>Robot</item><item>Beer stein</item><item>Basketball</item><item>Fire hydrant</item>
+    <item>Robot</item><item>Chocolate bar</item><item>Basketball</item><item>Fire hydrant</item>
     <item>Sword</item><item>Hamburger</item><item>Oven</item><item>Pliers</item>
     <item>Telephone</item><item>Jacket</item><item>Steam locomotive</item><item>Basketball hoop</item>
-    <item>Violin</item><item>Telescope</item><item>Ghost</item><item>Lederhosen</item>
+    <item>Violin</item><item>Telescope</item><item>Blanket</item><item>Lederhosen</item>
     <item>Helmet</item><item>Campfire</item><item>Dolphin</item><item>Blackberry</item>
     <item>Electric kettle</item><item>Bench</item><item>Saw</item><item>Laptop</item>
     <item>Coat</item><item>Skyscraper</item><item>Tennis racket</item><item>Cello</item>
@@ -63,7 +63,7 @@
     <item>Alpine hut</item><item>Monkey</item><item>Cooking pot</item><item>Floor lamp</item>
     <item>Pruning shears</item><item>Loudspeaker</item><item>Hole punch</item><item>Tractor</item>
     <item>Roller skates</item><item>Clarinet</item><item>Syringe</item><item>UFO</item>
-    <item>Beer garden bench</item><item>Sheep</item><item>Colander</item><item>Fireplace</item>
+    <item>Lifebuoy</item><item>Sheep</item><item>Colander</item><item>Fireplace</item>
     <item>Garden hose</item><item>Radio</item><item>Passport</item><item>Handbag</item>
     <item>Parachute</item><item>Transverse flute</item><item>Adhesive bandage</item><item>Dinosaur</item>
     <item>Barrel</item><item>Giraffe</item><item>Corkscrew</item><item>Sink</item>
@@ -91,7 +91,7 @@
     <item>Panda</item><item>Owl</item><item>Raccoon</item><item>Ostrich</item>
     <item>Fern</item><item>Wild boar</item><item>Pine cone</item><item>Squirrel</item>
     <item>Acorn</item><item>Fox</item><item>Cactus</item><item>Elephant</item>
-    <item>Skeleton</item><item>Sailboat</item><item>Castle</item><item>Blender</item>
+    <item>Trilobite fossil</item><item>Sailboat</item><item>Castle</item><item>Blender</item>
     <item>Wrench</item><item>Table tennis table</item><item>Double bass</item><item>Baseball bat</item>
     <item>Chandelier</item><item>Artichoke</item><item>Dungarees</item><item>Armor</item>
     <item>Hair dryer</item><item>Record player</item><item>Centaur</item><item>Schuhplattler dancer</item>
@@ -109,7 +109,7 @@
     <item>Phoenix</item><item>Carnival mask</item><item>Palm tree</item><item>Centipede</item>
     <item>Garbage truck</item><item>Circus tent</item><item>Egg cup</item><item>Squash racket</item>
     <item>Jack-in-the-box</item><item>Rocking chair</item><item>Waffle</item><item>Nail clipper</item>
-    <item>Cassette recorder</item><item>Pegasus</item><item>Krampus</item><item>Badger</item>
+    <item>Cassette recorder</item><item>Pegasus</item><item>Turkey</item><item>Badger</item>
     <item>Handcar</item><item>Viaduct</item><item>Potato ricer</item><item>Leaf blower</item>
     <item>Lacrosse stick</item><item>Wind up mouse</item><item>Office chair</item><item>Eyelash curler</item>
     <item>Salute cannon</item><item>Clover</item><item>Bird cage</item><item>Hot air balloon</item>
@@ -127,16 +127,16 @@
     <item>Processional banner</item><item>Climbing harness</item><item>Glacier</item><item>Ladybug</item>
     <item>Chicken coop</item><item>Protractor</item><item>Bagpipes</item><item>Dollhouse</item>
     <item>Chef hat</item><item>Soap dispenser</item><item>Film projector</item><item>Yeti</item>
-    <item>Beer wagon</item><item>Cave</item><item>Anchor</item><item>Hose reel cart</item>
+    <item>Sewing needle</item><item>Cave</item><item>Anchor</item><item>Hose reel cart</item>
     <item>Harmonica</item><item>Marble run</item><item>Toilet plunger</item><item>Newtons cradle</item>
-    <item>Beer tent entrance</item><item>Walrus</item><item>Carriage</item><item>Treble clef</item>
+    <item>Water buffalo</item><item>Walrus</item><item>Carriage</item><item>Treble clef</item>
     <item>Salad spinner</item><item>Pan flute</item><item>Rubik’s Cube</item><item>Folding screen</item>
-    <item>Cream puff</item><item>Sombrero</item><item>Toothpaste</item><item>Zombie</item>
+    <item>Cream puff</item><item>Sombrero</item><item>Toothpaste</item><item>Orca</item>
     <item>Water lily</item><item>Shopping cart</item><item>Egg slicer</item><item>Compost bin</item>
     <item>Ocarina</item><item>Coat rack</item><item>Dropper</item><item>Oscilloscope</item>
-    <item>Vampire</item><item>Beer tap</item><item>Beach</item><item>Otter</item>
+    <item>Woolly mammoth</item><item>Oil pump jack</item><item>Beach</item><item>Otter</item>
     <item>Boules balls</item><item>Bassoon</item><item>Shape sorter</item><item>Shoe rack</item>
-    <item>Earmuffs</item><item>Blood pressure monitor</item><item>Video projector</item><item>Beer coaster</item>
+    <item>Earmuffs</item><item>Blood pressure monitor</item><item>Video projector</item><item>Drum kit</item>
     <item>Camping stove</item><item>Aquarium</item><item>Hydrofoil</item><item>Rain barrel</item>
     <item>Frisbee</item><item>Bubble wand bottle</item><item>Umbrella stand</item><item>Sleep mask</item>
     <item>Dental braces</item><item>Thermos</item><item>Rock arch</item><item>Vulture</item>
@@ -198,8 +198,8 @@
     <item>Puffin</item><item>Gecko</item><item>Seagull</item><item>The Eiffel Tower</item>
     <item>The Great Wall of China</item><item>The Mona Lisa</item><item>Baseball</item><item>Computer</item>
     <item>Diamond</item><item>Hockey puck</item><item>Pool</item><item>Rifle</item>
-    <item>Stereo</item><item>Stitches</item><item>Stop sign</item><item>Streetlight</item>
-    <item>Waterslide</item><item>Bavarian hat</item><item>Wheat beer glass</item><item>Bavarian ceramic mug</item>
+    <item>Stereo</item><item>Microchip</item><item>Stop sign</item><item>Streetlight</item>
+    <item>Waterslide</item><item>Bavarian hat</item><item>Cashew</item><item>Bavarian ceramic mug</item>
     <item>Weather house</item><item>Almond</item><item>Apron</item><item>Bone</item>
     <item>Bookmark</item><item>Bowling ball</item><item>Button</item><item>Candy cane</item>
     <item>Caterpillar</item><item>Chopsticks</item><item>Clothespin</item><item>Coin</item>
@@ -209,7 +209,7 @@
     <item>Beehive</item><item>Bell</item><item>Bouquet</item><item>Briefcase</item>
     <item>Buckle</item><item>Camper</item><item>Cash register</item><item>Celery</item>
     <item>Cereal</item><item>Chick</item><item>Clipboard</item><item>Clothesline</item>
-    <item>Coffee pot</item><item>Coffin</item><item>Corset</item><item>Credit card</item>
+    <item>Coffee pot</item><item>Ketchup bottle</item><item>Corset</item><item>Credit card</item>
     <item>Diaper</item><item>Doll</item><item>Drawer</item><item>Easel</item>
     <item>Fingerprint</item><item>Fishing pole</item><item>Football helmet</item><item>Funnel</item>
     <item>Gate</item><item>Goldfish</item><item>Guinea pig</item><item>Hairbrush</item>
@@ -220,7 +220,7 @@
     <item>Plum</item><item>Rat</item><item>Sandal</item><item>Shopping basket</item>
     <item>Stool</item><item>Stopwatch</item><item>Tiara</item><item>Walnut</item>
     <item>Wasp</item><item>Whistle</item><item>Wing</item><item>Yogurt</item>
-    <item>Antenna</item><item>Bra</item><item>Casserole</item><item>Champagne</item>
+    <item>Antenna</item><item>Bra</item><item>Casserole</item><item>Japanese castle</item>
     <item>Cheetah</item><item>Chipmunk</item><item>Cornucopia</item><item>Ferret</item>
     <item>Filing cabinet</item><item>Freezer</item><item>Furnace</item><item>Gargoyle</item>
     <item>Gas mask</item><item>Goggles</item><item>Hairspray</item><item>Hot chocolate</item>
@@ -229,8 +229,8 @@
     <item>Origami</item><item>Pecan</item><item>Pendulum</item><item>Periscope</item>
     <item>Pigeon</item><item>Pocket watch</item><item>Polar bear</item><item>Polo shirt</item>
     <item>Prism</item><item>Raft</item><item>Ram</item><item>Reindeer</item>
-    <item>Saddle</item><item>Sarcophagus</item><item>Scallop</item><item>Scalpel</item>
-    <item>Scoreboard</item><item>Slot machine</item><item>Speedometer</item><item>Spool</item>
+    <item>Saddle</item><item>Pterodactyl</item><item>Scallop</item><item>Scalpel</item>
+    <item>Scoreboard</item><item>Tower Bridge</item><item>Speedometer</item><item>Spool</item>
     <item>Squid</item><item>Stomach</item><item>Subway</item><item>Taxi</item>
     <item>Toad</item><item>Toolbox</item><item>Towel rack</item><item>Treadmill</item>
     <item>Trident</item><item>Vending machine</item><item>Videocassette</item><item>Volleyball</item>

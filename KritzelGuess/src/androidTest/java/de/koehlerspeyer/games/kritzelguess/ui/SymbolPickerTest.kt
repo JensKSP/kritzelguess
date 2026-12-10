@@ -5,6 +5,7 @@
  */
 package de.koehlerspeyer.games.kritzelguess.ui
 
+import android.graphics.Bitmap
 import androidx.activity.compose.setContent
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -13,12 +14,14 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.test.platform.app.InstrumentationRegistry
 import de.koehlerspeyer.games.kritzelguess.MainActivity
 import de.koehlerspeyer.games.kritzelguess.multiplayer.LobbyPlayer
 import de.koehlerspeyer.games.kritzelguess.multiplayer.LobbyRole
 import de.koehlerspeyer.games.kritzelguess.multiplayer.MultiplayerLobbyState
 import de.koehlerspeyer.games.kritzelguess.multiplayer.PlayerSymbol
 import de.koehlerspeyer.games.kritzelguess.ui.theme.KritzelGuessTheme
+import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -47,6 +50,13 @@ class SymbolPickerTest {
         compose.onNodeWithTag("symbol_heart").assertIsNotEnabled().assertIsNotSelected()
         compose.onNodeWithTag("symbol_heart").performClick()
         compose.onNodeWithTag("symbol_maypole").assertIsEnabled().performClick()
-        assertEquals(listOf(PlayerSymbol.MAYPOLE), picks)
+        compose.onNodeWithTag("symbol_tree").assertIsEnabled().performClick()
+        compose.onNodeWithTag("symbol_chocolate").assertIsEnabled().performClick()
+        assertEquals(listOf(PlayerSymbol.MAYPOLE, PlayerSymbol.TREE, PlayerSymbol.CHOCOLATE), picks)
+        compose.waitForIdle()
+        val image = requireNotNull(InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot())
+        File(compose.activity.getExternalFilesDir(null), "family-symbols.png").outputStream().use { output ->
+            image.compress(Bitmap.CompressFormat.PNG, 100, output)
+        }
     }
 }

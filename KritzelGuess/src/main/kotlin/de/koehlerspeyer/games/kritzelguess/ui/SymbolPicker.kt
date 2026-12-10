@@ -111,9 +111,9 @@ internal fun symbolName(symbol: PlayerSymbol): String =
     stringResource(
         when (symbol) {
             PlayerSymbol.HAT -> R.string.mp_symbol_hat
-            PlayerSymbol.TAP -> R.string.mp_symbol_tap
+            PlayerSymbol.TREE -> R.string.mp_symbol_tree
             PlayerSymbol.PRETZEL -> R.string.mp_symbol_pretzel
-            PlayerSymbol.MUG -> R.string.mp_symbol_mug
+            PlayerSymbol.CHOCOLATE -> R.string.mp_symbol_chocolate
             PlayerSymbol.HEART -> R.string.mp_symbol_heart
             PlayerSymbol.EDELWEISS -> R.string.mp_symbol_edelweiss
             PlayerSymbol.STAG -> R.string.mp_symbol_stag

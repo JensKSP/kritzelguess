@@ -74,9 +74,11 @@ Answer the IARC questionnaire from the actual content:
 - Multiplayer includes encrypted nearby sharing of player-created drawing replays,
   nicknames and match results. There is no public online feed or matchmaking backend.
   Answer interaction and user-content questions from this actual behavior.
-- The 950-object catalogue includes prompts such as **ice axe, knife,
-  rifle, sword, skull, syringe, beer stein and wine glass**. Read the questions about
-  weapons, alcohol and disturbing content carefully; do not blindly answer every item "No".
+- The 950-object catalogue retains prompts such as **ice axe, knife,
+  rifle, sword and syringe**. Recognition bundle 2.0.0 replaces the explicit alcohol,
+  death/horror, sutured-wound and slot-machine entries. The beer player symbols are
+  replaced too. Read the questions about weapons and disturbing content carefully;
+  do not blindly answer every item "No".
 - There are no instructions encouraging violence, alcohol consumption or drug use.
 - Google/IARC determines the resulting age rating. Do not promise PEGI 3 or ESRB Everyone.
 - The app classifies sketches; it does not generate open-ended text, imagery or conversation.

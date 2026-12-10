@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "bundle_version": "2.0.0",
+  "encoder": {
+    "name": "ViTamin-S",
+    "revision": "a33161305bb0c4154173fdb306de6a224440f616",
+    "precision": "float32",
+    "input": {
+      "name": "pixel_values",
+      "shape": [
+        1,
+        3,
+        224,
+        224
+      ]
+    },
+    "output_features": 384
+  },
+  "catalog_revision": "family-1",
+  "preprocessing_revision": "sketch-ink-v1",
+  "candidate_count": 950,
+  "difficulty_counts": {
+    "easy": 150,
+    "medium": 300,
+    "hard": 500
+  },
+  "sha256": {
+    "vision.onnx": "8fa56cf03648b938a3b97006edf3d74d5d5725191333b7ee3910d80318d30fc0",
+    "text-vectors.bin": "784e676c6fda0339ccd14b27746ff7722dcfed8910453a0818623c160d8e0d69",
+    "ids.txt": "1205d838845e6b2900c6e741c28995e3feccea92b4fc29a6feebc90e4be4a380",
+    "easy.txt": "64e2a1c70bdd5b23ad33b5c59bec64baec1fc200b39c1cac45027a93f2872998",
+    "medium.txt": "08f2e3e7af87e1cf89719e200846a8b911237123520c6f9d4140a87bea220438",
+    "hard.txt": "af49ccdc7f3b7470f93aec9c949698669ae6774ef8d2cace91dd8e0b1e831967"
+  }
+}

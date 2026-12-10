@@ -16,7 +16,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
-// Light: a drawing pad on a Bavarian beer-garden table. Dark: chalk on the school slate.
+// Light: a drawing pad on a Bavarian picnic table. Dark: chalk on the school slate.
 private val LightColors =
     lightColorScheme(
         primary = Color(0xFF0B62AD),

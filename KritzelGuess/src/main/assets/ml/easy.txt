@@ -13,7 +13,7 @@ angel
 fish
 ear
 shorts
-wine_glass
+tree
 alarm_clock
 wheel
 bus
@@ -118,7 +118,7 @@ hedgehog
 mountain
 wrapped_candy
 leg
-skull
+heart
 cookie
 carrot
 pretzel

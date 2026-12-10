@@ -103,9 +103,9 @@
     <string name="mp_symbol_change">更换标志</string>
     <string name="mp_symbol_taken">%1$s（%2$s 已选用）</string>
     <string name="mp_symbol_hat">传统帽子</string>
-    <string name="mp_symbol_tap">啤酒龙头</string>
+    <string name="mp_symbol_tree">树</string>
     <string name="mp_symbol_pretzel">椒盐卷饼</string>
-    <string name="mp_symbol_mug">啤酒杯</string>
+    <string name="mp_symbol_chocolate">巧克力块</string>
     <string name="mp_symbol_heart">姜饼心</string>
     <string name="mp_symbol_edelweiss">雪绒花</string>
     <string name="mp_symbol_stag">雄鹿</string>

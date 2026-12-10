@@ -4,7 +4,7 @@
     <item>太陽</item><item>リンゴ</item><item>ネコ</item><item>目</item>
     <item>帽子</item><item>コップ</item><item>いす</item><item>鍵</item>
     <item>車</item><item>家</item><item>傘</item><item>天使</item>
-    <item>魚</item><item>耳</item><item>短パン</item><item>ワイングラス</item>
+    <item>魚</item><item>耳</item><item>短パン</item><item>木</item>
     <item>目覚まし時計</item><item>車輪</item><item>バス</item><item>じょうろ</item>
     <item>柵</item><item>イヌ</item><item>ニット帽</item><item>皿</item>
     <item>テーブル</item><item>はさみ</item><item>プレゼント</item><item>自転車</item>
@@ -31,14 +31,14 @@
     <item>蝶ネクタイ</item><item>稲妻</item><item>棒付きキャンディー</item><item>ミミズ</item>
     <item>指</item><item>花瓶</item><item>雪の結晶</item><item>ブドウ</item>
     <item>ハリネズミ</item><item>山</item><item>包み紙入りのあめ</item><item>脚</item>
-    <item>頭蓋骨</item><item>クッキー</item><item>ニンジン</item><item>プレッツェル</item>
+    <item>ハート</item><item>クッキー</item><item>ニンジン</item><item>プレッツェル</item>
     <item>タマネギ</item><item>誕生日ケーキ</item><item>ウシ</item><item>パイナップル</item>
     <item>ソファー</item><item>テレビ</item><item>通学かばん</item><item>ワンピース</item>
     <item>オートバイ</item><item>風車</item><item>サッカーボール</item><item>ギター</item>
-    <item>ロボット</item><item>ビールの大ジョッキ</item><item>バスケットボール</item><item>消火栓</item>
+    <item>ロボット</item><item>板チョコ</item><item>バスケットボール</item><item>消火栓</item>
     <item>剣</item><item>ハンバーガー</item><item>オーブン</item><item>ペンチ</item>
     <item>電話</item><item>ジャケット</item><item>電車</item><item>バスケットゴール</item>
-    <item>バイオリン</item><item>望遠鏡</item><item>おばけ</item><item>バイエルンの革半ズボン</item>
+    <item>バイオリン</item><item>望遠鏡</item><item>毛布</item><item>バイエルンの革半ズボン</item>
     <item>ヘルメット</item><item>たき火</item><item>イルカ</item><item>ブラックベリー</item>
     <item>電気ケトル</item><item>ベンチ</item><item>のこぎり</item><item>ノートパソコン</item>
     <item>コート</item><item>超高層ビル</item><item>テニスラケット</item><item>チェロ</item>
@@ -63,7 +63,7 @@
     <item>アルプスの山小屋</item><item>サル</item><item>鍋</item><item>フロアランプ</item>
     <item>剪定ばさみ</item><item>スピーカー</item><item>穴あけパンチ</item><item>トラクター</item>
     <item>ローラースケート</item><item>クラリネット</item><item>注射器</item><item>空飛ぶ円盤</item>
-    <item>ビアガーデンの長椅子</item><item>ヒツジ</item><item>ざる</item><item>暖炉</item>
+    <item>救命浮き輪</item><item>ヒツジ</item><item>ざる</item><item>暖炉</item>
     <item>庭用ホース</item><item>ラジオ</item><item>パスポート</item><item>ハンドバッグ</item>
     <item>パラシュート</item><item>フルート</item><item>ばんそうこう</item><item>恐竜</item>
     <item>樽</item><item>キリン</item><item>コルク抜き</item><item>洗面台</item>
@@ -91,7 +91,7 @@
     <item>パンダ</item><item>フクロウ</item><item>アライグマ</item><item>ダチョウ</item>
     <item>シダ</item><item>イノシシ</item><item>松ぼっくり</item><item>リス</item>
     <item>どんぐり</item><item>キツネ</item><item>サボテン</item><item>ゾウ</item>
-    <item>骸骨</item><item>ヨット</item><item>城</item><item>ミキサー</item>
+    <item>三葉虫の化石</item><item>ヨット</item><item>城</item><item>ミキサー</item>
     <item>レンチ</item><item>卓球台</item><item>コントラバス</item><item>野球のバット</item>
     <item>シャンデリア</item><item>アーティチョーク</item><item>オーバーオール</item><item>よろい</item>
     <item>ヘアドライヤー</item><item>レコードプレーヤー</item><item>ケンタウロス</item><item>シュープラットラーの踊り手</item>
@@ -109,7 +109,7 @@
     <item>フェニックス</item><item>カーニバルの仮面</item><item>ヤシの木</item><item>ムカデ</item>
     <item>ごみ収集車</item><item>サーカスのテント</item><item>エッグスタンド</item><item>スカッシュのラケット</item>
     <item>びっくり箱</item><item>ロッキングチェア</item><item>ワッフル</item><item>爪切り</item>
-    <item>カセットレコーダー</item><item>ペガサス</item><item>クランプス</item><item>アナグマ</item>
+    <item>カセットレコーダー</item><item>ペガサス</item><item>シチメンチョウ</item><item>アナグマ</item>
     <item>手こぎトロッコ</item><item>高架橋</item><item>ポテトライサー</item><item>落ち葉用ブロワー</item>
     <item>ラクロスのスティック</item><item>ぜんまいのネズミ</item><item>オフィスチェア</item><item>ビューラー</item>
     <item>祝砲用の大砲</item><item>クローバー</item><item>鳥かご</item><item>熱気球</item>
@@ -127,16 +127,16 @@
     <item>行列用の旗</item><item>クライミングハーネス</item><item>氷河</item><item>テントウムシ</item>
     <item>鶏小屋</item><item>分度器</item><item>バグパイプ</item><item>ドールハウス</item>
     <item>コック帽</item><item>ソープディスペンサー</item><item>映写機</item><item>イエティ</item>
-    <item>ビール樽を運ぶ馬車</item><item>洞窟</item><item>いかり</item><item>ホースリールカート</item>
+    <item>縫い針</item><item>洞窟</item><item>いかり</item><item>ホースリールカート</item>
     <item>ハーモニカ</item><item>ビー玉転がし</item><item>ラバーカップ</item><item>ニュートンのゆりかご</item>
-    <item>ビールテントの入り口</item><item>セイウチ</item><item>馬車</item><item>ト音記号</item>
+    <item>スイギュウ</item><item>セイウチ</item><item>馬車</item><item>ト音記号</item>
     <item>サラダスピナー</item><item>パンフルート</item><item>ルービックキューブ</item><item>びょうぶ</item>
-    <item>シュークリーム</item><item>ソンブレロ</item><item>歯磨き粉</item><item>ゾンビ</item>
+    <item>シュークリーム</item><item>ソンブレロ</item><item>歯磨き粉</item><item>シャチ</item>
     <item>スイレン</item><item>ショッピングカート</item><item>卵スライサー</item><item>コンポスト容器</item>
     <item>オカリナ</item><item>コート掛け</item><item>スポイト</item><item>オシロスコープ</item>
-    <item>吸血鬼</item><item>ビールサーバーの注ぎ口</item><item>砂浜</item><item>カワウソ</item>
+    <item>マンモス</item><item>石油採掘ポンプ</item><item>砂浜</item><item>カワウソ</item>
     <item>ペタンクの球</item><item>ファゴット</item><item>型はめパズル</item><item>靴棚</item>
-    <item>耳当て</item><item>血圧計</item><item>プロジェクター</item><item>ビールのコースター</item>
+    <item>耳当て</item><item>血圧計</item><item>プロジェクター</item><item>ドラムセット</item>
     <item>キャンプ用コンロ</item><item>水槽</item><item>水中翼船</item><item>雨水タンク</item>
     <item>フリスビー</item><item>シャボン玉のボトル</item><item>傘立て</item><item>アイマスク</item>
     <item>歯列矯正装置</item><item>魔法瓶</item><item>岩のアーチ</item><item>ハゲワシ</item>
@@ -198,8 +198,8 @@
     <item>ツノメドリ</item><item>ヤモリ</item><item>カモメ</item><item>エッフェル塔</item>
     <item>万里の長城</item><item>モナ・リザ</item><item>野球ボール</item><item>デスクトップパソコン</item>
     <item>ダイヤモンド</item><item>アイスホッケーのパック</item><item>プール</item><item>ライフル</item>
-    <item>ステレオコンポ</item><item>傷の縫い目</item><item>一時停止の標識</item><item>街灯</item>
-    <item>ウォータースライダー</item><item>バイエルンの民族帽</item><item>グラスに入った白ビール</item><item>バイエルンのマグカップ</item>
+    <item>ステレオコンポ</item><item>マイクロチップ</item><item>一時停止の標識</item><item>街灯</item>
+    <item>ウォータースライダー</item><item>バイエルンの民族帽</item><item>カシューナッツ</item><item>バイエルンのマグカップ</item>
     <item>天気予報のからくり小屋</item><item>アーモンド</item><item>エプロン</item><item>骨</item>
     <item>しおり</item><item>ボウリングの球</item><item>ボタン</item><item>つえ形のキャンディー</item>
     <item>イモムシ</item><item>箸</item><item>洗濯ばさみ</item><item>硬貨</item>
@@ -209,7 +209,7 @@
     <item>ミツバチの巣箱</item><item>鐘</item><item>花束</item><item>書類かばん</item>
     <item>バックル</item><item>キャンピングカー</item><item>レジ</item><item>セロリ</item>
     <item>朝食用シリアル</item><item>ひよこ</item><item>クリップボード</item><item>物干しロープ</item>
-    <item>コーヒーポット</item><item>棺</item><item>コルセット</item><item>クレジットカード</item>
+    <item>コーヒーポット</item><item>ケチャップのボトル</item><item>コルセット</item><item>クレジットカード</item>
     <item>おむつ</item><item>人形</item><item>引き出し</item><item>イーゼル</item>
     <item>指紋</item><item>釣りざお</item><item>アメフトのヘルメット</item><item>じょうご</item>
     <item>門</item><item>金魚</item><item>モルモット</item><item>ヘアブラシ</item>
@@ -220,7 +220,7 @@
     <item>スモモ</item><item>ドブネズミ</item><item>サンダル</item><item>買い物かご</item>
     <item>スツール</item><item>ストップウォッチ</item><item>ティアラ</item><item>クルミ</item>
     <item>スズメバチ</item><item>ホイッスル</item><item>翼</item><item>ヨーグルトのカップ</item>
-    <item>アンテナ</item><item>ブラジャー</item><item>グラタン皿</item><item>シャンパン</item>
+    <item>アンテナ</item><item>ブラジャー</item><item>グラタン皿</item><item>日本の城</item>
     <item>チーター</item><item>シマリス</item><item>豊穣の角</item><item>フェレット</item>
     <item>書類キャビネット</item><item>冷凍庫</item><item>溶鉱炉</item><item>ガーゴイル</item>
     <item>防毒マスク</item><item>保護ゴーグル</item><item>ヘアスプレー</item><item>ホットチョコレート</item>
@@ -229,8 +229,8 @@
     <item>折り紙細工</item><item>ピーカンナッツ</item><item>振り子</item><item>潜望鏡</item>
     <item>ハト</item><item>懐中時計</item><item>ホッキョクグマ</item><item>ポロシャツ</item>
     <item>プリズム</item><item>いかだ</item><item>雄ヒツジ</item><item>トナカイ</item>
-    <item>鞍</item><item>石棺</item><item>ホタテガイ</item><item>メス</item>
-    <item>得点板</item><item>スロットマシン</item><item>速度計</item><item>糸巻き</item>
+    <item>鞍</item><item>翼竜</item><item>ホタテガイ</item><item>メス</item>
+    <item>得点板</item><item>タワーブリッジ</item><item>速度計</item><item>糸巻き</item>
     <item>イカ</item><item>胃</item><item>地下鉄</item><item>タクシー</item>
     <item>ヒキガエル</item><item>工具箱</item><item>タオル掛け</item><item>ランニングマシン</item>
     <item>三つまたのほこ</item><item>自動販売機</item><item>ビデオテープ</item><item>バレーボール</item>

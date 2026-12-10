@@ -4,7 +4,7 @@
     <item>해</item><item>사과</item><item>고양이</item><item>눈 (신체)</item>
     <item>모자</item><item>컵</item><item>의자</item><item>열쇠</item>
     <item>자동차</item><item>집</item><item>우산</item><item>천사</item>
-    <item>물고기</item><item>귀</item><item>반바지</item><item>와인잔</item>
+    <item>물고기</item><item>귀</item><item>반바지</item><item>나무</item>
     <item>알람 시계</item><item>바퀴</item><item>버스</item><item>물뿌리개</item>
     <item>울타리</item><item>강아지</item><item>비니</item><item>접시</item>
     <item>탁자</item><item>가위</item><item>선물</item><item>자전거</item>
@@ -31,14 +31,14 @@
     <item>나비넥타이</item><item>번개</item><item>막대사탕</item><item>지렁이</item>
     <item>손가락</item><item>꽃병</item><item>눈송이</item><item>포도</item>
     <item>고슴도치</item><item>산</item><item>사탕</item><item>다리 (신체)</item>
-    <item>두개골</item><item>쿠키</item><item>당근</item><item>프레첼</item>
+    <item>하트</item><item>쿠키</item><item>당근</item><item>프레첼</item>
     <item>양파</item><item>케이크</item><item>소</item><item>파인애플</item>
     <item>소파</item><item>텔레비전</item><item>책가방</item><item>원피스</item>
     <item>오토바이</item><item>풍차</item><item>축구공</item><item>기타</item>
-    <item>로봇</item><item>맥주잔</item><item>농구공</item><item>소화전</item>
+    <item>로봇</item><item>초콜릿 바</item><item>농구공</item><item>소화전</item>
     <item>검</item><item>햄버거</item><item>오븐</item><item>펜치</item>
     <item>전화기</item><item>재킷</item><item>증기 기관차</item><item>농구 골대</item>
-    <item>바이올린</item><item>망원경</item><item>유령</item><item>바이에른 가죽바지</item>
+    <item>바이올린</item><item>망원경</item><item>담요</item><item>바이에른 가죽바지</item>
     <item>헬멧</item><item>모닥불</item><item>돌고래</item><item>블랙베리</item>
     <item>전기 주전자</item><item>벤치</item><item>톱</item><item>노트북</item>
     <item>코트</item><item>고층 빌딩</item><item>테니스 라켓</item><item>첼로</item>
@@ -63,7 +63,7 @@
     <item>산장</item><item>원숭이</item><item>냄비</item><item>장스탠드</item>
     <item>전정가위</item><item>스피커</item><item>종이 펀치</item><item>트랙터</item>
     <item>롤러스케이트</item><item>클라리넷</item><item>주사기</item><item>UFO</item>
-    <item>비어가든 벤치</item><item>양</item><item>채반</item><item>벽난로</item>
+    <item>구명 튜브</item><item>양</item><item>채반</item><item>벽난로</item>
     <item>정원 호스</item><item>라디오</item><item>여권</item><item>핸드백</item>
     <item>낙하산</item><item>플루트</item><item>반창고</item><item>공룡</item>
     <item>나무통</item><item>기린</item><item>코르크 따개</item><item>세면대</item>
@@ -91,7 +91,7 @@
     <item>판다</item><item>부엉이</item><item>라쿤</item><item>타조</item>
     <item>고사리</item><item>멧돼지</item><item>솔방울</item><item>다람쥐</item>
     <item>도토리</item><item>여우</item><item>선인장</item><item>코끼리</item>
-    <item>해골</item><item>돛단배</item><item>성</item><item>믹서기</item>
+    <item>삼엽충 화석</item><item>돛단배</item><item>성</item><item>믹서기</item>
     <item>스패너</item><item>탁구대</item><item>콘트라베이스</item><item>야구 방망이</item>
     <item>샹들리에</item><item>아티초크</item><item>멜빵바지</item><item>갑옷</item>
     <item>헤어드라이어</item><item>턴테이블</item><item>켄타우로스</item><item>바이에른 민속 춤꾼</item>
@@ -109,7 +109,7 @@
     <item>불사조</item><item>카니발 가면</item><item>야자나무</item><item>지네</item>
     <item>쓰레기차</item><item>서커스 천막</item><item>달걀 받침</item><item>스쿼시 라켓</item>
     <item>깜짝 상자</item><item>흔들의자</item><item>와플</item><item>손톱깎이</item>
-    <item>카세트 녹음기</item><item>페가수스</item><item>크람푸스</item><item>오소리</item>
+    <item>카세트 녹음기</item><item>페가수스</item><item>칠면조</item><item>오소리</item>
     <item>수동 궤도차</item><item>고가교</item><item>감자 압착기</item><item>낙엽 송풍기</item>
     <item>라크로스 스틱</item><item>태엽 생쥐</item><item>사무용 의자</item><item>뷰러</item>
     <item>축포 대포</item><item>클로버</item><item>새장</item><item>열기구</item>
@@ -127,16 +127,16 @@
     <item>행렬 깃발</item><item>등반 하네스</item><item>빙하</item><item>무당벌레</item>
     <item>닭장</item><item>각도기</item><item>백파이프</item><item>인형의 집</item>
     <item>요리사 모자</item><item>비누 디스펜서</item><item>영사기</item><item>예티</item>
-    <item>맥주 마차</item><item>동굴</item><item>닻</item><item>호스 릴</item>
+    <item>바느질 바늘</item><item>동굴</item><item>닻</item><item>호스 릴</item>
     <item>하모니카</item><item>구슬 레일</item><item>뚫어뻥</item><item>뉴턴의 요람</item>
-    <item>맥주 텐트 입구</item><item>바다코끼리</item><item>마차</item><item>높은음자리표</item>
+    <item>물소</item><item>바다코끼리</item><item>마차</item><item>높은음자리표</item>
     <item>샐러드 탈수기</item><item>팬플루트</item><item>루빅스 큐브</item><item>병풍</item>
-    <item>슈크림</item><item>솜브레로</item><item>치약</item><item>좀비</item>
+    <item>슈크림</item><item>솜브레로</item><item>치약</item><item>범고래</item>
     <item>수련</item><item>쇼핑 카트</item><item>달걀 슬라이서</item><item>퇴비통</item>
     <item>오카리나</item><item>스탠드 옷걸이</item><item>스포이트</item><item>오실로스코프</item>
-    <item>뱀파이어</item><item>맥주 탭</item><item>해변</item><item>수달</item>
+    <item>매머드</item><item>석유 펌프</item><item>해변</item><item>수달</item>
     <item>페탕크 공</item><item>바순</item><item>모양 맞추기 상자</item><item>신발장</item>
-    <item>귀마개</item><item>혈압계</item><item>빔프로젝터</item><item>맥주 컵받침</item>
+    <item>귀마개</item><item>혈압계</item><item>빔프로젝터</item><item>드럼 세트</item>
     <item>캠핑 버너</item><item>어항</item><item>수중익선</item><item>빗물 통</item>
     <item>프리스비</item><item>비눗방울 통</item><item>우산꽂이</item><item>수면 안대</item>
     <item>치아 교정기</item><item>보온병</item><item>바위 아치</item><item>대머리독수리</item>
@@ -198,8 +198,8 @@
     <item>퍼핀</item><item>게코도마뱀</item><item>갈매기</item><item>에펠탑</item>
     <item>만리장성</item><item>모나리자</item><item>야구공</item><item>컴퓨터</item>
     <item>다이아몬드</item><item>하키 퍽</item><item>수영장</item><item>소총</item>
-    <item>오디오</item><item>꿰맨 상처</item><item>정지 표지판</item><item>가로등</item>
-    <item>워터슬라이드</item><item>바이에른 모자</item><item>밀맥주 잔</item><item>도자기 머그</item>
+    <item>오디오</item><item>마이크로칩</item><item>정지 표지판</item><item>가로등</item>
+    <item>워터슬라이드</item><item>바이에른 모자</item><item>캐슈너트</item><item>도자기 머그</item>
     <item>날씨 인형 집</item><item>아몬드</item><item>앞치마</item><item>뼈다귀</item>
     <item>책갈피</item><item>볼링공</item><item>단추</item><item>지팡이 사탕</item>
     <item>애벌레</item><item>젓가락</item><item>빨래집게</item><item>동전</item>
@@ -209,7 +209,7 @@
     <item>벌통</item><item>종</item><item>꽃다발</item><item>서류 가방</item>
     <item>버클</item><item>캠핑카</item><item>금전 등록기</item><item>셀러리</item>
     <item>시리얼</item><item>병아리</item><item>클립보드</item><item>빨랫줄</item>
-    <item>커피 주전자</item><item>관 (장례)</item><item>코르셋</item><item>신용카드</item>
+    <item>커피 주전자</item><item>케첩 병</item><item>코르셋</item><item>신용카드</item>
     <item>기저귀</item><item>인형</item><item>서랍</item><item>이젤</item>
     <item>지문</item><item>낚싯대</item><item>미식축구 헬멧</item><item>깔때기</item>
     <item>대문</item><item>금붕어</item><item>기니피그</item><item>헤어브러시</item>
@@ -220,7 +220,7 @@
     <item>자두</item><item>쥐</item><item>샌들</item><item>장바구니</item>
     <item>스툴</item><item>스톱워치</item><item>티아라</item><item>호두</item>
     <item>말벌</item><item>호루라기</item><item>날개</item><item>요거트</item>
-    <item>안테나</item><item>브래지어</item><item>그라탱 그릇</item><item>샴페인</item>
+    <item>안테나</item><item>브래지어</item><item>그라탱 그릇</item><item>일본 성</item>
     <item>치타</item><item>줄무늬다람쥐</item><item>풍요의 뿔</item><item>페럿</item>
     <item>서류 캐비닛</item><item>냉동고</item><item>용광로</item><item>가고일</item>
     <item>방독면</item><item>고글</item><item>헤어스프레이</item><item>핫초코</item>
@@ -229,8 +229,8 @@
     <item>종이접기</item><item>피칸</item><item>진자</item><item>잠망경</item>
     <item>비둘기</item><item>회중시계</item><item>북극곰</item><item>폴로 셔츠</item>
     <item>프리즘</item><item>뗏목</item><item>숫양</item><item>순록</item>
-    <item>안장</item><item>석관</item><item>가리비</item><item>메스</item>
-    <item>점수판</item><item>슬롯머신</item><item>속도계</item><item>실타래</item>
+    <item>안장</item><item>프테로닥틸루스</item><item>가리비</item><item>메스</item>
+    <item>점수판</item><item>타워 브리지</item><item>속도계</item><item>실타래</item>
     <item>오징어</item><item>위장</item><item>지하철</item><item>택시</item>
     <item>두꺼비</item><item>공구함</item><item>수건걸이</item><item>러닝머신</item>
     <item>삼지창</item><item>자판기</item><item>비디오테이프</item><item>배구공</item>
