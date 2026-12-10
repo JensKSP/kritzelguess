@@ -49,6 +49,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import de.koehlerspeyer.games.kritzelguess.R
@@ -200,24 +201,49 @@ private fun HomeMenuButtons(
 
 @Composable
 private fun FormatSelector(state: GameState, preferences: HomePreferences) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        GameFormat.entries.forEach { format ->
-            FilterChip(
-                selected = state.format == format,
-                onClick = { preferences.onFormat(format) },
-                enabled = !state.isLoading,
-                label = {
-                    Text(
-                        stringResource(
-                            if (format == GameFormat.ALL_YOU_CAN_DRAW) {
-                                R.string.all_you_can_draw
-                            } else {
-                                R.string.points_challenge
-                            },
-                        ),
-                    )
-                },
+    val labels =
+        GameFormat.entries.associateWith { format ->
+            stringResource(
+                if (format == GameFormat.ALL_YOU_CAN_DRAW) R.string.all_you_can_draw else R.string.points_challenge,
             )
+        }
+    val style = MaterialTheme.typography.labelLarge
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val chip: @Composable (GameFormat, Modifier) -> Unit = { format, modifier ->
+        FilterChip(
+            selected = state.format == format,
+            onClick = { preferences.onFormat(format) },
+            enabled = !state.isLoading,
+            label = {
+                Text(
+                    text = labels.getValue(format),
+                    maxLines = 1,
+                    autoSize =
+                        TextAutoSize.StepBased(minFontSize = FORMAT_LABEL_MIN_SIZE, maxFontSize = style.fontSize),
+                )
+            },
+            modifier = modifier,
+        )
+    }
+    BoxWithConstraints {
+        // Both formats share one row so the home screen fits short phones such as the Galaxy S25; long labels shrink
+        // a little. When even the smallest labels do not fit, for example with large system fonts, the chips wrap.
+        fun chipWidth(label: String, fontSize: TextUnit) =
+            measurer.measure(text = label, style = style.copy(fontSize = fontSize), maxLines = 1).size.width +
+                with(density) { FORMAT_CHIP_INSET.roundToPx() }
+        val spacing = with(density) { FORMAT_CHIP_SPACING.roundToPx() } * (labels.size - 1)
+        if (labels.values.sumOf { chipWidth(it, FORMAT_LABEL_MIN_SIZE) } + spacing <= constraints.maxWidth) {
+            Row(horizontalArrangement = Arrangement.spacedBy(FORMAT_CHIP_SPACING)) {
+                // Weighting by natural width keeps labels that fit at full size and shrinks long ones evenly.
+                labels.forEach { (format, label) ->
+                    chip(format, Modifier.weight(chipWidth(label, style.fontSize).toFloat(), fill = false))
+                }
+            }
+        } else {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(FORMAT_CHIP_SPACING)) {
+                labels.keys.forEach { chip(it, Modifier) }
+            }
         }
     }
     if (state.isAllYouCanDraw) {
@@ -265,6 +291,11 @@ private fun PlayButtons(isPlayEnabled: Boolean, actions: HomeActions) {
         }
     }
 }
+
+// Material's filter chip pads a label without icons by 16 dp on each side.
+private val FORMAT_CHIP_INSET = 32.dp
+private val FORMAT_CHIP_SPACING = 8.dp
+private val FORMAT_LABEL_MIN_SIZE = 11.sp
 
 // Material's switch track is 52 dp wide; the label keeps 8 dp from it.
 private val SWITCH_SPACE = 60.dp
