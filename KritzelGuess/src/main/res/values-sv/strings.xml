@@ -113,7 +113,7 @@ See LICENSE in the project root for the full license text.
     <string name="streak_help_streak_title">Håll sviten vid liv</string>
     <string name="streak_help_streak">Varje igenkänd teckning ger en poäng, och nästa motiv kommer direkt. Det finns ingen rundgräns: rita så många du kan.</string>
     <string name="streak_help_end_title">En miss avslutar sviten</string>
-    <string name="streak_help_end">Sviten tar slut när tiden rinner ut, när du hoppar över eller när text upptäcks. Ditt resultat är antalet teckningar som känts igen i rad; de bästa sviterna på varje nivå hamnar på topplistan.</string>
+    <string name="streak_help_end">Sviten tar slut när tiden rinner ut eller när du hoppar över. Ditt resultat är antalet teckningar som känts igen i rad; de bästa sviterna på varje nivå hamnar på topplistan.</string>
     <string name="mode_easy">Lätt</string>
     <string name="mode_medium">Medel</string>
     <string name="mode_difficult">Svår</string>

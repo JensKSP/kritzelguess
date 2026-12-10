@@ -113,7 +113,7 @@ See LICENSE in the project root for the full license text.
     <string name="streak_help_streak_title">保持连胜</string>
     <string name="streak_help_streak">每识别出一幅画得一分，随后马上进入下一个题目。没有轮数限制，能画多少就画多少。</string>
     <string name="streak_help_end_title">失手即结束</string>
-    <string name="streak_help_end">超时、跳过或检测到书写时，本次挑战结束。得分为连续识别出的图画数量，每个难度的最佳成绩会进入排行榜。</string>
+    <string name="streak_help_end">超时或跳过时，本次挑战结束。得分为连续识别出的图画数量，每个难度的最佳成绩会进入排行榜。</string>
     <string name="mode_easy">简单</string>
     <string name="mode_medium">中等</string>
     <string name="mode_difficult">困难</string>

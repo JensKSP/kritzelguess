@@ -113,7 +113,7 @@ See LICENSE in the project root for the full license text.
     <string name="streak_help_streak_title">Mantén la racha</string>
     <string name="streak_help_streak">Cada dibujo reconocido suma un punto y enseguida llega el siguiente objeto. No hay límite de rondas: dibuja todos los que puedas.</string>
     <string name="streak_help_end_title">Un fallo acaba la racha</string>
-    <string name="streak_help_end">La racha termina si se agota el tiempo, saltas un dibujo o se detecta escritura. Tu resultado es el número de dibujos reconocidos seguidos; las mejores rachas de cada nivel entran en los récords.</string>
+    <string name="streak_help_end">La racha termina si se agota el tiempo o saltas un dibujo. Tu resultado es el número de dibujos reconocidos seguidos; las mejores rachas de cada nivel entran en los récords.</string>
     <string name="mode_easy">Fácil</string>
     <string name="mode_medium">Medio</string>
     <string name="mode_difficult">Difícil</string>

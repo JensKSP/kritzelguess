@@ -5,8 +5,6 @@
  */
 package de.koehlerspeyer.games.kritzelguess.ui
 
-import android.media.AudioManager
-import android.media.ToneGenerator
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -28,7 +26,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -53,7 +50,6 @@ import de.koehlerspeyer.games.kritzelguess.ui.theme.Paper
 import de.koehlerspeyer.games.kritzelguess.ui.theme.Senf
 import kotlinx.coroutines.delay
 
-private const val WRONG_GUESS_BEEP_MS = 140
 private const val WRONG_GUESS_FLASH_MS = 1800L
 private const val BANNER_FADE_MS = 160
 private const val BANNER_SLIDE_MS = 200
@@ -66,14 +62,13 @@ private val PromptShape = RoundedCornerShape(28.dp)
 internal fun rememberWrongGuessFlash(state: GameState): Boolean {
     var announcedAttempt by rememberSaveable(state.sessionId, state.roundId) { mutableIntStateOf(0) }
     var isVisible by remember(key1 = state.sessionId, key2 = state.roundId) { mutableStateOf(false) }
-    val tone = remember { ToneGenerator(AudioManager.STREAM_MUSIC, 80) }
-    DisposableEffect(tone) { onDispose { tone.release() } }
+    val wrongGuessSound = LocalWrongGuessSound.current
     LaunchedEffect(keys = arrayOf<Any>(state.sessionId, state.roundId, state.phase, state.guessAttempts)) {
         isVisible = false
         if (state.phase == GamePhase.Drawing && state.guessAttempts > announcedAttempt) {
             announcedAttempt = state.guessAttempts
             if (state.guessHistory.isNotEmpty()) {
-                tone.startTone(ToneGenerator.TONE_PROP_BEEP, WRONG_GUESS_BEEP_MS)
+                wrongGuessSound()
                 isVisible = true
                 delay(WRONG_GUESS_FLASH_MS)
                 isVisible = false

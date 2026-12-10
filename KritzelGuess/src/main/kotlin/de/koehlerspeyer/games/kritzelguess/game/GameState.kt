@@ -72,6 +72,7 @@ internal data class GameState(
     /** The player left the app mid-drawing; the clock waits for Resume. */
     val isResumeHeld: Boolean = false,
     val sessionId: Long = 0,
+    val localSessionId: String = "",
     val roundId: Long = 0,
     val editEpoch: Long = 0,
     val drawingRevision: Long = 0,

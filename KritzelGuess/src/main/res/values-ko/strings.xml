@@ -113,7 +113,7 @@ See LICENSE in the project root for the full license text.
     <string name="streak_help_streak_title">연속 기록을 이어 가요</string>
     <string name="streak_help_streak">그림이 인식될 때마다 1점을 얻고, 바로 다음 제시어가 나와요. 라운드 제한은 없어요. 그릴 수 있는 만큼 그려 보세요!</string>
     <string name="streak_help_end_title">한 번 놓치면 끝</string>
-    <string name="streak_help_end">시간이 다 되거나, 건너뛰거나, 글자가 감지되면 도전이 끝나요. 점수는 연속으로 인식된 그림 수이고, 레벨별 최고 기록은 최고 점수에 올라가요.</string>
+    <string name="streak_help_end">시간이 다 되거나 건너뛰면 도전이 끝나요. 점수는 연속으로 인식된 그림 수이고, 레벨별 최고 기록은 최고 점수에 올라가요.</string>
     <string name="mode_easy">쉬움</string>
     <string name="mode_medium">보통</string>
     <string name="mode_difficult">어려움</string>

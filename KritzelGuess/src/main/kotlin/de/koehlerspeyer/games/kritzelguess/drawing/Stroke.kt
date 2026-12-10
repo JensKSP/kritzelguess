@@ -20,6 +20,7 @@ internal data class DrawingSnapshot(val strokes: List<Stroke>, val revision: Lon
 }
 
 /** Main-thread owned. UI reads live geometry; background readers receive a deep snapshot. */
+@Suppress("TooManyFunctions") // One owner serializes drawing, editing and checkpoint restoration.
 internal class DrawingDocument(private val brushWidth: Float = 24f) {
     private val completed = mutableListOf<Stroke>()
     private val active = mutableListOf<StrokePoint>()
@@ -98,6 +99,13 @@ internal class DrawingDocument(private val brushWidth: Float = 24f) {
         stopRecording()
         active.clear()
         completed.clear()
+        invalidate()
+    }
+
+    /** Recovered ink is completed; pending inference and pointer gestures never cross a process restart. */
+    fun restore(snapshot: DrawingSnapshot) {
+        reset()
+        completed.addAll(snapshot.strokes)
         invalidate()
     }
 

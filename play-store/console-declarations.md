@@ -130,3 +130,5 @@ anliegen.jk@koehler-speyer.de. See the [German imprint draft](legal/imprint-de.h
 Use accurate identity-verification details as required by Google; these public
 provider details have not been submitted to or verified by Google through this
 preparation. Hosting/domain is still open.
+
+A suspended local game saves its drawing, recognition history, results and remaining time in private `local-game.gz` until End Game. This checkpoint is excluded from backup and is not sent to the developer.

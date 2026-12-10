@@ -5,16 +5,16 @@
  */
 package de.koehlerspeyer.games.kritzelguess.ui
 
+import android.app.Activity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.content.edit
@@ -25,9 +25,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import de.koehlerspeyer.games.kritzelguess.data.HighScoreEntry
 import de.koehlerspeyer.games.kritzelguess.data.HighScoreRepository
-import de.koehlerspeyer.games.kritzelguess.data.HighScoreTable
 import de.koehlerspeyer.games.kritzelguess.game.AppRoute
-import de.koehlerspeyer.games.kritzelguess.game.GamePhase
 import de.koehlerspeyer.games.kritzelguess.game.GameState
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
 
@@ -65,7 +63,7 @@ internal fun rememberGameMusicEffect(
     state: GameState,
     isMusicEnabled: Boolean,
     isMultiplayerVisible: Boolean = false,
-): (String) -> Unit {
+): GameAudioActions {
     val context = LocalContext.current
     val networkState =
         if (isMultiplayerVisible || state.isNetworkGame) {
@@ -80,7 +78,17 @@ internal fun rememberGameMusicEffect(
     val sharedRound = networkState?.second
     // DisposableEffect owns this controller for the lifetime of the composition.
     @Suppress("MissingUseCall") val music = remember { GameMusicController(context) }
-    DisposableEffect(music) { onDispose { music.close() } }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(music, lifecycle) {
+        fun update() = music.setForeground(lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))
+        val observer = LifecycleEventObserver { _, _ -> update() }
+        lifecycle.addObserver(observer)
+        update()
+        onDispose {
+            lifecycle.removeObserver(observer)
+            music.close()
+        }
+    }
     LaunchedEffect(
         state.route,
         state.phase,
@@ -94,8 +102,15 @@ internal fun rememberGameMusicEffect(
     ) {
         music.update(state = state, enabled = isMusicEnabled, isLoopAllowed = isLoopAllowed, sharedRound = sharedRound)
     }
-    return { key -> music.announceConnectionDefeat(key = key, enabled = isMusicEnabled) }
+    return GameAudioActions(
+        onConnectionDefeat = { key -> music.announceConnectionDefeat(key = key, enabled = isMusicEnabled) },
+        onWrongGuess = music::wrongGuess,
+    )
 }
+
+internal data class GameAudioActions(val onConnectionDefeat: (String) -> Unit, val onWrongGuess: () -> Unit)
+
+internal val LocalWrongGuessSound = staticCompositionLocalOf<() -> Unit> { {} }
 
 internal data class GameScores(val current: List<HighScoreEntry>, val legacy: List<HighScoreEntry>)
 
@@ -106,32 +121,28 @@ internal fun rememberGameScores(state: GameState): GameScores {
     val highScoreRepository = remember(streakDifficulty) { HighScoreRepository(context, streakDifficulty) }
     val legacy = remember(highScoreRepository) { highScoreRepository.loadLegacy() }
     var highScores by remember(highScoreRepository) { mutableStateOf(highScoreRepository.load()) }
-    var handledSession by rememberSaveable { mutableLongStateOf(-1L) }
-    val isFinished = state.phase == GamePhase.GameComplete || state.isAllYouCanDraw && state.areAllTurnsFinished
+    val isFinished = state.areAllTurnsFinished
     LaunchedEffect(isFinished, state.sessionId) {
-        if (!state.isNetworkGame && isFinished && state.sessionId != handledSession) {
-            HighScoreTable.completedPlayerEntries(state).forEach { entry ->
-                if (HighScoreTable.qualifies(highScores, entry.score)) {
-                    highScores = highScoreRepository.submit(entry.name, entry.score, entry.details)
-                }
-            }
-            handledSession = state.sessionId
+        if (!state.isNetworkGame && isFinished) {
+            highScores = highScoreRepository.submitCompleted(state)
         }
     }
     return GameScores(highScores, legacy)
 }
 
 @Composable
-internal fun GameLifecycleEffect(gameViewModel: GameViewModel) {
+internal fun GameLifecycleEffect(gameViewModel: GameViewModel, isModalPaused: Boolean = false) {
     val owner = LocalLifecycleOwner.current
-    DisposableEffect(owner) {
-        fun update() = gameViewModel.setResumed(owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))
+    DisposableEffect(owner, isModalPaused) {
+        fun update() =
+            gameViewModel.setResumed(!isModalPaused && owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))
         val observer = LifecycleEventObserver { _, _ -> update() }
         owner.lifecycle.addObserver(observer)
         update()
         onDispose {
             owner.lifecycle.removeObserver(observer)
             gameViewModel.setResumed(false)
+            if ((owner as? Activity)?.isFinishing == true) gameViewModel.clearSavedSession()
         }
     }
 }

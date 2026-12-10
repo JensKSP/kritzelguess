@@ -17,6 +17,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -54,7 +55,7 @@ internal fun KritzelGuessApp(gameViewModel: GameViewModel) {
     }
     val togetherGate = rememberFeatureGate(GatedFeature.PLAY_TOGETHER) { isShowMultiplayer = true }
     val nav = rememberNavController()
-    val onConnectionDefeat =
+    val audio =
         rememberGameMusicEffect(
             gameViewModel = gameViewModel,
             state = state,
@@ -63,30 +64,32 @@ internal fun KritzelGuessApp(gameViewModel: GameViewModel) {
         )
     GameLifecycleEffect(gameViewModel)
     if (!isShowMultiplayer) GameNavigationEffect(state.route, nav)
-    var isConfirm by remember { mutableStateOf(false) }
+    var isConfirm by rememberSaveable { mutableStateOf(false) }
     PauseMenuEffect(gameViewModel, isConfirm)
     KeepScreenOnEffect(!isShowMultiplayer && state.route == AppRoute.Game && !state.isResumeHeld)
     // Measured here rather than with BoxWithConstraints: subcomposing the NavHost would let the
     // route effect above run before the navigation graph exists.
     var rootSize by remember { mutableStateOf(IntSize.Zero) }
     val isWideDialogs = useWideDialogs(rootSize)
-    Surface(Modifier.fillMaxSize().onSizeChanged { rootSize = it }, color = MaterialTheme.colorScheme.background) {
-        if (isShowMultiplayer && parentPermissions.isNearbyEnabled) {
-            MultiplayerContent(gameViewModel, onConnectionDefeat) { isShowMultiplayer = false }
-        } else {
-            GameNavigationHost(
-                nav = nav,
-                gameViewModel = gameViewModel,
-                highScores = scores.current,
-                preferences = preferences,
-                actions =
-                    AppActions(
-                        onPlay = { isShowPlayerSetup = true },
-                        onHighScores = { isShowHighScores = true },
-                        onExit = { isConfirm = true },
-                        onTogether = togetherGate.request,
-                    ),
-            )
+    CompositionLocalProvider(LocalWrongGuessSound provides audio.onWrongGuess) {
+        Surface(Modifier.fillMaxSize().onSizeChanged { rootSize = it }, color = MaterialTheme.colorScheme.background) {
+            if (isShowMultiplayer && parentPermissions.isNearbyEnabled) {
+                MultiplayerContent(gameViewModel, audio.onConnectionDefeat) { isShowMultiplayer = false }
+            } else {
+                GameNavigationHost(
+                    nav = nav,
+                    gameViewModel = gameViewModel,
+                    highScores = scores.current,
+                    preferences = preferences,
+                    actions =
+                        AppActions(
+                            onPlay = { isShowPlayerSetup = true },
+                            onHighScores = { isShowHighScores = true },
+                            onExit = { isConfirm = true },
+                            onTogether = togetherGate.request,
+                        ),
+                )
+            }
         }
     }
     // Register after NavHost so Back always follows the session's explicit policy.

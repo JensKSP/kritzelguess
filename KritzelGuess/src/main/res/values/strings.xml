@@ -117,7 +117,7 @@ See LICENSE in the project root for the full license text.
     <string name="streak_help_streak_title">Keep the streak going</string>
     <string name="streak_help_streak">Every recognized drawing scores one point, and the next object is up straight away. There is no round limit: draw as many as you can.</string>
     <string name="streak_help_end_title">One miss ends the run</string>
-    <string name="streak_help_end">The run ends when time runs out, you skip, or writing is detected. Your score is the number of drawings recognized in a row; the best runs for each level go on the leaderboard.</string>
+    <string name="streak_help_end">The run ends when time runs out or you skip. Your score is the number of drawings recognized in a row; the best runs for each level go on the leaderboard.</string>
     <string name="mode_easy">Easy</string>
     <string name="mode_medium">Medium</string>
     <string name="mode_difficult">Difficult</string>

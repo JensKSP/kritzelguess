@@ -137,6 +137,9 @@ class LifecycleDrawingTest {
         val menuTime = model.state.value.elapsedMilliseconds
         Thread.sleep(600)
         assertEquals(menuTime, model.state.value.elapsedMilliseconds)
+        compose.activityRule.scenario.recreate()
+        compose.onNodeWithText("Resume").assertExists()
+        compose.runOnIdle { assertTrue(model.state.value.isPaused) }
         compose.onNodeWithText("Resume").performClick()
         compose.runOnIdle { assertTrue(model.state.value.isDrawingEnabled) }
         compose.onNodeWithTag("drawing_canvas").assertExists()
