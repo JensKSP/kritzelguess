@@ -52,12 +52,21 @@ class PlayAgeSignalsCheckerTest {
     }
 
     @Test
-    fun childBandHasNoMinimumAgeBlock() {
+    fun childBandAboveSixIsAllowed() {
         val manager = manager()
         manager.setNextAgeSignalsResult(
             AgeSignalsResult.builder().setAgeLower(13).setAgeUpper(15).setAgeRangeSource(AgeRangeSource.TIER_B).build(),
         )
         assertEquals(AgeCheckDecision.ALLOWED, check(manager))
+    }
+
+    @Test
+    fun confirmedUnderSixIsReported() {
+        val manager = manager()
+        manager.setNextAgeSignalsResult(
+            AgeSignalsResult.builder().setAgeLower(0).setAgeUpper(5).setAgeRangeSource(AgeRangeSource.TIER_B).build(),
+        )
+        assertEquals(AgeCheckDecision.BELOW_MULTIPLAYER_AGE, check(manager))
     }
 
     @Test

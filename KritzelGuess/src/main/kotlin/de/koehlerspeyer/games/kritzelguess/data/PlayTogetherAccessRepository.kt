@@ -12,8 +12,9 @@ internal class PlayTogetherAccessRepository(context: Context) {
     private val preferences = context.applicationContext.getSharedPreferences(PREFERENCES, 0)
 
     init {
-        // Delete the retired manual answer without treating it as parental permission.
-        if (preferences.contains("age_check")) preferences.edit { remove("age_check") }
+        // Erase retired local gate data on upgrade; keep Google restrictions and accepted rules.
+        context.applicationContext.deleteSharedPreferences("parent_controls")
+        if (preferences.contains("age_check")) preferences.edit(commit = true) { remove("age_check") }
     }
 
     fun isGoogleBlocked(): Boolean = preferences.getBoolean(KEY_GOOGLE_BLOCKED, false)

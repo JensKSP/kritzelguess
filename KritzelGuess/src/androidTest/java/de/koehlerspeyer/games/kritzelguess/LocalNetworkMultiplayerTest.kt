@@ -40,8 +40,7 @@ import org.junit.rules.RuleChain
 class LocalNetworkMultiplayerTest {
     val compose = createAndroidComposeRule<MainActivity>()
     @get:Rule
-    val rules: RuleChain =
-        RuleChain.outerRule(LocalE2eLocaleRule()).around(PlayTogetherAccessRule(isAllowed = true)).around(compose)
+    val rules: RuleChain = RuleChain.outerRule(LocalE2eLocaleRule()).around(PlayTogetherAccessRule()).around(compose)
     private lateinit var config: LocalE2eConfig
     private lateinit var journal: LocalE2eJournal
     private var controller: MultiplayerViewModel? = null

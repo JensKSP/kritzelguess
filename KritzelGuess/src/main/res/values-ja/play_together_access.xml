@@ -3,7 +3,7 @@
 SPDX-License-Identifier: MIT -->
 <resources>
     <string name="play_together_rules_title">「みんなであそぶ」のルール</string>
-    <string name="play_together_rules_body">• いっしょにいる人とだけ遊ぼう。\n• 本名ではなくニックネームを使おう。\n• 不適切な絵や、ほかの人がいやな気持ちになる絵は描かないでね。\n• いっしょに遊ぶ全員に、ニックネーム、絵、結果が見えます。\n• ホストはプレイヤーを外せます。だれでも他のプレイヤーの絵を非表示にできます。</string>
+    <string name="play_together_rules_body">• 知っている人と、同じ場所で遊んでください。\n• 本名ではなくニックネームを使おう。\n• 子どもにふさわしい絵を描いてください。不適切な絵や人を傷つける絵を描いたり共有したりしないでください。\n• いっしょに遊ぶ全員に、ニックネーム、絵、結果が見えます。\n• ホストはプレイヤーを外せます。だれでも他のプレイヤーの絵を非表示にできます。</string>
     <string name="play_together_rules_accept">同意する</string>
     <string name="multiplayer_replay_hide">%1$sの絵を非表示</string>
     <string name="multiplayer_replay_show">%1$sの絵を表示</string>
@@ -11,7 +11,20 @@ SPDX-License-Identifier: MIT -->
     <string name="age_check_status_title">年齢の確認</string>
     <string name="age_check_checking">Google Playで年齢を確認しています…</string>
     <string name="age_check_verify_play">Google PlayまたはFamily Linkで年齢確認と年齢情報の共有設定を確認してから、もう一度試してください。</string>
-    <string name="age_check_parent_approval">保護者にGoogle Playで承認を確認してもらってください。</string>
+    <string name="age_check_parent_approval">保護者にGoogle Playでこのゲームの変更への承認を確認してもらってください。</string>
     <string name="age_check_retry_body">今は年齢を確認できません。後でもう一度試してください。</string>
     <string name="age_check_retry">もう一度試す</string>
+    <string name="mp_access_title">まだ一緒に遊べません</string>
+    <string name="mp_access_checking">Google Playで利用状況を確認しています…</string>
+    <string name="mp_access_underage">一緒に遊べるのは6歳からです。Google Playでは、それより小さい年齢になっています。この端末では引き続き遊べます。</string>
+    <string name="mp_access_verify">一緒に遊ぶ前に、Google Playで確認が必要です。大人に手伝ってもらってください。この端末では引き続き遊べます。</string>
+    <string name="mp_access_approval">このゲームに変更がありました。保護者にGoogle Playで変更を確認してもらってください。この端末では引き続き遊べます。</string>
+    <string name="mp_access_retry">一緒に遊べるか確認できませんでした。大人に手伝ってもらい、もう一度試してください。この端末では引き続き遊べます。</string>
+    <string name="mp_access_local">一緒に遊ぶ機能は、同じ場所にいる家族、友だち、同級生向けです。できれば同じ部屋で、近くに集まって遊んでください。ゲームは近くの端末との接続を使います。知っている人と、同じ場所で遊んでください。</string>
+    <string name="mp_access_underage_help">Googleアカウントの年齢が間違っている場合は、GoogleアカウントまたはFamily Linkで修正してください。その後、ここに戻って再試行してください。</string>
+    <string name="mp_access_verify_help">同じアカウントでPlayストアを開き、必要な年齢確認を完了してください。管理対象のアカウントではFamily Linkの年齢共有設定を確認してください。その後、ここに戻って再試行してください。</string>
+    <string name="mp_access_approval_help">Google Playによると、このゲームの変更への承認は保留中または拒否されています。Google PlayまたはFamily Linkで変更の承認リクエストを確認してください。承認した場合は、ここに戻ってもう一度試してください。</string>
+    <string name="mp_access_retry_help">インターネット接続を確認してください。Androidの設定→アプリで、PlayストアとGoogle Play開発者サービスが有効か確認してください。更新後、もう一度試してください。</string>
+    <string name="mp_access_parent_help">保護者の方へ</string>
+    <string name="mp_join_known_person">同じ場所にいる知り合いだけを招き入れてください。参加を許可する前に、ニックネームを一緒に確認してください。</string>
 </resources>

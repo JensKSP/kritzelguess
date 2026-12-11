@@ -331,14 +331,14 @@ is owned by the maintainer and is not part of this verification.
 Runtime fixes from `47bdae3` are integrated in `241ab75` on
 `codex/stable-recognition-feedback`. Source `3ba081a` also incorporates current
 main; that merge added only an equivalent test comment, not a behavior change.
-The current ClockHolds/PauseDialogs, parent gates, compact results, paced input,
+The validated ClockHolds/PauseDialogs, Google signals, compact results, paced input,
 immersive gameplay and creation credits remain in place. The ages-4+ wording and
 all nine checkpoint disclosures are retained.
 
 - Full `check`: **195 JVM tests**, formatting, Detekt and Android lint passed.
 - **86 affected emulator tests passed in one complete run**, with no failures or
-  skips, using `.familyintegration.qa` on emulator-5554. This covers parent PINs,
-  Google vetoes, revocation/reopen, all-language phone fit, paused result countdowns,
+  skips, using `.familyintegration.qa` on emulator-5554. This historical run covers Google signals,
+  all-language phone fit, paused result countdowns,
   permanent/transient/denied audio focus, completed-score idempotency, lifecycle,
   shared-device games, actual recognition layout and real-clock auto-advance.
 - An earlier run was interrupted by overlapping instrumentation replacing the same

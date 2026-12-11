@@ -4,7 +4,7 @@
     <string name="mp_help_label">连接与帮助</string>
     <string name="mp_help_title">与附近的人一起玩</string>
     <string name="mp_help_nearby_title">设备需要离多近？</string>
-    <string name="mp_help_nearby">2至4人可以各自使用一台Android设备游玩。请尽量靠近，最好在同一个房间内。游戏通过无线信号覆盖范围内的本地连接进行。</string>
+    <string name="mp_help_nearby">一起玩适合在同一地点的家人、朋友和同学。请保持靠近，最好在同一房间内。游戏使用附近设备连接。只和认识的人在同一地点一起玩。</string>
     <string name="mp_help_radio_title">使用蓝牙还是Wi-Fi？</string>
     <string name="mp_help_radio">请在所有设备上开启蓝牙和Wi-Fi。应用会自动选择连接方式。不需要互联网、移动数据、相同的Wi-Fi网络或路由器，也不需要手动进行蓝牙配对。</string>
     <string name="mp_help_join_title">连接并开始游戏</string>

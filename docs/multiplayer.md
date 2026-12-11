@@ -1,9 +1,16 @@
 # Playing together nearby
 
-Two to four people can play on separate Android phones or tablets. Stay close
+Two to four people can play on separate Android phones or tablets. This feature
+is for families, friends and schoolmates in the same place, ages 6+. Stay close
 together, preferably in the same room, and within radio range of the host.
 Walls, interference and device hardware affect the connection; there is no
 guaranteed distance. The game does not offer remote internet matchmaking.
+Play only with people you already know and who are physically present. The host
+must check each joining nickname with that person and decline unfamiliar
+requests. Pictures must be suitable for children; inappropriate content is
+prohibited. The host can remove a player, and anyone can hide another player’s
+drawings. Nearby discovery does not verify identities or relationships, and
+drawings are not automatically moderated.
 
 For taking turns on one shared device, choose **Points challenge** and select
 the players after tapping **Play**. That does not need a connection to other
@@ -19,6 +26,15 @@ devices. The steps below are for **Play together**, where everyone has a device.
   is needed. Connect through the lobby inside KritzelGuess.
 - Install the same current app version on every device. Google Play services
   must be available on all participating devices.
+
+## Availability
+
+Google Play Age Signals checks access before the lobby opens. Only a Google age
+range entirely below six blocks multiplayer by age; optional missing information
+and valid ranges crossing six remain allowed. Existing Google restrictions still
+apply to missing signals; malformed ranges offer Retry. A Google verification or approval block
+shows an explanation with the reason, next steps, Retry and Back. Verification
+may need internet even though the match itself uses local connections.
 
 ## Connect and start
 

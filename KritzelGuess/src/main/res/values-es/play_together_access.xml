@@ -3,7 +3,7 @@
 SPDX-License-Identifier: MIT -->
 <resources>
     <string name="play_together_rules_title">Reglas de Jugar juntos</string>
-    <string name="play_together_rules_body">• Juega solo con personas que estén contigo.\n• Usa un apodo, no tu nombre real.\n• No dibujes nada inapropiado ni que incomode a otras personas.\n• Todas las personas con las que juegas ven tu apodo, tus dibujos y los resultados.\n• El anfitrión puede quitar jugadores. Cualquiera puede ocultar los dibujos de otro jugador.</string>
+    <string name="play_together_rules_body">• Juega solo con personas que conoces y que están aquí contigo.\n• Usa un apodo, no tu nombre real.\n• Los dibujos deben ser aptos para niños. No dibujes ni compartas nada indecente ni perturbador.\n• Todas las personas con las que juegas ven tu apodo, tus dibujos y los resultados.\n• El anfitrión puede quitar jugadores. Cualquiera puede ocultar los dibujos de otro jugador.</string>
     <string name="play_together_rules_accept">Acepto</string>
     <string name="multiplayer_replay_hide">Ocultar dibujos de %1$s</string>
     <string name="multiplayer_replay_show">Mostrar dibujos de %1$s</string>
@@ -11,7 +11,20 @@ SPDX-License-Identifier: MIT -->
     <string name="age_check_status_title">Comprobación de edad</string>
     <string name="age_check_checking">Comprobando tu edad con Google Play…</string>
     <string name="age_check_verify_play">Revisa la verificación de tu edad y los ajustes para compartirla en Google Play o Family Link y vuelve a intentarlo.</string>
-    <string name="age_check_parent_approval">Pide a tu madre, padre o tutor que revise la autorización en Google Play.</string>
+    <string name="age_check_parent_approval">Pide a tu madre, padre o tutor que revise la autorización de cambios en este juego en Google Play.</string>
     <string name="age_check_retry_body">La comprobación de edad no está disponible ahora. Inténtalo más tarde.</string>
     <string name="age_check_retry">Volver a intentar</string>
+    <string name="mp_access_title">Aún no puedes jugar con otros</string>
+    <string name="mp_access_checking">Comprobando la disponibilidad con Google Play…</string>
+    <string name="mp_access_underage">Jugar juntos es a partir de los 6 años. Google Play dice que eres menor. Puedes seguir jugando en este dispositivo.</string>
+    <string name="mp_access_verify">Google Play necesita comprobar algo antes de jugar juntos. Pide ayuda a un adulto. Puedes seguir jugando en este dispositivo.</string>
+    <string name="mp_access_approval">Este juego ha cambiado. Pide a un adulto que revise los cambios en Google Play. Puedes seguir jugando en este dispositivo.</string>
+    <string name="mp_access_retry">No pudimos comprobar si podéis jugar juntos. Pide ayuda a un adulto y vuelve a intentarlo. Puedes seguir jugando en este dispositivo.</string>
+    <string name="mp_access_local">Jugar juntos es para familias, amigos y compañeros de clase en el mismo lugar. Permaneced cerca, idealmente en la misma habitación. La partida usa conexiones cercanas. Juega solo con personas que conoces y que están aquí contigo.</string>
+    <string name="mp_access_underage_help">Si la edad de esta cuenta de Google es incorrecta, corrígela en la cuenta o en Family Link. Después vuelve y pulsa Volver a intentar.</string>
+    <string name="mp_access_verify_help">Abre Play Store con la misma cuenta y completa la comprobación de edad necesaria. Si la cuenta está supervisada, revisa el uso compartido de la edad en Family Link. Después vuelve e inténtalo de nuevo.</string>
+    <string name="mp_access_approval_help">Google Play indica que la autorización de cambios en este juego está pendiente o fue rechazada. Revisa la solicitud en Google Play o Family Link. Si la autorizas, vuelve y pulsa Volver a intentar.</string>
+    <string name="mp_access_retry_help">Comprueba internet. En Ajustes de Android → Aplicaciones, asegúrate de que Play Store y los servicios de Google Play estén activados. Actualízalos y vuelve a intentarlo.</string>
+    <string name="mp_access_parent_help">Para adultos</string>
+    <string name="mp_join_known_person">Deja entrar solo a alguien que conoces y que está aquí contigo. Comprobad juntos su apodo antes de permitirle entrar.</string>
 </resources>

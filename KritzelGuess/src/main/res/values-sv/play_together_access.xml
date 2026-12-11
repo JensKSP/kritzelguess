@@ -3,7 +3,7 @@
 SPDX-License-Identifier: MIT -->
 <resources>
     <string name="play_together_rules_title">Regler för Spela tillsammans</string>
-    <string name="play_together_rules_body">• Spela bara med personer som är med dig.\n• Använd ett smeknamn, inte ditt riktiga namn.\n• Rita inget olämpligt eller något som gör andra obekväma.\n• Alla du spelar med ser ditt smeknamn, dina teckningar och resultaten.\n• Värden kan ta bort spelare. Alla kan dölja en annan spelares teckningar.</string>
+    <string name="play_together_rules_body">• Spela bara med personer som du känner och som är här med dig.\n• Använd ett smeknamn, inte ditt riktiga namn.\n• Bilderna ska passa barn. Rita eller dela inget oanständigt eller skrämmande.\n• Alla du spelar med ser ditt smeknamn, dina teckningar och resultaten.\n• Värden kan ta bort spelare. Alla kan dölja en annan spelares teckningar.</string>
     <string name="play_together_rules_accept">Jag godkänner</string>
     <string name="multiplayer_replay_hide">Dölj teckningar av %1$s</string>
     <string name="multiplayer_replay_show">Visa teckningar av %1$s</string>
@@ -11,7 +11,20 @@ SPDX-License-Identifier: MIT -->
     <string name="age_check_status_title">Ålderskontroll</string>
     <string name="age_check_checking">Kontrollerar din ålder med Google Play…</string>
     <string name="age_check_verify_play">Kontrollera åldersverifieringen och inställningarna för att dela din ålder i Google Play eller Family Link och försök sedan igen.</string>
-    <string name="age_check_parent_approval">Be din förälder eller vårdnadshavare kontrollera godkännandet i Google Play.</string>
+    <string name="age_check_parent_approval">Be en förälder kontrollera godkännandet av ändringar i det här spelet i Google Play.</string>
     <string name="age_check_retry_body">Ålderskontrollen är inte tillgänglig just nu. Försök igen senare.</string>
     <string name="age_check_retry">Försök igen</string>
+    <string name="mp_access_title">Du kan inte spela tillsammans än</string>
+    <string name="mp_access_checking">Kontrollerar tillgänglighet med Google Play…</string>
+    <string name="mp_access_underage">Spela tillsammans är för dig som är 6 år eller äldre. Google Play säger att du är yngre. Du kan fortfarande spela på den här enheten.</string>
+    <string name="mp_access_verify">Google Play behöver kontrollera något innan ni kan spela tillsammans. Be en vuxen om hjälp. Du kan fortfarande spela på den här enheten.</string>
+    <string name="mp_access_approval">Det här spelet har ändrats. Be en förälder kontrollera ändringarna i Google Play. Du kan fortfarande spela på den här enheten.</string>
+    <string name="mp_access_retry">Vi kunde inte kontrollera om ni kan spela tillsammans. Be en vuxen om hjälp och försök sedan igen. Du kan fortfarande spela på den här enheten.</string>
+    <string name="mp_access_local">Spela tillsammans är för familjer, vänner och skolkamrater på samma plats. Håll er nära, helst i samma rum. Matchen använder anslutningar i närheten. Spela bara med personer som du känner och som är här med dig.</string>
+    <string name="mp_access_underage_help">Om åldern i Google-kontot är fel, rätta den i Google-kontot eller Family Link. Kom sedan tillbaka och försök igen.</string>
+    <string name="mp_access_verify_help">Öppna Play Butik med samma konto och slutför den ålderskontroll som krävs. Kontrollera åldersdelning i Family Link för ett övervakat konto. Kom sedan tillbaka och försök igen.</string>
+    <string name="mp_access_approval_help">Google Play anger att godkännandet av ändringar i spelet väntar eller har nekats. Granska begäran i Google Play eller Family Link. Om du godkänner, kom tillbaka och försök igen.</string>
+    <string name="mp_access_retry_help">Kontrollera internetanslutningen. Se till att Play Butik och Google Play-tjänster är påslagna under Android-inställningar → Appar. Uppdatera dem och försök sedan igen.</string>
+    <string name="mp_access_parent_help">För vuxna</string>
+    <string name="mp_join_known_person">Släpp bara in någon som du känner och som är här med dig. Kontrollera smeknamnet tillsammans innan du släpper in personen.</string>
 </resources>

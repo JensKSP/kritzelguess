@@ -71,17 +71,18 @@ player-created drawings and session labels with nearby lobby participants; accou
 for this interaction and the SDK diagnostics when completing the audience forms.
 
 **Families policy, Bluetooth and location.** KritzelGuess is designed for ages
-four and older. A grown-up enables nearby play and external sharing
-separately using the local parental controls; Google restrictions remain
-independent. Do not treat this PIN as a neutral child-age screen, proof of
-statutory consent or approval of the Nearby SDK.
+four and older. Nearby multiplayer is intended for families, friends and
+schoolmates in the same place, ages 6+. Google Play Age Signals handles access;
+only a confirmed range entirely below six is blocked by age. Missing optional
+ages remain allowed unless a prior Google restriction is stored; malformed ranges
+offer Retry. This does not establish approval of the Nearby SDK.
 
 The Families policy requires Companion Device Manager when requesting Bluetooth,
 subject to its stated OS exception. The current Nearby integration requests
 Bluetooth directly and location on Android 12/12L. Its child-directed SDK use,
 diagnostics and discovery permissions remain publication blockers. Do not choose
 an artificial audience to bypass these requirements. Complete the target-audience
-and regional assessment before submitting; see [Parent controls](parental-controls.md)
+and regional assessment before submitting; see [Google Play signals](age-check.md)
 and [privacy review](privacy/review.md).
 Source: [Families policies](https://support.google.com/googleplay/android-developer/answer/9893335),
 checked 2026-12-10.
@@ -105,12 +106,11 @@ Answer the IARC questionnaire from the actual content:
 
 Choose a format on the home screen. In Points challenge, tap Play and confirm one to four nicknames. Each player gets three timed drawings. Scores from all difficulties share one local top ten. In All you can draw, choose a difficulty on the home screen, tap Play and confirm one nickname. Each correct guess extends the streak. A skip or timeout ends it. Each difficulty has its own local top ten.
 
-For nearby play, a parent or guardian opens Options → For parents on each device.
-Initial setup asks for the adult's own birth date and a six-digit PIN. Enable Play
-together there; drawing sharing is a separate permission. Both default to off.
-Later changes require the parent PIN. Google Play approval or verification
-restrictions remain independent and cannot be bypassed with that PIN. The app does
-not ask for the child's age. Choose Play together, accept the one-time rules,
+For nearby play, choose Play together on each device. If Google Play reports
+an age range entirely below six, or requires verification or approval, an
+explanation screen describes the reason and next steps. Missing optional ages
+remain allowed unless a prior Google restriction is stored; malformed ranges
+offer Retry. Once access succeeds, accept the one-time rules,
 grant nearby-device permissions, join a discovered lobby and let the host approve
 the guest by nickname. The host can remove
 guests and choose match settings. Guests mark Ready; the host starts a common-object

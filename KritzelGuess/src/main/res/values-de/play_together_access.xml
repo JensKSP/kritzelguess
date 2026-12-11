@@ -3,7 +3,7 @@
 SPDX-License-Identifier: MIT -->
 <resources>
     <string name="play_together_rules_title">Regeln für Zusammen spielen</string>
-    <string name="play_together_rules_body">• Spiele nur mit Leuten, die bei dir sind.\n• Nutze einen Spitznamen, nicht deinen echten Namen.\n• Zeichne nichts Unanständiges und nichts, was anderen unangenehm ist.\n• Alle, mit denen du spielst, sehen deinen Spitznamen, deine Zeichnungen und die Ergebnisse.\n• Der Gastgeber kann Spieler entfernen. Alle können die Zeichnungen anderer ausblenden.</string>
+    <string name="play_together_rules_body">• Spiele nur mit Menschen, die du kennst und die hier bei dir sind.\n• Nutze einen Spitznamen, nicht deinen echten Namen.\n• Die Bilder sollen für Kinder geeignet sein. Zeichne und teile nichts Unanständiges oder Verstörendes.\n• Alle, mit denen du spielst, sehen deinen Spitznamen, deine Zeichnungen und die Ergebnisse.\n• Der Gastgeber kann Spieler entfernen. Alle können die Zeichnungen anderer ausblenden.</string>
     <string name="play_together_rules_accept">Einverstanden</string>
     <string name="multiplayer_replay_hide">Zeichnungen von %1$s ausblenden</string>
     <string name="multiplayer_replay_show">Zeichnungen von %1$s zeigen</string>
@@ -11,7 +11,20 @@ SPDX-License-Identifier: MIT -->
     <string name="age_check_status_title">Altersprüfung</string>
     <string name="age_check_checking">Dein Alter wird mit Google Play geprüft…</string>
     <string name="age_check_verify_play">Bitte prüfe deine Altersbestätigung und die Einstellungen zur Altersfreigabe in Google Play oder Family Link und versuche es danach erneut.</string>
-    <string name="age_check_parent_approval">Bitte deine Eltern oder deine erziehungsberechtigte Person, die Freigabe in Google Play zu prüfen.</string>
+    <string name="age_check_parent_approval">Bitte deine Eltern, die Zustimmung zu Änderungen an diesem Spiel in Google Play zu prüfen.</string>
     <string name="age_check_retry_body">Die Altersprüfung ist gerade nicht möglich. Bitte versuche es später erneut.</string>
     <string name="age_check_retry">Erneut versuchen</string>
+    <string name="mp_access_title">Zusammen spielen geht noch nicht</string>
+    <string name="mp_access_checking">Die Verfügbarkeit wird mit Google Play geprüft…</string>
+    <string name="mp_access_underage">Zusammen spielen ist ab 6 Jahren. Google Play sagt, dass du jünger bist. Du kannst weiter auf diesem Gerät spielen.</string>
+    <string name="mp_access_verify">Google Play muss noch etwas prüfen, bevor ihr zusammen spielen könnt. Bitte einen Erwachsenen um Hilfe. Du kannst weiter auf diesem Gerät spielen.</string>
+    <string name="mp_access_approval">Dieses Spiel hat sich geändert. Bitte deine Eltern, die Änderungen in Google Play zu prüfen. Du kannst weiter auf diesem Gerät spielen.</string>
+    <string name="mp_access_retry">Wir konnten nicht prüfen, ob ihr zusammen spielen könnt. Bitte einen Erwachsenen um Hilfe und versuche es noch einmal. Du kannst weiter auf diesem Gerät spielen.</string>
+    <string name="mp_access_local">Zusammen spielen ist für Familien, Freunde und Mitschüler am selben Ort gedacht. Bleibt nah beieinander, am besten im selben Raum. Das Spiel nutzt Verbindungen in der Nähe. Spiele nur mit Menschen, die du kennst und die hier bei dir sind.</string>
+    <string name="mp_access_underage_help">Falls das Alter in diesem Google-Konto falsch ist, berichtige es im Google-Konto oder in Family Link. Kehre danach zurück und tippe auf Erneut versuchen.</string>
+    <string name="mp_access_verify_help">Öffne den Play Store mit demselben Konto und schließe die erforderliche Altersbestätigung ab. Prüfe bei einem betreuten Konto die Altersfreigabe in Family Link. Kehre danach zurück und versuche es erneut.</string>
+    <string name="mp_access_approval_help">Laut Google Play ist die Zustimmung zu Änderungen an diesem Spiel noch offen oder wurde abgelehnt. Prüfe die Anfrage in Google Play oder Family Link. Wenn du zustimmst, kehre zurück und tippe auf Erneut versuchen.</string>
+    <string name="mp_access_retry_help">Prüfe die Internetverbindung. Kontrolliere unter Android-Einstellungen → Apps, ob der Play Store und die Google Play-Dienste eingeschaltet sind. Aktualisiere sie und versuche es erneut.</string>
+    <string name="mp_access_parent_help">Für Erwachsene</string>
+    <string name="mp_join_known_person">Lass nur jemanden herein, den du kennst und der hier bei dir ist. Prüft den Spitznamen gemeinsam, bevor du auf Reinlassen tippst.</string>
 </resources>

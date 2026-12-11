@@ -10,7 +10,7 @@ import org.junit.Test
 
 class PlayTogetherAgeTest {
     @Test
-    fun childrenAreNotBlockedByAge() {
+    fun agesSixAndOlderAreAllowed() {
         assertEquals(
             AgeCheckDecision.ALLOWED,
             decideAgeBand(lower = 13, upper = 15, isApprovalBlocked = false, isSharingRequired = false),
@@ -22,6 +22,26 @@ class PlayTogetherAgeTest {
         assertEquals(
             AgeCheckDecision.ALLOWED,
             decideAgeBand(lower = 18, upper = null, isApprovalBlocked = false, isSharingRequired = true),
+        )
+    }
+
+    @Test
+    fun onlyConfirmedUnderSixIsBlocked() {
+        listOf(0 to 5, 5 to 5).forEach { (lower, upper) ->
+            assertEquals(
+                AgeCheckDecision.BELOW_MULTIPLAYER_AGE,
+                decideAgeBand(lower = lower, upper = upper, isApprovalBlocked = false, isSharingRequired = false),
+            )
+        }
+        listOf(6 to 6, 6 to null, 0 to 6, 0 to 12, 0 to null).forEach { (lower, upper) ->
+            assertEquals(
+                AgeCheckDecision.ALLOWED,
+                decideAgeBand(lower = lower, upper = upper, isApprovalBlocked = false, isSharingRequired = false),
+            )
+        }
+        assertEquals(
+            AgeCheckDecision.PARENT_APPROVAL,
+            decideAgeBand(lower = 0, upper = 5, isApprovalBlocked = true, isSharingRequired = false),
         )
     }
 

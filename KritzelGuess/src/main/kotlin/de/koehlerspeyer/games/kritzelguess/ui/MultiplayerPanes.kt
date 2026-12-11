@@ -228,7 +228,7 @@ internal fun MultiplayerUnavailablePane(onRetry: () -> Unit, onLeave: () -> Unit
 }
 
 @Composable
-private fun MultiplayerMessagePane(
+internal fun MultiplayerMessagePane(
     icon: ImageVector,
     title: String,
     body: String,

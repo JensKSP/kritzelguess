@@ -4,7 +4,7 @@
     <string name="mp_help_label">接続とヘルプ</string>
     <string name="mp_help_title">近くの人と一緒に遊ぶ</string>
     <string name="mp_help_nearby_title">どのくらい近くにいる必要がありますか？</string>
-    <string name="mp_help_nearby">2〜4人がそれぞれのAndroid端末で遊べます。できるだけ同じ部屋で、近くに集まってください。電波の届く範囲でローカル接続して遊びます。</string>
+    <string name="mp_help_nearby">一緒に遊ぶ機能は、同じ場所にいる家族、友だち、同級生向けです。できれば同じ部屋で、近くに集まって遊んでください。ゲームは近くの端末との接続を使います。知っている人と、同じ場所で遊んでください。</string>
     <string name="mp_help_radio_title">BluetoothとWi-Fiのどちらを使いますか？</string>
     <string name="mp_help_radio">すべての端末でBluetoothとWi-Fiをオンにしてください。接続方法はアプリが自動で選びます。インターネット、モバイルデータ、共通のWi-Fiネットワーク、ルーターは不要です。手動でBluetoothをペアリングする必要もありません。</string>
     <string name="mp_help_join_title">接続してゲームを始める</string>

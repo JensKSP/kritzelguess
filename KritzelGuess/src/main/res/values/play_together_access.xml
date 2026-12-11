@@ -3,7 +3,7 @@
 SPDX-License-Identifier: MIT -->
 <resources>
     <string name="play_together_rules_title">Play together rules</string>
-    <string name="play_together_rules_body">• Play only with people who are with you.\n• Use a nickname, not your real name.\n• Do not draw anything inappropriate or anything that makes others uncomfortable.\n• Everyone you play with sees your nickname, drawings and results.\n• The host can remove players. Anyone can hide another player’s drawings.</string>
+    <string name="play_together_rules_body">• Play only with people you know who are here with you.\n• Use a nickname, not your real name.\n• Keep pictures suitable for children. Do not draw or share anything rude or upsetting.\n• Everyone you play with sees your nickname, drawings and results.\n• The host can remove players. Anyone can hide another player’s drawings.</string>
     <string name="play_together_rules_accept">I agree</string>
     <string name="multiplayer_replay_hide">Hide drawings by %1$s</string>
     <string name="multiplayer_replay_show">Show drawings by %1$s</string>
@@ -11,7 +11,20 @@ SPDX-License-Identifier: MIT -->
     <string name="age_check_status_title">Age check</string>
     <string name="age_check_checking">Checking your age with Google Play…</string>
     <string name="age_check_verify_play">Please check your age verification and age-sharing settings in Google Play or Family Link, then try again.</string>
-    <string name="age_check_parent_approval">Please ask your parent or guardian to check the approval in Google Play.</string>
+    <string name="age_check_parent_approval">Please ask your parent or guardian to review approval for changes to this game in Google Play.</string>
     <string name="age_check_retry_body">The age check is not available right now. Please try again later.</string>
     <string name="age_check_retry">Try again</string>
+    <string name="mp_access_title">You can’t play together yet</string>
+    <string name="mp_access_checking">Checking multiplayer availability with Google Play…</string>
+    <string name="mp_access_underage">Play together is for ages 6 and up. Google Play says you are younger. You can still play on this device.</string>
+    <string name="mp_access_verify">Google Play needs a check before you can play together. Ask a grown-up to help. You can still play on this device.</string>
+    <string name="mp_access_approval">This game has changed. Ask your parent to check the changes in Google Play. You can still play on this device.</string>
+    <string name="mp_access_retry">We could not check if you can play together. Ask a grown-up to help, then try again. You can still play on this device.</string>
+    <string name="mp_access_local">Play together is for families, friends and schoolmates in the same place. Stay close together, ideally in the same room. The match uses nearby connections. Play only with people you know who are here with you.</string>
+    <string name="mp_access_underage_help">If the age on this Google account is wrong, correct it in the Google account or Family Link settings. Then come back and tap Try again.</string>
+    <string name="mp_access_verify_help">Open the Play Store with the same account and finish any required age check. For a supervised account, check age sharing in Family Link. Then come back and tap Try again.</string>
+    <string name="mp_access_approval_help">Google Play says approval of changes to this game is waiting or was declined. Review the change request in Google Play or Family Link. If you approve it, come back and tap Try again.</string>
+    <string name="mp_access_retry_help">Check the internet connection. In Android Settings → Apps, make sure the Play Store and Google Play services are switched on. Update them, then tap Try again.</string>
+    <string name="mp_access_parent_help">For grown-ups</string>
+    <string name="mp_join_known_person">Only let in someone you know who is here with you. Check their nickname together before tapping Let in.</string>
 </resources>

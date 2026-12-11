@@ -3,7 +3,7 @@
 SPDX-License-Identifier: MIT -->
 <resources>
     <string name="play_together_rules_title">“一起玩”规则</string>
-    <string name="play_together_rules_body">• 只和在你身边的人一起玩。\n• 使用昵称，不要用真实姓名。\n• 不要画不恰当或让其他人感到不舒服的内容。\n• 和你一起玩的每个人都能看到你的昵称、画作和结果。\n• 房主可以移除玩家。任何人都可以隐藏其他玩家的画作。</string>
+    <string name="play_together_rules_body">• 只和认识的人在同一地点一起玩。\n• 使用昵称，不要用真实姓名。\n• 绘画要适合儿童。不要画或分享不当或让人难受的内容。\n• 和你一起玩的每个人都能看到你的昵称、画作和结果。\n• 房主可以移除玩家。任何人都可以隐藏其他玩家的画作。</string>
     <string name="play_together_rules_accept">我同意</string>
     <string name="multiplayer_replay_hide">隐藏 %1$s 的画作</string>
     <string name="multiplayer_replay_show">显示 %1$s 的画作</string>
@@ -11,7 +11,20 @@ SPDX-License-Identifier: MIT -->
     <string name="age_check_status_title">年龄确认</string>
     <string name="age_check_checking">正在通过Google Play确认你的年龄…</string>
     <string name="age_check_verify_play">请在Google Play或Family Link中检查年龄验证和年龄信息共享设置，然后重试。</string>
-    <string name="age_check_parent_approval">请家长或监护人在Google Play中检查批准状态。</string>
+    <string name="age_check_parent_approval">请让家长或监护人在Google Play中查看此游戏改动的批准请求。</string>
     <string name="age_check_retry_body">暂时无法确认年龄，请稍后重试。</string>
     <string name="age_check_retry">重试</string>
+    <string name="mp_access_title">还不能一起玩</string>
+    <string name="mp_access_checking">正在通过Google Play检查可用性…</string>
+    <string name="mp_access_underage">一起玩要满6岁。Google Play说你的年龄还小。你仍然可以在这台设备上玩。</string>
+    <string name="mp_access_verify">一起玩之前，Google Play还需要检查一下。请找大人帮忙。你仍然可以在这台设备上玩。</string>
+    <string name="mp_access_approval">这个游戏有了改动。请让家长在Google Play中看看改动的内容。你仍然可以在这台设备上玩。</string>
+    <string name="mp_access_retry">我们没能确认你们是否可以一起玩。请找大人帮忙，再试一次。你仍然可以在这台设备上玩。</string>
+    <string name="mp_access_local">一起玩适合在同一地点的家人、朋友和同学。请保持靠近，最好在同一房间内。游戏使用附近设备连接。只和认识的人在同一地点一起玩。</string>
+    <string name="mp_access_underage_help">如果Google账号中的年龄有误，请在Google账号或Family Link中更正，然后返回此处重试。</string>
+    <string name="mp_access_verify_help">请使用同一账号打开Play商店并完成所需的年龄验证。对于受监督的账号，请检查Family Link中的年龄共享设置，然后返回此处重试。</string>
+    <string name="mp_access_approval_help">Google Play报告此游戏改动的批准正在等待处理或已被拒绝。请在Google Play或Family Link中查看改动批准请求。如果同意，请返回此处重试。</string>
+    <string name="mp_access_retry_help">请检查网络连接。在Android设置 → 应用中确认Play商店和Google Play服务已启用。更新后请重试。</string>
+    <string name="mp_access_parent_help">给家长的提示</string>
+    <string name="mp_join_known_person">只允许在同一地点的熟人加入。允许加入前，请一起核对昵称。</string>
 </resources>

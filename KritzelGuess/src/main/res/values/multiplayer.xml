@@ -42,7 +42,7 @@
     <string name="mp_decline">Decline</string>
     <string name="mp_cancel">Cancel</string>
     <string name="mp_ok">OK</string>
-    <string name="mp_permissions">Allow access to nearby devices to find other players.</string>
+    <string name="mp_permissions">To play together, this app needs permission to find nearby devices. Ask a grown-up to tap Allow, or open App settings and allow Nearby devices. On Android 12/12L, also allow precise location in App settings.</string>
     <string name="mp_allow_permissions">Allow</string>
     <string name="mp_open_settings">App settings</string>
     <string name="mp_preparing">Loading…</string>

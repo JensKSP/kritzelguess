@@ -46,7 +46,7 @@ import org.junit.rules.RuleChain
 
 class RoundResultUiTest {
     private val compose = createAndroidComposeRule<MainActivity>()
-    @get:Rule val rules: RuleChain = RuleChain.outerRule(PlayTogetherAccessRule(isAllowed = null)).around(compose)
+    @get:Rule val rules: RuleChain = RuleChain.outerRule(PlayTogetherAccessRule()).around(compose)
 
     private val recognized =
         GameState(
@@ -131,7 +131,7 @@ class RoundResultUiTest {
         var advances = 0
         compose.mainClock.autoAdvance = false
         compose.activity.setContent {
-            CompositionLocalProvider(LocalAgeChecker provides AgeChecker { _, _ -> AgeCheckDecision.NO_SIGNAL }) {
+            CompositionLocalProvider(LocalAgeChecker provides AgeChecker { _, _ -> AgeCheckDecision.PARENT_APPROVAL }) {
                 KritzelGuessTheme {
                     RoundResultContent(
                         // A simulated demo result is never shared, so this round is a real one.
@@ -148,8 +148,8 @@ class RoundResultUiTest {
         compose.onNodeWithTag("share_drawing").performScrollTo().performClick()
         compose.mainClock.advanceTimeBy(5000)
         compose.waitForIdle()
-        // The first share asks for parental permission, and the round waits behind it.
-        compose.onNodeWithTag("parent_permission_required").assertExists()
+        // A Google approval block keeps the round waiting behind the share flow.
+        compose.onNodeWithTag("age_status_parent_approval").assertExists()
         compose.runOnIdle { assertEquals(0, advances) }
     }
 

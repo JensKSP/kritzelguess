@@ -24,7 +24,6 @@ import de.koehlerspeyer.games.kritzelguess.PlayTogetherAccessRule
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.data.AgeCheckDecision
 import de.koehlerspeyer.games.kritzelguess.data.AgeChecker
-import de.koehlerspeyer.games.kritzelguess.data.ParentControlsRepository
 import de.koehlerspeyer.games.kritzelguess.data.PlayTogetherAccessRepository
 import de.koehlerspeyer.games.kritzelguess.game.GamePhase
 import de.koehlerspeyer.games.kritzelguess.game.GameState
@@ -32,7 +31,6 @@ import de.koehlerspeyer.games.kritzelguess.game.RoundOutcome
 import de.koehlerspeyer.games.kritzelguess.game.RoundResult
 import de.koehlerspeyer.games.kritzelguess.ui.theme.KritzelGuessTheme
 import kotlinx.coroutines.awaitCancellation
-import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Rule
@@ -44,7 +42,7 @@ class PlayTogetherGateTest {
     @get:Rule
     val rules: RuleChain =
         RuleChain.outerRule(
-                PlayTogetherAccessRule(isAllowed = true, areRulesAccepted = false),
+                PlayTogetherAccessRule(areRulesAccepted = false),
             )
             .around(compose)
     private val restoration = StateRestorationTester(compose)
@@ -69,49 +67,58 @@ class PlayTogetherGateTest {
     }
 
     @Test
-    fun parentPermissionComesFirst() {
-        clearParents()
-        var calls = 0
-        show(
-            GatedFeature.PLAY_TOGETHER,
-            AgeChecker { _, _ ->
-                calls++
-                AgeCheckDecision.ALLOWED
-            },
-        )
-        request()
-        compose.onNodeWithTag("parent_permission_required").assertIsDisplayed()
-        compose.onNodeWithTag("age_check").assertDoesNotExist()
-        compose.runOnIdle {
-            assertEquals(0, calls)
-            assertEquals(0, opened)
+    fun blockedPlayExplainsReason() {
+        var decision = AgeCheckDecision.BELOW_MULTIPLAYER_AGE
+        show(GatedFeature.PLAY_TOGETHER, AgeChecker { _, _ -> decision })
+        val explanations =
+            listOf(
+                AgeCheckDecision.BELOW_MULTIPLAYER_AGE to R.string.mp_access_underage,
+                AgeCheckDecision.VERIFY_WITH_PLAY to R.string.mp_access_verify,
+                AgeCheckDecision.PARENT_APPROVAL to R.string.mp_access_approval,
+                AgeCheckDecision.RETRY to R.string.mp_access_retry,
+            )
+        explanations.forEach { (response, body) ->
+            decision = response
+            request()
+            compose.onNodeWithTag("multiplayer_access").assertExists()
+            compose.onNodeWithText(context.getString(body)).assertExists()
+            compose.onNodeWithTag("age_check_retry").performScrollTo().assertIsDisplayed()
+            compose.runOnIdle { assertEquals(0, opened) }
+            compose.onNodeWithTag("multiplayer_access_back").performScrollTo().performClick()
+            compose.onNodeWithTag("multiplayer_access").assertDoesNotExist()
         }
     }
 
     @Test
-    fun legacyAgeDoesNotGrantConsent() {
-        clearParents()
-        context
-            .getSharedPreferences(PlayTogetherAccessRepository.PREFERENCES, 0)
-            .edit()
-            .putString("age_check", "allowed")
-            .commit()
-        show(GatedFeature.SHARING)
+    fun retryReachesRules() {
+        var decision = AgeCheckDecision.BELOW_MULTIPLAYER_AGE
+        show(GatedFeature.PLAY_TOGETHER, AgeChecker { _, _ -> decision })
         request()
-        compose.onNodeWithTag("parent_permission_required").assertIsDisplayed()
-        compose.runOnIdle {
-            assertEquals(0, opened)
-            assertFalse(context.getSharedPreferences(PlayTogetherAccessRepository.PREFERENCES, 0).contains("age_check"))
-        }
+        compose.onNodeWithTag("multiplayer_access").assertExists()
+        restoration.emulateSavedInstanceStateRestore()
+        compose.onNodeWithTag("age_status_underage").assertExists()
+        compose.runOnIdle { assertEquals(0, opened) }
+        decision = AgeCheckDecision.NO_SIGNAL
+        compose.onNodeWithTag("age_check_retry").performScrollTo().performClick()
+        compose.onNodeWithTag("play_together_rules").assertIsDisplayed()
+        compose.onNodeWithTag("play_together_rules_accept").performClick()
+        compose.runOnIdle { assertEquals(1, opened) }
+    }
+
+    @Test
+    fun sharingHasNoMinimumAge() {
+        show(GatedFeature.SHARING, AgeChecker { _, _ -> AgeCheckDecision.BELOW_MULTIPLAYER_AGE })
+        request()
+        compose.onNodeWithTag("multiplayer_access").assertDoesNotExist()
+        compose.runOnIdle { assertEquals(1, opened) }
     }
 
     @Test
     fun shareSurvivesRecreation() {
-        clearParents()
         var advances = 0
         compose.mainClock.autoAdvance = false
         restoration.setContent {
-            CompositionLocalProvider(LocalAgeChecker provides optionalChecker) {
+            CompositionLocalProvider(LocalAgeChecker provides AgeChecker { _, _ -> AgeCheckDecision.PARENT_APPROVAL }) {
                 KritzelGuessTheme {
                     RoundResultContent(
                         state = SHAREABLE_ROUND,
@@ -127,7 +134,7 @@ class PlayTogetherGateTest {
         compose.mainClock.autoAdvance = true
         restoration.emulateSavedInstanceStateRestore()
         compose.mainClock.advanceTimeBy(5000)
-        compose.onNodeWithTag("parent_permission_required").assertIsDisplayed()
+        compose.onNodeWithTag("age_status_parent_approval").assertIsDisplayed()
         compose.runOnIdle { assertEquals(0, advances) }
     }
 
@@ -140,7 +147,7 @@ class PlayTogetherGateTest {
     }
 
     @Test
-    fun googleChildCanPlayWithParent() {
+    fun googleAllowsPlay() {
         show(GatedFeature.PLAY_TOGETHER, AgeChecker { _, _ -> AgeCheckDecision.ALLOWED })
         request()
         compose.onNodeWithTag("play_together_rules").assertIsDisplayed()
@@ -148,7 +155,22 @@ class PlayTogetherGateTest {
     }
 
     @Test
-    fun localPinCannotOverrideGoogle() {
+    fun underSixKeepsLobbyClosed() {
+        val repository = PlayTogetherAccessRepository(context)
+        repository.saveGoogleBlock(isBlocked = true)
+        show(GatedFeature.PLAY_TOGETHER, AgeChecker { _, _ -> AgeCheckDecision.BELOW_MULTIPLAYER_AGE })
+        request()
+        compose.onNodeWithTag("multiplayer_access").assertExists()
+        compose.onNodeWithTag("age_status_underage").assertExists()
+        compose.onNodeWithTag("play_together_rules").assertDoesNotExist()
+        compose.runOnIdle {
+            assertEquals(0, opened)
+            assertFalse(repository.isGoogleBlocked())
+        }
+    }
+
+    @Test
+    fun googleBlockNeedsNewResponse() {
         var decision = AgeCheckDecision.PARENT_APPROVAL
         show(GatedFeature.SHARING, AgeChecker { _, _ -> decision })
         request()
@@ -185,15 +207,16 @@ class PlayTogetherGateTest {
     }
 
     @Test
-    fun revocationBlocksOpenRules() {
-        show(GatedFeature.PLAY_TOGETHER)
+    fun restoredRulesRecheckGoogle() {
+        var decision = AgeCheckDecision.ALLOWED
+        show(GatedFeature.PLAY_TOGETHER, AgeChecker { _, _ -> decision })
         request()
-        compose.onNodeWithTag("play_together_rules").assertIsDisplayed()
-        runBlocking {
-            ParentControlsRepository(context).save(pin = "732946", isNearbyEnabled = false, isSharingEnabled = true)
-        }
-        compose.onNodeWithTag("play_together_rules_accept").performClick()
-        compose.onNodeWithTag("parent_permission_required").assertIsDisplayed()
+        compose.onNodeWithTag("play_together_rules").assertExists()
+        decision = AgeCheckDecision.PARENT_APPROVAL
+        restoration.emulateSavedInstanceStateRestore()
+        compose.onNodeWithTag("age_status_retry").assertExists()
+        compose.onNodeWithTag("age_check_retry").performScrollTo().performClick()
+        compose.onNodeWithTag("age_status_parent_approval").assertExists()
         compose.runOnIdle { assertEquals(0, opened) }
     }
 
@@ -233,10 +256,6 @@ class PlayTogetherGateTest {
 
     private fun request() {
         compose.runOnIdle { gate.request() }
-    }
-
-    private fun clearParents() {
-        context.getSharedPreferences(ParentControlsRepository.PREFERENCES, 0).edit().clear().commit()
     }
 }
 

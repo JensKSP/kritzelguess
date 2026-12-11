@@ -18,7 +18,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -48,12 +47,8 @@ internal fun KritzelGuessApp(gameViewModel: GameViewModel) {
     var isShowPlayerSetup by rememberSaveable { mutableStateOf(false) }
     val scores = rememberGameScores(state)
     var isShowHighScores by rememberSaveable { mutableStateOf(false) }
-    var isShowMultiplayer by rememberSaveable { mutableStateOf(false) }
-    val parentPermissions by rememberParentPermissions(rememberParentRepository())
-    LaunchedEffect(parentPermissions.isNearbyEnabled) {
-        if (!parentPermissions.isNearbyEnabled) isShowMultiplayer = false
-    }
-    val togetherGate = rememberFeatureGate(GatedFeature.PLAY_TOGETHER) { isShowMultiplayer = true }
+    val multiplayerEntry = rememberMultiplayerEntry()
+    val isShowMultiplayer = multiplayerEntry.isVisible
     val nav = rememberNavController()
     val audio =
         rememberGameMusicEffect(
@@ -73,8 +68,8 @@ internal fun KritzelGuessApp(gameViewModel: GameViewModel) {
     val isWideDialogs = useWideDialogs(rootSize)
     CompositionLocalProvider(LocalWrongGuessSound provides audio.onWrongGuess) {
         Surface(Modifier.fillMaxSize().onSizeChanged { rootSize = it }, color = MaterialTheme.colorScheme.background) {
-            if (isShowMultiplayer && parentPermissions.isNearbyEnabled) {
-                MultiplayerContent(gameViewModel, audio.onConnectionDefeat) { isShowMultiplayer = false }
+            if (isShowMultiplayer) {
+                MultiplayerContent(gameViewModel, audio.onConnectionDefeat, multiplayerEntry.leave)
             } else {
                 GameNavigationHost(
                     nav = nav,
@@ -86,7 +81,7 @@ internal fun KritzelGuessApp(gameViewModel: GameViewModel) {
                             onPlay = { isShowPlayerSetup = true },
                             onHighScores = { isShowHighScores = true },
                             onExit = { isConfirm = true },
-                            onTogether = togetherGate.request,
+                            onTogether = multiplayerEntry.request,
                         ),
                 )
             }

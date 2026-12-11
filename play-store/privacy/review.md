@@ -15,12 +15,15 @@ The owner confirmed that the initial release preparation retains Google Nearby,
 with its diagnostics disclosed and child/privacy publication approval left open.
 Transport replacement is not part of this release-preparation change.
 
-On 2026-12-10, the owner requested parent-controlled nearby play and drawing
-sharing for the ages-4+ game. Both permissions default to off. Adult setup uses a local birth-date declaration and PIN; there is no child
-age question. Solo and pass-and-play remain available without this setup.
-Google Play restrictions remain independent. Implementation, regional checks,
-SDK publication blockers and live license-tester limitations are documented in
-[Parent controls](../parental-controls.md) and [Play signals](../age-check.md).
+Nearby multiplayer is intended for families, friends and schoolmates in the
+same place, ages 6+. Google Play Age Signals checks age ranges and approval.
+Only a range entirely below six is blocked by age. Optional missing ages allow
+entry when no prior Google restriction is stored. A prior restriction keeps
+verification visible after a missing-signal response; an upper-only range is
+malformed and offers Retry. Google verification and change-approval restrictions
+still apply. See
+[Google Play signals](../age-check.md) and the pending
+[Nearby assessment](../nearby-families-confirmation.md).
 
 The owner supplied these public provider details on 2026-12-09:
 
@@ -33,9 +36,8 @@ The [German imprint draft](../legal/imprint-de.html) contains the supplied detai
 Hosting/domain selection remains open; the address has not been used for any
 account registration or independently certified as satisfying provider obligations.
 
-The family-safety chat owns the proposal's store/privacy age and parent wording.
-The target is ages four and older, including parent-controlled nearby play and
-sharing. Preserve the adjacent release-fix chat's local checkpoint disclosure
+The overall target is ages four and older, with nearby multiplayer intended
+for ages six and older. Preserve the adjacent release-fix chat's local checkpoint disclosure
 when integrating: saved
 interrupted local drawings/history and temporary nearby replays have different
 retention. The combined family branch includes the persistence implementation and
@@ -55,8 +57,7 @@ matching notice; verify both on the final release head before publication.
 | Support email, if voluntarily sent | Answer the sender; developer and the selected email providers | Keep only while needed to handle the request or required by law |
 | ONNX telemetry | Not required for gameplay | Disabled before native startup; SDK initializer removed and covered by tests |
 | Play Age Signals request | Google Play supplies a shared age band and approval status before nearby play or drawing sharing; sharing is controlled in Google Play/Family Link and the request may need internet | Responses are used in memory; the app retains no age bands, age sources or install IDs; see Google's Age Signals documentation below |
-| Parent permissions, PIN and attempt limit | Let adults independently enable nearby play and external sharing; app-private preferences, no developer access | Salted PBKDF2 PIN hash, choices and failed-attempt lock persist; adult birth date is checked locally and discarded; no raw PIN persists; clear storage/uninstall resets controls and erases saved games/scores |
-| Google block and rules acceptance | Respect Google restrictions and remember the one-time reminder | Only `google_blocked` and `rules_version` persist; legacy manual eligibility is never used; no age band, birth date or Google install ID persists |
+| Google block and rules acceptance | Respect Google restrictions and remember the one-time reminder | Only `google_blocked` and `rules_version` persist; no age band or Google install ID persists |
 | Google Nearby diagnostics | Google's documented performance/device analytics | Controlled by Android Google Usage & diagnostics; not covered by the ONNX switch |
 | Public privacy-page access | Serve the page; chosen host processes request metadata such as IP addresses | Hosting provider, retention and transfer arrangements still to be selected |
 
@@ -96,8 +97,7 @@ on other devices cannot be recalled by clearing the local app.
   No supported per-app opt-out was established in the reviewed documentation.
   Before child-directed distribution, verify the exact SDK's child-service terms,
   diagnostics, international transfers and current Families requirements, including
-  Companion Device Manager and Android 12/12L location permissions. The parent
-  PIN is not SDK approval or evidence of statutory verifiable consent. If the
+  Companion Device Manager and Android 12/12L location permissions. If the
   required guarantee is no third-party analytics, the present SDK cannot simply be
   described as meeting it. The owner chose to retain Nearby for now, disclose its
   diagnostics and leave child/privacy release approval pending; any future verified

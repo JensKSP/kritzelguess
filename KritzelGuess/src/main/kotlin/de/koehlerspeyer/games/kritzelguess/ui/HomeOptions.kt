@@ -20,7 +20,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -69,20 +68,15 @@ internal fun OptionsButton(open: Boolean, onToggle: () -> Unit, modifier: Modifi
 
 /** Phones show the options as a dialog, so opening them never pushes the home screen past one page. */
 @Composable
-internal fun OptionsDialog(onClose: () -> Unit, onParents: () -> Unit, content: @Composable () -> Unit) {
+internal fun OptionsDialog(onClose: () -> Unit, content: @Composable () -> Unit) {
     AlertDialog(
         onDismissRequest = onClose,
         title = { Text(stringResource(R.string.options)) },
         // Scrolling is only a fallback for very small screens or large font sizes.
         text = { Column(Modifier.verticalScroll(rememberScrollState())) { content() } },
         confirmButton = {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                TextButton(onClick = onParents, modifier = Modifier.testTag("options_parents")) {
-                    Text(stringResource(R.string.parent_open))
-                }
-                TextButton(onClick = onClose, modifier = Modifier.testTag("close_options")) {
-                    Text(stringResource(R.string.close))
-                }
+            TextButton(onClick = onClose, modifier = Modifier.testTag("close_options")) {
+                Text(stringResource(R.string.close))
             }
         },
     )
@@ -93,7 +87,6 @@ internal fun OptionsDialog(onClose: () -> Unit, onParents: () -> Unit, content: 
 internal fun OptionsPanel(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
-    onParents: () -> Unit,
     content: @Composable () -> Unit,
 ) {
     FillingScrollColumn(modifier, contentPadding = PaddingValues(vertical = 28.dp)) {
@@ -114,9 +107,6 @@ internal fun OptionsPanel(
                         style = MaterialTheme.typography.headlineSmall,
                         modifier = Modifier.weight(1f),
                     )
-                    IconButton(onClick = onParents, modifier = Modifier.testTag("options_parents")) {
-                        Icon(Icons.Rounded.Lock, stringResource(R.string.parent_open))
-                    }
                     IconButton(onClick = onClose, modifier = Modifier.size(48.dp)) {
                         Icon(Icons.Rounded.Close, stringResource(R.string.close))
                     }

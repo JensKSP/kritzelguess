@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="mp_connection_unavailable">Kailangan ng Google Play services.</string>
+    <string name="mp_connection_unavailable">Kailangan ng device na ito ang Google Play services para makapaglaro nang sama-sama. Hilingin sa nakatatanda na i-install o i-update ang mga ito at subukang muli. Maaari ka pa ring maglaro sa device na ito. Kung naka-off ang Google Play services, i-on ang mga ito sa Mga setting ng Android → Mga app → Google Play services.</string>
     <string name="mp_connection_permissions">Payagan ang access sa mga kalapit na device para makahanap ng laro.</string>
     <string name="mp_connection_failed">Hindi makakonekta. Suriin ang Bluetooth at Wi-Fi.</string>
     <string name="mp_connection_removed">Inalis ka ng host.</string>

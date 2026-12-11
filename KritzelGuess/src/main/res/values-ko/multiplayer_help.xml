@@ -4,7 +4,7 @@
     <string name="mp_help_label">연결 및 도움말</string>
     <string name="mp_help_title">가까이에서 함께 플레이</string>
     <string name="mp_help_nearby_title">얼마나 가까이 있어야 하나요?</string>
-    <string name="mp_help_nearby">2~4명이 각자의 Android 기기로 플레이할 수 있습니다. 가능하면 같은 방에서 서로 가까이 있어 주세요. 무선 신호가 닿는 범위에서 로컬 연결로 플레이합니다.</string>
+    <string name="mp_help_nearby">함께 플레이는 같은 장소에 있는 가족, 친구, 학교 친구를 위한 기능입니다. 가능하면 같은 방에서 가까이 모여 플레이하세요. 게임은 근처 기기와의 연결을 사용합니다. 아는 사람과 같은 장소에서만 함께 놀아요.</string>
     <string name="mp_help_radio_title">블루투스인가요, Wi-Fi인가요?</string>
     <string name="mp_help_radio">모든 기기에서 블루투스와 Wi-Fi를 켜 주세요. 앱이 연결 방식을 자동으로 선택합니다. 인터넷, 모바일 데이터, 동일한 Wi-Fi 네트워크나 공유기는 필요하지 않습니다. 블루투스를 수동으로 페어링할 필요도 없습니다.</string>
     <string name="mp_help_join_title">연결하고 시작하기</string>
