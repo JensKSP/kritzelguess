@@ -45,7 +45,11 @@ A blocked multiplayer request shows a full-screen explanation with the reason,
 a short child-friendly message, a labelled For grown-ups section with next
 steps, Retry and Back. The lobby and nearby advertising start only after
 access succeeds and any unaccepted rules are confirmed. Pending rules restore as
-Retry so Google status is checked again. The drawing reminder asks players to
+Retry so Google status is checked again. After process death, saved multiplayer visibility
+is treated as a request: Google is checked before the lobby is composed or its
+session opens. A live grant stays only in an activity ViewModel, so configuration
+changes keep an already validated session connected. Leaving clears that grant.
+The drawing reminder asks players to
 avoid inappropriate drawings or anything that makes others uncomfortable.
 Existing `rules_version = 1` acceptance remains valid across rounds and restarts.
 

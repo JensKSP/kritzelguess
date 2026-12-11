@@ -47,8 +47,8 @@ internal fun KritzelGuessApp(gameViewModel: GameViewModel) {
     var isShowPlayerSetup by rememberSaveable { mutableStateOf(false) }
     val scores = rememberGameScores(state)
     var isShowHighScores by rememberSaveable { mutableStateOf(false) }
-    var isShowMultiplayer by rememberSaveable { mutableStateOf(false) }
-    val togetherGate = rememberFeatureGate(GatedFeature.PLAY_TOGETHER) { isShowMultiplayer = true }
+    val multiplayerEntry = rememberMultiplayerEntry()
+    val isShowMultiplayer = multiplayerEntry.isVisible
     val nav = rememberNavController()
     val audio =
         rememberGameMusicEffect(
@@ -69,7 +69,7 @@ internal fun KritzelGuessApp(gameViewModel: GameViewModel) {
     CompositionLocalProvider(LocalWrongGuessSound provides audio.onWrongGuess) {
         Surface(Modifier.fillMaxSize().onSizeChanged { rootSize = it }, color = MaterialTheme.colorScheme.background) {
             if (isShowMultiplayer) {
-                MultiplayerContent(gameViewModel, audio.onConnectionDefeat) { isShowMultiplayer = false }
+                MultiplayerContent(gameViewModel, audio.onConnectionDefeat, multiplayerEntry.leave)
             } else {
                 GameNavigationHost(
                     nav = nav,
@@ -81,7 +81,7 @@ internal fun KritzelGuessApp(gameViewModel: GameViewModel) {
                             onPlay = { isShowPlayerSetup = true },
                             onHighScores = { isShowHighScores = true },
                             onExit = { isConfirm = true },
-                            onTogether = togetherGate.request,
+                            onTogether = multiplayerEntry.request,
                         ),
                 )
             }
