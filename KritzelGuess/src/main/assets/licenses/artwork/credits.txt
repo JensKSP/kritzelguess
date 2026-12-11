@@ -2448,7 +2448,7 @@ Sparschwein / piggy bank [piggy_bank]
 Lucide Contributors · ISC
 https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/lucide.json#piggy-bank
 
-Tablette / pill [pill]
+Pille / pill [pill]
 Lucide Contributors · ISC
 https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/lucide.json#pill
 
