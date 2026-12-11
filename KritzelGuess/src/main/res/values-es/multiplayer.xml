@@ -42,7 +42,7 @@
     <string name="mp_decline">Rechazar</string>
     <string name="mp_cancel">Cancelar</string>
     <string name="mp_ok">Aceptar</string>
-    <string name="mp_permissions">Para jugar juntos, la app necesita permiso para encontrar dispositivos cercanos. Pide a un adulto que pulse Permitir o que permita Dispositivos cercanos en los ajustes de la app.</string>
+    <string name="mp_permissions">Para jugar juntos, la app necesita permiso para encontrar dispositivos cercanos. Pide a un adulto que pulse Permitir o que permita Dispositivos cercanos en los ajustes de la app. En Android 12/12L, permite también la ubicación precisa en los ajustes de la app.</string>
     <string name="mp_allow_permissions">Permitir</string>
     <string name="mp_open_settings">Ajustes de la app</string>
     <string name="mp_preparing">Cargando…</string>

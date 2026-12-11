@@ -17,9 +17,17 @@ class PlayTogetherAccessRepositoryTest {
         val retired = context.getSharedPreferences("parent_controls", 0)
         retired.edit().putString("pin_v1", "retired-hash").putBoolean("nearby_allowed", false).commit()
         val current = context.getSharedPreferences(PlayTogetherAccessRepository.PREFERENCES, 0)
-        current.edit().clear().putString("age_check", "allowed").commit()
+        current
+            .edit()
+            .clear()
+            .putString("age_check", "allowed")
+            .putBoolean("google_blocked", true)
+            .putInt("rules_version", 1)
+            .commit()
         try {
             val repository = PlayTogetherAccessRepository(context)
+            assertTrue(repository.isGoogleBlocked())
+            assertTrue(repository.isRulesAccepted())
             repository.saveGoogleBlock(isBlocked = true)
             repository.acceptRules()
             val reloaded = PlayTogetherAccessRepository(context)

@@ -42,7 +42,7 @@
     <string name="mp_decline">Tanggihan</string>
     <string name="mp_cancel">Kanselahin</string>
     <string name="mp_ok">OK</string>
-    <string name="mp_permissions">Para maglaro nang sama-sama, kailangan ng app ang pahintulot na maghanap ng kalapit na device. Hilingin sa nakatatanda na piliin ang Payagan o payagan ang Mga kalapit na device sa mga setting ng app.</string>
+    <string name="mp_permissions">Para maglaro nang sama-sama, kailangan ng app ang pahintulot na maghanap ng kalapit na device. Hilingin sa nakatatanda na piliin ang Payagan o payagan ang Mga kalapit na device sa mga setting ng app. Sa Android 12/12L, payagan din ang tumpak na lokasyon sa mga setting ng app.</string>
     <string name="mp_allow_permissions">Payagan</string>
     <string name="mp_open_settings">Mga setting ng app</string>
     <string name="mp_preparing">Naglo-load…</string>

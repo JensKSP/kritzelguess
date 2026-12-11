@@ -42,7 +42,7 @@
     <string name="mp_decline">Avböj</string>
     <string name="mp_cancel">Avbryt</string>
     <string name="mp_ok">OK</string>
-    <string name="mp_permissions">För att spela tillsammans behöver appen få hitta enheter i närheten. Be en vuxen trycka på Tillåt eller tillåta Enheter i närheten i appens inställningar.</string>
+    <string name="mp_permissions">För att spela tillsammans behöver appen få hitta enheter i närheten. Be en vuxen trycka på Tillåt eller tillåta Enheter i närheten i appens inställningar. På Android 12/12L behöver du också tillåta exakt plats i appens inställningar.</string>
     <string name="mp_allow_permissions">Tillåt</string>
     <string name="mp_open_settings">Inställningar för appen</string>
     <string name="mp_preparing">Laddar…</string>

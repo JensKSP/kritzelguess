@@ -11,8 +11,9 @@ solo and pass-and-play remain available for the overall ages-4+ audience.
 | --- | --- |
 | Valid range entirely below six, such as 0–5 | Show the age explanation screen; keep the lobby closed |
 | Valid range starting at six or older | Allow entry unless Google approval is blocked |
-| Valid range crossing six, such as 0–12, or optional age absent | Allow entry; an unknown age is not proof of being under six |
-| Approval pending or declined | Explain how a parent can review app approval in Google Play or Family Link |
+| Valid range crossing six, such as 0–12 | Allow entry unless Google change approval is blocked |
+| Optional age absent | Allow entry unless a prior Google restriction is stored |
+| Change approval pending or declined | Explain how a parent can review the significant-change request in Google Play or Family Link |
 | Mandatory sharing without a usable signal | Explain how to complete verification or age sharing in Google Play |
 | Invalid band, unknown sharing requirement or transient failure | Explain how to check internet and update Play Store/services, then offer Retry |
 | Previously stored Google restriction without a new eligible response | Keep the verification explanation visible |

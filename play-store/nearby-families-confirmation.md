@@ -9,8 +9,9 @@ No question has been submitted to Google Play by this change.
 KritzelGuess is designed for ages **4+** overall. Nearby multiplayer is for
 families, friends and schoolmates in the same place, ages **6+**. Keep Nearby
 Connections. Google Play Age Signals supplies age and approval status: only a
-range entirely below six is blocked by age; unknown ages remain allowed. Google
-verification and approval requirements still apply. The explanation screen gives
+range entirely below six is blocked by age. Missing optional ages remain allowed
+unless a prior Google restriction is stored; malformed ranges offer Retry.
+Google verification and change-approval requirements still apply. The explanation screen gives
 blocked players a reason and steps to resolve the restriction.
 
 The target audience and transport remain unchanged. The pending SDK/CDM policy

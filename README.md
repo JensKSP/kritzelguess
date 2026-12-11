@@ -62,7 +62,8 @@ about 12 seconds to be detected before that grace starts. Missing spectators do
 not pause active players. The host remains fixed throughout the match.
 Nearby play is for families, friends and schoolmates in the same place, ages 6+.
 Google Play Age Signals blocks only a confirmed age range entirely below six;
-unknown ages remain allowed. If Google requires verification or approval, an
+optional missing ages remain allowed unless an earlier Google restriction remains.
+If Google requires verification or approval, an
 explanation screen gives the reason and next steps before the lobby opens.
 [Google Play signals and access](play-store/age-check.md)
 Play only with people you know who are physically present. Pictures must be

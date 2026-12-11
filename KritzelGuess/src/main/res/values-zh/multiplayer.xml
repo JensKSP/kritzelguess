@@ -42,7 +42,7 @@
     <string name="mp_decline">拒绝</string>
     <string name="mp_cancel">取消</string>
     <string name="mp_ok">确定</string>
-    <string name="mp_permissions">一起玩需要允许应用寻找附近的设备。请让大人点击允许，或者在应用设置中允许附近的设备。</string>
+    <string name="mp_permissions">一起玩需要允许应用寻找附近的设备。请让大人点击允许，或者在应用设置中允许附近的设备。 在Android 12/12L上，还需在应用设置中允许精确位置信息。</string>
     <string name="mp_allow_permissions">允许</string>
     <string name="mp_open_settings">应用设置</string>
     <string name="mp_preparing">加载中…</string>

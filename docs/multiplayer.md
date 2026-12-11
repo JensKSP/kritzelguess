@@ -31,7 +31,8 @@ devices. The steps below are for **Play together**, where everyone has a device.
 
 Google Play Age Signals checks access before the lobby opens. Only a Google age
 range entirely below six blocks multiplayer by age; optional missing information
-and ranges crossing six remain allowed. A Google verification or approval block
+and valid ranges crossing six remain allowed. Existing Google restrictions still
+apply to missing signals; malformed ranges offer Retry. A Google verification or approval block
 shows an explanation with the reason, next steps, Retry and Back. Verification
 may need internet even though the match itself uses local connections.
 

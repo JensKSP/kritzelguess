@@ -73,8 +73,9 @@ for this interaction and the SDK diagnostics when completing the audience forms.
 **Families policy, Bluetooth and location.** KritzelGuess is designed for ages
 four and older. Nearby multiplayer is intended for families, friends and
 schoolmates in the same place, ages 6+. Google Play Age Signals handles access;
-only a confirmed range entirely below six is blocked by age. Unknown ages remain
-allowed. This does not establish approval of the Nearby SDK.
+only a confirmed range entirely below six is blocked by age. Missing optional
+ages remain allowed unless a prior Google restriction is stored; malformed ranges
+offer Retry. This does not establish approval of the Nearby SDK.
 
 The Families policy requires Companion Device Manager when requesting Bluetooth,
 subject to its stated OS exception. The current Nearby integration requests
@@ -107,8 +108,9 @@ Choose a format on the home screen. In Points challenge, tap Play and confirm on
 
 For nearby play, choose Play together on each device. If Google Play reports
 an age range entirely below six, or requires verification or approval, an
-explanation screen describes the reason and next steps. Unknown optional ages
-remain allowed. Once access succeeds, accept the one-time rules,
+explanation screen describes the reason and next steps. Missing optional ages
+remain allowed unless a prior Google restriction is stored; malformed ranges
+offer Retry. Once access succeeds, accept the one-time rules,
 grant nearby-device permissions, join a discovered lobby and let the host approve
 the guest by nickname. The host can remove
 guests and choose match settings. Guests mark Ready; the host starts a common-object

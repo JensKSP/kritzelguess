@@ -17,8 +17,11 @@ Transport replacement is not part of this release-preparation change.
 
 Nearby multiplayer is intended for families, friends and schoolmates in the
 same place, ages 6+. Google Play Age Signals checks age ranges and approval.
-Only a range entirely below six is blocked by age; unknown ages remain allowed.
-Google verification and approval restrictions still apply. See
+Only a range entirely below six is blocked by age. Optional missing ages allow
+entry when no prior Google restriction is stored. A prior restriction keeps
+verification visible after a missing-signal response; an upper-only range is
+malformed and offers Retry. Google verification and change-approval restrictions
+still apply. See
 [Google Play signals](../age-check.md) and the pending
 [Nearby assessment](../nearby-families-confirmation.md).
 

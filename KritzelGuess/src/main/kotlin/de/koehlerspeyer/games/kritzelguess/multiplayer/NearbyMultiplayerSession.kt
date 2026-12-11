@@ -74,7 +74,7 @@ internal class NearbyMultiplayerSession private constructor(internal val context
     }
 
     fun open() {
-        // Also guard delayed reopen callbacks after a parent revokes permission.
+        // Ignore duplicate opens, including delayed reopen callbacks.
         if (state.value.role != LobbyRole.CLOSED) return
         if (closingUntil > now()) {
             scope.launch {

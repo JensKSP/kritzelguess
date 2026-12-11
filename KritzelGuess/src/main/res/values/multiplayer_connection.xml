@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright (c) 2026 Jens Köhler. SPDX-License-Identifier: MIT -->
 <resources>
-    <string name="mp_connection_unavailable">This device needs Google Play services to play together. Ask a grown-up to install or update them, then try again. You can still play on this device.</string>
+    <string name="mp_connection_unavailable">This device needs Google Play services to play together. Ask a grown-up to install or update them, then try again. You can still play on this device. If Google Play services are switched off, turn them on in Android Settings → Apps → Google Play services.</string>
     <string name="mp_connection_permissions">Allow access to nearby devices to find games.</string>
     <string name="mp_connection_failed">Couldn’t connect. Check Bluetooth and Wi-Fi.</string>
     <string name="mp_connection_removed">The host removed you.</string>
