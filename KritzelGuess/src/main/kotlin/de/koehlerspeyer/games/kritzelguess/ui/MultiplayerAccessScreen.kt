@@ -50,16 +50,16 @@ internal fun MultiplayerAccessScreen(step: GateStep, onDismiss: () -> Unit, onRe
                     CircularProgressIndicator(Modifier.testTag("age_status_checking"))
                 } else {
                     Text(
+                        stringResource(R.string.mp_access_local),
+                        Modifier.testTag("age_status_${step.name.lowercase()}"),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                    Text(
                         stringResource(R.string.mp_access_parent_help),
                         modifier = Modifier.testTag("multiplayer_access_parent_help").semantics { heading() },
                         style = MaterialTheme.typography.titleMedium,
                     )
                     copy.help?.let { Text(stringResource(it), style = MaterialTheme.typography.bodyMedium) }
-                    Text(
-                        stringResource(R.string.mp_access_local),
-                        Modifier.testTag("age_status_${step.name.lowercase()}"),
-                        style = MaterialTheme.typography.bodySmall,
-                    )
                     Button(
                         onClick = onRetry,
                         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("age_check_retry"),

@@ -155,6 +155,21 @@ class PlayTogetherGateTest {
     }
 
     @Test
+    fun underSixKeepsLobbyClosed() {
+        val repository = PlayTogetherAccessRepository(context)
+        repository.saveGoogleBlock(isBlocked = true)
+        show(GatedFeature.PLAY_TOGETHER, AgeChecker { _, _ -> AgeCheckDecision.BELOW_MULTIPLAYER_AGE })
+        request()
+        compose.onNodeWithTag("multiplayer_access").assertExists()
+        compose.onNodeWithTag("age_status_underage").assertExists()
+        compose.onNodeWithTag("play_together_rules").assertDoesNotExist()
+        compose.runOnIdle {
+            assertEquals(0, opened)
+            assertFalse(repository.isGoogleBlocked())
+        }
+    }
+
+    @Test
     fun googleBlockNeedsNewResponse() {
         var decision = AgeCheckDecision.PARENT_APPROVAL
         show(GatedFeature.SHARING, AgeChecker { _, _ -> decision })

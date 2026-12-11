@@ -243,13 +243,14 @@ fr	FR_SPELLING_RULE	Anthropic	creation_tools_notice
 sv	HUNSPELL_RULE	Codex	creation_tools_notice
 sv	HUNSPELL_RULE	Anthropic	creation_tools_notice
 
-# Google Nearby product name in the parent permission notice.
-
-# Google Nearby product name in the merged checkpoint/privacy disclosure.
+# Google product names in the merged checkpoint/privacy disclosure.
 de	GERMAN_SPELLER_RULE	Nearby-Spielen	privacy_policy
 es	MORFOLOGIK_RULE_ES	Nearby	privacy_policy
 fr	FR_SPELLING_RULE	Nearby	privacy_policy
 sv	HUNSPELL_RULE	Nearby-repriser	privacy_policy
+sv	HUNSPELL_RULE	Play	privacy_policy
+
+# Google Play and Family Link product names in age-signal recovery guidance.
 sv	HUNSPELL_RULE	Family	mp_access_underage_help
 sv	HUNSPELL_RULE	Link	mp_access_underage_help
 sv	HUNSPELL_RULE	Play	mp_access_verify_help
@@ -259,4 +260,3 @@ sv	HUNSPELL_RULE	Family	mp_access_approval_help
 sv	HUNSPELL_RULE	Link	mp_access_approval_help
 sv	HUNSPELL_RULE	Play	mp_access_retry_help
 sv	HUNSPELL_RULE	Play-tjänster	mp_access_retry_help
-sv	HUNSPELL_RULE	Play	privacy_policy

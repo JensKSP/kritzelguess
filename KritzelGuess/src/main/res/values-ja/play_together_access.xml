@@ -20,7 +20,7 @@ SPDX-License-Identifier: MIT -->
     <string name="mp_access_verify">一緒に遊ぶ前に、Google Playで確認が必要です。大人に手伝ってもらってください。この端末では引き続き遊べます。</string>
     <string name="mp_access_approval">このゲームに変更がありました。保護者にGoogle Playで変更を確認してもらってください。この端末では引き続き遊べます。</string>
     <string name="mp_access_retry">一緒に遊べるか確認できませんでした。大人に手伝ってもらい、もう一度試してください。この端末では引き続き遊べます。</string>
-    <string name="mp_access_local">一緒に遊ぶ機能は、同じ場所にいる家族、友だち、同級生向けです。できれば同じ部屋で、近くに集まって遊んでください。ゲームは近くの端末との接続を使います。 知っている人と、同じ場所で遊んでください。</string>
+    <string name="mp_access_local">一緒に遊ぶ機能は、同じ場所にいる家族、友だち、同級生向けです。できれば同じ部屋で、近くに集まって遊んでください。ゲームは近くの端末との接続を使います。知っている人と、同じ場所で遊んでください。</string>
     <string name="mp_access_underage_help">Googleアカウントの年齢が間違っている場合は、GoogleアカウントまたはFamily Linkで修正してください。その後、ここに戻って再試行してください。</string>
     <string name="mp_access_verify_help">同じアカウントでPlayストアを開き、必要な年齢確認を完了してください。管理対象のアカウントではFamily Linkの年齢共有設定を確認してください。その後、ここに戻って再試行してください。</string>
     <string name="mp_access_approval_help">Google Playによると、このゲームの変更への承認は保留中または拒否されています。Google PlayまたはFamily Linkで変更の承認リクエストを確認してください。承認した場合は、ここに戻ってもう一度試してください。</string>
