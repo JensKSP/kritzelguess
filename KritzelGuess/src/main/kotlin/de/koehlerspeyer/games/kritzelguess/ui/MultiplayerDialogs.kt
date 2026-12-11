@@ -94,6 +94,7 @@ internal fun JoinRequestDialog(pending: ConnectionVerification, onConnection: (B
         onDismiss = { onConnection(false) },
         isDismissible = false,
     ) {
+        Text(stringResource(R.string.mp_join_known_person), textAlign = TextAlign.Center)
         DialogButtons(
             confirm = stringResource(R.string.mp_let_in),
             onConfirm = { onConnection(true) },

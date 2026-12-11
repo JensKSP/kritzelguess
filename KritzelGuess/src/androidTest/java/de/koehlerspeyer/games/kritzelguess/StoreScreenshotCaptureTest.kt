@@ -40,8 +40,7 @@ class StoreScreenshotCaptureTest {
     private var drawingCapture = JSONObject()
     private var drawingPanels = emptyMap<String, Rect>()
     @get:Rule
-    val rules: RuleChain =
-        RuleChain.outerRule(LocalE2eLocaleRule()).around(PlayTogetherAccessRule(isAllowed = true)).around(compose)
+    val rules: RuleChain = RuleChain.outerRule(LocalE2eLocaleRule()).around(PlayTogetherAccessRule()).around(compose)
 
     @Test
     fun captureCurrentGame() {

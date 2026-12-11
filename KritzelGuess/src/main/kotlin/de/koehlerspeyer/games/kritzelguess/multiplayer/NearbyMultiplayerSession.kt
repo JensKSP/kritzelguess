@@ -12,7 +12,6 @@ import com.google.android.gms.common.ConnectionResult
 import com.google.android.gms.common.GoogleApiAvailability
 import com.google.android.gms.nearby.Nearby
 import de.koehlerspeyer.games.kritzelguess.R
-import de.koehlerspeyer.games.kritzelguess.data.ParentControlsRepository
 import de.koehlerspeyer.games.kritzelguess.data.PlayerRepository
 import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
@@ -76,7 +75,7 @@ internal class NearbyMultiplayerSession private constructor(internal val context
 
     fun open() {
         // Also guard delayed reopen callbacks after a parent revokes permission.
-        if (!ParentControlsRepository(context).read().isNearbyEnabled || state.value.role != LobbyRole.CLOSED) return
+        if (state.value.role != LobbyRole.CLOSED) return
         if (closingUntil > now()) {
             scope.launch {
                 delay(closingUntil - now() + NearbyLimits.REOPEN_DELAY_MARGIN_MS)

@@ -64,11 +64,6 @@ internal fun HomeScreen(
     preferences: HomePreferences,
 ) {
     var isOptionsOpen by rememberSaveable { mutableStateOf(false) }
-    var isParentsOpen by rememberSaveable { mutableStateOf(false) }
-    val openParents = {
-        isOptionsOpen = false
-        isParentsOpen = true
-    }
     val toggleOptions = { isOptionsOpen = !isOptionsOpen }
     val options: @Composable (Boolean) -> Unit = { twoColumns ->
         OptionsContent(state = state, twoColumns = twoColumns, preferences = preferences)
@@ -93,7 +88,6 @@ internal fun HomeScreen(
                 HomeHeroOrOptions(
                     isOptionsOpen = isOptionsOpen,
                     onClose = toggleOptions,
-                    onParents = openParents,
                     modifier = Modifier.weight(1f).fillMaxHeight(),
                     options = options,
                 )
@@ -113,9 +107,8 @@ internal fun HomeScreen(
             )
         }
         if (isOptionsOpen && !isExpanded) {
-            OptionsDialog(onClose = toggleOptions, onParents = openParents) { options(false) }
+            OptionsDialog(onClose = toggleOptions) { options(false) }
         }
-        if (isParentsOpen) ParentControlsDialog { isParentsOpen = false }
     }
 }
 
@@ -123,12 +116,11 @@ internal fun HomeScreen(
 private fun HomeHeroOrOptions(
     isOptionsOpen: Boolean,
     onClose: () -> Unit,
-    onParents: () -> Unit,
     modifier: Modifier,
     options: @Composable (Boolean) -> Unit,
 ) {
     if (isOptionsOpen) {
-        OptionsPanel(onClose = onClose, modifier = modifier, onParents = onParents) { options(true) }
+        OptionsPanel(onClose = onClose, modifier = modifier) { options(true) }
     } else {
         HomeHero(large = true, modifier = modifier)
     }

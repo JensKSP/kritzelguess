@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="mp_connection_unavailable">Kräver Google Play-tjänster.</string>
+    <string name="mp_connection_unavailable">Enheten behöver Google Play-tjänster för att spela tillsammans. Be en vuxen installera eller uppdatera dem och försök sedan igen. Du kan fortfarande spela på den här enheten.</string>
     <string name="mp_connection_permissions">Tillåt åtkomst till enheter i närheten för att hitta spel.</string>
     <string name="mp_connection_failed">Kunde inte ansluta. Kontrollera Bluetooth och Wi-Fi.</string>
     <string name="mp_connection_removed">Värden tog bort dig.</string>

@@ -3,7 +3,7 @@
 SPDX-License-Identifier: MIT -->
 <resources>
     <string name="play_together_rules_title">Mga patakaran sa Maglaro nang sama-sama</string>
-    <string name="play_together_rules_body">• Makipaglaro lang sa mga taong kasama mo.\n• Gumamit ng palayaw, hindi ang tunay mong pangalan.\n• Huwag gumuhit ng hindi angkop o anumang hindi komportable para sa iba.\n• Makikita ng lahat ng kalaro mo ang iyong palayaw, mga guhit at mga resulta.\n• Puwedeng mag-alis ng manlalaro ang host. Puwedeng itago ng sinuman ang mga guhit ng ibang manlalaro.</string>
+    <string name="play_together_rules_body">• Makipaglaro lang sa mga kilala mo na kasama mo rito.\n• Gumamit ng palayaw, hindi ang tunay mong pangalan.\n• Dapat angkop sa mga bata ang mga guhit. Huwag gumuhit o magbahagi ng bastos o nakababahalang larawan.\n• Makikita ng lahat ng kalaro mo ang iyong palayaw, mga guhit at mga resulta.\n• Puwedeng mag-alis ng manlalaro ang host. Puwedeng itago ng sinuman ang mga guhit ng ibang manlalaro.</string>
     <string name="play_together_rules_accept">Sumasang-ayon ako</string>
     <string name="multiplayer_replay_hide">Itago ang mga guhit ni %1$s</string>
     <string name="multiplayer_replay_show">Ipakita ang mga guhit ni %1$s</string>
@@ -14,4 +14,17 @@ SPDX-License-Identifier: MIT -->
     <string name="age_check_parent_approval">Hilingin sa magulang o tagapag-alaga mo na suriin ang pahintulot sa Google Play.</string>
     <string name="age_check_retry_body">Hindi masuri ang edad sa ngayon. Subukan muli mamaya.</string>
     <string name="age_check_retry">Subukan muli</string>
+    <string name="mp_access_title">Hindi pa puwedeng maglaro nang sama-sama</string>
+    <string name="mp_access_checking">Sinusuri ang availability sa Google Play…</string>
+    <string name="mp_access_underage">Para sa edad 6 pataas ang sama-samang paglalaro. Sabi ng Google Play, mas bata ka pa. Maaari ka pa ring maglaro sa device na ito.</string>
+    <string name="mp_access_verify">May kailangang suriin ang Google Play bago kayo makapaglaro nang sama-sama. Humingi ng tulong sa nakatatanda. Maaari ka pa ring maglaro sa device na ito.</string>
+    <string name="mp_access_approval">Hilingin sa magulang o tagapag-alaga na payagan ang larong ito sa Google Play. Maaari ka pa ring maglaro sa device na ito.</string>
+    <string name="mp_access_retry">Hindi namin masuri kung maaari kayong maglaro nang sama-sama. Humingi ng tulong sa nakatatanda at subukang muli. Maaari ka pa ring maglaro sa device na ito.</string>
+    <string name="mp_access_local">Para sa pamilya, kaibigan at kaklase na nasa iisang lugar ang sama-samang paglalaro. Manatiling malapit, mas mabuti sa iisang silid. Gumagamit ang laro ng mga kalapit na koneksyon. Makipaglaro lang sa mga kilala mo na kasama mo rito.</string>
+    <string name="mp_access_underage_help">Kung mali ang edad sa Google account, itama ito sa Google account o Family Link. Pagkatapos ay bumalik at subukang muli.</string>
+    <string name="mp_access_verify_help">Buksan ang Play Store gamit ang parehong account at tapusin ang kailangang pagpapatunay ng edad. Para sa account na pinangangasiwaan, suriin ang pagbabahagi ng edad sa Family Link. Pagkatapos ay bumalik at subukang muli.</string>
+    <string name="mp_access_approval_help">Ayon sa Google Play, nakabinbin o tinanggihan ang pahintulot sa app. Suriin ito sa Google Play o Family Link. Bumalik at subukang muli pagkatapos payagan.</string>
+    <string name="mp_access_retry_help">Suriin ang internet. I-update ang Play Store at Google Play services, pagkatapos ay subukang muli.</string>
+    <string name="mp_access_parent_help">Para sa nakatatanda</string>
+    <string name="mp_join_known_person">Papasukin lang ang kilala mo na kasama mo rito. Magkasamang suriin ang palayaw bago siya papasukin.</string>
 </resources>

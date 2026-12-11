@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright (c) 2026 Jens Köhler. SPDX-License-Identifier: MIT -->
 <resources>
-    <string name="mp_connection_unavailable">需要 Google Play 服务。</string>
+    <string name="mp_connection_unavailable">一起玩需要这台设备有Google Play服务。请让大人帮忙安装或更新，再试一次。你仍然可以在这台设备上玩。</string>
     <string name="mp_connection_permissions">请允许访问附近的设备，以查找游戏。</string>
     <string name="mp_connection_failed">无法连接。请检查蓝牙和 Wi-Fi。</string>
     <string name="mp_connection_removed">房主已将你移出。</string>

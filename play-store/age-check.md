@@ -1,58 +1,68 @@
-# Parent permissions and Google Play signals
+# Google Play age signals and multiplayer access
 
-KritzelGuess is designed for ages 4+ and uses explicit parent-controlled
-permissions for Play together and sharing drawings. A grown-up enables
-each permission separately in **Options → For parents**. Both default to off.
-Existing manual age answers are ignored for permission decisions. Solo and
-pass-and-play remain available without the gate.
+KritzelGuess uses Google Play Age Signals 0.0.6 before Play together or drawing
+sharing. Nearby multiplayer is intended for families, friends and schoolmates
+playing in the same place, preferably in the same room. Its minimum age is six;
+solo and pass-and-play remain available for the overall ages-4+ audience.
 
-See [the checked policy, region and SDK assessment](parental-controls.md) for the
-product design, limits of the adult setup and open publication requirements.
+## Access decisions
 
-## Independent decisions
-
-| Condition | App behavior |
+| Google response | Multiplayer behavior |
 | --- | --- |
-| Parent has not enabled the requested feature | Ask for a grown-up; do not ask the child for an age or request Google signals yet |
-| Parent enabled it; a valid Google age band is shared | Allow any age band unless Google approval is blocked |
-| Google approval pending or declined | Require the Google approval; a local PIN cannot override it |
-| Mandatory sharing without a usable signal | Require Google Play verification; no local override |
-| Optional signal absent or installation not owned by Play | Use local parent permission; no manual child-age question |
-| Invalid band, unknown sharing requirement or transient failure | Offer retry |
-| Previously stored Google block with no fresh eligible response | Keep Google verification required |
+| Valid range entirely below six, such as 0–5 | Show the age explanation screen; keep the lobby closed |
+| Valid range starting at six or older | Allow entry unless Google approval is blocked |
+| Valid range crossing six, such as 0–12, or optional age absent | Allow entry; an unknown age is not proof of being under six |
+| Approval pending or declined | Explain how a parent can review app approval in Google Play or Family Link |
+| Mandatory sharing without a usable signal | Explain how to complete verification or age sharing in Google Play |
+| Invalid band, unknown sharing requirement or transient failure | Explain how to check internet and update Play Store/services, then offer Retry |
+| Previously stored Google restriction without a new eligible response | Keep the verification explanation visible |
 
-Google Age Signals **0.0.6** remains the regional/app-approval check. Optional
-sharing prompts are not repeatedly requested. A retry after a Google block can
-request sharing again so a changed Family Link setting can take effect. An
-interrupted check restores as Retry, rather than automatically opening consent.
+Drawing sharing honors Google verification and approval requirements but does
+not use the multiplayer minimum age. Age ranges, sources and install identifiers
+are not retained. Only the Google-block flag and one-time rules acceptance persist.
 
-## Rules and settings
+Google supplies ranges rather than an exact age. The app does not infer a precise
+age from a range that crosses six. Optional missing signals, including an
+installation not owned by Play, allow access unless an outstanding Google
+restriction is stored. Mandatory verification and approval requirements still apply.
+Optional sharing prompts are not repeatedly requested. Retrying an outstanding
+Google restriction can request sharing again so a changed Family Link setting
+can take effect. An interrupted check restores as Retry.
 
-The drawing rule remains general: do not draw anything inappropriate or anything
-that makes others uncomfortable. Existing `rules_version = 1` acceptance remains
-valid across rounds, app restarts and wording changes. Unconfirmed rules recheck
-current parent permission and Google status after recreation.
+## People and pictures
 
-The grown-up's birth date is used only during initial PIN setup and is discarded.
-The app retains only a salted PIN hash, separate permission choices, failed-PIN
-attempt limits, a Google-block flag and rule acceptance. Neither raw PINs nor ages,
-Google bands, sources or install IDs are retained. Birth date/PIN input and an
-unlocked settings session are not restored. Clearing app data removes the setup,
-permissions, saved games and scores.
+Play only with people you already know and who are physically present. The host
+checks nicknames in person before admitting new players. Playing with strangers
+and sharing inappropriate content with children are outside the intended use.
+Sexual, abusive or other inappropriate content is prohibited. Hosts can remove
+players, and anyone can hide another player's drawings. Proximity does not verify
+identity or relationships, and drawings are not automatically moderated.
 
-Google checks may need internet. Nearby gameplay itself uses local connections.
-Turning off nearby permission closes an active local session; it does not erase
-copies of results already received by another player.
+## Explanation screen and rules
+
+A blocked multiplayer request shows a full-screen explanation with the reason,
+a short child-friendly message, a labelled For grown-ups section with next
+steps, Retry and Back. The lobby and nearby advertising start only after
+access succeeds and any unaccepted rules are confirmed. Pending rules restore as
+Retry so Google status is checked again. The drawing reminder asks players to
+avoid inappropriate drawings or anything that makes others uncomfortable.
+Existing `rules_version = 1` acceptance remains valid across rounds and restarts.
+
+Google checks may need internet. The local match uses Nearby Connections with
+`P2P_STAR`; joining requires a locally discovered lobby and host approval. There
+is no remote matchmaking, lobby-code service or manual network-address entry.
+See [connection help](../docs/multiplayer.md) and the separate pending
+[Nearby release assessment](nearby-families-confirmation.md).
 
 ## Verification
 
-- Unit tests cover adult-setup dates, salted PIN hashing, malformed credentials,
-  child age bands, Google vetoes and malformed/mandatory responses.
-- Device tests cover independent parent choices, persistent attempt limits,
-  wrong PINs, restoration, legacy migration and permission revocation.
-- Google's official `FakeAgeSignalsManager` covers the SDK response paths,
-  failures and cancellation. The existing display-fit suite also opens Options
-  and checks its parent/close actions in every supported language.
-- Real supervised-account testing still needs a Play-configured package and
-  registered license tester. The isolated QA package normally receives
-  `APP_NOT_OWNED`; that is not a real Family Link approval.
+- Unit tests cover the six-year boundary, crossing/unknown bands, Google approval,
+  malformed ranges and mandatory sharing.
+- Device tests cover Google's official `FakeAgeSignalsManager`, blocked-screen
+  reasons, retry, Back, restoration, one-time rules and drawing sharing.
+- Live supervised-account testing needs a Play-configured package and registered
+  license tester. Fake responses do not establish live Google approval.
+
+Sources: [Request age signals](https://developer.android.com/google/play/age-signals/request-age-signals)
+and [API data handling](https://developer.android.com/google/play/age-signals/overview#data-safety),
+checked 2026-12-11.

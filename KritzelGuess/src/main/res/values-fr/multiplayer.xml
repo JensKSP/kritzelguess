@@ -42,7 +42,7 @@
     <string name="mp_decline">Refuser</string>
     <string name="mp_cancel">Annuler</string>
     <string name="mp_ok">OK</string>
-    <string name="mp_permissions">Autorise l’accès aux appareils à proximité pour trouver d’autres joueurs.</string>
+    <string name="mp_permissions">Pour jouer ensemble, l’application doit pouvoir trouver les appareils proches. Demande à un adulte d’appuyer sur Autoriser ou d’autoriser les appareils à proximité dans les paramètres de l’application.</string>
     <string name="mp_allow_permissions">Autoriser</string>
     <string name="mp_open_settings">Paramètres de l’appli</string>
     <string name="mp_preparing">Chargement…</string>

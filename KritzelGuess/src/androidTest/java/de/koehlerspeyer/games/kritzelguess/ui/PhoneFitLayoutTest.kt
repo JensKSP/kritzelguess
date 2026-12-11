@@ -71,7 +71,6 @@ class PhoneFitLayoutTest {
                     compose.waitForIdle()
                     if (case.screen == FitScreen.HOME_OPTIONS) {
                         compose.onNodeWithTag("options_button").performClick()
-                        compose.onNodeWithTag("options_parents").assertIsDisplayed()
                         compose.onNodeWithTag("close_options").assertIsDisplayed()
                     }
                     val overflow = with(density) { scrollRange().toDp() }

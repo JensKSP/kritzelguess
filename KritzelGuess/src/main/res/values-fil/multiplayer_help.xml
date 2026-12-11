@@ -4,7 +4,7 @@
     <string name="mp_help_label">Koneksyon at tulong</string>
     <string name="mp_help_title">Maglaro nang magkakalapit</string>
     <string name="mp_help_nearby_title">Gaano tayo dapat kalapit?</string>
-    <string name="mp_help_nearby">Maaaring maglaro ang dalawa hanggang apat na tao sa kani-kanilang Android device. Manatiling magkakalapit, mas mabuti kung nasa iisang silid. Lokal ang laro sa abot ng wireless signal ng mga device.</string>
+    <string name="mp_help_nearby">Para sa pamilya, kaibigan at kaklase na nasa iisang lugar ang sama-samang paglalaro. Manatiling malapit, mas mabuti sa iisang silid. Gumagamit ang laro ng mga kalapit na koneksyon. Makipaglaro lang sa mga kilala mo na kasama mo rito.</string>
     <string name="mp_help_radio_title">Bluetooth o Wi-Fi?</string>
     <string name="mp_help_radio">I-on ang Bluetooth at Wi-Fi sa lahat ng device. Awtomatikong pinipili ng app ang koneksyon. Hindi kailangan ng internet, mobile data, iisang Wi-Fi network o router. Hindi rin kailangan ng manu-manong Bluetooth pairing.</string>
     <string name="mp_help_join_title">Kumonekta at magsimula</string>

@@ -22,7 +22,6 @@ import androidx.compose.ui.platform.LocalContext
 import com.google.android.play.agesignals.AgeSignalsManagerFactory
 import de.koehlerspeyer.games.kritzelguess.data.AgeCheckDecision
 import de.koehlerspeyer.games.kritzelguess.data.AgeChecker
-import de.koehlerspeyer.games.kritzelguess.data.ParentPermissions
 import de.koehlerspeyer.games.kritzelguess.data.PlayAgeSignalsChecker
 import de.koehlerspeyer.games.kritzelguess.data.PlayTogetherAccessRepository
 
@@ -33,10 +32,9 @@ internal enum class GatedFeature {
 
 internal enum class GateStep {
     CHECKING,
-    PARENTS_REQUIRED,
-    PARENT_SETTINGS,
     RULES,
     VERIFY_PLAY,
+    UNDERAGE,
     PARENT_APPROVAL,
     RETRY,
 }
@@ -46,24 +44,18 @@ internal enum class GateStep {
 /** Tests inject decisions here; the production default always uses the real Google Play SDK. */
 internal val LocalAgeChecker = staticCompositionLocalOf<AgeChecker?> { null }
 
-/** Children need the grown-up's feature permission, not an adult age band. Google restrictions remain independent. */
+/** Google Play supplies age and approval status; nearby play also needs one-time rule acceptance. */
 @Composable
 internal fun rememberFeatureGate(feature: GatedFeature, onAllowed: () -> Unit): FeatureGate {
     val context = LocalContext.current
     val activity = LocalActivity.current
     val repository = remember(context) { PlayTogetherAccessRepository(context) }
-    val parents = rememberParentRepository()
     val checker = rememberAgeChecker()
     var step by rememberSaveable(feature, saver = gateStepSaver) { mutableStateOf<GateStep?>(null) }
     val open by rememberUpdatedState(onAllowed)
-    val request = { step = if (parents.read().permits(feature)) GateStep.CHECKING else GateStep.PARENTS_REQUIRED }
+    val request = { step = GateStep.CHECKING }
     val proceed = {
-        step =
-            when {
-                !parents.read().permits(feature) -> GateStep.PARENTS_REQUIRED
-                feature == GatedFeature.PLAY_TOGETHER && !repository.isRulesAccepted() -> GateStep.RULES
-                else -> null
-            }
+        step = if (feature == GatedFeature.PLAY_TOGETHER && !repository.isRulesAccepted()) GateStep.RULES else null
         if (step == null) open()
     }
     LaunchedEffect(step) {
@@ -74,14 +66,20 @@ internal fun rememberFeatureGate(feature: GatedFeature, onAllowed: () -> Unit): 
                 } else {
                     checker.check(activity = activity, requestSharing = repository.isGoogleBlocked())
                 }
-            applyAgeDecision(decision = decision, repository = repository, onStep = { step = it }, onAllowed = proceed)
+            applyAgeDecision(
+                decision = decision,
+                feature = feature,
+                repository = repository,
+                onStep = { step = it },
+                onAllowed = proceed,
+            )
         }
     }
     FeatureGateDialogs(
+        feature = feature,
         step = step,
         onDismiss = { step = null },
         onRetry = request,
-        onParents = { step = GateStep.PARENT_SETTINGS },
         onRules = {
             repository.acceptRules()
             proceed()
@@ -89,9 +87,6 @@ internal fun rememberFeatureGate(feature: GatedFeature, onAllowed: () -> Unit): 
     )
     return FeatureGate(isOffered = true, isPending = step != null, request = request)
 }
-
-private fun ParentPermissions.permits(feature: GatedFeature): Boolean =
-    if (feature == GatedFeature.PLAY_TOGETHER) isNearbyEnabled else isSharingEnabled
 
 @Composable
 private fun rememberAgeChecker(): AgeChecker {
@@ -104,6 +99,7 @@ private fun rememberAgeChecker(): AgeChecker {
 
 private fun applyAgeDecision(
     decision: AgeCheckDecision,
+    feature: GatedFeature,
     repository: PlayTogetherAccessRepository,
     onStep: (GateStep) -> Unit,
     onAllowed: () -> Unit,
@@ -112,6 +108,10 @@ private fun applyAgeDecision(
         AgeCheckDecision.ALLOWED -> {
             repository.saveGoogleBlock(isBlocked = false)
             onAllowed()
+        }
+        AgeCheckDecision.BELOW_MULTIPLAYER_AGE -> {
+            repository.saveGoogleBlock(isBlocked = false)
+            if (feature == GatedFeature.PLAY_TOGETHER) onStep(GateStep.UNDERAGE) else onAllowed()
         }
         AgeCheckDecision.NO_SIGNAL -> {
             if (repository.isGoogleBlocked()) onStep(GateStep.VERIFY_PLAY) else onAllowed()
@@ -130,7 +130,7 @@ private fun applyAgeDecision(
     }
 }
 
-// A restored request needs a new tap; pending rules recheck permission and Google before continuing.
+// A restored request needs a new tap; pending rules recheck Google before continuing.
 private val gateStepSaver =
     Saver<MutableState<GateStep?>, String>(
         save = { it.value?.name.orEmpty() },

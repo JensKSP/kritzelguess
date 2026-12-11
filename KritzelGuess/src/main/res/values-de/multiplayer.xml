@@ -42,7 +42,7 @@
     <string name="mp_decline">Ablehnen</string>
     <string name="mp_cancel">Abbrechen</string>
     <string name="mp_ok">OK</string>
-    <string name="mp_permissions">Erlaube den Zugriff auf Geräte in der Nähe, um Mitspieler zu finden.</string>
+    <string name="mp_permissions">Zum Zusammen-Spielen braucht die App die Erlaubnis, Geräte in der Nähe zu finden. Bitte einen Erwachsenen, auf Erlauben zu tippen oder Geräte in der Nähe in den App-Einstellungen zu erlauben.</string>
     <string name="mp_allow_permissions">Erlauben</string>
     <string name="mp_open_settings">App-Einstellungen</string>
     <string name="mp_preparing">Wird geladen…</string>

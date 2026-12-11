@@ -19,22 +19,6 @@ import androidx.compose.ui.res.stringResource
 import de.koehlerspeyer.games.kritzelguess.R
 
 @Composable
-private fun ParentPermissionDialog(onDismiss: () -> Unit, onParents: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        modifier = Modifier.testTag("parent_permission_required"),
-        title = { Text(stringResource(R.string.parent_required_title)) },
-        text = { Text(stringResource(R.string.parent_required_body)) },
-        confirmButton = {
-            TextButton(onClick = onParents, modifier = Modifier.testTag("open_parent_controls")) {
-                Text(stringResource(R.string.parent_open))
-            }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.mp_cancel)) } },
-    )
-}
-
-@Composable
 internal fun PlayTogetherRulesDialog(onDismiss: () -> Unit, onAccept: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -57,11 +41,10 @@ internal fun AgeStatusDialog(step: GateStep, onDismiss: () -> Unit, onRetry: () 
     val body =
         when (step) {
             GateStep.CHECKING -> R.string.age_check_checking
+            GateStep.UNDERAGE -> R.string.mp_access_underage
             GateStep.VERIFY_PLAY -> R.string.age_check_verify_play
             GateStep.PARENT_APPROVAL -> R.string.age_check_parent_approval
             GateStep.RETRY -> R.string.age_check_retry_body
-            GateStep.PARENTS_REQUIRED,
-            GateStep.PARENT_SETTINGS,
             GateStep.RULES -> error("An input dialog is not an age status")
         }
     val title = R.string.age_check_status_title
@@ -92,19 +75,22 @@ internal fun AgeStatusDialog(step: GateStep, onDismiss: () -> Unit, onRetry: () 
 
 @Composable
 internal fun FeatureGateDialogs(
+    feature: GatedFeature,
     step: GateStep?,
     onDismiss: () -> Unit,
     onRetry: () -> Unit,
-    onParents: () -> Unit,
     onRules: () -> Unit,
 ) {
+    if (feature == GatedFeature.PLAY_TOGETHER && step != null && step != GateStep.RULES) {
+        MultiplayerAccessScreen(step = step, onDismiss = onDismiss, onRetry = onRetry)
+        return
+    }
     when (step) {
-        GateStep.PARENTS_REQUIRED -> ParentPermissionDialog(onDismiss = onDismiss, onParents = onParents)
-        GateStep.PARENT_SETTINGS -> ParentControlsDialog(onClose = onRetry)
         GateStep.RULES -> PlayTogetherRulesDialog(onDismiss = onDismiss, onAccept = onRules)
         null -> Unit
         GateStep.CHECKING,
         GateStep.VERIFY_PLAY,
+        GateStep.UNDERAGE,
         GateStep.PARENT_APPROVAL,
         GateStep.RETRY -> AgeStatusDialog(step = step, onDismiss = onDismiss, onRetry = onRetry)
     }

@@ -4,7 +4,7 @@
     <string name="mp_help_label">Connexion et aide</string>
     <string name="mp_help_title">Jouer ensemble à proximité</string>
     <string name="mp_help_nearby_title">À quelle distance pouvons-nous jouer ?</string>
-    <string name="mp_help_nearby">Deux à quatre personnes peuvent jouer sur leurs propres appareils Android. Restez proches, de préférence dans la même pièce. La partie se déroule en local, à portée des appareils.</string>
+    <string name="mp_help_nearby">Jouer ensemble est prévu pour les familles, amis et camarades de classe au même endroit. Restez proches, idéalement dans la même pièce. La partie utilise des connexions de proximité. Joue seulement avec des personnes que tu connais et qui sont ici avec toi.</string>
     <string name="mp_help_radio_title">Bluetooth ou Wi-Fi ?</string>
     <string name="mp_help_radio">Activez le Bluetooth et le Wi-Fi sur tous les appareils. L’application choisit automatiquement la connexion. Vous n’avez besoin ni d’internet, ni de données mobiles, ni du même réseau Wi-Fi, ni d’un routeur. Aucun appairage Bluetooth manuel n’est nécessaire.</string>
     <string name="mp_help_join_title">Se connecter et commencer</string>

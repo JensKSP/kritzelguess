@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright (c) 2026 Jens Köhler. SPDX-License-Identifier: MIT -->
 <resources>
-    <string name="mp_connection_unavailable">Benötigt Google Play-Dienste.</string>
+    <string name="mp_connection_unavailable">Zum Zusammen-Spielen braucht dieses Gerät die Google Play-Dienste. Bitte einen Erwachsenen, sie zu installieren oder zu aktualisieren. Versuche es danach erneut. Du kannst weiter auf diesem Gerät spielen.</string>
     <string name="mp_connection_permissions">Erlaube den Zugriff auf Geräte in der Nähe, um Spiele zu finden.</string>
     <string name="mp_connection_failed">Verbindung fehlgeschlagen. Prüfe Bluetooth und WLAN.</string>
     <string name="mp_connection_removed">Der Gastgeber hat dich entfernt.</string>

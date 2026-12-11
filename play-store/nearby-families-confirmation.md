@@ -6,17 +6,16 @@ No question has been submitted to Google Play by this change.
 
 ## Product decision and ownership
 
-KritzelGuess is designed for ages **4+**, including parent-controlled nearby play
-and drawing sharing. Keep Nearby Connections. A grown-up enables the two feature
-permissions separately; both default to off. Google approval and verification
-restrictions remain independent of those local choices.
+KritzelGuess is designed for ages **4+** overall. Nearby multiplayer is for
+families, friends and schoolmates in the same place, ages **6+**. Keep Nearby
+Connections. Google Play Age Signals supplies age and approval status: only a
+range entirely below six is blocked by age; unknown ages remain allowed. Google
+verification and approval requirements still apply. The explanation screen gives
+blocked players a reason and steps to resolve the restriction.
 
-The family-safety chat owns the corresponding store and privacy wording.
-Do not restore superseded age restrictions from earlier coordination messages.
-The parent-control implementation remains subject to code review; parent
-permission is not proof of CDM compliance or Nearby child-service approval.
-Do not raise the game's target age or replace the transport to resolve the open
-policy question without a new product decision.
+The target audience and transport remain unchanged. The pending SDK/CDM policy
+question is separate from the Google access check. Neither approval nor rejection
+is claimed without evidence. See [the access behavior](age-check.md).
 
 The adjacent review chat owns pause confirmation, completed-score persistence,
 process-death restoration, audio focus/background audio and stale writing-detection
@@ -44,11 +43,11 @@ display, rotation, locale or emulator resources. Coordinate later device use.
 2. **Nearby Messages is the separate deprecated product.** Its
    [overview](https://developers.google.com/nearby/messages/overview) directs
    developers to Connections. Do not transfer that deprecation to Connections.
-3. **Families requirements remain separate from parent permission.** The
+3. **Families requirements need separate assessment.** The
    [policy](https://support.google.com/googleplay/android-developer/answer/9893335)
    requires CDM for Bluetooth requests, except when targeting only incompatible
    operating systems. It separately regulates child-directed SDK use and social
-   features. The applicable Nearby/CDM implementation for this parent-controlled
+   features. The applicable Nearby/CDM implementation for this nearby
    game needs Google Play confirmation. No architecture is declared approved or
    rejected, and the checked evidence does not require transport replacement.
 4. **Radio enablement is changing.** Google's
@@ -58,14 +57,14 @@ display, rotation, locale or emulator resources. Coordinate later device use.
 5. **Diagnostics remain device-controlled.** The
    [Connections data-collection section](https://developers.google.com/nearby/connections/overview#data_collection)
    documents performance/device analytics and Android's Usage & diagnostics
-   control. A parent PIN does not demonstrate an app-level diagnostic opt-out.
+   control. No app-level diagnostic opt-out is established here.
 
 ## Question for Google Play
 
-> For an Android 12+ mixed-audience drawing game designed for ages 4+, where a
-> grown-up enables nearby drawing exchange using a local adult birth-date
-> declaration and PIN-controlled feature permission, how should the Families CDM
-> requirement be implemented with Nearby Connections? Google's setup guide uses
+> For an Android 12+ mixed-audience drawing game designed for ages 4+, with
+> nearby multiplayer intended for families, friends and schoolmates in the same
+> place, ages 6+, and access based on Google Play Age Signals, how should the
+> Families CDM requirement be implemented with Nearby Connections? Google's setup guide uses
 > direct runtime Bluetooth permission requests and provides no documented CDM
 > integration. What requirements apply to child-service SDK eligibility,
 > diagnostics, Android 12/12L location permission and any additional parental
@@ -73,7 +72,7 @@ display, rotation, locale or emulator resources. Coordinate later device use.
 
 Keep the feature, truthful diagnostics disclosure and pending policy question.
 Record Google's response, date, case reference and exact reviewed app build
-before changing the release decision. Parent permission alone does not resolve
+before changing the release decision. Google access signals alone do not resolve
 these SDK requirements.
 
 ## Validation follow-up

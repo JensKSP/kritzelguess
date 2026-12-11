@@ -60,10 +60,13 @@ Keep the host’s app open and all devices nearby. A detected connection loss pa
 active play for a 20-second reconnection grace. A completely silent link can take
 about 12 seconds to be detected before that grace starts. Missing spectators do
 not pause active players. The host remains fixed throughout the match.
-A grown-up enables nearby play and external drawing sharing separately under
-**Options → For parents**. Both start off. Children are not asked to enter an age.
-Google Play approval restrictions remain independent of these local controls.
-[Parent controls and release assessment](play-store/parental-controls.md)
+Nearby play is for families, friends and schoolmates in the same place, ages 6+.
+Google Play Age Signals blocks only a confirmed age range entirely below six;
+unknown ages remain allowed. If Google requires verification or approval, an
+explanation screen gives the reason and next steps before the lobby opens.
+[Google Play signals and access](play-store/age-check.md)
+Play only with people you know who are physically present. Pictures must be
+suitable for children; inappropriate or upsetting content is prohibited.
 
 Opening Play together advertises your nickname and symbol to nearby devices before
 anyone joins. Nicknames, match results and drawing replays are shared with confirmed lobby

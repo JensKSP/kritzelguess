@@ -4,7 +4,7 @@
     <string name="mp_help_label">Anslutning och hjälp</string>
     <string name="mp_help_title">Spela tillsammans i närheten</string>
     <string name="mp_help_nearby_title">Hur nära måste vi vara?</string>
-    <string name="mp_help_nearby">Två till fyra personer kan spela på varsin Android-enhet. Håll er nära varandra, helst i samma rum. Spelet sker lokalt inom enheternas räckvidd.</string>
+    <string name="mp_help_nearby">Spela tillsammans är för familjer, vänner och skolkamrater på samma plats. Håll er nära, helst i samma rum. Matchen använder anslutningar i närheten. Spela bara med personer som du känner och som är här med dig.</string>
     <string name="mp_help_radio_title">Bluetooth eller Wi-Fi?</string>
     <string name="mp_help_radio">Slå på Bluetooth och Wi-Fi på alla enheter. Appen väljer anslutning automatiskt. Internet, mobildata, ett gemensamt Wi-Fi-nätverk eller en router behövs inte. Ingen manuell Bluetooth-parkoppling krävs.</string>
     <string name="mp_help_join_title">Anslut och börja spela</string>

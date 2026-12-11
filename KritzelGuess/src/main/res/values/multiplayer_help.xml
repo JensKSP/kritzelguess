@@ -4,7 +4,7 @@
     <string name="mp_help_label">Connection &amp; help</string>
     <string name="mp_help_title">Play together nearby</string>
     <string name="mp_help_nearby_title">How close do we need to be?</string>
-    <string name="mp_help_nearby">Two to four people can play on separate Android devices. Stay close together, ideally in the same room. Everyone plays locally within radio range.</string>
+    <string name="mp_help_nearby">Play together is for families, friends and schoolmates in the same place. Stay close together, ideally in the same room. The match uses nearby connections. Play only with people you know who are here with you.</string>
     <string name="mp_help_radio_title">Bluetooth or Wi-Fi?</string>
     <string name="mp_help_radio">Turn on Bluetooth and Wi-Fi on every device. The app chooses the connection automatically. You do not need internet, mobile data, a shared Wi-Fi network or a router. No manual Bluetooth pairing is needed.</string>
     <string name="mp_help_join_title">Connect and start</string>
