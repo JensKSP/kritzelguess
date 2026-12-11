@@ -24,7 +24,7 @@ SPDX-License-Identifier: MIT -->
     <string name="mp_access_underage_help">Om åldern i Google-kontot är fel, rätta den i Google-kontot eller Family Link. Kom sedan tillbaka och försök igen.</string>
     <string name="mp_access_verify_help">Öppna Play Butik med samma konto och slutför den ålderskontroll som krävs. Kontrollera åldersdelning i Family Link för ett övervakat konto. Kom sedan tillbaka och försök igen.</string>
     <string name="mp_access_approval_help">Google Play anger att godkännandet av ändringar i spelet väntar eller har nekats. Granska begäran i Google Play eller Family Link. Om du godkänner, kom tillbaka och försök igen.</string>
-    <string name="mp_access_retry_help">Kontrollera internetanslutningen. Uppdatera Play Butik och Google Play-tjänster och försök sedan igen.</string>
+    <string name="mp_access_retry_help">Kontrollera internetanslutningen. Se till att Play Butik och Google Play-tjänster är påslagna under Android-inställningar → Appar. Uppdatera dem och försök sedan igen.</string>
     <string name="mp_access_parent_help">För vuxna</string>
     <string name="mp_join_known_person">Släpp bara in någon som du känner och som är här med dig. Kontrollera smeknamnet tillsammans innan du släpper in personen.</string>
 </resources>

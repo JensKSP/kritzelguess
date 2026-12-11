@@ -24,7 +24,7 @@ SPDX-License-Identifier: MIT -->
     <string name="mp_access_underage_help">如果Google账号中的年龄有误，请在Google账号或Family Link中更正，然后返回此处重试。</string>
     <string name="mp_access_verify_help">请使用同一账号打开Play商店并完成所需的年龄验证。对于受监督的账号，请检查Family Link中的年龄共享设置，然后返回此处重试。</string>
     <string name="mp_access_approval_help">Google Play报告此游戏改动的批准正在等待处理或已被拒绝。请在Google Play或Family Link中查看改动批准请求。如果同意，请返回此处重试。</string>
-    <string name="mp_access_retry_help">请检查网络连接，更新Play商店和Google Play服务，然后重试。</string>
+    <string name="mp_access_retry_help">请检查网络连接。在Android设置 → 应用中确认Play商店和Google Play服务已启用。更新后请重试。</string>
     <string name="mp_access_parent_help">给家长的提示</string>
     <string name="mp_join_known_person">只允许在同一地点的熟人加入。允许加入前，请一起核对昵称。</string>
 </resources>

@@ -24,7 +24,7 @@ SPDX-License-Identifier: MIT -->
     <string name="mp_access_underage_help">Kung mali ang edad sa Google account, itama ito sa Google account o Family Link. Pagkatapos ay bumalik at subukang muli.</string>
     <string name="mp_access_verify_help">Buksan ang Play Store gamit ang parehong account at tapusin ang kailangang pagpapatunay ng edad. Para sa account na pinangangasiwaan, suriin ang pagbabahagi ng edad sa Family Link. Pagkatapos ay bumalik at subukang muli.</string>
     <string name="mp_access_approval_help">Ayon sa Google Play, nakabinbin o tinanggihan ang pahintulot sa mga pagbabago sa laro. Suriin ang kahilingan sa Google Play o Family Link. Kung papayagan mo, bumalik at subukang muli.</string>
-    <string name="mp_access_retry_help">Suriin ang internet. I-update ang Play Store at Google Play services, pagkatapos ay subukang muli.</string>
+    <string name="mp_access_retry_help">Suriin ang internet. Sa Mga setting ng Android → Mga app, tiyaking naka-on ang Play Store at Google Play services. I-update ang mga ito at subukang muli.</string>
     <string name="mp_access_parent_help">Para sa nakatatanda</string>
     <string name="mp_join_known_person">Papasukin lang ang kilala mo na kasama mo rito. Magkasamang suriin ang palayaw bago siya papasukin.</string>
 </resources>

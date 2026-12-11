@@ -24,7 +24,7 @@ SPDX-License-Identifier: MIT -->
     <string name="mp_access_underage_help">Si l’âge de ce compte Google est incorrect, corrige-le dans le compte Google ou Family Link. Reviens ensuite et réessaie.</string>
     <string name="mp_access_verify_help">Ouvre Play Store avec le même compte et termine la vérification d’âge demandée. Pour un compte supervisé, vérifie le partage de l’âge dans Family Link. Reviens ensuite et réessaie.</string>
     <string name="mp_access_approval_help">Google Play indique que l’autorisation des changements de ce jeu est en attente ou refusée. Vérifie la demande dans Google Play ou Family Link. Si tu acceptes, reviens et réessaie.</string>
-    <string name="mp_access_retry_help">Vérifie la connexion internet. Mets à jour Play Store et les services Google Play, puis réessaie.</string>
+    <string name="mp_access_retry_help">Vérifie la connexion internet. Dans Paramètres Android → Applications, vérifie que Play Store et les services Google Play sont activés. Mets-les à jour, puis réessaie.</string>
     <string name="mp_access_parent_help">Pour les adultes</string>
     <string name="mp_join_known_person">Accepte seulement une personne que tu connais et qui est ici avec toi. Vérifiez ensemble son pseudo avant de la laisser entrer.</string>
 </resources>

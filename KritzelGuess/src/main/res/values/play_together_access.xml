@@ -24,7 +24,7 @@ SPDX-License-Identifier: MIT -->
     <string name="mp_access_underage_help">If the age on this Google account is wrong, correct it in the Google account or Family Link settings. Then come back and tap Try again.</string>
     <string name="mp_access_verify_help">Open the Play Store with the same account and finish any required age check. For a supervised account, check age sharing in Family Link. Then come back and tap Try again.</string>
     <string name="mp_access_approval_help">Google Play says approval of changes to this game is waiting or was declined. Review the change request in Google Play or Family Link. If you approve it, come back and tap Try again.</string>
-    <string name="mp_access_retry_help">Check the internet connection. Update the Play Store and Google Play services, then tap Try again.</string>
+    <string name="mp_access_retry_help">Check the internet connection. In Android Settings → Apps, make sure the Play Store and Google Play services are switched on. Update them, then tap Try again.</string>
     <string name="mp_access_parent_help">For grown-ups</string>
     <string name="mp_join_known_person">Only let in someone you know who is here with you. Check their nickname together before tapping Let in.</string>
 </resources>

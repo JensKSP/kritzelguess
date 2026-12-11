@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright (c) 2026 Jens Köhler. SPDX-License-Identifier: MIT -->
 <resources>
-    <string name="mp_connection_unavailable">一緒に遊ぶには、この端末にGoogle Play開発者サービスが必要です。大人にインストールや更新を手伝ってもらい、もう一度試してください。この端末では引き続き遊べます。 Google Play開発者サービスが無効な場合は、Androidの設定→アプリ→Google Play開発者サービスで有効にしてください。</string>
+    <string name="mp_connection_unavailable">一緒に遊ぶには、この端末にGoogle Play開発者サービスが必要です。大人にインストールや更新を手伝ってもらい、もう一度試してください。この端末では引き続き遊べます。Google Play開発者サービスが無効な場合は、Androidの設定→アプリ→Google Play開発者サービスで有効にしてください。</string>
     <string name="mp_connection_permissions">ゲームを探すには、付近のデバイスへのアクセスを許可してください。</string>
     <string name="mp_connection_failed">接続できませんでした。Bluetooth と Wi-Fi を確認してください。</string>
     <string name="mp_connection_removed">ホストに退出させられました。</string>

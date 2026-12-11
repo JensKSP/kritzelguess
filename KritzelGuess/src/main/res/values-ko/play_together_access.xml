@@ -24,7 +24,7 @@ SPDX-License-Identifier: MIT -->
     <string name="mp_access_underage_help">Google 계정의 나이가 잘못되었다면 Google 계정이나 Family Link에서 수정하세요. 그런 다음 돌아와 다시 시도하세요.</string>
     <string name="mp_access_verify_help">같은 계정으로 Play 스토어를 열고 필요한 나이 확인을 완료하세요. 감독 대상 계정은 Family Link의 나이 공유 설정을 확인하세요. 그런 다음 돌아와 다시 시도하세요.</string>
     <string name="mp_access_approval_help">Google Play에 따르면 게임 변경 사항에 대한 승인이 대기 중이거나 거부되었습니다. Google Play나 Family Link에서 변경 승인 요청을 검토하세요. 승인했다면 돌아와 다시 시도하세요.</string>
-    <string name="mp_access_retry_help">인터넷 연결을 확인하세요. Play 스토어와 Google Play 서비스를 업데이트한 후 다시 시도하세요.</string>
+    <string name="mp_access_retry_help">인터넷 연결을 확인하세요. Android 설정 → 앱에서 Play 스토어와 Google Play 서비스가 켜져 있는지 확인하세요. 업데이트한 후 다시 시도하세요.</string>
     <string name="mp_access_parent_help">보호자 안내</string>
     <string name="mp_join_known_person">같은 장소에 있는 아는 사람만 받아 주세요. 입장을 허용하기 전에 별명을 함께 확인하세요.</string>
 </resources>
