@@ -11,8 +11,11 @@ import android.media.AudioManager
 import android.os.SystemClock
 import androidx.activity.compose.setContent
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.lifecycle.ViewModelProvider
 import de.koehlerspeyer.games.kritzelguess.game.GameState
+import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
 import de.koehlerspeyer.games.kritzelguess.ui.GameMusicController
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Before
@@ -27,6 +30,13 @@ class PermanentAudioFocusTest {
         // Dispose the app's audio owner before testing a controller through real platform focus.
         compose.runOnIdle { compose.activity.setContent {} }
         compose.waitForIdle()
+    }
+
+    @After
+    fun clearSavedGame() {
+        compose.runOnIdle {
+            ViewModelProvider(compose.activity)[GameViewModel::class.java].clearSavedSession()
+        }
     }
 
     @Test
