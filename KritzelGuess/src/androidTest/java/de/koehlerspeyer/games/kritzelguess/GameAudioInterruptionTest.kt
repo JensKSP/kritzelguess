@@ -9,24 +9,43 @@ import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.os.SystemClock
+import androidx.activity.compose.setContent
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.lifecycle.ViewModelProvider
 import de.koehlerspeyer.games.kritzelguess.game.AppRoute
 import de.koehlerspeyer.games.kritzelguess.game.GamePhase
 import de.koehlerspeyer.games.kritzelguess.game.GameState
+import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
 import de.koehlerspeyer.games.kritzelguess.game.RoundOutcome
 import de.koehlerspeyer.games.kritzelguess.game.RoundResult
 import de.koehlerspeyer.games.kritzelguess.ui.AudioFocusOwner
 import de.koehlerspeyer.games.kritzelguess.ui.FocusChange
 import de.koehlerspeyer.games.kritzelguess.ui.GameMusicController
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
 class GameAudioInterruptionTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+
+    @Before
+    fun isolatePlayback() {
+        // Dispose the app's audio owner before testing a controller through real platform focus.
+        compose.runOnIdle { compose.activity.setContent {} }
+        compose.waitForIdle()
+    }
+
+    @After
+    fun clearSavedGame() {
+        compose.runOnIdle {
+            ViewModelProvider(compose.activity)[GameViewModel::class.java].clearSavedSession()
+        }
+    }
 
     @Test
     fun deniedAndBackgroundAudio() {
