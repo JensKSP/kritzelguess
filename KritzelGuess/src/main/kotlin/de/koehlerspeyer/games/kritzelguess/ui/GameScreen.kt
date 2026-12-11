@@ -14,7 +14,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.data.HighScoreEntry
+import de.koehlerspeyer.games.kritzelguess.drawing.DrawingSnapshot
 import de.koehlerspeyer.games.kritzelguess.game.GamePhase
+import de.koehlerspeyer.games.kritzelguess.game.GameState
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
 
 @Composable
@@ -25,12 +27,19 @@ internal fun GameScreen(
     onReplay: () -> Unit = { viewModel.playAgain() },
     navigation: GameNavigation,
 ) {
-    val names = rememberDoodleNames()
+    ImmersiveGame()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val revision by viewModel.document.version.collectAsStateWithLifecycle()
     var isHistoryOpen by rememberSaveable(state.sessionId, state.roundId) { mutableStateOf(false) }
     val isShowPrompt = rememberPromptFlash(state)
     val isShowWrongGuess = rememberWrongGuessFlash(state)
+    val resultActions =
+        RoundResultActions(
+            onNext = viewModel::nextRound,
+            onExit = navigation.onExit,
+            onHistory = { isHistoryOpen = true },
+        )
+    val names = rememberDoodleNames()
     if (state.phase == GamePhase.GameComplete) {
         GameSummaryContent(
             state = state,
@@ -58,30 +67,59 @@ internal fun GameScreen(
             ),
         onExit = navigation.onExit,
         onHistory = { isHistoryOpen = true },
+        extras =
+            recognizedExtras(
+                state = state,
+                autoAdvanceSeconds = autoAdvanceSeconds,
+                actions = resultActions,
+                drawing = viewModel.document::snapshot,
+            ),
     )
-    if (state.isTerminal) {
+    if (state.isTerminal && state.phase != GamePhase.Recognized) {
         RoundResultContent(
             state = state,
             autoAdvanceSeconds = autoAdvanceSeconds,
-            actions =
-                RoundResultActions(
-                    onNext = viewModel::nextRound,
-                    onExit = navigation.onExit,
-                    onHistory = { isHistoryOpen = true },
-                ),
+            actions = resultActions,
             drawing = viewModel.document::snapshot,
         )
     }
-    if (isHistoryOpen) {
-        GuessHistoryDialog(
-            history = state.guessHistory,
-            isDemo = state.isDemo,
-            onClose = { isHistoryOpen = false },
-            displayName = { label -> names.displayName(label) },
-            state = state,
-        )
-    }
+    if (isHistoryOpen) RoundHistory(state) { isHistoryOpen = false }
 }
 
 @Composable
 internal fun timeText(ms: Long): String = stringResource(R.string.time_value, ms / MILLIS_PER_SECOND.toDouble())
+
+private fun recognizedExtras(
+    state: GameState,
+    autoAdvanceSeconds: Int,
+    actions: RoundResultActions,
+    drawing: () -> DrawingSnapshot,
+): GamePlayExtras =
+    GamePlayExtras(
+        result =
+            if (state.phase == GamePhase.Recognized) {
+                {
+                    RoundResultContent(
+                        state = state,
+                        autoAdvanceSeconds = autoAdvanceSeconds,
+                        actions = actions,
+                        drawing = drawing,
+                        isCompact = true,
+                    )
+                }
+            } else {
+                null
+            },
+    )
+
+@Composable
+private fun RoundHistory(state: GameState, onClose: () -> Unit) {
+    val names = rememberDoodleNames()
+    GuessHistoryDialog(
+        history = state.guessHistory,
+        isDemo = state.isDemo,
+        onClose = onClose,
+        displayName = names::displayName,
+        state = state,
+    )
+}

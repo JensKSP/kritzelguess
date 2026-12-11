@@ -2,18 +2,12 @@
 <!-- Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
 SPDX-License-Identifier: MIT -->
 <resources>
-    <string name="age_check_title">Quel âge as-tu ?</string>
-    <string name="age_check_body">Nous enregistrons seulement si ces fonctions sont disponibles. Ton âge n’est pas enregistré.</string>
-    <string name="age_check_continue">Continuer</string>
     <string name="play_together_rules_title">Règles de Jouer ensemble</string>
     <string name="play_together_rules_body">• Joue seulement avec des personnes qui sont avec toi.\n• Utilise un pseudo, pas ton vrai nom.\n• Ne dessine rien d’inapproprié ni qui mette les autres mal à l’aise.\n• Toutes les personnes avec qui tu joues voient ton pseudo, tes dessins et les résultats.\n• L’hôte peut retirer des joueurs. Chacun peut masquer les dessins d’un autre joueur.</string>
     <string name="play_together_rules_accept">J’accepte</string>
-    <string name="feature_unavailable_title">Indisponible sur cet appareil</string>
-    <string name="feature_unavailable_body">Jouer ensemble et le partage de dessins ne sont pas disponibles sur cet appareil. Le Défi de points et All you can draw fonctionnent comme d’habitude.</string>
     <string name="multiplayer_replay_hide">Masquer les dessins de %1$s</string>
     <string name="multiplayer_replay_show">Afficher les dessins de %1$s</string>
     <string name="multiplayer_replay_hidden">Dessins masqués</string>
-    <string name="age_check_age">Âge en années</string>
     <string name="age_check_status_title">Vérification de l’âge</string>
     <string name="age_check_checking">Vérification de ton âge avec Google Play…</string>
     <string name="age_check_verify_play">Vérifie la confirmation de ton âge et les paramètres de partage de ton âge dans Google Play ou Family Link, puis réessaie.</string>

@@ -9,6 +9,9 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -48,6 +51,7 @@ class RoundResultUiTest {
     private val recognized =
         GameState(
             phase = GamePhase.Recognized,
+            isPaused = false,
             currentRound = 1,
             totalRounds = 3,
             roundResults =
@@ -127,7 +131,7 @@ class RoundResultUiTest {
         var advances = 0
         compose.mainClock.autoAdvance = false
         compose.activity.setContent {
-            CompositionLocalProvider(LocalAgeChecker provides AgeChecker { _, _ -> AgeCheckDecision.MANUAL_AGE }) {
+            CompositionLocalProvider(LocalAgeChecker provides AgeChecker { _, _ -> AgeCheckDecision.NO_SIGNAL }) {
                 KritzelGuessTheme {
                     RoundResultContent(
                         // A simulated demo result is never shared, so this round is a real one.
@@ -144,8 +148,8 @@ class RoundResultUiTest {
         compose.onNodeWithTag("share_drawing").performScrollTo().performClick()
         compose.mainClock.advanceTimeBy(5000)
         compose.waitForIdle()
-        // The first share asks for an age in years, and the round waits behind it.
-        compose.onNodeWithTag("age_check").assertExists()
+        // The first share asks for parental permission, and the round waits behind it.
+        compose.onNodeWithTag("parent_permission_required").assertExists()
         compose.runOnIdle { assertEquals(0, advances) }
     }
 
@@ -216,6 +220,34 @@ class RoundResultUiTest {
         compose.waitForIdle()
         compose.onNodeWithTag("auto_advance_countdown").assertTextEquals("Next round in 3 s")
         compose.mainClock.advanceTimeBy(3200)
+        compose.waitForIdle()
+        compose.runOnIdle { assertEquals(1, advances) }
+    }
+
+    @Test
+    fun pausedResultWaitsToAdvance() {
+        var advances = 0
+        var isPaused by mutableStateOf(true)
+        compose.mainClock.autoAdvance = false
+        compose.activity.setContent {
+            KritzelGuessTheme {
+                RoundResultContent(
+                    state = recognized.copy(isPaused = isPaused),
+                    autoAdvanceSeconds = 3,
+                    actions = RoundResultActions(onNext = { advances++ }, onExit = {}, onHistory = {}),
+                    drawing = { EMPTY_DRAWING },
+                )
+            }
+        }
+        compose.mainClock.advanceTimeBy(6_000)
+        compose.waitForIdle()
+        compose.runOnIdle {
+            assertEquals(0, advances)
+            isPaused = false
+        }
+        compose.mainClock.advanceTimeByFrame()
+        compose.waitForIdle()
+        compose.mainClock.advanceTimeBy(3_200)
         compose.waitForIdle()
         compose.runOnIdle { assertEquals(1, advances) }
     }

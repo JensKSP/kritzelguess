@@ -46,6 +46,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.GameFormat
 import de.koehlerspeyer.games.kritzelguess.game.GamePhase
+import de.koehlerspeyer.games.kritzelguess.game.GameState
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerMatchPhase
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerMatchState
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerOutcome
@@ -63,6 +64,7 @@ internal fun MultiplayerMatchScreen(
     onLeave: () -> Unit,
     isLeaveConfirming: Boolean = false,
 ) {
+    ImmersiveGame()
     val match = checkNotNull(ui.match)
     val now by
         produceState(SystemClock.elapsedRealtime()) {
@@ -164,21 +166,7 @@ private fun MultiplayerDrawing(
                 ),
             onExit = onLeave,
             onHistory = { isHistoryShown = true },
-            extras =
-                GamePlayExtras(isSkipAllowed = false) {
-                    Column(Modifier.padding(top = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        MultiplayerParticipantStrip(match)
-                        RecognitionStatus(
-                            isRecognized = local.phase == GamePhase.Recognized,
-                            match = match,
-                            selfId = lobby.selfId,
-                        )
-                        if (match.phase == MultiplayerMatchPhase.COLLECTING) {
-                            StatusPill(null, stringResource(R.string.mp_collecting), isBusy = true)
-                        }
-                        MissingPlayersPill(ui)
-                    }
-                },
+            extras = multiplayerDrawingExtras(state = local, match = match, ui = ui, selfId = lobby.selfId),
         )
     }
     if (isHistoryShown) {
@@ -192,6 +180,37 @@ private fun MultiplayerDrawing(
         )
     }
 }
+
+internal fun multiplayerDrawingExtras(
+    state: GameState,
+    match: MultiplayerMatchState,
+    ui: MultiplayerUiState,
+    selfId: String,
+): GamePlayExtras =
+    GamePlayExtras(
+        isSkipAllowed = false,
+        result =
+            if (state.phase == GamePhase.Recognized) {
+                {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        RecognitionStatus(isRecognized = true, match = match, selfId = selfId)
+                        if (match.phase == MultiplayerMatchPhase.COLLECTING) {
+                            StatusPill(null, stringResource(R.string.mp_collecting), isBusy = true)
+                        }
+                    }
+                }
+            } else {
+                null
+            },
+    ) {
+        Column(Modifier.padding(top = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            MultiplayerParticipantStrip(match)
+            if (match.phase == MultiplayerMatchPhase.COLLECTING && state.phase != GamePhase.Recognized) {
+                StatusPill(null, stringResource(R.string.mp_collecting), isBusy = true)
+            }
+            MissingPlayersPill(ui)
+        }
+    }
 
 @Composable
 private fun RecognitionStatus(isRecognized: Boolean, match: MultiplayerMatchState, selfId: String) {

@@ -133,12 +133,15 @@ class LifecycleDrawingTest {
         compose.runOnIdle { assertTrue(model.state.value.isDrawingEnabled) }
         // The end-game question works as a pause menu.
         compose.onNodeWithContentDescription("Leave game").performClick()
-        compose.waitForIdle()
-        val menuTime = model.state.value.elapsedMilliseconds
+        compose.runOnIdle { assertTrue(model.state.value.isPaused) }
+        val modalTime = model.state.value.roundTimeLeftMs
         Thread.sleep(600)
-        assertEquals(menuTime, model.state.value.elapsedMilliseconds)
+        compose.runOnIdle { assertEquals(modalTime, model.state.value.roundTimeLeftMs) }
+        compose.activityRule.scenario.recreate()
+        compose.onNodeWithText("Resume").assertExists()
+        compose.runOnIdle { assertTrue(model.state.value.isPaused) }
         compose.onNodeWithText("Resume").performClick()
-        compose.runOnIdle { assertTrue(model.state.value.isDrawingEnabled) }
+        compose.runOnIdle { assertFalse(model.state.value.isPaused) }
         compose.onNodeWithTag("drawing_canvas").assertExists()
         compose.onNodeWithContentDescription("Leave game").performClick()
         compose.onNodeWithText("End Game").performClick()

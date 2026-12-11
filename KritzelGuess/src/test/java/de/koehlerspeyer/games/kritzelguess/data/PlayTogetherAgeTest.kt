@@ -10,9 +10,9 @@ import org.junit.Test
 
 class PlayTogetherAgeTest {
     @Test
-    fun knownBandsRespectMinimumAge() {
+    fun childrenAreNotBlockedByAge() {
         assertEquals(
-            AgeCheckDecision.UNDER_AGE,
+            AgeCheckDecision.ALLOWED,
             decideAgeBand(lower = 13, upper = 15, isApprovalBlocked = false, isSharingRequired = false),
         )
         assertEquals(
@@ -40,14 +40,14 @@ class PlayTogetherAgeTest {
             decideAgeBand(lower = null, upper = null, isApprovalBlocked = false, isSharingRequired = true),
         )
         assertEquals(
-            AgeCheckDecision.MANUAL_AGE,
+            AgeCheckDecision.NO_SIGNAL,
             decideAgeBand(lower = null, upper = null, isApprovalBlocked = false, isSharingRequired = false),
         )
     }
 
     @Test
-    fun ambiguousAndInvalidBandsRetry() {
-        listOf(13 to 17, 15 to 13, -1 to 5, 130 to 140).forEach { (lower, upper) ->
+    fun invalidBandsRetry() {
+        listOf(15 to 13, -1 to 5, 130 to 140).forEach { (lower, upper) ->
             assertEquals(
                 AgeCheckDecision.RETRY,
                 decideAgeBand(lower = lower, upper = upper, isApprovalBlocked = false, isSharingRequired = false),

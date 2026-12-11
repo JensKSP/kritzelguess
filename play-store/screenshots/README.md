@@ -1,11 +1,11 @@
 # Screenshot provenance
 
-The current captures show `1.0.0-dev (118)` with ViTamin-S, both local game formats and
-the nearby lobby. They were recorded on 2026-12-10 from the isolated debug package
-`de.koehlerspeyer.games.kritzelguess.qa`, with the current working tree based on
-`1f8d16ebaee5214713d9ff82f395029906dce357`. This is a modified working tree,
-not an assertion that the base commit alone reproduces these images.
-`captures.json` records the APK and image hashes and actual recognition results.
+The current captures show the development build with ViTamin-S, both local game
+formats and the nearby lobby. They were recorded on 2026-12-10 from the isolated
+debug package `de.koehlerspeyer.games.kritzelguess.qa`. `captures.json` records
+each capture's exact source commit, working-tree state, app version, APK/image
+hashes, paced touch input and actual recognition results. Use that record for
+reproduction rather than assuming a later documentation commit is the source.
 
 ## Profiles and upload order
 
@@ -111,3 +111,28 @@ The reference artwork's authors and licenses are listed in
 `KritzelGuess/src/main/assets/licenses/artwork/`. The app's About screen includes
 these notices. App UI and the pretzel mark are covered by the repository's MIT
 license. See the [third-party notices](../../THIRD_PARTY_NOTICES.md) for all credits.
+
+## Drawing pace and future video captures
+
+Live capture and acceptance journeys use `TouchReferencePlayer` through
+`LocalReferenceTrace`. The helper injects real touchscreen down/move/up events,
+paces movement by distance at 260 dp/s, emits frames about every 16 ms and pauses
+180 ms between strokes. Strokes last 120–4000 ms. Source vector order is retained;
+raster reconstructions have inferred paths, not a recorded human drawing order.
+
+Inference stays active while ink is growing. The player stops when recognition,
+timeout or a round change disables drawing, including in the middle of a stroke.
+It does not finish the rest of the reference after recognition. The drawing
+screenshot is taken during playback, after at least 650 ms, rather than after
+injecting the complete picture. Result captures assert identical canvas and panel
+bounds before and after recognition. Gameplay is immersive; system bars remain
+available through an edge swipe and return when leaving the game.
+
+`capture.json` includes `drawingCapture` (the visible stroke/frame at capture) and
+`drawingPlacement.playback` (touch source, timing, delivered frames, completed and
+interrupted strokes, and stop phase). The capture script rejects missing or
+instant-drawing evidence. Future game recordings should record this same live
+journey; speeding up document injection would change the recognition opportunity.
+These paced reference traces are repeatable UI/inference checks, not measurements
+of children's freehand accuracy. The historical 950-object placement comparison
+uses complete snapshots and does not establish stroke-by-stroke recognition.

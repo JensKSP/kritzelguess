@@ -113,7 +113,7 @@ See LICENSE in the project root for the full license text.
     <string name="streak_help_streak_title">Ituloy ang streak</string>
     <string name="streak_help_streak">Isang puntos bawat nahulaang drowing, at agad lalabas ang susunod na bagay. Walang limit sa round: gumuhit hangga\'t kaya mo.</string>
     <string name="streak_help_end_title">Isang mintis, tapos na</string>
-    <string name="streak_help_end">Tapos ang streak kapag naubos ang oras, lumaktaw ka, o may nakitang sulat. Ang score mo ay ang dami ng sunod-sunod na nahulaang drowing; ang pinakamahusay na streak bawat antas ay pasok sa leaderboard.</string>
+    <string name="streak_help_end">Tapos ang streak kapag naubos ang oras o lumaktaw ka. Ang score mo ay ang dami ng sunod-sunod na nahulaang drowing; ang pinakamahusay na streak bawat antas ay pasok sa leaderboard.</string>
     <string name="mode_easy">Madali</string>
     <string name="mode_medium">Katamtaman</string>
     <string name="mode_difficult">Mahirap</string>

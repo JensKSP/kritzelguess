@@ -83,6 +83,8 @@ class AboutScreenTest {
         compose.onNodeWithText("Copyright (c) 2026 Jens Köhler", substring = true).assertExists()
         compose.onNodeWithText(context.getString(R.string.close)).performClick()
         compose.onNodeWithTag("license_browser").assertDoesNotExist()
+        compose.onNodeWithTag("credits_button").performScrollTo().performClick()
+        compose.onNodeWithText(context.getString(R.string.creation_tools_notice)).performScrollTo().assertExists()
     }
 
     private companion object {

@@ -8,29 +8,12 @@ package de.koehlerspeyer.games.kritzelguess.data
 import android.content.Context
 import androidx.core.content.edit
 
-/** Outcome of the neutral manual age check. The entered age itself is never stored. */
-internal enum class PlayTogetherAccess {
-    UNCHECKED,
-    ALLOWED,
-    UNAVAILABLE,
-}
-
-/** App minimum age for Nearby and sharing. The manual age question does not advertise an unlocking answer. */
-internal const val PLAY_TOGETHER_MINIMUM_AGE = 16
-
 internal class PlayTogetherAccessRepository(context: Context) {
     private val preferences = context.applicationContext.getSharedPreferences(PREFERENCES, 0)
 
-    fun load(): PlayTogetherAccess =
-        when (preferences.getString(KEY_ACCESS, null)) {
-            VALUE_ALLOWED -> PlayTogetherAccess.ALLOWED
-            VALUE_UNAVAILABLE -> PlayTogetherAccess.UNAVAILABLE
-            else -> PlayTogetherAccess.UNCHECKED
-        }
-
-    /** Keeps only the outcome, so a different answer later cannot unlock the features again. */
-    fun saveAgeCheck(isAllowed: Boolean) {
-        preferences.edit(commit = true) { putString(KEY_ACCESS, if (isAllowed) VALUE_ALLOWED else VALUE_UNAVAILABLE) }
+    init {
+        // Delete the retired manual answer without treating it as parental permission.
+        if (preferences.contains("age_check")) preferences.edit { remove("age_check") }
     }
 
     fun isGoogleBlocked(): Boolean = preferences.getBoolean(KEY_GOOGLE_BLOCKED, false)
@@ -47,11 +30,8 @@ internal class PlayTogetherAccessRepository(context: Context) {
 
     companion object {
         const val PREFERENCES = "play_together"
-        private const val KEY_ACCESS = "age_check"
         private const val KEY_RULES = "rules_version"
         private const val KEY_GOOGLE_BLOCKED = "google_blocked"
-        private const val VALUE_ALLOWED = "allowed"
-        private const val VALUE_UNAVAILABLE = "unavailable"
 
         // Existing acceptance stays valid across wording updates; never ask again for a new round or app launch.
         private const val RULES_VERSION = 1

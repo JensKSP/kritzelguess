@@ -58,6 +58,8 @@ import kotlinx.coroutines.delay
 private const val RESULT_COUNTDOWN_INTERVAL_MS = 1000L
 private const val SUCCESS_TILT_DEGREES = -8f
 
+internal data class ResultCountdown(val secondsLeft: Int, val onCancel: () -> Unit)
+
 internal data class RoundResultActions(val onNext: () -> Unit, val onExit: () -> Unit, val onHistory: () -> Unit)
 
 @Composable
@@ -66,6 +68,7 @@ internal fun RoundResultContent(
     autoAdvanceSeconds: Int,
     actions: RoundResultActions,
     drawing: () -> DrawingSnapshot,
+    isCompact: Boolean = false,
 ) {
     val result = state.roundResults.last()
     val isRecognized = result.outcome == RoundOutcome.RECOGNIZED
@@ -73,10 +76,9 @@ internal fun RoundResultContent(
     // Saved, so a share cancelled before the Activity is recreated does not restart the countdown.
     var isAutoAdvance by rememberSaveable(result, autoAdvanceSeconds) { mutableStateOf(isAutoAdvanceAvailable) }
     var secondsLeft by rememberSaveable(result, autoAdvanceSeconds) { mutableIntStateOf(autoAdvanceSeconds) }
-    var isShown by remember(result) { mutableStateOf(false) }
-    LaunchedEffect(result) { isShown = true }
-    LaunchedEffect(result, isAutoAdvance) {
-        if (isAutoAdvance) {
+    val isCountingDown = isAutoAdvance && !state.isPaused
+    LaunchedEffect(result, isCountingDown) {
+        if (isCountingDown) {
             while (secondsLeft > 0) {
                 delay(RESULT_COUNTDOWN_INTERVAL_MS)
                 secondsLeft--
@@ -84,7 +86,6 @@ internal fun RoundResultContent(
             actions.onNext()
         }
     }
-    val scale by animateFloatAsState(if (isShown) 1f else .85f, spring(), label = "success")
     val share = rememberRoundShare(state = state, result = result, drawing = drawing)
     // The share sheet takes a while, so the next round must not start behind it.
     val onShare = {
@@ -93,6 +94,37 @@ internal fun RoundResultContent(
     }
     // One dialog at a time: the age check never ends up below this card, also after the Activity is recreated.
     if (share.isPending) return
+    if (isCompact) {
+        CompactRoundResult(
+            state = state,
+            result = result,
+            countdown = if (isAutoAdvance) ResultCountdown(secondsLeft) { isAutoAdvance = false } else null,
+            actions = actions,
+            onShare = onShare.takeIf { share.isOffered },
+        )
+    } else {
+        RoundResultDialog(
+            state = state,
+            secondsLeft = secondsLeft.takeIf { isAutoAdvance },
+            onCancelAuto = { isAutoAdvance = false },
+            actions = actions,
+            onShare = onShare.takeIf { share.isOffered },
+        )
+    }
+}
+
+@Composable
+private fun RoundResultDialog(
+    state: GameState,
+    secondsLeft: Int?,
+    onCancelAuto: () -> Unit,
+    actions: RoundResultActions,
+    onShare: (() -> Unit)?,
+) {
+    val result = state.roundResults.last()
+    var isShown by remember(result) { mutableStateOf(false) }
+    LaunchedEffect(result) { isShown = true }
+    val scale by animateFloatAsState(if (isShown) 1f else .85f, spring(), label = "success")
     Dialog(onDismissRequest = actions.onExit) {
         Surface(
             shape = RoundedCornerShape(28.dp),
@@ -115,11 +147,11 @@ internal fun RoundResultContent(
                     ) {
                         RoundResultTitle(state, result, isShortWindow)
                         RoundResultScore(state, result)
-                        if (isAutoAdvance) AutoAdvanceCountdown(secondsLeft) { isAutoAdvance = false }
+                        if (secondsLeft != null) AutoAdvanceCountdown(secondsLeft, onCancelAuto)
                         RoundResultNavigation(
                             state = state,
                             actions = actions,
-                            onShare = onShare.takeIf { share.isOffered },
+                            onShare = onShare,
                         )
                     }
                 }
@@ -215,18 +247,14 @@ private fun AutoAdvanceCountdown(secondsLeft: Int, onCancel: () -> Unit) {
 }
 
 @Composable
-private fun RoundResultNavigation(state: GameState, actions: RoundResultActions, onShare: (() -> Unit)?) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
-        TextButton(onClick = actions.onHistory, modifier = Modifier.testTag("result_history")) {
-            Text(stringResource(R.string.guess_history))
-        }
-        if (onShare != null) {
-            TextButton(onClick = onShare, modifier = Modifier.testTag("share_drawing")) {
-                Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(18.dp))
-                Text(stringResource(R.string.share_drawing), Modifier.padding(start = 6.dp))
-            }
-        }
-    }
+internal fun RoundResultNavigation(
+    state: GameState,
+    actions: RoundResultActions,
+    onShare: (() -> Unit)?,
+    isCompact: Boolean = false,
+    onCancelAuto: (() -> Unit)? = null,
+) {
+    RoundResultActionsRow(actions = actions, onShare = onShare, isCompact = isCompact, onCancelAuto = onCancelAuto)
     Button(
         onClick = actions.onNext,
         modifier =
@@ -245,5 +273,39 @@ private fun RoundResultNavigation(state: GameState, actions: RoundResultActions,
                 },
             ),
         )
+    }
+}
+
+@Composable
+private fun RoundResultActionsRow(
+    actions: RoundResultActions,
+    onShare: (() -> Unit)?,
+    isCompact: Boolean,
+    onCancelAuto: (() -> Unit)?,
+) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
+        TextButton(onClick = actions.onHistory, modifier = Modifier.testTag("result_history")) {
+            Text(stringResource(if (isCompact) R.string.history_short else R.string.guess_history))
+        }
+        if (onShare != null) {
+            RoundShareAction(onShare = onShare, isCompact = isCompact)
+        }
+        if (onCancelAuto != null) {
+            TextButton(onClick = onCancelAuto, modifier = Modifier.testTag("cancel_auto_advance")) {
+                Text(stringResource(R.string.cancel_auto_advance))
+            }
+        }
+    }
+}
+
+@Composable
+private fun RoundShareAction(onShare: () -> Unit, isCompact: Boolean) {
+    TextButton(onClick = onShare, modifier = Modifier.testTag("share_drawing")) {
+        Icon(
+            Icons.Rounded.Share,
+            contentDescription = if (isCompact) stringResource(R.string.share_drawing) else null,
+            modifier = Modifier.size(18.dp),
+        )
+        if (!isCompact) Text(stringResource(R.string.share_drawing), Modifier.padding(start = 6.dp))
     }
 }

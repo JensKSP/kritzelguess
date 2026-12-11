@@ -77,6 +77,7 @@ def capture(args, profile, provenance):
             source.flush()
             subprocess.run(["magick", source.name, "-strip", "PNG24:" + str(destination / f"{name}.png")], check=True)
     metadata = json.loads(run(args, "exec-out", "run-as", PACKAGE, "cat", "files/store-screenshots/capture.json"))
+    validate_playback(metadata)
     metadata.update({
         "profile": profile, "size": size, "density": density,
         "fingerprint": shell(args, "getprop", "ro.build.fingerprint"),
@@ -87,6 +88,16 @@ def capture(args, profile, provenance):
     })
     (evidence / "capture.json").write_text(json.dumps(metadata, indent=2) + "\n")
     print(f"Captured {profile}: {destination}", flush=True)
+
+
+def validate_playback(metadata):
+    playback = metadata.get("drawingPlacement", {}).get("playback", {})
+    if (playback.get("input") != "touchscreen" or playback.get("strokeByStroke") is not True
+            or playback.get("deliveredFrames", 0) < 2 or playback.get("penLiftPauseMs", 0) <= 0):
+        raise ValueError("Captures require paced touchscreen strokes, not an instant complete drawing")
+    progress = metadata.get("drawingCapture", {})
+    if progress.get("frameCount", 0) < 1 or progress.get("visibleStrokes", 0) < 1:
+        raise ValueError("The drawing screenshot must record in-progress stroke evidence")
 
 
 def restore(args, size, density, rotation, demo):

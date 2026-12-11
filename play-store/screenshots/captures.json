@@ -2,37 +2,37 @@
   "date": "2026-12-10",
   "captures": [
     {
-      "target": "pear",
+      "target": "apron",
       "model": "ViTamin-S",
       "versionName": "1.0.0-dev",
-      "versionCode": 118,
-      "points": 950,
-      "elapsedMs": 3000,
+      "versionCode": 143,
+      "points": 584,
+      "elapsedMs": 24952,
       "package": "de.koehlerspeyer.games.kritzelguess.qa",
       "drawingPlacement": {
         "canvas": [
           0,
           109,
           1080,
-          1857
+          1920
         ],
         "content": [
           0,
           566,
           1080,
-          1364
+          1427
         ],
         "safe": [
           63,
           629,
           1017,
-          1301
+          1364
         ],
         "ink": [
-          314.13284,
+          159.1211,
           629,
-          765.8672,
-          1301
+          912.22363,
+          1364
         ],
         "marginPx": 63,
         "world": [
@@ -50,63 +50,402 @@
           ],
           [
             32,
-            1364,
+            1427,
             1048,
-            1825
+            1888
           ]
         ],
-        "target": "pear",
-        "plannedStrokes": 3,
-        "drawnStrokes": 3
+        "target": "apron",
+        "plannedStrokes": 52,
+        "drawnStrokes": 52,
+        "plannedInk": [
+          158.90332,
+          629,
+          921.0967,
+          1364
+        ],
+        "playback": {
+          "input": "touchscreen",
+          "strokeByStroke": true,
+          "frameIntervalMs": 16,
+          "penLiftPauseMs": 180,
+          "speedDpPerSecond": 260,
+          "startedStrokes": 52,
+          "completedStrokes": 51,
+          "deliveredFrames": 340,
+          "elapsedMs": 22720,
+          "stopPhase": "Recognized",
+          "strokes": [
+            {
+              "index": 0,
+              "downMs": 0,
+              "upMs": 168,
+              "completed": true
+            },
+            {
+              "index": 1,
+              "downMs": 348,
+              "upMs": 517,
+              "completed": true
+            },
+            {
+              "index": 2,
+              "downMs": 698,
+              "upMs": 1484,
+              "completed": true
+            },
+            {
+              "index": 3,
+              "downMs": 1664,
+              "upMs": 1833,
+              "completed": true
+            },
+            {
+              "index": 4,
+              "downMs": 2014,
+              "upMs": 2200,
+              "completed": true
+            },
+            {
+              "index": 5,
+              "downMs": 2381,
+              "upMs": 2550,
+              "completed": true
+            },
+            {
+              "index": 6,
+              "downMs": 2730,
+              "upMs": 2917,
+              "completed": true
+            },
+            {
+              "index": 7,
+              "downMs": 3097,
+              "upMs": 3283,
+              "completed": true
+            },
+            {
+              "index": 8,
+              "downMs": 3463,
+              "upMs": 3733,
+              "completed": true
+            },
+            {
+              "index": 9,
+              "downMs": 3914,
+              "upMs": 4100,
+              "completed": true
+            },
+            {
+              "index": 10,
+              "downMs": 4281,
+              "upMs": 4450,
+              "completed": true
+            },
+            {
+              "index": 11,
+              "downMs": 4631,
+              "upMs": 4817,
+              "completed": true
+            },
+            {
+              "index": 12,
+              "downMs": 4997,
+              "upMs": 5167,
+              "completed": true
+            },
+            {
+              "index": 13,
+              "downMs": 5348,
+              "upMs": 5917,
+              "completed": true
+            },
+            {
+              "index": 14,
+              "downMs": 6097,
+              "upMs": 6284,
+              "completed": true
+            },
+            {
+              "index": 15,
+              "downMs": 6464,
+              "upMs": 6650,
+              "completed": true
+            },
+            {
+              "index": 16,
+              "downMs": 6830,
+              "upMs": 6983,
+              "completed": true
+            },
+            {
+              "index": 17,
+              "downMs": 7163,
+              "upMs": 7350,
+              "completed": true
+            },
+            {
+              "index": 18,
+              "downMs": 7530,
+              "upMs": 7716,
+              "completed": true
+            },
+            {
+              "index": 19,
+              "downMs": 7896,
+              "upMs": 8083,
+              "completed": true
+            },
+            {
+              "index": 20,
+              "downMs": 8263,
+              "upMs": 8450,
+              "completed": true
+            },
+            {
+              "index": 21,
+              "downMs": 8630,
+              "upMs": 8817,
+              "completed": true
+            },
+            {
+              "index": 22,
+              "downMs": 8997,
+              "upMs": 9185,
+              "completed": true
+            },
+            {
+              "index": 23,
+              "downMs": 9365,
+              "upMs": 9533,
+              "completed": true
+            },
+            {
+              "index": 24,
+              "downMs": 9713,
+              "upMs": 9900,
+              "completed": true
+            },
+            {
+              "index": 25,
+              "downMs": 10080,
+              "upMs": 10400,
+              "completed": true
+            },
+            {
+              "index": 26,
+              "downMs": 10580,
+              "upMs": 10783,
+              "completed": true
+            },
+            {
+              "index": 27,
+              "downMs": 10963,
+              "upMs": 11150,
+              "completed": true
+            },
+            {
+              "index": 28,
+              "downMs": 11331,
+              "upMs": 11500,
+              "completed": true
+            },
+            {
+              "index": 29,
+              "downMs": 11680,
+              "upMs": 11867,
+              "completed": true
+            },
+            {
+              "index": 30,
+              "downMs": 12047,
+              "upMs": 12218,
+              "completed": true
+            },
+            {
+              "index": 31,
+              "downMs": 12398,
+              "upMs": 12567,
+              "completed": true
+            },
+            {
+              "index": 32,
+              "downMs": 12747,
+              "upMs": 12934,
+              "completed": true
+            },
+            {
+              "index": 33,
+              "downMs": 13114,
+              "upMs": 13284,
+              "completed": true
+            },
+            {
+              "index": 34,
+              "downMs": 13465,
+              "upMs": 13633,
+              "completed": true
+            },
+            {
+              "index": 35,
+              "downMs": 13813,
+              "upMs": 14000,
+              "completed": true
+            },
+            {
+              "index": 36,
+              "downMs": 14181,
+              "upMs": 14350,
+              "completed": true
+            },
+            {
+              "index": 37,
+              "downMs": 14530,
+              "upMs": 14700,
+              "completed": true
+            },
+            {
+              "index": 38,
+              "downMs": 14880,
+              "upMs": 15067,
+              "completed": true
+            },
+            {
+              "index": 39,
+              "downMs": 15247,
+              "upMs": 15983,
+              "completed": true
+            },
+            {
+              "index": 40,
+              "downMs": 16164,
+              "upMs": 16433,
+              "completed": true
+            },
+            {
+              "index": 41,
+              "downMs": 16613,
+              "upMs": 17001,
+              "completed": true
+            },
+            {
+              "index": 42,
+              "downMs": 17181,
+              "upMs": 17584,
+              "completed": true
+            },
+            {
+              "index": 43,
+              "downMs": 17764,
+              "upMs": 17933,
+              "completed": true
+            },
+            {
+              "index": 44,
+              "downMs": 18114,
+              "upMs": 18284,
+              "completed": true
+            },
+            {
+              "index": 45,
+              "downMs": 18464,
+              "upMs": 18633,
+              "completed": true
+            },
+            {
+              "index": 46,
+              "downMs": 18813,
+              "upMs": 19000,
+              "completed": true
+            },
+            {
+              "index": 47,
+              "downMs": 19180,
+              "upMs": 19367,
+              "completed": true
+            },
+            {
+              "index": 48,
+              "downMs": 19547,
+              "upMs": 19717,
+              "completed": true
+            },
+            {
+              "index": 49,
+              "downMs": 19897,
+              "upMs": 20467,
+              "completed": true
+            },
+            {
+              "index": 50,
+              "downMs": 20647,
+              "upMs": 21950,
+              "completed": true
+            },
+            {
+              "index": 51,
+              "downMs": 22131,
+              "upMs": 22717,
+              "completed": false
+            }
+          ]
+        }
+      },
+      "drawingCapture": {
+        "strokeIndex": 2,
+        "frameCount": 9,
+        "elapsedMs": 748,
+        "hasActiveStroke": true,
+        "visibleStrokes": 3
       },
       "profile": "phone",
       "size": "1080x1920",
       "density": "420",
       "fingerprint": "google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.F3/13894323:userdebug/dev-keys",
-      "appSha256": "07aa389b555a2a4f37511cec6d99606aefa99b49a50256dc9b6ab475bf54d48f",
-      "gitCommit": "1f8d16ebaee5214713d9ff82f395029906dce357",
-      "workingTreeModified": true,
+      "appSha256": "cd0e44accd1abc0b7f01318da17401cbdf5f621ffb2632e1d4f404e956c3ec8c",
+      "gitCommit": "3ba081ac4ab13e58851e25212c02283ce0325d8c",
+      "workingTreeModified": false,
       "images": {
-        "01-home.png": "c415e7ba9f676cae6a08915543a056a3de8ce34eb9d312be6f537ab6036ae324",
-        "02-pass-and-play.png": "230f03d596134ab29cfb7ecf0fc06a5e1bb198679f2cfddf1e7f8b1f1c7b9bb9",
-        "03-drawing.png": "9c2b3a6dd28d4c3fd2301fd8e939c306f32185d196fc460839125be1ee4f0d8f",
-        "04-recognized.png": "e951c1b2ea97f90745d441c335f78b0b2bfb26645e321e468c3f33313e8891bd",
-        "05-all-you-can-draw.png": "50689f5abf56b72ac5b0015e0e3c4544f7b05dbf5f843e6e26b8ca72ce98b4dd",
-        "06-nearby-lobby.png": "07559698f6083500e36a2198ee5129d63ce706460da8dea421ed59918eed2d5b"
+        "01-home.png": "4578630da96f589c1273a3744c7af32264a3e233e98ffc1e6081cfe26bd4cceb",
+        "02-pass-and-play.png": "38258b3abc0c0168c14c27b02eb2a5c5c77e046a537e731bbf5f5f052e1736b6",
+        "03-drawing.png": "60803031641c7dbeac38ff0c519e9f989b60261325840547e3d7dbbdbfd63707",
+        "04-recognized.png": "f62fd69b6adb157c5944f943dbb7ae57b4b705e93df05015630fa78e111405b4",
+        "05-all-you-can-draw.png": "aac10d9fe41a057023db79c928fcd9a88bd0839f05dfbfac5da666fbf7b9783d",
+        "06-nearby-lobby.png": "a28a49a0eb4739156eb3c68b45d28311091cdebd2ac468a8daee5852d7564681"
       }
     },
     {
-      "target": "worm",
+      "target": "spoon",
       "model": "ViTamin-S",
       "versionName": "1.0.0-dev",
-      "versionCode": 118,
-      "points": 950,
-      "elapsedMs": 3015,
+      "versionCode": 143,
+      "points": 896,
+      "elapsedMs": 6245,
       "package": "de.koehlerspeyer.games.kritzelguess.qa",
       "drawingPlacement": {
         "canvas": [
           0,
           82,
           1848,
-          1376
+          1440
         ],
         "content": [
           0,
           82,
           1848,
-          1376
+          1440
         ],
         "safe": [
           48,
           130,
           1800,
-          1328
+          1392
         ],
         "ink": [
-          262.53784,
+          287.62793,
           130,
-          1585.4622,
-          1328
+          1559.6152,
+          1391.5254
         ],
         "marginPx": 48,
         "world": [
@@ -120,61 +459,94 @@
             1864,
             98,
             2544,
-            1360
+            1424
           ]
         ],
-        "target": "worm",
-        "plannedStrokes": 3,
-        "drawnStrokes": 3
+        "target": "spoon",
+        "plannedStrokes": 2,
+        "drawnStrokes": 1,
+        "plannedInk": [
+          286.93463,
+          130,
+          1561.0654,
+          1392
+        ],
+        "playback": {
+          "input": "touchscreen",
+          "strokeByStroke": true,
+          "frameIntervalMs": 16,
+          "penLiftPauseMs": 180,
+          "speedDpPerSecond": 260,
+          "startedStrokes": 1,
+          "completedStrokes": 1,
+          "deliveredFrames": 104,
+          "elapsedMs": 4239,
+          "stopPhase": "Recognized",
+          "strokes": [
+            {
+              "index": 0,
+              "downMs": 0,
+              "upMs": 4058,
+              "completed": true
+            }
+          ]
+        }
+      },
+      "drawingCapture": {
+        "strokeIndex": 0,
+        "frameCount": 20,
+        "elapsedMs": 674,
+        "hasActiveStroke": true,
+        "visibleStrokes": 1
       },
       "profile": "tablet",
       "size": "2560x1440",
       "density": "320",
       "fingerprint": "google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.F3/13894323:userdebug/dev-keys",
-      "appSha256": "07aa389b555a2a4f37511cec6d99606aefa99b49a50256dc9b6ab475bf54d48f",
-      "gitCommit": "1f8d16ebaee5214713d9ff82f395029906dce357",
-      "workingTreeModified": true,
+      "appSha256": "cd0e44accd1abc0b7f01318da17401cbdf5f621ffb2632e1d4f404e956c3ec8c",
+      "gitCommit": "3ba081ac4ab13e58851e25212c02283ce0325d8c",
+      "workingTreeModified": false,
       "images": {
-        "01-home.png": "df6d8f7722cc5d4268b553733e3acf05a7537db762b85c15b788be6417c11a0d",
-        "02-pass-and-play.png": "9759b5180c1a0c9a5a02ff750be56d13ff46ce918aa1c22ee12dda1861735711",
-        "03-drawing.png": "ef595f441d6165d0103ea1f1d92fe349a687843fac07363bbb6fd2b9fd87847a",
-        "04-recognized.png": "53446cfa3e6602ad11d793b41b6b645983065eea6ea6ec5f5045173e7f51e784",
-        "05-all-you-can-draw.png": "40a1b4e26b99ee2dd976ad277fc90423aad204f15f49e26389b606fb5bd75d9d",
-        "06-nearby-lobby.png": "3691840a84f645630fa498f07a580d948a21677c10aa58730843c2d4c3397974"
+        "01-home.png": "0933a3b30702cf8753f958a80a49a38e04a50812da60c35ef6feb2308f6cfff3",
+        "02-pass-and-play.png": "655731d1c24dbf84a8e420c8cb6dd93cdb5697b6ceb82b252c601a651ea6063c",
+        "03-drawing.png": "79ab24493f381960a515ec52b89156dfaf4a2010e48e48fd3d7d419746260c2a",
+        "04-recognized.png": "803e46295a348c6e48a681c89ebcf16d4001675e78f864e5baceef64b8bb9ff4",
+        "05-all-you-can-draw.png": "4e1ef5c4488881bdf0e61c0d3d809354d2dc1f14d31a5ec510a6e0626ee4ada0",
+        "06-nearby-lobby.png": "93fcb84baf8621a5abbeb7015f5ab0727e56677a9910be548ccc67e08a0bb3e1"
       }
     },
     {
-      "target": "easter_egg",
+      "target": "tennis_ball",
       "model": "ViTamin-S",
       "versionName": "1.0.0-dev",
-      "versionCode": 118,
-      "points": 949,
-      "elapsedMs": 3042,
+      "versionCode": 143,
+      "points": 742,
+      "elapsedMs": 15496,
       "package": "de.koehlerspeyer.games.kritzelguess.qa",
       "drawingPlacement": {
         "canvas": [
           0,
           145,
           1440,
-          2496
+          2560
         ],
         "content": [
           0,
           492,
           1440,
-          2121
+          2185
         ],
         "safe": [
           48,
           540,
           1392,
-          2073
+          2137
         ],
         "ink": [
-          213.80986,
-          540,
-          1226.1902,
-          2073
+          48,
+          669.10254,
+          1392,
+          2007.7129
         ],
         "marginPx": 48,
         "world": [
@@ -192,29 +564,92 @@
           ],
           [
             120,
-            2121,
+            2185,
             1320,
-            2472
+            2536
           ]
         ],
-        "target": "easter_egg",
-        "plannedStrokes": 59,
-        "drawnStrokes": 59
+        "target": "tennis_ball",
+        "plannedStrokes": 6,
+        "drawnStrokes": 6,
+        "plannedInk": [
+          48,
+          669.0678,
+          1392,
+          2007.9321
+        ],
+        "playback": {
+          "input": "touchscreen",
+          "strokeByStroke": true,
+          "frameIntervalMs": 16,
+          "penLiftPauseMs": 180,
+          "speedDpPerSecond": 260,
+          "startedStrokes": 6,
+          "completedStrokes": 6,
+          "deliveredFrames": 346,
+          "elapsedMs": 13276,
+          "stopPhase": "Recognized",
+          "strokes": [
+            {
+              "index": 0,
+              "downMs": 0,
+              "upMs": 2025,
+              "completed": true
+            },
+            {
+              "index": 1,
+              "downMs": 2205,
+              "upMs": 4226,
+              "completed": true
+            },
+            {
+              "index": 2,
+              "downMs": 4406,
+              "upMs": 6443,
+              "completed": true
+            },
+            {
+              "index": 3,
+              "downMs": 6623,
+              "upMs": 8659,
+              "completed": true
+            },
+            {
+              "index": 4,
+              "downMs": 8839,
+              "upMs": 10876,
+              "completed": true
+            },
+            {
+              "index": 5,
+              "downMs": 11056,
+              "upMs": 13092,
+              "completed": true
+            }
+          ]
+        }
+      },
+      "drawingCapture": {
+        "strokeIndex": 0,
+        "frameCount": 20,
+        "elapsedMs": 675,
+        "hasActiveStroke": true,
+        "visibleStrokes": 1
       },
       "profile": "tablet-portrait",
       "size": "1440x2560",
       "density": "320",
       "fingerprint": "google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.F3/13894323:userdebug/dev-keys",
-      "appSha256": "07aa389b555a2a4f37511cec6d99606aefa99b49a50256dc9b6ab475bf54d48f",
-      "gitCommit": "1f8d16ebaee5214713d9ff82f395029906dce357",
-      "workingTreeModified": true,
+      "appSha256": "cd0e44accd1abc0b7f01318da17401cbdf5f621ffb2632e1d4f404e956c3ec8c",
+      "gitCommit": "3ba081ac4ab13e58851e25212c02283ce0325d8c",
+      "workingTreeModified": false,
       "images": {
-        "01-home.png": "b6a97be8305bc363ae1ea2a4c76818dae1229320bda8dd175f31830b350f0a43",
-        "02-pass-and-play.png": "20dfd6c5370b101eb8c529c14ef15770b3c38fe105db7e6b587b9bcc4c5979a0",
-        "03-drawing.png": "41561f312953939cceeb239a60c698ebb8c63f4bcea63ef7041d90a3f077aedd",
-        "04-recognized.png": "4159f1e2bb47fdbc30155ede51bd85a2b8dce966c79c3b53b870cc3bb4120b72",
-        "05-all-you-can-draw.png": "7537f2fb6dccf6a8a0bf9ddac43ef5b535c53f8d43c960b5c2c6b7498ca06178",
-        "06-nearby-lobby.png": "c2b3ef15340d2131bcecc2f57f026833a47bef38ba66ceb54559763789358979"
+        "01-home.png": "75a4e9e6e3dbd850c0ef3a42ce3d86e307d50c63f9a9515379337bbf9dc8d53d",
+        "02-pass-and-play.png": "6cf690d2023efb91533768ca2eeec75713b10e3c25a492f97122267926458d05",
+        "03-drawing.png": "6c3336d6d46ae90d76498bd45203b0ae6aadce24d280784161572f3ed4b041c2",
+        "04-recognized.png": "d523d6077092c8bb9ec4c6d1714b83c4e15c5cef3fecc2a2865fa5576a3f000a",
+        "05-all-you-can-draw.png": "c3f0acc24b6f9ec15955fcb76ec1d05166c033be40a714afce17df82c7baae57",
+        "06-nearby-lobby.png": "4e2a31b8054ad1cafc057202f4d64a5b99cd473f13c36e3fdf9b9851fd7686e9"
       }
     }
   ]

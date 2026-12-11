@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="creation_tools_title">制作ツール</string>
+    <string name="creation_tools_notice">このゲームと関連ページは、OpenAI CodexとAnthropic Claudeを使用して制作されました。</string>
+</resources>

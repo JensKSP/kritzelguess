@@ -286,3 +286,160 @@ When enrolling in Play App Signing, preserve the established app key and registe
 the separate upload certificate. The final Play package must use the version
 record of the actual stable release; the verified `1.0.0-dev` artifact must not
 be substituted for that release.
+
+## Local session and interruption fixes — 2026-12-10
+
+Scope: the release-behavior change based on `e121bc9`; this is separate from the
+parent-permission proposal and its screenshots. Real-player recognition testing
+is owned by the maintainer and is not part of this verification.
+
+- The exit confirmation pauses local play and keeps that pause across Activity
+  recreation. Result auto-advance also waits while the game is paused.
+- Completed Points scores are committed before opening the summary. A persistent
+  session identity prevents awarding the same restored final result twice.
+- An atomic private checkpoint preserves local ink, guesses, results, custom
+  timers and the selected round sequence across background process reclamation.
+  Worker tokens and uptime-based start times are discarded. Ending the game
+  removes the checkpoint; incompatible or corrupt files are ignored.
+- Game audio requests Android focus, yields to interruptions and stops when the
+  Activity leaves the foreground, including during network rounds. Wrong-guess
+  sounds use the same audio owner and respect the sound preference.
+- Removed the unsupported automatic handwriting-detection promise in all nine
+  instruction translations. Privacy notices describe checkpoint retention.
+- `checkSourceFileSize check` passed: **186 JVM tests**, formatting, Detekt and
+  Android lint. Translation completeness, release-tool tests, store text/image
+  validation and `git diff --check` passed.
+- **41 affected emulator cases have passing results across targeted runs** on
+  Android 16/API 36 using `.releasefix.qa`. The first 40-case run passed 39; its
+  countdown fixture incorrectly described a paused game while expecting progress.
+  After correcting the fixture and adding a paused-countdown regression, all
+  eight result-dialog tests passed. The other 33 cases passed in the first run,
+  including real Android audio-focus interruption, lifecycle, scoring, privacy,
+  existing recognition flows and the existing access gate.
+- The overall ages-four-and-older goal and Nearby transport are unchanged by this
+  runtime patch. The adjacent family-safety work owns the parent-permission
+  proposal and its age wording; the final combined release must use that reviewed
+  build's disclosures. Google Families/CDM/child-service SDK eligibility remains
+  an independent confirmation question, not an asserted approval or rejection.
+- A separate emulator UI check backgrounded the local game and killed its actual
+  process. Relaunch restored the game, target, remaining time and guess history.
+  The temporary app was removed and the original display profile restored.
+
+
+## Combined family/runtime validation — 2026-12-10
+
+Runtime fixes from `47bdae3` are integrated in `241ab75` on
+`codex/stable-recognition-feedback`. Source `3ba081a` also incorporates current
+main; that merge added only an equivalent test comment, not a behavior change.
+The current ClockHolds/PauseDialogs, parent gates, compact results, paced input,
+immersive gameplay and creation credits remain in place. The ages-4+ wording and
+all nine checkpoint disclosures are retained.
+
+- Full `check`: **195 JVM tests**, formatting, Detekt and Android lint passed.
+- **86 affected emulator tests passed in one complete run**, with no failures or
+  skips, using `.familyintegration.qa` on emulator-5554. This covers parent PINs,
+  Google vetoes, revocation/reopen, all-language phone fit, paused result countdowns,
+  permanent/transient/denied audio focus, completed-score idempotency, lifecycle,
+  shared-device games, actual recognition layout and real-clock auto-advance.
+- An earlier run was interrupted by overlapping instrumentation replacing the same
+  QA package. It is not counted as a pass. The final unique-package run above is
+  the combined result; the adjacent branch's test results are not substituted.
+- A real background process kill on committed source restored the ink, target,
+  local session identity, saved time and two guesses. The saved checkpoint bytes
+  were identical after relaunch. Resume was explicit; End Game removed the file.
+  The paused restored screenshot showed 50.7 seconds before Resume, matching the
+  saved 50,675 ms. The accessibility reading of 47.6 seconds was collected after
+  tapping Resume, waiting 1.6 seconds and dumping the UI; it is a later measurement,
+  not the restored paused timer. The evidence JSON labels both observations.
+- Fresh real-ONNX captures passed on phone, landscape tablet and portrait tablet
+  with paced strokes, full-brush clearance and unchanged result panel bounds.
+  Their exact source/APK/image hashes and playback are in `screenshots/captures.json`.
+- All-nine translation completeness, supported-language spelling, **18 release-tool
+  tests**, store listing/image validation and diff checks passed. Korean/Filipino
+  have no LanguageTool spelling support. No physical devices were used.
+
+[Machine-readable evidence](verification/family-runtime-2026-12-10.json) records
+per-class counts, process-state evidence and capture timing. The
+[restored-screen image](verification/local-process-restored.png) shows the paused
+restored game. These are implementation checks, not a real-player recognition
+study, live Family Link validation or Google SDK/policy approval.
+
+
+Audio follow-up source `4d27057` preserves permanent focus loss through idle
+cleanup, in-game pauses and delayed wrong-guess beep completion. Only a real
+background-to-foreground transition clears that interruption. Full `check`
+passed again (**195 JVM tests**), and **14 affected audio emulator tests** passed
+with no failures/errors/skips, including three new platform-focus regressions.
+This separate run used `.focusfix.qa`; the original 86-test result, screenshots
+and process-death check above remain attributed to their original source. Exact
+source/APK/report hashes and test names are in the evidence JSON. The temporary
+package was removed and the emulator released without changing global settings.
+
+Transient-focus follow-up source `bbf2a41` also passed full `check` (**195 JVM
+tests**) and **15 affected audio emulator tests**, with no failures/errors/skips.
+Real Android focus requests exercise timer updates before transient focus gain,
+with and without pending beep cleanup. The checks verify silence during the
+interruption and actual `MediaPlayer.isPlaying` after gain, plus permanent loss
+followed by no-loop/new-loop updates and delayed beep cleanup. These are platform
+focus tests, not actual phone calls or cross-app trials. This separate run has its
+own source/APK/report hashes in the JSON; earlier evidence keeps its original
+source attribution. The emulator was released with QA packages removed and
+without changing global settings.
+
+## Final PR audio integration — 2026-12-10
+
+Source `d1bc0b4` completes the audio fixes from `d8799a4` after the canonical branch
+merge in `c4f4227`. Expanded platform focus tests reproduced two initial failures: a state update during transient
+loss could create a loop that never started on focus gain, and delayed tone/idle
+cleanup could reset permanent loss without a new foreground cycle. A further
+wrong-guess/transient-loss case reproduced idle cleanup abandoning the paused
+request before focus returned; the final fix preserves that request too.
+
+The fix keeps permanent loss through idle cleanup and in-app pauses, resets it
+only on a new foreground cycle, and defers loop/cue creation during transient
+loss. The full Gradle check passed with **195 JVM tests**, formatting, Detekt and
+Android lint. **12 affected emulator audio tests passed**, with zero failures or
+skips, using the separate `.pr32final.qa` package. These counts are separate from
+the canonical branch's 86-case run and its process-death/capture evidence above.
+The original capture script sampled 47.6 seconds after Resume; the paused image
+shows 50.7 seconds. The machine-readable record now names these samples explicitly.
+The temporary QA package was cleaned up; display settings were left unchanged.
+
+
+## Playback-position regression coverage — 2026-12-10
+
+Source `274cddb` adds a read-only playback-position accessor and two device tests.
+It preserves the existing loop-position capture and seek behavior. Full Gradle
+checks passed with **195 JVM tests**, formatting, Detekt and Android lint.
+**Two position-specific emulator tests passed** in `.pr32position.qa`, with zero
+failures or skips. They measure actual MediaPlayer milliseconds after local pause,
+backgrounding and transient Android focus loss. Each track first reaches at least
+three seconds; resumed playback must seek near the saved position within one
+second and keep advancing. An elapsed-time assertion rejects a restart naturally
+catching up from zero. These tests are separate from the earlier 12-case audio and
+86-case combined runs. The emulator was released with its display profile intact.
+
+
+## Reconciled canonical audio follow-up — 2026-12-10
+
+Source `6151de1` includes exact canonical commits `505b0ee`, `4d27057` and
+`612f06f`, keeping the corrected console text and later transient-focus/position
+work. Full Gradle checks passed with **195 JVM tests**, formatting, Detekt and lint.
+**17 combined audio emulator tests passed**, with zero failures/errors/skips, in
+`.pr32canonical.qa`: the canonical cleanup regressions, direct playback-position
+checks and existing music/focus tests. Exact source/APK/XML hashes and test names
+are in the evidence JSON. Original 86-case and 14-case records retain their source
+attribution. The QA package was cleaned up and emulator display settings retained.
+
+
+## Combined transient-focus reconciliation — 2026-12-11
+
+Source `eaeb6ec` includes exact canonical `03f3118` and `bbf2a41` while retaining
+the earlier cleanup and position work. Full Gradle checks passed with **195 JVM
+tests**, formatting, Detekt and lint. **18 combined audio emulator tests passed**
+in `.pr32transient.qa`, with zero failures/errors/skips. Separate transient tick
+and pending-beep tests verify deferred loop/cue allocation and actual playback
+after real focus gain; permanent-loss and position regressions also passed.
+Exact source/APK/XML hashes and test names are in the evidence JSON. The canonical
+15-case result and historical records retain their original attribution. Device
+cleanup confirmed no QA package or active instrumentation and unchanged display.

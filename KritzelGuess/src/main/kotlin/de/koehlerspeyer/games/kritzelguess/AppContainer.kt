@@ -9,6 +9,7 @@ import android.content.Context
 import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import de.koehlerspeyer.games.kritzelguess.data.LocalGameSessionRepository
 import de.koehlerspeyer.games.kritzelguess.game.GameConfig
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
 import de.koehlerspeyer.games.kritzelguess.game.MonotonicClock
@@ -21,6 +22,12 @@ internal class AppContainer(context: Context) {
         object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T =
-                GameViewModel(config, MonotonicClock { SystemClock.elapsedRealtime() }, engine::create) as T
+                GameViewModel(
+                    config = config,
+                    clock = MonotonicClock { SystemClock.elapsedRealtime() },
+                    createEngine = engine::create,
+                    sessionStore = LocalGameSessionRepository(context.applicationContext),
+                )
+                    as T
         }
 }

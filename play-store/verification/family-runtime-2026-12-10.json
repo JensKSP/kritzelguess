@@ -1,0 +1,434 @@
+{
+  "date": "2026-12-10",
+  "sourceCommit": "3ba081ac4ab13e58851e25212c02283ce0325d8c",
+  "portedRuntimeCommit": "47bdae300db230fa4eab03300ceeaca8dd3d9249",
+  "integrationCommit": "241ab75",
+  "sourceReview": "local checks; external PR review and Google confirmation remain pending",
+  "unitTests": {
+    "tests": 195,
+    "failures": 0,
+    "errors": 0
+  },
+  "emulatorTests": {
+    "tests": 86,
+    "failures": 0,
+    "errors": 0,
+    "package": "de.koehlerspeyer.games.kritzelguess.familyintegration.qa",
+    "classes": {
+      "de.koehlerspeyer.games.kritzelguess.ParentSessionPermissionTest": 2,
+      "de.koehlerspeyer.games.kritzelguess.data.ParentControlsRepositoryTest": 5,
+      "de.koehlerspeyer.games.kritzelguess.data.PlayAgeSignalsCheckerTest": 15,
+      "de.koehlerspeyer.games.kritzelguess.ui.ParentControlsDialogTest": 2,
+      "de.koehlerspeyer.games.kritzelguess.ui.PlayTogetherGateTest": 10,
+      "de.koehlerspeyer.games.kritzelguess.ui.PhoneFitLayoutTest": 1,
+      "de.koehlerspeyer.games.kritzelguess.ui.RoundResultUiTest": 8,
+      "de.koehlerspeyer.games.kritzelguess.ui.TimeScoringFlowTest": 3,
+      "de.koehlerspeyer.games.kritzelguess.ui.AboutScreenTest": 3,
+      "de.koehlerspeyer.games.kritzelguess.MusicTest": 9,
+      "de.koehlerspeyer.games.kritzelguess.GameAudioInterruptionTest": 3,
+      "de.koehlerspeyer.games.kritzelguess.HighScoreAndroidTest": 5,
+      "de.koehlerspeyer.games.kritzelguess.LifecycleDrawingTest": 2,
+      "de.koehlerspeyer.games.kritzelguess.DrawingFlowTest": 2,
+      "de.koehlerspeyer.games.kritzelguess.AnalysisPipelineTest": 1,
+      "de.koehlerspeyer.games.kritzelguess.PrivacyContractTest": 3,
+      "de.koehlerspeyer.games.kritzelguess.MultiplayerFlowTest": 4,
+      "de.koehlerspeyer.games.kritzelguess.FullScreenHistoryTest": 2,
+      "de.koehlerspeyer.games.kritzelguess.ui.GuessFeedbackTest": 2,
+      "de.koehlerspeyer.games.kritzelguess.ui.NetworkRecognitionLayoutTest": 1,
+      "de.koehlerspeyer.games.kritzelguess.RecognitionJourneyTest": 1,
+      "de.koehlerspeyer.games.kritzelguess.SoloAutoAdvanceTest": 2
+    },
+    "reportSha256": "645b43578308f2e699ab7a134d6a205a4568198d4fe9bbc403e9bfdd45d7710a"
+  },
+  "releaseToolTests": {
+    "tests": 18,
+    "failures": 0
+  },
+  "processDeath": {
+    "package": "de.koehlerspeyer.games.kritzelguess.familyintegration.qa",
+    "gitCommit": "3ba081ac4ab13e58851e25212c02283ce0325d8c",
+    "workingTreeModified": false,
+    "apkSha256": "ac7e1646104909ec6f33057860bcf55dcdc1b52509e72383d51e23f168823757",
+    "savedState": {
+      "version": 1,
+      "target": "onion",
+      "phase": 1,
+      "round": 1,
+      "players": [
+        "Player 1"
+      ],
+      "localSessionId": "a7313835-1afd-471f-8fbc-8d99a8d99dc5",
+      "elapsedMs": 9325,
+      "remainingMs": 50675,
+      "guessCount": 2
+    },
+    "targetText": "Onion",
+    "checkpointSha256": "ceeb6e1fe8d8dada4140231b99095191cb2807712d740d868e1e373a6fe9fd72",
+    "oldPid": "19960",
+    "newPid": "20284",
+    "exitMenuTimerBefore": [],
+    "exitMenuTimerAfter": [],
+    "exitMenuTimerVisibleToAccessibility": false,
+    "drawingPlacement": {
+      "canvas": [
+        0,
+        82,
+        1848,
+        1440
+      ],
+      "content": [
+        0,
+        82,
+        1848,
+        1440
+      ],
+      "marginDp": 24,
+      "brushRadiusPx": 15.9140625,
+      "points": [
+        [
+          63.9140625,
+          1376.0859375
+        ],
+        [
+          924.0,
+          145.9140625
+        ],
+        [
+          1784.0859375,
+          1376.0859375
+        ],
+        [
+          63.9140625,
+          1376.0859375
+        ]
+      ],
+      "deliveredPoints": [
+        [
+          64,
+          1376
+        ],
+        [
+          924,
+          146
+        ],
+        [
+          1784,
+          1376
+        ],
+        [
+          64,
+          1376
+        ]
+      ],
+      "verifiedMinimumClearancePx": 48.0859375
+    },
+    "checkpointIdenticalAfterProcessDeath": true,
+    "endGameDeletedCheckpoint": true,
+    "timerObservations": {
+      "beforeResume": {
+        "text": "50.7 s",
+        "source": "Visual inspection of local-process-restored.png while the restored game was paused.",
+        "matchesSavedRemainingMs": 50675
+      },
+      "afterResume": {
+        "text": "47.6 s",
+        "source": "Accessibility dump after tapping Resume, waiting 1.6 seconds and collecting the UI dump.",
+        "originalScriptField": "restoredTimer"
+      }
+    }
+  },
+  "earlierInterruptedRun": "Discarded; an overlapping play-release test run replaced the same combined QA package. The isolated familyintegration run above is the final result.",
+  "physicalDevicesUsed": false,
+  "policyApprovalClaimed": false,
+  "realModelCaptures": [
+    {
+      "profile": "phone",
+      "target": "apron",
+      "elapsedMs": 24952,
+      "playback": {
+        "input": "touchscreen",
+        "strokeByStroke": true,
+        "frameIntervalMs": 16,
+        "penLiftPauseMs": 180,
+        "speedDpPerSecond": 260,
+        "startedStrokes": 52,
+        "completedStrokes": 51,
+        "deliveredFrames": 340,
+        "elapsedMs": 22720,
+        "stopPhase": "Recognized"
+      },
+      "appSha256": "cd0e44accd1abc0b7f01318da17401cbdf5f621ffb2632e1d4f404e956c3ec8c"
+    },
+    {
+      "profile": "tablet",
+      "target": "spoon",
+      "elapsedMs": 6245,
+      "playback": {
+        "input": "touchscreen",
+        "strokeByStroke": true,
+        "frameIntervalMs": 16,
+        "penLiftPauseMs": 180,
+        "speedDpPerSecond": 260,
+        "startedStrokes": 1,
+        "completedStrokes": 1,
+        "deliveredFrames": 104,
+        "elapsedMs": 4239,
+        "stopPhase": "Recognized"
+      },
+      "appSha256": "cd0e44accd1abc0b7f01318da17401cbdf5f621ffb2632e1d4f404e956c3ec8c"
+    },
+    {
+      "profile": "tablet-portrait",
+      "target": "tennis_ball",
+      "elapsedMs": 15496,
+      "playback": {
+        "input": "touchscreen",
+        "strokeByStroke": true,
+        "frameIntervalMs": 16,
+        "penLiftPauseMs": 180,
+        "speedDpPerSecond": 260,
+        "startedStrokes": 6,
+        "completedStrokes": 6,
+        "deliveredFrames": 346,
+        "elapsedMs": 13276,
+        "stopPhase": "Recognized"
+      },
+      "appSha256": "cd0e44accd1abc0b7f01318da17401cbdf5f621ffb2632e1d4f404e956c3ec8c"
+    }
+  ],
+  "processRestoredImageSha256": "758086245a23052565c56a31da4cebb31f0fdd27a73165735ae640dc03b3196c",
+  "postIntegrationAudio": {
+    "sourceCommit": "d1bc0b46a58a3ab062273b213f5a33fbc3cfb112",
+    "combinedMergeCommit": "c4f4227f58b75d64dd60b07d05560cd5e0e0014e",
+    "package": "de.koehlerspeyer.games.kritzelguess.pr32final.qa",
+    "unitTests": {
+      "tests": 195,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "emulatorTests": {
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classes": {
+        "de.koehlerspeyer.games.kritzelguess.GameAudioInterruptionTest": 3,
+        "de.koehlerspeyer.games.kritzelguess.MusicTest": 9
+      }
+    },
+    "reproduction": "Expanded transientAudioFocus and permanentFocusNeedsForeground both failed against the pre-fix runtime, then passed after the fix. The former publishes game state during transient loss; the latter waits for delayed tone cleanup, idle updates and in-app pause/resume after permanent loss. A further wrong-guess/transient-loss case failed until idle cleanup preserved the paused focus request; all 12 affected audio tests then passed again.",
+    "reportSha256": [
+      "5bb24d0e92f3523e4954ac77ff398db81950c4d863428744f335abc450764522"
+    ],
+    "scope": "Focused audio verification after integrating the canonical source; the earlier 86-case run and captures retain their original source scope.",
+    "initialAudioFixCommit": "d8799a4ed1420387d15a1ae8d64399b6a563aa07"
+  },
+  "playbackPositionRegression": {
+    "sourceCommit": "274cddbb18854a21a0d276527450caf6caa94dfd",
+    "package": "de.koehlerspeyer.games.kritzelguess.pr32position.qa",
+    "unitTests": {
+      "tests": 195,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "emulatorTests": {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "class": "de.koehlerspeyer.games.kritzelguess.MusicPlaybackPositionTest"
+    },
+    "behavior": "Reads actual MediaPlayer playback position after local pause, backgrounding and transient Android focus loss. Playback must first reach 3000 ms, return to at least its saved position minus 250 ms within 1000 ms, and then advance another 100 ms. The elapsed-time assertion excludes natural catch-up from zero.",
+    "reportSha256": [
+      "a3c859cb87d8dfadb9001859905787d7c6916cc0afa7d4b160db999c680b48a8"
+    ],
+    "scope": "Separate position-specific coverage. Playback behavior is unchanged; the production addition is a read-only position accessor. Earlier 86-case and 12-case runs retain their own source attribution."
+  },
+  "audioFocusFollowUp": {
+    "gitCommit": "4d270578b79424551a5bf4644cd0f1cad21fae60",
+    "workingTreeModified": false,
+    "change": "Idle cleanup, in-game pauses and delayed beep completion preserve permanent focus loss. Only a background-to-foreground transition clears the yielded state.",
+    "jvmTests": 195,
+    "instrumentation": {
+      "device": "emulator-5554 (Android 16/API 36)",
+      "package": "de.koehlerspeyer.games.kritzelguess.focusfix.qa",
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "methodsByClass": {
+        "de.koehlerspeyer.games.kritzelguess.GameAudioInterruptionTest": [
+          "permanentFocusNeedsForeground",
+          "transientAudioFocus",
+          "deniedAndBackgroundAudio"
+        ],
+        "de.koehlerspeyer.games.kritzelguess.PermanentAudioFocusTest": [
+          "beepCleanupPreservesYield",
+          "inGamePausePreservesYield",
+          "idleCleanupPreservesYield"
+        ],
+        "de.koehlerspeyer.games.kritzelguess.MusicTest": [
+          "mutedResultDoesNotReplay",
+          "pausedResultPlaysAfterResume",
+          "musicPauseAndSettingStillApply",
+          "musicSettingSurvivesRecreation",
+          "hostLoopFollowsSharedRound",
+          "tracksDecode",
+          "guestCuesWithoutLoop",
+          "defeatCueIsPlayedOnce"
+        ]
+      },
+      "reportSha256": "ec579b0f8fcc15e84d2b896eab2c66e39215448c967426101b5b6631a2754127"
+    },
+    "apkSha256": "8316b1da286d07e3e6f4119d72a60da65b632076ba3cf7d90865c98bd6babef5",
+    "emulatorReleased": true,
+    "globalSettingsChanged": false,
+    "physicalDevicesUsed": false,
+    "earlierEvidence": "The original 86-test run, captures and process-death evidence above retain their original source commits; they were not rerun or relabelled for this audio patch."
+  },
+  "reconciledCanonicalAudio": {
+    "sourceCommit": "6151de139831bb4529988ec197249d10ec1fc26d",
+    "canonicalFollowUpCommit": "612f06f162cc4db45f6c8eb979e0135c16c55433",
+    "package": "de.koehlerspeyer.games.kritzelguess.pr32canonical.qa",
+    "apkSha256": "5f46fbb1c458a415e9fe164d38686eea62fe9b6180e31c803bad4f071a7dcce1",
+    "unitTests": {
+      "tests": 195,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "emulatorTests": {
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "testCases": {
+        "de.koehlerspeyer.games.kritzelguess.GameAudioInterruptionTest": [
+          "permanentFocusNeedsForeground",
+          "transientAudioFocus",
+          "deniedAndBackgroundAudio"
+        ],
+        "de.koehlerspeyer.games.kritzelguess.PermanentAudioFocusTest": [
+          "beepCleanupPreservesYield",
+          "inGamePausePreservesYield",
+          "idleCleanupPreservesYield"
+        ],
+        "de.koehlerspeyer.games.kritzelguess.MusicPlaybackPositionTest": [
+          "transientFocusContinuesTrack",
+          "pauseAndBackgroundSeek"
+        ],
+        "de.koehlerspeyer.games.kritzelguess.MusicTest": [
+          "mutedResultDoesNotReplay",
+          "pausedResultPlaysAfterResume",
+          "orientationKeepsMusic",
+          "musicPauseAndSettingStillApply",
+          "musicSettingSurvivesRecreation",
+          "hostLoopFollowsSharedRound",
+          "tracksDecode",
+          "guestCuesWithoutLoop",
+          "defeatCueIsPlayedOnce"
+        ]
+      }
+    },
+    "reportSha256": [
+      "90fc0feae0b69577582e48d5b2cdeb12f194a3c0c78c936d15ad2e3a813d69e5"
+    ],
+    "scope": "Exact committed merged source: canonical beginForeground API and cleanup regressions plus later transient-focus and playback-position work. Original 86-case and canonical 14-case records retain their original source hashes."
+  },
+  "transientFocusFollowUp": {
+    "gitCommit": "bbf2a4170cf8d5255ea4b8d1f2102cdf89654519",
+    "workingTreeModified": false,
+    "change": "Timer updates defer loop creation while transient focus is paused; actual playback resumes after gain. Cues remain silent and pending beep cleanup preserves the interrupted focus request.",
+    "jvmTests": 195,
+    "instrumentation": {
+      "device": "emulator-5554 (Android 16/API 36)",
+      "package": "de.koehlerspeyer.games.kritzelguess.focusfix.qa",
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "methodsByClass": {
+        "de.koehlerspeyer.games.kritzelguess.GameAudioInterruptionTest": [
+          "transientBeepResumesMusic",
+          "permanentFocusNeedsForeground",
+          "deniedAndBackgroundAudio",
+          "transientTickResumesMusic"
+        ],
+        "de.koehlerspeyer.games.kritzelguess.PermanentAudioFocusTest": [
+          "beepCleanupPreservesYield",
+          "inGamePausePreservesYield",
+          "idleCleanupPreservesYield"
+        ],
+        "de.koehlerspeyer.games.kritzelguess.MusicTest": [
+          "mutedResultDoesNotReplay",
+          "pausedResultPlaysAfterResume",
+          "musicPauseAndSettingStillApply",
+          "musicSettingSurvivesRecreation",
+          "hostLoopFollowsSharedRound",
+          "tracksDecode",
+          "guestCuesWithoutLoop",
+          "defeatCueIsPlayedOnce"
+        ]
+      },
+      "reportSha256": "94d11261d529a426719666fbf4606aa90f47f72197ee2e42750147f5556768d1"
+    },
+    "apkSha256": "d352cc9d85fed5084c6769694b93adac40721be07a7cd691705649b01d0afcb1",
+    "emulatorReleased": true,
+    "globalSettingsChanged": false,
+    "physicalDevicesUsed": false,
+    "earlierEvidence": "Earlier 86-case and 14-case runs retain their recorded source commits. This 15-case run is separate; actual phone calls and other apps were not exercised."
+  },
+  "reconciledTransientAudio": {
+    "verifiedAtUtc": "2026-12-10T23:03:10.855416+00:00",
+    "sourceCommit": "eaeb6ec8c79ccad118a9341b13a27e58a0aff8bb",
+    "canonicalTransientSource": "bbf2a4170cf8d5255ea4b8d1f2102cdf89654519",
+    "package": "de.koehlerspeyer.games.kritzelguess.pr32transient.qa",
+    "apkSha256": "2687e0b091584daeb51a9e6d2dd3ac11342fcba449496a30123c6b79868a0b0d",
+    "unitTests": {
+      "tests": 195,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "emulatorTests": {
+      "tests": 18,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "testCases": {
+        "de.koehlerspeyer.games.kritzelguess.GameAudioInterruptionTest": [
+          "transientBeepResumesMusic",
+          "permanentFocusNeedsForeground",
+          "deniedAndBackgroundAudio",
+          "transientTickResumesMusic"
+        ],
+        "de.koehlerspeyer.games.kritzelguess.PermanentAudioFocusTest": [
+          "beepCleanupPreservesYield",
+          "inGamePausePreservesYield",
+          "idleCleanupPreservesYield"
+        ],
+        "de.koehlerspeyer.games.kritzelguess.MusicPlaybackPositionTest": [
+          "transientFocusContinuesTrack",
+          "pauseAndBackgroundSeek"
+        ],
+        "de.koehlerspeyer.games.kritzelguess.MusicTest": [
+          "mutedResultDoesNotReplay",
+          "pausedResultPlaysAfterResume",
+          "orientationKeepsMusic",
+          "musicPauseAndSettingStillApply",
+          "musicSettingSurvivesRecreation",
+          "hostLoopFollowsSharedRound",
+          "tracksDecode",
+          "guestCuesWithoutLoop",
+          "defeatCueIsPlayedOnce"
+        ]
+      }
+    },
+    "reportSha256": [
+      "6c1da507fa2a1cc75ce3f6783f32c3f7c135c5726bf7b5b6e597f2ad2e6cbecb"
+    ],
+    "scope": "Committed merged source with separate transient tick/beep regressions, actual MediaPlayer.isPlaying/cue checks, expanded permanent-loss coverage and position tests. Historical 86-, 14-, 15- and previous merged-source runs remain separately attributed."
+  }
+}

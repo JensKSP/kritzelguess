@@ -1,0 +1,193 @@
+/*
+ * Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+ * SPDX-License-Identifier: MIT
+ * See LICENSE in the project root for the full license text.
+ */
+package de.koehlerspeyer.games.kritzelguess.game
+
+import androidx.lifecycle.ViewModelStore
+import de.koehlerspeyer.games.kritzelguess.data.LabelCatalog
+import de.koehlerspeyer.games.kritzelguess.drawing.DrawingSnapshot
+import de.koehlerspeyer.games.kritzelguess.ml.AnalysisEngine
+import de.koehlerspeyer.games.kritzelguess.ml.AnalysisRequest
+import de.koehlerspeyer.games.kritzelguess.ml.AnalysisResult
+import de.koehlerspeyer.games.kritzelguess.ml.ClassifierInfo
+import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
+import de.koehlerspeyer.games.kritzelguess.ml.ModelTiming
+import de.koehlerspeyer.games.kritzelguess.ml.Prediction
+import de.koehlerspeyer.games.kritzelguess.ml.WritingDetection
+import java.io.ByteArrayOutputStream
+import java.io.DataInputStream
+import java.io.DataOutputStream
+import java.io.EOFException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class LocalGameRecoveryTest {
+    @Test
+    fun restoresSuspendedGame() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        Dispatchers.setMain(dispatcher)
+        val owner = ViewModelStore()
+        val disk = MemoryCheckpoint()
+        // The inference coordinator closes each engine when its ViewModelStore is cleared.
+        @Suppress("MissingUseCall")
+        fun game() =
+            GameViewModel(
+                    config = GameConfig(targetAllowlist = setOf("cat")),
+                    clock = MonotonicClock { testScheduler.currentTime },
+                    createEngine = { _, _ -> RecoveryEngine() },
+                    workerDispatcherFactory = { dispatcher },
+                    sessionStore = disk,
+                )
+                .also { owner.put("game", it) }
+        try {
+            val first = game()
+            runCurrent()
+            first.setGameMode(GameMode.EASY)
+            first.setRoundDuration(90_000)
+            first.setResumed(true)
+            first.playAgain(listOf("Ada", "Lin"))
+            first.startRound()
+            first.begin(300f, 300f)
+            first.point(600f, 600f)
+            first.finish()
+            advanceTimeBy(6_000)
+            runCurrent()
+            first.setResumed(false)
+            val suspended = first.state.value
+            val ink = first.document.snapshot().strokes
+            first.leaveNetworkRound()
+            assertEquals(suspended.target, first.state.value.target)
+            assertEquals(1, suspended.guessHistory.size)
+            owner.clear()
+            advanceTimeBy(60_000)
+            val restored = game()
+            assertTrue(restored.state.value.isPaused)
+            runCurrent()
+            assertEquals(suspended.target, restored.state.value.target)
+            assertEquals(suspended.localSessionId, restored.state.value.localSessionId)
+            assertEquals(suspended.guessHistory, restored.state.value.guessHistory)
+            assertEquals(suspended.roundTimeLeftMs, restored.state.value.roundTimeLeftMs)
+            assertEquals(ink, restored.document.snapshot().strokes)
+            assertNull(restored.state.value.pendingToken)
+            restored.setResumed(true)
+            advanceTimeBy(1_000)
+            runCurrent()
+            assertEquals(suspended.roundTimeLeftMs, restored.state.value.roundTimeLeftMs)
+            assertTrue(restored.state.value.isResumeHeld)
+            restored.continueRound()
+            advanceTimeBy(1_000)
+            runCurrent()
+            assertEquals(suspended.roundTimeLeftMs - 1_000, restored.state.value.roundTimeLeftMs)
+            restored.skip()
+            restored.nextRound()
+            assertEquals(1, restored.state.value.currentPlayerIndex)
+            assertEquals(90_000L, restored.state.value.roundDurationMs)
+            restored.home()
+            assertNull(disk.load())
+            restored.playAgain()
+            assertNotEquals(suspended.localSessionId, restored.state.value.localSessionId)
+        } finally {
+            owner.clear()
+            runCurrent()
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    fun rejectsInvalidCheckpoints() {
+        assertThrows(IllegalArgumentException::class.java) {
+            DataInputStream(byteArrayOf(0, 0, 0, 99).inputStream()).use(LocalGameCheckpointCodec::read)
+        }
+        assertThrows(EOFException::class.java) {
+            DataInputStream(byteArrayOf(0, 0, 0, 1).inputStream()).use(LocalGameCheckpointCodec::read)
+        }
+    }
+
+    @Test
+    fun restoresFinalPlayerAwards() {
+        val result =
+            RoundResult(
+                target = "cat",
+                elapsedMilliseconds = 4_000,
+                points = 900,
+                outcome = RoundOutcome.RECOGNIZED,
+                playerIndex = 1,
+            )
+        val state =
+            GameState(
+                target = "cat",
+                route = AppRoute.Game,
+                phase = GamePhase.Recognized,
+                players = listOf("Ada", "Lin"),
+                roundResults = listOf(result),
+                accumulatedMs = 4_000,
+                currentPlayerIndex = 1,
+            )
+        val disk = MemoryCheckpoint()
+        disk.save(
+            state = state,
+            drawing = DrawingSnapshot(strokes = emptyList(), revision = 10, editEpoch = 20),
+            models = listOf(DrawingDifficulty.EASY),
+            timings = gameTimingProfiles(GameConfig()),
+        )
+        val restored = requireNotNull(disk.load())
+        assertEquals(listOf(result), restored.state.roundResults)
+        assertEquals(900, restored.state.currentPlayerScore)
+        assertFalse(restored.state.isDrawingEnabled)
+        assertTrue(restored.state.guesses.isEmpty())
+        assertEquals(4_000L, restored.state.elapsedMilliseconds)
+    }
+}
+
+private class MemoryCheckpoint : LocalGameSessionStore {
+    private var bytes: ByteArray? = null
+
+    override fun load() = bytes?.let { DataInputStream(it.inputStream()).use(LocalGameCheckpointCodec::read) }
+
+    override fun clear() {
+        bytes = null
+    }
+
+    override fun save(
+        state: GameState,
+        drawing: DrawingSnapshot,
+        models: List<DrawingDifficulty>,
+        timings: Map<DrawingDifficulty, ModelTiming>,
+    ) {
+        bytes =
+            ByteArrayOutputStream().use { output ->
+                DataOutputStream(output).use { data ->
+                    LocalGameCheckpointCodec.write(
+                        LocalGameCheckpoint(state = state, drawing = drawing, roundModels = models, timings = timings),
+                        data,
+                    )
+                }
+                output.toByteArray()
+            }
+    }
+}
+
+private class RecoveryEngine : AnalysisEngine {
+    override val info = ClassifierInfo(LabelCatalog.parse("cat\ndog"), false)
+
+    override suspend fun analyze(request: AnalysisRequest) =
+        AnalysisResult(listOf(Prediction("dog", .9f)), WritingDetection.Unavailable)
+
+    override fun close() = Unit
+}

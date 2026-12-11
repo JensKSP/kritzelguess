@@ -43,7 +43,7 @@ class PlayAgeSignalsCheckerTest {
         )
 
     @Test
-    fun sharedAdultNeedsNoManualAge() {
+    fun sharedAdultBandIsAllowed() {
         val manager = manager()
         manager.setNextAgeSignalsResult(
             AgeSignalsResult.builder().setAgeLower(18).setAgeRangeSource(AgeRangeSource.TIER_A).build(),
@@ -52,12 +52,12 @@ class PlayAgeSignalsCheckerTest {
     }
 
     @Test
-    fun supervisedChildStaysBlocked() {
+    fun childBandHasNoMinimumAgeBlock() {
         val manager = manager()
         manager.setNextAgeSignalsResult(
             AgeSignalsResult.builder().setAgeLower(13).setAgeUpper(15).setAgeRangeSource(AgeRangeSource.TIER_B).build(),
         )
-        assertEquals(AgeCheckDecision.UNDER_AGE, check(manager))
+        assertEquals(AgeCheckDecision.ALLOWED, check(manager))
     }
 
     @Test
@@ -88,14 +88,14 @@ class PlayAgeSignalsCheckerTest {
 
     @Test
     fun optionalUnsharedAgeCanFallback() {
-        assertEquals(AgeCheckDecision.MANUAL_AGE, check(manager()))
+        assertEquals(AgeCheckDecision.NO_SIGNAL, check(manager()))
     }
 
     @Test
     fun unownedInstallationCanFallback() {
         val manager = manager()
         manager.setNextApplicableAgeFeaturesException(AgeSignalsException(AgeSignalsErrorCode.APP_NOT_OWNED))
-        assertEquals(AgeCheckDecision.MANUAL_AGE, check(manager))
+        assertEquals(AgeCheckDecision.NO_SIGNAL, check(manager))
     }
 
     @Test
@@ -131,7 +131,7 @@ class PlayAgeSignalsCheckerTest {
         unavailableErrors.forEach { code ->
             val manager = manager()
             manager.setNextAgeSignalsException(AgeSignalsException(code))
-            assertEquals(AgeCheckDecision.MANUAL_AGE, check(manager))
+            assertEquals(AgeCheckDecision.NO_SIGNAL, check(manager))
         }
     }
 
@@ -159,7 +159,7 @@ class PlayAgeSignalsCheckerTest {
     fun cachedManualSkipsConsent() {
         val manager = manager()
         manager.setNextRequestAgeSignalsAccessException(AgeSignalsException(AgeSignalsErrorCode.NETWORK_ERROR))
-        assertEquals(AgeCheckDecision.MANUAL_AGE, check(manager = manager, requestSharing = false))
+        assertEquals(AgeCheckDecision.NO_SIGNAL, check(manager = manager, requestSharing = false))
         assertEquals(AgeCheckDecision.RETRY, check(manager))
     }
 

@@ -18,7 +18,10 @@ import androidx.compose.ui.test.FontScale
 import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.Locales
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.then
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.Density
@@ -66,6 +69,11 @@ class PhoneFitLayoutTest {
                 .mapNotNull { case ->
                     shown = case
                     compose.waitForIdle()
+                    if (case.screen == FitScreen.HOME_OPTIONS) {
+                        compose.onNodeWithTag("options_button").performClick()
+                        compose.onNodeWithTag("options_parents").assertIsDisplayed()
+                        compose.onNodeWithTag("close_options").assertIsDisplayed()
+                    }
                     val overflow = with(density) { scrollRange().toDp() }
                     "$case scrolls by $overflow".takeIf { overflow > 0.dp }
                 }
@@ -85,6 +93,7 @@ private data class FitCase(val locale: String, val screen: FitScreen) {
 }
 
 private enum class FitScreen(val content: @Composable () -> Unit) {
+    HOME_OPTIONS({ FitHome(GameState(isLoading = false, isDemo = false)) }),
     HOME_POINTS({ FitHome(GameState(isLoading = false, isDemo = false)) }),
     HOME_STREAK_EASY({ FitHome(streak(GameMode.EASY)) }),
     HOME_STREAK_MEDIUM({ FitHome(streak(GameMode.MEDIUM)) }),

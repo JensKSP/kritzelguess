@@ -7,14 +7,13 @@ package de.koehlerspeyer.games.kritzelguess.data
 
 internal enum class AgeCheckDecision {
     ALLOWED,
-    UNDER_AGE,
-    MANUAL_AGE,
+    NO_SIGNAL,
     VERIFY_WITH_PLAY,
     PARENT_APPROVAL,
     RETRY,
 }
 
-/** A shared age band must establish eligibility without asking a child to override Google or their parent. */
+/** Family play has no minimum age; Google verification/approval remains separate from local parental permission. */
 internal fun decideAgeBand(
     lower: Int?,
     upper: Int?,
@@ -24,12 +23,10 @@ internal fun decideAgeBand(
     when {
         isApprovalBlocked -> AgeCheckDecision.PARENT_APPROVAL
         lower == null && upper != null -> AgeCheckDecision.RETRY
-        lower == null -> if (isSharingRequired) AgeCheckDecision.VERIFY_WITH_PLAY else AgeCheckDecision.MANUAL_AGE
+        lower == null -> if (isSharingRequired) AgeCheckDecision.VERIFY_WITH_PLAY else AgeCheckDecision.NO_SIGNAL
         lower !in 0..MAX_PLAYER_AGE -> AgeCheckDecision.RETRY
         upper != null && (upper < lower || upper > MAX_PLAYER_AGE) -> AgeCheckDecision.RETRY
-        lower >= PLAY_TOGETHER_MINIMUM_AGE -> AgeCheckDecision.ALLOWED
-        upper != null && upper < PLAY_TOGETHER_MINIMUM_AGE -> AgeCheckDecision.UNDER_AGE
-        else -> AgeCheckDecision.RETRY
+        else -> AgeCheckDecision.ALLOWED
     }
 
 internal const val MAX_PLAYER_AGE = 120

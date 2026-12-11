@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="parent_controls_title">Mga kontrol ng magulang</string>
+    <string name="parent_setup_body">Mga magulang at tagapag-alaga: ilagay ang sarili mong petsa ng kapanganakan at gumawa ng lihim na PIN. Sinusuri ang petsa sa device na ito at hindi ito iniimbak.</string>
+    <string name="parent_enter_pin">Ilagay ang PIN ng magulang para baguhin ang mga setting.</string>
+    <string name="parent_year">Taon</string>
+    <string name="parent_month">Buwan</string>
+    <string name="parent_day">Araw</string>
+    <string name="parent_pin">6 na digit na PIN ng magulang</string>
+    <string name="parent_pin_confirm">Ulitin ang PIN</string>
+    <string name="parent_intro">Piliin ang mga feature na puwedeng gamitin ng lahat sa device na ito. Parehong naka-off hangga’t hindi mo pinapayagan.</string>
+    <string name="parent_data_notice">Ibinabahagi ng Maglaro nang sama-sama ang mga palayaw, guhit at resulta sa mga kumpirmadong kalapit na manlalaro. Maaari ring mangolekta ang Google Nearby ng mga diagnostic ng paggamit at device. Basahin ang abiso sa privacy bago payagan ang laro.</string>
+    <string name="parent_nearby">Payagan ang sama-samang paglalaro</string>
+    <string name="parent_sharing">Payagan ang pagbabahagi ng mga guhit</string>
+    <string name="parent_required_title">Humingi ng tulong sa nakatatanda</string>
+    <string name="parent_required_body">Kailangang payagan ng magulang o tagapag-alaga ang feature na ito sa device.</string>
+    <string name="parent_open">Para sa mga magulang</string>
+    <string name="parent_pin_error">Hindi tinanggap ang PIN. Maghintay nang kaunti at subukang muli.</string>
+    <string name="parent_adult_only">Para sa mga magulang at tagapag-alaga ang mga kontrol na ito.</string>
+    <string name="parent_save">I-save ang mga pinili</string>
+    <string name="parent_pin_keep">Panatilihing lihim ang PIN. Kailangang burahin ang data ng app para i-reset ito, kasama ang mga naka-save na laro at puntos.</string>
+    <string name="parent_continue">Magpatuloy</string>
+</resources>

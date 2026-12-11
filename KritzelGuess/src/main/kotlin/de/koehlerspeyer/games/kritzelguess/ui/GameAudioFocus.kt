@@ -12,6 +12,16 @@ import android.media.AudioManager
 import android.os.Handler
 import android.os.Looper
 
+internal interface AudioFocusOwner {
+    val isPaused: Boolean
+
+    fun acquire(): Boolean
+
+    fun end()
+
+    fun beginForeground()
+}
+
 internal enum class FocusChange {
     PAUSED,
     RESUMED,
@@ -20,15 +30,16 @@ internal enum class FocusChange {
 
 /**
  * Background music plays only while the game holds audio focus, so starting it pauses other apps' music as Android
- * expects. When another app takes focus for good, the game yields: its music stays quiet until [end], for example when
- * the game pauses because the player left the app. Android ducks the loop for short notifications by itself.
+ * expects. When another app takes focus for good, the game yields until the next foreground cycle. Idle cleanup and
+ * in-game pauses release focus without clearing that decision. Android ducks short notifications by itself.
  */
-internal class GameAudioFocus(context: Context, attributes: AudioAttributes, onChange: (FocusChange) -> Unit) {
+internal class GameAudioFocus(context: Context, attributes: AudioAttributes, onChange: (FocusChange) -> Unit) :
+    AudioFocusOwner {
     private var isHeld = false
     private var isYielded = false
 
     /** A call or another short focus request has paused the loop; it continues when focus returns. */
-    var isPaused = false
+    override var isPaused = false
         private set
 
     private val audio = context.getSystemService(AudioManager::class.java)
@@ -42,20 +53,23 @@ internal class GameAudioFocus(context: Context, attributes: AudioAttributes, onC
             .build()
 
     /** Returns whether a loop may play. */
-    fun acquire(): Boolean {
+    override fun acquire(): Boolean {
         if (!isHeld && !isYielded) {
             isHeld = audio.requestAudioFocus(request) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
         }
         return isHeld
     }
 
-    /** Gives focus back and lets the next [acquire] decide afresh. */
-    fun end() {
-        release()
+    /** Gives focus back without overriding another app's permanent interruption. */
+    override fun end() = release()
+
+    /** Only returning from the background starts a new opportunity to acquire focus. */
+    override fun beginForeground() {
         isYielded = false
     }
 
     private fun onFocusChange(change: Int, onChange: (FocusChange) -> Unit) {
+        if (!isHeld) return
         when (change) {
             AudioManager.AUDIOFOCUS_GAIN -> {
                 isPaused = false

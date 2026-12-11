@@ -7,7 +7,7 @@
 
 [**Download APKs from GitHub Releases**](https://github.com/JensKSP/kritzelguess/releases)
 
-Draw with your finger and see whether KritzelGuess can name your sketch before time runs out. This offline Android game brings Bavarian music and humor to 950 drawing prompts. The model runs on your phone or tablet. If its first guess misses, keep drawing.
+Draw with your finger and see whether KritzelGuess can name your sketch before time runs out. Designed for ages 4 and up, this offline Android game brings Bavarian music and humor to 950 drawing prompts. The model runs on your phone or tablet. If its first guess misses, keep drawing.
 
 <img src="docs/images/drawing-round.png" width="300" alt="A live Points challenge round with the drawing, remaining time and ViTamin-S guess panel.">
 
@@ -15,11 +15,11 @@ Draw with your finger and see whether KritzelGuess can name your sketch before t
 
 Play solo or pass one device between up to four players. Confirm your nicknames, then take turns drawing three prompts each. The clock starts when the next player taps **Start**. Faster correct guesses earn more points. Skipping a prompt or running out of time scores zero for that round.
 
-<img src="docs/images/round-result.png" width="300" alt="The actual recognized result with elapsed time and points earned.">
+<img src="docs/images/round-result.png" width="300" alt="The recognized drawing stays visible with the result and points in the existing controls area.">
 
 The tablet layout gives the drawing and controls their own space in landscape:
 
-<img src="docs/images/tablet-landscape.png" width="800" alt="A live drawing round on a tablet-sized landscape display.">
+<img src="docs/images/tablet-landscape.png" width="800" alt="A recognized drawing and its result in separate areas on a tablet-sized landscape display.">
 
 With increasing difficulty, each round draws from a different set of prompts.
 
@@ -29,7 +29,7 @@ With increasing difficulty, each round draws from a different set of prompts.
 | Medium | 300 | 45 seconds | 1,500 |
 | Difficult | 500 | 30 seconds | 2,000 |
 
-If you change the timer, starting points are multiplied by `min(1, default time / selected time)`. A correct guess earns the fraction of those points corresponding to the time remaining, rounded to the nearest integer. Pauses stop the clock. Each player's three-round total competes for one local top ten across all difficulties. Qualifying scores and nicknames are saved on the device. Scores saved under the earlier rules appear under **Previous scores**.
+If you change the timer, starting points are multiplied by `min(1, default time / selected time)`. A correct guess earns the fraction of those points corresponding to the time remaining, rounded to the nearest integer. Pauses stop the clock, including while the exit confirmation is open. An interrupted local game resumes with its drawing, remaining time and scores after Android restarts the app. Ending the game deletes its saved checkpoint. Each player's three-round total competes for one local top ten across all difficulties. Qualifying scores and nicknames are saved on the device. Scores saved under the earlier rules appear under **Previous scores**.
 
 ## All you can draw
 
@@ -60,6 +60,11 @@ Keep the host’s app open and all devices nearby. A detected connection loss pa
 active play for a 20-second reconnection grace. A completely silent link can take
 about 12 seconds to be detected before that grace starts. Missing spectators do
 not pause active players. The host remains fixed throughout the match.
+A grown-up enables nearby play and external drawing sharing separately under
+**Options → For parents**. Both start off. Children are not asked to enter an age.
+Google Play approval restrictions remain independent of these local controls.
+[Parent controls and release assessment](play-store/parental-controls.md)
+
 Opening Play together advertises your nickname and symbol to nearby devices before
 anyone joins. Nicknames, match results and drawing replays are shared with confirmed lobby
 members. Recognition stays on each device.
@@ -116,3 +121,8 @@ The original source code is copyright Jens Köhler and is available under the MI
 The screenshots show the English app on phone and tablet emulator profiles.
 Reference drawings are traced into the real game and recognized locally.
 [Capture details and artwork credits](play-store/screenshots/README.md)
+
+## Creation tools
+
+This game and its pages were created using OpenAI Codex and Anthropic Claude.
+The same acknowledgement is available in the app's credits and on the web pages.

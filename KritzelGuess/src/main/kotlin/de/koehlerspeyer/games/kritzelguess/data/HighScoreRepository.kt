@@ -211,9 +211,33 @@ internal class HighScoreRepository(context: Context, private val streakDifficult
     fun submit(name: String, score: Int, details: String): List<HighScoreEntry> =
         HighScoreTable.insert(entries = load(), name = name, score = score, details = details).also(::save)
 
-    private fun save(entries: List<HighScoreEntry>) {
-        preferences.edit {
+    /** A restored final result must not award the same completed session a second time. */
+    fun submitCompleted(state: GameState): List<HighScoreEntry> {
+        var entries = load()
+        val key = state.localSessionId.ifEmpty { "session:${state.sessionId}" }
+        if (preferences.getString(COMPLETED_SESSION_KEY, null) == key) return entries
+        HighScoreTable.completedPlayerEntries(state).forEach { entry ->
+            if (HighScoreTable.qualifies(entries, entry.score)) {
+                entries =
+                    HighScoreTable.insert(
+                        entries = entries,
+                        name = entry.name,
+                        score = entry.score,
+                        details = entry.details,
+                    )
+            }
+        }
+        save(entries, key)
+        return entries
+    }
+
+    private fun save(
+        entries: List<HighScoreEntry>,
+        session: String? = preferences.getString(COMPLETED_SESSION_KEY, null),
+    ) {
+        preferences.edit(commit = true) {
             clear()
+            putString(COMPLETED_SESSION_KEY, session)
             putBoolean("initialized", true)
             if (streakDifficulty != null) putBoolean(STREAK_STARTERS_KEY, true)
             entries.take(HighScoreTable.MAX_ENTRIES).forEachIndexed { index, entry ->
@@ -225,6 +249,7 @@ internal class HighScoreRepository(context: Context, private val streakDifficult
     }
 
     companion object {
+        private const val COMPLETED_SESSION_KEY = "completed_session"
         const val PREFERENCES_NAME = "high_scores_time_v1"
         const val STREAK_STARTERS_KEY = "streak_starters"
     }

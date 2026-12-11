@@ -9,6 +9,7 @@ import android.app.KeyguardManager
 import android.graphics.Bitmap
 import android.os.SystemClock
 import android.view.WindowManager
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -25,6 +26,7 @@ import de.koehlerspeyer.games.kritzelguess.game.GamePhase
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
 import java.io.File
 import org.json.JSONObject
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
@@ -35,6 +37,8 @@ import org.junit.rules.RuleChain
 /** Opt-in captures of the actual English app, real reference ink and local ONNX recognition. */
 class StoreScreenshotCaptureTest {
     private val compose = createAndroidComposeRule<MainActivity>()
+    private var drawingCapture = JSONObject()
+    private var drawingPanels = emptyMap<String, Rect>()
     @get:Rule
     val rules: RuleChain =
         RuleChain.outerRule(LocalE2eLocaleRule()).around(PlayTogetherAccessRule(isAllowed = true)).around(compose)
@@ -64,10 +68,7 @@ class StoreScreenshotCaptureTest {
         click("player_count_1")
         click("confirm_players")
         val target = captureDrawingRound(game)
-        compose.waitUntil(game.state.value.roundDurationMs + LOAD_TIMEOUT_MS) {
-            game.state.value.phase == GamePhase.Recognized
-        }
-        capture("04-recognized")
+        captureRecognition(game)
         val result = game.state.value.roundResults.last()
         val metadata =
             JSONObject()
@@ -79,6 +80,7 @@ class StoreScreenshotCaptureTest {
                 .put("elapsedMs", result.elapsedMilliseconds)
                 .put("package", instrumentation.targetContext.packageName)
                 .put("drawingPlacement", drawingPlacement())
+                .put("drawingCapture", drawingCapture)
         File(directory(), "capture.json").writeText(metadata.toString(2) + "\n")
         instrumentation.runOnMainSync { game.home() }
         text(R.string.all_you_can_draw)
@@ -112,8 +114,30 @@ class StoreScreenshotCaptureTest {
             compose.waitUntil(LOAD_TIMEOUT_MS) { game.state.value.isDrawingEnabled }
             val target = game.state.value.target
             compose.awaitDrawingPrompt()
-            assertTrue(LocalReferenceTrace.draw(game, target) {} > 0)
-            if (capture("03-drawing") { game.state.value.phase == GamePhase.Drawing }) return target
+            drawingPanels = panelBounds()
+            var isCaptured = false
+            val strokes =
+                LocalReferenceTrace.draw(
+                    game = game,
+                    target = target,
+                    onFrame = { progress ->
+                        if (!isCaptured && progress.elapsedMs >= DRAWING_CAPTURE_MS) {
+                            isCaptured = capture("03-drawing") { game.state.value.phase == GamePhase.Drawing }
+                            if (isCaptured) {
+                                drawingCapture =
+                                    JSONObject()
+                                        .put("strokeIndex", progress.strokeIndex)
+                                        .put("frameCount", progress.frameCount)
+                                        .put("elapsedMs", progress.elapsedMs)
+                                        .put("hasActiveStroke", game.document.hasActiveStroke)
+                                        .put("visibleStrokes", game.document.snapshot().strokes.size)
+                            }
+                        }
+                    },
+                    onProgress = {},
+                )
+            assertTrue(strokes > 0)
+            if (isCaptured) return target
             InstrumentationRegistry.getInstrumentation().runOnMainSync {
                 game.home()
                 game.playAgain(listOf("Player 1"))
@@ -122,6 +146,23 @@ class StoreScreenshotCaptureTest {
         }
         error("Recognition completed during every drawing capture; no drawing/result pair was saved")
     }
+
+    private fun captureRecognition(game: GameViewModel) {
+        compose.waitUntil(game.state.value.roundDurationMs + LOAD_TIMEOUT_MS) {
+            game.state.value.phase == GamePhase.Recognized
+        }
+        compose.waitForIdle()
+        assertEquals("Recognition must not grow panels over the ink", drawingPanels, panelBounds())
+        compose.onNodeWithTag("recognized_result").assertExists()
+        capture("04-recognized")
+    }
+
+    private fun panelBounds(): Map<String, Rect> =
+        listOf("drawing_canvas", "game_header_panel", "game_tools_panel", "game_side_panel")
+            .mapNotNull { tag ->
+                compose.onAllNodesWithTag(tag).fetchSemanticsNodes().singleOrNull()?.let { tag to it.boundsInRoot }
+            }
+            .toMap()
 
     private fun click(tag: String, scroll: Boolean = false) {
         val node = compose.onNodeWithTag(tag)
@@ -163,6 +204,7 @@ class StoreScreenshotCaptureTest {
     }
 
     private companion object {
+        const val DRAWING_CAPTURE_MS = 650L
         const val MAX_CAPTURE_ATTEMPTS = 3
         const val LOAD_TIMEOUT_MS = 60_000L
         const val SETTLE_MS = 350L

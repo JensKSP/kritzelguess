@@ -35,6 +35,10 @@ internal fun CreditsDialog(onClose: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Text(stringResource(R.string.app_license_notice), style = MaterialTheme.typography.bodyMedium)
+                NoticeCard(
+                    title = stringResource(R.string.creation_tools_title),
+                    body = stringResource(R.string.creation_tools_notice),
+                )
                 Text(stringResource(R.string.oss_intro), style = MaterialTheme.typography.bodyMedium)
                 NoticeCard(
                     title = stringResource(R.string.libraries_title),

@@ -113,7 +113,7 @@ See LICENSE in the project root for the full license text.
     <string name="streak_help_streak_title">Bleib in Serie</string>
     <string name="streak_help_streak">Jedes erkannte Bild bringt einen Punkt, danach geht es gleich mit dem nächsten Begriff weiter. Es gibt kein Rundenlimit: Zeichne so viele, wie du schaffst.</string>
     <string name="streak_help_end_title">Ein Fehler beendet die Serie</string>
-    <string name="streak_help_end">Die Serie endet bei Zeitablauf, beim Überspringen oder wenn Schrift erkannt wird. Dein Ergebnis ist die Zahl der Bilder, die hintereinander erkannt wurden; die besten Serien je Stufe kommen in die Bestenliste.</string>
+    <string name="streak_help_end">Die Serie endet bei Zeitablauf oder beim Überspringen. Dein Ergebnis ist die Zahl der Bilder, die hintereinander erkannt wurden; die besten Serien je Stufe kommen in die Bestenliste.</string>
     <string name="mode_easy">Einfach</string>
     <string name="mode_medium">Mittel</string>
     <string name="mode_difficult">Schwierig</string>

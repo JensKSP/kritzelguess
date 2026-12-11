@@ -1,0 +1,90 @@
+# Nearby / Families coordination — 2026-12-10
+
+Status: pending Google Play confirmation. The user authorized sharing this record
+with the Play Store review chat `01a261a8-bc05-74d3-bcfd-7c61ae06bff6`.
+No question has been submitted to Google Play by this change.
+
+## Product decision and ownership
+
+KritzelGuess is designed for ages **4+**, including parent-controlled nearby play
+and drawing sharing. Keep Nearby Connections. A grown-up enables the two feature
+permissions separately; both default to off. Google approval and verification
+restrictions remain independent of those local choices.
+
+The family-safety chat owns the corresponding store and privacy wording.
+Do not restore superseded age restrictions from earlier coordination messages.
+The parent-control implementation remains subject to code review; parent
+permission is not proof of CDM compliance or Nearby child-service approval.
+Do not raise the game's target age or replace the transport to resolve the open
+policy question without a new product decision.
+
+The adjacent review chat owns pause confirmation, completed-score persistence,
+process-death restoration, audio focus/background audio and stale writing-detection
+instructions in `/home/jens/Projects/kritzelguess`. Preserve its source changes.
+The combined privacy notices retain interrupted local games, including drawing
+and recognition history, privately until End Game deletes the checkpoint.
+Nearby replays remain temporary. The full family branch now includes the
+persistence implementation and matching notices; validate the combined release
+head before publication.
+
+Family edits remain in
+`/home/jens/.codex/worktrees/recognition-feedback/kritzelguess`. Do not overwrite
+the adjacent chat's in-progress files. Reconcile navigation, round-result UI,
+privacy resources and store descriptions explicitly when integrating branches.
+The adjacent chat may use `emulator-5554` with `.releasefix.qa`; this wording update
+does not use or reconfigure it. Distinct packages isolate app data, not shared
+display, rotation, locale or emulator resources. Coordinate later device use.
+
+## Google sources checked
+
+1. **Nearby Connections remains current.** The
+   [Android setup guide](https://developers.google.com/nearby/connections/android/get-started),
+   updated October 29, 2026, documents runtime Bluetooth permissions and Android
+   17 local-network access. It does not document a CDM association integration.
+2. **Nearby Messages is the separate deprecated product.** Its
+   [overview](https://developers.google.com/nearby/messages/overview) directs
+   developers to Connections. Do not transfer that deprecation to Connections.
+3. **Families requirements remain separate from parent permission.** The
+   [policy](https://support.google.com/googleplay/android-developer/answer/9893335)
+   requires CDM for Bluetooth requests, except when targeting only incompatible
+   operating systems. It separately regulates child-directed SDK use and social
+   features. The applicable Nearby/CDM implementation for this parent-controlled
+   game needs Google Play confirmation. No architecture is declared approved or
+   rejected, and the checked evidence does not require transport replacement.
+4. **Radio enablement is changing.** Google's
+   [July 20, 2026 announcement](https://developer.android.com/blog/posts/upcoming-changes-to-the-nearby-connections-api)
+   schedules removal of automatic Wi-Fi/Bluetooth enablement for late 2026.
+   Apps must check required radios and prompt users to enable them manually.
+5. **Diagnostics remain device-controlled.** The
+   [Connections data-collection section](https://developers.google.com/nearby/connections/overview#data_collection)
+   documents performance/device analytics and Android's Usage & diagnostics
+   control. A parent PIN does not demonstrate an app-level diagnostic opt-out.
+
+## Question for Google Play
+
+> For an Android 12+ mixed-audience drawing game designed for ages 4+, where a
+> grown-up enables nearby drawing exchange using a local adult birth-date
+> declaration and PIN-controlled feature permission, how should the Families CDM
+> requirement be implemented with Nearby Connections? Google's setup guide uses
+> direct runtime Bluetooth permission requests and provides no documented CDM
+> integration. What requirements apply to child-service SDK eligibility,
+> diagnostics, Android 12/12L location permission and any additional parental
+> consent evidence for this design?
+
+Keep the feature, truthful diagnostics disclosure and pending policy question.
+Record Google's response, date, case reference and exact reviewed app build
+before changing the release decision. Parent permission alone does not resolve
+these SDK requirements.
+
+## Validation follow-up
+
+Current connection help tells players to enable Bluetooth and Wi-Fi.
+`NearbySessionRadio.start` checks runtime permissions and reports advertising or
+discovery failures; explicit radio-state preflight and radios-off device
+validation remain follow-up work. Do not claim that workflow already validated.
+
+The combined full family branch passed 195 unit tests, 86 affected emulator tests,
+a real process-death check and three real ONNX capture journeys. The exact scope
+is recorded in [validation.md](validation.md). Those checks do not establish
+Google policy approval, live Family Link validation or children's freehand
+recognition accuracy.

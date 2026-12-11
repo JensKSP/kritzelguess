@@ -7,7 +7,6 @@ package de.koehlerspeyer.games.kritzelguess
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.os.SystemClock
 import androidx.test.platform.app.InstrumentationRegistry
 import de.koehlerspeyer.games.kritzelguess.drawing.DrawingSnapshot
 import de.koehlerspeyer.games.kritzelguess.drawing.LOGICAL_SIZE
@@ -19,12 +18,15 @@ import java.io.File
 
 /** Test-only reference tracing drives the real drawing document, sampler, cadence and ONNX model. */
 internal object LocalReferenceTrace {
-    private const val BATCH_SIZE = 24
-    private const val BATCH_DELAY_MS = 16L
     private const val CHANNEL_MASK = 255
     private const val INK_THRESHOLD = 180
 
-    fun draw(game: GameViewModel, target: String, onProgress: (Int) -> Unit): Int {
+    fun draw(
+        game: GameViewModel,
+        target: String,
+        onFrame: ((TraceProgress) -> Unit)? = null,
+        onProgress: (Int) -> Unit,
+    ): Int {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val area = DrawingTraceArea.read(game)
         val bitmap =
@@ -37,23 +39,9 @@ internal object LocalReferenceTrace {
             } finally {
                 bitmap.recycle()
             }
-        var drawn = 0
-        for (batch in drawing.strokes.chunked(BATCH_SIZE)) {
-            if (!game.state.value.isDrawingEnabled) break
-            instrumentation.runOnMainSync {
-                batch.forEach { stroke ->
-                    if (game.state.value.isDrawingEnabled) {
-                        val first = stroke.points.first()
-                        game.begin(x = first.x, y = first.y)
-                        stroke.points.drop(1).forEach { point -> game.point(x = point.x, y = point.y) }
-                        game.finish()
-                        drawn++
-                    }
-                }
-            }
-            onProgress(drawn)
-            SystemClock.sleep(BATCH_DELAY_MS)
-        }
+        val player = TouchReferencePlayer(game = game, area = area)
+        val drawn = player.play(drawing = drawing, onFrame = onFrame, onProgress = onProgress)
+        val actual = game.document.snapshot()
         val evidence =
             File(instrumentation.targetContext.filesDir, "drawing-trace").also {
                 check(it.exists() || it.mkdirs())
@@ -61,10 +49,12 @@ internal object LocalReferenceTrace {
         File(evidence, "placement.json")
             .writeText(
                 area
-                    .report(drawing)
+                    .report(actual)
                     .put("target", target)
                     .put("plannedStrokes", drawing.strokes.size)
                     .put("drawnStrokes", drawn)
+                    .put("plannedInk", area.report(drawing).getJSONArray("ink"))
+                    .put("playback", player.report())
                     .toString(2) + "\n",
             )
         return drawn

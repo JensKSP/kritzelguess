@@ -41,7 +41,9 @@ Use the wording currently shown by Play Console; do not guess an age rating.
 - Solo/pass-and-play drawings and recognition stay on-device and are not uploaded
   to a game server or used for model training. The app has no advertisements.
 - App-private storage contains nicknames, scores, finalized game details and
-  preferences, including the chosen nearby symbol. The nickname and symbol are
+  preferences, including the chosen nearby symbol. A suspended local game also
+  saves its drawing, recognition history, results and remaining time until the
+  game is ended. The nickname and symbol are
   advertised nearby as the player's lobby. Replay data is temporary session data. Other users of the device
   can see saved player names and results through the game UI.
 - Android cloud backup/device transfer remain excluded. Local deletion: Android
@@ -68,15 +70,19 @@ The app has no ads or public social messaging. Optional local multiplayer shares
 player-created drawings and session labels with nearby lobby participants; account
 for this interaction and the SDK diagnostics when completing the audience forms.
 
-**Families policy, Bluetooth and location.** The Families policy says apps "must use
-the Companion Device Manager (CDM) when requesting Bluetooth" and does not limit that
-sentence to apps that solely target children. Nearby requests the Bluetooth permissions
-directly. Those requests, Google Nearby and drawing sharing are reachable only after
-the age check for ages 16 and older, which serves as the neutral age screen for a
-mixed audience. Select child age bands together with older bands, never child bands
-only: apps that solely target children may also not request location permission, which
-discovery needs on Android 12 and 12L. Keep this explanation ready in case review asks
-about Bluetooth or the Nearby SDK; it is the developer's reading, not a Google ruling.
+**Families policy, Bluetooth and location.** KritzelGuess is designed for ages
+four and older. A grown-up enables nearby play and external sharing
+separately using the local parental controls; Google restrictions remain
+independent. Do not treat this PIN as a neutral child-age screen, proof of
+statutory consent or approval of the Nearby SDK.
+
+The Families policy requires Companion Device Manager when requesting Bluetooth,
+subject to its stated OS exception. The current Nearby integration requests
+Bluetooth directly and location on Android 12/12L. Its child-directed SDK use,
+diagnostics and discovery permissions remain publication blockers. Do not choose
+an artificial audience to bypass these requirements. Complete the target-audience
+and regional assessment before submitting; see [Parent controls](parental-controls.md)
+and [privacy review](privacy/review.md).
 Source: [Families policies](https://support.google.com/googleplay/android-developer/answer/9893335),
 checked 2026-12-10.
 
@@ -99,11 +105,14 @@ Answer the IARC questionnaire from the actual content:
 
 Choose a format on the home screen. In Points challenge, tap Play and confirm one to four nicknames. Each player gets three timed drawings. Scores from all difficulties share one local top ten. In All you can draw, choose a difficulty on the home screen, tap Play and confirm one nickname. Each correct guess extends the streak. A skip or timeout ends it. Each difficulty has its own local top ten.
 
-For nearby play, choose Play together on both devices. The app first checks age through
-Google Play Age Signals. If Google shares no usable signal, it asks once for an age in
-years: enter 16 or older. The device keeps that outcome, so a lower answer keeps Play
-together and sharing unavailable until app storage is cleared. Accept the one-time
-rules, grant nearby-device permissions, join a discovered lobby and let the host approve the guest by nickname. The host can remove
+For nearby play, a parent or guardian opens Options → For parents on each device.
+Initial setup asks for the adult's own birth date and a six-digit PIN. Enable Play
+together there; drawing sharing is a separate permission. Both default to off.
+Later changes require the parent PIN. Google Play approval or verification
+restrictions remain independent and cannot be bypassed with that PIN. The app does
+not ask for the child's age. Choose Play together, accept the one-time rules,
+grant nearby-device permissions, join a discovered lobby and let the host approve
+the guest by nickname. The host can remove
 guests and choose match settings. Guests mark Ready; the host starts a common-object
 match. Each device performs its own recognition; results and drawing replays are
 shared locally. No account or internet is required to play.
@@ -126,3 +135,5 @@ anliegen.jk@koehler-speyer.de. See the [German imprint draft](legal/imprint-de.h
 Use accurate identity-verification details as required by Google; these public
 provider details have not been submitted to or verified by Google through this
 preparation. Hosting/domain is still open.
+
+A suspended local game saves its drawing, recognition history, results and remaining time in private `local-game.gz` until End Game. This checkpoint is excluded from backup and is not sent to the developer.

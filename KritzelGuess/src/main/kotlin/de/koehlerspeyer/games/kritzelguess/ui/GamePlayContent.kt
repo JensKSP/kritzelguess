@@ -53,7 +53,11 @@ private val PanelShape = RoundedCornerShape(22.dp)
 private data class GameLayout(val isLandscape: Boolean, val isExpandedLandscape: Boolean, val panelWidth: Dp)
 
 /** Extra content for nearby multiplayer: who is still drawing, and whether this device must keep Skip hidden. */
-internal data class GamePlayExtras(val isSkipAllowed: Boolean = true, val status: (@Composable () -> Unit)? = null)
+internal data class GamePlayExtras(
+    val isSkipAllowed: Boolean = true,
+    val result: (@Composable () -> Unit)? = null,
+    val status: (@Composable () -> Unit)? = null,
+)
 
 @Composable
 @OptIn(ExperimentalComposeUiApi::class)
@@ -149,15 +153,19 @@ private fun LandscapePanel(presentation: GamePresentation, actions: PanelActions
         ) {
             GameHeader(presentation.state, actions.onExit, promptMaxLines = 2)
             actions.extras.status?.invoke()
-            GuessPanel(presentation.state, actions.onHistory)
+            if (actions.extras.result == null) GuessPanel(presentation.state, actions.onHistory)
             Spacer(Modifier.weight(1f))
             DemoNotice(presentation.state.isDemo)
-            DrawingTools(
-                vm = presentation.viewModel,
-                state = presentation.state,
-                revision = presentation.revision,
-                allowSkip = actions.extras.isSkipAllowed,
-            )
+            if (actions.extras.result != null) {
+                actions.extras.result.invoke()
+            } else {
+                DrawingTools(
+                    vm = presentation.viewModel,
+                    state = presentation.state,
+                    revision = presentation.revision,
+                    allowSkip = actions.extras.isSkipAllowed,
+                )
+            }
         }
     }
 }
@@ -208,14 +216,18 @@ private fun BoxScope.PortraitPanels(presentation: GamePresentation, actions: Pan
         color = MaterialTheme.colorScheme.surface,
         border = inkBorder(),
     ) {
-        Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            GuessPanel(presentation.state, actions.onHistory)
-            DrawingTools(
-                vm = presentation.viewModel,
-                state = presentation.state,
-                revision = presentation.revision,
-                allowSkip = actions.extras.isSkipAllowed,
-            )
+        Column(Modifier.padding(8.dp)) {
+            StableDrawingControls(result = actions.extras.result) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    GuessPanel(presentation.state, actions.onHistory)
+                    DrawingTools(
+                        vm = presentation.viewModel,
+                        state = presentation.state,
+                        revision = presentation.revision,
+                        allowSkip = actions.extras.isSkipAllowed,
+                    )
+                }
+            }
         }
     }
 }

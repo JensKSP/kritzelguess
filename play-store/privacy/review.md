@@ -15,10 +15,12 @@ The owner confirmed that the initial release preparation retains Google Nearby,
 with its diagnostics disclosed and child/privacy publication approval left open.
 Transport replacement is not part of this release-preparation change.
 
-On 2026-12-10, the owner requested Play Age Signals for the existing nearby-play
-and drawing-sharing age gate. Its current feature minimum stays 16; solo and
-pass-and-play remain available without this gate. The implementation and live
-license-tester limitations are documented in [Age checks](../age-check.md).
+On 2026-12-10, the owner requested parent-controlled nearby play and drawing
+sharing for the ages-4+ game. Both permissions default to off. Adult setup uses a local birth-date declaration and PIN; there is no child
+age question. Solo and pass-and-play remain available without this setup.
+Google Play restrictions remain independent. Implementation, regional checks,
+SDK publication blockers and live license-tester limitations are documented in
+[Parent controls](../parental-controls.md) and [Play signals](../age-check.md).
 
 The owner supplied these public provider details on 2026-12-09:
 
@@ -31,6 +33,14 @@ The [German imprint draft](../legal/imprint-de.html) contains the supplied detai
 Hosting/domain selection remains open; the address has not been used for any
 account registration or independently certified as satisfying provider obligations.
 
+The family-safety chat owns the proposal's store/privacy age and parent wording.
+The target is ages four and older, including parent-controlled nearby play and
+sharing. Preserve the adjacent release-fix chat's local checkpoint disclosure
+when integrating: saved
+interrupted local drawings/history and temporary nearby replays have different
+retention. The combined family branch includes the persistence implementation and
+matching notice; verify both on the final release head before publication.
+
 ## Audited processing and recipients
 
 | Processing | Purpose and recipient | Storage/deletion |
@@ -40,12 +50,13 @@ account registration or independently certified as satisfying provider obligatio
 | Match/player/owner IDs in the last-match cache | Associate the locally saved interrupted/finished game and identify the local player; app-private storage | Retained until overwritten by a later cached match, clear storage or uninstall; leaving only clears the active marker |
 | Reconnect credentials | Authenticate and restore an admitted local connection; not public discovery metadata | Temporary local session state; exchanged with the admitted peer |
 | Match settings, clock/game events and results | Coordinate the requested game; confirmed lobby devices | Local finalized results may remain until clear storage/uninstall |
-| Drawings and recognition | Bundled local ONNX model; no developer server or model training | Current session; shared replays received only by confirmed lobby peers |
+| Drawings and recognition | Bundled local ONNX model; no developer server or model training | Interrupted local games, including drawing and recognition history, are saved in app-private storage until End Game deletes the checkpoint; nearby replays remain temporary and are received only by confirmed lobby peers |
 | High scores and preferences | Requested local scoreboard and settings; no developer access | App-private storage; no cloud backup/device transfer |
 | Support email, if voluntarily sent | Answer the sender; developer and the selected email providers | Keep only while needed to handle the request or required by law |
 | ONNX telemetry | Not required for gameplay | Disabled before native startup; SDK initializer removed and covered by tests |
 | Play Age Signals request | Google Play supplies a shared age band and approval status before nearby play or drawing sharing; sharing is controlled in Google Play/Family Link and the request may need internet | Responses are used in memory; the app retains no age bands, age sources or install IDs; see Google's Age Signals documentation below |
-| Manual eligibility, Google block and rules acceptance | Enforce the feature gate and remember one-time rules; app-private preferences, no developer access | Only the manual outcome (`age_check`), Google block (`google_blocked`) and acceptance (`rules_version`) persist; no entered age or birth date; clear storage/uninstall to delete |
+| Parent permissions, PIN and attempt limit | Let adults independently enable nearby play and external sharing; app-private preferences, no developer access | Salted PBKDF2 PIN hash, choices and failed-attempt lock persist; adult birth date is checked locally and discarded; no raw PIN persists; clear storage/uninstall resets controls and erases saved games/scores |
+| Google block and rules acceptance | Respect Google restrictions and remember the one-time reminder | Only `google_blocked` and `rules_version` persist; legacy manual eligibility is never used; no age band, birth date or Google install ID persists |
 | Google Nearby diagnostics | Google's documented performance/device analytics | Controlled by Android Google Usage & diagnostics; not covered by the ONNX switch |
 | Public privacy-page access | Serve the page; chosen host processes request metadata such as IP addresses | Hosting provider, retention and transfer arrangements still to be selected |
 
@@ -84,7 +95,9 @@ on other devices cannot be recalled by clearing the local app.
 - The current Nearby SDK documents diagnostics and offers a device-level control.
   No supported per-app opt-out was established in the reviewed documentation.
   Before child-directed distribution, verify the exact SDK's child-service terms,
-  diagnostics, international transfers and current Families requirements. If the
+  diagnostics, international transfers and current Families requirements, including
+  Companion Device Manager and Android 12/12L location permissions. The parent
+  PIN is not SDK approval or evidence of statutory verifiable consent. If the
   required guarantee is no third-party analytics, the present SDK cannot simply be
   described as meeting it. The owner chose to retain Nearby for now, disclose its
   diagnostics and leave child/privacy release approval pending; any future verified
