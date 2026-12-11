@@ -9,16 +9,25 @@ import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.os.SystemClock
+import androidx.activity.compose.setContent
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import de.koehlerspeyer.games.kritzelguess.game.GameState
 import de.koehlerspeyer.games.kritzelguess.ui.GameMusicController
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
 class PermanentAudioFocusTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+
+    @Before
+    fun isolatePlayback() {
+        // Dispose the app's audio owner before testing a controller through real platform focus.
+        compose.runOnIdle { compose.activity.setContent {} }
+        compose.waitForIdle()
+    }
 
     @Test
     fun idleCleanupPreservesYield() = verifyPermanentLoss { music ->
