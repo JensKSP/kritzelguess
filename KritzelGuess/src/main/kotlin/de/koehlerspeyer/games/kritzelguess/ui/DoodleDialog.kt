@@ -100,51 +100,49 @@ internal fun DoodleDialog(
             val isShort = maxHeight < ShortDialogHeight
             val picture = dialogPicture(parts, maxHeight)
             StickerCard(modifier.padding(horizontal = if (isWide) 24.dp else 0.dp).widthIn(max = parts.maxWidth)) {
-                if (isShort && parts.isScrollable) {
-                    ScrollingDialogContent(title, parts, content)
-                } else {
-                    PinnedDialogContent(
-                        title = title,
-                        parts = parts,
-                        icon = picture,
-                        content = content,
-                    )
-                }
+                DialogLayout(
+                    isShort = isShort && parts.isScrollable,
+                    title = title,
+                    parts = parts,
+                    icon = picture,
+                    content = content,
+                )
             }
         }
     }
 }
 
-// Short windows: title, body and buttons scroll together, and the icon stays out.
+/**
+ * Lays out the card for the window height. Usually the icon and title sit on top, the body scrolls between them and the
+ * buttons stay pinned. On a short window the icon goes and title, body and buttons scroll together. Both layouts are
+ * one tree in which only the modifiers change, so a text field keeps its focus and keyboard when the keyboard itself
+ * makes the window short.
+ */
 @Composable
-private fun ColumnScope.ScrollingDialogContent(
-    title: String,
-    parts: DialogParts,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    Column(
-        Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        DialogHeading(title, parts.kicker, Modifier.align(Alignment.CenterHorizontally))
-        DialogBody(parts, Modifier, content)
-        parts.buttons?.invoke()
-    }
-}
-
-// The usual layout: icon and title on top, the body scrolling between them and the pinned buttons.
-@Composable
-private fun ColumnScope.PinnedDialogContent(
+internal fun ColumnScope.DialogLayout(
+    isShort: Boolean,
     title: String,
     parts: DialogParts,
     icon: (@Composable () -> Unit)?,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    icon?.let { Box(Modifier.align(Alignment.CenterHorizontally)) { it() } }
-    DialogHeading(title, parts.kicker, Modifier.align(Alignment.CenterHorizontally))
-    val scroll = if (parts.isScrollable) Modifier.verticalScroll(rememberScrollState()) else Modifier
-    DialogBody(parts = parts, modifier = Modifier.weight(1f, fill = false).then(scroll), content = content)
-    parts.buttons?.invoke()
+    val cardScroll = rememberScrollState()
+    val bodyScroll = rememberScrollState()
+    val bodyModifier =
+        when {
+            isShort -> Modifier
+            parts.isScrollable -> Modifier.weight(1f, fill = false).verticalScroll(bodyScroll)
+            else -> Modifier.weight(1f, fill = false)
+        }
+    Column(
+        Modifier.weight(1f, fill = false).then(if (isShort) Modifier.verticalScroll(cardScroll) else Modifier),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        if (!isShort) icon?.let { Box(Modifier.align(Alignment.CenterHorizontally)) { it() } }
+        DialogHeading(title, parts.kicker, Modifier.align(Alignment.CenterHorizontally))
+        DialogBody(parts, bodyModifier, content)
+        parts.buttons?.invoke()
+    }
 }
 
 // The title, with the optional dialect kicker above it in the aside color.
