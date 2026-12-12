@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -68,15 +69,19 @@ private data class TimesRow(val name: String, val seconds: List<String>)
 private fun TimesTable(headers: List<String>, rows: List<TimesRow>) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         TableLine(listOf("") + headers, isHeader = true)
-        rows.forEach { row -> TableLine(listOf(row.name) + row.seconds) }
+        rows.forEach { row ->
+            // TalkBack reads a row with the header of each time, so a row alone still says which time is which.
+            val description = listOf(row.name) + headers.zip(row.seconds) { header, time -> "$header $time" }
+            TableLine(listOf(row.name) + row.seconds, description = description.joinToString(separator = ", "))
+        }
     }
 }
 
 @Composable
-private fun TableLine(cells: List<String>, isHeader: Boolean = false) {
+private fun TableLine(cells: List<String>, isHeader: Boolean = false, description: String? = null) {
     val style = if (isHeader) MaterialTheme.typography.labelMedium else MaterialTheme.typography.bodyMedium
     val color = if (isHeader) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
-    Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
+    Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { description?.let { contentDescription = it } }) {
         Text(text = cells.first(), modifier = Modifier.weight(FIRST_COLUMN_WEIGHT), style = style, color = color)
         cells.drop(1).forEach { cell ->
             Text(

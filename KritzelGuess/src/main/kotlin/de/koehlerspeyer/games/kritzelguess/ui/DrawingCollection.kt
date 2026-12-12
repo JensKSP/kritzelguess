@@ -258,7 +258,7 @@ private fun UnknownDrawing() {
 private fun DrawnDrawing(id: String, tally: DrawingTally, name: String, ioDispatcher: CoroutineDispatcher) {
     val isRecognized = tally.recognized > 0
     ReferenceThumbnail(id, ioDispatcher, Modifier.alpha(if (isRecognized) 1f else MISSED_ALPHA))
-    TileLabel(name)
+    TileLabel(name, maxLines = NAME_LINES)
     if (isRecognized) {
         val description = stringResource(R.string.drawings_recognized_description, tally.recognized)
         // The compact count reads as a bare number; TalkBack hears what it counts.
@@ -282,19 +282,22 @@ private fun DrawnDrawing(id: String, tally: DrawingTally, name: String, ioDispat
     }
 }
 
+// Names keep two lines and end in an ellipsis, so tiles stay small; TalkBack reads the whole name. Status labels wrap
+// as far as they need.
 @Composable
-private fun TileLabel(text: String, color: Color = Color.Unspecified) {
+private fun TileLabel(text: String, color: Color = Color.Unspecified, maxLines: Int = Int.MAX_VALUE) {
     Text(
         text = text,
         style = MaterialTheme.typography.labelSmall,
         color = color,
         textAlign = TextAlign.Center,
-        maxLines = 2,
+        maxLines = maxLines,
         overflow = TextOverflow.Ellipsis,
     )
 }
 
 private const val MISSED_ALPHA = .4f
+private const val NAME_LINES = 2
 private val UNKNOWN_SIZE = 32.sp
 
 // Reference pictures are 224 px; half of that is plenty for a tile and keeps a long scroll light.
