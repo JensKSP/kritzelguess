@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright (c) 2026 Jens Köhler. SPDX-License-Identifier: MIT -->
 <resources>
+    <string name="mp_bluetooth_off">Activa el Bluetooth y vuelve al juego.</string>
+    <string name="mp_wifi_off">Activa el wifi y vuelve al juego. No hace falta conectarse a una red.</string>
+    <string name="mp_radios_off">Activa el Bluetooth y el wifi y vuelve al juego. No hace falta conectarse a una red.</string>
+    <string name="mp_radios_unavailable">Este dispositivo no dispone de Bluetooth ni de wifi. Podéis seguir jugando en un solo dispositivo.</string>
+    <string name="mp_bluetooth_settings">Ajustes de Bluetooth</string>
+    <string name="mp_wifi_settings">Ajustes de wifi</string>
     <string name="mp_connection_unavailable">Este dispositivo necesita los servicios de Google Play para jugar juntos. Pide a un adulto que los instale o actualice y vuelve a intentarlo. Puedes seguir jugando en este dispositivo. Si los servicios de Google Play están desactivados, actívalos en Ajustes de Android → Aplicaciones → Servicios de Google Play.</string>
     <string name="mp_connection_permissions">Permite el acceso a dispositivos cercanos para encontrar partidas.</string>
     <string name="mp_connection_failed">No se ha podido conectar. Comprueba el Bluetooth y el wifi.</string>

@@ -20,6 +20,9 @@ devices. The steps below are for **Play together**, where everyone has a device.
 
 - Turn on **Bluetooth and Wi-Fi on every device**. The app automatically chooses
   the available connection using Bluetooth, Bluetooth Low Energy and Wi-Fi.
+- If a switch is off, **Play together** shows a button for its Android settings.
+  Turn it on and return to the game. The lobby starts searching automatically
+  once the available radios are on.
 - **The devices do not need to be on the same Wi-Fi network.** A router, mobile
   data connection and internet access are not required for the local match.
 - No manual Bluetooth pairing, personal hotspot setup or network address entry

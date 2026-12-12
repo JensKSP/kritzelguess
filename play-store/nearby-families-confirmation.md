@@ -78,10 +78,20 @@ these SDK requirements.
 
 ## Validation follow-up
 
-Current connection help tells players to enable Bluetooth and Wi-Fi.
-`NearbySessionRadio.start` checks runtime permissions and reports advertising or
-discovery failures; explicit radio-state preflight and radios-off device
-validation remain follow-up work. Do not claim that workflow already validated.
+On 2026-12-12, the lobby began checking Bluetooth and Wi-Fi after runtime
+permissions and before advertising or discovery. It offers Android settings
+for each disabled radio and checks again on return. After a prompt, it waits
+for two ready readings at least 500 ms apart. A rapid switch from Bluetooth to
+Wi-Fi exposed a brief overlap in Android's reported states during which Play
+services could start Nearby too early and turn Bluetooth back on.
+
+An Android 16 Google APIs emulator test covered both switches off, each switch
+off separately and both on. It verified both settings destinations, returning
+without changing a switch and switching radios in quick succession. Advertising
+and discovery started in the same lobby with both radios enabled and Wi-Fi
+disconnected from all networks. This single-device check used a test age
+decision. It did not test a connection between two physical devices or resolve
+the Families questions above.
 
 The combined full family branch passed 195 unit tests, 86 affected emulator tests,
 a real process-death check and three real ONNX capture journeys. The exact scope

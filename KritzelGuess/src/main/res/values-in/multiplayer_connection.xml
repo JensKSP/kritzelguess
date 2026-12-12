@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright (c) 2026 Jens Köhler. SPDX-License-Identifier: MIT -->
 <resources>
+    <string name="mp_bluetooth_off">Aktifkan Bluetooth, lalu kembali ke permainan.</string>
+    <string name="mp_wifi_off">Aktifkan Wi-Fi, lalu kembali ke permainan. Kamu tidak perlu terhubung ke jaringan.</string>
+    <string name="mp_radios_off">Aktifkan Bluetooth dan Wi-Fi, lalu kembali ke permainan. Kamu tidak perlu terhubung ke jaringan.</string>
+    <string name="mp_radios_unavailable">Bluetooth dan Wi-Fi tidak tersedia di perangkat ini. Kalian tetap bisa bermain di satu perangkat.</string>
+    <string name="mp_bluetooth_settings">Setelan Bluetooth</string>
+    <string name="mp_wifi_settings">Setelan Wi-Fi</string>
     <string name="mp_connection_unavailable">Perangkat ini memerlukan Layanan Google Play untuk bermain bersama. Minta orang dewasa memasang atau memperbaruinya, lalu coba lagi. Kamu tetap bisa bermain di perangkat ini. Jika Layanan Google Play dinonaktifkan, aktifkan di Setelan Android → Aplikasi → Layanan Google Play.</string>
     <string name="mp_connection_permissions">Izinkan akses ke perangkat di sekitar untuk menemukan permainan.</string>
     <string name="mp_connection_failed">Gagal terhubung. Periksa Bluetooth dan Wi-Fi.</string>
