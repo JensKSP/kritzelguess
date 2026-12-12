@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -70,7 +71,7 @@ private fun TimesTable(headers: List<String>, rows: List<TimesRow>) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         TableLine(listOf("") + headers, isHeader = true)
         rows.forEach { row ->
-            // TalkBack reads a row with the header of each time, so a row alone still says which time is which.
+            // TalkBack reads a row only with the header of each time, so a row alone still says which time is which.
             val description = listOf(row.name) + headers.zip(row.seconds) { header, time -> "$header $time" }
             TableLine(listOf(row.name) + row.seconds, description = description.joinToString(separator = ", "))
         }
@@ -81,7 +82,14 @@ private fun TimesTable(headers: List<String>, rows: List<TimesRow>) {
 private fun TableLine(cells: List<String>, isHeader: Boolean = false, description: String? = null) {
     val style = if (isHeader) MaterialTheme.typography.labelMedium else MaterialTheme.typography.bodyMedium
     val color = if (isHeader) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
-    Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { description?.let { contentDescription = it } }) {
+    // The description replaces the cells, so TalkBack does not read the bare times after it.
+    val semantics =
+        if (description == null) {
+            Modifier.semantics(mergeDescendants = true) {}
+        } else {
+            Modifier.clearAndSetSemantics { contentDescription = description }
+        }
+    Row(Modifier.fillMaxWidth().then(semantics)) {
         Text(text = cells.first(), modifier = Modifier.weight(FIRST_COLUMN_WEIGHT), style = style, color = color)
         cells.drop(1).forEach { cell ->
             Text(
