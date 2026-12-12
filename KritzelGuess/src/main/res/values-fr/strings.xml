@@ -32,9 +32,6 @@ See LICENSE in the project root for the full license text.
     <string name="back">Retour</string>
     <string name="demo_notice">Mode démo — aucun modèle installé</string>
     <string name="round_label">Manche %1$d sur %2$d</string>
-    <string name="round_difficulty">Difficulté : %1$s</string>
-    <string name="round_guessing_model">Modèle : %1$s</string>
-    <string name="model_demo">Démo — aucun modèle</string>
     <string name="model_loading">Chargement…</string>
     <string name="help_intro">Dans le Défi de points, joue en solo ou à tour de rôle avec quatre joueurs maximum sur un appareil. Plus ton dessin est reconnu vite, plus tu gagnes de points.</string>
     <string name="help_setup_title">Choisis les joueurs</string>
@@ -47,7 +44,10 @@ See LICENSE in the project root for the full license text.
     <string name="help_turns">Chacun joue trois manches. Passe l’appareil après chaque dessin. Le joueur suivant appuie sur Commencer quand il est prêt. Le total de chacun compte pour un même top 10, tous niveaux confondus. Allonger le temps réduit les points de départ en proportion. Le raccourcir ne donne aucun bonus.</string>
     <string name="help_demo">La démo simule les réponses. Essaie les outils et les tours, sans attendre de vraie reconnaissance.</string>
     <string name="help_step_position">Conseil %1$d sur %2$d</string>
-    <string name="help_lifecycle">ViTamin-S devine hors ligne et attend au moins trois secondes entre deux propositions. Chaque proposition est unique pour ce dessin. Quitter l’application met le chrono en pause.</string>
+    <string name="help_previous">Astuce précédente</string>
+    <string name="help_next">Suivant</string>
+    <string name="help_done">Compris</string>
+    <string name="help_lifecycle">KritzelGuess devine hors ligne et attend au moins trois secondes entre deux propositions. Chaque proposition est unique pour ce dessin. Quitter l’application met le chrono en pause.</string>
     <string name="draw_label">DESSINE CECI</string>
     <string name="points_label">%1$d pts</string>
     <string name="time_value">%1$.1f s</string>
@@ -55,9 +55,7 @@ See LICENSE in the project root for the full license text.
     <string name="undo">Annuler</string>
     <string name="clear">Effacer</string>
     <string name="skip">Passer</string>
-    <string name="guesses">Réponse du modèle</string>
     <string name="model_guessed">Le modèle a proposé…</string>
-    <string name="simulated_guesses">Réponse démo</string>
     <string name="ready_title">Prêt ?</string>
     <string name="start_hint">Appuie sur Commencer quand tu es prêt.</string>
     <string name="start_round">Commencer</string>
@@ -129,7 +127,6 @@ See LICENSE in the project root for the full license text.
     <string name="first_guess_countdown">Première réponse dans %1$.1f s</string>
     <string name="next_guess_countdown">Prochaine réponse dans %1$.1f s</string>
     <string name="waiting_new_ink">Prêt pour ton prochain trait</string>
-    <string name="attempt_count">Essais : %1$d</string>
     <string name="starting_points_setting">Points de départ : %1$d</string>
     <string name="round_duration_setting">Temps de dessin : %1$d s</string>
     <string name="auto_advance_setting">Après un dessin reconnu</string>
@@ -145,7 +142,6 @@ See LICENSE in the project root for the full license text.
     <string name="history_keeps_running">Le chrono continue pendant l’affichage de l’historique.</string>
     <string name="close_history">Fermer l’historique</string>
     <string name="close">Fermer</string>
-    <string name="banked_progress">Reconnus : %1$d · Acquis : %2$d pts</string>
     <string name="high_scores">Meilleurs scores</string>
     <string name="current_scores">Scores actuels</string>
     <string name="previous_scores">Anciens scores</string>

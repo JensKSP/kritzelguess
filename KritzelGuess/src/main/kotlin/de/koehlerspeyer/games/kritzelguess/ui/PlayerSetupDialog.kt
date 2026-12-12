@@ -6,17 +6,15 @@
 package de.koehlerspeyer.games.kritzelguess.ui
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Groups
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -52,54 +50,54 @@ internal fun PlayerSetupDialog(
                 mutableStateOf(TextFieldValue(initial.names[index].ifBlank { defaults[index] }))
             }
         }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.player_setup_title)) },
-        text = {
-            Column(
-                Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Text(
-                    stringResource(if (solo) R.string.solo_setup_hint else R.string.player_setup_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                if (!solo) {
-                    Text(stringResource(R.string.player_count), style = MaterialTheme.typography.titleSmall)
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        for (number in 1..MAX_PLAYERS) {
-                            FilterChip(
-                                selected = count == number,
-                                onClick = { count = number },
-                                label = { Text(number.toString()) },
-                                modifier = Modifier.weight(1f).testTag("player_count_$number"),
-                            )
-                        }
-                    }
-                }
-                repeat(count) { index ->
-                    PlayerNameField(
-                        value = names[index].value,
-                        index = index,
-                        onValueChange = { names[index].value = it },
+    val isComplete = names.take(count).all { it.value.text.isNotBlank() }
+    DoodleDialog(
+        title = stringResource(R.string.player_setup_title),
+        onDismiss = onDismiss,
+        parts =
+            DialogParts(
+                icon = { DialogIcon(if (solo) Icons.Rounded.Person else Icons.Rounded.Groups) },
+                buttons = {
+                    DialogButtons(
+                        confirm =
+                            DialogAction(
+                                text = stringResource(R.string.confirm_players),
+                                onClick = { onConfirm(PlayerSetup(count, names.map { it.value.text.trim() })) },
+                                tag = "confirm_players",
+                                isEnabled = isComplete,
+                            ),
+                        dismiss =
+                            DialogAction(text = stringResource(R.string.cancel_player_setup), onClick = onDismiss),
+                    )
+                },
+            ),
+    ) {
+        Text(
+            stringResource(if (solo) R.string.solo_setup_hint else R.string.player_setup_hint),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (!solo) {
+            Text(stringResource(R.string.player_count), style = MaterialTheme.typography.titleSmall)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (number in 1..MAX_PLAYERS) {
+                    FilterChip(
+                        selected = count == number,
+                        onClick = { count = number },
+                        label = { Text(number.toString()) },
+                        modifier = Modifier.weight(1f).testTag("player_count_$number"),
                     )
                 }
             }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = { onConfirm(PlayerSetup(count, names.map { it.value.text.trim() })) },
-                enabled = names.take(count).all { it.value.text.isNotBlank() },
-                modifier = Modifier.testTag("confirm_players"),
-            ) {
-                Text(stringResource(R.string.confirm_players))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel_player_setup)) }
-        },
-    )
+        }
+        repeat(count) { index ->
+            PlayerNameField(
+                value = names[index].value,
+                index = index,
+                onValueChange = { names[index].value = it },
+            )
+        }
+    }
 }
 
 @Composable

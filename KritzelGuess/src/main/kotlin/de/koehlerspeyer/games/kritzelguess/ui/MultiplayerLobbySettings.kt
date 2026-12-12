@@ -59,8 +59,7 @@ internal fun SettingsDialog(
     onDone: () -> Unit,
 ) {
     // No hero icon: the editor needs the height on phones and landscape tablets.
-    MultiplayerDialog(
-        icon = null,
+    DoodleDialog(
         title = stringResource(R.string.mp_settings),
         onDismiss = onDone,
     ) {

@@ -103,6 +103,7 @@ internal fun WrongGuessFlash(isVisible: Boolean, label: String, modifier: Modifi
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                GuesserAvatar(size = 44.dp)
                 Column(Modifier.weight(1f)) {
                     Text(stringResource(R.string.model_guessed), style = MaterialTheme.typography.labelMedium)
                     Text(

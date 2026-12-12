@@ -7,7 +7,9 @@ package de.koehlerspeyer.games.kritzelguess.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalRippleThemeConfiguration
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RippleThemeConfiguration
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -102,12 +104,26 @@ private val DoodleShapes =
         extraLarge = RoundedCornerShape(26.dp),
     )
 
+private val FocusRing =
+    RippleThemeConfiguration(
+        RippleThemeConfiguration.Focus.InsetRing(
+            outerStrokeInset = 3.dp,
+            outerStrokeWidth = 3.dp,
+            innerStrokeInset = 6.dp,
+            innerStrokeWidth = 1.dp,
+        ),
+    )
+
 @Composable
 internal fun KritzelGuessTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
-    CompositionLocalProvider(LocalDoodlePalette provides if (darkTheme) DarkDoodlePalette else LightDoodlePalette) {
+    CompositionLocalProvider(
+        LocalDoodlePalette provides if (darkTheme) DarkDoodlePalette else LightDoodlePalette,
+        // Keyboard focus on Chromebooks and PCs draws a ring instead of Material's faint tint.
+        LocalRippleThemeConfiguration provides FocusRing,
+    ) {
         MaterialTheme(
             colorScheme = if (darkTheme) DarkColors else LightColors,
             typography = DoodleTypography,

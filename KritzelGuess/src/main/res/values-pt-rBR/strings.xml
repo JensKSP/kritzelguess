@@ -31,9 +31,6 @@ See LICENSE in the project root for the full license text.
     <string name="back">Voltar</string>
     <string name="demo_notice">Modo de demonstração — nenhum modelo de reconhecimento instalado</string>
     <string name="round_label">Rodada %1$d de %2$d</string>
-    <string name="round_difficulty">Dificuldade: %1$s</string>
-    <string name="round_guessing_model">Modelo: %1$s</string>
-    <string name="model_demo">Demonstração sem modelo de reconhecimento</string>
     <string name="model_loading">Carregando…</string>
     <string name="help_intro">No Desafio de pontos, jogue por conta própria ou em um grupo de até quatro pessoas no mesmo aparelho. Quanto mais rápido o jogo reconhecer seu desenho, mais pontos você ganha.</string>
     <string name="help_setup_title">Escolha os jogadores</string>
@@ -46,7 +43,10 @@ See LICENSE in the project root for the full license text.
     <string name="help_turns">Cada pessoa joga três rodadas. Passe o aparelho após cada desenho. Quem for jogar em seguida toca em Começar quando quiser iniciar. A pontuação total de cada pessoa concorre a um lugar entre as dez melhores de todos os níveis. Aumentar o limite de tempo reduz os pontos iniciais na mesma proporção. Encurtar o tempo não dá bônus.</string>
     <string name="help_demo">No modo de demonstração, os palpites são simulados. Experimente as ferramentas de desenho e jogue em turnos. O reconhecimento real fica desativado.</string>
     <string name="help_step_position">Dica %1$d de %2$d</string>
-    <string name="help_lifecycle">O ViTamin-S dá palpites sem internet, com pelo menos três segundos entre eles. Um palpite nunca se repete no mesmo desenho. Sair do aplicativo pausa a contagem.</string>
+    <string name="help_previous">Dica anterior</string>
+    <string name="help_next">Próxima</string>
+    <string name="help_done">Entendi</string>
+    <string name="help_lifecycle">O KritzelGuess dá palpites sem internet, com pelo menos três segundos entre eles. Um palpite nunca se repete no mesmo desenho. Sair do aplicativo pausa a contagem.</string>
     <string name="draw_label">DESENHE ISTO</string>
     <string name="points_label">%1$d pts</string>
     <string name="time_value">%1$.1f s</string>
@@ -54,9 +54,7 @@ See LICENSE in the project root for the full license text.
     <string name="undo">Desfazer</string>
     <string name="clear">Limpar</string>
     <string name="skip">Pular</string>
-    <string name="guesses">Palpite do modelo</string>
     <string name="model_guessed">O modelo achou que era…</string>
-    <string name="simulated_guesses">Palpite simulado</string>
     <string name="ready_title">Tudo pronto?</string>
     <string name="start_hint">Toque em Começar quando quiser iniciar.</string>
     <string name="start_round">Começar</string>
@@ -128,7 +126,6 @@ See LICENSE in the project root for the full license text.
     <string name="first_guess_countdown">Primeira tentativa em %1$.1f s</string>
     <string name="next_guess_countdown">Próxima tentativa em %1$.1f s</string>
     <string name="waiting_new_ink">Aguardando seu próximo traço</string>
-    <string name="attempt_count">Tentativas: %1$d</string>
     <string name="starting_points_setting">Pontos iniciais: %1$d</string>
     <string name="round_duration_setting">Tempo para desenhar: %1$d s</string>
     <string name="auto_advance_setting">Após reconhecer um desenho</string>
@@ -144,7 +141,6 @@ See LICENSE in the project root for the full license text.
     <string name="history_keeps_running">A contagem continua enquanto o histórico está aberto.</string>
     <string name="close_history">Fechar histórico</string>
     <string name="close">Fechar</string>
-    <string name="banked_progress">Reconhecidos: %1$d · Total acumulado: %2$d pts</string>
     <string name="high_scores">Recordes</string>
     <string name="current_scores">Pontuações atuais</string>
     <string name="previous_scores">Pontuações anteriores</string>

@@ -32,9 +32,6 @@ See LICENSE in the project root for the full license text.
     <string name="back">뒤로</string>
     <string name="demo_notice">데모 모드 — 인식 모델이 설치되지 않음</string>
     <string name="round_label">라운드 %1$d / %2$d</string>
-    <string name="round_difficulty">난이도: %1$s</string>
-    <string name="round_guessing_model">모델: %1$s</string>
-    <string name="model_demo">데모 — 인식 모델 없음</string>
     <string name="model_loading">불러오는 중…</string>
     <string name="help_intro">점수 챌린지는 혼자서, 또는 최대 4명이 기기 하나로 번갈아 플레이해요. AI가 그림을 빨리 알아볼수록 점수가 높아요.</string>
     <string name="help_setup_title">플레이어 고르기</string>
@@ -47,7 +44,10 @@ See LICENSE in the project root for the full license text.
     <string name="help_turns">모두 3라운드씩 해요. 그림을 하나 그릴 때마다 기기를 넘기세요. 다음 플레이어는 준비되면 시작을 누르세요. 각 플레이어의 총점은 모든 난이도 공통의 상위 10위에 올라가요. 제한 시간을 늘리면 시작 점수가 그만큼 줄고, 줄여도 보너스는 없어요.</string>
     <string name="help_demo">데모 모드의 추측은 가상이에요. 그리기 도구와 순서 바꾸기는 해 볼 수 있지만, 실제 인식은 기대하지 마세요.</string>
     <string name="help_step_position">팁 %1$d / %2$d</string>
-    <string name="help_lifecycle">ViTamin-S는 오프라인으로 추측해요. 추측은 최소 3초 간격이고, 한 그림에서 같은 답을 반복하지 않아요. 앱을 나가면 시계가 멈춰요.</string>
+    <string name="help_previous">이전 팁</string>
+    <string name="help_next">다음</string>
+    <string name="help_done">알겠어요</string>
+    <string name="help_lifecycle">KritzelGuess는 오프라인으로 추측해요. 추측은 최소 3초 간격이고, 한 그림에서 같은 답을 반복하지 않아요. 앱을 나가면 시계가 멈춰요.</string>
     <string name="draw_label">이걸 그려요</string>
     <string name="points_label">%1$d점</string>
     <string name="time_value">%1$.1f초</string>
@@ -55,9 +55,7 @@ See LICENSE in the project root for the full license text.
     <string name="undo">실행 취소</string>
     <string name="clear">지우기</string>
     <string name="skip">건너뛰기</string>
-    <string name="guesses">모델의 추측</string>
     <string name="model_guessed">모델의 추측은…</string>
-    <string name="simulated_guesses">데모 추측</string>
     <string name="ready_title">준비됐나요?</string>
     <string name="start_hint">준비되면 시작을 누르세요.</string>
     <string name="start_round">시작</string>
@@ -129,7 +127,6 @@ See LICENSE in the project root for the full license text.
     <string name="first_guess_countdown">첫 추측까지 %1$.1f초</string>
     <string name="next_guess_countdown">다음 추측까지 %1$.1f초</string>
     <string name="waiting_new_ink">다음 획을 기다리고 있어요</string>
-    <string name="attempt_count">추측 횟수: %1$d</string>
     <string name="starting_points_setting">시작 점수: %1$d</string>
     <string name="round_duration_setting">그리기 시간: %1$d초</string>
     <string name="auto_advance_setting">그림이 인식된 후</string>
@@ -145,7 +142,6 @@ See LICENSE in the project root for the full license text.
     <string name="history_keeps_running">기록을 보는 동안에도 시간은 계속 흘러요.</string>
     <string name="close_history">기록 닫기</string>
     <string name="close">닫기</string>
-    <string name="banked_progress">인식: %1$d · 획득: %2$d점</string>
     <string name="high_scores">최고 점수</string>
     <string name="current_scores">현재 점수</string>
     <string name="previous_scores">이전 점수</string>

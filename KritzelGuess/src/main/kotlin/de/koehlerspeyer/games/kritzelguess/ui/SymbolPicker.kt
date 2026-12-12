@@ -43,7 +43,10 @@ internal fun SymbolDialog(
     onPick: (PlayerSymbol) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    MultiplayerDialog(icon = null, title = stringResource(R.string.mp_symbol_title), onDismiss = onDismiss) {
+    DoodleDialog(
+        title = stringResource(R.string.mp_symbol_title),
+        onDismiss = onDismiss,
+    ) {
         FlowRow(
             modifier = Modifier.fillMaxWidth().testTag("multiplayer_symbols"),
             horizontalArrangement = Arrangement.spacedBy(space = 2.dp, alignment = Alignment.CenterHorizontally),
