@@ -14,7 +14,8 @@ import org.junit.Test
 
 class PlayerStatsRecorderTest {
     private val recorded = mutableListOf<PlayedGame>()
-    private val observer = LocalGameStatsObserver { recorded += it }
+    private val excluded = mutableListOf<String>()
+    private val observer = LocalGameStatsObserver(record = { recorded += it }, exclude = { excluded += it })
 
     @Test
     fun recorderSavesOnlyNewLevels() {
@@ -30,6 +31,20 @@ class PlayerStatsRecorderTest {
         assertEquals(emptyList<BadgeLevel>(), repeated)
         assertEquals(1, store.saves)
         assertEquals(emptyList<BadgeLevel>(), recorder.record(playedGame()).filter { it.badge == Badge.FIRST_DOODLE })
+    }
+
+    @Test
+    fun excludedGameNeverCounts() {
+        val store = MemoryPlayerStatsStore()
+        val recorder = PlayerStatsRecorder(store)
+        val game = playedGame()
+
+        recorder.exclude(game.key)
+        recorder.exclude(game.key)
+
+        assertEquals(emptyList<BadgeLevel>(), recorder.record(game))
+        assertEquals(PlayerStats(recordedKeys = listOf(game.key)), store.stats)
+        assertEquals(1, store.saves)
     }
 
     @Test
@@ -70,12 +85,37 @@ class PlayerStatsRecorderTest {
     }
 
     @Test
-    fun nearbyAndDemoAreSkipped() {
+    fun nearbyRoundsAreSkipped() {
         observer.observe(soloGame(results = 3).copy(isNetworkGame = true))
+        observer.observe(GameState(route = AppRoute.Home, isDemo = false))
+
+        assertTrue(recorded.isEmpty())
+        assertTrue(excluded.isEmpty())
+    }
+
+    @Test
+    fun demoGameIsExcluded() {
+        observer.observe(soloGame(results = 1))
+        observer.observe(soloGame(results = 1).copy(isDemo = true))
         observer.observe(soloGame(results = 3).copy(isDemo = true))
         observer.observe(GameState(route = AppRoute.Home, isDemo = false))
 
         assertTrue(recorded.isEmpty())
+        assertEquals(listOf("local:solo"), excluded)
+    }
+
+    @Test
+    fun loadingModelStillCounts() {
+        val restored = soloGame(results = 2).copy(isDemo = true, isLoading = true)
+
+        observer.observe(restored)
+        observer.observe(restored.copy(isLoading = false, error = "Model unavailable"))
+        observer.observe(restored.copy(isLoading = false))
+        observer.observe(restored.copy(isDemo = false))
+        observer.observe(GameState(route = AppRoute.Home))
+
+        assertEquals(2, recorded.single().rounds.size)
+        assertTrue(excluded.isEmpty())
     }
 
     @Test

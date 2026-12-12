@@ -160,9 +160,13 @@ internal fun PlayerStats.record(game: PlayedGame): PlayerStats {
     return game.rounds
         .fold(this) { stats, round -> stats.withRound(game, round) }
         .withGame(game)
-        .copy(recordedKeys = (recordedKeys + game.key).takeLast(RECORDED_KEY_LIMIT))
+        .excluding(game.key)
         .withEarnedBadges()
 }
+
+/** Marks a game as handled without counting it, so a demo game never counts later. */
+internal fun PlayerStats.excluding(key: String): PlayerStats =
+    if (key in recordedKeys) this else copy(recordedKeys = (recordedKeys + key).takeLast(RECORDED_KEY_LIMIT))
 
 private fun PlayerStats.withRound(game: PlayedGame, round: PlayedRound): PlayerStats {
     val key = RoundKey(mode = game.mode, format = game.format, difficulty = round.difficulty)

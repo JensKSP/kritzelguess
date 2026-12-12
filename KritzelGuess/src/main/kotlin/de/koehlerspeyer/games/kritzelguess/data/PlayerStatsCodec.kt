@@ -34,9 +34,6 @@ internal object PlayerStatsCodec {
     private const val UNSEEN = "u"
     private const val KEY = "k"
 
-    private val String.isSingleLine: Boolean
-        get() = isNotEmpty() && none { it == '\n' || it == '\r' }
-
     fun encode(stats: PlayerStats): String = buildList {
         add(HEADER)
         stats.rounds.forEach { (key, tally) -> add(roundLine(key, tally)) }
@@ -56,20 +53,21 @@ internal object PlayerStatsCodec {
     fun decode(text: String): PlayerStats {
         val lines = text.lines()
         if (lines.first() != HEADER) return PlayerStats()
-        return lines.drop(1).fold(PlayerStats()) { stats, line ->
-            val reader = FieldReader(line)
-            val updated =
-                when (line.substringBefore(' ')) {
-                    ROUND -> stats.withRound(reader)
-                    GAME -> stats.withGame(reader)
-                    DRAWING -> stats.withDrawing(reader)
-                    EVENT -> stats.copy(events = stats.events + (reader.enum(StatsEvent.entries) to reader.int()))
-                    BADGE -> stats.copy(badges = stats.badges + (reader.enum(Badge.entries) to reader.int()))
-                    UNSEEN -> stats.copy(unseen = stats.unseen + BadgeLevel(reader.enum(Badge.entries), reader.int()))
-                    KEY -> stats.copy(recordedKeys = stats.recordedKeys + reader.rest())
-                    else -> null
-                }
-            updated?.takeIf { reader.isValid } ?: stats
+        val decoded = DecodedStats()
+        lines.drop(1).forEach { decoded.add(it) }
+        return decoded.toStats()
+    }
+
+    private fun DecodedStats.add(line: String) {
+        val reader = FieldReader(line)
+        when (line.substringBefore(' ')) {
+            ROUND -> reader.keep(rounds, reader.roundKey(), reader.roundTally())
+            GAME -> reader.keep(games, reader.gameKey(), reader.gameTally())
+            DRAWING -> reader.keepDrawing(drawings)
+            EVENT -> reader.keep(events, reader.enum(StatsEvent.entries), reader.int())
+            BADGE -> reader.keep(badges, reader.enum(Badge.entries), reader.int())
+            UNSEEN -> reader.keep(unseen, BadgeLevel(reader.enum(Badge.entries), reader.int()))
+            KEY -> reader.keep(recordedKeys, reader.rest())
         }
     }
 
@@ -112,61 +110,87 @@ internal object PlayerStatsCodec {
             )
         }
 
-    private fun PlayerStats.withRound(reader: FieldReader): PlayerStats {
-        val key = RoundKey(reader.enum(PlayMode.entries), reader.enum(GameFormat.entries), reader.difficulty())
-        val tally =
-            RoundTally(
-                rounds = reader.int(),
-                recognized = reader.int(),
-                timedOut = reader.int(),
-                skipped = reader.int(),
-                writingDetected = reader.int(),
-                leftEarly = reader.int(),
-                recognitionTotalMs = reader.long(),
-                fastestMs = reader.optionalLong(),
-                slowestMs = reader.optionalLong(),
-            )
-        return copy(rounds = rounds + (key to tally))
-    }
-
-    private fun PlayerStats.withGame(reader: FieldReader): PlayerStats {
-        val key = GameKey(reader.enum(PlayMode.entries), reader.enum(GameFormat.entries), reader.enum(GameMode.entries))
-        val tally =
-            GameTally(
-                finished = reader.int(),
-                endedEarly = reader.int(),
-                wins = reader.int(),
-                perfect = reader.int(),
-                recognized = reader.int(),
-                scoreTotal = reader.long(),
-                bestScore = reader.optionalLong()?.toInt(),
-                worstScore = reader.optionalLong()?.toInt(),
-                bestStreak = reader.int(),
-                streakTotal = reader.int(),
-            )
-        return copy(games = games + (key to tally))
-    }
-
-    private fun PlayerStats.withDrawing(reader: FieldReader): PlayerStats {
-        val tally =
-            DrawingTally(
-                difficulty = reader.difficulty(),
-                drawn = reader.int(),
-                recognized = reader.int(),
-                fastestMs = reader.optionalLong(),
-            )
-        return copy(drawings = drawings + (reader.rest() to tally))
-    }
-
-    private fun FieldReader.difficulty(): DrawingDifficulty = enum(DrawingDifficulty.entries)
-
     private fun line(vararg fields: Any?): String = fields.joinToString(separator = " ") { it?.toString() ?: NONE }
 }
 
-private const val NONE = "-"
+/** Marks an empty optional field. */
+internal const val NONE = "-"
+
+/** Text that fits one line of a line-based store. */
+internal val String.isSingleLine: Boolean
+    get() = isNotEmpty() && none { it == '\n' || it == '\r' }
+
+private fun FieldReader.roundKey() = RoundKey(enum(PlayMode.entries), enum(GameFormat.entries), difficulty())
+
+private fun FieldReader.roundTally() =
+    RoundTally(
+        rounds = int(),
+        recognized = int(),
+        timedOut = int(),
+        skipped = int(),
+        writingDetected = int(),
+        leftEarly = int(),
+        recognitionTotalMs = long(),
+        fastestMs = optionalLong(),
+        slowestMs = optionalLong(),
+    )
+
+private fun FieldReader.gameKey() = GameKey(enum(PlayMode.entries), enum(GameFormat.entries), enum(GameMode.entries))
+
+private fun FieldReader.gameTally() =
+    GameTally(
+        finished = int(),
+        endedEarly = int(),
+        wins = int(),
+        perfect = int(),
+        recognized = int(),
+        scoreTotal = long(),
+        bestScore = optionalLong()?.toInt(),
+        worstScore = optionalLong()?.toInt(),
+        bestStreak = int(),
+        streakTotal = int(),
+    )
+
+private fun FieldReader.drawingTally() =
+    DrawingTally(
+        difficulty = difficulty(),
+        drawn = int(),
+        recognized = int(),
+        fastestMs = optionalLong(),
+    )
+
+private fun FieldReader.difficulty(): DrawingDifficulty = enum(DrawingDifficulty.entries)
+
+// The drawing ID ends its line, after the tally fields.
+private fun FieldReader.keepDrawing(drawings: MutableMap<String, DrawingTally>) {
+    val tally = drawingTally()
+    keep(drawings, rest(), tally)
+}
+
+/** Collects decoded lines in place; building the maps by copying would make loading quadratic. */
+private class DecodedStats {
+    val rounds = mutableMapOf<RoundKey, RoundTally>()
+    val games = mutableMapOf<GameKey, GameTally>()
+    val drawings = mutableMapOf<String, DrawingTally>()
+    val events = mutableMapOf<StatsEvent, Int>()
+    val badges = mutableMapOf<Badge, Int>()
+    val unseen = mutableListOf<BadgeLevel>()
+    val recordedKeys = mutableListOf<String>()
+
+    fun toStats() =
+        PlayerStats(
+            rounds = rounds.toMap(),
+            games = games.toMap(),
+            drawings = drawings.toMap(),
+            events = events.toMap(),
+            badges = badges.toMap(),
+            unseen = unseen.toList(),
+            recordedKeys = recordedKeys.toList(),
+        )
+}
 
 /** Reads one line's fields after its type; a missing or malformed field marks the whole line invalid. */
-private class FieldReader(line: String) {
+internal class FieldReader(line: String) {
     private val fields = line.split(' ')
     private var next = 1
 
@@ -184,6 +208,15 @@ private class FieldReader(line: String) {
 
     /** The remaining text, which may contain spaces. */
     fun rest(): String = fields.drop(next).joinToString(separator = " ").also { if (it.isEmpty()) isValid = false }
+
+    // Each keep stores its entry only when every field of the line was read cleanly.
+    fun <K, V> keep(map: MutableMap<K, V>, key: K, value: V) {
+        if (isValid) map[key] = value
+    }
+
+    fun <T> keep(list: MutableList<T>, value: T) {
+        if (isValid) list += value
+    }
 
     private fun take(): String? = fields.getOrNull(next++)
 

@@ -30,6 +30,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import de.koehlerspeyer.games.kritzelguess.data.MatchRoundsRepository
 import de.koehlerspeyer.games.kritzelguess.data.PlayerStatsRepository
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
 import de.koehlerspeyer.games.kritzelguess.game.PlayerStatsRecorder
@@ -138,7 +139,11 @@ internal fun rememberMultiplayerController(gameViewModel: GameViewModel): Multip
                 @Suppress("UNCHECKED_CAST")
                 override fun <T : ViewModel> create(modelClass: Class<T>): T =
                     MultiplayerViewModel(context.applicationContext, gameViewModel).apply {
-                        recordPlayerStats(PlayerStatsRecorder(PlayerStatsRepository(context.applicationContext)))
+                        val appContext = context.applicationContext
+                        recordPlayerStats(
+                            recorder = PlayerStatsRecorder(PlayerStatsRepository(appContext)),
+                            progress = MatchRoundsRepository(appContext),
+                        )
                     } as T
             }
         }

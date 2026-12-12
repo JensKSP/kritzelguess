@@ -6,22 +6,32 @@
 package de.koehlerspeyer.games.kritzelguess.game.multiplayer
 
 import de.koehlerspeyer.games.kritzelguess.game.GameFormat
+import de.koehlerspeyer.games.kritzelguess.game.GameKey
 import de.koehlerspeyer.games.kritzelguess.game.GameMode
+import de.koehlerspeyer.games.kritzelguess.game.MemoryPlayerStatsStore
 import de.koehlerspeyer.games.kritzelguess.game.PlayMode
 import de.koehlerspeyer.games.kritzelguess.game.PlayedGame
+import de.koehlerspeyer.games.kritzelguess.game.PlayerStatsRecorder
+import de.koehlerspeyer.games.kritzelguess.game.RECORDED_KEY_LIMIT
 import de.koehlerspeyer.games.kritzelguess.game.StatsOutcome
 import de.koehlerspeyer.games.kritzelguess.game.isComeback
+import de.koehlerspeyer.games.kritzelguess.game.isSpeedSweep
 import de.koehlerspeyer.games.kritzelguess.game.isWin
+import de.koehlerspeyer.games.kritzelguess.game.playedGame
 import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MatchStatsObserverTest {
     private val recorded = mutableListOf<PlayedGame>()
-    private val observer = MatchStatsObserver { recorded += it }
+    private val store = MemoryMatchRoundsStore()
+    private val observer = MatchStatsObserver(store) { recorded += it }
+    private val nearbyKey = GameKey(PlayMode.NEARBY, GameFormat.POINTS_CHALLENGE, GameMode.MEDIUM)
 
     @Test
     fun committedMatchCountsOnce() {
@@ -82,12 +92,127 @@ class MatchStatsObserverTest {
                     },
             )
 
-        val game = checkNotNull(forfeited.playedGame(selfId = "me", isFinished = true))
+        observer.observe(forfeited, selfId = "me")
+
+        val game = recorded.single()
 
         assertTrue(game.rounds.all { it.outcome == StatsOutcome.LEFT_EARLY })
         assertNull(game.rank)
         assertFalse(game.isWin)
     }
+
+    @Test
+    fun guestKeepsEarlierRounds() {
+        (1..5).forEach { rounds ->
+            val phase = if (rounds == 5) MultiplayerMatchPhase.COMPLETE else MultiplayerMatchPhase.REVEAL
+            val snapshot = match(rounds = rounds, phase = phase)
+            observer.observe(snapshot.copy(history = snapshot.history.takeLast(3)), selfId = "me")
+        }
+
+        val game = recorded.single()
+        assertEquals(
+            listOf("drawing_1", "drawing_5"),
+            listOf(game.rounds.first(), game.rounds.last()).map { it.targetId },
+        )
+        assertEquals(5, game.rounds.size)
+        assertEquals(5, game.matchRounds)
+        assertTrue(game.isComeback)
+        assertFalse(game.isSpeedSweep)
+    }
+
+    @Test
+    fun reopenedMatchKeepsRounds() {
+        (1..5).forEach { observer.observe(guestSnapshot(rounds = it), selfId = "me") }
+        val reopened = MatchStatsObserver(store) { recorded += it }
+
+        reopened.observe(guestSnapshot(rounds = 5), selfId = "me")
+        reopened.observe(null, selfId = null)
+
+        val game = recorded.single()
+        assertFalse(game.isFinished)
+        assertEquals(5, game.rounds.size)
+        assertTrue(game.isLastAfterFirstRound)
+        assertNull(store.rounds)
+    }
+
+    @Test
+    fun restartRecordsAbandonedMatch() {
+        (1..5).forEach { observer.observe(guestSnapshot(rounds = it), selfId = "me") }
+        val statsStore = MemoryPlayerStatsStore()
+        val recorder = PlayerStatsRecorder(statsStore)
+
+        recordPendingMatch(store, recorder)
+        val restarted = MatchStatsObserver(store) { recorder.record(it) }
+        restarted.observe(guestSnapshot(rounds = 5), selfId = "me")
+        restarted.observe(null, selfId = null)
+
+        val stats = statsStore.stats
+        assertEquals(5, stats.rounds.values.sumOf { it.rounds })
+        assertEquals(nearbyKey, stats.games.keys.single())
+        assertEquals(1, stats.games.values.single().endedEarly)
+        assertNull(store.rounds)
+    }
+
+    @Test
+    fun crashAfterFinishKeepsWin() {
+        val crashing = MatchStatsObserver(store) { error("The process died before saving the statistics") }
+        val statsStore = MemoryPlayerStatsStore()
+
+        assertThrows(IllegalStateException::class.java) {
+            crashing.observe(match(rounds = 3, phase = MultiplayerMatchPhase.COMPLETE), selfId = "me")
+        }
+        recordPendingMatch(store, PlayerStatsRecorder(statsStore))
+
+        val tally = statsStore.stats.games.getValue(nearbyKey)
+        assertEquals(1, tally.finished)
+        assertEquals(1, tally.wins)
+        assertEquals(2_400L, tally.scoreTotal)
+        assertEquals(0, tally.endedEarly)
+    }
+
+    @Test
+    fun recordedMatchOutlastsKeyList() {
+        (1..5).forEach { observer.observe(guestSnapshot(rounds = it), selfId = "me") }
+        val statsStore = MemoryPlayerStatsStore()
+        val recorder = PlayerStatsRecorder(statsStore)
+
+        recordPendingMatch(store, recorder)
+        List(RECORDED_KEY_LIMIT) { playedGame() }.forEach { recorder.record(it) }
+        val restarted = MatchStatsObserver(store) { recorder.record(it) }
+        restarted.observe(guestSnapshot(rounds = 5), selfId = "me")
+        restarted.observe(null, selfId = null)
+
+        assertEquals(1, statsStore.stats.games.getValue(nearbyKey).endedEarly)
+        assertNull(store.rounds)
+    }
+
+    @Test
+    fun unchangedSnapshotAddsNothing() {
+        val snapshot = guestSnapshot(rounds = 4)
+        val empty =
+            MatchRounds(
+                matchId = "m1",
+                format = GameFormat.POINTS_CHALLENGE,
+                gameMode = GameMode.MEDIUM,
+                playerCount = 2,
+            )
+        val collected = empty.with(snapshot, "me")
+
+        assertSame(collected, collected.with(snapshot, "me"))
+        assertEquals(listOf(2, 3, 4), collected.played.keys.sorted())
+    }
+
+    @Test
+    fun restoredMatchUsesCachedId() {
+        val match = match(rounds = 1, phase = MultiplayerMatchPhase.DRAWING)
+
+        assertEquals("me", match.statsPlayerId(lobbyId = "me", cachedOwnerId = "rival"))
+        assertEquals("me", match.statsPlayerId(lobbyId = "new", cachedOwnerId = "me"))
+        assertNull(match.statsPlayerId(lobbyId = "new", cachedOwnerId = null))
+    }
+
+    private fun guestSnapshot(rounds: Int) =
+        match(rounds = rounds, phase = MultiplayerMatchPhase.REVEAL).let { it.copy(history = it.history.takeLast(3)) }
 
     // "me" times out in round 1, then recognizes every drawing and wins on total points.
     private fun match(rounds: Int, phase: MultiplayerMatchPhase): MultiplayerMatchState {
@@ -138,4 +263,20 @@ class MatchStatsObserverTest {
     }
 
     private fun MultiplayerRound.points(playerId: String) = results.first { it.playerId == playerId }.points
+}
+
+private class MemoryMatchRoundsStore(var rounds: MatchRounds? = null) : MatchRoundsStore {
+    override var recordedMatchId: String? = null
+        private set
+
+    override fun load(): MatchRounds? = rounds
+
+    override fun save(rounds: MatchRounds) {
+        this.rounds = rounds
+    }
+
+    override fun markRecorded(matchId: String) {
+        rounds = null
+        recordedMatchId = matchId
+    }
 }

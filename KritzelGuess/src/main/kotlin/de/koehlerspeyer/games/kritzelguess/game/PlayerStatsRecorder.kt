@@ -22,35 +22,58 @@ internal class PlayerStatsRecorder(private val store: PlayerStatsStore) {
         val previouslyUnseen = before.unseen.toSet()
         return after.unseen.filterNot { it in previouslyUnseen }
     }
+
+    /** Makes sure the game with [key] never counts, even when it continues after the app restarts. */
+    fun exclude(key: String) {
+        val before = store.load()
+        val after = before.excluding(key)
+        if (after != before) store.save(after)
+    }
 }
 
 /**
  * Watches local games. Each game counts once: as finished when all turns are done, or as ended early when it leaves the
- * game screen or a new game replaces it first. Nearby rounds count through their match; demo games never count.
+ * game screen or a new game replaces it first. Nearby rounds count through their match. A game in which the demo
+ * classifier guessed any round is excluded for good.
  */
-internal class LocalGameStatsObserver(private val record: (PlayedGame) -> Unit) {
+internal class LocalGameStatsObserver(
+    private val record: (PlayedGame) -> Unit,
+    private val exclude: (String) -> Unit = {},
+) {
     private var current: GameState? = null
-    private var recordedKey: String? = null
+    private var handledKey: String? = null
 
     fun observe(state: GameState) {
         val previous = current
-        val isCounted =
-            state.route == AppRoute.Game && !state.isNetworkGame && !state.isDemo && state.localSessionId.isNotEmpty()
+        val isCounted = state.route == AppRoute.Game && !state.isNetworkGame && state.localSessionId.isNotEmpty()
         if (previous != null && (!isCounted || previous.localSessionId != state.localSessionId)) {
             current = null
-            recordOnce(previous, isFinished = false)
+            handleOnce(previous) { record(previous.playedGame(isFinished = false)) }
         }
         if (isCounted) {
             current = state
-            if (state.areAllTurnsFinished) recordOnce(state, isFinished = true)
+            when {
+                state.hasNewDemoResult(previous) -> handleOnce(state) { exclude(state.statsKey) }
+                state.areAllTurnsFinished -> handleOnce(state) { record(state.playedGame(isFinished = true)) }
+            }
         }
     }
 
-    private fun recordOnce(state: GameState, isFinished: Boolean) {
-        if (state.localSessionId == recordedKey) return
-        recordedKey = state.localSessionId
-        record(state.playedGame(isFinished))
+    private fun handleOnce(state: GameState, action: () -> Unit) {
+        if (state.statsKey == handledKey) return
+        handledKey = state.statsKey
+        action()
     }
+}
+
+private val GameState.statsKey: String
+    get() = "local:$localSessionId"
+
+// A result arrived while the demo classifier was answering. The flag alone says nothing while a model loads or after
+// loading failed: a restored game shows its default `true` then.
+private fun GameState.hasNewDemoResult(previous: GameState?): Boolean {
+    val before = previous?.takeIf { it.localSessionId == localSessionId } ?: return false
+    return isDemo && roundResults.size > before.roundResults.size
 }
 
 /** Player 1's part of a local game; pass-and-play ranks Player 1 by total points among all players. */
@@ -59,7 +82,7 @@ internal fun GameState.playedGame(isFinished: Boolean): PlayedGame {
     val totals = players.indices.map { index -> resultsForPlayer(index).sumOf { it.points } }
     val openings = players.indices.map { index -> resultsForPlayer(index).firstOrNull()?.points ?: 0 }
     return PlayedGame(
-        key = "local:$localSessionId",
+        key = statsKey,
         mode = if (isMultiplayer) PlayMode.PASS_AND_PLAY else PlayMode.SOLO,
         format = format,
         gameMode = gameMode,
