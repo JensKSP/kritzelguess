@@ -54,10 +54,14 @@ class CaptureDrawingTest {
 
     @Test
     fun detectsMissingCorners() {
-        val planned = CaptureDrawing.parse(source("[[0,0,0],[50,40,100],[100,0,200]]"), "cat", 24f)
-        val short = CaptureDrawing.parse(source("[[0,0,0],[100,0,200]]"), "cat", 24f)
-        assertEquals(.4f, maxTraceDeviation(planned, short), .001f)
+        val planned = CaptureDrawing.parse(source("[[0,0,0],[50,40,10],[100,0,20]]"), "cat", 24f)
+        val short = CaptureDrawing.parse(source("[[0,0,0],[100,0,20]]"), "cat", 24f)
+        val deviation = maxTraceDeviation(planned, short)
+        assertEquals(.4f, deviation, .001f)
         assertEquals(0f, maxTraceDeviation(planned, planned), .001f)
+        LocalReferenceTrace.verifyTimedDeviation(.03f)
+        assertThrows(IllegalStateException::class.java) { LocalReferenceTrace.verifyTimedDeviation(deviation) }
+        assertThrows(IllegalStateException::class.java) { LocalReferenceTrace.verifyTimedDeviation(.0301f) }
     }
 
     @Test

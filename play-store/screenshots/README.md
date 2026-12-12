@@ -139,8 +139,10 @@ records the scene, actual playing order and difficulty in `capture.json`.
 
 Authored takes fit the same measured canvas as reference traces. They interpolate
 by timestamp and advance Compose rendering alongside the actual touch events.
-The test rejects clipped ink, interrupted strokes and recognition during
-acquisition of the drawing image. The recording includes actual guesses.
+After saving placement evidence the test rejects timed traces that deviate
+by more than 3% of the longer drawing dimension in either direction. It also
+rejects clipped ink, interrupted strokes and recognition during acquisition
+of the drawing image. The recording includes actual guesses.
 The separate result screenshot records the real score. PlayDeveloper checks
 the trace digest before matching recordings to individual drawing approvals.
 The distance-based playback below still applies to bundled references.

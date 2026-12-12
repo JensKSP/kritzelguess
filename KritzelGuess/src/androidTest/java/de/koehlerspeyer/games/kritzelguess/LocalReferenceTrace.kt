@@ -20,6 +20,7 @@ import java.io.File
 internal object LocalReferenceTrace {
     private const val CHANNEL_MASK = 255
     private const val INK_THRESHOLD = 180
+    private const val MAX_TIMED_DEVIATION = .03f
 
     fun draw(
         game: GameViewModel,
@@ -34,6 +35,7 @@ internal object LocalReferenceTrace {
         val player = TouchReferencePlayer(game = game, area = area, isTimed = timedDrawing != null)
         val drawn = player.play(drawing = drawing, onFrame = onFrame, onProgress = onProgress)
         val actual = game.document.snapshot()
+        val deviation = timedDrawing?.let { maxTraceDeviation(drawing, actual) }
         val evidence =
             File(instrumentation.targetContext.filesDir, "drawing-trace").also {
                 check(it.exists() || it.mkdirs())
@@ -45,13 +47,23 @@ internal object LocalReferenceTrace {
                     .put("target", target)
                     .put("plannedStrokes", drawing.strokes.size)
                     .put("drawnStrokes", drawn)
-                    .apply { if (timedDrawing != null) put("maxDeviation", maxTraceDeviation(drawing, actual)) }
+                    .put("maxDeviation", deviation)
                     .put("plannedInk", area.report(drawing).getJSONArray("ink"))
                     .put("playback", player.report())
                     .toString(2) + "\n",
             )
-        if (timedDrawing != null) area.verify(actual)
+        // Preserve placement evidence even when dispatch skipped a corner or a stroke.
+        if (deviation != null) {
+            verifyTimedDeviation(deviation)
+            area.verify(actual)
+        }
         return drawn
+    }
+
+    fun verifyTimedDeviation(deviation: Float) {
+        check(deviation in 0f..MAX_TIMED_DEVIATION) {
+            "Missed stroke detail (deviation $deviation, maximum $MAX_TIMED_DEVIATION)"
+        }
     }
 
     private fun reference(target: String, brushWidth: Float): DrawingSnapshot {
