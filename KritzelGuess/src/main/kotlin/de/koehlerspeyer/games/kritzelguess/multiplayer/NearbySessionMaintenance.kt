@@ -10,6 +10,11 @@ import de.koehlerspeyer.games.kritzelguess.R
 /** Deadline-based health checks are independent of activity lifecycle and delayed OS callbacks. */
 internal fun NearbyMultiplayerSession.tickSession() {
     if (state.value.isDefeated) return
+    // A switch can finish turning on after the player returns from Settings or Quick Settings.
+    if (state.value.radioIssue != null) {
+        if (isForeground && state.value.radioIssue != NearbyRadioIssue.UNAVAILABLE) startRadio()
+        return
+    }
     val time = now()
     diagnostics.stalls(time)
     outbox.tick(time)

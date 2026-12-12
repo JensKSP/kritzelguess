@@ -42,6 +42,7 @@ internal data class MultiplayerLobbyState(
     val notice: Int? = null,
     val isInMatch: Boolean = false,
     val isAvailable: Boolean = true,
+    val radioIssue: NearbyRadioIssue? = null,
     val hostEpoch: Long = 0,
     val isMigrating: Boolean = false,
     val isIsolated: Boolean = false,
@@ -52,7 +53,7 @@ internal data class MultiplayerLobbyState(
         get() = role == LobbyRole.HOST
 
     val isJoinAllowed
-        get() = role == LobbyRole.ALONE && verification == null
+        get() = role == LobbyRole.ALONE && verification == null && radioIssue == null
 
     /** A lobby carries its host's name; players see it as "Mia’s lobby" and the code tells lobbies apart by ID. */
     val lobbyName

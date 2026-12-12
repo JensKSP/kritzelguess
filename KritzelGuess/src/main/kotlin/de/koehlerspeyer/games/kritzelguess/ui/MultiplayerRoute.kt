@@ -5,6 +5,8 @@
  */
 package de.koehlerspeyer.games.kritzelguess.ui
 
+import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -154,6 +156,7 @@ private fun MultiplayerRouteContent(
     val context = LocalContext.current
     val lobby by controller.lobby.collectAsStateWithLifecycle()
     val state by controller.state.collectAsStateWithLifecycle()
+    val radioIssue = lobby.radioIssue
     if (isMultiplayerDefeated(lobby, state)) {
         MultiplayerConnectionDefeat(
             missingNames = state.missingPlayerNames,
@@ -178,6 +181,8 @@ private fun MultiplayerRouteContent(
             },
             onLeave = onLeave,
         )
+    } else if (radioIssue != null && state.match == null) {
+        MultiplayerRadioPane(issue = radioIssue, onSettings = context::openRadioSettings, onLeave = onLeave)
     } else if (state.match == null) {
         MultiplayerLobbyScreen(
             lobby = lobby,
@@ -207,6 +212,21 @@ private fun MultiplayerRouteContent(
         )
     }
 }
+
+private fun Context.openRadioSettings(action: String) {
+    // Some devices only expose the main Settings screen. Managed profiles can restrict both.
+    if (!tryOpenSettings(action)) tryOpenSettings(Settings.ACTION_SETTINGS)
+}
+
+private fun Context.tryOpenSettings(action: String): Boolean =
+    try {
+        startActivity(Intent(action))
+        true
+    } catch (_: ActivityNotFoundException) {
+        false
+    } catch (_: SecurityException) {
+        false
+    }
 
 private fun isMultiplayerDefeated(lobby: MultiplayerLobbyState, state: MultiplayerUiState): Boolean =
     state.match?.isFinalOutcomeCommitted != true && (lobby.isDefeated || state.isConnectionDefeat)
