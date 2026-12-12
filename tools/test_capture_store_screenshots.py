@@ -101,6 +101,16 @@ class CaptureProvenanceTest(unittest.TestCase):
 
 
 class CaptureRestorationTest(unittest.TestCase):
+    def test_media_package_checks_precede_installation(self):
+        with patch.object(screenshots, "run") as run, patch.object(screenshots, "shell", return_value="0"):
+            with self.assertRaises(ValueError), screenshots.emulator(None, "de.example.game"):
+                self.fail("A production package cannot enter the capture session")
+            with self.assertRaises(SystemExit), screenshots.emulator(None, "de.example.game.media.qa"):
+                self.fail("A physical device cannot enter the capture session")
+            with self.assertRaises(ValueError):
+                screenshots.prepare_profile(None, "1080x1920", "420", "de.example.game")
+            run.assert_not_called()
+
     def test_capture_and_cleanup_failures_still_restore_remaining_settings(self):
         commands = []
         failures = {("am", "force-stop", screenshots.PACKAGE), ("wm", "density", "320")}

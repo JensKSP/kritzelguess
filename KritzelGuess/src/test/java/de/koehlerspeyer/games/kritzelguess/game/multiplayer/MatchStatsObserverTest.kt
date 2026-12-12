@@ -1,0 +1,141 @@
+/*
+ * Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+ * SPDX-License-Identifier: MIT
+ * See LICENSE in the project root for the full license text.
+ */
+package de.koehlerspeyer.games.kritzelguess.game.multiplayer
+
+import de.koehlerspeyer.games.kritzelguess.game.GameFormat
+import de.koehlerspeyer.games.kritzelguess.game.GameMode
+import de.koehlerspeyer.games.kritzelguess.game.PlayMode
+import de.koehlerspeyer.games.kritzelguess.game.PlayedGame
+import de.koehlerspeyer.games.kritzelguess.game.StatsOutcome
+import de.koehlerspeyer.games.kritzelguess.game.isComeback
+import de.koehlerspeyer.games.kritzelguess.game.isWin
+import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class MatchStatsObserverTest {
+    private val recorded = mutableListOf<PlayedGame>()
+    private val observer = MatchStatsObserver { recorded += it }
+
+    @Test
+    fun committedMatchCountsOnce() {
+        val finished = match(rounds = 3, phase = MultiplayerMatchPhase.COMPLETE)
+
+        observer.observe(match(rounds = 2, phase = MultiplayerMatchPhase.REVEAL), selfId = "me")
+        observer.observe(finished, selfId = "me")
+        observer.observe(finished.copy(revision = 9), selfId = "me")
+        observer.observe(null, selfId = "me")
+
+        val game = recorded.single()
+        assertTrue(game.isFinished)
+        assertEquals("match:m1", game.key)
+        assertEquals(PlayMode.NEARBY, game.mode)
+        assertEquals(GameMode.MEDIUM, game.gameMode)
+        assertEquals(3, game.rounds.size)
+        assertEquals(StatsOutcome.TIMED_OUT, game.rounds.first().outcome)
+        assertEquals(DrawingDifficulty.MEDIUM, game.rounds.first().difficulty)
+        assertEquals(45_000L, game.rounds.first().timeLimitMs)
+        assertEquals(2, game.playerCount)
+        assertEquals(1, game.rank)
+        assertTrue(game.isWin)
+        assertTrue(game.isComeback)
+    }
+
+    @Test
+    fun vanishedMatchEndsEarly() {
+        observer.observe(match(rounds = 1, phase = MultiplayerMatchPhase.DRAWING), selfId = "me")
+        observer.observe(null, selfId = "")
+
+        val game = recorded.single()
+        assertFalse(game.isFinished)
+        assertEquals(listOf(StatsOutcome.TIMED_OUT), game.rounds.map { it.outcome })
+    }
+
+    @Test
+    fun strangerMatchIsIgnored() {
+        observer.observe(match(rounds = 3, phase = MultiplayerMatchPhase.COMPLETE), selfId = "stranger")
+        observer.observe(null, selfId = "stranger")
+
+        assertTrue(recorded.isEmpty())
+    }
+
+    @Test
+    fun forfeitCountsAsLeftEarly() {
+        val match = match(rounds = 3, phase = MultiplayerMatchPhase.COMPLETE)
+        val forfeited =
+            match.copy(
+                players = match.players.map { if (it.id == "me") it.copy(isForfeited = true) else it },
+                history =
+                    match.history.map { round ->
+                        round.copy(
+                            results =
+                                round.results.map {
+                                    if (it.playerId == "me") it.copy(outcome = MultiplayerOutcome.FORFEITED) else it
+                                },
+                        )
+                    },
+            )
+
+        val game = checkNotNull(forfeited.playedGame(selfId = "me", isFinished = true))
+
+        assertTrue(game.rounds.all { it.outcome == StatsOutcome.LEFT_EARLY })
+        assertNull(game.rank)
+        assertFalse(game.isWin)
+    }
+
+    // "me" times out in round 1, then recognizes every drawing and wins on total points.
+    private fun match(rounds: Int, phase: MultiplayerMatchPhase): MultiplayerMatchState {
+        val history =
+            (1..rounds).map { number ->
+                val isOpening = number == 1
+                MultiplayerRound(
+                    number = number,
+                    targetId = "drawing_$number",
+                    difficulty = DrawingDifficulty.MEDIUM,
+                    durationMs = 45_000,
+                    participantIds = listOf("me", "rival"),
+                    results =
+                        listOf(
+                            MultiplayerRoundResult(
+                                playerId = "me",
+                                outcome =
+                                    if (isOpening) MultiplayerOutcome.TIMED_OUT else MultiplayerOutcome.RECOGNIZED,
+                                elapsedMs = if (isOpening) 45_000 else 8_000,
+                                points = if (isOpening) 0 else 1_200,
+                            ),
+                            MultiplayerRoundResult(
+                                playerId = "rival",
+                                outcome = MultiplayerOutcome.RECOGNIZED,
+                                elapsedMs = 20_000,
+                                points = 600,
+                            ),
+                        ),
+                    isFinalized = true,
+                )
+            }
+        return MultiplayerMatchState(
+            matchId = "m1",
+            settings = MultiplayerSettings(format = GameFormat.POINTS_CHALLENGE, mode = GameMode.MEDIUM, rounds = 3),
+            players =
+                listOf(
+                    MultiplayerMatchPlayer(id = "me", name = "Me", totalPoints = history.sumOf { it.points("me") }),
+                    MultiplayerMatchPlayer(
+                        id = "rival",
+                        name = "Rival",
+                        totalPoints = history.sumOf { it.points("rival") },
+                    ),
+                ),
+            phase = phase,
+            history = history,
+            isMatchFinished = phase == MultiplayerMatchPhase.COMPLETE,
+        )
+    }
+
+    private fun MultiplayerRound.points(playerId: String) = results.first { it.playerId == playerId }.points
+}
