@@ -12,17 +12,20 @@ import androidx.core.content.edit
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.rules.ExternalResource
 
-/** Select English before the Activity launches, avoiding a live Compose hierarchy recreation. */
+/** Select English before launch, with a localized override only in the isolated media package. */
 internal class LocalE2eLocaleRule : ExternalResource() {
     override fun before() {
         val args = InstrumentationRegistry.getArguments()
         if (!args.containsKey("role")) return
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         check(context.packageName.endsWith(".qa"))
+        val language = args.getString("mediaLanguage") ?: "en"
+        require(language == "en" || language == "de" && context.packageName.endsWith(".media.qa"))
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            context.getSystemService(LocaleManager::class.java).applicationLocales = LocaleList.forLanguageTags("en")
+            context.getSystemService(LocaleManager::class.java).applicationLocales =
+                LocaleList.forLanguageTags(language)
         } else {
-            context.getSharedPreferences("language", 0).edit(commit = true) { putString("locale_tag", "en") }
+            context.getSharedPreferences("language", 0).edit(commit = true) { putString("locale_tag", language) }
         }
     }
 }
