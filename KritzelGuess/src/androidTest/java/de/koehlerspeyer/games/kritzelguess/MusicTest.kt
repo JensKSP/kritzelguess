@@ -204,6 +204,60 @@ class MusicTest {
     }
 
     @Test
+    fun mutedCueEndsWithItsRound() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        compose.runOnIdle {
+            GameMusicController(context).use { music ->
+                val success =
+                    RoundResult(
+                        target = "cat",
+                        elapsedMilliseconds = 3000,
+                        points = 900,
+                        outcome = RoundOutcome.RECOGNIZED,
+                    )
+                val recognized =
+                    GameState(
+                        route = AppRoute.Game,
+                        phase = GamePhase.Recognized,
+                        isPaused = false,
+                        roundResults = listOf(success),
+                    )
+                music.update(state = recognized, enabled = false)
+                assertEquals(R.raw.round_success, music.currentCueResource)
+                music.update(state = recognized.copy(phase = GamePhase.WaitingToDraw), enabled = false)
+                assertNull(music.currentCueResource)
+            }
+        }
+    }
+
+    @Test
+    fun restoredDrawingStaysQuiet() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        compose.runOnIdle {
+            GameMusicController(context).use { music ->
+                val success =
+                    RoundResult(
+                        target = "cat",
+                        elapsedMilliseconds = 3000,
+                        points = 900,
+                        outcome = RoundOutcome.RECOGNIZED,
+                    )
+                val restored =
+                    GameState(
+                        route = AppRoute.Game,
+                        phase = GamePhase.Drawing,
+                        isPaused = true,
+                        roundResults = listOf(success),
+                    )
+                music.update(state = restored, enabled = false)
+                music.update(state = restored.copy(isPaused = false), enabled = false)
+                assertNull(music.currentCueResource)
+                assertEquals(0L, music.cueStartCount)
+            }
+        }
+    }
+
+    @Test
     fun defeatCueIsPlayedOnce() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         compose.runOnIdle {

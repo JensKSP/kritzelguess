@@ -43,6 +43,7 @@ internal class GameMusicController(
     private var isForeground = true
     private var isClosed = false
     private var desiredLoop: Int? = null
+    private var sceneLoop: Int? = null
     private var lastRequest: MusicRequest? = null
     private var tone: ToneGenerator? = null
     private var loop: MediaPlayer? = null
@@ -56,6 +57,11 @@ internal class GameMusicController(
 
     private val focus = focusFactory(::focusChanged)
     private var resumeAt: Pair<Int, Int>? = null
+    private val modeListener = AudioManager.OnModeChangedListener(::audioModeChanged)
+
+    init {
+        audio.addOnModeChangedListener(appContext.mainExecutor, modeListener)
+    }
 
     private val loopPosition: Pair<Int, Int>?
         get() {
@@ -83,11 +89,21 @@ internal class GameMusicController(
 
     private fun focusChanged(change: FocusChange) {
         if (change == FocusChange.RESUMED && isForeground && !isClosed) {
-            desiredLoop?.let(::playLoop)
+            // Music may have been muted during the interruption; then nothing needs the returned focus.
+            val resource = desiredLoop
+            if (resource == null) releaseIdleFocus() else playLoop(resource)
         } else {
             loopPosition?.let { resumeAt = it }
             stopAll(releaseFocus = false)
         }
+    }
+
+    private fun audioModeChanged(mode: Int) {
+        // Game sounds hold no focus of their own, so a call that starts while they play stops them here.
+        if (mode == AudioManager.MODE_NORMAL) return
+        stopCue()
+        tone?.stopTone()
+        releaseIdleFocus()
     }
 
     fun announceConnectionDefeat(key: String) {
@@ -111,7 +127,7 @@ internal class GameMusicController(
         lastRequest = request
         claimExclusiveOwnership()
         val resultMarker = "${state.sessionId}:${state.roundResults.size}"
-        val hasNewResult = state.roundResults.isNotEmpty() && resultMarker != observedResult
+        val hasNewResult = hasNewResult(state, resultMarker)
 
         val isPaused = state.isPaused || sharedRound?.isPaused == true
         if (isPaused || !isForeground) {
@@ -143,15 +159,20 @@ internal class GameMusicController(
         }
     }
 
+    // Only the result of the round on screen is new. A restored or recreated later drawing does not replay it.
+    private fun hasNewResult(state: GameState, marker: String): Boolean =
+        state.isTerminal && state.roundResults.isNotEmpty() && marker != observedResult
+
     private fun loopFor(request: MusicRequest): Int? {
+        val scene =
+            gameMusicTrack(state = request.state, isLoopAllowed = true, sharedRound = request.sharedRound)?.resourceId
+        // Moving on to another loop's scene ends the previous result cue, also where that loop is muted or the
+        // host plays it. A shared phase change within the same scene keeps the cue.
+        if (scene != null && scene != sceneLoop) stopCue()
+        sceneLoop = scene
         // A muted loop continues where it stopped when music is turned back on.
         if (!request.isEnabled) loopPosition?.let { resumeAt = it }
-        return gameMusicTrack(
-                state = request.state,
-                isLoopAllowed = request.isLoopAllowed && request.isEnabled,
-                sharedRound = request.sharedRound,
-            )
-            ?.resourceId
+        return scene?.takeIf { request.isEnabled && request.isLoopAllowed }
     }
 
     /** Visibility is independent of the shared network clock and stops audio immediately on pause. */
@@ -285,6 +306,7 @@ internal class GameMusicController(
             isClosed = true
             desiredLoop = null
             lastRequest = null
+            audio.removeOnModeChangedListener(modeListener)
             // An Activity recreation can dispose the old composition after the new
             // controller has started. The old owner must never stop the new music.
             if (activeController === this) {
