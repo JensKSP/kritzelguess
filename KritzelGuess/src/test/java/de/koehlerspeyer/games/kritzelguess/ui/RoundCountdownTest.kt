@@ -5,21 +5,29 @@
  */
 package de.koehlerspeyer.games.kritzelguess.ui
 
+import de.koehlerspeyer.games.kritzelguess.drawing.DrawingSnapshot
 import de.koehlerspeyer.games.kritzelguess.game.AppRoute
 import de.koehlerspeyer.games.kritzelguess.game.GameConfig
 import de.koehlerspeyer.games.kritzelguess.game.GameFormat
 import de.koehlerspeyer.games.kritzelguess.game.GamePhase
 import de.koehlerspeyer.games.kritzelguess.game.GameReducer
 import de.koehlerspeyer.games.kritzelguess.game.GameState
+import de.koehlerspeyer.games.kritzelguess.game.LocalGameCheckpoint
+import de.koehlerspeyer.games.kritzelguess.game.LocalGameCheckpointCodec
 import de.koehlerspeyer.games.kritzelguess.game.RoundOutcome
 import de.koehlerspeyer.games.kritzelguess.game.RoundTransitions
+import de.koehlerspeyer.games.kritzelguess.game.gameTimingProfiles
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerMatchPhase
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerMatchState
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerRound
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerSettings
 import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
+import java.io.ByteArrayOutputStream
+import java.io.DataInputStream
+import java.io.DataOutputStream
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -106,6 +114,38 @@ class RoundCountdownTest {
                 val running = reducer.startRound(reducer.startGame(setup, target = "cat"), now = 0)
                 assertEquals(RoundDeadlines(120_000, 120_000), roundDeadlines(running, null, clockOffsetMs = 0))
             }
+    }
+
+    @Test
+    fun restoredGameNamesNextRoundAnew() {
+        val first =
+            GameState(
+                target = "cat",
+                route = AppRoute.Game,
+                phase = GamePhase.Drawing,
+                isPaused = false,
+                localSessionId = "game",
+                sessionId = 4,
+                roundId = 1,
+                startedAtMillis = 0,
+                roundDurationMs = 30_000,
+            )
+        val finished = RoundTransitions.finish(first, RoundOutcome.TIMED_OUT, now = 30_000)
+        // Android ends the process on the result screen, and the checkpoint brings the game back without its roundId.
+        val checkpoint =
+            LocalGameCheckpoint(
+                state = finished,
+                drawing = DrawingSnapshot(strokes = emptyList(), revision = 0, editEpoch = 0),
+                roundModels = listOf(DrawingDifficulty.EASY),
+                timings = gameTimingProfiles(GameConfig()),
+            )
+        val bytes = ByteArrayOutputStream()
+        DataOutputStream(bytes).use { data -> LocalGameCheckpointCodec.write(checkpoint, data) }
+        val restored =
+            DataInputStream(bytes.toByteArray().inputStream()).use { data -> LocalGameCheckpointCodec.read(data) }
+        val next = GameReducer(GameConfig()).nextRound(restored.state, target = "dog")
+        assertEquals(first.roundId, next.roundId)
+        assertNotEquals(first.countdownRoundKey, next.countdownRoundKey)
     }
 
     @Test

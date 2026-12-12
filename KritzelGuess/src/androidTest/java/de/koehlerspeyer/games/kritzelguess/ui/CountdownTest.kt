@@ -142,7 +142,8 @@ class CountdownTest {
         val tester = StateRestorationTester(compose)
         // Plain variables: the restored composition reads the next round, as when a nearby match moved on meanwhile.
         var round = "1/1"
-        var deadline = SystemClock.elapsedRealtime() + 1_200
+        // Each first tick is due well after its setup, so a loaded device still has time to compose and restore.
+        var deadline = SystemClock.elapsedRealtime() + 1_600
         tester.setContent {
             CountdownTicksEffect(deadlineMs = deadline, roundKey = round) { tick ->
                 played += round to tick.secondsLeft
@@ -150,7 +151,7 @@ class CountdownTest {
         }
         compose.waitUntil(TIMEOUT_MS) { compose.runOnIdle { "1/1" to 1 in played } }
         round = "1/2"
-        deadline = SystemClock.elapsedRealtime() + 5_100
+        deadline = SystemClock.elapsedRealtime() + 5_700
         tester.emulateSavedInstanceStateRestore()
         // The saved last tick of round 1 does not silence round 2.
         compose.waitUntil(TIMEOUT_MS) { compose.runOnIdle { "1/2" to 5 in played } }

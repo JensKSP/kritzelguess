@@ -48,7 +48,7 @@ internal fun RoundCountdownEffect(
             isDefeated = isDefeated,
         )
     val haptics = LocalHapticFeedback.current
-    CountdownTicksEffect(deadlineMs = deadlines.drawing, roundKey = "${state.sessionId}/${state.roundId}") { tick ->
+    CountdownTicksEffect(deadlineMs = deadlines.drawing, roundKey = state.countdownRoundKey) { tick ->
         music.countdownTick(tick.isHigh)
         haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
     }

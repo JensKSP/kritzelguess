@@ -58,7 +58,13 @@ internal fun RoundClock(state: GameState, modifier: Modifier = Modifier) {
     val seconds = finalSecondsLeft(state)
     val isFinal = seconds != null
     val isMotion = ValueAnimator.areAnimatorsEnabled()
-    val pulse = rememberTickPulse(seconds = seconds, isPaused = state.isPaused, isMotion = isMotion)
+    val pulse =
+        rememberTickPulse(
+            seconds = seconds,
+            timeLeftMs = state.roundTimeLeftMs,
+            isPaused = state.isPaused,
+            isMotion = isMotion,
+        )
     // Both colors switch at once: fading dark digits to white over mustard turning red would pass through equal
     // brightness, which leaves the digits unreadable just as the warning begins.
     val container = if (isFinal) Geranienrot else Senf
@@ -106,11 +112,13 @@ private fun ClockDigitsWithWarning(time: String, warning: String?) {
     }
 }
 
-// One pulse for each of the last seconds while the round runs. A pause stops it at once, and resuming within the same
-// second does not repeat it, just as its tick does not.
+// One pulse at the start of each of the last seconds while the round runs, within the tick's tolerance. A pause stops
+// it at once, and resuming within the same second does not repeat it, just as its tick does not. A clock composed anew
+// partway through a second, as when a rotation switches the layout, waits for the next one rather than pulsing alone.
 @Composable
 private fun rememberTickPulse(
     seconds: Int?,
+    timeLeftMs: Long,
     isPaused: Boolean,
     isMotion: Boolean,
 ): Animatable<Float, AnimationVector1D> {
@@ -118,9 +126,11 @@ private fun rememberTickPulse(
     var pulsedSecond by remember { mutableStateOf<Int?>(null) }
     LaunchedEffect(key1 = seconds, key2 = isPaused, key3 = isMotion) {
         pulse.snapTo(1f)
+        val isSecondStart = seconds != null && seconds * MILLIS_PER_SECOND - timeLeftMs <= TICK_LATE_MS
+        val isDue = isSecondStart && isMotion && !isPaused
         if (seconds == null) {
             pulsedSecond = null
-        } else if (seconds != pulsedSecond && isMotion && !isPaused) {
+        } else if (seconds != pulsedSecond && isDue) {
             pulsedSecond = seconds
             pulse.animateTo(PULSE_SCALE, tween(PULSE_UP_MS, easing = FastOutSlowInEasing))
             pulse.animateTo(1f, tween(PULSE_DOWN_MS, easing = FastOutSlowInEasing))

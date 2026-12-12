@@ -124,3 +124,10 @@ internal fun finalSecondsLeft(state: GameState): Int? {
     val isFinal = state.phase == GamePhase.Drawing && timeLeft in 1..TICK_SECONDS * MILLIS_PER_SECOND
     return if (isFinal) ((timeLeft + MILLIS_PER_SECOND - 1) / MILLIS_PER_SECOND).toInt() else null
 }
+
+/**
+ * Names this round for its saved last tick. A restored process counts `roundId` from zero again, but it restores the
+ * local session and its finished rounds, so the key never names an earlier round of the same game.
+ */
+internal val GameState.countdownRoundKey: String
+    get() = "$localSessionId/$sessionId/$roundId/${roundResults.size}"
