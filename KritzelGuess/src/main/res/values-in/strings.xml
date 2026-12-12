@@ -14,7 +14,7 @@ See LICENSE in the project root for the full license text.
     <string name="confirm_players">Konfirmasi pemain</string>
     <string name="cancel_player_setup">Batal</string>
     <string name="profile_welcome_title">Siapa yang menggambar?</string>
-    <string name="profile_hint">Pilih nama panggilan dan simbol. Kamu memakainya di setiap permainan. Keduanya disimpan di perangkat ini. Saat kamu membuka Main bersama, perangkat di dekatmu bisa melihatnya, dan semua pemain dalam permainanmu menyimpannya bersama hasilnya. Jangan pakai nama asli.</string>
+    <string name="profile_hint">Pilih nama panggilan dan simbol. Kamu memakainya di setiap permainan.</string>
     <string name="profile_welcome_confirm">Ayo mulai!</string>
     <string name="profile_title">Profilmu</string>
     <string name="profile_edit">Ubah profil</string>

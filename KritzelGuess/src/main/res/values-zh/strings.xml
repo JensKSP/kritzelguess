@@ -15,7 +15,7 @@ See LICENSE in the project root for the full license text.
     <string name="confirm_players">确认玩家</string>
     <string name="cancel_player_setup">取消</string>
     <string name="profile_welcome_title">谁来画？</string>
-    <string name="profile_hint">选择一个昵称和一个标志。每局游戏都会使用它们。它们保存在本机。打开“一起玩”后，附近的设备可以看到它们，同一局的所有玩家也会把它们和结果一起保存。请勿使用真实姓名。</string>
+    <string name="profile_hint">选择一个昵称和一个标志。每局游戏都会使用它们。</string>
     <string name="profile_welcome_confirm">开始吧！</string>
     <string name="profile_title">你的资料</string>
     <string name="profile_edit">编辑资料</string>

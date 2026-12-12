@@ -15,7 +15,7 @@ See LICENSE in the project root for the full license text.
     <string name="confirm_players">Confirmer les joueurs</string>
     <string name="cancel_player_setup">Annuler</string>
     <string name="profile_welcome_title">Qui dessine ?</string>
-    <string name="profile_hint">Choisis un pseudo et un symbole. Tu les utiliseras dans chaque partie. Ils sont enregistrés sur cet appareil. Quand tu ouvres Jouer ensemble, les appareils à proximité peuvent les voir, et tous les joueurs de ta partie les gardent avec les résultats. N’utilise pas ton vrai nom.</string>
+    <string name="profile_hint">Choisis un pseudo et un symbole. Tu les utiliseras dans chaque partie.</string>
     <string name="profile_welcome_confirm">C’est parti !</string>
     <string name="profile_title">Ton profil</string>
     <string name="profile_edit">Modifier le profil</string>

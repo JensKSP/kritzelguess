@@ -15,7 +15,7 @@ See LICENSE in the project root for the full license text.
     <string name="confirm_players">プレイヤーを確定</string>
     <string name="cancel_player_setup">キャンセル</string>
     <string name="profile_welcome_title">だれが描く？</string>
-    <string name="profile_hint">ニックネームとシンボルを選んでください。どのゲームでもこれを使います。この端末に保存されます。「みんなであそぶ」を開くと近くの端末に表示され、いっしょに遊んだ全員の端末に結果といっしょに残ります。本名は使わないでください。</string>
+    <string name="profile_hint">ニックネームとシンボルを選んでください。どのゲームでもこれを使います。</string>
     <string name="profile_welcome_confirm">はじめる！</string>
     <string name="profile_title">あなたのプロフィール</string>
     <string name="profile_edit">プロフィールを編集</string>

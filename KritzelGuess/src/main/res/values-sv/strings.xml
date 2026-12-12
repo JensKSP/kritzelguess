@@ -15,7 +15,7 @@ See LICENSE in the project root for the full license text.
     <string name="confirm_players">Bekräfta spelare</string>
     <string name="cancel_player_setup">Avbryt</string>
     <string name="profile_welcome_title">Vem ritar?</string>
-    <string name="profile_hint">Välj ett smeknamn och en symbol. Du spelar med dem i varje spel. De sparas på den här enheten. När du öppnar Spela tillsammans kan enheter i närheten se dem, och alla i din match sparar dem med resultaten. Använd inte ditt riktiga namn.</string>
+    <string name="profile_hint">Välj ett smeknamn och en symbol. Du spelar med dem i varje spel.</string>
     <string name="profile_welcome_confirm">Nu kör vi!</string>
     <string name="profile_title">Din profil</string>
     <string name="profile_edit">Redigera profil</string>

@@ -14,7 +14,7 @@ See LICENSE in the project root for the full license text.
     <string name="confirm_players">Confirmar jogadores</string>
     <string name="cancel_player_setup">Cancelar</string>
     <string name="profile_welcome_title">Quem vai desenhar?</string>
-    <string name="profile_hint">Escolha um apelido e um símbolo. Você vai usá-los em todos os jogos. Eles ficam salvos neste aparelho. Quando você abre Jogar juntos, aparelhos por perto podem vê-los, e todos da sua partida os guardam com os resultados. Não use seu nome real.</string>
+    <string name="profile_hint">Escolha um apelido e um símbolo. Você vai usá-los em todos os jogos.</string>
     <string name="profile_welcome_confirm">Vamos lá!</string>
     <string name="profile_title">Seu perfil</string>
     <string name="profile_edit">Editar perfil</string>

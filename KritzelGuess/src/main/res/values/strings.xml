@@ -15,7 +15,7 @@ See LICENSE in the project root for the full license text.
     <string name="confirm_players">Confirm players</string>
     <string name="cancel_player_setup">Cancel</string>
     <string name="profile_welcome_title">Who’s drawing?</string>
-    <string name="profile_hint">Pick a nickname and a symbol. You play with them in every game. They are saved on this device. When you open Play together, nearby devices can see them, and everyone in your match keeps them with the results. Please don’t use your real name.</string>
+    <string name="profile_hint">Pick a nickname and a symbol. You play with them in every game.</string>
     <string name="profile_welcome_confirm">Let’s go!</string>
     <string name="profile_title">Your profile</string>
     <string name="profile_edit">Edit profile</string>

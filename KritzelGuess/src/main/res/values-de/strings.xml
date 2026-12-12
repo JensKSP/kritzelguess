@@ -15,7 +15,7 @@ See LICENSE in the project root for the full license text.
     <string name="confirm_players">Spieler bestätigen</string>
     <string name="cancel_player_setup">Abbrechen</string>
     <string name="profile_welcome_title">Wer kritzelt hier?</string>
-    <string name="profile_hint">Wähle einen Spitznamen und ein Symbol. Damit spielst du in jedem Spiel. Beides wird auf diesem Gerät gespeichert. Wenn du Zusammen spielen öffnest, sehen Geräte in der Nähe beides, und alle in deinem Spiel behalten es bei den Ergebnissen. Bitte verwende nicht deinen echten Namen.</string>
+    <string name="profile_hint">Wähle einen Spitznamen und ein Symbol. Damit spielst du in jedem Spiel.</string>
     <string name="profile_welcome_confirm">Los geht’s!</string>
     <string name="profile_title">Dein Profil</string>
     <string name="profile_edit">Profil bearbeiten</string>

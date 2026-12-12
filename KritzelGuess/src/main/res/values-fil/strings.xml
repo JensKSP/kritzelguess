@@ -15,7 +15,7 @@ See LICENSE in the project root for the full license text.
     <string name="confirm_players">Kumpirmahin</string>
     <string name="cancel_player_setup">Kanselahin</string>
     <string name="profile_welcome_title">Sino ang guguhit?</string>
-    <string name="profile_hint">Pumili ng palayaw at simbolo. Ito ang gagamitin mo sa bawat laro. Naka-save ang mga ito sa device na ito. Kapag binuksan mo ang Maglaro nang sama-sama, makikita ito ng mga kalapit na device, at itatago ito ng lahat ng kasali sa laro kasama ng mga resulta. Huwag gamitin ang tunay mong pangalan.</string>
+    <string name="profile_hint">Pumili ng palayaw at simbolo. Ito ang gagamitin mo sa bawat laro.</string>
     <string name="profile_welcome_confirm">Tara na!</string>
     <string name="profile_title">Iyong profile</string>
     <string name="profile_edit">I-edit ang profile</string>
