@@ -13,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalContext
@@ -28,6 +29,7 @@ import de.koehlerspeyer.games.kritzelguess.data.HighScoreRepository
 import de.koehlerspeyer.games.kritzelguess.game.AppRoute
 import de.koehlerspeyer.games.kritzelguess.game.GameState
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
+import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerViewModel
 
 @Composable
 internal fun rememberHomePreferences(gameViewModel: GameViewModel): HomePreferences {
@@ -70,18 +72,35 @@ internal fun rememberGameMusicEffect(
             val controller = rememberMultiplayerController(gameViewModel)
             val lobby by controller.lobby.collectAsStateWithLifecycle()
             val shared by controller.state.collectAsStateWithLifecycle()
-            Pair(first = lobby, second = shared.match)
+            Triple(first = lobby, second = shared, third = controller)
         } else {
             null
         }
+    val multiplayer by rememberUpdatedState(networkState?.third)
     val isLoopAllowed = networkState?.run { isSessionMusicAllowed(first) } ?: true
-    val sharedRound = networkState?.second
+    val sharedRound = networkState?.run { second.match }
+    // The defeat cue ends with the defeat screen, also where no loop starts that would end it.
+    val isDefeated =
+        networkState?.run { multiplayerDefeatCueKey(second.match, second.isConnectionDefeat, first.selfId) } != null
     // DisposableEffect owns this controller for the lifetime of the composition.
     @Suppress("MissingUseCall") val music = remember { GameMusicController(context) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
+    var resumes by remember { mutableIntStateOf(0) }
     DisposableEffect(music, lifecycle) {
-        fun update() = music.setForeground(lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))
-        val observer = LifecycleEventObserver { _, _ -> update() }
+        // Results and defeats that arrived while the app was stopped are in the ViewModels but not yet in this
+        // composition.
+        fun update() =
+            music.setForeground(
+                foreground = lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED),
+                current = gameViewModel.state.value,
+                currentDefeat = multiplayer?.currentDefeatKey(),
+            )
+        val observer = LifecycleEventObserver { _, event ->
+            update()
+            // After every observer of this resume has run, the next composition decides with the live state, also
+            // about a cue deferred before leaving.
+            if (event == Lifecycle.Event.ON_RESUME) resumes++
+        }
         lifecycle.addObserver(observer)
         update()
         onDispose {
@@ -97,16 +116,29 @@ internal fun rememberGameMusicEffect(
         state.roundResults.size,
         isMusicEnabled,
         isLoopAllowed,
+        sharedRound?.matchId,
+        sharedRound?.round?.number,
         sharedRound?.phase,
         sharedRound?.isPaused,
+        isDefeated,
+        resumes,
     ) {
-        music.update(state = state, enabled = isMusicEnabled, isLoopAllowed = isLoopAllowed, sharedRound = sharedRound)
+        music.update(
+            state = state,
+            enabled = isMusicEnabled,
+            isLoopAllowed = isLoopAllowed,
+            sharedRound = sharedRound,
+            isDefeated = isDefeated,
+        )
     }
     return GameAudioActions(
-        onConnectionDefeat = { key -> music.announceConnectionDefeat(key = key, enabled = isMusicEnabled) },
+        onConnectionDefeat = music::announceConnectionDefeat,
         onWrongGuess = music::wrongGuess,
     )
 }
+
+private fun MultiplayerViewModel.currentDefeatKey(): String? =
+    multiplayerDefeatCueKey(state.value.match, state.value.isConnectionDefeat, lobby.value.selfId)
 
 internal data class GameAudioActions(val onConnectionDefeat: (String) -> Unit, val onWrongGuess: () -> Unit)
 

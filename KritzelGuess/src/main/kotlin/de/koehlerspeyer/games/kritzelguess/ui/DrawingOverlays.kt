@@ -72,7 +72,8 @@ internal fun rememberWrongGuessFlash(state: GameState): Boolean {
         isVisible = false
         if (state.phase == GamePhase.Drawing && state.guessAttempts > announcedAttempt) {
             announcedAttempt = state.guessAttempts
-            if (state.guessHistory.isNotEmpty()) {
+            // A restored drawing waits paused for Resume; its earlier guesses are not announced again.
+            if (state.guessHistory.isNotEmpty() && !state.isPaused) {
                 wrongGuessSound()
                 isVisible = true
                 delay(WRONG_GUESS_FLASH_MS)

@@ -43,7 +43,7 @@ services and radio availability at runtime. Hardware used only by multiplayer is
 optional in the manifest, preserving installation for single-device play.
 The app's current Android 12 minimum remains a separate compatibility constraint.
 
-Multiplayer audio uses one shared source for background music: only the host plays the round loop. Success and failure cues remain local on every device, including a one-time connection-defeat cue. Each device's music preference still applies; single-player behavior is unchanged.
+Multiplayer audio uses one shared source for background music: only the host plays the round loop. Success and failure cues remain local on every device, including a one-time connection-defeat cue. Each device's music setting mutes only its loops; the cues always play. Single-player behavior is unchanged.
 
 ## 2. Entry point and automatic lobby
 

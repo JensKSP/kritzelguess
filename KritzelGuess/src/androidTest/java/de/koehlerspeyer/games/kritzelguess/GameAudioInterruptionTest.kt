@@ -5,6 +5,7 @@
  */
 package de.koehlerspeyer.games.kritzelguess
 
+import android.Manifest
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
@@ -12,6 +13,7 @@ import android.os.SystemClock
 import androidx.activity.compose.setContent
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
+import androidx.test.platform.app.InstrumentationRegistry
 import de.koehlerspeyer.games.kritzelguess.game.AppRoute
 import de.koehlerspeyer.games.kritzelguess.game.GamePhase
 import de.koehlerspeyer.games.kritzelguess.game.GameState
@@ -86,13 +88,82 @@ class GameAudioInterruptionTest {
                             outcome = RoundOutcome.RECOGNIZED,
                         )
                     music.update(drawing.copy(phase = GamePhase.Recognized, roundResults = listOf(result)), true)
-                    music.announceConnectionDefeat("background-loss", true)
+                    music.announceConnectionDefeat("background-loss")
                     music.wrongGuess()
+                    assertEquals(0L, music.wrongGuessStartCount)
                     assertNull(music.currentCueResource)
                     assertEquals(0L, music.cueStartCount)
                     music.setForeground(true)
                     assertEquals(0L, music.cueStartCount)
                 }
+        }
+    }
+
+    @Test
+    fun mutedPauseReleasesFocus() {
+        compose.runOnIdle {
+            val focus = TestFocus().apply { isGranted = true }
+            var change: (FocusChange) -> Unit = {}
+            GameMusicController(compose.activity) { callback ->
+                    change = callback
+                    focus
+                }
+                .use { music ->
+                    val menu = GameState(isPaused = false)
+                    music.update(menu, enabled = true)
+                    assertEquals(R.raw.menu_music, music.currentLoopResource)
+                    focus.isPaused = true
+                    change(FocusChange.PAUSED)
+                    music.update(menu, enabled = false)
+                    val abandoned = focus.abandoned
+                    focus.isPaused = false
+                    change(FocusChange.RESUMED)
+                    assertNull(music.currentLoopResource)
+                    assertEquals(abandoned + 1, focus.abandoned)
+                }
+        }
+    }
+
+    @Test
+    fun callStopsGameSounds() {
+        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+        val manager = compose.activity.getSystemService(AudioManager::class.java)
+        val result =
+            RoundResult(target = "cat", elapsedMilliseconds = 4_000, points = 900, outcome = RoundOutcome.RECOGNIZED)
+        val drawing = GameState(route = AppRoute.Game, phase = GamePhase.Drawing, isPaused = false)
+        val recognized = drawing.copy(phase = GamePhase.Recognized, roundResults = listOf(result))
+        val focus = TestFocus().apply { isGranted = true }
+        var music: GameMusicController? = null
+        // The app does not ask for this permission; the test borrows it to start a call-like audio mode.
+        automation.adoptShellPermissionIdentity(Manifest.permission.MODIFY_AUDIO_SETTINGS)
+        try {
+            compose.runOnIdle {
+                @Suppress("MissingUseCall") val controller = GameMusicController(compose.activity) { focus }
+                music = controller
+                controller.update(drawing, enabled = false)
+                controller.update(recognized, enabled = false)
+                assertEquals(R.raw.round_success, controller.currentCueResource)
+                manager.mode = AudioManager.MODE_IN_COMMUNICATION
+            }
+            compose.waitUntil(5_000) { music?.currentCueResource == null }
+            compose.runOnIdle {
+                val controller = requireNotNull(music)
+                controller.wrongGuess()
+                assertEquals(0L, controller.wrongGuessStartCount)
+                // A call app that takes no focus leaves the loop playing. The round's end then frees that focus.
+                controller.update(drawing, enabled = true)
+                assertEquals(R.raw.gameplay_music, controller.currentLoopResource)
+                val abandoned = focus.abandoned
+                controller.update(recognized.copy(roundResults = listOf(result, result)), enabled = true)
+                assertNull(controller.currentCueResource)
+                assertEquals(abandoned + 1, focus.abandoned)
+            }
+        } finally {
+            compose.runOnIdle {
+                manager.mode = AudioManager.MODE_NORMAL
+                music?.close()
+            }
+            automation.dropShellPermissionIdentity()
         }
     }
 
@@ -126,15 +197,18 @@ class GameAudioInterruptionTest {
                 assertEquals(AudioManager.AUDIOFOCUS_REQUEST_GRANTED, manager.requestAudioFocus(interruption))
             }
             compose.waitUntil(5_000) { music?.currentLoopResource == null }
-            // Exercise the scheduled beep cleanup while the transient interruption still owns focus.
+            // A beep from before the interruption must not change focus after it ends.
             if (isBeepPending) compose.waitUntil(5_000) { SystemClock.elapsedRealtime() >= cleanupAfter }
             compose.runOnIdle {
                 val controller = requireNotNull(music)
                 controller.update(drawing.copy(elapsedMilliseconds = 1_000), enabled = true)
                 assertNull(controller.currentLoopResource)
                 assertFalse(controller.isLoopPlaying)
-                controller.announceConnectionDefeat("during-call", enabled = true)
+                controller.announceConnectionDefeat("during-call")
                 assertNull(controller.currentCueResource)
+                val beeps = controller.wrongGuessStartCount
+                controller.wrongGuess()
+                assertEquals(beeps, controller.wrongGuessStartCount)
                 controller.update(drawing.copy(elapsedMilliseconds = 2_000), enabled = true)
                 manager.abandonAudioFocusRequest(interruption)
             }
@@ -198,7 +272,7 @@ private class TestFocus : AudioFocusOwner {
     var isGranted = false
     var abandoned = 0
 
-    override val isPaused = false
+    override var isPaused = false
 
     override fun acquire() = isGranted
 

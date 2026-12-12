@@ -58,7 +58,7 @@ internal fun MultiplayerRoute(
             isConnectionDefeat = state.isConnectionDefeat,
             sessionId = lobby.selfId,
         )
-    LaunchedEffect(defeatKey) { defeatKey?.let(onConnectionDefeat) }
+    ConnectionDefeatEffect(defeatKey, onConnectionDefeat)
     val leaveConfirmation = rememberSaveable { mutableStateOf(false) }
     val leave =
         rememberMultiplayerLeaveAction(
@@ -233,3 +233,15 @@ private fun Context.tryOpenSettings(action: String): Boolean =
 
 private fun isMultiplayerDefeated(lobby: MultiplayerLobbyState, state: MultiplayerUiState): Boolean =
     state.match?.isFinalOutcomeCommitted != true && (lobby.isDefeated || state.isConnectionDefeat)
+
+/** Announces each defeat once. The saved key keeps an Activity recreation from announcing it again. */
+@Composable
+internal fun ConnectionDefeatEffect(defeatKey: String?, onConnectionDefeat: (String) -> Unit) {
+    var announced by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(defeatKey) {
+        if (defeatKey != null && defeatKey != announced) {
+            announced = defeatKey
+            onConnectionDefeat(defeatKey)
+        }
+    }
+}
