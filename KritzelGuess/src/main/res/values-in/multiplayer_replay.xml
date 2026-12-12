@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="multiplayer_replay_title">Tayangan ulang</string>
+    <string name="multiplayer_replay_pause">Jeda</string>
+    <string name="multiplayer_replay_play">Putar</string>
+    <string name="multiplayer_replay_restart">Putar dari awal</string>
+    <string name="multiplayer_replay_canvas">Tayangan cepat proses menggambar</string>
+    <string name="multiplayer_replay_expand">Buka gambar karya %1$s</string>
+    <string name="multiplayer_replay_loading">Memuat…</string>
+    <string name="multiplayer_replay_unavailable">Gambar tidak tersedia</string>
+    <string name="multiplayer_replay_incomplete">Belum lengkap</string>
+    <string name="multiplayer_replay_recognized">Dikenali</string>
+    <string name="multiplayer_replay_not_recognized">Tidak dikenali</string>
+    <string name="multiplayer_replay_empty">Belum ada gambar</string>
+</resources>

@@ -15,7 +15,7 @@ Use the wording currently shown by Play Console; do not guess an age rating.
 | Price | Free; owner confirmed 2026-12-09 |
 | Countries | Broad availability with reviewed exclusions; no final country selection; see `legal/release-review.md` |
 | Support email | anliegen.jk@koehler-speyer.de |
-| Privacy policy URL | Pending public hosting of `privacy/index.html` |
+| Privacy policy URL | [Public KritzelGuess privacy policy](https://koehler-speyer.de/fredsgames/kritzelguess/privacy/) |
 | Advertising | No ads; no advertising SDK or advertising ID permission |
 | App access | All functionality available without credentials or membership |
 | Login/account creation | None; player nicknames are local game labels, not accounts |
@@ -63,7 +63,7 @@ unsupported Data safety or Families declarations.
 
 ## Target audience and content rating
 
-**Owner intends ages 4 and older, including children** (2026-12-09). This is a target audience decision, not an awarded content rating. Map the intended audience to Console age bands after verifying suitability, including the ages-5-and-under band. Do not select every age group merely because the game is broadly accessible. Prompts are available in nine languages and the
+**Owner intends ages 4 and older, including children** (2026-12-09). This is a target audience decision, not an awarded content rating. Map the intended audience to Console age bands after verifying suitability, including the ages-5-and-under band. Do not select every age group merely because the game is broadly accessible. Prompts are available in eleven languages and the
 game requires reading and timed drawing. If children are included, review the
 [Families requirements](https://support.google.com/googleplay/android-developer/answer/9893335).
 The app has no ads or public social messaging. Optional local multiplayer shares
@@ -134,6 +134,6 @@ Dein-Impressum, Stettiner Str. 41, 35410 Hungen; email
 anliegen.jk@koehler-speyer.de. See the [German imprint draft](legal/imprint-de.html).
 Use accurate identity-verification details as required by Google; these public
 provider details have not been submitted to or verified by Google through this
-preparation. Hosting/domain is still open.
+preparation.
 
 A suspended local game saves its drawing, recognition history, results and remaining time in private `local-game.gz` until End Game. This checkpoint is excluded from backup and is not sent to the developer.

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="multiplayer_replay_title">Reprises</string>
+    <string name="multiplayer_replay_pause">Pausar</string>
+    <string name="multiplayer_replay_play">Reproduzir</string>
+    <string name="multiplayer_replay_restart">Rever do início</string>
+    <string name="multiplayer_replay_canvas">Reprodução acelerada do desenho</string>
+    <string name="multiplayer_replay_expand">Abrir desenho de %1$s</string>
+    <string name="multiplayer_replay_loading">Carregando…</string>
+    <string name="multiplayer_replay_unavailable">Desenho indisponível</string>
+    <string name="multiplayer_replay_incomplete">Incompleto</string>
+    <string name="multiplayer_replay_recognized">Reconhecido</string>
+    <string name="multiplayer_replay_not_recognized">Não reconhecido</string>
+    <string name="multiplayer_replay_empty">Nada desenhado</string>
+</resources>

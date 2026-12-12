@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT
+See LICENSE in the project root for the full license text.
+-->
+<resources>
+    <string name="privacy_title">Kebijakan privasi</string>
+    <string name="privacy_online">Kebijakan terbaru di situs web</string>
+    <string name="privacy_browser_unavailable">Browser tidak dapat dibuka.</string>
+</resources>

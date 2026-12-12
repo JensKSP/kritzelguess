@@ -8,29 +8,30 @@ worksheet. It does not publish the app, create a Google account or submit declar
 | File/folder | Use |
 | --- | --- |
 | `listing/en-US/` | Default title, short/full descriptions and release notes |
-| `listing/de-DE/` | German store translation; the app itself offers nine languages |
+| `listing/de-DE/` | German store translation; the app itself offers eleven languages |
 | `graphics/icon-512.png` | 512 × 512 RGBA Play icon derived from the app's vector |
 | `graphics/feature-1024x500.png` | 1024 × 500 RGB feature graphic |
 | `graphics/*.svg` | Editable vector sources for the exported artwork |
 | `screenshots/phone/` | Real English app screenshots for the phone listing |
 | `screenshots/tablet/` | Real English app screenshots for the tablet listing |
 | `screenshots/tablet-portrait/` | Additional English tablet screenshots in portrait |
-| `privacy/index.html` | Current in-app processing notice; final legal/SDK review pending |
+| `privacy/index.html` | Link to the public KritzelGuess privacy policy |
 | `privacy/draft-de.html` and `privacy/review.md` | German review draft and EU/German publication gates |
 | `legal/` | Provider imprint draft, English/German liability drafts and country review |
 | `console-declarations.md` | Evidence-based draft Console answers and pending owner decisions |
 | `testing-plan.md` | Closed-test setup, unsent invitation draft and test scenarios |
 | `validation.md` | Recorded local validation and remaining external checks |
 
-The in-app policy is in Android string resources. `tools/build_store_assets.py`
-generates the HTML policy from that same text, keeping both versions consistent.
-The page has no external scripts, fonts, analytics or cookies. A hosting provider
-may maintain access logs; choose and disclose hosting practices before publishing.
-The owner-supplied publication address and contact email are recorded in the
-[German imprint draft](legal/imprint-de.html). The intended child audience, Nearby
-diagnostics, provider disclosures and legal bases remain under review. Finalize
-the [privacy review](privacy/review.md) before publishing a policy URL or submitting
-the app.
+Fred's Games maintains the [KritzelGuess privacy policy](https://koehler-speyer.de/fredsgames/kritzelguess/privacy/).
+Online release builds import each published policy and its displayed date into the APK or AAB.
+About shows this snapshot offline and offers a button for the current website. A language
+whose page returns HTTP 404 keeps its last bundled translation and links to the default page.
+Debug builds and Gradle builds with `--offline` use the snapshots checked into the app.
+
+Edit the policy in the Fred's Games website project. To refresh the checked-in snapshots,
+run `python3 tools/sync_privacy_policy.py` after publication. Review and commit the generated
+`privacy_snapshot.xml` files together.
+The [privacy review](privacy/review.md) records the release review history.
 
 The [liability and country review](legal/release-review.md) records the private,
 free OSS context, mandatory legal limits and country exclusions still to assess.
@@ -92,12 +93,7 @@ the final protobuf manifest and bundle configuration, rather than only source XM
 
 1. Register and verify your Play Console developer account and Android device.
 2. Complete the privacy, liability and country reviews; confirm the explicit country selection and identity/trader disclosures.
-3. Complete the privacy review and host the approved policy publicly over HTTPS,
-   without sign-in or geographic restrictions. Deploy the finalized imprint and
-   its linked legal notices at the policy's linked paths: the current layout uses
-   `privacy/index.html` and `legal/imprint-de.html` under the same hosting root.
-   Verify the policy and every legal-page link from an incognito browser.
-   Add the exact approved policy URL in Console.
+3. Verify the [public policy](https://koehler-speyer.de/fredsgames/kritzelguess/privacy/) and its legal links in a browser and enter the policy URL in Play Console.
 4. Create KritzelGuess as a game, default language English, package `de.koehlerspeyer.games.kritzelguess`.
 5. Add the listing text, icon, feature graphic, screenshots and support email.
 6. Complete the app-content forms using `console-declarations.md`, reviewing each answer.

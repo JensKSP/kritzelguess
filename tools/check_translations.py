@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RES = ROOT / "KritzelGuess/src/main/res"
 LOCALES = {"en": "values", "de": "values-de", "es": "values-es", "fr": "values-fr",
            "ja": "values-ja", "zh-Hans": "values-zh", "ko": "values-ko", "fil": "values-fil",
-           "sv": "values-sv"}
+           "sv": "values-sv", "pt-BR": "values-pt-rBR", "id": "values-in"}
 FORMAT = re.compile(r"%(?:(\d+)\$)?[-#+ 0,(<]*\d*(?:\.\d+)?([tT][a-zA-Z]|[a-zA-Z%])")
 
 
@@ -54,6 +54,8 @@ def arguments(text):
 def check():
     declared = {e.attrib["{http://schemas.android.com/apk/res/android}name"]
                 for e in ET.parse(RES / "xml/locales_config.xml").getroot()}
+    # Match the BCP 47 tag exposed by Android for its legacy Indonesian resource code.
+    declared = {"id" if tag == "in" else tag for tag in declared}
     selectable = ET.parse(RES / "values/languages.xml").find(".//string-array[@name='supported_language_tags']")
     if declared != set(LOCALES) or {e.text for e in selectable} != declared:
         raise ValueError("Locale declarations, language selector and checked locales must agree")

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mp_preparation_timeout">A preparação está demorando demais.</string>
+    <string name="mp_recovery_restart">A conexão mudou. Reiniciando a rodada.</string>
+</resources>

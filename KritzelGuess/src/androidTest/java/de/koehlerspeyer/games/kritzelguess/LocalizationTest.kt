@@ -12,7 +12,6 @@ import android.os.LocaleList
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -52,6 +51,8 @@ class LocalizationTest {
                 Triple(first = "ko", second = "플레이", third = "고양이"),
                 Triple(first = "fil", second = "Maglaro", third = "Pusa"),
                 Triple(first = "sv", second = "Spela", third = "Katt"),
+                Triple(first = "pt-BR", second = "Jogar", third = "Gato"),
+                Triple(first = "id", second = "Main", third = "Kucing"),
             )
         val canonicalNames = context.resources.getStringArray(R.array.doodle_ids)
         val canonicalIds = canonicalNames.toSet()
@@ -98,11 +99,15 @@ class LocalizationTest {
     @Test
     fun languagePickerPersists() {
         originalLanguage = AppLanguage.selected(compose.activity)
-        val target = if (originalLanguage == "de") "en" else "de"
-        val expected = if (target == "de") "Spielen" else "Play"
-        compose.onNodeWithText(compose.activity.getString(R.string.options)).performClick()
+        val languages = listOf("pt-BR" to "Jogar", "id" to "Main")
+        val targets = if (originalLanguage == "pt-BR") languages.asReversed() else languages
+        compose.onNodeWithTag("options_button").performClick()
+        targets.forEach { (tag, play) -> selectAndVerify(target = tag, expected = play) }
+    }
+
+    private fun selectAndVerify(target: String, expected: String) {
         compose.onNodeWithTag("language_setting").performScrollTo().performClick()
-        compose.onNodeWithTag("language_$target").performClick()
+        compose.onNodeWithTag("language_$target").performScrollTo().performClick()
         compose.waitUntil(10_000) {
             AppLanguage.selected(compose.activity) == target && compose.activity.getString(R.string.play) == expected
         }

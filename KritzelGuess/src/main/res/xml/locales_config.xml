@@ -9,4 +9,7 @@
     <locale android:name="ko" />
     <locale android:name="fil" />
     <locale android:name="sv" />
+    <locale android:name="pt-BR" />
+    <!-- Android resources use the legacy Indonesian code. Locale.toLanguageTag() returns id. -->
+    <locale android:name="in" />
 </locale-config>

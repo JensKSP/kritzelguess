@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="creation_tools_title">Alat pembuatan</string>
+    <string name="creation_tools_notice">Permainan ini beserta halamannya dibuat menggunakan OpenAI Codex dan Anthropic Claude.</string>
+</resources>
