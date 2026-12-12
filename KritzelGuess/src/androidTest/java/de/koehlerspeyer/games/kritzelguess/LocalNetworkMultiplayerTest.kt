@@ -14,7 +14,6 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import de.koehlerspeyer.games.kritzelguess.drawing.DrawingReplayEventType
@@ -108,10 +107,7 @@ class LocalNetworkMultiplayerTest {
         compose.waitForIdle()
         journal.publish("opening")
         // The lobby opens under the profile name, which stays fixed for the whole session.
-        click("profile_button")
-        replace(tag = "profile_name", value = config.name())
-        // The dialog pins its buttons below the scrolling body.
-        click("profile_save", scroll = false)
+        compose.editProfile(config.name())
         click("play_together")
         compose.waitForIdle()
         await("automatic lobby", LOBBY_TIMEOUT_MS) {
@@ -352,10 +348,6 @@ class LocalNetworkMultiplayerTest {
         val node = compose.onNodeWithTag(tag)
         if (scroll) node.performScrollTo()
         node.performClick()
-    }
-
-    private fun replace(tag: String, value: String) {
-        compose.onNodeWithTag(tag).performScrollTo().performTextReplacement(value)
     }
 
     private fun clickText(text: String) {

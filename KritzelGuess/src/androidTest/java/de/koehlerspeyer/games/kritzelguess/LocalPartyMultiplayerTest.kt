@@ -15,7 +15,6 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import de.koehlerspeyer.games.kritzelguess.game.GameFormat
@@ -98,10 +97,7 @@ class LocalPartyMultiplayerTest {
         }
         compose.activity.useTestAgeChecker()
         // The lobby opens under the profile name, which stays fixed for the whole session.
-        click("profile_button")
-        replace(tag = "profile_name", value = config.name())
-        // The dialog pins its buttons below the scrolling body.
-        click("profile_save", scroll = false)
+        compose.editProfile(config.name())
         click("play_together")
         compose.waitForIdle()
         controller = ViewModelProvider(compose.activity).get("nearby-multiplayer", MultiplayerViewModel::class.java)
@@ -267,10 +263,6 @@ class LocalPartyMultiplayerTest {
         val node = compose.onNodeWithTag(tag)
         if (scroll) node.performScrollTo()
         node.performClick()
-    }
-
-    private fun replace(tag: String, value: String) {
-        compose.onNodeWithTag(tag).performScrollTo().performTextReplacement(value)
     }
 
     private fun awaitFinalResultsUi() {

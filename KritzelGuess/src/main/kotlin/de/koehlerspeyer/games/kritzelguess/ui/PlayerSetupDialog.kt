@@ -115,7 +115,7 @@ private fun PlayerOneRow(profile: PlayerProfile) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        PlayerAvatar(name = name, seat = 0, symbol = profile.symbol, status = null, size = 40.dp)
+        SymbolAvatar(name = name, seat = 0, symbol = profile.symbol, status = null, size = 40.dp)
         Text(
             text = stringResource(R.string.mp_you_name, name),
             modifier = Modifier.weight(1f),

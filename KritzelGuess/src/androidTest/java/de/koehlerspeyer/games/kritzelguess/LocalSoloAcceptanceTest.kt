@@ -20,7 +20,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
-import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import de.koehlerspeyer.games.kritzelguess.data.HighScoreEntry
@@ -137,9 +136,7 @@ class LocalSoloAcceptanceTest {
 
     private fun startGame() {
         // The solo player is Player 1, named by the profile on Home.
-        click("profile_button", scroll = true)
-        compose.onNodeWithTag("profile_name").performTextReplacement(config.playerName)
-        click("profile_save")
+        compose.editProfile(config.playerName)
         awaitEnabled("play")
         click("play", scroll = true)
         // All you can draw is solo and starts at once; Points challenge asks who else plays.

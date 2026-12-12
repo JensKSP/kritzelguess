@@ -5,10 +5,12 @@
  */
 package de.koehlerspeyer.games.kritzelguess
 
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -23,6 +25,7 @@ import de.koehlerspeyer.games.kritzelguess.game.AppRoute
 import de.koehlerspeyer.games.kritzelguess.game.GameFormat
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
 import de.koehlerspeyer.games.kritzelguess.multiplayer.PlayerSymbol
+import de.koehlerspeyer.games.kritzelguess.ui.symbolLabel
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -97,6 +100,23 @@ class ProfileSetupTest {
         compose.onNodeWithTag("profile_save").performClick()
         compose.onNodeWithTag("profile_button").performScrollTo().assertTextContains("Ben")
         assertEquals(PlayerProfile("Ben", PlayerSymbol.HEART), repository().profile())
+    }
+
+    @Test
+    fun otherWindowsRestartTheEdit() {
+        compose.runOnIdle { repository().saveProfile(PlayerProfile("Mia", PlayerSymbol.TREE)) }
+        compose.activityRule.scenario.recreate()
+        val tree = compose.activity.getString(symbolLabel(PlayerSymbol.TREE))
+        // TalkBack hears the symbol beside the name.
+        compose.onNodeWithTag("profile_button").performScrollTo().assert(hasContentDescription(tree)).performClick()
+        compose.onNodeWithTag("symbol_heart").performScrollTo().performClick()
+        // Another window renames the player while this one still edits the old profile.
+        compose.runOnIdle { repository().saveProfile(PlayerProfile("Ben", PlayerSymbol.TREE)) }
+        compose.onNodeWithTag("profile_name").assertTextContains("Ben")
+        compose.onNodeWithTag("symbol_tree").performScrollTo().assertIsSelected()
+        compose.onNodeWithTag("symbol_stag").performScrollTo().performClick()
+        compose.onNodeWithTag("profile_save").performClick()
+        assertEquals(PlayerProfile("Ben", PlayerSymbol.STAG), repository().profile())
     }
 
     @Test

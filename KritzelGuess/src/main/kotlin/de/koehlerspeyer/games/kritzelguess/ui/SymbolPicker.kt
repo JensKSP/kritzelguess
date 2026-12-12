@@ -8,6 +8,7 @@ package de.koehlerspeyer.games.kritzelguess.ui
 import androidx.annotation.StringRes
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,6 +31,7 @@ import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.multiplayer.PlayerSymbol
@@ -93,6 +95,15 @@ private fun SymbolOption(
             maxLines = SYMBOL_LABEL_LINES,
             overflow = TextOverflow.Ellipsis,
         )
+    }
+}
+
+/** A [PlayerAvatar] that TalkBack reads as its symbol, not as the drawn initial of the name shown beside it. */
+@Composable
+internal fun SymbolAvatar(name: String, seat: Int, symbol: PlayerSymbol, status: SeatStatus?, size: Dp) {
+    val label = symbolName(symbol)
+    Box(Modifier.clearAndSetSemantics { contentDescription = label }) {
+        PlayerAvatar(name = name, seat = seat, symbol = symbol, status = status, size = size)
     }
 }
 

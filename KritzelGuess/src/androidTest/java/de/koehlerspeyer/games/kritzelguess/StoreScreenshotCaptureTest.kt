@@ -22,7 +22,6 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.espresso.Espresso.closeSoftKeyboard
 import androidx.test.platform.app.InstrumentationRegistry
@@ -108,11 +107,7 @@ class StoreScreenshotCaptureTest {
     // The artist plays as Player 1, so their name and symbol are the profile, set on Home like a player would.
     private fun prepareProfile(scene: CaptureScene) {
         PlayerRepository(compose.activity).save(PlayerSetup(count = MAX_PLAYERS, guests = scene.guests))
-        click("profile_button", scroll = true)
-        compose.onNodeWithTag("profile_name").performTextReplacement(scene.artist)
-        closeSoftKeyboard()
-        click("symbol_${scene.symbol.name.lowercase()}", scroll = true)
-        click("profile_save")
+        compose.editProfile(name = scene.artist, symbol = scene.symbol)
     }
 
     // Without a scene, Player 1 keeps the screenshot language's default name, like a player who never changed it.

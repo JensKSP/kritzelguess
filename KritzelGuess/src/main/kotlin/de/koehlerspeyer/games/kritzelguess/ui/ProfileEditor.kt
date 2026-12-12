@@ -95,9 +95,11 @@ internal class ProfileDraft(initialName: String, initialSymbol: PlayerSymbol) {
     }
 }
 
+// A profile saved in another window restarts the draft, so saving here never brings back a name or symbol
+// that was already replaced there.
 @Composable
 internal fun rememberProfileDraft(initial: PlayerProfile): ProfileDraft =
-    rememberSaveable(saver = ProfileDraft.Saver) { ProfileDraft(initial.name, initial.symbol) }
+    rememberSaveable(initial, saver = ProfileDraft.Saver) { ProfileDraft(initial.name, initial.symbol) }
 
 /** The name field and the symbol grid, shared by the first-start page and the edit dialog. */
 @Composable

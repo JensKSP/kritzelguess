@@ -77,7 +77,7 @@ internal fun HomeProfileButton(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        PlayerAvatar(name = name, seat = 0, symbol = profile.symbol, status = null, size = 40.dp)
+        SymbolAvatar(name = name, seat = 0, symbol = profile.symbol, status = null, size = 40.dp)
         // The pencil follows the name, so it never reads as part of a button beside the row.
         Text(
             text = name,
