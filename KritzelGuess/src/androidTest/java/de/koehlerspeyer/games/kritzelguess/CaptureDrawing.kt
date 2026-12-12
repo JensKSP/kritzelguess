@@ -57,7 +57,12 @@ private fun missedInk(source: Stroke, delivered: Stroke): Float {
 }
 
 /** Only the media test package reads authored ink. The normal app has no prompt or playback interface. */
-internal class CaptureDrawing(val target: String, val drawing: DrawingSnapshot, val sha256: String) {
+internal class CaptureDrawing(
+    val target: String,
+    val drawing: DrawingSnapshot,
+    val sha256: String,
+    val scene: CaptureScene,
+) {
     fun createGame(activity: MainActivity, initial: GameViewModel): GameViewModel {
         val mode =
             GameMode.entries
@@ -76,6 +81,7 @@ internal class CaptureDrawing(val target: String, val drawing: DrawingSnapshot, 
         val container = AppContainer(activity.applicationContext, config)
         return ViewModelProvider(activity, container.viewModelFactory)["capture", GameViewModel::class.java].apply {
             setGameMode(mode)
+            setRoundDuration(scene.roundSeconds * 1000L)
         }
     }
 
@@ -101,7 +107,10 @@ internal class CaptureDrawing(val target: String, val drawing: DrawingSnapshot, 
             require(source.length() in 1..512_000)
             val bytes = source.readBytes()
             val sha = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
-            return CaptureDrawing(target, parse(JSONObject(bytes.decodeToString()), target, brushWidth), sha)
+            val settings = File(context.filesDir, "scene.json")
+            require(settings.length() in 1..8192)
+            val scene = CaptureScene(JSONObject(settings.readText()))
+            return CaptureDrawing(target, parse(JSONObject(bytes.decodeToString()), target, brushWidth), sha, scene)
         }
 
         fun parse(source: JSONObject, target: String, brushWidth: Float): DrawingSnapshot {

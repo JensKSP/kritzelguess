@@ -10,7 +10,10 @@ import android.graphics.Bitmap
 import android.os.SystemClock
 import android.view.WindowManager
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -22,8 +25,10 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.espresso.Espresso.closeSoftKeyboard
 import androidx.test.platform.app.InstrumentationRegistry
+import de.koehlerspeyer.games.kritzelguess.data.PlayerRepository
 import de.koehlerspeyer.games.kritzelguess.game.GamePhase
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
+import de.koehlerspeyer.games.kritzelguess.game.PlayerSetup
 import java.io.File
 import org.json.JSONArray
 import org.json.JSONObject
@@ -66,17 +71,7 @@ class StoreScreenshotCaptureTest {
         compose.waitUntil(LOAD_TIMEOUT_MS) { !game.state.value.isLoading }
         assertFalse(game.state.value.isDemo)
         capture("01-home")
-        click("play", scroll = true)
-        click("player_count_4")
-        if (sketch != null) {
-            listOf("Alex", "Mia", "Sam", "Leo").forEachIndexed { index, name ->
-                compose.onNodeWithTag("player_name_$index").performScrollTo().performTextReplacement(name)
-            }
-            closeSoftKeyboard()
-        }
-        capture("02-pass-and-play")
-        click("player_count_1", scroll = true)
-        click("confirm_players")
+        preparePlayers(sketch?.scene)
         val target = if (sketch == null) captureDrawingRound(game) else captureSketch(game, sketch)
         captureRecognition(game)
         sketch?.recorderCue("video-end")
@@ -87,6 +82,9 @@ class StoreScreenshotCaptureTest {
                 .put("target", target)
                 .put("language", compose.activity.resources.configuration.locales[0].language)
                 .put("drawingSha256", sketch?.sha256)
+                .put("scene", sketch?.scene?.report())
+                .put("difficulty", result.model.name)
+                .put("activeNames", JSONArray(game.state.value.players))
                 .put("guesses", JSONArray(result.guessHistory.map { it.label }))
                 .put("model", "ViTamin-S")
                 .put("versionName", BuildConfig.VERSION_NAME)
@@ -96,22 +94,59 @@ class StoreScreenshotCaptureTest {
                 .put("package", instrumentation.targetContext.packageName)
                 .put("drawingPlacement", drawingPlacement())
                 .put("drawingCapture", drawingCapture)
-        File(directory(), "capture.json").writeText(metadata.toString(2) + "\n")
         instrumentation.runOnMainSync { game.home() }
-        captureOtherModes(if (sketch == null) "Player 1" else "Alex")
+        captureOtherModes(sketch?.scene)
+        File(directory(), "capture.json").writeText(metadata.toString(2) + "\n")
     }
 
-    private fun captureOtherModes(nickname: String) {
+    private fun preparePlayers(scene: CaptureScene?) {
+        if (scene != null) {
+            val players = PlayerRepository(compose.activity)
+            players.save(PlayerSetup(count = scene.names.size, names = scene.names))
+            players.saveNearbySymbol(scene.symbol.name)
+        }
+        click("play", scroll = true)
+        click("player_count_4")
+        scene?.names?.forEachIndexed { index, name ->
+            compose.onNodeWithTag("player_name_$index").assert(hasText(name))
+        }
+        capture("02-pass-and-play")
+        click("player_count_${scene?.playerCount ?: 1}", scroll = true)
+        scene?.activeNames?.forEachIndexed { index, name ->
+            if (name != scene.names[index]) {
+                compose.onNodeWithTag("player_name_$index").performScrollTo().performTextReplacement(name)
+            }
+        }
+        closeSoftKeyboard()
+        click("confirm_players")
+    }
+
+    private fun captureOtherModes(scene: CaptureScene?) {
         text(R.string.all_you_can_draw)
         capture("05-all-you-can-draw")
         click("play_together", scroll = true)
         compose.waitUntil(LOAD_TIMEOUT_MS) {
             compose.onAllNodesWithTag("multiplayer_nickname").fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onNodeWithTag("multiplayer_nickname").performTextReplacement(nickname)
+        val nickname = compose.onNodeWithTag("multiplayer_nickname")
+        if (scene == null) {
+            nickname.performTextReplacement("Player 1")
+        } else {
+            compose.waitUntil(LOAD_TIMEOUT_MS) {
+                compose
+                    .onAllNodes(hasTestTag("multiplayer_nickname") and hasText(scene.artist))
+                    .fetchSemanticsNodes()
+                    .isNotEmpty()
+            }
+        }
         closeSoftKeyboard()
-        compose.onNodeWithTag("multiplayer_nickname").performScrollTo()
+        nickname.performScrollTo()
         capture("06-nearby-lobby")
+        if (scene != null) {
+            click("multiplayer_symbol_change", scroll = true)
+            compose.onNodeWithTag("symbol_${scene.symbol.name.lowercase()}").assertIsSelected()
+            click("multiplayer_symbols_close")
+        }
         click("multiplayer_help")
         compose.onNodeWithTag("multiplayer_help_dialog").assertExists()
         click("multiplayer_help_close")
@@ -129,6 +164,11 @@ class StoreScreenshotCaptureTest {
     private fun captureSketch(game: GameViewModel, sketch: CaptureDrawing): String {
         compose.waitUntil(LOAD_TIMEOUT_MS) { game.state.value.isRoundStartEnabled }
         assertEquals(sketch.target, game.state.value.target)
+        assertEquals(sketch.scene.activeNames, game.state.value.players)
+        assertEquals(sketch.scene.roundSeconds * 1000L, game.state.value.roundDurationMs)
+        if (game.state.value.isMultiplayer) {
+            compose.onNodeWithTag("current_player").assert(hasText(sketch.scene.artist, substring = true))
+        }
         compose.waitForIdle()
         sketch.recorderCue("video-start")
         click("start_round")
@@ -136,7 +176,7 @@ class StoreScreenshotCaptureTest {
         compose.awaitDrawingPrompt()
         drawingPanels = panelBounds()
         // Leave a short thinking pause after the prompt, including on fast emulators.
-        compose.waitUntil(LOAD_TIMEOUT_MS) { game.state.value.elapsedMilliseconds >= 1950L }
+        compose.waitUntil(LOAD_TIMEOUT_MS) { game.state.value.elapsedMilliseconds >= sketch.scene.drawAtMs }
         var frames = 0
         var previousMs = 0L
         LocalReferenceTrace.draw(

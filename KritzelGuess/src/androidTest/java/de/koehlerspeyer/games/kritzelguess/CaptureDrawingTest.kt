@@ -12,6 +12,35 @@ import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class CaptureDrawingTest {
+    private val scene =
+        """{"players":[{"name":"Hans","symbol":"HAT"},{"name":"Maria","symbol":"EDELWEISS"},""" +
+            """{"name":"Alex","symbol":"PRETZEL"},{"name":"Mia","symbol":"HEART"}],""" +
+            """"artist":"Maria","playerCount":2,"roundSeconds":60,"drawAtMs":1950}"""
+
+    @Test
+    fun keepsRosterAndArtistSymbol() {
+        val take = CaptureScene(JSONObject(scene))
+        assertEquals(listOf("Hans", "Maria", "Alex", "Mia"), take.names)
+        assertEquals(listOf("Maria", "Hans"), take.activeNames)
+        assertEquals("EDELWEISS", take.symbol.name)
+        assertEquals(take.activeNames, CaptureScene(take.report()).activeNames)
+    }
+
+    @Test
+    fun rejectsInvalidScenes() {
+        listOf(
+                scene.replace("Hans", "mia"),
+                scene.replace("HAT", "HEART"),
+                scene.replace("HAT", "INVALID"),
+                scene.replace("Hans", " "),
+                scene.replace("60", "61"),
+                scene.replace("1950", "61000"),
+                scene.replace("Count\":2", "Count\":5"),
+                scene.replace("artist\":\"Maria", "artist\":\"Lee"),
+            )
+            .forEach { assertThrows(IllegalArgumentException::class.java) { CaptureScene(JSONObject(it)) } }
+    }
+
     @Test
     fun keepsAuthoredPaceAndPauses() {
         val drawing = CaptureDrawing.parse(source("[[1,2,0],[6,2,300],[11,2,400]],[[0,0,600],[1,1,700]]"), "cat", 24f)
