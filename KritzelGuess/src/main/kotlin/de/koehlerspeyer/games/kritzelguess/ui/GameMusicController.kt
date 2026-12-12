@@ -126,21 +126,17 @@ internal class GameMusicController(
     ) {
         val request =
             MusicRequest(state = state, isEnabled = enabled, isLoopAllowed = isLoopAllowed, sharedRound = sharedRound)
+        val isFirstUpdate = lastRequest == null
         lastRequest = request
         claimExclusiveOwnership()
-        val resultMarker = "${state.sessionId}:${state.roundResults.size}"
-        val hasNewResult = hasNewResult(state, resultMarker)
-
         val isPaused = state.isPaused || sharedRound?.isPaused == true
+        val hasNewResult = takeNewResult(state = state, isFirstUpdate = isFirstUpdate, isPaused = isPaused)
         if (isPaused || !isForeground) {
             desiredLoop = null
-            // The background consumes existing results; a reconnect pause defers a new cue until resume.
-            if (!isForeground) observedResult = resultMarker
             loopPosition?.let { resumeAt = it }
             stopAll()
             return
         }
-        observedResult = resultMarker
         val requestedLoop = loopFor(request)
         desiredLoop = requestedLoop
         if (state.route == AppRoute.Game && hasNewResult) {
@@ -161,9 +157,16 @@ internal class GameMusicController(
         }
     }
 
-    // Only the result of the round on screen is new. A restored or recreated later drawing does not replay it.
-    private fun hasNewResult(state: GameState, marker: String): Boolean =
-        state.isTerminal && state.roundResults.isNotEmpty() && marker != observedResult
+    private fun takeNewResult(state: GameState, isFirstUpdate: Boolean, isPaused: Boolean): Boolean {
+        val marker = "${state.sessionId}:${state.roundResults.size}"
+        // Only the result of the round on screen is new, and only a controller that saw it arrive plays it. A new
+        // controller, as after an Activity recreation, and a local pause, as for a restored game, consume existing
+        // results; so does the background. A reconnect pause defers a new cue until the shared round resumes.
+        val isNew = !isFirstUpdate && state.isTerminal && state.roundResults.isNotEmpty() && marker != observedResult
+        val isDeferred = isPaused && isForeground && state.isNetworkGame && !isFirstUpdate
+        if (!isDeferred) observedResult = marker
+        return isNew && !isPaused && isForeground
+    }
 
     private fun loopFor(request: MusicRequest): Int? {
         val scene =

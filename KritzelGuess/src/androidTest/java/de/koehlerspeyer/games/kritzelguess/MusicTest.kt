@@ -162,10 +162,12 @@ class MusicTest {
                         phase = MultiplayerMatchPhase.DRAWING,
                         pausedAtMs = 100,
                     )
+                val resumed = shared.copy(pausedAtMs = null)
+                val drawing = recognized.copy(phase = GamePhase.Drawing, roundResults = emptyList())
+                music.update(state = drawing, enabled = true, isLoopAllowed = false, sharedRound = resumed)
                 music.update(state = recognized, enabled = true, isLoopAllowed = false, sharedRound = shared)
                 assertNull(music.currentCueResource)
                 assertEquals(0L, music.cueStartCount)
-                val resumed = shared.copy(pausedAtMs = null)
                 music.update(state = recognized, enabled = true, isLoopAllowed = false, sharedRound = resumed)
                 assertEquals(R.raw.round_success, music.currentCueResource)
                 assertNull(music.currentLoopResource)
@@ -195,6 +197,8 @@ class MusicTest {
                         isNetworkGame = true,
                         roundResults = listOf(failure),
                     )
+                val drawing = failed.copy(phase = GamePhase.Drawing, roundResults = emptyList())
+                music.update(state = drawing, enabled = false, isLoopAllowed = false)
                 music.update(state = failed, enabled = false, isLoopAllowed = false)
                 assertEquals(R.raw.round_failure, music.currentCueResource)
                 music.update(state = failed, enabled = true, isLoopAllowed = false)
@@ -222,6 +226,10 @@ class MusicTest {
                         isPaused = false,
                         roundResults = listOf(success),
                     )
+                music.update(
+                    state = recognized.copy(phase = GamePhase.Drawing, roundResults = emptyList()),
+                    enabled = false,
+                )
                 music.update(state = recognized, enabled = false)
                 assertEquals(R.raw.round_success, music.currentCueResource)
                 music.update(state = recognized.copy(phase = GamePhase.WaitingToDraw), enabled = false)
@@ -231,26 +239,49 @@ class MusicTest {
     }
 
     @Test
-    fun restoredDrawingStaysQuiet() {
+    fun restoredGameStaysQuiet() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val success =
+            RoundResult(target = "cat", elapsedMilliseconds = 3000, points = 900, outcome = RoundOutcome.RECOGNIZED)
+        // A restored game arrives paused, after the app's first state, on a drawing or on a result screen.
+        listOf(GamePhase.Drawing, GamePhase.Recognized).forEach { phase ->
+            compose.runOnIdle {
+                GameMusicController(context).use { music ->
+                    music.update(state = GameState(isPaused = false), enabled = false)
+                    val restored =
+                        GameState(route = AppRoute.Game, phase = phase, isPaused = true, roundResults = listOf(success))
+                    music.update(state = restored, enabled = false)
+                    music.update(state = restored.copy(isPaused = false), enabled = false)
+                    assertNull(music.currentCueResource)
+                    assertEquals(0L, music.cueStartCount)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun recreatedOwnerStaysQuiet() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         compose.runOnIdle {
             GameMusicController(context).use { music ->
-                val success =
+                val failure =
                     RoundResult(
                         target = "cat",
-                        elapsedMilliseconds = 3000,
-                        points = 900,
-                        outcome = RoundOutcome.RECOGNIZED,
+                        elapsedMilliseconds = 30_000,
+                        points = 0,
+                        outcome = RoundOutcome.TIMED_OUT,
                     )
-                val restored =
+                // An eliminated player keeps the earlier result while watching later rounds.
+                val watching =
                     GameState(
                         route = AppRoute.Game,
-                        phase = GamePhase.Drawing,
-                        isPaused = true,
-                        roundResults = listOf(success),
+                        phase = GamePhase.TurnFailed,
+                        isPaused = false,
+                        isNetworkGame = true,
+                        roundResults = listOf(failure),
                     )
-                music.update(state = restored, enabled = false)
-                music.update(state = restored.copy(isPaused = false), enabled = false)
+                music.update(state = watching, enabled = false, isLoopAllowed = false)
+                music.update(state = watching, enabled = false, isLoopAllowed = false)
                 assertNull(music.currentCueResource)
                 assertEquals(0L, music.cueStartCount)
             }

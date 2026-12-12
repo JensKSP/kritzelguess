@@ -140,6 +140,7 @@ class GameAudioInterruptionTest {
             compose.runOnIdle {
                 @Suppress("MissingUseCall") val controller = GameMusicController(compose.activity) { focus }
                 music = controller
+                controller.update(drawing, enabled = false)
                 controller.update(recognized, enabled = false)
                 assertEquals(R.raw.round_success, controller.currentCueResource)
                 manager.mode = AudioManager.MODE_IN_COMMUNICATION
