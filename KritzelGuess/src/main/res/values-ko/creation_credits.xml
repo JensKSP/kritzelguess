@@ -2,4 +2,5 @@
 <resources>
     <string name="creation_tools_title">제작 도구</string>
     <string name="creation_tools_notice">이 게임과 웹페이지는 OpenAI Codex와 Anthropic Claude를 사용하여 제작되었습니다.</string>
+    <string name="about_made_with">Anthropic Claude와 OpenAI Codex로 디자인 및 개발</string>
 </resources>

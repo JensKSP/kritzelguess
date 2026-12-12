@@ -2,4 +2,5 @@
 <resources>
     <string name="creation_tools_title">创作工具</string>
     <string name="creation_tools_notice">本游戏及其网页使用OpenAI Codex和Anthropic Claude创作。</string>
+    <string name="about_made_with">使用 Anthropic Claude 和 OpenAI Codex 设计和开发</string>
 </resources>

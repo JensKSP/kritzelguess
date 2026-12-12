@@ -26,6 +26,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.AlternateEmail
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material.icons.rounded.Person
@@ -224,6 +225,11 @@ private fun AboutCard() {
                     text = stringResource(R.string.author_email),
                     tag = "app_author_email",
                     isOneLine = true,
+                )
+                AboutLine(
+                    icon = Icons.Rounded.AutoAwesome,
+                    text = stringResource(R.string.about_made_with),
+                    tag = "app_made_with",
                 )
                 AboutLine(
                     icon = Icons.Rounded.Code,

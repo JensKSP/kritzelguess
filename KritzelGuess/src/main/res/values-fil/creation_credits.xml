@@ -2,4 +2,5 @@
 <resources>
     <string name="creation_tools_title">Mga tool sa paggawa</string>
     <string name="creation_tools_notice">Ginawa ang larong ito at ang mga pahina nito gamit ang OpenAI Codex at Anthropic Claude.</string>
+    <string name="about_made_with">Dinisenyo at kinode gamit ang Anthropic Claude at OpenAI Codex</string>
 </resources>
