@@ -135,7 +135,7 @@ class LocalSoloAcceptanceTest {
     }
 
     private fun startGame() {
-        // The solo player is Player 1, named by the profile on Home.
+        // The solo player is Player 1, named on the profile page that opens from Home.
         compose.editProfile(config.playerName)
         awaitEnabled("play")
         click("play", scroll = true)

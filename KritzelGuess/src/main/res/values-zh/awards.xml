@@ -1,0 +1,109 @@
+<!--
+Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT
+See LICENSE in the project root for the full license text.
+-->
+<resources>
+    <!-- Player 1’s profile page and the Home entry. -->
+    <string name="profile_open">打开资料</string>
+    <string name="profile_new_badges">新徽章</string>
+    <string name="profile_badge_count">徽章：%1$d/%2$d</string>
+    <string name="profile_hat_description">帽子上的别针：%1$d/%2$d</string>
+    <string name="profile_hat_empty">你的帽子还空着。每获得一枚徽章，帽子上就多一枚别针。</string>
+    <!-- Badges: hat pins in bronze, silver and gold, or blue-and-white enamel for one-time badges. -->
+    <string name="badges_title">徽章</string>
+    <string name="badges_levelled">铜、银、金</string>
+    <string name="badges_one_time">一次性徽章</string>
+    <string name="badge_bronze">铜</string>
+    <string name="badge_silver">银</string>
+    <string name="badge_gold">金</string>
+    <string name="badge_earned">已获得</string>
+    <string name="badge_not_earned">尚未获得</string>
+    <string name="badge_new">新</string>
+    <string name="badge_progress">%1$d / %2$d</string>
+    <string name="badge_secret">神秘徽章</string>
+    <string name="badge_secret_rule">继续玩，就能发现获得方法。</string>
+    <string name="badge_regular">常客</string>
+    <string name="badge_regular_rule">完成的游戏</string>
+    <string name="badge_lightning">闪电</string>
+    <string name="badge_lightning_rule">第一次判定就被猜中的画</string>
+    <string name="badge_photo_finish">压哨</string>
+    <string name="badge_photo_finish_rule">剩余3秒以内被猜中的画</string>
+    <string name="badge_perfectionist">完美主义</string>
+    <string name="badge_perfectionist_rule">每轮都被猜中的单人积分挑战</string>
+    <string name="badge_on_a_roll">手感火热</string>
+    <string name="badge_on_a_roll_rule">单局All you can draw的最长连续猜中</string>
+    <string name="badge_champion">冠军</string>
+    <string name="badge_champion_rule">多人游戏胜利</string>
+    <string name="badge_easy_expert">简单达人</string>
+    <string name="badge_easy_expert_rule">在简单难度被猜中的画</string>
+    <string name="badge_medium_expert">中等达人</string>
+    <string name="badge_medium_expert_rule">在中等难度被猜中的画</string>
+    <string name="badge_difficult_expert">困难达人</string>
+    <string name="badge_difficult_expert_rule">在困难难度被猜中的画</string>
+    <string name="badge_collector">收藏家</string>
+    <string name="badge_collector_rule">被猜中过的不同题目</string>
+    <string name="badge_misunderstood_artist">怀才不遇</string>
+    <string name="badge_misunderstood_artist_rule">超时的画</string>
+    <string name="badge_first_doodle">第一幅涂鸦</string>
+    <string name="badge_first_doodle_rule">让你的第一幅画被猜中。</string>
+    <string name="badge_first_win">首胜</string>
+    <string name="badge_first_win_rule">赢得你的第一场多人游戏。</string>
+    <string name="badge_first_perfect_game">首次完美</string>
+    <string name="badge_first_perfect_game_rule">在单人积分挑战中让每一轮都被猜中。</string>
+    <string name="badge_speed_sweep">闪电横扫</string>
+    <string name="badge_speed_sweep_rule">在至少三轮的积分挑战中，让每幅画都在10秒内被猜中。</string>
+    <string name="badge_full_house">满座</string>
+    <string name="badge_full_house_rule">在四人游戏中获胜。</string>
+    <string name="badge_comeback">逆转</string>
+    <string name="badge_comeback_rule">第一轮后排名垫底，最终赢下积分挑战。</string>
+    <string name="badge_all_rounder">全能选手</string>
+    <string name="badge_all_rounder_rule">在简单、中等和困难难度各获得一次完美游戏或胜利。</string>
+    <string name="badge_specialist">专精</string>
+    <string name="badge_specialist_rule">让同一道题目被猜中五次。</string>
+    <string name="badge_nemesis_defeated">宿敌克星</string>
+    <string name="badge_nemesis_defeated_rule">让一道之前至少三次没被猜中的题目被猜中。</string>
+    <string name="badge_easy_collection">简单全收集</string>
+    <string name="badge_easy_collection_rule">让简单难度的150道题目每道至少被猜中一次。</string>
+    <string name="badge_medium_collection">中等全收集</string>
+    <string name="badge_medium_collection_rule">让中等难度的300道题目每道至少被猜中一次。</string>
+    <string name="badge_difficult_collection">困难全收集</string>
+    <string name="badge_difficult_collection_rule">让困难难度的500道题目每道至少被猜中一次。</string>
+    <string name="badge_master_collector">收藏大师</string>
+    <string name="badge_master_collector_rule">让全部950道题目每道至少被猜中一次。</string>
+    <!-- Statistics, narrowed by players, game and difficulty. -->
+    <string name="stats_title">统计</string>
+    <string name="stats_players">玩法</string>
+    <string name="stats_game">游戏</string>
+    <string name="stats_difficulty">难度</string>
+    <string name="stats_all">全部</string>
+    <string name="stats_solo">单人</string>
+    <string name="stats_multiplayer">多人</string>
+    <string name="stats_games_finished">完成的游戏</string>
+    <string name="stats_games_ended_early">提前结束的游戏</string>
+    <string name="stats_rounds">已玩轮数</string>
+    <string name="stats_recognized">被猜中的画</string>
+    <string name="stats_success_rate">成功率</string>
+    <string name="stats_wins">胜利</string>
+    <string name="stats_perfect_games">完美游戏</string>
+    <string name="stats_best_score">最高分</string>
+    <string name="stats_average_score">平均分</string>
+    <string name="stats_best_streak">最长连续猜中</string>
+    <string name="stats_recognized_per_game">每局猜中数</string>
+    <string name="stats_not_recognized">未被猜中</string>
+    <string name="stats_left_early">提前离开</string>
+    <string name="stats_times">猜中用时</string>
+    <string name="stats_fastest">最快</string>
+    <string name="stats_average">平均</string>
+    <string name="stats_slowest">最慢</string>
+    <string name="stats_seconds">%1$s秒</string>
+    <string name="stats_empty">这里还没有内容。完成一轮后就会开始统计。</string>
+    <string name="stats_mixed_note">难度递增和随机难度的游戏只计入“全部”。它们的每一轮按该轮的难度计入。</string>
+    <!-- The collection of all 950 drawings; never-drawn ones show as “?”. -->
+    <string name="drawings_title">题目</string>
+    <string name="drawings_all">全部题目</string>
+    <string name="drawings_show">查看收藏</string>
+    <string name="drawings_not_drawn">还没画过</string>
+    <string name="drawings_recognized_times">%1$d次</string>
+    <string name="drawings_missed">还没被猜中</string>
+</resources>

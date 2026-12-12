@@ -297,3 +297,8 @@ sv	HUNSPELL_RULE	Hoppala	wrong_guess_title
 sv	HUNSPELL_RULE	Pfiat	dialog_leave_kicker
 pt-BR	MORFOLOGIK_RULE_PT_BR	Hoppala	wrong_guess_title
 pt-BR	MORFOLOGIK_RULE_PT_BR	Pfiat	dialog_leave_kicker
+
+# The untranslated game name All you can draw in the Swedish badge rule.
+sv	HUNSPELL_RULE	can	badge_on_a_roll_rule
+sv	HUNSPELL_RULE	draw	badge_on_a_roll_rule
+sv	HUNSPELL_RULE	you	badge_on_a_roll_rule

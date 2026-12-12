@@ -1,6 +1,6 @@
 # Player profile plan
 
-Status: part A (profile, first start, fixed Player 1) in progress.
+Status: part A (profile, first start, fixed Player 1) and part B (profile page) in review.
 Date: 2026-12-12.
 
 Statistics and badges belong to Player 1, the person who owns the device
@@ -25,8 +25,8 @@ a symbol that every game, lobby and badge uses.
   still send renames, so the host keeps accepting them.
 - **Editing.** Home shows Player 1's symbol and name beside About at the bottom of
   the menu card, where they cost no height: Home must still fit a phone without
-  scrolling. Tapping them opens the profile editor. Part B replaces this dialog with
-  the profile page.
+  scrolling. Tapping them opens the profile page; its Edit button opens the same
+  editor dialog. A dot on the symbol shows while badges are unseen.
 - **Guests** (players 2–4) have names only and earn no statistics.
 
 ## Parts
@@ -42,4 +42,6 @@ a symbol that every game, lobby and badge uses.
 
 Every instrumentation test starts with the profile marked as set up:
 `KritzelGuessTestRunner` writes the mark before the app starts. `ProfileSetupTest`
-clears it to test the first-start page, editing on Home and how games start.
+clears it to test the first-start page, editing on the profile page and how games start.
+`ProfilePageTest` and `ProfileLayoutTest` cover the badges, statistics, drawings and
+layouts on phones and tablets.

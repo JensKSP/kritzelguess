@@ -1,0 +1,109 @@
+<!--
+Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT
+See LICENSE in the project root for the full license text.
+-->
+<resources>
+    <!-- Player 1’s profile page and the Home entry. -->
+    <string name="profile_open">Open profile</string>
+    <string name="profile_new_badges">New badges</string>
+    <string name="profile_badge_count">Badges: %1$d of %2$d</string>
+    <string name="profile_hat_description">Badge pins on your hat: %1$d of %2$d</string>
+    <string name="profile_hat_empty">Your hat is still bare. Every badge you earn adds a pin.</string>
+    <!-- Badges: hat pins in bronze, silver and gold, or blue-and-white enamel for one-time badges. -->
+    <string name="badges_title">Badges</string>
+    <string name="badges_levelled">Bronze, silver and gold</string>
+    <string name="badges_one_time">One-time badges</string>
+    <string name="badge_bronze">Bronze</string>
+    <string name="badge_silver">Silver</string>
+    <string name="badge_gold">Gold</string>
+    <string name="badge_earned">Earned</string>
+    <string name="badge_not_earned">Not earned yet</string>
+    <string name="badge_new">New</string>
+    <string name="badge_progress">%1$d / %2$d</string>
+    <string name="badge_secret">Secret badge</string>
+    <string name="badge_secret_rule">Keep playing to find out how to earn it.</string>
+    <string name="badge_regular">Regular</string>
+    <string name="badge_regular_rule">Games finished</string>
+    <string name="badge_lightning">Lightning</string>
+    <string name="badge_lightning_rule">Drawings recognized at the very first guess</string>
+    <string name="badge_photo_finish">Photo Finish</string>
+    <string name="badge_photo_finish_rule">Drawings recognized with 3 seconds or less left</string>
+    <string name="badge_perfectionist">Perfectionist</string>
+    <string name="badge_perfectionist_rule">Solo Points challenge games with every round recognized</string>
+    <string name="badge_on_a_roll">On a Roll</string>
+    <string name="badge_on_a_roll_rule">Longest streak in one All you can draw game</string>
+    <string name="badge_champion">Champion</string>
+    <string name="badge_champion_rule">Multiplayer wins</string>
+    <string name="badge_easy_expert">Easy Expert</string>
+    <string name="badge_easy_expert_rule">Drawings recognized on Easy</string>
+    <string name="badge_medium_expert">Medium Expert</string>
+    <string name="badge_medium_expert_rule">Drawings recognized on Medium</string>
+    <string name="badge_difficult_expert">Difficult Expert</string>
+    <string name="badge_difficult_expert_rule">Drawings recognized on Difficult</string>
+    <string name="badge_collector">Collector</string>
+    <string name="badge_collector_rule">Different drawings recognized</string>
+    <string name="badge_misunderstood_artist">Misunderstood Artist</string>
+    <string name="badge_misunderstood_artist_rule">Drawings that ran out of time</string>
+    <string name="badge_first_doodle">First Doodle</string>
+    <string name="badge_first_doodle_rule">Get your first drawing recognized.</string>
+    <string name="badge_first_win">First Win</string>
+    <string name="badge_first_win_rule">Win your first multiplayer game.</string>
+    <string name="badge_first_perfect_game">First Perfect Game</string>
+    <string name="badge_first_perfect_game_rule">Get every round of a solo Points challenge game recognized.</string>
+    <string name="badge_speed_sweep">Speed Sweep</string>
+    <string name="badge_speed_sweep_rule">Finish a Points challenge game of three or more rounds with every drawing recognized within 10 seconds.</string>
+    <string name="badge_full_house">Full House</string>
+    <string name="badge_full_house_rule">Win a game with four players.</string>
+    <string name="badge_comeback">Comeback</string>
+    <string name="badge_comeback_rule">Win a Points challenge game after being in last place after the first round.</string>
+    <string name="badge_all_rounder">All-Rounder</string>
+    <string name="badge_all_rounder_rule">Get a perfect game or a win on Easy, Medium and Difficult.</string>
+    <string name="badge_specialist">Specialist</string>
+    <string name="badge_specialist_rule">Get the same drawing recognized five times.</string>
+    <string name="badge_nemesis_defeated">Nemesis Defeated</string>
+    <string name="badge_nemesis_defeated_rule">Get a drawing recognized that was missed three or more times before.</string>
+    <string name="badge_easy_collection">Easy Collection</string>
+    <string name="badge_easy_collection_rule">Get all 150 Easy drawings recognized at least once.</string>
+    <string name="badge_medium_collection">Medium Collection</string>
+    <string name="badge_medium_collection_rule">Get all 300 Medium drawings recognized at least once.</string>
+    <string name="badge_difficult_collection">Difficult Collection</string>
+    <string name="badge_difficult_collection_rule">Get all 500 Difficult drawings recognized at least once.</string>
+    <string name="badge_master_collector">Master Collector</string>
+    <string name="badge_master_collector_rule">Get all 950 drawings recognized at least once.</string>
+    <!-- Statistics, narrowed by players, game and difficulty. -->
+    <string name="stats_title">Statistics</string>
+    <string name="stats_players">Players</string>
+    <string name="stats_game">Game</string>
+    <string name="stats_difficulty">Difficulty</string>
+    <string name="stats_all">All</string>
+    <string name="stats_solo">Solo</string>
+    <string name="stats_multiplayer">Multiplayer</string>
+    <string name="stats_games_finished">Games finished</string>
+    <string name="stats_games_ended_early">Games ended early</string>
+    <string name="stats_rounds">Rounds played</string>
+    <string name="stats_recognized">Drawings recognized</string>
+    <string name="stats_success_rate">Success rate</string>
+    <string name="stats_wins">Wins</string>
+    <string name="stats_perfect_games">Perfect games</string>
+    <string name="stats_best_score">Best score</string>
+    <string name="stats_average_score">Average score</string>
+    <string name="stats_best_streak">Best streak</string>
+    <string name="stats_recognized_per_game">Recognized per game</string>
+    <string name="stats_not_recognized">Not recognized</string>
+    <string name="stats_left_early">Left early</string>
+    <string name="stats_times">Recognition time</string>
+    <string name="stats_fastest">Fastest</string>
+    <string name="stats_average">Average</string>
+    <string name="stats_slowest">Slowest</string>
+    <string name="stats_seconds">%1$s s</string>
+    <string name="stats_empty">Nothing here yet. Finish a round to start your statistics.</string>
+    <string name="stats_mixed_note">Increasing and Random difficulty games count only under All difficulties. Their rounds count under the difficulty they were drawn on.</string>
+    <!-- The collection of all 950 drawings; never-drawn ones show as “?”. -->
+    <string name="drawings_title">Drawings</string>
+    <string name="drawings_all">All drawings</string>
+    <string name="drawings_show">Show collection</string>
+    <string name="drawings_not_drawn">Not drawn yet</string>
+    <string name="drawings_recognized_times">%1$d×</string>
+    <string name="drawings_missed">Not recognized yet</string>
+</resources>

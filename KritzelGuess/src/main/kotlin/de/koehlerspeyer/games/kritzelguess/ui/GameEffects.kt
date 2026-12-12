@@ -54,6 +54,7 @@ internal fun rememberHomePreferences(gameViewModel: GameViewModel): HomePreferen
             autoAdvanceSeconds = seconds
             experiencePreferences.edit { putInt("auto_advance_seconds", seconds) }
         },
+        stats = rememberPlayerStats(),
     )
 }
 

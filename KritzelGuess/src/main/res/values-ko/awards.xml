@@ -1,0 +1,109 @@
+<!--
+Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT
+See LICENSE in the project root for the full license text.
+-->
+<resources>
+    <!-- Player 1’s profile page and the Home entry. -->
+    <string name="profile_open">프로필 열기</string>
+    <string name="profile_new_badges">새 배지</string>
+    <string name="profile_badge_count">배지: %1$d/%2$d</string>
+    <string name="profile_hat_description">모자 핀: %1$d/%2$d</string>
+    <string name="profile_hat_empty">모자가 아직 비어 있어요. 배지를 얻을 때마다 핀이 하나씩 늘어요.</string>
+    <!-- Badges: hat pins in bronze, silver and gold, or blue-and-white enamel for one-time badges. -->
+    <string name="badges_title">배지</string>
+    <string name="badges_levelled">동, 은, 금</string>
+    <string name="badges_one_time">한 번만 받는 배지</string>
+    <string name="badge_bronze">동</string>
+    <string name="badge_silver">은</string>
+    <string name="badge_gold">금</string>
+    <string name="badge_earned">획득</string>
+    <string name="badge_not_earned">아직 획득하지 않음</string>
+    <string name="badge_new">NEW</string>
+    <string name="badge_progress">%1$d / %2$d</string>
+    <string name="badge_secret">비밀 배지</string>
+    <string name="badge_secret_rule">계속 플레이하면 얻는 방법을 알 수 있어요.</string>
+    <string name="badge_regular">단골</string>
+    <string name="badge_regular_rule">끝까지 플레이한 게임</string>
+    <string name="badge_lightning">번개</string>
+    <string name="badge_lightning_rule">첫 판정에서 AI가 알아본 그림</string>
+    <string name="badge_photo_finish">아슬아슬</string>
+    <string name="badge_photo_finish_rule">3초 이하 남기고 AI가 알아본 그림</string>
+    <string name="badge_perfectionist">완벽주의</string>
+    <string name="badge_perfectionist_rule">모든 라운드를 AI가 알아본 혼자 하는 점수 챌린지</string>
+    <string name="badge_on_a_roll">연속 행진</string>
+    <string name="badge_on_a_roll_rule">All you can draw 한 게임의 최장 연속 기록</string>
+    <string name="badge_champion">챔피언</string>
+    <string name="badge_champion_rule">멀티플레이 승리</string>
+    <string name="badge_easy_expert">쉬움 고수</string>
+    <string name="badge_easy_expert_rule">쉬움에서 AI가 알아본 그림</string>
+    <string name="badge_medium_expert">보통 고수</string>
+    <string name="badge_medium_expert_rule">보통에서 AI가 알아본 그림</string>
+    <string name="badge_difficult_expert">어려움 고수</string>
+    <string name="badge_difficult_expert_rule">어려움에서 AI가 알아본 그림</string>
+    <string name="badge_collector">수집가</string>
+    <string name="badge_collector_rule">AI가 알아본 서로 다른 제시어</string>
+    <string name="badge_misunderstood_artist">비운의 예술가</string>
+    <string name="badge_misunderstood_artist_rule">시간이 다 된 그림</string>
+    <string name="badge_first_doodle">첫 낙서</string>
+    <string name="badge_first_doodle_rule">AI가 처음으로 그림을 알아보게 해 보세요.</string>
+    <string name="badge_first_win">첫 승리</string>
+    <string name="badge_first_win_rule">멀티플레이에서 처음으로 이겨 보세요.</string>
+    <string name="badge_first_perfect_game">첫 퍼펙트 게임</string>
+    <string name="badge_first_perfect_game_rule">혼자 하는 점수 챌린지에서 AI가 모든 라운드의 그림을 알아보게 해 보세요.</string>
+    <string name="badge_speed_sweep">스피드 완승</string>
+    <string name="badge_speed_sweep_rule">3라운드 이상인 점수 챌린지에서 AI가 모든 그림을 10초 안에 알아보게 해 보세요.</string>
+    <string name="badge_full_house">풀하우스</string>
+    <string name="badge_full_house_rule">4명이 하는 게임에서 이겨 보세요.</string>
+    <string name="badge_comeback">역전승</string>
+    <string name="badge_comeback_rule">1라운드 후 꼴찌였던 점수 챌린지에서 이겨 보세요.</string>
+    <string name="badge_all_rounder">올라운더</string>
+    <string name="badge_all_rounder_rule">쉬움, 보통, 어려움에서 각각 퍼펙트 게임이나 승리를 달성해 보세요.</string>
+    <string name="badge_specialist">전문가</string>
+    <string name="badge_specialist_rule">AI가 같은 제시어를 5번 알아보게 해 보세요.</string>
+    <string name="badge_nemesis_defeated">숙적 격파</string>
+    <string name="badge_nemesis_defeated_rule">전에 3번 이상 실패한 제시어를 AI가 알아보게 해 보세요.</string>
+    <string name="badge_easy_collection">쉬움 컬렉션</string>
+    <string name="badge_easy_collection_rule">쉬움의 제시어 150개를 모두 한 번 이상 알아보게 해 보세요.</string>
+    <string name="badge_medium_collection">보통 컬렉션</string>
+    <string name="badge_medium_collection_rule">보통의 제시어 300개를 모두 한 번 이상 알아보게 해 보세요.</string>
+    <string name="badge_difficult_collection">어려움 컬렉션</string>
+    <string name="badge_difficult_collection_rule">어려움의 제시어 500개를 모두 한 번 이상 알아보게 해 보세요.</string>
+    <string name="badge_master_collector">마스터 컬렉터</string>
+    <string name="badge_master_collector_rule">제시어 950개를 모두 한 번 이상 알아보게 해 보세요.</string>
+    <!-- Statistics, narrowed by players, game and difficulty. -->
+    <string name="stats_title">통계</string>
+    <string name="stats_players">플레이 방식</string>
+    <string name="stats_game">게임</string>
+    <string name="stats_difficulty">난이도</string>
+    <string name="stats_all">전체</string>
+    <string name="stats_solo">혼자</string>
+    <string name="stats_multiplayer">멀티플레이</string>
+    <string name="stats_games_finished">끝까지 플레이한 게임</string>
+    <string name="stats_games_ended_early">중간에 끝낸 게임</string>
+    <string name="stats_rounds">플레이한 라운드</string>
+    <string name="stats_recognized">AI가 알아본 그림</string>
+    <string name="stats_success_rate">성공률</string>
+    <string name="stats_wins">승리</string>
+    <string name="stats_perfect_games">퍼펙트 게임</string>
+    <string name="stats_best_score">최고 점수</string>
+    <string name="stats_average_score">평균 점수</string>
+    <string name="stats_best_streak">최장 연속 기록</string>
+    <string name="stats_recognized_per_game">게임당 알아본 그림</string>
+    <string name="stats_not_recognized">알아보지 못한 그림</string>
+    <string name="stats_left_early">중간에 나감</string>
+    <string name="stats_times">알아보는 데 걸린 시간</string>
+    <string name="stats_fastest">최단</string>
+    <string name="stats_average">평균</string>
+    <string name="stats_slowest">최장</string>
+    <string name="stats_seconds">%1$s초</string>
+    <string name="stats_empty">아직 기록이 없어요. 라운드를 끝내면 통계가 시작돼요.</string>
+    <string name="stats_mixed_note">점점 어렵게와 랜덤 난이도 게임은 ‘전체’에만 들어가요. 그 라운드는 그린 난이도에 들어가요.</string>
+    <!-- The collection of all 950 drawings; never-drawn ones show as “?”. -->
+    <string name="drawings_title">제시어</string>
+    <string name="drawings_all">모든 제시어</string>
+    <string name="drawings_show">컬렉션 보기</string>
+    <string name="drawings_not_drawn">아직 그리지 않음</string>
+    <string name="drawings_recognized_times">%1$d회</string>
+    <string name="drawings_missed">아직 알아보지 못함</string>
+</resources>
