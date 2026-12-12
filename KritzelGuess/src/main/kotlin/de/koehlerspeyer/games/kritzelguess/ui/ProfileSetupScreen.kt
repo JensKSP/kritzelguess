@@ -38,7 +38,7 @@ private val SETUP_MAX_WIDTH = 480.dp
  * on; Home can change them later.
  */
 @Composable
-internal fun ProfileSetupScreen(initial: PlayerProfile, onConfirm: (PlayerProfile) -> Unit) {
+internal fun ProfileSetupScreen(initial: PlayerProfile, onConfirm: (ProfileDraft) -> Unit) {
     val draft = rememberProfileDraft(initial)
     FillingScrollColumn(
         Modifier.fillMaxSize().safeDrawingPadding().testTag("profile_setup"),
@@ -66,7 +66,7 @@ internal fun ProfileSetupScreen(initial: PlayerProfile, onConfirm: (PlayerProfil
                     )
                     ProfileEditor(draft)
                     Button(
-                        onClick = { onConfirm(draft.toProfile()) },
+                        onClick = { onConfirm(draft) },
                         enabled = draft.isComplete,
                         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("profile_confirm"),
                         shape = MaterialTheme.shapes.medium,

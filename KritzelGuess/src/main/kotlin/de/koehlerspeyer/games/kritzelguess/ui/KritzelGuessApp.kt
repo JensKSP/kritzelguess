@@ -73,7 +73,7 @@ internal fun KritzelGuessApp(gameViewModel: GameViewModel) {
             if (isShowMultiplayer) {
                 MultiplayerContent(gameViewModel, audio.onConnectionDefeat, multiplayerEntry.leave)
             } else if (isProfileSetup) {
-                ProfileSetupScreen(initial = profile.profile, onConfirm = profile::save)
+                ProfileSetupScreen(initial = profile.profile, onConfirm = { profile.save(it) })
             } else {
                 GameNavigationHost(
                     nav = nav,

@@ -67,10 +67,7 @@ internal fun LocalPlayDialogs(localPlay: LocalPlay, profile: ProfileState, gameV
     if (localPlay.isProfileEdit && isHome) {
         ProfileDialog(
             profile = profile.profile,
-            onSave = { updated ->
-                profile.save(updated)
-                localPlay.isProfileEdit = false
-            },
+            onSave = { draft -> if (profile.save(draft)) localPlay.isProfileEdit = false },
             onDismiss = { localPlay.isProfileEdit = false },
         )
     }

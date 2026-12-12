@@ -32,8 +32,9 @@ internal fun PlayerSetup.lineup(playerOne: String): List<String> = listOf(player
  * emoji or separates an accent from its letter. Every name field, saved player and high score uses this limit.
  *
  * Units, not characters, because Android versions with older Unicode data split some scripts into more characters: a
- * name of 16 units is at most 16 characters and 48 UTF-8 bytes on every nearby device. Spaces stay while typing; names
- * are trimmed when they are saved.
+ * name of 16 units is at most 16 characters and 48 UTF-8 bytes on every nearby device. Where the cut falls inside such
+ * a script can still differ between versions, but a name that fits is never cut again, so other devices keep what the
+ * typing device saved. Spaces stay while typing; names are trimmed when they are saved.
  */
 internal fun limitPlayerName(value: String): String {
     if (value.length <= MAX_PLAYER_NAME_LENGTH) return value

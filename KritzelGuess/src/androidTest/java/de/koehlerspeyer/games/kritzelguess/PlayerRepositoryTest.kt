@@ -9,9 +9,13 @@ import androidx.core.content.edit
 import androidx.test.platform.app.InstrumentationRegistry
 import de.koehlerspeyer.games.kritzelguess.data.PlayerProfile
 import de.koehlerspeyer.games.kritzelguess.data.PlayerRepository
+import de.koehlerspeyer.games.kritzelguess.game.MAX_PLAYER_NAME_LENGTH
 import de.koehlerspeyer.games.kritzelguess.game.PlayerSetup
+import de.koehlerspeyer.games.kritzelguess.game.limitPlayerName
 import de.koehlerspeyer.games.kritzelguess.game.lineup
 import de.koehlerspeyer.games.kritzelguess.multiplayer.PlayerSymbol
+import de.koehlerspeyer.games.kritzelguess.ui.ProfileDraft
+import de.koehlerspeyer.games.kritzelguess.ui.ProfileState
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -76,5 +80,31 @@ class PlayerRepositoryTest {
         val repository = PlayerRepository(context)
         assertFalse(repository.isProfileConfirmed())
         assertEquals(PlayerProfile("Ada", PlayerSymbol.CHOCOLATE), repository.profile())
+    }
+
+    @Test
+    fun savesRefuseLostEdits() {
+        val repository = PlayerRepository(context)
+        repository.saveProfile(PlayerProfile("Mia", PlayerSymbol.TREE))
+        val state = ProfileState(repository)
+        // The last keystroke emptied the name before the Save tap arrived.
+        assertFalse(state.save(ProfileDraft(state.profile).apply { name = " \u200B" }))
+        val stale = ProfileDraft(state.profile).apply { name = "Ben" }
+        // Another window saves first; this window's older edit must not undo that.
+        repository.saveProfile(PlayerProfile("Lena", PlayerSymbol.STAG))
+        assertFalse(state.save(stale))
+        assertEquals(PlayerProfile("Lena", PlayerSymbol.STAG), state.profile)
+        assertTrue(state.save(ProfileDraft(state.profile).apply { name = "Ben" }))
+        assertEquals(PlayerProfile("Ben", PlayerSymbol.STAG), repository.profile())
+    }
+
+    @Test
+    fun namesFitWithDeviceUnicode() {
+        // This device's Unicode data decides where a long character ends; the 16-unit limit holds on every version.
+        for (typed in listOf("abcdefghijklmno\u0C95\u0CF3", "\uD83D\uDE00".repeat(17), "a" + "\u0301".repeat(40))) {
+            val name = limitPlayerName(typed)
+            assertTrue(name, name.length <= MAX_PLAYER_NAME_LENGTH && typed.startsWith(name))
+            assertFalse(name, name.lastOrNull()?.isHighSurrogate() == true)
+        }
     }
 }

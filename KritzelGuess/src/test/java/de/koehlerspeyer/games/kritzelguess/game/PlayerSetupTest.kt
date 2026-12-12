@@ -37,10 +37,10 @@ class PlayerSetupTest {
     }
 
     @Test
-    fun limitIsTheSameOnEveryDevice() {
+    fun limitHoldsForLongCharacters() {
         val emoji = "\uD83D\uDE00"
         assertEquals(emoji.repeat(MAX_PLAYER_NAME_LENGTH / 2), limitPlayerName(emoji.repeat(MAX_PLAYER_NAME_LENGTH)))
-        // Older Unicode data counts this Kannada pair as two characters; the unit limit leaves it out everywhere.
+        // Current Unicode data keeps this Kannada pair together; older Android versions may keep the consonant alone.
         assertEquals("abcdefghijklmno", limitPlayerName("abcdefghijklmno\u0C95\u0CF3"))
         // One letter with thousands of accents is a single character but far too long to save.
         assertEquals("ab", limitPlayerName("ab" + "a" + "\u0301".repeat(35_000)))

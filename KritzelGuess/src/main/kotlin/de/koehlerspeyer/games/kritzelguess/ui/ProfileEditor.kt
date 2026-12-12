@@ -46,9 +46,17 @@ internal class ProfileState(private val repository: PlayerRepository) {
     var isConfirmed by mutableStateOf(repository.isProfileConfirmed())
         private set
 
-    fun save(updated: PlayerProfile) {
-        repository.saveProfile(updated)
+    /**
+     * Saves [draft] and reports whether it did. It refuses a name that became empty with the last keystroke, and an
+     * edit that started before another window saved, which would otherwise undo that save. Either way the screens then
+     * show the saved profile, so a refused edit restarts from it.
+     */
+    fun save(draft: ProfileDraft): Boolean {
+        val updated = draft.toProfile()
+        val isSaved = updated.name.isNotEmpty() && repository.profile() == draft.base
+        if (isSaved) repository.saveProfile(updated)
         refresh()
+        return isSaved
     }
 
     fun refresh() {
@@ -138,7 +146,7 @@ internal fun ProfileEditor(draft: ProfileDraft) {
 
 /** Changes Player 1's name and symbol from Home; nothing is saved until the player confirms. */
 @Composable
-internal fun ProfileDialog(profile: PlayerProfile, onSave: (PlayerProfile) -> Unit, onDismiss: () -> Unit) {
+internal fun ProfileDialog(profile: PlayerProfile, onSave: (ProfileDraft) -> Unit, onDismiss: () -> Unit) {
     val draft = rememberProfileDraft(profile)
     DoodleDialog(
         title = stringResource(R.string.profile_title),
@@ -153,7 +161,7 @@ internal fun ProfileDialog(profile: PlayerProfile, onSave: (PlayerProfile) -> Un
                         confirm =
                             DialogAction(
                                 text = stringResource(R.string.profile_save),
-                                onClick = { onSave(draft.toProfile()) },
+                                onClick = { onSave(draft) },
                                 tag = "profile_save",
                                 isEnabled = draft.isComplete,
                             ),
