@@ -406,17 +406,21 @@ internal class GameViewModel(
         syncDocument()
     }
 
-    fun help() {
-        if (state.value.route == AppRoute.Home) mutableState.value = state.value.copy(route = AppRoute.Help)
-    }
-
-    fun about() {
-        if (state.value.route == AppRoute.Home) mutableState.value = state.value.copy(route = AppRoute.About)
+    fun openPage(page: AppRoute) {
+        if (page.isPage && state.value.route == AppRoute.Home) mutableState.value = state.value.copy(route = page)
     }
 
     fun clearSavedSession() = sessionStore?.clear()
 
+    /**
+     * Returns Home and ends the game. From a page only the route changes, so the model stays loaded for Play; a model
+     * error shown over the page still ends everything, so its Home button dismisses it.
+     */
     fun home() {
+        if (state.value.route.isPage && state.value.error == null) {
+            mutableState.value = state.value.copy(route = AppRoute.Home)
+            return
+        }
         holds = holds.copy(isMenuOpen = false)
         sessionStore?.clear()
         networkRound.reset()

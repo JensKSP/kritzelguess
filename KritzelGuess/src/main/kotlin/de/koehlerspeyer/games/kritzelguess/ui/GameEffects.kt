@@ -15,6 +15,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalContext
@@ -57,6 +58,7 @@ internal fun rememberHomePreferences(gameViewModel: GameViewModel): HomePreferen
             autoAdvanceSeconds = seconds
             experiencePreferences.edit { putInt("auto_advance_seconds", seconds) }
         },
+        stats = rememberPlayerStats(),
     )
 }
 
@@ -191,11 +193,25 @@ internal fun KeepScreenOnEffect(isOn: Boolean) {
     }
 }
 
+/**
+ * Shows [route]. After Android recreates the process, the new view model starts on Home; a page that was open then
+ * comes back through [onRestorePage] instead of being replaced, so its screen keeps what it saved, such as an unsaved
+ * profile edit.
+ */
 @Composable
-internal fun GameNavigationEffect(route: AppRoute, nav: NavHostController) {
+internal fun GameNavigationEffect(route: AppRoute, nav: NavHostController, onRestorePage: (AppRoute) -> Unit) {
+    var page by rememberSaveable { mutableStateOf<AppRoute?>(null) }
+    var restoring by remember { mutableStateOf(page.takeIf { route == AppRoute.Home }) }
+    LaunchedEffect(Unit) { restoring?.let(onRestorePage) }
     LaunchedEffect(route) {
-        if (nav.currentDestination?.route != route.name) {
-            nav.navigate(route.name) {
+        // Once the view model leaves Home, for the page or for anything else, it leads again.
+        if (route != AppRoute.Home) restoring = null
+        if (restoring == null) page = route.takeIf { it.isPage }
+    }
+    val shown = restoring ?: route
+    LaunchedEffect(shown) {
+        if (nav.currentDestination?.route != shown.name) {
+            nav.navigate(shown.name) {
                 popUpTo(nav.graph.id) { inclusive = true }
                 launchSingleTop = true
             }

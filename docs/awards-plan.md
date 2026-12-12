@@ -1,6 +1,7 @@
 # Awards and player statistics plan
 
-Status: phase 1 (statistics, badge rules, storage and recording) in progress.
+Status: phase 1 (statistics, badge rules, storage and recording) done; phase 2 (the profile
+page) in review, without the reset.
 Date: 2026-12-12.
 
 KritzelGuess keeps local statistics and awards badges for the person who owns the
@@ -190,7 +191,8 @@ Caption:
 
 1. Statistics, badge rules, storage, recording and unit tests. Nothing visible.
 2. Awards screen: hat and badge grid, statistics filters, Drawings tab, reset with
-   confirmation, Home entry with an unseen-badge dot.
+   confirmation, Home entry with an unseen-badge dot. It became the profile page
+   ([profile plan](profile-plan.md), part B); the reset is deferred.
 3. Ceremony on the result screens, cue playback after the result cue, badge artwork.
 4. Translations for all 11 locales, privacy policy wording ("statistics and badges") in
    every locale and the online version, screenshots.
