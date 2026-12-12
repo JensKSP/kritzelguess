@@ -5,6 +5,7 @@
  */
 package de.koehlerspeyer.games.kritzelguess.ui
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -78,11 +79,19 @@ internal fun ProfileScreen(
             },
             drawings = { DrawingsPanel(stats, onShow = { isCollectionOpen = true }) },
         )
+    // Each layout keeps its scroll position while a resized window shows the other one.
+    val tallScroll = rememberScrollState()
+    val wideScrolls = WideScrolls(side = rememberScrollState(), main = rememberScrollState())
     BoxWithConstraints(Modifier.fillMaxSize().testTag("profile_page")) {
         if (maxWidth >= WIDE_MIN_WIDTH && maxWidth > maxHeight) {
-            WideProfile(onBack, sections)
+            WideProfile(onBack = onBack, sections = sections, scrolls = wideScrolls)
         } else {
-            TallProfile(onBack, sections, isLarge = maxWidth >= LARGE_MIN_WIDTH)
+            TallProfile(
+                onBack = onBack,
+                sections = sections,
+                isLarge = maxWidth >= LARGE_MIN_WIDTH,
+                scroll = tallScroll,
+            )
         }
     }
     if (isEditing) {
@@ -115,9 +124,9 @@ private const val WIDE_STAT_COLUMNS = 3
 
 // Phones and portrait tablets: one column that scrolls, two badge columns once there is room.
 @Composable
-private fun TallProfile(onBack: () -> Unit, sections: ProfileSections, isLarge: Boolean) {
+private fun TallProfile(onBack: () -> Unit, sections: ProfileSections, isLarge: Boolean, scroll: ScrollState) {
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp),
+        Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 20.dp, vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Column(
@@ -136,7 +145,7 @@ private fun TallProfile(onBack: () -> Unit, sections: ProfileSections, isLarge: 
 
 // Landscape tablets and desktop windows: the profile, hat and collection beside the badges and statistics.
 @Composable
-private fun WideProfile(onBack: () -> Unit, sections: ProfileSections) {
+private fun WideProfile(onBack: () -> Unit, sections: ProfileSections, scrolls: WideScrolls) {
     Column(
         Modifier.fillMaxSize().padding(horizontal = 28.dp, vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -146,12 +155,12 @@ private fun WideProfile(onBack: () -> Unit, sections: ProfileSections) {
             Modifier.widthIn(max = WIDE_MAX_WIDTH).fillMaxWidth().weight(1f),
             horizontalArrangement = Arrangement.spacedBy(32.dp),
         ) {
-            ProfileColumn(Modifier.weight(SIDE_SHARE)) {
+            ProfileColumn(Modifier.weight(SIDE_SHARE), scrolls.side) {
                 sections.header()
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) { sections.hat() }
                 sections.drawings()
             }
-            ProfileColumn(Modifier.weight(1f - SIDE_SHARE)) {
+            ProfileColumn(Modifier.weight(1f - SIDE_SHARE), scrolls.main) {
                 sections.badges(LARGE_BADGE_COLUMNS)
                 sections.statistics(WIDE_STAT_COLUMNS)
             }
@@ -161,13 +170,12 @@ private fun WideProfile(onBack: () -> Unit, sections: ProfileSections) {
 
 private const val SIDE_SHARE = .4f
 
+private data class WideScrolls(val side: ScrollState, val main: ScrollState)
+
 @Composable
-private fun ProfileColumn(modifier: Modifier, content: @Composable () -> Unit) {
+private fun ProfileColumn(modifier: Modifier, scroll: ScrollState, content: @Composable () -> Unit) {
     Column(
-        modifier
-            .fillMaxHeight()
-            .verticalScroll(rememberScrollState())
-            .padding(PaddingValues(top = 8.dp, bottom = 16.dp)),
+        modifier.fillMaxHeight().verticalScroll(scroll).padding(PaddingValues(top = 8.dp, bottom = 16.dp)),
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
         content()

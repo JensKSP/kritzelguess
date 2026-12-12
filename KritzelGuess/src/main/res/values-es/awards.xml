@@ -56,9 +56,9 @@ See LICENSE in the project root for the full license text.
     <string name="badge_full_house">Casa llena</string>
     <string name="badge_full_house_rule">Gana una partida de cuatro jugadores de tres rondas o más.</string>
     <string name="badge_comeback">Remontada</string>
-    <string name="badge_comeback_rule">Gana una partida del Reto de puntos tras ir en último lugar después de la primera ronda.</string>
+    <string name="badge_comeback_rule">Gana una partida del Reto de puntos de tres rondas o más en la que, tras la primera ronda, todos los demás iban por delante de ti.</string>
     <string name="badge_all_rounder">Todoterreno</string>
-    <string name="badge_all_rounder_rule">Consigue una partida perfecta o una victoria en Fácil, Medio y Difícil.</string>
+    <string name="badge_all_rounder_rule">Consigue en Fácil, Medio y Difícil una partida perfecta en solitario o una victoria multijugador de tres rondas o más.</string>
     <string name="badge_specialist">Especialidad</string>
     <string name="badge_specialist_rule">Consigue que reconozcan el mismo dibujo cinco veces.</string>
     <string name="badge_nemesis_defeated">Némesis vencida</string>

@@ -56,9 +56,9 @@ See LICENSE in the project root for the full license text.
     <string name="badge_full_house">Salle comble</string>
     <string name="badge_full_house_rule">Gagne une partie à quatre joueurs d’au moins trois manches.</string>
     <string name="badge_comeback">Retour gagnant</string>
-    <string name="badge_comeback_rule">Gagne une partie du Défi de points après avoir été à la dernière place après la première manche.</string>
+    <string name="badge_comeback_rule">Gagne une partie du Défi de points d’au moins trois manches où, après la première manche, tous les autres étaient devant toi.</string>
     <string name="badge_all_rounder">Touche-à-tout</string>
-    <string name="badge_all_rounder_rule">Réussis une partie parfaite ou une victoire en Facile, Moyen et Difficile.</string>
+    <string name="badge_all_rounder_rule">Réussis en Facile, Moyen et Difficile une partie parfaite en solo ou une victoire multijoueur d’au moins trois manches.</string>
     <string name="badge_specialist">Spécialité</string>
     <string name="badge_specialist_rule">Fais reconnaître le même dessin cinq fois.</string>
     <string name="badge_nemesis_defeated">Bête noire vaincue</string>

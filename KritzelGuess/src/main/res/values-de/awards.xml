@@ -56,9 +56,9 @@ See LICENSE in the project root for the full license text.
     <string name="badge_full_house">Volles Haus</string>
     <string name="badge_full_house_rule">Gewinne ein Spiel mit vier Personen und mindestens drei Runden.</string>
     <string name="badge_comeback">Comeback</string>
-    <string name="badge_comeback_rule">Gewinne eine Punktechallenge, nachdem du nach der ersten Runde auf dem letzten Platz lagst.</string>
+    <string name="badge_comeback_rule">Gewinne eine Punktechallenge mit mindestens drei Runden, in der nach der ersten Runde alle anderen vor dir lagen.</string>
     <string name="badge_all_rounder">Rundum stark</string>
-    <string name="badge_all_rounder_rule">Schaffe ein perfektes Spiel oder einen Sieg auf Einfach, Mittel und Schwierig.</string>
+    <string name="badge_all_rounder_rule">Schaffe auf Einfach, Mittel und Schwierig je ein perfektes Solo-Spiel oder einen Sieg im Mehrspieler mit mindestens drei Runden.</string>
     <string name="badge_specialist">Spezialgebiet</string>
     <string name="badge_specialist_rule">Lass denselben Begriff fünfmal erkennen.</string>
     <string name="badge_nemesis_defeated">Angstgegner besiegt</string>

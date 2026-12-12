@@ -56,9 +56,9 @@ See LICENSE in the project root for the full license text.
     <string name="badge_full_house">Casa cheia</string>
     <string name="badge_full_house_rule">Vença uma partida com quatro jogadores e três rodadas ou mais.</string>
     <string name="badge_comeback">Virada</string>
-    <string name="badge_comeback_rule">Vença uma partida do Desafio de pontos depois de ficar em último lugar após a primeira rodada.</string>
+    <string name="badge_comeback_rule">Vença uma partida do Desafio de pontos com três rodadas ou mais em que todos os outros estavam à sua frente após a primeira rodada.</string>
     <string name="badge_all_rounder">Versátil</string>
-    <string name="badge_all_rounder_rule">Faça uma partida perfeita ou vença no Fácil, no Médio e no Difícil.</string>
+    <string name="badge_all_rounder_rule">Faça uma partida solo perfeita ou vença uma partida multijogador com três rodadas ou mais no Fácil, no Médio e no Difícil.</string>
     <string name="badge_specialist">Especialidade</string>
     <string name="badge_specialist_rule">Faça o jogo reconhecer o mesmo desenho cinco vezes.</string>
     <string name="badge_nemesis_defeated">Rival vencido</string>

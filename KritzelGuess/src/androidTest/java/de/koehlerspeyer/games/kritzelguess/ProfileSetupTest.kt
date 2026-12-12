@@ -104,7 +104,7 @@ class ProfileSetupTest {
         compose.tapDialogButton(hasTestTag("profile_save"))
         compose.onNodeWithTag("profile_page_name").assertTextContains("Ben")
         assertEquals(PlayerProfile("Ben", PlayerSymbol.HEART), repository().profile())
-        compose.onNodeWithTag("page_back").performClick()
+        compose.tapPageBack()
         compose.onNodeWithTag("profile_button").performScrollTo().assertTextContains("Ben")
     }
 

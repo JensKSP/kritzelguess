@@ -166,11 +166,15 @@ private fun ColumnScope.CollectionGrid(
             value = withContext(ioDispatcher) { catalog(assets, difficulty) }
         }
     val gridState = rememberLazyGridState()
+    // Large text widens the tiles, so the status labels keep their words.
+    val statuses = listOf(stringResource(R.string.drawings_not_drawn), stringResource(R.string.drawings_missed))
+    val words = widestWord(statuses, MaterialTheme.typography.labelSmall)
+    val tileWidth = textCellWidth(fixed = TILE_PADDING * 2, text = TILE_TEXT_WIDTH, words = words)
     // The grid waits for its catalog: measured with the filters alone, it would clamp a scroll position restored after
     // a rotation or after Android ended the process.
     ids?.let { catalog ->
         LazyVerticalGrid(
-            columns = GridCells.Adaptive(TILE_WIDTH),
+            columns = GridCells.Adaptive(tileWidth),
             modifier = Modifier.weight(1f, fill = false).testTag("collection_grid"),
             state = gridState,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -205,7 +209,8 @@ private fun CollectionFilter(stats: PlayerStats, difficulty: DrawingDifficulty, 
 }
 
 private val COLLECTION_WIDTH = 640.dp
-private val TILE_WIDTH = 92.dp
+private val TILE_PADDING = 6.dp
+private val TILE_TEXT_WIDTH = 80.dp
 
 private fun catalog(assets: AssetManager, difficulty: DrawingDifficulty): List<String> =
     assets.open("ml/${difficulty.name.lowercase()}.txt").bufferedReader().use { LabelCatalog.parse(it.readText()).ids }
@@ -220,7 +225,7 @@ private fun DrawingTile(id: String, tally: DrawingTally?, names: DoodleNames, io
         border = inkBorder(1.dp),
     ) {
         Column(
-            Modifier.padding(6.dp),
+            Modifier.padding(TILE_PADDING),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {

@@ -56,9 +56,9 @@ See LICENSE in the project root for the full license text.
     <string name="badge_full_house">Rumah penuh</string>
     <string name="badge_full_house_rule">Menangkan permainan dengan empat pemain dan minimal tiga ronde.</string>
     <string name="badge_comeback">Bangkit</string>
-    <string name="badge_comeback_rule">Menangkan permainan Tantangan poin setelah berada di posisi terakhir usai ronde pertama.</string>
+    <string name="badge_comeback_rule">Menangkan permainan Tantangan poin dengan minimal tiga ronde saat semua pemain lain unggul darimu usai ronde pertama.</string>
     <string name="badge_all_rounder">Serba bisa</string>
-    <string name="badge_all_rounder_rule">Raih permainan sempurna atau kemenangan di Mudah, Sedang, dan Sulit.</string>
+    <string name="badge_all_rounder_rule">Raih permainan solo sempurna atau menangkan permainan multipemain dengan minimal tiga ronde di Mudah, Sedang, dan Sulit.</string>
     <string name="badge_specialist">Spesialis</string>
     <string name="badge_specialist_rule">Buat gambar yang sama dikenali lima kali.</string>
     <string name="badge_nemesis_defeated">Musuh bebuyutan kalah</string>

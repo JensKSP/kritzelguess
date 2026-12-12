@@ -25,7 +25,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -36,16 +35,23 @@ import androidx.compose.ui.unit.dp
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.BadgeStanding
 
-/** All badges in two groups, levelled ones first, laid out in [columns] columns. */
+/**
+ * All badges in two groups, levelled ones first, in up to [columns] columns: fewer when a card would break a word of a
+ * badge's name or rule. Both groups share the count, so their cards line up.
+ */
 @Composable
 internal fun BadgeBoard(standings: List<BadgeStanding>, columns: Int, modifier: Modifier = Modifier) {
     val (levelled, oneTime) = standings.partition { it.badge.isLevelled }
+    val names = widestWord(standings.map { stringResource(it.nameText) }, MaterialTheme.typography.titleSmall)
+    val rules = widestWord(standings.map { stringResource(it.ruleText) }, MaterialTheme.typography.bodySmall)
+    val minCellWidth =
+        textCellWidth(fixed = BADGE_FIXED_WIDTH, text = BADGE_TEXT_WIDTH, words = maxOf(a = names, b = rules))
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         ProfileSectionTitle(stringResource(R.string.badges_title))
         BadgeGroupTitle(stringResource(R.string.badges_levelled))
-        BadgeGrid(levelled, columns)
+        BadgeGrid(levelled, columns, minCellWidth)
         BadgeGroupTitle(stringResource(R.string.badges_one_time))
-        BadgeGrid(oneTime, columns)
+        BadgeGrid(oneTime, columns, minCellWidth)
     }
 }
 
@@ -84,24 +90,15 @@ internal fun <T> EvenGrid(items: List<T>, columns: Int, minCellWidth: Dp, cell: 
     }
 }
 
-/**
- * The narrowest card whose text still reads well: [fixed] for pictures and padding, [text] at the default font size.
- */
-@Composable internal fun textCellWidth(fixed: Dp, text: Dp): Dp = fixed + text * LocalDensity.current.fontScale
-
 private val GRID_SPACING = 10.dp
 
-// Pin, padding and gaps, plus room for the longest words of a name or rule.
+// Pin, padding and gaps, beside room for a few words of a name or rule.
 private val BADGE_FIXED_WIDTH = 84.dp
 private val BADGE_TEXT_WIDTH = 120.dp
 
 @Composable
-private fun BadgeGrid(standings: List<BadgeStanding>, columns: Int) {
-    EvenGrid(
-        items = standings,
-        columns = columns,
-        minCellWidth = textCellWidth(fixed = BADGE_FIXED_WIDTH, text = BADGE_TEXT_WIDTH),
-    ) { standing, modifier ->
+private fun BadgeGrid(standings: List<BadgeStanding>, columns: Int, minCellWidth: Dp) {
+    EvenGrid(items = standings, columns = columns, minCellWidth = minCellWidth) { standing, modifier ->
         BadgeCard(standing, modifier)
     }
 }
@@ -127,11 +124,8 @@ private fun BadgeCard(standing: BadgeStanding, modifier: Modifier) {
     }
 }
 
-// A secret badge shows neither its name nor its rule before it is earned.
 @Composable
 private fun BadgeText(standing: BadgeStanding, modifier: Modifier) {
-    val name = if (standing.isHidden) R.string.badge_secret else standing.badge.title
-    val rule = if (standing.isHidden) R.string.badge_secret_rule else standing.badge.rule
     val levelColor =
         if (standing.isEarned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
     val goal = standing.nextGoal.takeUnless { standing.isHidden }
@@ -142,7 +136,7 @@ private fun BadgeText(standing: BadgeStanding, modifier: Modifier) {
             verticalArrangement = Arrangement.spacedBy(2.dp),
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(text = stringResource(name), style = MaterialTheme.typography.titleSmall)
+            Text(text = stringResource(standing.nameText), style = MaterialTheme.typography.titleSmall)
             if (standing.isNew) NewSticker()
         }
         Text(
@@ -151,13 +145,20 @@ private fun BadgeText(standing: BadgeStanding, modifier: Modifier) {
             color = levelColor,
         )
         Text(
-            text = stringResource(rule),
+            text = stringResource(standing.ruleText),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         goal?.let { BadgeProgress(progress = standing.progress, goal = it) }
     }
 }
+
+// A secret badge shows neither its name nor its rule before it is earned.
+private val BadgeStanding.nameText: Int
+    get() = if (isHidden) R.string.badge_secret else badge.title
+
+private val BadgeStanding.ruleText: Int
+    get() = if (isHidden) R.string.badge_secret_rule else badge.rule
 
 private val BadgeStanding.levelLabel: Int
     get() =

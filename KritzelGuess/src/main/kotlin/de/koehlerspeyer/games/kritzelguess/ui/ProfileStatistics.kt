@@ -9,7 +9,6 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.FilterChip
@@ -34,7 +33,6 @@ import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.GameFormat
 import de.koehlerspeyer.games.kritzelguess.game.ModeFilter
 import de.koehlerspeyer.games.kritzelguess.game.PlayerStats
-import de.koehlerspeyer.games.kritzelguess.game.RecognitionTimes
 import de.koehlerspeyer.games.kritzelguess.game.StatsFilter
 import de.koehlerspeyer.games.kritzelguess.game.StatsSummary
 import de.koehlerspeyer.games.kritzelguess.game.summary
@@ -110,7 +108,7 @@ internal fun StatisticsPanel(
                 textAlign = TextAlign.Center,
             )
         } else {
-            StatGrid(summary.tiles(filter), columns)
+            StatGrid(summary.tiles(filter), columns, summary)
             RecognitionTimesTable(summary.times)
             Text(
                 text = stringResource(R.string.stats_not_recognized),
@@ -118,7 +116,7 @@ internal fun StatisticsPanel(
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.primary,
             )
-            StatGrid(summary.missTiles(), columns)
+            StatGrid(summary.missTiles(), columns, summary)
         }
         if (filter.difficulty == null) {
             Text(
@@ -219,15 +217,19 @@ private fun StatsSummary.missTiles(): List<StatTile> =
         StatTile(R.string.stats_left_early, StatValue.Count(leftEarly), "left_early"),
     )
 
+// Fewer columns when a card would break a word of a label. Every label counts, also those of tiles the filter hides,
+// so switching filters never changes the columns.
 @Composable
-private fun StatGrid(tiles: List<StatTile>, columns: Int) {
-    val minCellWidth = textCellWidth(fixed = STAT_FIXED_WIDTH, text = STAT_TEXT_WIDTH)
+private fun StatGrid(tiles: List<StatTile>, columns: Int, summary: StatsSummary) {
+    val labels = (summary.tiles(StatsFilter()) + summary.missTiles()).map { stringResource(it.label) }
+    val words = widestWord(labels, MaterialTheme.typography.bodySmall)
+    val minCellWidth = textCellWidth(fixed = STAT_FIXED_WIDTH, text = STAT_TEXT_WIDTH, words = words)
     EvenGrid(items = tiles, columns = columns, minCellWidth = minCellWidth) { tile, cellModifier ->
         StatTile(tile, cellModifier)
     }
 }
 
-// Padding, plus room for the longest word of a label.
+// Padding, beside room for a few words of a label.
 private val STAT_FIXED_WIDTH = 24.dp
 private val STAT_TEXT_WIDTH = 96.dp
 
@@ -263,60 +265,9 @@ private fun StatTile(tile: StatTile, modifier: Modifier) {
 
 private const val NO_VALUE = "–"
 
-@Composable
-private fun RecognitionTimesTable(times: List<RecognitionTimes>) {
-    if (times.isEmpty()) return
-    val formats = rememberStatFormats()
-    Column(Modifier.fillMaxWidth().testTag("stats_times"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(
-            text = stringResource(R.string.stats_times),
-            modifier = Modifier.padding(top = 4.dp),
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.primary,
-        )
-        TimesRow(
-            listOf(
-                "",
-                stringResource(R.string.stats_fastest),
-                stringResource(R.string.stats_average),
-                stringResource(R.string.stats_slowest),
-            ),
-            isHeader = true,
-        )
-        times.forEach { time ->
-            val seconds =
-                listOf(time.fastestMs, time.averageMs, time.slowestMs).map { ms ->
-                    stringResource(R.string.stats_seconds, formats.decimal(ms / MS_PER_SECOND))
-                }
-            TimesRow(listOf(stringResource(time.difficulty.label)) + seconds)
-        }
-    }
-}
-
-@Composable
-private fun TimesRow(cells: List<String>, isHeader: Boolean = false) {
-    val style = if (isHeader) MaterialTheme.typography.labelMedium else MaterialTheme.typography.bodyMedium
-    val color = if (isHeader) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
-    Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
-        Text(text = cells.first(), modifier = Modifier.weight(FIRST_COLUMN_WEIGHT), style = style, color = color)
-        cells.drop(1).forEach { cell ->
-            Text(
-                text = cell,
-                modifier = Modifier.weight(1f),
-                style = style,
-                color = color,
-                textAlign = TextAlign.End,
-            )
-        }
-    }
-}
-
-private const val FIRST_COLUMN_WEIGHT = 1.3f
-private const val MS_PER_SECOND = 1000.0
-
 /** Numbers in the app language: grouped counts, whole percents and one decimal. */
 @Stable
-private class StatFormats(locale: Locale) {
+internal class StatFormats(locale: Locale) {
     private val counts = NumberFormat.getIntegerInstance(locale)
     private val shares = NumberFormat.getPercentInstance(locale)
     private val decimals =
@@ -333,7 +284,7 @@ private class StatFormats(locale: Locale) {
 }
 
 @Composable
-private fun rememberStatFormats(): StatFormats {
+internal fun rememberStatFormats(): StatFormats {
     val locale = LocalConfiguration.current.locales[0]
     return remember(locale) { StatFormats(locale) }
 }

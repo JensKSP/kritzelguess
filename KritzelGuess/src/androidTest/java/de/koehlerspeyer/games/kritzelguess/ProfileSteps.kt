@@ -35,7 +35,7 @@ internal fun ComposeTestRule.editProfile(name: String, symbol: PlayerSymbol? = n
     closeSoftKeyboard()
     symbol?.let { onNodeWithTag("symbol_${it.name.lowercase()}").performScrollTo().performClick() }
     tapDialogButton(hasTestTag("profile_save"))
-    onNodeWithTag("page_back").performClick()
+    tapPageBack()
     waitForIdle()
 }
 
@@ -46,5 +46,10 @@ internal fun ComposeTestRule.tapDialogButton(matcher: SemanticsMatcher) {
     if (isScrolled) button.performScrollTo()
     button.performClick()
 }
+
+/**
+ * Taps a page's Back button. A phone's page scrolls it away with the content; a wide page pins it above the columns.
+ */
+internal fun ComposeTestRule.tapPageBack() = tapDialogButton(hasTestTag("page_back"))
 
 private const val PROFILE_READY_MS = 120_000L

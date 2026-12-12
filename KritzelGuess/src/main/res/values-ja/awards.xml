@@ -56,9 +56,9 @@ See LICENSE in the project root for the full license text.
     <string name="badge_full_house">満員御礼</string>
     <string name="badge_full_house_rule">3ラウンド以上の4人のゲームで勝とう。</string>
     <string name="badge_comeback">大逆転</string>
-    <string name="badge_comeback_rule">1ラウンド目で最下位になったポイントチャレンジで勝とう。</string>
+    <string name="badge_comeback_rule">1ラウンド目のあと、ほかの全員より点数が低かった3ラウンド以上のポイントチャレンジで勝とう。</string>
     <string name="badge_all_rounder">オールラウンダー</string>
-    <string name="badge_all_rounder_rule">かんたん・ふつう・むずかしいのそれぞれで、パーフェクトか勝利を達成しよう。</string>
+    <string name="badge_all_rounder_rule">かんたん・ふつう・むずかしいのそれぞれで、1人用のパーフェクトか、3ラウンド以上のマルチプレイでの勝利を達成しよう。</string>
     <string name="badge_specialist">スペシャリスト</string>
     <string name="badge_specialist_rule">同じお題を5回当ててもらおう。</string>
     <string name="badge_nemesis_defeated">宿敵撃破</string>

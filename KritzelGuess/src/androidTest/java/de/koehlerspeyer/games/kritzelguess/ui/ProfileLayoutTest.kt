@@ -21,9 +21,11 @@ import androidx.compose.ui.test.FontScale
 import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.Locales
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.then
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.intl.LocaleList
@@ -50,9 +52,10 @@ import org.junit.Rule
 import org.junit.Test
 
 /**
- * The profile page in every language on a small phone, the Galaxy S25, a tablet in both orientations and the narrowest
- * wide layout with 200 % text: every badge card and statistic stays inside the page, keeps its text inside its card and
- * never breaks a word across lines, and the wide layout puts the hat beside the badges.
+ * The profile page in every language on a small phone, the Galaxy S25, a tablet in both orientations and just above the
+ * wide breakpoint with normal and 200 % text: every badge card, statistic and the times table stay inside the page,
+ * keep their text inside and never break a word across lines, and the wide layout puts the hat beside the badges.
+ * Switching layouts keeps each one's scroll position.
  */
 @OptIn(ExperimentalTestApi::class)
 class ProfileLayoutTest {
@@ -92,7 +95,10 @@ class ProfileLayoutTest {
         val page = compose.onNodeWithTag("profile_page").fetchSemanticsNode().layoutBounds()
         val cards =
             compose
-                .onAllNodes(tagStartsWith("badge_") or tagStartsWith("stat_"), useUnmergedTree = true)
+                .onAllNodes(
+                    tagStartsWith("badge_") or tagStartsWith("stat_") or hasTestTag("stats_times"),
+                    useUnmergedTree = true,
+                )
                 .fetchSemanticsNodes()
         val outside = cards.mapNotNull { card ->
             val bounds = card.layoutBounds()
@@ -125,6 +131,21 @@ class ProfileLayoutTest {
                 compose.onAllNodes(hasTestTag(tag), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
             }
         return missing.map { "$case: $it is missing" } + outside + spilled.distinct() + broken + besides
+    }
+
+    @Test
+    fun scrollSurvivesLayoutSwitch() {
+        var size by mutableStateOf(PageSize.TABLET_PORTRAIT.viewport)
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(size)) {
+                KritzelGuessTheme { ProfileScreen(profile = PROFILE, stats = STATS, onSave = { false }, onBack = {}) }
+            }
+        }
+        compose.onNodeWithTag("stat_games").performScrollTo().assertIsDisplayed()
+        size = PageSize.TABLET_LANDSCAPE.viewport
+        compose.onNodeWithTag("profile_hat").assertIsDisplayed()
+        size = PageSize.TABLET_PORTRAIT.viewport
+        compose.onNodeWithTag("stat_games").assertIsDisplayed()
     }
 
     private fun tagStartsWith(prefix: String) =
@@ -232,5 +253,8 @@ private enum class PageSize(val viewport: DpSize, val fontScale: Float = 1f) {
     GALAXY_S25(DpSize(width = 360.dp, height = 697.dp)),
     TABLET_PORTRAIT(DpSize(width = 800.dp, height = 1232.dp)),
     TABLET_LANDSCAPE(DpSize(width = 1280.dp, height = 752.dp)),
-    WIDE_LARGE_TEXT(DpSize(width = 840.dp, height = 752.dp), fontScale = 2f),
+
+    // Some dp above the 840 dp breakpoint: ForcedSize rounds to whole pixels, which can land just below it.
+    WIDE_BREAKPOINT(DpSize(width = 848.dp, height = 752.dp)),
+    WIDE_LARGE_TEXT(DpSize(width = 848.dp, height = 752.dp), fontScale = 2f),
 }

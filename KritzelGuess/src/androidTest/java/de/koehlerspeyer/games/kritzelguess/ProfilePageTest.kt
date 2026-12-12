@@ -105,7 +105,7 @@ class ProfilePageTest {
             .performScrollTo()
             .assertTextContains(text(R.string.badge_secret))
             .assertTextContains(text(R.string.badge_secret_rule))
-        compose.onNodeWithTag("page_back").performClick()
+        compose.tapPageBack()
         compose.waitUntil(LOAD_TIMEOUT_MS) { viewModel().state.value.route == AppRoute.Home }
         // Only the ceremony marks badges as seen; looking at them keeps the dot.
         compose.onNodeWithTag(testTag = "new_badges_dot", useUnmergedTree = true).assertExists()

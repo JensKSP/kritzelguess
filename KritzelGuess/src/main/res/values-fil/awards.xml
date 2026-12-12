@@ -56,9 +56,9 @@ See LICENSE in the project root for the full license text.
     <string name="badge_full_house">Full house</string>
     <string name="badge_full_house_rule">Manalo sa larong may apat na manlalaro at tatlo o higit pang round.</string>
     <string name="badge_comeback">Bawi</string>
-    <string name="badge_comeback_rule">Manalo sa Hamon sa Puntos kahit huli ka pagkatapos ng unang round.</string>
+    <string name="badge_comeback_rule">Manalo sa Hamon sa Puntos na may tatlo o higit pang round kahit lamang sa iyo ang lahat ng iba pagkatapos ng unang round.</string>
     <string name="badge_all_rounder">All-around</string>
-    <string name="badge_all_rounder_rule">Makakuha ng perpektong laro o panalo sa Madali, Katamtaman at Mahirap.</string>
+    <string name="badge_all_rounder_rule">Makakuha ng perpektong solo na laro o manalo sa multiplayer na laro na may tatlo o higit pang round sa Madali, Katamtaman at Mahirap.</string>
     <string name="badge_specialist">Espesyalista</string>
     <string name="badge_specialist_rule">Ipahula ang parehong drowing nang limang beses.</string>
     <string name="badge_nemesis_defeated">Talo ang karibal</string>

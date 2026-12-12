@@ -56,9 +56,9 @@ See LICENSE in the project root for the full license text.
     <string name="badge_full_house">满座</string>
     <string name="badge_full_house_rule">在至少三轮的四人游戏中获胜。</string>
     <string name="badge_comeback">逆转</string>
-    <string name="badge_comeback_rule">第一轮后排名垫底，最终赢下积分挑战。</string>
+    <string name="badge_comeback_rule">在至少三轮的积分挑战中，第一轮后落后于其他所有人，最终获胜。</string>
     <string name="badge_all_rounder">全能选手</string>
-    <string name="badge_all_rounder_rule">在简单、中等和困难难度各获得一次完美游戏或胜利。</string>
+    <string name="badge_all_rounder_rule">在简单、中等和困难难度各获得一次单人完美游戏，或赢得一场至少三轮的多人游戏。</string>
     <string name="badge_specialist">专精</string>
     <string name="badge_specialist_rule">让同一道题目被猜中五次。</string>
     <string name="badge_nemesis_defeated">宿敌克星</string>

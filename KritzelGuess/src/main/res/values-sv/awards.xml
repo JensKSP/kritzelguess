@@ -56,9 +56,9 @@ See LICENSE in the project root for the full license text.
     <string name="badge_full_house">Fullt hus</string>
     <string name="badge_full_house_rule">Vinn ett spel med fyra spelare och minst tre rundor.</string>
     <string name="badge_comeback">Comeback</string>
-    <string name="badge_comeback_rule">Vinn ett spel i Poängutmaning efter att ha legat sist efter första rundan.</string>
+    <string name="badge_comeback_rule">Vinn ett spel i Poängutmaning med minst tre rundor där alla andra låg före dig efter första rundan.</string>
     <string name="badge_all_rounder">Mångsidig</string>
-    <string name="badge_all_rounder_rule">Klara ett perfekt spel eller en vinst på Lätt, Medel och Svår.</string>
+    <string name="badge_all_rounder_rule">Klara ett perfekt solospel eller vinn ett spel i flerspelarläge med minst tre rundor på Lätt, Medel och Svår.</string>
     <string name="badge_specialist">Specialist</string>
     <string name="badge_specialist_rule">Få samma motiv igenkänt fem gånger.</string>
     <string name="badge_nemesis_defeated">Ärkefienden besegrad</string>

@@ -56,9 +56,9 @@ See LICENSE in the project root for the full license text.
     <string name="badge_full_house">Full House</string>
     <string name="badge_full_house_rule">Win a game of three or more rounds with four players.</string>
     <string name="badge_comeback">Comeback</string>
-    <string name="badge_comeback_rule">Win a Points challenge game after being in last place after the first round.</string>
+    <string name="badge_comeback_rule">Win a Points challenge game of three or more rounds in which everyone else was ahead of you after the first round.</string>
     <string name="badge_all_rounder">All-Rounder</string>
-    <string name="badge_all_rounder_rule">Get a perfect game or a win on Easy, Medium and Difficult.</string>
+    <string name="badge_all_rounder_rule">Get a perfect solo game or win a multiplayer game of three or more rounds on Easy, Medium and Difficult.</string>
     <string name="badge_specialist">Specialist</string>
     <string name="badge_specialist_rule">Get the same drawing recognized five times.</string>
     <string name="badge_nemesis_defeated">Nemesis Defeated</string>

@@ -56,9 +56,9 @@ See LICENSE in the project root for the full license text.
     <string name="badge_full_house">풀하우스</string>
     <string name="badge_full_house_rule">4명이 하는 3라운드 이상 게임에서 이겨 보세요.</string>
     <string name="badge_comeback">역전승</string>
-    <string name="badge_comeback_rule">1라운드 후 꼴찌였던 점수 챌린지에서 이겨 보세요.</string>
+    <string name="badge_comeback_rule">1라운드 후 다른 모든 사람보다 점수가 낮았던 3라운드 이상 점수 챌린지에서 이겨 보세요.</string>
     <string name="badge_all_rounder">올라운더</string>
-    <string name="badge_all_rounder_rule">쉬움, 보통, 어려움에서 각각 퍼펙트 게임이나 승리를 달성해 보세요.</string>
+    <string name="badge_all_rounder_rule">쉬움, 보통, 어려움에서 각각 혼자 하는 퍼펙트 게임이나 3라운드 이상인 멀티플레이 승리를 달성해 보세요.</string>
     <string name="badge_specialist">전문가</string>
     <string name="badge_specialist_rule">AI가 같은 제시어를 5번 알아보게 해 보세요.</string>
     <string name="badge_nemesis_defeated">숙적 격파</string>
