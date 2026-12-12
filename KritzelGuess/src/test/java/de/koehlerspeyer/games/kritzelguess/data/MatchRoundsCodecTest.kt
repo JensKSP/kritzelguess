@@ -29,11 +29,21 @@ class MatchRoundsCodecTest {
                 ),
             finishedRounds = 5,
             isLastAfterFirstRound = true,
+            isFinished = true,
+            score = 2_400,
+            rank = 2,
         )
 
     @Test
     fun roundTripKeepsEverything() {
         assertEquals(rounds, MatchRoundsCodec.decode(checkNotNull(MatchRoundsCodec.encode(rounds))))
+    }
+
+    @Test
+    fun openMatchHasNoRank() {
+        val open = rounds.copy(isFinished = false, score = 0, rank = null)
+
+        assertEquals(open, MatchRoundsCodec.decode(checkNotNull(MatchRoundsCodec.encode(open))))
     }
 
     @Test
@@ -54,7 +64,9 @@ class MatchRoundsCodecTest {
     @Test
     fun foreignTextGivesNothing() {
         assertNull(MatchRoundsCodec.decode(""))
-        assertNull(MatchRoundsCodec.decode("kritzelguess-nearby-rounds 1\nm five 0 POINTS_CHALLENGE EASY 2 match"))
-        assertNull(MatchRoundsCodec.decode("kritzelguess-player-stats 1\nm 5 0 POINTS_CHALLENGE EASY 2 match"))
+        assertNull(
+            MatchRoundsCodec.decode("kritzelguess-nearby-rounds 1\nm five 0 0 0 - POINTS_CHALLENGE EASY 2 match"),
+        )
+        assertNull(MatchRoundsCodec.decode("kritzelguess-player-stats 1\nm 5 0 0 0 - POINTS_CHALLENGE EASY 2 match"))
     }
 }

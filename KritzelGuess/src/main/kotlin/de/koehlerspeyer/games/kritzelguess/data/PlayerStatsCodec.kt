@@ -113,7 +113,8 @@ internal object PlayerStatsCodec {
     private fun line(vararg fields: Any?): String = fields.joinToString(separator = " ") { it?.toString() ?: NONE }
 }
 
-private const val NONE = "-"
+/** Marks an empty optional field. */
+internal const val NONE = "-"
 
 /** Text that fits one line of a line-based store. */
 internal val String.isSingleLine: Boolean

@@ -44,10 +44,10 @@ internal class MatchRoundsRepository(context: Context) : MatchRoundsStore {
 }
 
 /**
- * Plain-text form of [MatchRounds]: a version header, the match line `m finishedRounds isLast format mode players
- * matchId`, then one line `p number difficulty outcome elapsedMs timeLimitMs targetId` per round. IDs come from other
- * devices, so a match ID that would break its line is not stored and such a round is left out. Damaged round lines are
- * skipped.
+ * Plain-text form of [MatchRounds]: a version header, the match line `m finishedRounds isLast isFinished score rank
+ * format mode players matchId`, then one line `p number difficulty outcome elapsedMs timeLimitMs targetId` per round.
+ * IDs come from other devices, so a match ID that would break its line is not stored and such a round is left out.
+ * Damaged round lines are skipped.
  */
 internal object MatchRoundsCodec {
     private const val HEADER = "kritzelguess-nearby-rounds 1"
@@ -63,8 +63,19 @@ internal object MatchRoundsCodec {
                 }
         val matchLine =
             with(rounds) {
-                val lastFlag = if (isLastAfterFirstRound) 1 else 0
-                line(MATCH, finishedRounds, lastFlag, format, gameMode, playerCount, matchId)
+                val flags = listOf(isLastAfterFirstRound, isFinished).map { if (it) 1 else 0 }
+                line(
+                    MATCH,
+                    finishedRounds,
+                    flags[0],
+                    flags[1],
+                    score,
+                    rank ?: NONE,
+                    format,
+                    gameMode,
+                    playerCount,
+                    matchId,
+                )
             }
         return (listOf(HEADER, matchLine) + roundLines).joinToString(separator = "\n").takeIf {
             rounds.matchId.isSingleLine
@@ -79,6 +90,9 @@ internal object MatchRoundsCodec {
             MatchRounds(
                 finishedRounds = reader.int(),
                 isLastAfterFirstRound = reader.int() == 1,
+                isFinished = reader.int() == 1,
+                score = reader.int(),
+                rank = reader.optionalLong()?.toInt(),
                 format = reader.enum(GameFormat.entries),
                 gameMode = reader.enum(GameMode.entries),
                 playerCount = reader.int(),

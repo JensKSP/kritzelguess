@@ -23,6 +23,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -140,7 +141,7 @@ class MatchStatsObserverTest {
         val statsStore = MemoryPlayerStatsStore()
         val recorder = PlayerStatsRecorder(statsStore)
 
-        recordAbandonedMatch(store, recorder)
+        recordPendingMatch(store, recorder)
         val restarted = MatchStatsObserver(store) { recorder.record(it) }
         restarted.observe(guestSnapshot(rounds = 5), selfId = "me")
         restarted.observe(null, selfId = null)
@@ -153,12 +154,29 @@ class MatchStatsObserverTest {
     }
 
     @Test
+    fun crashAfterFinishKeepsWin() {
+        val crashing = MatchStatsObserver(store) { error("The process died before saving the statistics") }
+        val statsStore = MemoryPlayerStatsStore()
+
+        assertThrows(IllegalStateException::class.java) {
+            crashing.observe(match(rounds = 3, phase = MultiplayerMatchPhase.COMPLETE), selfId = "me")
+        }
+        recordPendingMatch(store, PlayerStatsRecorder(statsStore))
+
+        val tally = statsStore.stats.games.getValue(nearbyKey)
+        assertEquals(1, tally.finished)
+        assertEquals(1, tally.wins)
+        assertEquals(2_400L, tally.scoreTotal)
+        assertEquals(0, tally.endedEarly)
+    }
+
+    @Test
     fun recordedMatchOutlastsKeyList() {
         (1..5).forEach { observer.observe(guestSnapshot(rounds = it), selfId = "me") }
         val statsStore = MemoryPlayerStatsStore()
         val recorder = PlayerStatsRecorder(statsStore)
 
-        recordAbandonedMatch(store, recorder)
+        recordPendingMatch(store, recorder)
         List(RECORDED_KEY_LIMIT) { playedGame() }.forEach { recorder.record(it) }
         val restarted = MatchStatsObserver(store) { recorder.record(it) }
         restarted.observe(guestSnapshot(rounds = 5), selfId = "me")

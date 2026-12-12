@@ -11,11 +11,11 @@ import android.system.Os
 import de.koehlerspeyer.games.kritzelguess.data.MatchRoundsRepository
 import de.koehlerspeyer.games.kritzelguess.data.PlayerStatsRepository
 import de.koehlerspeyer.games.kritzelguess.game.PlayerStatsRecorder
-import de.koehlerspeyer.games.kritzelguess.game.multiplayer.recordAbandonedMatch
+import de.koehlerspeyer.games.kritzelguess.game.multiplayer.recordPendingMatch
 
 /**
  * Disables inference telemetry before providers or Activities can initialize ONNX Runtime, and records a nearby match
- * that a closed app left unfinished.
+ * that a closed app left unrecorded.
  */
 class KritzelGuessApplication : Application() {
     override fun attachBaseContext(base: Context) {
@@ -25,6 +25,6 @@ class KritzelGuessApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        recordAbandonedMatch(MatchRoundsRepository(this), PlayerStatsRecorder(PlayerStatsRepository(this)))
+        recordPendingMatch(MatchRoundsRepository(this), PlayerStatsRecorder(PlayerStatsRepository(this)))
     }
 }

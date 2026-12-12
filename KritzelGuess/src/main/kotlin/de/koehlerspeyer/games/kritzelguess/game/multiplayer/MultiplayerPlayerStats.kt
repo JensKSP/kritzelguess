@@ -27,6 +27,8 @@ internal fun MultiplayerViewModel.recordPlayerStats(recorder: PlayerStatsRecorde
             observer.observe(ui.match, selfId)
         }
     }
+    // Clearing closes the session, so the match ends here even though no state without it follows.
+    addCloseable { observer.observe(match = null, selfId = null) }
 }
 
 /** This device's player: a match restored after the app was closed keeps the ID it was cached with. */
@@ -55,16 +57,20 @@ internal data class MatchRounds(
     val played: Map<Int, PlayedRound> = emptyMap(),
     val finishedRounds: Int = 0,
     val isLastAfterFirstRound: Boolean = false,
+    /** The final outcome is committed; score and rank are final then. */
+    val isFinished: Boolean = false,
+    val score: Int = 0,
+    val rank: Int? = null,
 )
 
 /**
- * A new app process has no live nearby match, so rounds that a closed app collected belong to a match that ended early.
- * Recording them at startup keeps them in order before any newer game.
+ * A new app process has no live nearby match, so rounds that a closed app collected belong to a match that ended, early
+ * unless its final outcome was already saved. Recording them at startup keeps them in order before any newer game.
  */
-internal fun recordAbandonedMatch(store: MatchRoundsStore, recorder: PlayerStatsRecorder) {
-    val abandoned = store.load() ?: return
-    if (abandoned.matchId != store.recordedMatchId) recorder.record(abandoned.playedGame(isFinished = false))
-    store.markRecorded(abandoned.matchId)
+internal fun recordPendingMatch(store: MatchRoundsStore, recorder: PlayerStatsRecorder) {
+    val pending = store.load() ?: return
+    if (pending.matchId != store.recordedMatchId) recorder.record(pending.playedGame())
+    store.markRecorded(pending.matchId)
 }
 
 /**
@@ -78,32 +84,27 @@ internal class MatchStatsObserver(private val store: MatchRoundsStore, private v
         val previous = current
         if (previous != null && previous.match.matchId != match?.matchId) {
             current = null
-            recordOnce(previous, isFinished = false)
+            recordOnce(previous)
         }
         if (match == null || selfId == null || match.players.none { it.id == selfId }) return
         val before = current?.collected ?: store.load()?.takeIf { it.matchId == match.matchId } ?: match.emptyRounds()
-        val collected = before.with(match, selfId)
+        val isFinished = match.isFinalOutcomeCommitted
+        val collected = before.with(match, selfId).let { if (isFinished) it.finishedAs(match, selfId) else it }
+        // Saved before recording: a crash in between leaves the final outcome for the startup recovery.
         if (collected != before && match.matchId != store.recordedMatchId) store.save(collected)
-        val observed = ObservedMatch(match, selfId, collected).also { current = it }
-        if (match.isFinalOutcomeCommitted) recordOnce(observed, isFinished = true)
+        val observed = ObservedMatch(match, collected).also { current = it }
+        if (isFinished) recordOnce(observed)
     }
 
-    private fun recordOnce(observed: ObservedMatch, isFinished: Boolean) {
+    private fun recordOnce(observed: ObservedMatch) {
         val matchId = observed.match.matchId
         if (matchId == store.recordedMatchId) return
-        val self = observed.selfId
-        record(
-            observed.collected.playedGame(
-                isFinished = isFinished,
-                score = observed.match.players.firstOrNull { it.id == self }?.totalPoints ?: 0,
-                rank = observed.match.standings.firstOrNull { it.playerId == self }?.rank,
-            ),
-        )
+        record(observed.collected.playedGame())
         store.markRecorded(matchId)
     }
 }
 
-private data class ObservedMatch(val match: MultiplayerMatchState, val selfId: String, val collected: MatchRounds)
+private data class ObservedMatch(val match: MultiplayerMatchState, val collected: MatchRounds)
 
 private fun MultiplayerMatchState.emptyRounds() =
     MatchRounds(matchId = matchId, format = settings.format, gameMode = settings.mode, playerCount = players.size)
@@ -125,7 +126,14 @@ internal fun MatchRounds.with(match: MultiplayerMatchState, selfId: String): Mat
     )
 }
 
-internal fun MatchRounds.playedGame(isFinished: Boolean, score: Int = 0, rank: Int? = null) =
+private fun MatchRounds.finishedAs(match: MultiplayerMatchState, selfId: String) =
+    copy(
+        isFinished = true,
+        score = match.players.firstOrNull { it.id == selfId }?.totalPoints ?: 0,
+        rank = match.standings.firstOrNull { it.playerId == selfId }?.rank,
+    )
+
+internal fun MatchRounds.playedGame() =
     PlayedGame(
         key = "match:$matchId",
         mode = PlayMode.NEARBY,
