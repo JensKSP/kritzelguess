@@ -45,6 +45,12 @@ class PrivacySnapshotTest(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     policy.snapshot("id", "values-in")
 
+    def test_rejects_unfinished_final_paragraph(self):
+        incomplete = ARTICLE.replace("</main>", "<p>Ketentuan terakhir</main>")
+        with patch.object(policy, "published_page", return_value=incomplete):
+            with self.assertRaisesRegex(ValueError, "unclosed p"):
+                policy.snapshot("id", "values-in")
+
 
 if __name__ == "__main__":
     unittest.main()

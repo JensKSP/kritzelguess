@@ -66,6 +66,8 @@ class PolicyPage(HTMLParser):
 
     def handle_endtag(self, tag):
         if tag == "main":
+            if self.block:
+                raise ValueError(f"{self.url}: unclosed {self.block} at the end of the policy")
             self.in_main = False
             self.complete = True
         if not self.in_main:
