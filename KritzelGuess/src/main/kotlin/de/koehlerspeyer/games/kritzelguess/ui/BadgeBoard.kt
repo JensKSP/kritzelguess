@@ -5,7 +5,11 @@
  */
 package de.koehlerspeyer.games.kritzelguess.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -16,42 +20,151 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import de.koehlerspeyer.games.kritzelguess.R
+import de.koehlerspeyer.games.kritzelguess.game.Badge
 import de.koehlerspeyer.games.kritzelguess.game.BadgeStanding
 
 /**
- * All badges in two groups, levelled ones first, in up to [columns] columns: fewer when a card would break a word of a
- * badge's name or rule. Both groups share the count, so their cards line up.
+ * The badges tab: the felt hat with the earned pins above every badge as a pin, in two groups with levelled ones first.
+ * Tapping a pin shows its name, level, rule and progress. On a wide window the hat stands beside the pins.
  */
 @Composable
-internal fun BadgeBoard(standings: List<BadgeStanding>, columns: Int, modifier: Modifier = Modifier) {
+internal fun BadgesTab(standings: List<BadgeStanding>) {
+    var shown by rememberSaveable { mutableStateOf<Badge?>(null) }
+    val onShow = { badge: Badge -> shown = badge }
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        if (maxWidth >= WIDE_BADGES_MIN_WIDTH) {
+            Row(horizontalArrangement = Arrangement.spacedBy(32.dp), verticalAlignment = Alignment.CenterVertically) {
+                ProfileHat(standings, Modifier.weight(HAT_SHARE))
+                BadgeGroups(standings, onShow, Modifier.weight(1f - HAT_SHARE))
+            }
+        } else {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                ProfileHat(standings, Modifier.widthIn(max = HAT_MAX_WIDTH).fillMaxWidth())
+                BadgeGroups(standings, onShow, Modifier.fillMaxWidth())
+            }
+        }
+    }
+    val details = standings.firstOrNull { it.badge == shown }
+    if (details != null) BadgeDialog(details, onDismiss = { shown = null })
+}
+
+private val WIDE_BADGES_MIN_WIDTH = 720.dp
+private val HAT_MAX_WIDTH = 240.dp
+private const val HAT_SHARE = .4f
+
+@Composable
+private fun BadgeGroups(standings: List<BadgeStanding>, onShow: (Badge) -> Unit, modifier: Modifier) {
     val (levelled, oneTime) = standings.partition { it.badge.isLevelled }
-    val names = widestWord(standings.map { stringResource(it.nameText) }, MaterialTheme.typography.titleSmall)
-    val rules = widestWord(standings.map { stringResource(it.ruleText) }, MaterialTheme.typography.bodySmall)
-    val minCellWidth =
-        textCellWidth(fixed = BADGE_FIXED_WIDTH, text = BADGE_TEXT_WIDTH, words = maxOf(a = names, b = rules))
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        ProfileSectionTitle(stringResource(R.string.badges_title))
-        BadgeGroupTitle(stringResource(R.string.badges_levelled))
-        BadgeGrid(levelled, columns, minCellWidth)
-        BadgeGroupTitle(stringResource(R.string.badges_one_time))
-        BadgeGrid(oneTime, columns, minCellWidth)
+    BoxWithConstraints(modifier) {
+        val columns = (maxWidth / PIN_CELL_MIN_WIDTH).toInt().coerceIn(minimumValue = 1, maximumValue = PIN_COLUMNS_MAX)
+        val pin = (maxWidth / columns - PIN_PADDING * 2).coerceAtMost(PIN_MAX_SIZE)
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            BadgeGroupTitle(stringResource(R.string.badges_levelled))
+            PinGrid(standings = levelled, columns = columns, pin = pin, onShow = onShow)
+            BadgeGroupTitle(stringResource(R.string.badges_one_time))
+            PinGrid(standings = oneTime, columns = columns, pin = pin, onShow = onShow)
+        }
+    }
+}
+
+// Six pins to a row on a phone, at most eight on a tablet.
+private val PIN_CELL_MIN_WIDTH = 52.dp
+private const val PIN_COLUMNS_MAX = 8
+private val PIN_PADDING = 4.dp
+private val PIN_MAX_SIZE = 56.dp
+
+@Composable
+private fun PinGrid(standings: List<BadgeStanding>, columns: Int, pin: Dp, onShow: (Badge) -> Unit) {
+    Column {
+        standings.chunked(columns).forEach { row ->
+            Row(Modifier.fillMaxWidth()) {
+                row.forEach { standing ->
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                        PinButton(standing = standing, size = pin, onClick = { onShow(standing.badge) })
+                    }
+                }
+                repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+            }
+        }
+    }
+}
+
+// TalkBack reads a pin as its name, level and whether it is new; the dialog behind it has the rule and progress.
+@Composable
+private fun PinButton(standing: BadgeStanding, size: Dp, onClick: () -> Unit) {
+    val description =
+        listOfNotNull(
+                stringResource(standing.nameText),
+                stringResource(standing.levelLabel),
+                stringResource(R.string.badge_new).takeIf { standing.isNew },
+            )
+            .joinToString(separator = ", ")
+    Box(
+        Modifier.clip(CircleShape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = description }
+            .testTag("badge_${standing.badge.name.lowercase()}")
+            .padding(PIN_PADDING),
+    ) {
+        BadgePin(standing, size)
+        if (standing.isNew) NewDot(Modifier.align(Alignment.TopEnd))
+    }
+}
+
+// A mustard dot on a pin the ceremony has not shown yet, like the one on Home's profile button.
+@Composable
+private fun NewDot(modifier: Modifier) {
+    Box(
+        modifier
+            .size(14.dp)
+            .background(MaterialTheme.colorScheme.secondaryContainer, CircleShape)
+            .border(inkBorder(1.5.dp), CircleShape)
+            .testTag("new_sticker"),
+    )
+}
+
+@Composable
+private fun BadgeDialog(standing: BadgeStanding, onDismiss: () -> Unit) {
+    DoodleDialog(
+        title = stringResource(standing.nameText),
+        onDismiss = onDismiss,
+        parts =
+            DialogParts(
+                icon = { BadgePin(standing, size = 72.dp) },
+                buttons = { DialogCloseButton(stringResource(R.string.close), onDismiss) },
+                alignment = Alignment.CenterHorizontally,
+            ),
+    ) {
+        BadgeText(standing, Modifier.fillMaxWidth().testTag("badge_detail"))
     }
 }
 
@@ -92,62 +205,33 @@ internal fun <T> EvenGrid(items: List<T>, columns: Int, minCellWidth: Dp, cell: 
 
 private val GRID_SPACING = 10.dp
 
-// Pin, padding and gaps, beside room for a few words of a name or rule.
-private val BADGE_FIXED_WIDTH = 84.dp
-private val BADGE_TEXT_WIDTH = 120.dp
-
-@Composable
-private fun BadgeGrid(standings: List<BadgeStanding>, columns: Int, minCellWidth: Dp) {
-    EvenGrid(items = standings, columns = columns, minCellWidth = minCellWidth) { standing, modifier ->
-        BadgeCard(standing, modifier)
-    }
-}
-
-@Composable
-private fun BadgeCard(standing: BadgeStanding, modifier: Modifier) {
-    Surface(
-        // TalkBack reads a card as one item: name, level, rule and progress.
-        modifier = modifier.semantics(mergeDescendants = true) {}.testTag("badge_${standing.badge.name.lowercase()}"),
-        shape = MaterialTheme.shapes.medium,
-        color =
-            if (standing.isEarned) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.surfaceContainer,
-        border = inkBorder(if (standing.isEarned) 2.dp else 1.dp),
-    ) {
-        Row(
-            Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            BadgePin(standing, size = 48.dp)
-            BadgeText(standing, Modifier.weight(1f))
-        }
-    }
-}
-
 @Composable
 private fun BadgeText(standing: BadgeStanding, modifier: Modifier) {
     val levelColor =
         if (standing.isEarned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
     val goal = standing.nextGoal.takeUnless { standing.isHidden }
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        // The sticker moves under the name when both do not fit, so large text never squeezes the name.
+    Column(
+        modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
         FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
             verticalArrangement = Arrangement.spacedBy(2.dp),
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(text = stringResource(standing.nameText), style = MaterialTheme.typography.titleSmall)
+            Text(
+                text = stringResource(standing.levelLabel),
+                style = MaterialTheme.typography.titleSmall,
+                color = levelColor,
+            )
             if (standing.isNew) NewSticker()
         }
         Text(
-            text = stringResource(standing.levelLabel),
-            style = MaterialTheme.typography.labelMedium,
-            color = levelColor,
-        )
-        Text(
             text = stringResource(standing.ruleText),
-            style = MaterialTheme.typography.bodySmall,
+            style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
         )
         goal?.let { BadgeProgress(progress = standing.progress, goal = it) }
     }
@@ -202,21 +286,8 @@ private fun NewSticker() {
     ) {
         Text(
             text = stringResource(R.string.badge_new),
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 1.dp).testTag("new_sticker"),
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 1.dp),
             style = MaterialTheme.typography.labelSmall,
         )
     }
-}
-
-/** A heading of the profile page, underlined like a marker stroke. */
-@Composable
-internal fun ProfileSectionTitle(text: String, modifier: Modifier = Modifier) {
-    Text(
-        text = text,
-        modifier =
-            modifier.padding(top = 8.dp).markerUnderline(MaterialTheme.colorScheme.secondaryContainer).semantics {
-                heading()
-            },
-        style = MaterialTheme.typography.headlineSmall,
-    )
 }

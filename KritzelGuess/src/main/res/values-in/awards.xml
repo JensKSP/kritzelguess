@@ -77,6 +77,8 @@ See LICENSE in the project root for the full license text.
     <string name="stats_game">Permainan</string>
     <string name="stats_difficulty">Tingkat</string>
     <string name="stats_all">Semua</string>
+    <!-- The chip that opens the statistics filters, and the title of their dialog. -->
+    <string name="stats_filters">Filter</string>
     <string name="stats_solo">Solo</string>
     <string name="stats_multiplayer">Multipemain</string>
     <string name="stats_games_finished">Permainan selesai</string>
@@ -101,6 +103,8 @@ See LICENSE in the project root for the full license text.
     <string name="stats_mixed_note">Permainan dengan tingkat Meningkat atau Tingkat acak hanya dihitung di Semua. Rondenya dihitung di tingkat saat digambar.</string>
     <!-- The collection of all 950 drawings; never-drawn ones show as “?”. -->
     <string name="drawings_title">Gambar</string>
+    <!-- The profile page tab with the drawings collection; keep it short. -->
+    <string name="profile_tab_drawings">Gambar</string>
     <string name="drawings_all">Semua gambar</string>
     <string name="drawings_show">Lihat koleksi</string>
     <string name="drawings_not_drawn">Belum digambar</string>

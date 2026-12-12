@@ -30,7 +30,7 @@ internal fun ComposeTestRule.editProfile(name: String, symbol: PlayerSymbol? = n
             .isNotEmpty()
     }
     onNodeWithTag("profile_button").performScrollTo().performClick()
-    onNodeWithTag("profile_edit").performScrollTo().performClick()
+    onNodeWithTag("profile_edit").performClick()
     onNodeWithTag("profile_name").performScrollTo().performTextReplacement(name)
     closeSoftKeyboard()
     symbol?.let { onNodeWithTag("symbol_${it.name.lowercase()}").performScrollTo().performClick() }

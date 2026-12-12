@@ -5,29 +5,28 @@
  */
 package de.koehlerspeyer.games.kritzelguess.ui
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
+import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -39,24 +38,30 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.data.PlayerProfile
 import de.koehlerspeyer.games.kritzelguess.data.PlayerStatsRepository
 import de.koehlerspeyer.games.kritzelguess.game.BadgeStanding
 import de.koehlerspeyer.games.kritzelguess.game.PlayerStats
 import de.koehlerspeyer.games.kritzelguess.game.badgeStandings
-import de.koehlerspeyer.games.kritzelguess.ui.theme.LocalDoodlePalette
 
 /**
- * Player 1's page: the profile with its edit action, the felt hat with the earned pins, every badge, the statistics and
- * the drawings collection. Looking at it changes nothing: new badges stay new until their ceremony.
+ * Player 1's page: the profile with its edit action above three tabs, the badges on the felt hat and in a grid, the
+ * drawings collection and the statistics. Each tab fits a phone without scrolling. Looking at it changes nothing: new
+ * badges stay new until their ceremony.
  */
 @Composable
 internal fun ProfileScreen(
@@ -67,31 +72,26 @@ internal fun ProfileScreen(
 ) {
     var isEditing by rememberSaveable { mutableStateOf(false) }
     var isCollectionOpen by rememberSaveable { mutableStateOf(false) }
+    var tab by rememberSaveable { mutableStateOf(ProfileTab.BADGES) }
     var statsFilter by rememberStatsFilter()
     val standings = remember(stats) { stats.badgeStandings() }
-    val sections =
-        ProfileSections(
-            header = { ProfileHeader(profile, standings, onEdit = { isEditing = true }) },
-            hat = { ProfileHat(standings, Modifier.widthIn(max = HAT_MAX_WIDTH).fillMaxWidth()) },
-            badges = { columns -> BadgeBoard(standings, columns) },
-            statistics = { columns ->
-                StatisticsPanel(stats = stats, columns = columns, filter = statsFilter, onFilter = { statsFilter = it })
-            },
-            drawings = { DrawingsPanel(stats, onShow = { isCollectionOpen = true }) },
-        )
-    // Each layout keeps its scroll position while a resized window shows the other one.
-    val tallScroll = rememberScrollState()
-    val wideScrolls = WideScrolls(side = rememberScrollState(), main = rememberScrollState())
-    BoxWithConstraints(Modifier.fillMaxSize().testTag("profile_page")) {
-        if (maxWidth >= WIDE_MIN_WIDTH && maxWidth > maxHeight) {
-            WideProfile(onBack = onBack, sections = sections, scrolls = wideScrolls)
-        } else {
-            TallProfile(
-                onBack = onBack,
-                sections = sections,
-                isLarge = maxWidth >= LARGE_MIN_WIDTH,
-                scroll = tallScroll,
-            )
+    // Each tab keeps its scroll position, which only large text or a short window ever needs.
+    val scrolls = ProfileTab.entries.associateWith { rememberScrollState() }
+    Column(
+        Modifier.fillMaxSize().testTag("profile_page"),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Column(Modifier.widthIn(max = PAGE_MAX_WIDTH).fillMaxSize()) {
+            ProfileTopBar(profile = profile, standings = standings, onBack = onBack, onEdit = { isEditing = true })
+            ProfileTabs(selected = tab, onSelect = { tab = it })
+            TabPage(scrolls.getValue(tab), Modifier.weight(1f)) {
+                when (tab) {
+                    ProfileTab.BADGES -> BadgesTab(standings)
+                    ProfileTab.DRAWINGS -> DrawingsPanel(stats, onShow = { isCollectionOpen = true })
+                    ProfileTab.STATISTICS ->
+                        StatisticsPanel(stats = stats, filter = statsFilter, onFilter = { statsFilter = it })
+                }
+            }
         }
     }
     if (isEditing) {
@@ -104,145 +104,112 @@ internal fun ProfileScreen(
     if (isCollectionOpen) DrawingCollectionDialog(stats, onDismiss = { isCollectionOpen = false })
 }
 
-private data class ProfileSections(
-    val header: @Composable () -> Unit,
-    val hat: @Composable () -> Unit,
-    val badges: @Composable (columns: Int) -> Unit,
-    val statistics: @Composable (columns: Int) -> Unit,
-    val drawings: @Composable () -> Unit,
-)
-
-private val WIDE_MIN_WIDTH = 840.dp
-private val LARGE_MIN_WIDTH = 600.dp
-private val TALL_MAX_WIDTH = 760.dp
-private val WIDE_MAX_WIDTH = 1440.dp
-private val HAT_MAX_WIDTH = 400.dp
-private const val LARGE_BADGE_COLUMNS = 2
-private const val PHONE_STAT_COLUMNS = 2
-private const val LARGE_STAT_COLUMNS = 4
-private const val WIDE_STAT_COLUMNS = 3
-
-// Phones and portrait tablets: one column that scrolls, two badge columns once there is room.
-@Composable
-private fun TallProfile(onBack: () -> Unit, sections: ProfileSections, isLarge: Boolean, scroll: ScrollState) {
-    Column(
-        Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 20.dp, vertical = 12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Column(
-            Modifier.widthIn(max = TALL_MAX_WIDTH).fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(20.dp),
-        ) {
-            PageBackButton(onBack)
-            sections.header()
-            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) { sections.hat() }
-            sections.badges(if (isLarge) LARGE_BADGE_COLUMNS else 1)
-            sections.statistics(if (isLarge) LARGE_STAT_COLUMNS else PHONE_STAT_COLUMNS)
-            sections.drawings()
-        }
-    }
+/** The parts of the profile page, one tab each. */
+internal enum class ProfileTab(@param:StringRes val label: Int) {
+    BADGES(R.string.badges_title),
+    DRAWINGS(R.string.profile_tab_drawings),
+    STATISTICS(R.string.stats_title),
 }
 
-// Landscape tablets and desktop windows: the profile, hat and collection beside the badges and statistics.
-@Composable
-private fun WideProfile(onBack: () -> Unit, sections: ProfileSections, scrolls: WideScrolls) {
-    Column(
-        Modifier.fillMaxSize().padding(horizontal = 28.dp, vertical = 12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Row(Modifier.widthIn(max = WIDE_MAX_WIDTH).fillMaxWidth()) { PageBackButton(onBack) }
-        Row(
-            Modifier.widthIn(max = WIDE_MAX_WIDTH).fillMaxWidth().weight(1f),
-            horizontalArrangement = Arrangement.spacedBy(32.dp),
-        ) {
-            ProfileColumn(Modifier.weight(SIDE_SHARE), scrolls.side) {
-                sections.header()
-                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) { sections.hat() }
-                sections.drawings()
-            }
-            ProfileColumn(Modifier.weight(1f - SIDE_SHARE), scrolls.main) {
-                sections.badges(LARGE_BADGE_COLUMNS)
-                sections.statistics(WIDE_STAT_COLUMNS)
-            }
-        }
-    }
-}
-
-private const val SIDE_SHARE = .4f
-
-private data class WideScrolls(val side: ScrollState, val main: ScrollState)
+private val PAGE_MAX_WIDTH = 1040.dp
+private val TAB_LABEL_MIN_SIZE = 11.sp
 
 @Composable
-private fun ProfileColumn(modifier: Modifier, scroll: ScrollState, content: @Composable () -> Unit) {
-    Column(
-        modifier.fillMaxHeight().verticalScroll(scroll).padding(PaddingValues(top = 8.dp, bottom = 16.dp)),
-        verticalArrangement = Arrangement.spacedBy(20.dp),
+private fun TabPage(scroll: ScrollState, modifier: Modifier, content: @Composable () -> Unit) {
+    Box(
+        modifier.fillMaxWidth().verticalScroll(scroll).padding(horizontal = 20.dp, vertical = 12.dp),
+        contentAlignment = Alignment.TopCenter,
     ) {
         content()
     }
 }
 
-// A sticker card like the Home menu: symbol, name, how many badges are earned and the edit action.
+// The way back, Player 1's symbol and name with the badge count, and the edit action in one row.
 @Composable
-private fun ProfileHeader(profile: PlayerProfile, standings: List<BadgeStanding>, onEdit: () -> Unit) {
+private fun ProfileTopBar(
+    profile: PlayerProfile,
+    standings: List<BadgeStanding>,
+    onBack: () -> Unit,
+    onEdit: () -> Unit,
+) {
     val name = profile.displayName()
-    val shape = MaterialTheme.shapes.extraLarge
-    Surface(
-        modifier = Modifier.fillMaxWidth().comicShadow(shape, LocalDoodlePalette.current.shadow, 6.dp),
-        shape = shape,
-        color = MaterialTheme.colorScheme.surface,
-        border = inkBorder(),
+    Row(
+        Modifier.fillMaxWidth().padding(start = 4.dp, top = 6.dp, end = 4.dp, bottom = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Column {
-            RautenBand()
-            Row(
-                Modifier.padding(start = 18.dp, top = 14.dp, end = 18.dp),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                SymbolAvatar(name = name, seat = 0, symbol = profile.symbol, status = null, size = 72.dp)
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(
-                        text = stringResource(R.string.profile_title),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                    Text(
-                        text = name,
-                        modifier = Modifier.semantics { heading() }.testTag("profile_page_name"),
-                        style = MaterialTheme.typography.headlineSmall,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        text =
-                            stringResource(
-                                R.string.profile_badge_count,
-                                standings.count { it.isEarned },
-                                standings.size,
-                            ),
-                        modifier = Modifier.testTag("profile_badge_count"),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-            OutlinedButton(
-                onClick = onEdit,
-                modifier =
-                    Modifier.padding(start = 18.dp, top = 12.dp, end = 18.dp, bottom = 14.dp)
-                        .fillMaxWidth()
-                        .heightIn(min = 48.dp)
-                        .testTag("profile_edit"),
-                shape = MaterialTheme.shapes.medium,
-                border = inkBorder(),
-            ) {
-                Icon(Icons.Rounded.Edit, contentDescription = null, modifier = Modifier.size(20.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.profile_edit))
+        IconButton(onClick = onBack, modifier = Modifier.testTag("page_back")) {
+            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back))
+        }
+        SymbolAvatar(name = name, seat = 0, symbol = profile.symbol, status = null, size = 44.dp)
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = name,
+                modifier = Modifier.semantics { heading() }.testTag("profile_page_name"),
+                style = MaterialTheme.typography.titleLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = stringResource(R.string.profile_badge_count, standings.count { it.isEarned }, standings.size),
+                modifier = Modifier.testTag("profile_badge_count"),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        IconButton(onClick = onEdit, modifier = Modifier.testTag("profile_edit")) {
+            Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.profile_edit))
+        }
+    }
+}
+
+@Composable
+private fun ProfileTabs(selected: ProfileTab, onSelect: (ProfileTab) -> Unit) {
+    // Measured outside the row: a tab measures its name's intrinsic size, which a BoxWithConstraints cannot give.
+    BoxWithConstraints {
+        val labelWidth = maxWidth / ProfileTab.entries.size - TAB_TEXT_PADDING * 2
+        PrimaryTabRow(
+            selectedTabIndex = selected.ordinal,
+            containerColor = MaterialTheme.colorScheme.background,
+        ) {
+            ProfileTab.entries.forEach { tab ->
+                Tab(
+                    selected = tab == selected,
+                    onClick = { onSelect(tab) },
+                    modifier = Modifier.testTag("profile_tab_${tab.name.lowercase()}"),
+                    text = { TabLabel(label = stringResource(tab.label), width = labelWidth) },
+                )
             }
         }
     }
+}
+
+// Material's padding on each side of a tab's name.
+private val TAB_TEXT_PADDING = 16.dp
+
+// A tab's name on one line, shrunk a little when long. Only a name that does not fit even then wraps, between its
+// words,
+// so a single word never breaks.
+@Composable
+private fun TabLabel(label: String, width: Dp) {
+    val style = MaterialTheme.typography.titleSmall
+    val locale = LocalConfiguration.current.locales[0]
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val smallest =
+        remember(label, style, measurer, density) {
+            val layout =
+                measurer.measure(text = label, style = style.copy(fontSize = TAB_LABEL_MIN_SIZE), softWrap = false)
+            with(density) { layout.size.width.toDp() }
+        }
+    val isWrapping = smallest > width && label.unbreakablePieces(locale).size > 1
+    Text(
+        text = label,
+        style = style,
+        maxLines = if (isWrapping) 2 else 1,
+        textAlign = TextAlign.Center,
+        autoSize = TextAutoSize.StepBased(minFontSize = TAB_LABEL_MIN_SIZE, maxFontSize = style.fontSize),
+    )
 }
 
 /** Player 1's statistics as saved, following each recorded game while shown. */

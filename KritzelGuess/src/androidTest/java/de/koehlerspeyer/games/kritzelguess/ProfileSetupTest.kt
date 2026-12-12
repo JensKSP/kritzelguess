@@ -94,11 +94,11 @@ class ProfileSetupTest {
         compose.activityRule.scenario.recreate()
         compose.onNodeWithTag("profile_button").performScrollTo().performClick()
         compose.onNodeWithTag("profile_page_name").assertTextContains("Mia")
-        compose.onNodeWithTag("profile_edit").performScrollTo().performClick()
+        compose.onNodeWithTag("profile_edit").performClick()
         compose.onNodeWithTag("profile_name").performTextReplacement("Ben")
         compose.tapDialogButton(hasText(compose.activity.getString(R.string.cancel_player_setup)))
         compose.onNodeWithTag("profile_page_name").assertTextContains("Mia")
-        compose.onNodeWithTag("profile_edit").performScrollTo().performClick()
+        compose.onNodeWithTag("profile_edit").performClick()
         compose.onNodeWithTag("profile_name").assertTextContains("Mia").performTextReplacement("Ben")
         compose.onNodeWithTag("symbol_heart").performScrollTo().performClick()
         compose.tapDialogButton(hasTestTag("profile_save"))
@@ -115,7 +115,7 @@ class ProfileSetupTest {
         val tree = compose.activity.getString(symbolLabel(PlayerSymbol.TREE))
         // TalkBack hears the symbol beside the name.
         compose.onNodeWithTag("profile_button").performScrollTo().assert(hasContentDescription(tree)).performClick()
-        compose.onNodeWithTag("profile_edit").performScrollTo().performClick()
+        compose.onNodeWithTag("profile_edit").performClick()
         compose.onNodeWithTag("symbol_heart").performScrollTo().performClick()
         // Another window renames the player while this one still edits the old profile.
         compose.runOnIdle { repository().saveProfile(PlayerProfile("Ben", PlayerSymbol.TREE)) }

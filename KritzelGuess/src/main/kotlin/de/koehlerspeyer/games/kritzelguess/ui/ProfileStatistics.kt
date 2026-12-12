@@ -7,22 +7,34 @@ package de.koehlerspeyer.games.kritzelguess.ui
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.FilterList
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -62,19 +74,86 @@ private val StatsFilterSaver =
 
 /**
  * Player 1's statistics, narrowed by who played, the game and the difficulty. Wins appear only where multiplayer games
- * count, perfect games only where solo Points challenge games count, scores and streaks only for their own game.
+ * count, perfect games only where solo Points challenge games count, scores and streaks only for their own game. The
+ * filters wait behind one chip that names the narrowed ones, so the numbers fit a phone.
  */
 @Composable
 internal fun StatisticsPanel(
     stats: PlayerStats,
-    columns: Int,
     filter: StatsFilter,
     onFilter: (StatsFilter) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    var isFiltering by rememberSaveable { mutableStateOf(false) }
     val summary = remember(stats, filter) { stats.summary(filter) }
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        ProfileSectionTitle(stringResource(R.string.stats_title))
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val columns = if (maxWidth >= LARGE_MIN_WIDTH) LARGE_STAT_COLUMNS else PHONE_STAT_COLUMNS
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            FilterBar(filter, onOpen = { isFiltering = true })
+            if (summary.isEmpty) {
+                Text(
+                    text = stringResource(R.string.stats_empty),
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).testTag("stats_empty"),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            } else {
+                StatList(summary = summary, filter = filter, columns = columns)
+                RecognitionTimesTable(summary.times)
+            }
+        }
+    }
+    if (isFiltering) FilterDialog(filter = filter, onFilter = onFilter, onDismiss = { isFiltering = false })
+}
+
+private val LARGE_MIN_WIDTH = 600.dp
+private const val PHONE_STAT_COLUMNS = 2
+private const val LARGE_STAT_COLUMNS = 4
+
+// The filters chip, mustard while a filter narrows the numbers, and the narrowed choices beside it.
+@Composable
+private fun FilterBar(filter: StatsFilter, onOpen: () -> Unit) {
+    val choices =
+        listOfNotNull(
+                filter.mode.takeIf { it != ModeFilter.ALL }?.label,
+                filter.format?.label,
+                filter.difficulty?.label,
+            )
+            .map { stringResource(it) }
+    val isActive = choices.isNotEmpty()
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        AssistChip(
+            onClick = onOpen,
+            label = { Text(stringResource(R.string.stats_filters)) },
+            modifier = Modifier.testTag("stats_filters"),
+            leadingIcon = {
+                Icon(Icons.Rounded.FilterList, contentDescription = null, Modifier.size(AssistChipDefaults.IconSize))
+            },
+            colors =
+                AssistChipDefaults.assistChipColors(
+                    containerColor = if (isActive) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
+                ),
+        )
+        if (isActive) {
+            Text(
+                text = choices.joinToString(separator = " · "),
+                modifier = Modifier.weight(1f).testTag("stats_filter_summary"),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+// The three filters as chips. A choice applies at once; the note says where mixed-difficulty games count.
+@Composable
+private fun FilterDialog(filter: StatsFilter, onFilter: (StatsFilter) -> Unit, onDismiss: () -> Unit) {
+    DoodleDialog(
+        title = stringResource(R.string.stats_filters),
+        onDismiss = onDismiss,
+        parts = DialogParts(buttons = { DialogCloseButton(stringResource(R.string.close), onDismiss) }),
+    ) {
         FilterChips(
             label = R.string.stats_players,
             options = ModeFilter.entries.map { it to it.label },
@@ -99,32 +178,11 @@ internal fun StatisticsPanel(
         ) {
             onFilter(filter.copy(difficulty = it))
         }
-        if (summary.isEmpty) {
-            Text(
-                text = stringResource(R.string.stats_empty),
-                modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).testTag("stats_empty"),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
-        } else {
-            StatGrid(summary.tiles(filter), columns, summary)
-            RecognitionTimesTable(summary.times)
-            Text(
-                text = stringResource(R.string.stats_not_recognized),
-                modifier = Modifier.padding(top = 4.dp),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary,
-            )
-            StatGrid(summary.missTiles(), columns, summary)
-        }
-        if (filter.difficulty == null) {
-            Text(
-                text = stringResource(R.string.stats_mixed_note),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        Text(
+            text = stringResource(R.string.stats_mixed_note),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
@@ -148,6 +206,22 @@ private fun <T> FilterChips(
                 )
             }
         }
+    }
+}
+
+// The numbers: what was played and recognized, then what was not recognized.
+@Composable
+private fun StatList(summary: StatsSummary, filter: StatsFilter, columns: Int) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        StatGrid(summary.tiles(filter), columns, summary)
+        HorizontalDivider(Modifier.padding(top = 4.dp), color = MaterialTheme.colorScheme.outlineVariant)
+        Text(
+            text = stringResource(R.string.stats_not_recognized),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        StatGrid(summary.missTiles(), columns, summary)
+        HorizontalDivider(Modifier.padding(top = 4.dp), color = MaterialTheme.colorScheme.outlineVariant)
     }
 }
 
@@ -217,24 +291,24 @@ private fun StatsSummary.missTiles(): List<StatTile> =
         StatTile(R.string.stats_left_early, StatValue.Count(leftEarly), "left_early"),
     )
 
-// Fewer columns when a card would break a word of a label. Every label counts, also those of tiles the filter hides,
-// so switching filters never changes the columns.
+// Fewer columns when a line would break a word of a label. Every label counts, also those of statistics the filter
+// hides, so switching filters never changes the columns.
 @Composable
 private fun StatGrid(tiles: List<StatTile>, columns: Int, summary: StatsSummary) {
     val labels = (summary.tiles(StatsFilter()) + summary.missTiles()).map { stringResource(it.label) }
     val words = widestWord(labels, MaterialTheme.typography.bodySmall)
-    val minCellWidth = textCellWidth(fixed = STAT_FIXED_WIDTH, text = STAT_TEXT_WIDTH, words = words)
+    val minCellWidth = textCellWidth(fixed = STAT_VALUE_WIDTH, text = STAT_TEXT_WIDTH, words = words)
     EvenGrid(items = tiles, columns = columns, minCellWidth = minCellWidth) { tile, cellModifier ->
-        StatTile(tile, cellModifier)
+        StatLine(tile, cellModifier)
     }
 }
 
-// Padding, beside room for a few words of a label.
-private val STAT_FIXED_WIDTH = 24.dp
-private val STAT_TEXT_WIDTH = 96.dp
+// Room for a value such as "1,234" and the gap, beside room for a few words of a label.
+private val STAT_VALUE_WIDTH = 56.dp
+private val STAT_TEXT_WIDTH = 72.dp
 
 @Composable
-private fun StatTile(tile: StatTile, modifier: Modifier) {
+private fun StatLine(tile: StatTile, modifier: Modifier) {
     val formats = rememberStatFormats()
     val value =
         when (val stat = tile.value) {
@@ -243,23 +317,21 @@ private fun StatTile(tile: StatTile, modifier: Modifier) {
             is StatValue.Share -> formats.share(stat.value)
             is StatValue.Decimal -> formats.decimal(stat.value)
         }
-    Surface(
-        modifier = modifier.semantics(mergeDescendants = true) {}.testTag("stat_${tile.tag}"),
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surface,
-        border = inkBorder(1.dp),
+    Row(
+        modifier.semantics(mergeDescendants = true) {}.testTag("stat_${tile.tag}"),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Column(
-            Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            Text(value, style = MaterialTheme.typography.titleLarge, modifier = Modifier.testTag("stat_value"))
-            Text(
-                text = stringResource(tile.label),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        Text(
+            text = value,
+            modifier = Modifier.alignByBaseline().testTag("stat_value"),
+            style = MaterialTheme.typography.titleMedium,
+        )
+        Text(
+            text = stringResource(tile.label),
+            modifier = Modifier.weight(1f).alignByBaseline(),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
