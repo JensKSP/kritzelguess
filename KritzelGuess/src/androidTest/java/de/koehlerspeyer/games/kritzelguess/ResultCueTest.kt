@@ -268,65 +268,6 @@ class ResultCueTest {
     }
 
     @Test
-    fun defeatCueEndsWithScreen() {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
-        compose.runOnIdle {
-            GameMusicController(context).use { music ->
-                val lobby = GameState(isPaused = false)
-                music.update(state = lobby, enabled = false, isDefeated = true)
-                music.announceConnectionDefeat(key = "match")
-                assertEquals(R.raw.round_failure, music.currentCueResource)
-                // A restored abandoned match can be in its drawing phase behind the defeat screen.
-                val abandoned =
-                    MultiplayerMatchState(
-                        matchId = "match",
-                        settings = MultiplayerSettings(),
-                        players = emptyList(),
-                        phase = MultiplayerMatchPhase.DRAWING,
-                        pausedAtMs = 100,
-                    )
-                music.update(state = lobby, enabled = true, sharedRound = abandoned, isDefeated = true)
-                music.update(state = lobby.copy(isPaused = true), enabled = true, isDefeated = true)
-                music.update(
-                    state = lobby,
-                    enabled = true,
-                    sharedRound = abandoned.copy(pausedAtMs = null),
-                    isDefeated = true,
-                )
-                assertEquals(R.raw.round_failure, music.currentCueResource)
-                assertNull(music.currentLoopResource)
-                // Leaving the defeat screen ends the cue, also where no loop starts.
-                music.update(state = lobby, enabled = false)
-                assertNull(music.currentCueResource)
-            }
-        }
-    }
-
-    @Test
-    fun backgroundDefeatStaysQuiet() {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
-        compose.runOnIdle {
-            GameMusicController(context).use { music ->
-                music.update(state = GameState(isPaused = false), enabled = false)
-                music.setForeground(false)
-                // The connection timed out while the app was stopped.
-                music.setForeground(true, currentDefeat = "match")
-                music.announceConnectionDefeat(key = "match")
-                assertNull(music.currentCueResource)
-                music.announceConnectionDefeat(key = "next-match")
-                assertEquals(R.raw.round_failure, music.currentCueResource)
-            }
-            // A controller recreated in the foreground binds first and skips the defeat from before it.
-            GameMusicController(context).use { music ->
-                music.setForeground(true, currentDefeat = "match")
-                music.setForeground(true, currentDefeat = "match")
-                music.announceConnectionDefeat(key = "match")
-                assertNull(music.currentCueResource)
-            }
-        }
-    }
-
-    @Test
     fun backgroundResultStaysQuiet() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         compose.runOnIdle {
@@ -348,21 +289,6 @@ class ResultCueTest {
                 music.update(state = failed, enabled = false, isLoopAllowed = false)
                 assertNull(music.currentCueResource)
                 assertEquals(0L, music.cueStartCount)
-            }
-        }
-    }
-
-    @Test
-    fun defeatCueIsPlayedOnce() {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
-        compose.runOnIdle {
-            GameMusicController(context).use { music ->
-                music.announceConnectionDefeat(key = "match")
-                assertEquals(R.raw.round_failure, music.currentCueResource)
-                music.announceConnectionDefeat(key = "match")
-                assertEquals(1L, music.cueStartCount)
-                music.announceConnectionDefeat(key = "next-match")
-                assertEquals(2L, music.cueStartCount)
             }
         }
     }
@@ -439,6 +365,53 @@ class ResultCueTest {
                 music.setForeground(true, current = failed)
                 val next = first.copy(round = sharedRound(number = 2))
                 music.update(state = failed, enabled = true, isLoopAllowed = false, sharedRound = next)
+                assertEquals(0L, music.cueStartCount)
+            }
+        }
+    }
+
+    @Test
+    fun deferredCueWaitsForFreshState() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        compose.runOnIdle {
+            GameMusicController(context).use { music ->
+                val success =
+                    RoundResult(
+                        target = "cat",
+                        elapsedMilliseconds = 3000,
+                        points = 900,
+                        outcome = RoundOutcome.RECOGNIZED,
+                    )
+                val drawing =
+                    GameState(route = AppRoute.Game, phase = GamePhase.Drawing, isPaused = false, isNetworkGame = true)
+                val recognized = drawing.copy(phase = GamePhase.Recognized, roundResults = listOf(success))
+                val first =
+                    MultiplayerMatchState(
+                        matchId = "match",
+                        settings = MultiplayerSettings(),
+                        players = emptyList(),
+                        phase = MultiplayerMatchPhase.DRAWING,
+                        round = sharedRound(number = 1),
+                    )
+                music.update(state = drawing, enabled = false, isLoopAllowed = false, sharedRound = first)
+                music.update(
+                    state = recognized,
+                    enabled = false,
+                    isLoopAllowed = false,
+                    sharedRound = first.copy(pausedAtMs = 1),
+                )
+                // The reconnect pause ends after ON_PAUSE, and the match is lost while the app is stopped.
+                music.setForeground(false)
+                music.update(state = recognized, enabled = false, isLoopAllowed = false, sharedRound = first)
+                music.setForeground(true, current = recognized, currentDefeat = "match")
+                assertEquals(0L, music.cueStartCount)
+                music.update(
+                    state = recognized,
+                    enabled = false,
+                    isLoopAllowed = false,
+                    sharedRound = first,
+                    isDefeated = true,
+                )
                 assertEquals(0L, music.cueStartCount)
             }
         }

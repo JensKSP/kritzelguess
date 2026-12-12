@@ -136,12 +136,19 @@ internal class GameMusicController(
                 sharedRound = sharedRound,
                 isDefeated = isDefeated,
             )
+        apply(request = request, isReplay = false)
+    }
+
+    private fun apply(request: MusicRequest, isReplay: Boolean) {
         lastRequest = request
         claimExclusiveOwnership()
+        val state = request.state
+        val sharedRound = request.sharedRound
         val isPaused = state.isPaused || sharedRound?.isPaused == true
-        val hasNewResult = takeNewResult(state = state, isPaused = isPaused, sharedRound = sharedRound)
+        // A replay on return carries the state from before leaving, so a pending result waits for a fresh update.
+        val hasNewResult = takeNewResult(request = request, isDeferred = isPaused || isReplay)
         // The defeat screen keeps its cue while the abandoned match behind it is paused.
-        if (!isForeground || isPaused && !isDefeated) {
+        if (!isForeground || isPaused && !request.isDefeated) {
             desiredLoop = null
             loopPosition?.let { resumeAt = it }
             stopAll()
@@ -169,22 +176,24 @@ internal class GameMusicController(
 
     // A cue plays only for a result that arrived while this controller watched its session in the foreground, and
     // only while that round's result shows.
-    private fun takeNewResult(state: GameState, isPaused: Boolean, sharedRound: MultiplayerMatchState?): Boolean {
+    private fun takeNewResult(request: MusicRequest, isDeferred: Boolean): Boolean {
+        val state = request.state
         val marker = state.resultMarker
-        val isWatched = state.sessionId == watchedSession && state.isResultOfRound(sharedRound)
+        val isWatched =
+            state.sessionId == watchedSession && state.isResultOfRound(request.sharedRound) && !request.isDefeated
         watchedSession = state.sessionId
         val isNew = isWatched && state.isTerminal && state.roundResults.isNotEmpty() && marker != observedResult
         when {
             // A session first seen here, as after a restore or an Activity recreation, brings no new results. Nor
-            // does a network result once the shared match has moved on to another round.
+            // does a network result once the shared match has moved on to another round or ended in a defeat.
             !isWatched -> observedResult = marker
             // Results that arrive in the background stay quiet; one deferred before leaving stays pending.
             !isForeground -> if (marker != backgroundMarker) observedResult = marker
             // A pause, local or for a reconnect, defers a new cue until the round resumes.
-            isPaused -> Unit
+            isDeferred -> Unit
             else -> observedResult = marker
         }
-        return isNew && !isPaused && isForeground
+        return isNew && !isDeferred && isForeground
     }
 
     private fun loopFor(request: MusicRequest): Int? {
@@ -227,15 +236,7 @@ internal class GameMusicController(
             stopAll()
         } else {
             focus.beginForeground()
-            lastRequest?.let { request ->
-                update(
-                    state = request.state,
-                    enabled = request.isEnabled,
-                    isLoopAllowed = request.isLoopAllowed,
-                    sharedRound = request.sharedRound,
-                    isDefeated = request.isDefeated,
-                )
-            }
+            lastRequest?.let { request -> apply(request = request, isReplay = true) }
             // A result deferred before leaving stays pending; newer ones arrived in the background.
             current?.resultMarker?.takeIf { it != backgroundMarker }?.let { observedResult = it }
             currentDefeat?.let { observedDefeat = it }
