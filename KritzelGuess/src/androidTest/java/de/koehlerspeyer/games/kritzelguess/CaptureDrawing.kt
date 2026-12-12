@@ -16,6 +16,7 @@ import de.koehlerspeyer.games.kritzelguess.game.GameMode
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
 import java.io.File
 import java.security.MessageDigest
+import kotlin.math.ceil
 import org.json.JSONObject
 
 /** Largest missed detail as a fraction of the longer axis, comparing corresponding pen strokes. */
@@ -28,32 +29,48 @@ internal fun maxTraceDeviation(planned: DrawingSnapshot, actual: DrawingSnapshot
             b = points.maxOf { it.y } - points.minOf { it.y },
             c = 1f,
         )
+    // Check both vertices and segment interiors. Missing an edge can leave every vertex on other ink.
+    val spacing = span * LocalReferenceTrace.MAX_TIMED_DEVIATION / 4f
     return planned.strokes.zip(actual.strokes).maxOf { (source, delivered) ->
         maxOf(
-            a = missedInk(source = source, delivered = delivered),
-            b = missedInk(source = delivered, delivered = source),
+            a = missedInk(source = source, delivered = delivered, spacing = spacing),
+            b = missedInk(source = delivered, delivered = source, spacing = spacing),
         )
     } / span
 }
 
-private fun missedInk(source: Stroke, delivered: Stroke): Float {
+private fun missedInk(source: Stroke, delivered: Stroke, spacing: Float): Float {
     val path = delivered.points.map { Offset(x = it.x, y = it.y) }
-    return source.points.maxOf { point ->
-        val position = Offset(x = point.x, y = point.y)
-        var nearest = (position - path.first()).getDistance()
-        for (i in 1 until path.size) {
-            val origin = path[i - 1]
-            val delta = path[i] - origin
-            val offset = position - origin
-            val lengthSquared = delta.getDistanceSquared()
-            if (lengthSquared > 0) {
-                val projection = (offset.x * delta.x + offset.y * delta.y) / lengthSquared
-                val fraction = projection.coerceIn(minimumValue = 0f, maximumValue = 1f)
-                nearest = minOf(a = nearest, b = (offset - delta * fraction).getDistance())
-            }
+    var start = source.points.first().let { Offset(x = it.x, y = it.y) }
+    var worst = distanceToInk(start, path)
+    for (point in source.points.drop(1)) {
+        val end = Offset(x = point.x, y = point.y)
+        val delta = end - start
+        val steps = ceil(delta.getDistance() / spacing).toInt().coerceAtLeast(1)
+        for (i in 1 until steps) {
+            val position = start + delta * (i.toFloat() / steps)
+            worst = maxOf(a = worst, b = distanceToInk(position, path))
         }
-        nearest
+        worst = maxOf(a = worst, b = distanceToInk(end, path))
+        start = end
     }
+    return worst
+}
+
+private fun distanceToInk(position: Offset, path: List<Offset>): Float {
+    var nearest = (position - path.first()).getDistance()
+    for (i in 1 until path.size) {
+        val origin = path[i - 1]
+        val delta = path[i] - origin
+        val offset = position - origin
+        val lengthSquared = delta.getDistanceSquared()
+        if (lengthSquared > 0) {
+            val projection = (offset.x * delta.x + offset.y * delta.y) / lengthSquared
+            val fraction = projection.coerceIn(minimumValue = 0f, maximumValue = 1f)
+            nearest = minOf(a = nearest, b = (offset - delta * fraction).getDistance())
+        }
+    }
+    return nearest
 }
 
 /** Only the media test package reads authored ink. The normal app has no prompt or playback interface. */

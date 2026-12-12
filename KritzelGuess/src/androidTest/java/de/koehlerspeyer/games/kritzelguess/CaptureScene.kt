@@ -35,6 +35,8 @@ internal class CaptureScene(source: JSONObject) {
     // Each take is a new round. Move its artist to the first seat after the setup screenshot.
     val activeNames = (listOf(artist) + (names - artist)).take(playerCount)
 
+    fun startTimeoutMs(elapsedMs: Long): Long = (drawAtMs - elapsedMs).coerceAtLeast(0L) + 10_000L
+
     fun report(): JSONObject =
         JSONObject()
             .put(

@@ -65,6 +65,22 @@ class CaptureDrawingTest {
     }
 
     @Test
+    fun detectsSkippedEdges() {
+        val edges = "[[0,0,0],[100,0,220],[100,100,440],[0,100,660]"
+        val planned = CaptureDrawing.parse(source("$edges,[0,0,670],[100,100,680]]"), "cat", 24f)
+        val short = CaptureDrawing.parse(source("$edges,[100,100,680]]"), "cat", 24f)
+        assertEquals(.5f, maxTraceDeviation(planned, short), .005f)
+        assertEquals(.5f, maxTraceDeviation(planned = short, actual = planned), .005f)
+    }
+
+    @Test
+    fun coversLateDrawingStarts() {
+        val take = CaptureScene(JSONObject(scene).put("roundSeconds", 120).put("drawAtMs", 110_000))
+        assertEquals(118_000L, take.startTimeoutMs(2000L))
+        assertEquals(10_000L, CaptureScene(JSONObject(scene)).startTimeoutMs(2000L))
+    }
+
+    @Test
     fun rejectsInvalidTakes() {
         listOf(
                 "",

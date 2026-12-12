@@ -20,7 +20,7 @@ import java.io.File
 internal object LocalReferenceTrace {
     private const val CHANNEL_MASK = 255
     private const val INK_THRESHOLD = 180
-    private const val MAX_TIMED_DEVIATION = .03f
+    const val MAX_TIMED_DEVIATION = .03f
 
     fun draw(
         game: GameViewModel,

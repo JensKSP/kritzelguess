@@ -177,8 +177,8 @@ class StoreScreenshotCaptureTest {
         compose.waitUntil(LOAD_TIMEOUT_MS) { game.state.value.isDrawingEnabled }
         compose.awaitDrawingPrompt()
         drawingPanels = panelBounds()
-        // Leave a short thinking pause after the prompt, including on fast emulators.
-        compose.waitUntil(LOAD_TIMEOUT_MS) { game.state.value.elapsedMilliseconds >= sketch.scene.drawAtMs }
+        val timeoutMs = sketch.scene.startTimeoutMs(game.state.value.elapsedMilliseconds)
+        compose.waitUntil(timeoutMs) { game.state.value.elapsedMilliseconds >= sketch.scene.drawAtMs }
         var frames = 0
         var previousMs = 0L
         LocalReferenceTrace.draw(
@@ -199,7 +199,8 @@ class StoreScreenshotCaptureTest {
             "Incomplete ${sketch.target} before recognition: $playback"
         }
         compose.mainClock.advanceTimeByFrame()
-        SystemClock.sleep(50L)
+        // Let Compose apply the last pen lift and wait for Android layout and drawing to settle.
+        compose.waitForIdle()
         check(acquire("03-drawing") { game.state.value.phase == GamePhase.Drawing }) {
             "Drawing completed too close to recognition: ${sketch.target}"
         }
