@@ -1,0 +1,91 @@
+/*
+ * Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+ * SPDX-License-Identifier: MIT
+ * See LICENSE in the project root for the full license text.
+ */
+package de.koehlerspeyer.games.kritzelguess.ui
+
+import android.media.AudioManager
+import android.os.SystemClock
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.test.platform.app.InstrumentationRegistry
+import de.koehlerspeyer.games.kritzelguess.data.LabelCatalog
+import de.koehlerspeyer.games.kritzelguess.game.GameConfig
+import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
+import de.koehlerspeyer.games.kritzelguess.game.MonotonicClock
+import de.koehlerspeyer.games.kritzelguess.ml.AnalysisEngine
+import de.koehlerspeyer.games.kritzelguess.ml.AnalysisRequest
+import de.koehlerspeyer.games.kritzelguess.ml.AnalysisResult
+import de.koehlerspeyer.games.kritzelguess.ml.ClassifierInfo
+import de.koehlerspeyer.games.kritzelguess.ml.WritingDetection
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+
+/** Music after the app pauses and resumes faster than Compose draws a frame. */
+class MusicResumeTest {
+    @get:Rule val compose = createComposeRule()
+
+    @Test
+    fun resumeWithoutFrameKeepsMusic() {
+        val audio =
+            InstrumentationRegistry.getInstrumentation().targetContext.getSystemService(AudioManager::class.java)
+        val owner = TestOwner()
+        val store = ViewModelStore()
+        // InferenceCoordinator closes this engine when the ViewModelStore is cleared.
+        @Suppress("MissingUseCall")
+        val engine =
+            object : AnalysisEngine {
+                override val info = ClassifierInfo(LabelCatalog.parse("cat"), false)
+
+                override suspend fun analyze(request: AnalysisRequest) =
+                    AnalysisResult(emptyList(), WritingDetection.Unavailable)
+
+                override fun close() = Unit
+            }
+        lateinit var game: GameViewModel
+        compose.runOnIdle {
+            owner.lifecycle.currentState = Lifecycle.State.RESUMED
+            game = GameViewModel(GameConfig(), MonotonicClock(SystemClock::elapsedRealtime), { _, _ -> engine })
+            store.put("game", game)
+        }
+        try {
+            // The app's order: the music effect observes the lifecycle before the game does.
+            compose.setContent {
+                CompositionLocalProvider(LocalLifecycleOwner provides owner) {
+                    val state by game.state.collectAsStateWithLifecycle()
+                    rememberGameMusicEffect(gameViewModel = game, state = state, isMusicEnabled = true)
+                    GameLifecycleEffect(game)
+                }
+            }
+            compose.waitUntil(LOAD_TIMEOUT_MS) { audio.isMusicActive }
+            // Both events arrive before Compose draws the paused game.
+            compose.runOnIdle {
+                owner.lifecycle.handleLifecycleEvent(Lifecycle.Event.ON_PAUSE)
+                owner.lifecycle.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
+            }
+            compose.waitForIdle()
+            SystemClock.sleep(SETTLE_MS)
+            assertTrue(audio.isMusicActive)
+        } finally {
+            compose.runOnIdle { store.clear() }
+        }
+    }
+
+    private class TestOwner : LifecycleOwner {
+        override val lifecycle = LifecycleRegistry(this)
+    }
+
+    private companion object {
+        const val LOAD_TIMEOUT_MS = 10_000L
+        const val SETTLE_MS = 1_000L
+    }
+}

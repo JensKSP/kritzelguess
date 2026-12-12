@@ -77,7 +77,6 @@ internal fun rememberGameMusicEffect(
             null
         }
     val multiplayer by rememberUpdatedState(networkState?.third)
-    val isMusicOn by rememberUpdatedState(isMusicEnabled)
     val isLoopAllowed = networkState?.run { isSessionMusicAllowed(first) } ?: true
     val sharedRound = networkState?.run { second.match }
     // The defeat cue ends with the defeat screen, also where no loop starts that would end it.
@@ -86,16 +85,22 @@ internal fun rememberGameMusicEffect(
     // DisposableEffect owns this controller for the lifetime of the composition.
     @Suppress("MissingUseCall") val music = remember { GameMusicController(context) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
+    var resumes by remember { mutableIntStateOf(0) }
     DisposableEffect(music, lifecycle) {
         // Results and defeats that arrived while the app was stopped are in the ViewModels but not yet in this
-        // composition. After those are consumed, the live state decides about a cue deferred before leaving.
-        fun update() {
-            val isResumed = lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
-            val game = gameViewModel.state.value
-            music.setForeground(foreground = isResumed, current = game, currentDefeat = multiplayer?.currentDefeatKey())
-            if (isResumed) music.refresh(game = game, isMusicEnabled = isMusicOn, multiplayer = multiplayer)
+        // composition.
+        fun update() =
+            music.setForeground(
+                foreground = lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED),
+                current = gameViewModel.state.value,
+                currentDefeat = multiplayer?.currentDefeatKey(),
+            )
+        val observer = LifecycleEventObserver { _, event ->
+            update()
+            // After every observer of this resume has run, the next composition decides with the live state, also
+            // about a cue deferred before leaving.
+            if (event == Lifecycle.Event.ON_RESUME) resumes++
         }
-        val observer = LifecycleEventObserver { _, _ -> update() }
         lifecycle.addObserver(observer)
         update()
         onDispose {
@@ -114,6 +119,7 @@ internal fun rememberGameMusicEffect(
         sharedRound?.phase,
         sharedRound?.isPaused,
         isDefeated,
+        resumes,
     ) {
         music.update(
             state = state,
@@ -128,15 +134,6 @@ internal fun rememberGameMusicEffect(
         onWrongGuess = music::wrongGuess,
     )
 }
-
-private fun GameMusicController.refresh(game: GameState, isMusicEnabled: Boolean, multiplayer: MultiplayerViewModel?) =
-    update(
-        state = game,
-        enabled = isMusicEnabled,
-        isLoopAllowed = multiplayer?.run { isSessionMusicAllowed(lobby.value) } ?: true,
-        sharedRound = multiplayer?.run { state.value.match },
-        isDefeated = multiplayer?.currentDefeatKey() != null,
-    )
 
 private fun MultiplayerViewModel.currentDefeatKey(): String? =
     multiplayerDefeatCueKey(state.value.match, state.value.isConnectionDefeat, lobby.value.selfId)
