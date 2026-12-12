@@ -9,11 +9,17 @@ See LICENSE in the project root for the full license text.
     <string name="home_greeting">안녕하세요!</string>
     <string name="play">플레이</string>
     <string name="player_setup_title">누가 플레이하나요?</string>
-    <string name="player_setup_hint">1~4명을 고르고 닉네임을 확인하세요. 이 기기 하나로 번갈아 그리며, 한 사람당 3라운드씩 해요. 닉네임과 인원수는 이 기기에만 저장돼요. 실명은 쓰지 마세요.</string>
+    <string name="player_setup_hint">나는 내 프로필로 참여해요. 인원수를 고르고 다른 사람들의 닉네임을 확인하세요. 이 기기 하나로 번갈아 그리며, 한 사람당 3라운드씩 해요. 닉네임과 인원수는 이 기기에만 저장돼요. 실명은 쓰지 마세요.</string>
     <string name="player_count">플레이어 수</string>
     <string name="player_number">플레이어 %1$d</string>
     <string name="confirm_players">플레이어 확인</string>
     <string name="cancel_player_setup">취소</string>
+    <string name="profile_welcome_title">누가 그릴까요?</string>
+    <string name="profile_hint">닉네임과 심볼을 고르세요. 모든 게임에서 이걸로 플레이해요. 이 기기에만 저장되고, 함께 플레이할 때 근처 플레이어만 볼 수 있어요. 실명은 쓰지 마세요.</string>
+    <string name="profile_welcome_confirm">시작하기!</string>
+    <string name="profile_title">내 프로필</string>
+    <string name="profile_edit">프로필 수정</string>
+    <string name="profile_save">저장</string>
     <string name="player_turn">그리는 사람: %1$s</string>
     <string name="pass_to_player">%1$s 님에게 기기를 넘겨 주세요</string>
     <string name="next_player">다음 플레이어</string>
@@ -104,7 +110,6 @@ See LICENSE in the project root for the full license text.
     <string name="game_mode_setting">난이도</string>
     <string name="points_challenge">점수 챌린지</string>
     <string name="streak_rules">혼자 플레이해요. 정답마다 1점을 얻어요. 시간이 다 되거나 건너뛰면 연속 기록이 끝나요.</string>
-    <string name="solo_setup_hint">이 기기의 최고 점수에 쓸 닉네임을 확인하세요. 실명 대신 닉네임을 써 주세요.</string>
     <string name="streak_score">인식된 그림: %1$d</string>
     <string name="streak_leaderboard">All you can draw · %1$s. 연속으로 인식된 그림 수로 순위를 매겨요.</string>
     <string name="no_scores_yet">아직 기록이 없어요.</string>

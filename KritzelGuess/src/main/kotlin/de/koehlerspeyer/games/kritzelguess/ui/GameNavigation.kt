@@ -26,4 +26,5 @@ internal data class AppActions(
     val onHighScores: () -> Unit,
     val onExit: () -> Unit,
     val onTogether: () -> Unit = {},
+    val onProfile: () -> Unit = {},
 )

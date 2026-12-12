@@ -9,11 +9,17 @@ See LICENSE in the project root for the full license text.
     <string name="home_greeting">Servus！</string>
     <string name="play">开始游戏</string>
     <string name="player_setup_title">谁来玩？</string>
-    <string name="player_setup_hint">选择1至4名玩家并确认昵称。大家轮流使用这台设备，每人玩三轮。昵称和人数仅保存在本机。请勿使用真实姓名。</string>
+    <string name="player_setup_hint">你以自己的资料参加。选择玩家人数并确认其他玩家的昵称。大家轮流使用这台设备，每人玩三轮。昵称和人数仅保存在本机。请勿使用真实姓名。</string>
     <string name="player_count">玩家人数</string>
     <string name="player_number">玩家%1$d</string>
     <string name="confirm_players">确认玩家</string>
     <string name="cancel_player_setup">取消</string>
+    <string name="profile_welcome_title">谁来画？</string>
+    <string name="profile_hint">选择一个昵称和一个标志。每局游戏都会使用它们。它们仅保存在本机，只有一起玩的附近玩家才能看到。请勿使用真实姓名。</string>
+    <string name="profile_welcome_confirm">开始吧！</string>
+    <string name="profile_title">你的资料</string>
+    <string name="profile_edit">编辑资料</string>
+    <string name="profile_save">保存</string>
     <string name="player_turn">正在画画：%1$s</string>
     <string name="pass_to_player">请把设备交给%1$s</string>
     <string name="next_player">下一位玩家</string>
@@ -104,7 +110,6 @@ See LICENSE in the project root for the full license text.
     <string name="game_mode_setting">难度</string>
     <string name="points_challenge">积分挑战</string>
     <string name="streak_rules">单人挑战，每猜中一幅得一分。超时或跳过题目，本次挑战就结束。</string>
-    <string name="solo_setup_hint">请确认用于本机排行榜的昵称。请使用昵称，避免使用真实姓名。</string>
     <string name="streak_score">已识别：%1$d 幅</string>
     <string name="streak_leaderboard">All you can draw · %1$s。按连续识别出的图画数量排名。</string>
     <string name="no_scores_yet">暂无成绩。</string>

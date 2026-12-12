@@ -4,7 +4,7 @@
     <string name="mp_local_hint">Magkakalapit · walang internet o account</string>
     <string name="mp_lobby_of">Lobi ni %1$s</string>
     <string name="mp_nickname">Pangalan mo</string>
-    <string name="mp_you">Ikaw</string>
+    <string name="mp_profile_on_home">Mapapalitan mo ang pangalan at simbolo mo sa home screen.</string>
     <string name="mp_you_name">%1$s (ikaw)</string>
     <string name="mp_nearby_lobbies">Mga kalapit na lobi</string>
     <string name="mp_searching">Naghahanap…</string>
@@ -100,8 +100,6 @@
     <string name="mp_notice_join_title">Hindi makasali</string>
     <string name="mp_notice_connection_title">Problema sa koneksyon</string>
     <string name="mp_symbol_title">Iyong simbolo</string>
-    <string name="mp_symbol_change">Palitan ang simbolo</string>
-    <string name="mp_symbol_taken">%1$s, gamit na ni %2$s</string>
     <string name="mp_symbol_hat">Tradisyonal na sombrero</string>
     <string name="mp_symbol_tree">Puno</string>
     <string name="mp_symbol_pretzel">Pretzel</string>

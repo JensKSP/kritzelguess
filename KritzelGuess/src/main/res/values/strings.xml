@@ -9,11 +9,17 @@ See LICENSE in the project root for the full license text.
     <string name="home_greeting">Hello!</string>
     <string name="play">Play</string>
     <string name="player_setup_title">Who is playing?</string>
-    <string name="player_setup_hint">Choose 1–4 players and confirm their nicknames. Take turns on this device, with three rounds per player. Nicknames and player count are saved only on this device. Please do not use real names.</string>
+    <string name="player_setup_hint">You play under your profile. Choose how many players take part and confirm the other players’ nicknames. Take turns on this device, with three rounds per player. Nicknames and player count are saved only on this device. Please do not use real names.</string>
     <string name="player_count">Number of players</string>
     <string name="player_number">Player %1$d</string>
     <string name="confirm_players">Confirm players</string>
     <string name="cancel_player_setup">Cancel</string>
+    <string name="profile_welcome_title">Who’s drawing?</string>
+    <string name="profile_hint">Pick a nickname and a symbol. You play with them in every game. They are saved only on this device, and only players nearby see them when you play together. Please don’t use your real name.</string>
+    <string name="profile_welcome_confirm">Let’s go!</string>
+    <string name="profile_title">Your profile</string>
+    <string name="profile_edit">Edit profile</string>
+    <string name="profile_save">Save</string>
     <string name="player_turn">Drawing: %1$s</string>
     <string name="pass_to_player">Pass the device to %1$s</string>
     <string name="next_player">Next Player</string>
@@ -108,7 +114,6 @@ See LICENSE in the project root for the full license text.
     <string name="all_you_can_draw" translatable="false">All you can draw</string>
     <string name="points_challenge">Points challenge</string>
     <string name="streak_rules">Play solo. Each correct guess scores one point. Your streak ends if time runs out or you skip.</string>
-    <string name="solo_setup_hint">Confirm your nickname for the local leaderboard. Please use a nickname instead of your real name.</string>
     <string name="streak_score">Drawings recognized: %1$d</string>
     <string name="streak_leaderboard">All you can draw · %1$s. Ranked by the number of drawings recognized in a row.</string>
     <string name="no_scores_yet">No scores yet.</string>

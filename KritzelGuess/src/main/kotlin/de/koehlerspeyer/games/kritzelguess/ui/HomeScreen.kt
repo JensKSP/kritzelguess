@@ -217,8 +217,16 @@ private fun HomeMenuButtons(
         )
         Text(stringResource(R.string.loading), style = MaterialTheme.typography.bodySmall)
     }
-    TextButton(onClick = actions.onAbout, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("about")) {
-        Text(stringResource(R.string.about), textAlign = TextAlign.Center)
+    // Player 1 shares the About row, so Home keeps its height and still fits a phone without scrolling.
+    Row(
+        Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        HomeProfileButton(preferences.profile, actions.onProfile, Modifier.weight(1f, fill = false))
+        TextButton(onClick = actions.onAbout, modifier = Modifier.heightIn(min = 48.dp).testTag("about")) {
+            Text(stringResource(R.string.about), textAlign = TextAlign.Center)
+        }
     }
     DemoNotice(state.isDemo, centered = true)
 }

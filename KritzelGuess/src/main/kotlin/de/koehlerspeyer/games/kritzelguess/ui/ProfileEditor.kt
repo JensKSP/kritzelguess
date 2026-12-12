@@ -1,0 +1,147 @@
+/*
+ * Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+ * SPDX-License-Identifier: MIT
+ * See LICENSE in the project root for the full license text.
+ */
+package de.koehlerspeyer.games.kritzelguess.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
+import de.koehlerspeyer.games.kritzelguess.R
+import de.koehlerspeyer.games.kritzelguess.data.PlayerProfile
+import de.koehlerspeyer.games.kritzelguess.data.PlayerRepository
+import de.koehlerspeyer.games.kritzelguess.game.MAX_PLAYER_NAME_LENGTH
+import de.koehlerspeyer.games.kritzelguess.multiplayer.PlayerSymbol
+
+/** Player 1's saved profile for the screens. Saving writes it at once and ends the first-start page. */
+@Stable
+internal class ProfileState(private val repository: PlayerRepository) {
+    var profile by mutableStateOf(repository.profile())
+        private set
+
+    var isConfirmed by mutableStateOf(repository.isProfileConfirmed())
+        private set
+
+    fun save(updated: PlayerProfile) {
+        repository.saveProfile(updated)
+        profile = repository.profile()
+        isConfirmed = true
+    }
+}
+
+@Composable
+internal fun rememberProfileState(): ProfileState {
+    val context = LocalContext.current
+    return remember(context) { ProfileState(PlayerRepository(context)) }
+}
+
+/** The name games show for Player 1; only a profile that was never saved falls back to "Player 1". */
+@Composable
+internal fun PlayerProfile.displayName(): String = name.ifBlank { stringResource(R.string.player_number, 1) }
+
+/** An unsaved edit of the profile that survives rotation; the name is required. */
+@Stable
+internal class ProfileDraft(initialName: String, initialSymbol: PlayerSymbol) {
+    var name by mutableStateOf(initialName)
+    var symbol by mutableStateOf(initialSymbol)
+
+    val isComplete
+        get() = name.isNotBlank()
+
+    fun toProfile() = PlayerProfile(name = name.trim(), symbol = symbol)
+
+    companion object {
+        val Saver =
+            listSaver<ProfileDraft, String>(
+                save = { listOf(it.name, it.symbol.name) },
+                restore = { ProfileDraft(it[0], PlayerSymbol.fromSaved(it[1])) },
+            )
+    }
+}
+
+@Composable
+internal fun rememberProfileDraft(initial: PlayerProfile): ProfileDraft =
+    rememberSaveable(saver = ProfileDraft.Saver) { ProfileDraft(initial.name, initial.symbol) }
+
+/** The name field and the symbol grid, shared by the first-start page and the edit dialog. */
+@Composable
+internal fun ProfileEditor(draft: ProfileDraft) {
+    // An empty field on the first start is an invitation; it turns red only once the player has cleared it.
+    var hasTyped by rememberSaveable { mutableStateOf(false) }
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        OutlinedTextField(
+            value = draft.name,
+            onValueChange = { typed ->
+                hasTyped = true
+                draft.name = typed.take(MAX_PLAYER_NAME_LENGTH)
+            },
+            label = { Text(stringResource(R.string.mp_nickname)) },
+            leadingIcon = { Icon(Icons.Rounded.Person, contentDescription = null) },
+            singleLine = true,
+            isError = hasTyped && !draft.isComplete,
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+            modifier = Modifier.fillMaxWidth().testTag("profile_name"),
+        )
+        Text(stringResource(R.string.mp_symbol_title), style = MaterialTheme.typography.titleSmall)
+        SymbolGrid(name = draft.name, selected = draft.symbol) { draft.symbol = it }
+    }
+}
+
+/** Changes Player 1's name and symbol from Home; nothing is saved until the player confirms. */
+@Composable
+internal fun ProfileDialog(profile: PlayerProfile, onSave: (PlayerProfile) -> Unit, onDismiss: () -> Unit) {
+    val draft = rememberProfileDraft(profile)
+    DoodleDialog(
+        title = stringResource(R.string.profile_title),
+        onDismiss = onDismiss,
+        parts =
+            DialogParts(
+                icon = {
+                    PlayerAvatar(name = draft.name, seat = 0, symbol = draft.symbol, status = null, size = 56.dp)
+                },
+                buttons = {
+                    DialogButtons(
+                        confirm =
+                            DialogAction(
+                                text = stringResource(R.string.profile_save),
+                                onClick = { onSave(draft.toProfile()) },
+                                tag = "profile_save",
+                                isEnabled = draft.isComplete,
+                            ),
+                        dismiss =
+                            DialogAction(text = stringResource(R.string.cancel_player_setup), onClick = onDismiss),
+                    )
+                },
+                dismissal = Dismissal.BackOnly,
+            ),
+    ) {
+        Text(
+            stringResource(R.string.profile_hint),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        ProfileEditor(draft)
+    }
+}

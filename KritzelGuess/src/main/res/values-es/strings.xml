@@ -9,11 +9,17 @@ See LICENSE in the project root for the full license text.
     <string name="home_greeting">¡Servus!</string>
     <string name="play">Jugar</string>
     <string name="player_setup_title">¿Quién juega?</string>
-    <string name="player_setup_hint">Elige de 1 a 4 jugadores y confirma sus apodos. Jugad por turnos en este dispositivo, tres rondas por persona. Los apodos y el número de jugadores solo se guardan aquí. No uséis nombres reales.</string>
+    <string name="player_setup_hint">Juegas con tu perfil. Elige cuántos jugadores participan y confirma los apodos de los demás. Jugad por turnos en este dispositivo, tres rondas por persona. Los apodos y el número de jugadores solo se guardan aquí. No uséis nombres reales.</string>
     <string name="player_count">Número de jugadores</string>
     <string name="player_number">Jugador %1$d</string>
     <string name="confirm_players">Confirmar jugadores</string>
     <string name="cancel_player_setup">Cancelar</string>
+    <string name="profile_welcome_title">¿Quién dibuja?</string>
+    <string name="profile_hint">Elige un apodo y un símbolo. Los usarás en todas las partidas. Solo se guardan en este dispositivo y solo los ven los jugadores cercanos cuando jugáis juntos. No uses tu nombre real.</string>
+    <string name="profile_welcome_confirm">¡Vamos!</string>
+    <string name="profile_title">Tu perfil</string>
+    <string name="profile_edit">Editar perfil</string>
+    <string name="profile_save">Guardar</string>
     <string name="player_turn">Dibuja: %1$s</string>
     <string name="pass_to_player">Pasa el dispositivo a %1$s</string>
     <string name="next_player">Siguiente jugador</string>
@@ -104,7 +110,6 @@ See LICENSE in the project root for the full license text.
     <string name="game_mode_setting">Dificultad</string>
     <string name="points_challenge">Reto de puntos</string>
     <string name="streak_rules">Juega en solitario. Cada acierto vale un punto. La racha termina si se agota el tiempo o saltas un dibujo.</string>
-    <string name="solo_setup_hint">Confirma tu apodo para la clasificación local. Usa un apodo en lugar de tu nombre real.</string>
     <string name="streak_score">Dibujos reconocidos: %1$d</string>
     <string name="streak_leaderboard">All you can draw · %1$s. La clasificación cuenta los dibujos reconocidos seguidos.</string>
     <string name="no_scores_yet">Aún no hay resultados.</string>

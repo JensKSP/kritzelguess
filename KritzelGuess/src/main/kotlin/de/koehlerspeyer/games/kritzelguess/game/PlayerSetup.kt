@@ -6,14 +6,21 @@
 package de.koehlerspeyer.games.kritzelguess.game
 
 internal const val MAX_PLAYERS = 4
+internal const val MAX_GUESTS = MAX_PLAYERS - 1
 internal const val MAX_PLAYER_NAME_LENGTH = 16
 
-/** Keep all four slots so lowering the count never discards a saved name. */
-internal data class PlayerSetup(val count: Int = 1, val names: List<String> = List(MAX_PLAYERS) { "" }) {
+/**
+ * Who joins Player 1 in a pass-and-play game. Player 1 comes from the profile and never changes here. All guest slots
+ * are kept so lowering the count never discards a saved name.
+ */
+internal data class PlayerSetup(val count: Int = 1, val guests: List<String> = List(MAX_GUESTS) { "" }) {
     init {
-        require(count in 1..MAX_PLAYERS && names.size == MAX_PLAYERS)
+        require(count in 1..MAX_PLAYERS && guests.size == MAX_GUESTS)
     }
 
-    val activeNames
-        get() = names.take(count)
+    val activeGuests
+        get() = guests.take(count - 1)
 }
+
+/** The local game's players in turn order: Player 1 first, then the active guests. */
+internal fun PlayerSetup.lineup(playerOne: String): List<String> = listOf(playerOne) + activeGuests

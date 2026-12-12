@@ -55,14 +55,14 @@ for other lobbies at the same time. There is no separate Create lobby step.
 
 The initial screen contains:
 
-1. The user's nickname and a short explanation of local, account-free play.
+1. The user's nickname and symbol, read-only, and a short explanation of local, account-free play.
 2. The resulting lobby name, for example "Mia’s lobby".
 3. Nearby lobbies, with lobby name, last-known availability and join action.
 4. Search, permission and connection status, plus a way to leave multiplayer.
 
-The nickname is the same saved name as Player 1 in solo and pass-and-play games;
-editing it in either place changes both. Without a saved name it is the localized
-"Player 1". A lobby has no name of its own: it carries its host's nickname, and each
+The nickname and symbol are Player 1's profile, chosen on the first start and
+used in solo and pass-and-play games too. Only Home changes them, so they stay fixed
+for a whole session. Without a saved name the nickname is the localized "Player 1". A lobby has no name of its own: it carries its host's nickname, and each
 device shows it in its own language, for example "Mia’s lobby". The app reads no
 device or Bluetooth name. Nicknames keep the 16-character limit, 64 UTF-8 bytes on
 the wire, and never cut a grapheme or UTF-8 sequence. Names are presentation only:

@@ -107,13 +107,16 @@ class LocalNetworkMultiplayerTest {
     private fun enterLobby() {
         compose.waitForIdle()
         journal.publish("opening")
+        // The lobby opens under the profile name, which stays fixed for the whole session.
+        click("profile_button")
+        replace(tag = "profile_name", value = config.name())
+        click("profile_save")
         click("play_together")
         compose.waitForIdle()
         await("automatic lobby", LOBBY_TIMEOUT_MS) {
             controller = ViewModelProvider(compose.activity).get("nearby-multiplayer", MultiplayerViewModel::class.java)
             model().lobby.value.role == LobbyRole.ALONE
         }
-        replace(tag = "multiplayer_nickname", value = config.name())
         assertEquals(config.name(), model().lobby.value.lobbyName)
         journal.publish("lobby_created")
         journal.screenshot("lobby")

@@ -1,0 +1,85 @@
+/*
+ * Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+ * SPDX-License-Identifier: MIT
+ * See LICENSE in the project root for the full license text.
+ */
+package de.koehlerspeyer.games.kritzelguess.ui
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import de.koehlerspeyer.games.kritzelguess.data.PlayerRepository
+import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
+import de.koehlerspeyer.games.kritzelguess.game.lineup
+
+/**
+ * Starts local games for Player 1. All you can draw is solo and starts at once; Points challenge first asks who joins.
+ * Home also opens the profile editor here. Which dialog is open survives rotation.
+ */
+@Stable
+internal class LocalPlay(isGuestSetup: Boolean = false, isProfileEdit: Boolean = false) {
+    var isGuestSetup by mutableStateOf(isGuestSetup)
+    var isProfileEdit by mutableStateOf(isProfileEdit)
+
+    fun start(gameViewModel: GameViewModel, playerOne: String) {
+        if (gameViewModel.state.value.isAllYouCanDraw) {
+            gameViewModel.playAgain(listOf(playerOne))
+        } else {
+            isGuestSetup = true
+        }
+    }
+
+    companion object {
+        val Saver =
+            listSaver<LocalPlay, Boolean>(
+                save = { listOf(it.isGuestSetup, it.isProfileEdit) },
+                restore = { LocalPlay(isGuestSetup = it[0], isProfileEdit = it[1]) },
+            )
+    }
+}
+
+@Composable internal fun rememberLocalPlay(): LocalPlay = rememberSaveable(saver = LocalPlay.Saver) { LocalPlay() }
+
+@Composable
+internal fun LocalPlayDialogs(localPlay: LocalPlay, profile: ProfileState, gameViewModel: GameViewModel) {
+    if (localPlay.isGuestSetup) {
+        GuestSetup(profile) { players ->
+            localPlay.isGuestSetup = false
+            if (players != null) gameViewModel.playAgain(players)
+        }
+    }
+    if (localPlay.isProfileEdit) {
+        ProfileDialog(
+            profile = profile.profile,
+            onSave = { updated ->
+                profile.save(updated)
+                localPlay.isProfileEdit = false
+            },
+            onDismiss = { localPlay.isProfileEdit = false },
+        )
+    }
+}
+
+// Reports the confirmed lineup, or null when the player cancels.
+@Composable
+private fun GuestSetup(profile: ProfileState, onDone: (List<String>?) -> Unit) {
+    val context = LocalContext.current
+    val repository = remember(context) { PlayerRepository(context) }
+    val saved = remember(repository) { repository.load() }
+    val playerOne = profile.profile.displayName()
+    PlayerSetupDialog(
+        initial = saved,
+        playerOne = profile.profile,
+        onConfirm = { setup ->
+            repository.save(setup)
+            onDone(setup.lineup(playerOne))
+        },
+        onDismiss = { onDone(null) },
+    )
+}

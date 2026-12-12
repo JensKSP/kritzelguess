@@ -9,11 +9,17 @@ See LICENSE in the project root for the full license text.
     <string name="home_greeting">Servus！</string>
     <string name="play">あそぶ</string>
     <string name="player_setup_title">だれが遊ぶ？</string>
-    <string name="player_setup_hint">1～4人のプレイヤーを選び、ニックネームを確認してください。この端末を交代で使い、1人3ラウンド遊びます。名前と人数はこの端末だけに保存されます。本名は使わないでください。</string>
+    <string name="player_setup_hint">あなたはプロフィールで参加します。人数を選び、ほかのプレイヤーのニックネームを確認してください。この端末を交代で使い、1人3ラウンド遊びます。名前と人数はこの端末だけに保存されます。本名は使わないでください。</string>
     <string name="player_count">プレイヤー数</string>
     <string name="player_number">プレイヤー%1$d</string>
     <string name="confirm_players">プレイヤーを確定</string>
     <string name="cancel_player_setup">キャンセル</string>
+    <string name="profile_welcome_title">だれが描く？</string>
+    <string name="profile_hint">ニックネームとシンボルを選んでください。どのゲームでもこれを使います。この端末だけに保存され、いっしょに遊ぶ近くのプレイヤーにだけ表示されます。本名は使わないでください。</string>
+    <string name="profile_welcome_confirm">はじめる！</string>
+    <string name="profile_title">あなたのプロフィール</string>
+    <string name="profile_edit">プロフィールを編集</string>
+    <string name="profile_save">保存</string>
     <string name="player_turn">描く人：%1$s</string>
     <string name="pass_to_player">%1$sに端末を渡してね</string>
     <string name="next_player">次のプレイヤー</string>
@@ -104,7 +110,6 @@ See LICENSE in the project root for the full license text.
     <string name="game_mode_setting">難易度</string>
     <string name="points_challenge">ポイントチャレンジ</string>
     <string name="streak_rules">1人で連続記録に挑戦します。正解するたびに1点。時間切れかスキップで終了します。</string>
-    <string name="solo_setup_hint">端末内のランキングに使うニックネームを確認してください。本名は使わないでください。</string>
     <string name="streak_score">正解したお題：%1$d</string>
     <string name="streak_leaderboard">All you can draw · %1$s。連続で正解したお題の数を競います。</string>
     <string name="no_scores_yet">まだ記録はありません。</string>

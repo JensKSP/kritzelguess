@@ -6,9 +6,7 @@
 package de.koehlerspeyer.games.kritzelguess.ui
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,112 +14,67 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Login
-import androidx.compose.material.icons.rounded.Brush
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.WifiTethering
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import de.koehlerspeyer.games.kritzelguess.R
-import de.koehlerspeyer.games.kritzelguess.game.MAX_PLAYER_NAME_LENGTH
 import de.koehlerspeyer.games.kritzelguess.multiplayer.DiscoveredLobby
 import de.koehlerspeyer.games.kritzelguess.multiplayer.LobbyNames
 import de.koehlerspeyer.games.kritzelguess.multiplayer.LobbyPlayer
 import de.koehlerspeyer.games.kritzelguess.multiplayer.MultiplayerLobbyState
 import de.koehlerspeyer.games.kritzelguess.multiplayer.NearbyLimits
 
+/**
+ * This player's symbol and name, which stay fixed for the whole session: Home is the only place to change them. If
+ * someone in a joined lobby already wears the symbol, the host hands out a free one for that lobby only.
+ */
 @Composable
-internal fun ProfileCard(lobby: MultiplayerLobbyState, actions: MultiplayerLobbyActions) {
-    // The field keeps its own text: echoing the session's name back a frame later let the keyboard restore
-    // the previous name. A blank field keeps the last saved name, so the field may be cleared while typing.
-    var name by rememberSaveable { mutableStateOf(lobby.nickname) }
-    var isPickingSymbol by rememberSaveable { mutableStateOf(false) }
-    // On first entry the card can appear before the session has loaded the saved name.
-    LaunchedEffect(lobby.nickname) { if (name.isEmpty() && lobby.nickname.isNotEmpty()) name = lobby.nickname }
-    StickerCard(Modifier.fillMaxWidth()) {
-        ProfileHeader(lobby) { isPickingSymbol = true }
-        OutlinedTextField(
-            value = name,
-            onValueChange = { typed ->
-                name = typed.take(MAX_PLAYER_NAME_LENGTH)
-                actions.nickname(name)
-            },
-            label = { Text(stringResource(R.string.mp_nickname)) },
-            leadingIcon = { Icon(Icons.Rounded.Person, contentDescription = null) },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-            modifier = Modifier.fillMaxWidth().testTag("multiplayer_nickname"),
-        )
+internal fun ProfileCard(lobby: MultiplayerLobbyState) {
+    StickerCard(Modifier.fillMaxWidth().testTag("multiplayer_profile")) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            PlayerAvatar(name = lobby.nickname, seat = 0, symbol = lobby.ownSymbol, status = null, size = 52.dp)
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.mp_you_name, lobby.nickname),
+                    style = MaterialTheme.typography.titleLarge,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    symbolName(lobby.ownSymbol),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
         // Nearby players find this device under the player's name; the pill shows how it reads to them.
         StatusPill(
             icon = Icons.Rounded.Home,
             text = stringResource(R.string.mp_lobby_of, lobby.nickname),
             modifier = Modifier.testTag("multiplayer_lobby_name"),
         )
-    }
-    if (isPickingSymbol) {
-        SymbolDialog(
-            lobby = lobby,
-            seat = 0,
-            onPick = { symbol ->
-                actions.symbol(symbol)
-                isPickingSymbol = false
-            },
-            onDismiss = { isPickingSymbol = false },
+        Text(
+            stringResource(R.string.mp_profile_on_home),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-    }
-}
-
-// The player's own symbol and name heading; tapping the symbol or the button opens the symbol picker.
-@Composable
-private fun ProfileHeader(lobby: MultiplayerLobbyState, onChangeSymbol: () -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Box(
-            Modifier.clip(CircleShape)
-                .clickable(onClickLabel = stringResource(R.string.mp_symbol_change), onClick = onChangeSymbol),
-        ) {
-            PlayerAvatar(name = lobby.nickname, seat = 0, symbol = lobby.ownSymbol, status = null, size = 52.dp)
-        }
-        Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.mp_you), style = MaterialTheme.typography.titleLarge)
-            Text(
-                symbolName(lobby.ownSymbol),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        TextButton(
-            onClick = onChangeSymbol,
-            modifier = Modifier.testTag("multiplayer_symbol_change"),
-        ) {
-            Icon(Icons.Rounded.Brush, contentDescription = null, modifier = Modifier.size(18.dp))
-            Text(stringResource(R.string.mp_change), Modifier.padding(start = 6.dp))
-        }
     }
 }
 
@@ -183,7 +136,6 @@ private fun NearbyLobbyRow(found: DiscoveredLobby, title: String, isEnabled: Boo
 
 @Composable
 internal fun SeatsCard(lobby: MultiplayerLobbyState, ready: Set<String>, actions: MultiplayerLobbyActions) {
-    var isPickingSymbol by rememberSaveable { mutableStateOf(false) }
     StickerCard(Modifier.fillMaxWidth()) {
         SectionTitle(
             Icons.Rounded.Groups,
@@ -192,21 +144,10 @@ internal fun SeatsCard(lobby: MultiplayerLobbyState, ready: Set<String>, actions
         )
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             lobby.players.forEach { player ->
-                SeatRow(lobby = lobby, player = player, ready = ready, actions = actions) { isPickingSymbol = true }
+                SeatRow(lobby = lobby, player = player, ready = ready, actions = actions)
             }
             repeat((NearbyLimits.MAX_PLAYERS - lobby.players.size).coerceAtLeast(0)) { FreeSeat() }
         }
-    }
-    if (isPickingSymbol && !lobby.isInMatch) {
-        SymbolDialog(
-            lobby = lobby,
-            seat = lobby.players.indexOfFirst { it.id == lobby.selfId }.coerceAtLeast(0),
-            onPick = { symbol ->
-                actions.symbol(symbol)
-                isPickingSymbol = false
-            },
-            onDismiss = { isPickingSymbol = false },
-        )
     }
 }
 
@@ -216,7 +157,6 @@ private fun SeatRow(
     player: LobbyPlayer,
     ready: Set<String>,
     actions: MultiplayerLobbyActions,
-    onPickSymbol: () -> Unit,
 ) {
     val status = lobbySeatStatus(player, lobby, ready)
     val name =
@@ -248,10 +188,6 @@ private fun SeatRow(
         }
         if (lobby.isHost && player.id != lobby.selfId) {
             RemoveButton(player.name, Modifier.testTag("kick_${player.id}")) { actions.kick(player.id) }
-        } else if (player.id == lobby.selfId && !lobby.isInMatch) {
-            IconButton(onClick = onPickSymbol, modifier = Modifier.testTag("multiplayer_symbol_change")) {
-                Icon(Icons.Rounded.Brush, contentDescription = stringResource(R.string.mp_symbol_change))
-            }
         }
     }
 }

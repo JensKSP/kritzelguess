@@ -25,11 +25,13 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.text.TextRange
 import androidx.lifecycle.ViewModelProvider
 import de.koehlerspeyer.games.kritzelguess.data.HighScoreRepository
+import de.koehlerspeyer.games.kritzelguess.data.PlayerProfile
 import de.koehlerspeyer.games.kritzelguess.data.PlayerRepository
 import de.koehlerspeyer.games.kritzelguess.game.AppRoute
 import de.koehlerspeyer.games.kritzelguess.game.GameMode
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
 import de.koehlerspeyer.games.kritzelguess.game.PlayerSetup
+import de.koehlerspeyer.games.kritzelguess.multiplayer.PlayerSymbol
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -94,19 +96,26 @@ class MultiplayerFlowTest {
 
     @Test
     fun fourPlayersAndReplay() {
-        compose.runOnIdle { viewModel().setGameMode(GameMode.EASY) }
+        compose.runOnIdle {
+            PlayerRepository(compose.activity).saveProfile(PlayerProfile("Ada", PlayerSymbol.HAT))
+            viewModel().setGameMode(GameMode.EASY)
+        }
+        compose.activityRule.scenario.recreate()
         compose.waitUntil(10_000) { !viewModel().state.value.isLoading }
         compose.onNodeWithTag("play").performScrollTo().performClick()
         compose.onNodeWithTag("player_count_4").performClick()
         val names = listOf("Ada", "Ben", "Cleo", "Dan")
-        names.forEachIndexed { index, name ->
-            compose.onNodeWithTag("player_name_$index").performScrollTo().performTextReplacement(name)
+        val guests = names.drop(1)
+        // Player 1 is the profile; only guests have name fields.
+        compose.onNodeWithTag("player_name_0").assertDoesNotExist()
+        guests.forEachIndexed { index, name ->
+            compose.onNodeWithTag("player_name_${index + 1}").performScrollTo().performTextReplacement(name)
         }
         // Configuration changes must keep an unconfirmed setup draft.
         compose.activityRule.scenario.recreate()
         compose.onNodeWithTag("player_count_4").performScrollTo().assertIsSelected()
-        names.forEachIndexed { index, name ->
-            compose.onNodeWithTag("player_name_$index").performScrollTo().assertTextContains(name)
+        guests.forEachIndexed { index, name ->
+            compose.onNodeWithTag("player_name_${index + 1}").performScrollTo().assertTextContains(name)
         }
         compose.onNodeWithTag("confirm_players").performClick()
         repeat(12) { turn ->
@@ -132,50 +141,51 @@ class MultiplayerFlowTest {
         }
         compose.onNodeWithText("Play Again").performScrollTo().performClick()
         compose.onNodeWithTag("player_count_4").assertIsSelected()
-        names.forEachIndexed { index, name ->
-            compose.onNodeWithTag("player_name_$index").performScrollTo().assertTextContains(name)
+        guests.forEachIndexed { index, name ->
+            compose.onNodeWithTag("player_name_${index + 1}").performScrollTo().assertTextContains(name)
         }
         compose.onNodeWithTag("player_count_1").performScrollTo().performClick()
         compose.onNodeWithTag("confirm_players").performClick()
         compose.runOnIdle { assertEquals(listOf("Ada"), viewModel().state.value.players) }
-        assertEquals(names, PlayerRepository(compose.activity).load().names)
+        assertEquals(guests, PlayerRepository(compose.activity).load().guests)
     }
 
     @Test
     fun nameFocusSelectsAll() {
         compose.onNodeWithTag("play").performScrollTo().performClick()
-        compose.onNodeWithTag("player_count_2").performClick()
-        val firstName = compose.onNodeWithTag("player_name_0")
-        firstName.performScrollTo().performTouchInput { click(center) }
-        firstName.assert(
+        compose.onNodeWithTag("player_count_3").performClick()
+        val firstGuest = compose.onNodeWithTag("player_name_1")
+        firstGuest.performScrollTo().performTouchInput { click(center) }
+        firstGuest.assert(
             SemanticsMatcher.expectValue(
                 SemanticsProperties.TextSelectionRange,
-                TextRange(start = 0, end = compose.activity.getString(R.string.player_number, 1).length),
+                TextRange(start = 0, end = compose.activity.getString(R.string.player_number, 2).length),
             ),
         )
-        firstName.performTextInput("Ada")
-        compose.onNodeWithTag("player_name_1").performScrollTo().performTouchInput { click(center) }
-        compose.onNodeWithTag("player_name_1").performTextInput("Ben")
-        firstName.performScrollTo().performTouchInput { click(center) }
-        firstName.assert(
+        firstGuest.performTextInput("Ada")
+        compose.onNodeWithTag("player_name_2").performScrollTo().performTouchInput { click(center) }
+        compose.onNodeWithTag("player_name_2").performTextInput("Ben")
+        firstGuest.performScrollTo().performTouchInput { click(center) }
+        firstGuest.assert(
             SemanticsMatcher.expectValue(SemanticsProperties.TextSelectionRange, TextRange(start = 0, end = 3)),
         )
-        firstName.performTextInput("Cleo")
-        firstName.performTextInput("!")
+        firstGuest.performTextInput("Cleo")
+        firstGuest.performTextInput("!")
         compose.onNodeWithTag("confirm_players").performClick()
         compose.runOnIdle {
-            assertEquals(listOf("Cleo!", "Ben"), viewModel().state.value.players)
-            assertEquals(listOf("Cleo!", "Ben"), PlayerRepository(compose.activity).load().names.take(2))
+            assertEquals(listOf("Player 1", "Cleo!", "Ben"), viewModel().state.value.players)
+            assertEquals(listOf("Cleo!", "Ben"), PlayerRepository(compose.activity).load().guests.take(2))
         }
     }
 
     @Test
     fun invalidSetupAndCancel() {
         compose.onNodeWithTag("play").performScrollTo().performClick()
-        compose.onNodeWithTag("player_name_0").performTextReplacement("   ")
+        compose.onNodeWithTag("player_count_2").performClick()
+        compose.onNodeWithTag("player_name_1").performTextReplacement("   ")
         compose.onNodeWithTag("confirm_players").assertIsNotEnabled()
-        compose.onNodeWithTag("player_name_0").performTextReplacement("abcdefghijklmnopqrst")
-        compose.onNodeWithTag("player_name_0").assertTextContains("abcdefghijklmnop")
+        compose.onNodeWithTag("player_name_1").performTextReplacement("abcdefghijklmnopqrst")
+        compose.onNodeWithTag("player_name_1").assertTextContains("abcdefghijklmnop")
         compose.onNodeWithText("Cancel").performClick()
         compose.runOnIdle {
             assertEquals(AppRoute.Home, viewModel().state.value.route)

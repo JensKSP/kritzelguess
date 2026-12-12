@@ -97,6 +97,10 @@ class LocalPartyMultiplayerTest {
             compose.onAllNodesWithTag("play_together").fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty()
         }
         compose.activity.useTestAgeChecker()
+        // The lobby opens under the profile name, which stays fixed for the whole session.
+        click("profile_button")
+        replace(tag = "profile_name", value = config.name())
+        click("profile_save")
         click("play_together")
         compose.waitForIdle()
         controller = ViewModelProvider(compose.activity).get("nearby-multiplayer", MultiplayerViewModel::class.java)
@@ -111,7 +115,6 @@ class LocalPartyMultiplayerTest {
                 click = { click(it) },
             )
         scenario.await("automatic own lobby") { model().lobby.value.role == LobbyRole.ALONE }
-        replace(tag = "multiplayer_nickname", value = config.name())
         journal.publish("lobby_created")
     }
 

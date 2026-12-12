@@ -9,11 +9,17 @@ See LICENSE in the project root for the full license text.
     <string name="home_greeting">Servus !</string>
     <string name="play">Jouer</string>
     <string name="player_setup_title">Qui joue ?</string>
-    <string name="player_setup_hint">Choisis de 1 à 4 joueurs et confirme leurs pseudos. Chacun dessine à tour de rôle sur cet appareil pendant trois manches. Les pseudos et le nombre de joueurs restent sur cet appareil. Évitez les vrais noms.</string>
+    <string name="player_setup_hint">Tu joues avec ton profil. Choisis le nombre de joueurs et confirme les pseudos des autres. Chacun dessine à tour de rôle sur cet appareil pendant trois manches. Les pseudos et le nombre de joueurs restent sur cet appareil. Évitez les vrais noms.</string>
     <string name="player_count">Nombre de joueurs</string>
     <string name="player_number">Joueur %1$d</string>
     <string name="confirm_players">Confirmer les joueurs</string>
     <string name="cancel_player_setup">Annuler</string>
+    <string name="profile_welcome_title">Qui dessine ?</string>
+    <string name="profile_hint">Choisis un pseudo et un symbole. Tu les utiliseras dans chaque partie. Ils restent sur cet appareil, et seuls les joueurs à proximité les voient quand vous jouez ensemble. N’utilise pas ton vrai nom.</string>
+    <string name="profile_welcome_confirm">C’est parti !</string>
+    <string name="profile_title">Ton profil</string>
+    <string name="profile_edit">Modifier le profil</string>
+    <string name="profile_save">Enregistrer</string>
     <string name="player_turn">Au crayon : %1$s</string>
     <string name="pass_to_player">Passe l’appareil à %1$s</string>
     <string name="next_player">Joueur suivant</string>
@@ -104,7 +110,6 @@ See LICENSE in the project root for the full license text.
     <string name="game_mode_setting">Difficulté</string>
     <string name="points_challenge">Défi de points</string>
     <string name="streak_rules">Joue en solo. Chaque bonne réponse rapporte un point. La série prend fin si le temps est écoulé ou si tu passes un dessin.</string>
-    <string name="solo_setup_hint">Confirme ton pseudo pour le classement local. Utilise un pseudo plutôt que ton vrai nom.</string>
     <string name="streak_score">Dessins reconnus : %1$d</string>
     <string name="streak_leaderboard">All you can draw · %1$s. Le classement compte les dessins reconnus à la suite.</string>
     <string name="no_scores_yet">Aucun score pour le moment.</string>

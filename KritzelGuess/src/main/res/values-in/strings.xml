@@ -8,11 +8,17 @@ See LICENSE in the project root for the full license text.
     <string name="home_greeting">Halo!</string>
     <string name="play">Main</string>
     <string name="player_setup_title">Siapa yang bermain?</string>
-    <string name="player_setup_hint">Pilih 1–4 pemain dan konfirmasi nama panggilan mereka. Main bergiliran di perangkat ini, tiga ronde per pemain. Nama panggilan dan jumlah pemain hanya disimpan di perangkat ini. Hindari nama asli.</string>
+    <string name="player_setup_hint">Kamu bermain dengan profilmu. Pilih jumlah pemain dan konfirmasi nama panggilan pemain lain. Main bergiliran di perangkat ini, tiga ronde per pemain. Nama panggilan dan jumlah pemain hanya disimpan di perangkat ini. Hindari nama asli.</string>
     <string name="player_count">Jumlah pemain</string>
     <string name="player_number">Pemain %1$d</string>
     <string name="confirm_players">Konfirmasi pemain</string>
     <string name="cancel_player_setup">Batal</string>
+    <string name="profile_welcome_title">Siapa yang menggambar?</string>
+    <string name="profile_hint">Pilih nama panggilan dan simbol. Kamu memakainya di setiap permainan. Keduanya hanya disimpan di perangkat ini, dan hanya pemain di dekatmu yang melihatnya saat kalian main bersama. Jangan pakai nama asli.</string>
+    <string name="profile_welcome_confirm">Ayo mulai!</string>
+    <string name="profile_title">Profilmu</string>
+    <string name="profile_edit">Ubah profil</string>
+    <string name="profile_save">Simpan</string>
     <string name="player_turn">Giliran menggambar: %1$s</string>
     <string name="pass_to_player">Berikan perangkat ke %1$s</string>
     <string name="next_player">Pemain berikutnya</string>
@@ -103,7 +109,6 @@ See LICENSE in the project root for the full license text.
     <string name="game_mode_setting">Tingkat kesulitan</string>
     <string name="points_challenge">Tantangan poin</string>
     <string name="streak_rules">Main sendiri. Setiap tebakan benar bernilai satu poin. Rangkaianmu berakhir jika waktu habis atau kamu melewati gambar.</string>
-    <string name="solo_setup_hint">Konfirmasi nama panggilanmu untuk papan peringkat lokal. Hindari nama asli.</string>
     <string name="streak_score">Gambar dikenali: %1$d</string>
     <string name="streak_leaderboard">All you can draw · %1$s. Peringkat ditentukan oleh jumlah gambar yang dikenali berturut-turut.</string>
     <string name="no_scores_yet">Belum ada skor.</string>

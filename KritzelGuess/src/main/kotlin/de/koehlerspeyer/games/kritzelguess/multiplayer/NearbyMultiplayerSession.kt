@@ -16,7 +16,6 @@ import de.koehlerspeyer.games.kritzelguess.data.PlayerRepository
 import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -32,7 +31,7 @@ import kotlinx.coroutines.launch
 @SuppressLint("MissingPermission", "StaticFieldLeak") // Singleton receives applicationContext exclusively.
 internal class NearbyMultiplayerSession private constructor(internal val context: Context) {
     internal val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private val playerNames = PlayerRepository(context)
+    private val playerRepository = PlayerRepository(context)
     internal val mutableState = MutableStateFlow(MultiplayerLobbyState(UUID.randomUUID().toString()))
     val state = mutableState.asStateFlow()
     internal val mutableMessages = MutableSharedFlow<MultiplayerMessage>(extraBufferCapacity = 128)
@@ -59,10 +58,6 @@ internal class NearbyMultiplayerSession private constructor(internal val context
     internal var joinRequestedAt: Long? = null
     internal var isolatedAt: Long? = null
     private var closingUntil = 0L
-    private var renaming: Job? = null
-
-    // The advertised name or symbol no longer matches the profile.
-    private var isAdvertisementStale = false
 
     init {
         scope.launch {
@@ -85,18 +80,18 @@ internal class NearbyMultiplayerSession private constructor(internal val context
         }
         val isAvailable =
             GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(context) == ConnectionResult.SUCCESS
-        // The same name as Player 1 in games on this device; the lobby is shown as that player's lobby.
+        // Player 1's profile, fixed for the whole session: Home is the only place to change it, and the lobby is
+        // shown as that player's lobby.
+        val profile = playerRepository.profile()
         val nickname =
             LobbyWire.safeName(
-                    value = playerNames.firstName(),
+                    value = profile.name,
                     maxBytes = NearbyLimits.NAME_BYTES,
                     maxCharacters = NearbyLimits.NICKNAME_CHARACTERS,
                 )
                 .ifBlank { context.getString(R.string.player_number, 1) }
-        val symbol = PlayerSymbol.fromSaved(playerNames.nearbySymbol())
+        val symbol = profile.symbol
         diagnostics.reset()
-        // A fresh session advertises the current profile from the start.
-        isAdvertisementStale = false
         ownSessionId = UUID.randomUUID().toString()
         val selfId = UUID.randomUUID().toString()
         publishState(
@@ -164,68 +159,6 @@ internal class NearbyMultiplayerSession private constructor(internal val context
         handshake.confirm(accept)
     }
 
-    fun setNickname(name: String) {
-        val clean =
-            LobbyWire.safeName(
-                value = name,
-                maxBytes = NearbyLimits.NAME_BYTES,
-                maxCharacters = NearbyLimits.NICKNAME_CHARACTERS,
-            )
-        if (clean.isBlank()) return
-        playerNames.saveFirstName(clean)
-        publishState(
-            state.value.copy(
-                nickname = clean,
-                players = state.value.players.map { if (it.id == state.value.selfId) it.copy(name = clean) else it },
-            ),
-        )
-        announceProfile()
-    }
-
-    /**
-     * Picks this player's symbol. Symbols other players wear cannot be picked; a guest asks the host, who keeps the old
-     * symbol if someone else got there first. Symbols stay fixed during a match.
-     */
-    fun setSymbol(symbol: PlayerSymbol) {
-        val value = state.value
-        if (value.isInMatch || symbol in value.takenSymbols) return
-        playerNames.saveNearbySymbol(symbol.name)
-        val isOwnRoster = value.role != LobbyRole.GUEST
-        publishState(
-            value.copy(
-                symbol = symbol,
-                players =
-                    if (isOwnRoster) {
-                        value.players.map { if (it.id == value.selfId) it.copy(symbol = symbol) else it }
-                    } else {
-                        value.players
-                    },
-            ),
-        )
-        announceProfile()
-    }
-
-    private fun announceProfile() {
-        val value = state.value
-        if (value.role == LobbyRole.ALONE) {
-            readvertise()
-        } else if (value.isHost) {
-            // Connected lobbies keep their advertisement; it catches up once the host is alone again.
-            isAdvertisementStale = true
-            protocol.broadcastRoster()
-        } else if (value.role == LobbyRole.GUEST) {
-            peerEndpoints[value.hostId]?.let { endpoint ->
-                sendPacket(
-                    endpoint,
-                    LobbyWire.packet(LobbyWire.NAME) {
-                        writeUTF(value.nickname)
-                        writeByte(value.symbol.ordinal)
-                    },
-                )
-            }
-        }
-    }
-
     fun kick(playerId: String) {
         if (!state.value.isHost || playerId == state.value.selfId) return
         secrets.remove(playerId)
@@ -282,26 +215,6 @@ internal class NearbyMultiplayerSession private constructor(internal val context
 
     fun broadcast(payload: ByteArray, lowPriority: Boolean = false) {
         if (state.value.isHost) peerEndpoints.keys.toList().forEach { sendToPlayer(it, payload, lowPriority) }
-    }
-
-    // Nearby carries the lobby name and symbol in the advertisement, so a change needs a new one once typing pauses.
-    private fun readvertise() {
-        isAdvertisementStale = true
-        renaming?.cancel()
-        renaming = scope.launch {
-            delay(RENAME_SETTLE_MS)
-            // A join request waiting for an answer postpones the restart; resumeStaleAdvertisement picks it up.
-            if (isAdvertisementStale && state.value.isJoinAllowed) {
-                isAdvertisementStale = false
-                stopRadio()
-                startRadio()
-            }
-        }
-    }
-
-    /** Sends a rename or symbol change that a join request or a connected lobby held back, once joins are open. */
-    internal fun resumeStaleAdvertisement() {
-        if (isAdvertisementStale && state.value.isJoinAllowed && renaming?.isActive != true) readvertise()
     }
 
     fun setForeground(isForeground: Boolean) {
@@ -414,6 +327,3 @@ internal data class FoundEndpoint(
     val hostId: String = "",
     val symbol: PlayerSymbol = PlayerSymbol.HAT,
 )
-
-// Long enough to skip the keystrokes of one word, short enough that others see the new name quickly.
-private const val RENAME_SETTLE_MS = 800L

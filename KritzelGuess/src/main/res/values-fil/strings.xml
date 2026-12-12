@@ -9,11 +9,17 @@ See LICENSE in the project root for the full license text.
     <string name="home_greeting">Kumusta!</string>
     <string name="play">Maglaro</string>
     <string name="player_setup_title">Sino ang maglalaro?</string>
-    <string name="player_setup_hint">Pumili ng 1–4 na manlalaro at kumpirmahin ang palayaw nila. Magsalitan sa device na ito, tatlong round bawat isa. Dito lang naka-save ang mga palayaw at bilang ng manlalaro. Huwag gumamit ng tunay na pangalan.</string>
+    <string name="player_setup_hint">Naglalaro ka gamit ang profile mo. Piliin kung ilan ang maglalaro at kumpirmahin ang palayaw ng iba. Magsalitan sa device na ito, tatlong round bawat isa. Dito lang naka-save ang mga palayaw at bilang ng manlalaro. Huwag gumamit ng tunay na pangalan.</string>
     <string name="player_count">Bilang ng manlalaro</string>
     <string name="player_number">Manlalaro %1$d</string>
     <string name="confirm_players">Kumpirmahin</string>
     <string name="cancel_player_setup">Kanselahin</string>
+    <string name="profile_welcome_title">Sino ang guguhit?</string>
+    <string name="profile_hint">Pumili ng palayaw at simbolo. Ito ang gagamitin mo sa bawat laro. Sa device na ito lang naka-save ang mga ito, at ang mga kalapit na manlalaro lang ang makakakita kapag naglaro kayo nang magkasama. Huwag gamitin ang tunay mong pangalan.</string>
+    <string name="profile_welcome_confirm">Tara na!</string>
+    <string name="profile_title">Iyong profile</string>
+    <string name="profile_edit">I-edit ang profile</string>
+    <string name="profile_save">I-save</string>
     <string name="player_turn">Gumuguhit: %1$s</string>
     <string name="pass_to_player">Ipasa ang device kay %1$s</string>
     <string name="next_player">Susunod na Manlalaro</string>
@@ -104,7 +110,6 @@ See LICENSE in the project root for the full license text.
     <string name="game_mode_setting">Antas</string>
     <string name="points_challenge">Hamon sa Puntos</string>
     <string name="streak_rules">Solo ka lang. Isang puntos bawat tamang hula. Tapos ang streak kapag naubos ang oras o lumaktaw ka.</string>
-    <string name="solo_setup_hint">Kumpirmahin ang palayaw mo para sa lokal na leaderboard. Palayaw ang gamitin, hindi tunay na pangalan.</string>
     <string name="streak_score">Nahulaang drowing: %1$d</string>
     <string name="streak_leaderboard">All you can draw · %1$s. Ranggo ayon sa dami ng sunod-sunod na nahulaang drowing.</string>
     <string name="no_scores_yet">Wala pang score.</string>

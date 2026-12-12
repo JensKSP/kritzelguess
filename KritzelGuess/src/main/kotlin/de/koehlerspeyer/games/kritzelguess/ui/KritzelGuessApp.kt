@@ -25,7 +25,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -35,7 +34,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.rememberNavController
 import de.koehlerspeyer.games.kritzelguess.BuildConfig
 import de.koehlerspeyer.games.kritzelguess.R
-import de.koehlerspeyer.games.kritzelguess.data.PlayerRepository
 import de.koehlerspeyer.games.kritzelguess.game.AppRoute
 import de.koehlerspeyer.games.kritzelguess.game.GameState
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
@@ -43,8 +41,10 @@ import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
 @Composable
 internal fun KritzelGuessApp(gameViewModel: GameViewModel) {
     val state by gameViewModel.state.collectAsStateWithLifecycle()
-    val preferences = rememberHomePreferences(gameViewModel)
-    var isShowPlayerSetup by rememberSaveable { mutableStateOf(false) }
+    val profile = rememberProfileState()
+    val playerOne = profile.profile.displayName()
+    val preferences = rememberHomePreferences(gameViewModel).copy(profile = profile.profile)
+    val localPlay = rememberLocalPlay()
     val scores = rememberGameScores(state)
     var isShowHighScores by rememberSaveable { mutableStateOf(false) }
     val multiplayerEntry = rememberMultiplayerEntry()
@@ -58,7 +58,9 @@ internal fun KritzelGuessApp(gameViewModel: GameViewModel) {
             isMultiplayerVisible = isShowMultiplayer,
         )
     GameLifecycleEffect(gameViewModel)
-    if (!isShowMultiplayer) GameNavigationEffect(state.route, nav)
+    // The first start asks for the profile on Home; a game restored after an update finishes first.
+    val isProfileSetup = !profile.isConfirmed && !isShowMultiplayer && state.route == AppRoute.Home
+    if (!isShowMultiplayer && !isProfileSetup) GameNavigationEffect(state.route, nav)
     var isConfirm by rememberSaveable { mutableStateOf(false) }
     PauseMenuEffect(gameViewModel, isConfirm)
     KeepScreenOnEffect(!isShowMultiplayer && state.route == AppRoute.Game && !state.isResumeHeld)
@@ -70,6 +72,8 @@ internal fun KritzelGuessApp(gameViewModel: GameViewModel) {
         Surface(Modifier.fillMaxSize().onSizeChanged { rootSize = it }, color = MaterialTheme.colorScheme.background) {
             if (isShowMultiplayer) {
                 MultiplayerContent(gameViewModel, audio.onConnectionDefeat, multiplayerEntry.leave)
+            } else if (isProfileSetup) {
+                ProfileSetupScreen(initial = profile.profile, onConfirm = profile::save)
             } else {
                 GameNavigationHost(
                     nav = nav,
@@ -78,10 +82,11 @@ internal fun KritzelGuessApp(gameViewModel: GameViewModel) {
                     preferences = preferences,
                     actions =
                         AppActions(
-                            onPlay = { isShowPlayerSetup = true },
+                            onPlay = { localPlay.start(gameViewModel, playerOne) },
                             onHighScores = { isShowHighScores = true },
                             onExit = { isConfirm = true },
                             onTogether = multiplayerEntry.request,
+                            onProfile = { localPlay.isProfileEdit = true },
                         ),
                 )
             }
@@ -93,9 +98,7 @@ internal fun KritzelGuessApp(gameViewModel: GameViewModel) {
     }
     PauseDialogs(state = state, viewModel = gameViewModel, isMenuOpen = isConfirm) { isConfirm = it }
     if (state.error != null && !isShowMultiplayer) ModelErrorDialog(state, gameViewModel)
-    PlayerSetupOverlay(show = isShowPlayerSetup, state = state, gameViewModel = gameViewModel) {
-        isShowPlayerSetup = false
-    }
+    LocalPlayDialogs(localPlay, profile, gameViewModel)
     HighScoresOverlay(scores = scores, state = state, isShown = isShowHighScores, isWide = isWideDialogs) {
         isShowHighScores = false
     }
@@ -128,16 +131,6 @@ private fun HighScoresOverlay(
             explanation = leaderboardExplanation(state),
         ) {
             onDismiss()
-        }
-    }
-}
-
-@Composable
-private fun PlayerSetupOverlay(show: Boolean, state: GameState, gameViewModel: GameViewModel, onDismiss: () -> Unit) {
-    if (show) {
-        SavedPlayerSetup(solo = state.isAllYouCanDraw, onDismiss = onDismiss) { names ->
-            onDismiss()
-            gameViewModel.playAgain(names)
         }
     }
 }
@@ -202,24 +195,4 @@ private fun useWideDialogs(rootSize: IntSize): Boolean {
         val height = rootSize.height.toDp()
         width >= 900.dp && height >= 560.dp && width > height
     }
-}
-
-@Composable
-private fun SavedPlayerSetup(
-    solo: Boolean,
-    onDismiss: () -> Unit,
-    onStart: (List<String>) -> Unit,
-) {
-    val context = LocalContext.current
-    val repository = remember(context) { PlayerRepository(context) }
-    val saved = remember(repository) { repository.load() }
-    PlayerSetupDialog(
-        initial = saved,
-        solo = solo,
-        onConfirm = { setup ->
-            repository.save(if (solo) saved.copy(names = listOf(setup.names.first()) + saved.names.drop(1)) else setup)
-            onStart(setup.activeNames)
-        },
-        onDismiss = onDismiss,
-    )
 }
