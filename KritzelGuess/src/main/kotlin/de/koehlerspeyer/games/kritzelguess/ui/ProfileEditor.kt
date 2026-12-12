@@ -32,7 +32,8 @@ import androidx.compose.ui.unit.dp
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.data.PlayerProfile
 import de.koehlerspeyer.games.kritzelguess.data.PlayerRepository
-import de.koehlerspeyer.games.kritzelguess.game.MAX_PLAYER_NAME_LENGTH
+import de.koehlerspeyer.games.kritzelguess.data.profileName
+import de.koehlerspeyer.games.kritzelguess.game.limitPlayerName
 import de.koehlerspeyer.games.kritzelguess.multiplayer.PlayerSymbol
 
 /** Player 1's saved profile for the screens. Saving writes it at once and ends the first-start page. */
@@ -67,10 +68,11 @@ internal class ProfileDraft(initialName: String, initialSymbol: PlayerSymbol) {
     var name by mutableStateOf(initialName)
     var symbol by mutableStateOf(initialSymbol)
 
+    // Judged on the name as it will be saved, so a name of only spaces or control characters is not complete.
     val isComplete
-        get() = name.isNotBlank()
+        get() = profileName(name).isNotEmpty()
 
-    fun toProfile() = PlayerProfile(name = name.trim(), symbol = symbol)
+    fun toProfile() = PlayerProfile(name = profileName(name), symbol = symbol)
 
     companion object {
         val Saver =
@@ -95,7 +97,7 @@ internal fun ProfileEditor(draft: ProfileDraft) {
             value = draft.name,
             onValueChange = { typed ->
                 hasTyped = true
-                draft.name = typed.take(MAX_PLAYER_NAME_LENGTH)
+                draft.name = limitPlayerName(typed)
             },
             label = { Text(stringResource(R.string.mp_nickname)) },
             leadingIcon = { Icon(Icons.Rounded.Person, contentDescription = null) },

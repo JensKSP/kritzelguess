@@ -9,8 +9,10 @@ import android.content.Context
 import androidx.core.content.edit
 import de.koehlerspeyer.games.kritzelguess.game.MAX_GUESTS
 import de.koehlerspeyer.games.kritzelguess.game.MAX_PLAYERS
-import de.koehlerspeyer.games.kritzelguess.game.MAX_PLAYER_NAME_LENGTH
 import de.koehlerspeyer.games.kritzelguess.game.PlayerSetup
+import de.koehlerspeyer.games.kritzelguess.game.limitPlayerName
+import de.koehlerspeyer.games.kritzelguess.multiplayer.LobbyWire
+import de.koehlerspeyer.games.kritzelguess.multiplayer.NearbyLimits
 import de.koehlerspeyer.games.kritzelguess.multiplayer.PlayerSymbol
 
 /**
@@ -18,6 +20,18 @@ import de.koehlerspeyer.games.kritzelguess.multiplayer.PlayerSymbol
  * games, and their statistics and badges belong to this profile.
  */
 internal data class PlayerProfile(val name: String, val symbol: PlayerSymbol)
+
+/**
+ * Player 1's name as Home, games and the lobby all show it: no control characters, trimmed, and cut between whole
+ * characters to the nearby limits. The lobby's own cleaning leaves such a name unchanged.
+ */
+internal fun profileName(value: String): String =
+    LobbyWire.safeName(
+            value = value.filterNot(Char::isISOControl),
+            maxBytes = NearbyLimits.NAME_BYTES,
+            maxCharacters = NearbyLimits.NICKNAME_CHARACTERS,
+        )
+        .trimEnd()
 
 internal class PlayerRepository(context: Context) {
     private val preferences = context.applicationContext.getSharedPreferences(PREFERENCES_NAME, 0)
@@ -42,14 +56,17 @@ internal class PlayerRepository(context: Context) {
 
     /** The name is blank only until the first-start page saves the profile. */
     fun profile() =
-        PlayerProfile(name = savedName(0), symbol = PlayerSymbol.fromSaved(preferences.getString(SYMBOL_KEY, null)))
+        PlayerProfile(
+            name = profileName(preferences.getString(nameKey(0), "").orEmpty()),
+            symbol = PlayerSymbol.fromSaved(preferences.getString(SYMBOL_KEY, null)),
+        )
 
     /** Installs from before the first-start page see it once, filled in with the name and symbol they already had. */
     fun isProfileConfirmed(): Boolean = profileState.getBoolean(CONFIRMED_KEY, false)
 
     fun saveProfile(profile: PlayerProfile) {
-        val name = clean(profile.name)
-        require(name.isNotBlank())
+        val name = profileName(profile.name)
+        require(name.isNotEmpty())
         preferences.edit {
             putString(nameKey(0), name)
             putString(SYMBOL_KEY, profile.symbol.name)
@@ -59,7 +76,7 @@ internal class PlayerRepository(context: Context) {
 
     private fun savedName(index: Int) = clean(preferences.getString(nameKey(index), "").orEmpty())
 
-    private fun clean(name: String) = name.trim().take(MAX_PLAYER_NAME_LENGTH)
+    private fun clean(name: String) = limitPlayerName(name.trim()).trimEnd()
 
     private fun nameKey(index: Int) = "name_$index"
 

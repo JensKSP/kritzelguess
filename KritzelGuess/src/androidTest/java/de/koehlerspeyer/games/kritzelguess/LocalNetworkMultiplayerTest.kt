@@ -110,7 +110,8 @@ class LocalNetworkMultiplayerTest {
         // The lobby opens under the profile name, which stays fixed for the whole session.
         click("profile_button")
         replace(tag = "profile_name", value = config.name())
-        click("profile_save")
+        // The dialog pins its buttons below the scrolling body.
+        click("profile_save", scroll = false)
         click("play_together")
         compose.waitForIdle()
         await("automatic lobby", LOBBY_TIMEOUT_MS) {

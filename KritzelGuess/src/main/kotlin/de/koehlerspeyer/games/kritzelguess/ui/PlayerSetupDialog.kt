@@ -36,8 +36,8 @@ import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.data.PlayerProfile
 import de.koehlerspeyer.games.kritzelguess.game.MAX_GUESTS
 import de.koehlerspeyer.games.kritzelguess.game.MAX_PLAYERS
-import de.koehlerspeyer.games.kritzelguess.game.MAX_PLAYER_NAME_LENGTH
 import de.koehlerspeyer.games.kritzelguess.game.PlayerSetup
+import de.koehlerspeyer.games.kritzelguess.game.limitPlayerName
 
 /** Player 1 always plays under their profile; up to three guests take turns on the same device. */
 @Composable
@@ -135,7 +135,7 @@ private fun PlayerNameField(value: TextFieldValue, index: Int, onValueChange: (T
     OutlinedTextField(
         value = value,
         onValueChange = { updated ->
-            onValueChange(updated.copy(text = updated.text.take(MAX_PLAYER_NAME_LENGTH)))
+            onValueChange(updated.copy(text = limitPlayerName(updated.text)))
         },
         label = { Text(stringResource(R.string.player_number, index + 1)) },
         singleLine = true,

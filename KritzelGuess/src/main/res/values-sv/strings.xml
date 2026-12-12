@@ -15,7 +15,7 @@ See LICENSE in the project root for the full license text.
     <string name="confirm_players">Bekräfta spelare</string>
     <string name="cancel_player_setup">Avbryt</string>
     <string name="profile_welcome_title">Vem ritar?</string>
-    <string name="profile_hint">Välj ett smeknamn och en symbol. Du spelar med dem i varje spel. De sparas bara på den här enheten, och bara spelare i närheten ser dem när ni spelar tillsammans. Använd inte ditt riktiga namn.</string>
+    <string name="profile_hint">Välj ett smeknamn och en symbol. Du spelar med dem i varje spel. De sparas på den här enheten. När du öppnar Spela tillsammans kan enheter i närheten se dem, och alla i din match sparar dem med resultaten. Använd inte ditt riktiga namn.</string>
     <string name="profile_welcome_confirm">Nu kör vi!</string>
     <string name="profile_title">Din profil</string>
     <string name="profile_edit">Redigera profil</string>
@@ -41,7 +41,7 @@ See LICENSE in the project root for the full license text.
     <string name="model_loading">Laddar…</string>
     <string name="help_intro">I Poängutmaning spelar du ensam eller turas om med upp till fyra spelare på en enhet. Ju snabbare din teckning känns igen, desto fler poäng får du.</string>
     <string name="help_setup_title">Välj spelare</string>
-    <string name="help_setup">Välj Poängutmaning på startsidan och tryck på Spela. Välj 1–4 spelare och bekräfta allas namn. Standard är Stigande: Lätt, Medel, Svår – 150, 300, 500 motiv med 60, 45, 30 sekunder. Välj en annan svårighet under Alternativ.</string>
+    <string name="help_setup">Välj Poängutmaning på startsidan och tryck på Spela. Välj 1–4 spelare och bekräfta de andras namn. Standard är Stigande: Lätt, Medel, Svår – 150, 300, 500 motiv med 60, 45, 30 sekunder. Välj en annan svårighet under Alternativ.</string>
     <string name="help_draw_title">Fram med pennan</string>
     <string name="help_draw">Tryck på Starta för att visa motivet och starta klockan. Rita en bild – inga ord eller bokstäver. Lägg till detaljer medan AI:n gissar. Med Ångra eller Rensa ändrar du skissen. Hoppa över ger noll poäng och går vidare.</string>
     <string name="help_points_title">Slå klockan</string>
@@ -114,7 +114,7 @@ See LICENSE in the project root for the full license text.
     <string name="streak_leaderboard">All you can draw · %1$s. Sorteras efter antal teckningar som känts igen i rad.</string>
     <string name="no_scores_yet">Inga resultat än.</string>
     <string name="streak_help_setup_title">Välj din nivå</string>
-    <string name="streak_help_setup">Välj All you can draw på startsidan och sedan Lätt, Medel eller Svår. Tryck på Spela och bekräfta ditt smeknamn. Svårigheten är densamma under hela sviten.</string>
+    <string name="streak_help_setup">Välj All you can draw på startsidan och sedan Lätt, Medel eller Svår. Tryck på Spela för att börja med ditt smeknamn. Svårigheten är densamma under hela sviten.</string>
     <string name="streak_help_draw">Tryck på Starta för att visa motivet och starta klockan. Rita en bild – inga ord eller bokstäver – och lägg till detaljer medan AI:n gissar. Varje teckning får nivåns tidsgräns: 60, 45 eller 30 sekunder.</string>
     <string name="streak_help_streak_title">Håll sviten vid liv</string>
     <string name="streak_help_streak">Varje igenkänd teckning ger en poäng, och nästa motiv kommer direkt. Det finns ingen rundgräns: rita så många du kan.</string>

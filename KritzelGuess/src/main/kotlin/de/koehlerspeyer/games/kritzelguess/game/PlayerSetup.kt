@@ -5,6 +5,8 @@
  */
 package de.koehlerspeyer.games.kritzelguess.game
 
+import java.text.BreakIterator
+
 internal const val MAX_PLAYERS = 4
 internal const val MAX_GUESTS = MAX_PLAYERS - 1
 internal const val MAX_PLAYER_NAME_LENGTH = 16
@@ -24,3 +26,12 @@ internal data class PlayerSetup(val count: Int = 1, val guests: List<String> = L
 
 /** The local game's players in turn order: Player 1 first, then the active guests. */
 internal fun PlayerSetup.lineup(playerOne: String): List<String> = listOf(playerOne) + activeGuests
+
+/**
+ * Keeps at most [MAX_PLAYER_NAME_LENGTH] characters as people see them, so typing never splits an emoji or separates an
+ * accent from its letter. Spaces stay while typing; names are trimmed when they are saved.
+ */
+internal fun limitPlayerName(value: String): String {
+    val end = BreakIterator.getCharacterInstance().apply { setText(value) }.next(MAX_PLAYER_NAME_LENGTH)
+    return if (end == BreakIterator.DONE) value else value.substring(startIndex = 0, endIndex = end)
+}

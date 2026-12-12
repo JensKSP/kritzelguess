@@ -27,6 +27,15 @@ class PlayerSetupTest {
     }
 
     @Test
+    fun namesKeepWholeCharacters() {
+        // 15 letters and an emoji: a cut after 16 UTF-16 units would leave half of the emoji.
+        assertEquals("abcdefghijklmno\uD83D\uDE00", limitPlayerName("abcdefghijklmno\uD83D\uDE00x"))
+        assertEquals("abcdefghijklmnoe\u0301", limitPlayerName("abcdefghijklmnoe\u0301x"))
+        assertEquals("Mia ", limitPlayerName("Mia "))
+        assertEquals("", limitPlayerName(""))
+    }
+
+    @Test
     fun countAndGuestSlotsAreChecked() {
         assertThrows(IllegalArgumentException::class.java) { PlayerSetup(0, guests) }
         assertThrows(IllegalArgumentException::class.java) { PlayerSetup(MAX_PLAYERS + 1, guests) }

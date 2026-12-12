@@ -15,7 +15,7 @@ See LICENSE in the project root for the full license text.
     <string name="confirm_players">Kumpirmahin</string>
     <string name="cancel_player_setup">Kanselahin</string>
     <string name="profile_welcome_title">Sino ang guguhit?</string>
-    <string name="profile_hint">Pumili ng palayaw at simbolo. Ito ang gagamitin mo sa bawat laro. Sa device na ito lang naka-save ang mga ito, at ang mga kalapit na manlalaro lang ang makakakita kapag naglaro kayo nang magkasama. Huwag gamitin ang tunay mong pangalan.</string>
+    <string name="profile_hint">Pumili ng palayaw at simbolo. Ito ang gagamitin mo sa bawat laro. Naka-save ang mga ito sa device na ito. Kapag binuksan mo ang Maglaro nang sama-sama, makikita ito ng mga kalapit na device, at itatago ito ng lahat ng kasali sa laro kasama ng mga resulta. Huwag gamitin ang tunay mong pangalan.</string>
     <string name="profile_welcome_confirm">Tara na!</string>
     <string name="profile_title">Iyong profile</string>
     <string name="profile_edit">I-edit ang profile</string>
@@ -41,7 +41,7 @@ See LICENSE in the project root for the full license text.
     <string name="model_loading">Naglo-load…</string>
     <string name="help_intro">Sa Hamon sa Puntos, maglaro nang solo o magsalitan ang hanggang apat na manlalaro sa iisang device. Mas mabilis mahulaan ang drowing mo, mas malaki ang puntos.</string>
     <string name="help_setup_title">Pumili ng manlalaro</string>
-    <string name="help_setup">Piliin ang Hamon sa Puntos sa Home at i-tap ang Maglaro. Pumili ng 1–4 na manlalaro at kumpirmahin ang mga pangalan. Default ang Papahirap: Madali, Katamtaman, Mahirap — 150, 300, 500 bagay sa 60, 45, 30 segundo. Pumili ng ibang antas sa Mga Opsyon.</string>
+    <string name="help_setup">Piliin ang Hamon sa Puntos sa Home at i-tap ang Maglaro. Pumili ng 1–4 na manlalaro at kumpirmahin ang pangalan ng ibang manlalaro. Default ang Papahirap: Madali, Katamtaman, Mahirap — 150, 300, 500 bagay sa 60, 45, 30 segundo. Pumili ng ibang antas sa Mga Opsyon.</string>
     <string name="help_draw_title">Gumuhit ka na!</string>
     <string name="help_draw">I-tap ang Simulan para lumabas ang bagay at tumakbo ang oras. Gumuhit ng larawan—walang salita o letra. Magdagdag ng detalye habang humuhula ang AI. Ayusin gamit ang I-undo o Burahin, o Laktawan para tumuloy nang walang puntos.</string>
     <string name="help_points_title">Talunin ang oras</string>
@@ -114,7 +114,7 @@ See LICENSE in the project root for the full license text.
     <string name="streak_leaderboard">All you can draw · %1$s. Ranggo ayon sa dami ng sunod-sunod na nahulaang drowing.</string>
     <string name="no_scores_yet">Wala pang score.</string>
     <string name="streak_help_setup_title">Piliin ang antas mo</string>
-    <string name="streak_help_setup">Piliin ang All you can draw sa Home, saka Madali, Katamtaman o Mahirap. I-tap ang Maglaro at kumpirmahin ang palayaw mo. Pareho ang antas sa buong streak mo.</string>
+    <string name="streak_help_setup">Piliin ang All you can draw sa Home, saka Madali, Katamtaman o Mahirap. I-tap ang Maglaro para magsimula gamit ang palayaw mo. Pareho ang antas sa buong streak mo.</string>
     <string name="streak_help_draw">I-tap ang Simulan para lumabas ang bagay at tumakbo ang oras. Gumuhit ng larawan—walang salita o letra—at magdagdag ng detalye habang humuhula ang AI. May 60, 45 o 30 segundo ang bawat drowing, depende sa antas.</string>
     <string name="streak_help_streak_title">Ituloy ang streak</string>
     <string name="streak_help_streak">Isang puntos bawat nahulaang drowing, at agad lalabas ang susunod na bagay. Walang limit sa round: gumuhit hangga\'t kaya mo.</string>

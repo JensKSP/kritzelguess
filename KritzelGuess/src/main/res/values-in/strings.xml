@@ -14,7 +14,7 @@ See LICENSE in the project root for the full license text.
     <string name="confirm_players">Konfirmasi pemain</string>
     <string name="cancel_player_setup">Batal</string>
     <string name="profile_welcome_title">Siapa yang menggambar?</string>
-    <string name="profile_hint">Pilih nama panggilan dan simbol. Kamu memakainya di setiap permainan. Keduanya hanya disimpan di perangkat ini, dan hanya pemain di dekatmu yang melihatnya saat kalian main bersama. Jangan pakai nama asli.</string>
+    <string name="profile_hint">Pilih nama panggilan dan simbol. Kamu memakainya di setiap permainan. Keduanya disimpan di perangkat ini. Saat kamu membuka Main bersama, perangkat di dekatmu bisa melihatnya, dan semua pemain dalam permainanmu menyimpannya bersama hasilnya. Jangan pakai nama asli.</string>
     <string name="profile_welcome_confirm">Ayo mulai!</string>
     <string name="profile_title">Profilmu</string>
     <string name="profile_edit">Ubah profil</string>
@@ -40,7 +40,7 @@ See LICENSE in the project root for the full license text.
     <string name="model_loading">Memuat…</string>
     <string name="help_intro">Di Tantangan poin, kamu bisa bermain sendiri atau bergiliran dalam kelompok hingga empat pemain di satu perangkat. Makin cepat gambarmu dikenali, makin banyak poin yang kamu dapat.</string>
     <string name="help_setup_title">Pilih pemain</string>
-    <string name="help_setup">Pilih Tantangan poin di beranda, lalu ketuk Main. Pilih 1–4 pemain dan konfirmasi nama mereka. Secara bawaan, tingkat kesulitan naik dari Mudah ke Sedang lalu Sulit, dengan 150, 300, dan 500 gambar serta waktu 60, 45, dan 30 detik. Tingkat kesulitan bisa diubah di Opsi.</string>
+    <string name="help_setup">Pilih Tantangan poin di beranda, lalu ketuk Main. Pilih 1–4 pemain dan konfirmasi nama pemain lain. Secara bawaan, tingkat kesulitan naik dari Mudah ke Sedang lalu Sulit, dengan 150, 300, dan 500 gambar serta waktu 60, 45, dan 30 detik. Tingkat kesulitan bisa diubah di Opsi.</string>
     <string name="help_draw_title">Saatnya menggambar</string>
     <string name="help_draw">Ketuk Mulai untuk melihat objek dan memulai hitung mundur. Buat gambar tanpa kata atau huruf. Tambahkan detail selagi AI menebak. Gunakan Urungkan atau Bersihkan untuk mengubah gambar. Ketuk Lewati untuk lanjut tanpa mendapat poin.</string>
     <string name="help_points_title">Berpacu dengan waktu</string>
@@ -113,7 +113,7 @@ See LICENSE in the project root for the full license text.
     <string name="streak_leaderboard">All you can draw · %1$s. Peringkat ditentukan oleh jumlah gambar yang dikenali berturut-turut.</string>
     <string name="no_scores_yet">Belum ada skor.</string>
     <string name="streak_help_setup_title">Pilih tingkat kesulitan</string>
-    <string name="streak_help_setup">Pilih All you can draw di beranda, lalu pilih Mudah, Sedang, atau Sulit. Ketuk Main dan konfirmasi nama panggilanmu. Tingkat kesulitan tetap sama sepanjang permainan.</string>
+    <string name="streak_help_setup">Pilih All you can draw di beranda, lalu pilih Mudah, Sedang, atau Sulit. Ketuk Main untuk mulai dengan nama panggilanmu. Tingkat kesulitan tetap sama sepanjang permainan.</string>
     <string name="streak_help_draw">Ketuk Mulai untuk melihat objek dan memulai hitung mundur. Buat gambar tanpa kata atau huruf. Terus tambahkan detail selagi AI menebak. Waktu untuk tiap gambar sesuai tingkat pilihanmu: 60, 45, atau 30 detik.</string>
     <string name="streak_help_streak_title">Pertahankan rangkaianmu</string>
     <string name="streak_help_streak">Setiap gambar yang dikenali bernilai satu poin. Objek berikutnya langsung muncul. Tidak ada batas ronde, jadi gambarlah sebanyak mungkin.</string>

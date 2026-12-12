@@ -14,7 +14,7 @@ See LICENSE in the project root for the full license text.
     <string name="confirm_players">Confirmar jogadores</string>
     <string name="cancel_player_setup">Cancelar</string>
     <string name="profile_welcome_title">Quem vai desenhar?</string>
-    <string name="profile_hint">Escolha um apelido e um símbolo. Você vai usá-los em todos os jogos. Eles ficam salvos só neste aparelho, e só os jogadores por perto os veem quando vocês jogam juntos. Não use seu nome real.</string>
+    <string name="profile_hint">Escolha um apelido e um símbolo. Você vai usá-los em todos os jogos. Eles ficam salvos neste aparelho. Quando você abre Jogar juntos, aparelhos por perto podem vê-los, e todos da sua partida os guardam com os resultados. Não use seu nome real.</string>
     <string name="profile_welcome_confirm">Vamos lá!</string>
     <string name="profile_title">Seu perfil</string>
     <string name="profile_edit">Editar perfil</string>
@@ -40,7 +40,7 @@ See LICENSE in the project root for the full license text.
     <string name="model_loading">Carregando…</string>
     <string name="help_intro">No Desafio de pontos, jogue por conta própria ou em um grupo de até quatro pessoas no mesmo aparelho. Quanto mais rápido o jogo reconhecer seu desenho, mais pontos você ganha.</string>
     <string name="help_setup_title">Escolha os jogadores</string>
-    <string name="help_setup">Escolha Desafio de pontos na tela inicial e toque em Jogar. Escolha de 1 a 4 jogadores e confirme os apelidos. Por padrão, a dificuldade aumenta a cada rodada: Fácil, Médio e Difícil, com 150, 300 e 500 desenhos e limites de 60, 45 e 30 segundos. Para mudar o nível, abra Opções.</string>
+    <string name="help_setup">Escolha Desafio de pontos na tela inicial e toque em Jogar. Escolha de 1 a 4 jogadores e confirme os apelidos dos outros. Por padrão, a dificuldade aumenta a cada rodada: Fácil, Médio e Difícil, com 150, 300 e 500 desenhos e limites de 60, 45 e 30 segundos. Para mudar o nível, abra Opções.</string>
     <string name="help_draw_title">Hora de desenhar</string>
     <string name="help_draw">Toque em Começar para ver o objeto e iniciar a contagem. Desenhe sem usar palavras nem letras. Acrescente detalhes enquanto a IA dá palpites. Use Desfazer ou Limpar para alterar o desenho. Se tocar em Pular, você passa para a próxima rodada sem pontuar.</string>
     <string name="help_points_title">Corra contra o tempo</string>
@@ -113,7 +113,7 @@ See LICENSE in the project root for the full license text.
     <string name="streak_leaderboard">All you can draw · %1$s. A classificação considera quantos desenhos foram reconhecidos em sequência.</string>
     <string name="no_scores_yet">Ainda não há pontuações.</string>
     <string name="streak_help_setup_title">Escolha o nível</string>
-    <string name="streak_help_setup">Escolha All you can draw na tela inicial e selecione Fácil, Médio ou Difícil. Toque em Jogar e confirme seu apelido. O nível vale para a partida inteira.</string>
+    <string name="streak_help_setup">Escolha All you can draw na tela inicial e selecione Fácil, Médio ou Difícil. Toque em Jogar para começar com seu apelido. O nível vale para a partida inteira.</string>
     <string name="streak_help_draw">Toque em Começar para ver o objeto e iniciar a contagem. Desenhe sem usar palavras nem letras. Acrescente detalhes enquanto a IA dá palpites. Cada desenho tem o limite de tempo do nível: 60, 45 ou 30 segundos.</string>
     <string name="streak_help_streak_title">Mantenha a sequência</string>
     <string name="streak_help_streak">Cada desenho reconhecido vale um ponto e o próximo objeto aparece logo em seguida. Desenhe o máximo que puder: não há limite de rodadas.</string>

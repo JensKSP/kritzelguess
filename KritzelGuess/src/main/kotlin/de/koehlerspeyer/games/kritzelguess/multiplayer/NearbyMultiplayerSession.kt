@@ -83,13 +83,8 @@ internal class NearbyMultiplayerSession private constructor(internal val context
         // Player 1's profile, fixed for the whole session: Home is the only place to change it, and the lobby is
         // shown as that player's lobby.
         val profile = playerRepository.profile()
-        val nickname =
-            LobbyWire.safeName(
-                    value = profile.name,
-                    maxBytes = NearbyLimits.NAME_BYTES,
-                    maxCharacters = NearbyLimits.NICKNAME_CHARACTERS,
-                )
-                .ifBlank { context.getString(R.string.player_number, 1) }
+        // The profile name is already cleaned like every lobby name.
+        val nickname = profile.name.ifBlank { context.getString(R.string.player_number, 1) }
         val symbol = profile.symbol
         diagnostics.reset()
         ownSessionId = UUID.randomUUID().toString()

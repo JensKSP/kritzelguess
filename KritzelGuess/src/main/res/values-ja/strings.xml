@@ -15,7 +15,7 @@ See LICENSE in the project root for the full license text.
     <string name="confirm_players">プレイヤーを確定</string>
     <string name="cancel_player_setup">キャンセル</string>
     <string name="profile_welcome_title">だれが描く？</string>
-    <string name="profile_hint">ニックネームとシンボルを選んでください。どのゲームでもこれを使います。この端末だけに保存され、いっしょに遊ぶ近くのプレイヤーにだけ表示されます。本名は使わないでください。</string>
+    <string name="profile_hint">ニックネームとシンボルを選んでください。どのゲームでもこれを使います。この端末に保存されます。「みんなであそぶ」を開くと近くの端末に表示され、いっしょに遊んだ全員の端末に結果といっしょに残ります。本名は使わないでください。</string>
     <string name="profile_welcome_confirm">はじめる！</string>
     <string name="profile_title">あなたのプロフィール</string>
     <string name="profile_edit">プロフィールを編集</string>
@@ -41,7 +41,7 @@ See LICENSE in the project root for the full license text.
     <string name="model_loading">読み込み中…</string>
     <string name="help_intro">ポイントチャレンジは1人でも、最大4人で1台を交代しても遊べます。絵を早く当ててもらうほど、高得点になります。</string>
     <string name="help_setup_title">プレイヤーを選ぼう</string>
-    <string name="help_setup">ホームで「ポイントチャレンジ」を選び、「あそぶ」で1～4人を選んで名前を確認。標準は「だんだん難しく」：かんたん→ふつう→むずかしい。お題は150→300→500種類、時間は60→45→30秒です。ほかの難易度は設定から選べます。</string>
+    <string name="help_setup">ホームで「ポイントチャレンジ」を選び、「あそぶ」で1～4人を選んでほかのプレイヤーの名前を確認。標準は「だんだん難しく」：かんたん→ふつう→むずかしい。お題は150→300→500種類、時間は60→45→30秒です。ほかの難易度は設定から選べます。</string>
     <string name="help_draw_title">さあ、描こう</string>
     <string name="help_draw">「スタート」でお題と時計が表示されます。文字ではなく絵を描いてね。AIの予想を見ながら描き足そう。「元に戻す」「消す」で修正でき、「スキップ」で0点のまま次へ進めます。</string>
     <string name="help_points_title">時間との勝負</string>
@@ -114,7 +114,7 @@ See LICENSE in the project root for the full license text.
     <string name="streak_leaderboard">All you can draw · %1$s。連続で正解したお題の数を競います。</string>
     <string name="no_scores_yet">まだ記録はありません。</string>
     <string name="streak_help_setup_title">レベルを選ぼう</string>
-    <string name="streak_help_setup">ホームで「All you can draw」を選び、「かんたん」「ふつう」「むずかしい」から難易度を選択。「あそぶ」でニックネームを確認しましょう。難易度は最後まで同じです。</string>
+    <string name="streak_help_setup">ホームで「All you can draw」を選び、「かんたん」「ふつう」「むずかしい」から難易度を選択。「あそぶ」を押すと、ニックネームで始まります。難易度は最後まで同じです。</string>
     <string name="streak_help_draw">「スタート」でお題と時計が表示されます。文字ではなく絵を描き、AIの予想を見ながら描き足そう。1枚の制限時間は難易度に応じて60、45、30秒です。</string>
     <string name="streak_help_streak_title">連続正解を目指そう</string>
     <string name="streak_help_streak">絵が当たるたびに1点。すぐに次のお題が出ます。ラウンド数の制限はないので、描けるだけ描こう。</string>

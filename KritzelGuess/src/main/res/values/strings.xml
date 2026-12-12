@@ -15,7 +15,7 @@ See LICENSE in the project root for the full license text.
     <string name="confirm_players">Confirm players</string>
     <string name="cancel_player_setup">Cancel</string>
     <string name="profile_welcome_title">Who’s drawing?</string>
-    <string name="profile_hint">Pick a nickname and a symbol. You play with them in every game. They are saved only on this device, and only players nearby see them when you play together. Please don’t use your real name.</string>
+    <string name="profile_hint">Pick a nickname and a symbol. You play with them in every game. They are saved on this device. When you open Play together, nearby devices can see them, and everyone in your match keeps them with the results. Please don’t use your real name.</string>
     <string name="profile_welcome_confirm">Let’s go!</string>
     <string name="profile_title">Your profile</string>
     <string name="profile_edit">Edit profile</string>
@@ -42,7 +42,7 @@ See LICENSE in the project root for the full license text.
     <string name="model_loading">Loading…</string>
     <string name="help_intro">In Points challenge, play solo or take turns with up to four players on one device. Get your drawing recognized quickly to earn more points.</string>
     <string name="help_setup_title">Pick your players</string>
-    <string name="help_setup">Choose Points challenge on the home screen and tap Play. Pick 1–4 players and confirm everyone’s names. Increasing difficulty is the default: Easy, Medium, Difficult — 150, 300, 500 doodles with 60, 45, 30 seconds. Choose another difficulty in Options.</string>
+    <string name="help_setup">Choose Points challenge on the home screen and tap Play. Pick 1–4 players and confirm the other players’ names. Increasing difficulty is the default: Easy, Medium, Difficult — 150, 300, 500 doodles with 60, 45, 30 seconds. Choose another difficulty in Options.</string>
     <string name="help_draw_title">Make your mark</string>
     <string name="help_draw">Tap Start to reveal the object and start the clock. Draw a picture—no words or letters. Keep adding details as the AI guesses. Use Undo or Clear to change your sketch, or Skip to score zero and move on.</string>
     <string name="help_points_title">Beat the clock</string>
@@ -118,7 +118,7 @@ See LICENSE in the project root for the full license text.
     <string name="streak_leaderboard">All you can draw · %1$s. Ranked by the number of drawings recognized in a row.</string>
     <string name="no_scores_yet">No scores yet.</string>
     <string name="streak_help_setup_title">Pick your level</string>
-    <string name="streak_help_setup">Choose All you can draw on the home screen, then Easy, Medium, or Difficult. Tap Play and confirm your nickname. The difficulty stays the same for your whole run.</string>
+    <string name="streak_help_setup">Choose All you can draw on the home screen, then Easy, Medium, or Difficult. Tap Play to start with your nickname. The difficulty stays the same for your whole run.</string>
     <string name="streak_help_draw">Tap Start to reveal the object and start the clock. Draw a picture—no words or letters—and keep adding details as the AI guesses. Each drawing gets your level’s time limit: 60, 45, or 30 seconds.</string>
     <string name="streak_help_streak_title">Keep the streak going</string>
     <string name="streak_help_streak">Every recognized drawing scores one point, and the next object is up straight away. There is no round limit: draw as many as you can.</string>

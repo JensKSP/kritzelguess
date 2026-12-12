@@ -15,7 +15,7 @@ See LICENSE in the project root for the full license text.
     <string name="confirm_players">Confirmar jugadores</string>
     <string name="cancel_player_setup">Cancelar</string>
     <string name="profile_welcome_title">¿Quién dibuja?</string>
-    <string name="profile_hint">Elige un apodo y un símbolo. Los usarás en todas las partidas. Solo se guardan en este dispositivo y solo los ven los jugadores cercanos cuando jugáis juntos. No uses tu nombre real.</string>
+    <string name="profile_hint">Elige un apodo y un símbolo. Los usarás en todas las partidas. Se guardan en este dispositivo. Cuando abres Jugar juntos, los dispositivos cercanos pueden verlos, y todos los de tu partida los conservan con los resultados. No uses tu nombre real.</string>
     <string name="profile_welcome_confirm">¡Vamos!</string>
     <string name="profile_title">Tu perfil</string>
     <string name="profile_edit">Editar perfil</string>
@@ -41,7 +41,7 @@ See LICENSE in the project root for the full license text.
     <string name="model_loading">Cargando…</string>
     <string name="help_intro">En el Reto de puntos puedes jugar a solas o por turnos con hasta cuatro personas en un dispositivo. Cuanto antes se reconozca tu dibujo, más puntos ganas.</string>
     <string name="help_setup_title">Elige a los jugadores</string>
-    <string name="help_setup">Elige Reto de puntos en la pantalla de inicio y pulsa Jugar. Elige de 1 a 4 jugadores y confirma sus nombres. El modo predeterminado es Creciente: Fácil, Medio y Difícil — 150, 300 y 500 conceptos con 60, 45 y 30 segundos. Cambia la dificultad en Opciones.</string>
+    <string name="help_setup">Elige Reto de puntos en la pantalla de inicio y pulsa Jugar. Elige de 1 a 4 jugadores y confirma los nombres de los demás. El modo predeterminado es Creciente: Fácil, Medio y Difícil — 150, 300 y 500 conceptos con 60, 45 y 30 segundos. Cambia la dificultad en Opciones.</string>
     <string name="help_draw_title">Empieza a dibujar</string>
     <string name="help_draw">Pulsa Empezar para ver el objeto y activar el reloj. Dibuja imágenes, sin palabras ni letras. Añade detalles mientras la IA adivina. Usa Deshacer o Borrar, o Saltar para pasar con cero puntos.</string>
     <string name="help_points_title">Gana al reloj</string>
@@ -114,7 +114,7 @@ See LICENSE in the project root for the full license text.
     <string name="streak_leaderboard">All you can draw · %1$s. La clasificación cuenta los dibujos reconocidos seguidos.</string>
     <string name="no_scores_yet">Aún no hay resultados.</string>
     <string name="streak_help_setup_title">Elige tu nivel</string>
-    <string name="streak_help_setup">En la pantalla de inicio, elige All you can draw y luego Fácil, Medio o Difícil. Pulsa Jugar y confirma tu apodo. La dificultad se mantiene durante toda la racha.</string>
+    <string name="streak_help_setup">En la pantalla de inicio, elige All you can draw y luego Fácil, Medio o Difícil. Pulsa Jugar para empezar con tu apodo. La dificultad se mantiene durante toda la racha.</string>
     <string name="streak_help_draw">Pulsa Empezar para ver el objeto y activar el reloj. Dibuja imágenes, sin palabras ni letras, y añade detalles mientras la IA adivina. Según el nivel tienes 60, 45 o 30 segundos por dibujo.</string>
     <string name="streak_help_streak_title">Mantén la racha</string>
     <string name="streak_help_streak">Cada dibujo reconocido suma un punto y enseguida llega el siguiente objeto. No hay límite de rondas: dibuja todos los que puedas.</string>

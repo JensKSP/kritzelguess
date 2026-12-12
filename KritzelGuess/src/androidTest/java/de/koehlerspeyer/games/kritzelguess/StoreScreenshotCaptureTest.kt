@@ -11,6 +11,7 @@ import android.os.SystemClock
 import android.view.WindowManager
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
@@ -133,7 +134,8 @@ class StoreScreenshotCaptureTest {
         val host = scene?.artist ?: compose.activity.getString(R.string.player_number, 1)
         compose.waitUntil(LOAD_TIMEOUT_MS) {
             compose
-                .onAllNodes(hasTestTag("multiplayer_lobby_name") and hasText(host, substring = true))
+                // The pill's text is its own node below the tagged surface.
+                .onAllNodes(hasTestTag("multiplayer_lobby_name") and hasAnyDescendant(hasText(host, substring = true)))
                 .fetchSemanticsNodes()
                 .isNotEmpty()
         }

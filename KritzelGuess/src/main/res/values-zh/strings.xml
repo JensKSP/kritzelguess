@@ -15,7 +15,7 @@ See LICENSE in the project root for the full license text.
     <string name="confirm_players">确认玩家</string>
     <string name="cancel_player_setup">取消</string>
     <string name="profile_welcome_title">谁来画？</string>
-    <string name="profile_hint">选择一个昵称和一个标志。每局游戏都会使用它们。它们仅保存在本机，只有一起玩的附近玩家才能看到。请勿使用真实姓名。</string>
+    <string name="profile_hint">选择一个昵称和一个标志。每局游戏都会使用它们。它们保存在本机。打开“一起玩”后，附近的设备可以看到它们，同一局的所有玩家也会把它们和结果一起保存。请勿使用真实姓名。</string>
     <string name="profile_welcome_confirm">开始吧！</string>
     <string name="profile_title">你的资料</string>
     <string name="profile_edit">编辑资料</string>
@@ -41,7 +41,7 @@ See LICENSE in the project root for the full license text.
     <string name="model_loading">加载中…</string>
     <string name="help_intro">在积分挑战中，可以单人游玩，也可以最多四人共用一台设备轮流画。画得越快被猜中，得分越高。</string>
     <string name="help_setup_title">选择玩家</string>
-    <string name="help_setup">在主页选择“积分挑战”，点“开始游戏”，选择1至4人并确认昵称。默认模式为递增：简单→中等→困难，类别150→300→500，时间60→45→30秒。其他难度可在选项中选择。</string>
+    <string name="help_setup">在主页选择“积分挑战”，点“开始游戏”，选择1至4人并确认其他玩家的昵称。默认模式为递增：简单→中等→困难，类别150→300→500，时间60→45→30秒。其他难度可在选项中选择。</string>
     <string name="help_draw_title">开始作画</string>
     <string name="help_draw">点“开始”显示题目并启动计时。请画图，不要写文字或字母。AI猜测时可继续添加细节。可用“撤销”或“清空”修改；“跳过”则本轮零分并继续。</string>
     <string name="help_points_title">与时间赛跑</string>
@@ -114,7 +114,7 @@ See LICENSE in the project root for the full license text.
     <string name="streak_leaderboard">All you can draw · %1$s。按连续识别出的图画数量排名。</string>
     <string name="no_scores_yet">暂无成绩。</string>
     <string name="streak_help_setup_title">选择难度</string>
-    <string name="streak_help_setup">在主页选择“All you can draw”，再选简单、中等或困难。点“开始游戏”并确认昵称。整局挑战使用同一难度。</string>
+    <string name="streak_help_setup">在主页选择“All you can draw”，再选简单、中等或困难。点“开始游戏”即可用你的昵称开始。整局挑战使用同一难度。</string>
     <string name="streak_help_draw">点“开始”显示题目并启动计时。请画图，不要写文字或字母，AI猜测时可继续添加细节。根据难度，每幅画有60、45或30秒。</string>
     <string name="streak_help_streak_title">保持连胜</string>
     <string name="streak_help_streak">每识别出一幅画得一分，随后马上进入下一个题目。没有轮数限制，能画多少就画多少。</string>
