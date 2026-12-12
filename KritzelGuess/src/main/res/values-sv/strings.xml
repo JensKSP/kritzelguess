@@ -55,7 +55,9 @@ See LICENSE in the project root for the full license text.
     <string name="undo">Ångra</string>
     <string name="clear">Rensa</string>
     <string name="skip">Hoppa över</string>
-    <string name="model_guessed">Modellen gissade…</string>
+    <string name="wrong_guess_title">Hoppala! Jag gissade…</string>
+    <string name="dialog_leave_kicker">Pfiat di redan?</string>
+    <string name="local_winner_cheer">Sauber, %1$s!</string>
     <string name="ready_title">Redo?</string>
     <string name="start_hint">Tryck på Starta när du är redo.</string>
     <string name="start_round">Starta</string>
@@ -79,6 +81,7 @@ See LICENSE in the project root for the full license text.
     <string name="auto_advance_countdown">Nästa runda om %1$d s</string>
     <string name="cancel_auto_advance">Stanna här</string>
     <string name="recognized_note">Snyggt ritat. Vidare till nästa!</string>
+    <string name="recognized_stamp">Sauber!</string>
     <string name="demo_result_note">Demoresultat • igenkänningen simulerades.</string>
     <string name="zero_note">Den här rundan ger noll poäng.</string>
     <string name="expected_doodle_caption">Så kan det se ut</string>

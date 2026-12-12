@@ -6,6 +6,8 @@
 package de.koehlerspeyer.games.kritzelguess.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -28,11 +30,13 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import de.koehlerspeyer.games.kritzelguess.ui.theme.LocalDoodlePalette
 
 /** How a [DoodleDialog] may be closed without one of its buttons. */
 internal enum class Dismissal {
@@ -49,7 +53,9 @@ internal enum class Dismissal {
 /**
  * The optional parts of a [DoodleDialog]: a round [icon] above the title, [buttons] pinned under the body, how it may
  * be dismissed, and how wide it gets. Content that scrolls by itself, such as a leaderboard, sets [isScrollable] to
- * false and fills the body with a weight. [alignment] centers short status content such as a pause notice.
+ * false and fills the body with a weight. [alignment] centers short status content such as a pause notice. [kicker] is
+ * a short Bavarian aside above the title, such as "Pfiat di already?" before leaving. [isPainted] hangs the icon in a
+ * painted house window when the dialog is tall enough; only dialogs with a plain icon on the white pane set it.
  */
 internal data class DialogParts(
     val icon: (@Composable () -> Unit)? = null,
@@ -58,9 +64,13 @@ internal data class DialogParts(
     val maxWidth: Dp = DialogWidth,
     val isScrollable: Boolean = true,
     val alignment: Alignment.Horizontal = Alignment.Start,
+    val kicker: String? = null,
+    val isPainted: Boolean = false,
 )
 
 private val DialogWidth = 420.dp
+private val ShortDialogHeight = 360.dp
+private val PaintedWindowMinHeight = 560.dp
 
 /**
  * The one dialog of the game: an ink-outlined sticker with a centered title, a body that scrolls when it is long and
@@ -84,32 +94,89 @@ internal fun DoodleDialog(
                 usePlatformDefaultWidth = !isWide,
             ),
     ) {
-        StickerCard(modifier.padding(horizontal = if (isWide) 24.dp else 0.dp).widthIn(max = parts.maxWidth)) {
-            Column(
-                Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                parts.icon?.invoke()
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.headlineSmall,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.semantics { heading() },
-                )
+        BoxWithConstraints {
+            // A short window, or a keyboard taking the room, would squeeze the body to nothing between the pinned
+            // header and buttons. There the icon goes and the whole card scrolls instead.
+            val isShort = maxHeight < ShortDialogHeight
+            val picture = dialogPicture(parts, maxHeight)
+            StickerCard(modifier.padding(horizontal = if (isWide) 24.dp else 0.dp).widthIn(max = parts.maxWidth)) {
+                if (isShort && parts.isScrollable) {
+                    ScrollingDialogContent(title, parts, content)
+                } else {
+                    PinnedDialogContent(
+                        title = title,
+                        parts = parts,
+                        icon = picture,
+                        content = content,
+                    )
+                }
             }
-            Column(
-                modifier =
-                    Modifier.weight(1f, fill = false)
-                        .fillMaxWidth()
-                        .then(if (parts.isScrollable) Modifier.verticalScroll(rememberScrollState()) else Modifier),
-                horizontalAlignment = parts.alignment,
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                content = content,
-            )
-            parts.buttons?.invoke()
         }
     }
+}
+
+// Short windows: title, body and buttons scroll together, and the icon stays out.
+@Composable
+private fun ColumnScope.ScrollingDialogContent(
+    title: String,
+    parts: DialogParts,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(
+        Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        DialogHeading(title, parts.kicker, Modifier.align(Alignment.CenterHorizontally))
+        DialogBody(parts, Modifier, content)
+        parts.buttons?.invoke()
+    }
+}
+
+// The usual layout: icon and title on top, the body scrolling between them and the pinned buttons.
+@Composable
+private fun ColumnScope.PinnedDialogContent(
+    title: String,
+    parts: DialogParts,
+    icon: (@Composable () -> Unit)?,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    icon?.let { Box(Modifier.align(Alignment.CenterHorizontally)) { it() } }
+    DialogHeading(title, parts.kicker, Modifier.align(Alignment.CenterHorizontally))
+    val scroll = if (parts.isScrollable) Modifier.verticalScroll(rememberScrollState()) else Modifier
+    DialogBody(parts = parts, modifier = Modifier.weight(1f, fill = false).then(scroll), content = content)
+    parts.buttons?.invoke()
+}
+
+// The title, with the optional dialect kicker above it in the aside color.
+@Composable
+private fun DialogHeading(title: String, kicker: String?, modifier: Modifier) {
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        kicker?.let { aside ->
+            Text(
+                text = aside,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = LocalDoodlePalette.current.aside,
+                textAlign = TextAlign.Center,
+            )
+        }
+        Text(
+            text = title,
+            style = MaterialTheme.typography.headlineSmall,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.semantics { heading() },
+        )
+    }
+}
+
+@Composable
+private fun DialogBody(parts: DialogParts, modifier: Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        horizontalAlignment = parts.alignment,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        content = content,
+    )
 }
 
 /**
@@ -191,4 +258,17 @@ internal class DialogAction(
 ) {
     val tagModifier: Modifier
         get() = tag?.let { Modifier.testTag(it) } ?: Modifier
+}
+
+// No icon on a short window. Dialogs that ask for it hang the icon in a painted house window when the dialog area is
+// tall enough, so a keyboard or a short window keeps the plain sticker.
+private fun dialogPicture(parts: DialogParts, maxHeight: Dp): (@Composable () -> Unit)? {
+    val icon = parts.icon
+    return when {
+        icon == null || maxHeight < ShortDialogHeight -> null
+        parts.isPainted && maxHeight >= PaintedWindowMinHeight -> {
+            { PaintedWindow(icon = icon) }
+        }
+        else -> icon
+    }
 }

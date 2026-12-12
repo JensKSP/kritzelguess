@@ -46,16 +46,18 @@ internal fun KeyShortcutEffect(handler: (KeyEvent) -> Boolean) {
 }
 
 /**
- * Ctrl+Z undoes and Delete clears the drawing. Enter and Space never get here: the view uses them for clicks, so the
- * Ready card focuses Start for keyboard players instead.
+ * Ctrl+Z (Cmd+Z) undoes and Delete clears the drawing, only without other modifiers: Ctrl+Shift+Z means Redo elsewhere,
+ * and the drawing has no redo, so it must not remove another stroke. Enter and Space never get here: the view uses them
+ * for clicks, so the Ready card focuses Start for keyboard players instead.
  */
 internal fun drawingShortcut(event: KeyEvent, presentation: GamePresentation): Boolean {
     if (event.action != KeyEvent.ACTION_DOWN || event.repeatCount > 0) return false
     val viewModel = presentation.viewModel
     val action: (() -> Unit)? =
         when {
-            event.keyCode == KeyEvent.KEYCODE_Z && (event.isCtrlPressed || event.isMetaPressed) -> viewModel::undo
-            event.keyCode == KeyEvent.KEYCODE_FORWARD_DEL -> viewModel::clear
+            event.keyCode == KeyEvent.KEYCODE_Z && event.hasModifiers(KeyEvent.META_CTRL_ON) -> viewModel::undo
+            event.keyCode == KeyEvent.KEYCODE_Z && event.hasModifiers(KeyEvent.META_META_ON) -> viewModel::undo
+            event.keyCode == KeyEvent.KEYCODE_FORWARD_DEL && event.hasNoModifiers() -> viewModel::clear
             else -> null
         }
     action?.invoke()

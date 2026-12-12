@@ -31,17 +31,13 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotateRad
 import androidx.compose.ui.graphics.drawscope.scale
-import androidx.compose.ui.graphics.drawscope.translate
-import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -52,10 +48,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.ui.theme.Himmelblau
-import de.koehlerspeyer.games.kritzelguess.ui.theme.Lebkuchen
 import de.koehlerspeyer.games.kritzelguess.ui.theme.LocalDoodlePalette
 import de.koehlerspeyer.games.kritzelguess.ui.theme.RautenWeiss
-import de.koehlerspeyer.games.kritzelguess.ui.theme.Zuckerguss
 import kotlin.math.atan
 
 private const val TITLE_LINE_HEIGHT = 1.1f
@@ -68,24 +62,10 @@ private val HEART_OFFSET_Y = (-20).dp
 private const val MIN_PENNANTS = 5
 private const val PENNANT_GAP = 1.3f
 private const val HALF = 0.5f
-private const val ICING_SCALE = 0.84f
-private const val ICING_DASH = 7f
-private const val ICING_SPACE = 5f
 private val BUNTING_HEIGHT = 52.dp
 private val BUNTING_SAG = 12.dp
 private val PENNANT_WIDTH = 26.dp
 private val PENNANT_HEIGHT = 30.dp
-private val HEART_SHADOW = 3.dp
-private const val HEART_UNITS = 100f
-
-// A classic two-lobed heart in a 100 × 100 box, leaving room at the bottom for the shadow.
-private val HeartOutline =
-    PathParser()
-        .parsePathString(
-            "M50,19C50,6 37,0 25,0C10,0 0,11 0,28C0,53 26,71 50,94" +
-                "C74,71 100,53 100,28C100,11 90,0 75,0C63,0 50,6 50,19Z",
-        )
-        .toPath()
 
 /**
  * A festive string of white-blue pennants sagging across the top of a screen; [scale] shrinks it for a slimmer garland
@@ -134,50 +114,6 @@ private fun DrawScope.drawPennant(anchor: Offset, size: Size, fill: Color, outli
         }
     drawPath(pennant, fill)
     drawPath(pennant, outline, style = Stroke(width = 1.5.dp.toPx(), join = StrokeJoin.Round))
-}
-
-/** A gingerbread heart from the fair with an icing border and a sugary greeting piped across it. */
-@Composable
-internal fun GingerbreadHeart(text: String, modifier: Modifier = Modifier) {
-    val shadow = LocalDoodlePalette.current.shadow
-    Box(modifier.size(width = 104.dp, height = 92.dp), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.matchParentSize()) {
-            val heart = heartPath(size)
-            val offset = HEART_SHADOW.toPx()
-            translate(left = offset, top = offset) { drawPath(heart, shadow) }
-            drawPath(heart, Lebkuchen)
-            scale(ICING_SCALE, pivot = center) {
-                drawPath(
-                    path = heart,
-                    color = Zuckerguss,
-                    style =
-                        Stroke(
-                            width = 3.dp.toPx(),
-                            cap = StrokeCap.Round,
-                            pathEffect =
-                                PathEffect.dashPathEffect(
-                                    floatArrayOf(ICING_DASH.dp.toPx(), ICING_SPACE.dp.toPx()),
-                                ),
-                        ),
-                )
-            }
-        }
-        Text(
-            text = text,
-            modifier = Modifier.padding(bottom = 14.dp),
-            style = MaterialTheme.typography.titleMedium,
-            color = Zuckerguss,
-        )
-    }
-}
-
-private fun heartPath(size: Size): Path {
-    val scale = Matrix()
-    scale.scale(x = size.width / HEART_UNITS, y = size.height / HEART_UNITS)
-    return Path().apply {
-        addPath(HeartOutline)
-        transform(scale)
-    }
 }
 
 @Composable

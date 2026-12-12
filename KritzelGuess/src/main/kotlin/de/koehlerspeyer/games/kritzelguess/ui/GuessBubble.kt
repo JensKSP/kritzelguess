@@ -16,10 +16,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.SmartToy
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -35,6 +31,7 @@ import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -47,7 +44,6 @@ import de.koehlerspeyer.games.kritzelguess.game.GamePhase
 import de.koehlerspeyer.games.kritzelguess.game.GameState
 
 private const val MAX_EARLIER_GUESSES = 4
-private const val AVATAR_ICON_INSET = .2f
 private val BubbleTail = 8.dp
 
 /**
@@ -70,20 +66,6 @@ internal fun GuessPanel(state: GameState, onHistory: () -> Unit) {
         ) {
             Text(stringResource(R.string.history_short))
         }
-    }
-}
-
-/** The guesser itself: a mustard robot sticker, shared by the bubble and the wrong-guess banner. */
-@Composable
-internal fun GuesserAvatar(modifier: Modifier = Modifier, size: Dp = 40.dp) {
-    Surface(
-        modifier = modifier.size(size),
-        shape = CircleShape,
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-        border = inkBorder(1.5.dp),
-    ) {
-        Icon(Icons.Rounded.SmartToy, contentDescription = null, modifier = Modifier.padding(size * AVATAR_ICON_INSET))
     }
 }
 
@@ -142,7 +124,7 @@ private fun ConfidenceBar(confidence: Float, modifier: Modifier = Modifier) {
     LinearProgressIndicator(
         progress = { confidence },
         modifier = modifier.height(5.dp),
-        color = MaterialTheme.colorScheme.primary,
+        color = MaterialTheme.colorScheme.tertiary,
         // The default track is the mustard container, which would read as a second bar.
         trackColor = MaterialTheme.colorScheme.surfaceVariant,
     )
@@ -151,6 +133,7 @@ private fun ConfidenceBar(confidence: Float, modifier: Modifier = Modifier) {
 @Composable
 private fun GuessCountdown(state: GameState, modifier: Modifier = Modifier) {
     val remaining = (state.nextGuessAtMs - state.elapsedMilliseconds).coerceAtLeast(0)
+    val isCounting = !state.isLoading && remaining > 0
     Text(
         text =
             when {
@@ -166,7 +149,8 @@ private fun GuessCountdown(state: GameState, modifier: Modifier = Modifier) {
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
+        // Long translations lose their start rather than the seconds, which are the part that changes.
+        overflow = if (isCounting) TextOverflow.StartEllipsis else TextOverflow.Ellipsis,
     )
 }
 
@@ -175,7 +159,8 @@ private fun GuessCountdown(state: GameState, modifier: Modifier = Modifier) {
 internal fun EarlierGuesses(state: GameState, modifier: Modifier = Modifier) {
     val earlier = state.guessHistory.dropLast(1).asReversed().take(MAX_EARLIER_GUESSES)
     if (earlier.isEmpty()) return
-    Column(modifier.fillMaxWidth().testTag("earlier_guesses"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    // Only whole rows that fit the room left above the tools appear, so new guesses never push the tools away.
+    WholeRows(modifier.fillMaxWidth().testTag("earlier_guesses"), gap = 4.dp) {
         Text(
             stringResource(R.string.guess_history),
             style = MaterialTheme.typography.labelMedium,
@@ -197,6 +182,24 @@ internal fun EarlierGuesses(state: GameState, modifier: Modifier = Modifier) {
                     style = MaterialTheme.typography.labelMedium,
                 )
             }
+        }
+    }
+}
+
+// Stacks rows top-down and leaves out any row that would not fit whole; a heading without a row under it goes too.
+@Composable
+private fun WholeRows(modifier: Modifier, gap: Dp, content: @Composable () -> Unit) {
+    Layout(content, modifier) { measurables, constraints ->
+        val space = gap.roundToPx()
+        val rows = measurables.map { it.measure(constraints.copy(minHeight = 0)) }
+        val bottoms = rows.runningFold(-space) { bottom, row -> bottom + space + row.height }.drop(1)
+        val count = bottoms.count { it <= constraints.maxHeight }.takeIf { it >= 2 } ?: 0
+        val height = if (count == 0) 0 else bottoms[count - 1]
+        layout(
+            width = constraints.maxWidth,
+            height = height.coerceIn(minimumValue = constraints.minHeight, maximumValue = constraints.maxHeight),
+        ) {
+            rows.take(count).forEachIndexed { index, row -> row.placeRelative(x = 0, y = bottoms[index] - row.height) }
         }
     }
 }
