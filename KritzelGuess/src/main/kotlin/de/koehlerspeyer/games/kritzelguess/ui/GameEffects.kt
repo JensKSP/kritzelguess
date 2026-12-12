@@ -13,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalContext
@@ -28,6 +29,7 @@ import de.koehlerspeyer.games.kritzelguess.data.HighScoreRepository
 import de.koehlerspeyer.games.kritzelguess.game.AppRoute
 import de.koehlerspeyer.games.kritzelguess.game.GameState
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
+import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerViewModel
 
 @Composable
 internal fun rememberHomePreferences(gameViewModel: GameViewModel): HomePreferences {
@@ -70,10 +72,11 @@ internal fun rememberGameMusicEffect(
             val controller = rememberMultiplayerController(gameViewModel)
             val lobby by controller.lobby.collectAsStateWithLifecycle()
             val shared by controller.state.collectAsStateWithLifecycle()
-            Pair(first = lobby, second = shared)
+            Triple(first = lobby, second = shared, third = controller)
         } else {
             null
         }
+    val multiplayer by rememberUpdatedState(networkState?.third)
     val isLoopAllowed = networkState?.run { isSessionMusicAllowed(first) } ?: true
     val sharedRound = networkState?.run { second.match }
     // The defeat cue ends with the defeat screen, also where no loop starts that would end it.
@@ -83,11 +86,13 @@ internal fun rememberGameMusicEffect(
     @Suppress("MissingUseCall") val music = remember { GameMusicController(context) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     DisposableEffect(music, lifecycle) {
-        // Results that arrived while the app was stopped are in the ViewModel but not yet in this composition.
+        // Results and defeats that arrived while the app was stopped are in the ViewModels but not yet in this
+        // composition.
         fun update() =
             music.setForeground(
                 foreground = lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED),
                 current = gameViewModel.state.value,
+                currentDefeat = multiplayer?.currentDefeatKey(),
             )
         val observer = LifecycleEventObserver { _, _ -> update() }
         lifecycle.addObserver(observer)
@@ -122,6 +127,9 @@ internal fun rememberGameMusicEffect(
         onWrongGuess = music::wrongGuess,
     )
 }
+
+private fun MultiplayerViewModel.currentDefeatKey(): String? =
+    multiplayerDefeatCueKey(state.value.match, state.value.isConnectionDefeat, lobby.value.selfId)
 
 internal data class GameAudioActions(val onConnectionDefeat: (String) -> Unit, val onWrongGuess: () -> Unit)
 

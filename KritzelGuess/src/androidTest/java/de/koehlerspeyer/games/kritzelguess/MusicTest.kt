@@ -297,11 +297,37 @@ class MusicTest {
                 music.update(state = lobby, enabled = false, isDefeated = true)
                 music.announceConnectionDefeat(key = "match")
                 assertEquals(R.raw.round_failure, music.currentCueResource)
-                music.update(state = lobby, enabled = false, isDefeated = true)
+                // A restored abandoned match can be in its drawing phase behind the defeat screen.
+                val abandoned =
+                    MultiplayerMatchState(
+                        matchId = "match",
+                        settings = MultiplayerSettings(),
+                        players = emptyList(),
+                        phase = MultiplayerMatchPhase.DRAWING,
+                    )
+                music.update(state = lobby, enabled = true, sharedRound = abandoned, isDefeated = true)
                 assertEquals(R.raw.round_failure, music.currentCueResource)
+                assertNull(music.currentLoopResource)
                 // Leaving the defeat screen ends the cue, also where no loop starts.
                 music.update(state = lobby, enabled = false)
                 assertNull(music.currentCueResource)
+            }
+        }
+    }
+
+    @Test
+    fun backgroundDefeatStaysQuiet() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        compose.runOnIdle {
+            GameMusicController(context).use { music ->
+                music.update(state = GameState(isPaused = false), enabled = false)
+                music.setForeground(false)
+                // The connection timed out while the app was stopped.
+                music.setForeground(true, currentDefeat = "match")
+                music.announceConnectionDefeat(key = "match")
+                assertNull(music.currentCueResource)
+                music.announceConnectionDefeat(key = "next-match")
+                assertEquals(R.raw.round_failure, music.currentCueResource)
             }
         }
     }

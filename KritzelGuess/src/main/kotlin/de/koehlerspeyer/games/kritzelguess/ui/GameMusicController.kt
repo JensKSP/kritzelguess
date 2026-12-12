@@ -176,8 +176,14 @@ internal class GameMusicController(
     }
 
     private fun loopFor(request: MusicRequest): Int? {
+        // The defeat screen has no loop, even over a restored match; its cue plays until the screen ends.
         val scene =
-            gameMusicTrack(state = request.state, isLoopAllowed = true, sharedRound = request.sharedRound)?.resourceId
+            if (request.isDefeated) {
+                null
+            } else {
+                gameMusicTrack(state = request.state, isLoopAllowed = true, sharedRound = request.sharedRound)
+                    ?.resourceId
+            }
         // Moving on to another loop's scene ends the previous result cue, also where that loop is muted or the
         // host plays it. A shared phase change within the same scene keeps the cue.
         if (scene != null && scene != sceneLoop) stopCue()
@@ -190,9 +196,10 @@ internal class GameMusicController(
 
     /**
      * Visibility is independent of the shared network clock and stops audio immediately on pause. On return, [current]
-     * is the newest game state; results that arrived in the background are not announced.
+     * is the newest game state and [currentDefeat] the newest defeat key. Results and defeats that arrived in the
+     * background are not announced.
      */
-    fun setForeground(foreground: Boolean, current: GameState? = null) {
+    fun setForeground(foreground: Boolean, current: GameState? = null, currentDefeat: String? = null) {
         if (isForeground == foreground) return
         isForeground = foreground
         if (!foreground) {
@@ -211,6 +218,7 @@ internal class GameMusicController(
                 )
             }
             current?.let { observedResult = it.resultMarker }
+            currentDefeat?.let { observedDefeat = it }
         }
     }
 
