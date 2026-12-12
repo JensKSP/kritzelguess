@@ -112,6 +112,8 @@ internal class GameMusicController(
         if (!isForeground) return
         claimExclusiveOwnership()
         desiredLoop = null
+        // The defeat ends the scene, so the next loop's scene ends this cue, as starting that loop would.
+        sceneLoop = null
         stopLoop()
         playCue(R.raw.round_failure)
     }
@@ -230,7 +232,11 @@ internal class GameMusicController(
     }
 
     private fun playCue(@RawRes resource: Int) {
-        if (!canPlayGameSound()) return
+        if (!canPlayGameSound()) {
+            // A stopped loop may have left its focus for this cue.
+            releaseIdleFocus()
+            return
+        }
         stopCue()
         cue =
             create(resource).also { player ->

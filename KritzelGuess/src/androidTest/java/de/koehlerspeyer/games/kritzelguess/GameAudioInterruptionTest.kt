@@ -130,19 +130,15 @@ class GameAudioInterruptionTest {
         val manager = compose.activity.getSystemService(AudioManager::class.java)
         val result =
             RoundResult(target = "cat", elapsedMilliseconds = 4_000, points = 900, outcome = RoundOutcome.RECOGNIZED)
-        val recognized =
-            GameState(
-                route = AppRoute.Game,
-                phase = GamePhase.Recognized,
-                isPaused = false,
-                roundResults = listOf(result),
-            )
+        val drawing = GameState(route = AppRoute.Game, phase = GamePhase.Drawing, isPaused = false)
+        val recognized = drawing.copy(phase = GamePhase.Recognized, roundResults = listOf(result))
+        val focus = TestFocus().apply { isGranted = true }
         var music: GameMusicController? = null
         // The app does not ask for this permission; the test borrows it to start a call-like audio mode.
         automation.adoptShellPermissionIdentity(Manifest.permission.MODIFY_AUDIO_SETTINGS)
         try {
             compose.runOnIdle {
-                @Suppress("MissingUseCall") val controller = GameMusicController(compose.activity)
+                @Suppress("MissingUseCall") val controller = GameMusicController(compose.activity) { focus }
                 music = controller
                 controller.update(recognized, enabled = false)
                 assertEquals(R.raw.round_success, controller.currentCueResource)
@@ -153,6 +149,13 @@ class GameAudioInterruptionTest {
                 val controller = requireNotNull(music)
                 controller.wrongGuess()
                 assertEquals(0L, controller.wrongGuessStartCount)
+                // A call app that takes no focus leaves the loop playing. The round's end then frees that focus.
+                controller.update(drawing, enabled = true)
+                assertEquals(R.raw.gameplay_music, controller.currentLoopResource)
+                val abandoned = focus.abandoned
+                controller.update(recognized.copy(roundResults = listOf(result, result)), enabled = true)
+                assertNull(controller.currentCueResource)
+                assertEquals(abandoned + 1, focus.abandoned)
             }
         } finally {
             compose.runOnIdle {

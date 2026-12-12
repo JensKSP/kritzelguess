@@ -258,6 +258,21 @@ class MusicTest {
     }
 
     @Test
+    fun defeatCueEndsInLobby() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        compose.runOnIdle {
+            GameMusicController(context).use { music ->
+                val lobby = GameState(isPaused = false)
+                music.update(state = lobby, enabled = false)
+                music.announceConnectionDefeat(key = "match")
+                assertEquals(R.raw.round_failure, music.currentCueResource)
+                music.update(state = lobby, enabled = false)
+                assertNull(music.currentCueResource)
+            }
+        }
+    }
+
+    @Test
     fun defeatCueIsPlayedOnce() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         compose.runOnIdle {
