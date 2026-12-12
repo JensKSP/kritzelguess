@@ -11,6 +11,9 @@ import android.media.AudioManager
 import android.media.MediaPlayer
 import android.media.ToneGenerator
 import androidx.annotation.RawRes
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.AppRoute
 import de.koehlerspeyer.games.kritzelguess.game.GameState
@@ -51,7 +54,8 @@ internal class GameMusicController(
     private var loop: MediaPlayer? = null
     private var loopResource: Int? = null
     private var cue: MediaPlayer? = null
-    private var cueResource: Int? = null
+    // Compose follows it, so a badge ceremony can wait until the result cue has ended.
+    private var cueResource: Int? by mutableStateOf(null)
     private var isDefeatCue = false
     private var observedResult = ""
     private var watchedSession: Long? = null

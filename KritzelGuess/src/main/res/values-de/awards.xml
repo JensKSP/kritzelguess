@@ -71,6 +71,13 @@ See LICENSE in the project root for the full license text.
     <string name="badge_difficult_collection_rule">Lass alle 500 Begriffe auf Schwierig mindestens einmal erkennen.</string>
     <string name="badge_master_collector">Meistersammlung</string>
     <string name="badge_master_collector_rule">Lass alle 950 Begriffe mindestens einmal erkennen.</string>
+    <string name="badge_ceremony_title">Abzeichen-Ehrung</string>
+    <string name="badge_ceremony_new">Neues Abzeichen!</string>
+    <string name="badge_ceremony_upgrade">Jetzt in %1$s!</string>
+    <string name="badge_ceremony_goal">%1$s: %2$d</string>
+    <string name="badge_ceremony_more">und noch %1$d</string>
+    <string name="badge_ceremony_done">Neu an deinem Hut</string>
+    <string name="badge_ceremony_continue">Weiter</string>
     <!-- Statistics, narrowed by players, game and difficulty. -->
     <string name="stats_title">Statistik</string>
     <string name="stats_players">Spielweise</string>

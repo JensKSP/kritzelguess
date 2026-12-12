@@ -3,7 +3,7 @@ Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
 SPDX-License-Identifier: MIT
 See LICENSE in the project root for the full license text.
 -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Player 1’s profile page and the Home entry. -->
     <string name="profile_open">Open profile</string>
     <string name="profile_new_badges">New badges</string>
@@ -71,6 +71,18 @@ See LICENSE in the project root for the full license text.
     <string name="badge_difficult_collection_rule">Get all 500 Difficult drawings recognized at least once.</string>
     <string name="badge_master_collector">Master Collector</string>
     <string name="badge_master_collector_rule">Get all 950 drawings recognized at least once.</string>
+    <!-- The ceremony after a game that earned badges: each new pin is sketched, coloured and pinned on Player 1’s hat. -->
+    <string name="badge_ceremony_title">Badge ceremony</string>
+    <string name="badge_ceremony_new">New badge!</string>
+    <!-- %1$s is the new level: Bronze, Silver or Gold. -->
+    <string name="badge_ceremony_upgrade">Now in %1$s!</string>
+    <!-- What a levelled badge counts and the goal reached, such as “Games finished: 10”. -->
+    <string name="badge_ceremony_goal">%1$s: %2$d</string>
+    <!-- Ends a ceremony with more than three new pins; %1$d is how many more joined the hat (1 or more). Choose
+         wording that fits every count without inflection, like “and %1$d more”. -->
+    <string name="badge_ceremony_more" tools:ignore="PluralsCandidate">and %1$d more</string>
+    <string name="badge_ceremony_done">New on your hat</string>
+    <string name="badge_ceremony_continue">Continue</string>
     <!-- Statistics, narrowed by players, game and difficulty. -->
     <string name="stats_title">Statistics</string>
     <string name="stats_players">Players</string>

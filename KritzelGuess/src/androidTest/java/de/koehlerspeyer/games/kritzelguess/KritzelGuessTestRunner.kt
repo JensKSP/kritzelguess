@@ -10,14 +10,17 @@ import android.content.Context
 import androidx.core.content.edit
 import androidx.test.runner.AndroidJUnitRunner
 import de.koehlerspeyer.games.kritzelguess.data.PlayerRepository
+import de.koehlerspeyer.games.kritzelguess.ui.BadgeCeremonies
 
 /**
  * Marks the profile as set up before the app starts, so tests open on Home rather than on the first-start page. A blank
- * name still plays as "Player 1". [ProfileSetupTest] clears the mark to test the page itself.
+ * name still plays as "Player 1". [ProfileSetupTest] clears the mark to test the page itself. Badge ceremonies stay
+ * off, so a badge that one test earns covers no other test's screen; [BadgeCeremonyTest] turns them on.
  */
 class KritzelGuessTestRunner : AndroidJUnitRunner() {
     override fun callApplicationOnCreate(app: Application) {
         confirmProfile(app)
+        BadgeCeremonies.isEnabled = false
         super.callApplicationOnCreate(app)
     }
 

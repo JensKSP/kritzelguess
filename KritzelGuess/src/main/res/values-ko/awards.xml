@@ -71,6 +71,13 @@ See LICENSE in the project root for the full license text.
     <string name="badge_difficult_collection_rule">어려움의 제시어 500개를 모두 한 번 이상 알아보게 해 보세요.</string>
     <string name="badge_master_collector">마스터 컬렉터</string>
     <string name="badge_master_collector_rule">제시어 950개를 모두 한 번 이상 알아보게 해 보세요.</string>
+    <string name="badge_ceremony_title">배지 수여식</string>
+    <string name="badge_ceremony_new">새 배지!</string>
+    <string name="badge_ceremony_upgrade">%1$s 등급으로 올랐어요!</string>
+    <string name="badge_ceremony_goal">%1$s: %2$d</string>
+    <string name="badge_ceremony_more">외 %1$d개</string>
+    <string name="badge_ceremony_done">모자에 새로 달린 핀</string>
+    <string name="badge_ceremony_continue">계속</string>
     <!-- Statistics, narrowed by players, game and difficulty. -->
     <string name="stats_title">통계</string>
     <string name="stats_players">플레이 방식</string>

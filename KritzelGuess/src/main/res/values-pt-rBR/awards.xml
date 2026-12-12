@@ -71,6 +71,13 @@ See LICENSE in the project root for the full license text.
     <string name="badge_difficult_collection_rule">Faça o jogo reconhecer pelo menos uma vez todos os 500 desenhos do Difícil.</string>
     <string name="badge_master_collector">Coleção completa</string>
     <string name="badge_master_collector_rule">Faça o jogo reconhecer pelo menos uma vez todos os 950 desenhos.</string>
+    <string name="badge_ceremony_title">Cerimônia de medalhas</string>
+    <string name="badge_ceremony_new">Medalha nova!</string>
+    <string name="badge_ceremony_upgrade">Agora em %1$s!</string>
+    <string name="badge_ceremony_goal">%1$s: %2$d</string>
+    <string name="badge_ceremony_more">e mais %1$d</string>
+    <string name="badge_ceremony_done">Novidade no seu chapéu</string>
+    <string name="badge_ceremony_continue">Continuar</string>
     <!-- Statistics, narrowed by players, game and difficulty. -->
     <string name="stats_title">Estatísticas</string>
     <string name="stats_players">Modo</string>

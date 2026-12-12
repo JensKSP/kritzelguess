@@ -71,6 +71,13 @@ See LICENSE in the project root for the full license text.
     <string name="badge_difficult_collection_rule">Få alla 500 motiv på Svår igenkända minst en gång.</string>
     <string name="badge_master_collector">Mästarsamlare</string>
     <string name="badge_master_collector_rule">Få alla 950 motiv igenkända minst en gång.</string>
+    <string name="badge_ceremony_title">Märkesceremoni</string>
+    <string name="badge_ceremony_new">Nytt märke!</string>
+    <string name="badge_ceremony_upgrade">Nu i %1$s!</string>
+    <string name="badge_ceremony_goal">%1$s: %2$d</string>
+    <string name="badge_ceremony_more">och %1$d till</string>
+    <string name="badge_ceremony_done">Nytt på din hatt</string>
+    <string name="badge_ceremony_continue">Fortsätt</string>
     <!-- Statistics, narrowed by players, game and difficulty. -->
     <string name="stats_title">Statistik</string>
     <string name="stats_players">Spelsätt</string>

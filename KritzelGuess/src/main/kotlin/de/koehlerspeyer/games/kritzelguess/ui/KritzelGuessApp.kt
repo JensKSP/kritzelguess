@@ -38,6 +38,8 @@ import de.koehlerspeyer.games.kritzelguess.game.AppRoute
 import de.koehlerspeyer.games.kritzelguess.game.GameState
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
 
+// The root wires the screens, dialogs and effects together; each of them lives in its own function.
+@Suppress("LongMethod")
 @Composable
 internal fun KritzelGuessApp(gameViewModel: GameViewModel) {
     val state by gameViewModel.state.collectAsStateWithLifecycle()
@@ -50,11 +52,12 @@ internal fun KritzelGuessApp(gameViewModel: GameViewModel) {
     val multiplayerEntry = rememberMultiplayerEntry(profile.isConfirmed)
     val isShowMultiplayer = multiplayerEntry.isVisible
     val nav = rememberNavController()
+    val ceremony = rememberBadgeCeremonyState()
     val audio =
         rememberGameMusicEffect(
             gameViewModel = gameViewModel,
             state = state,
-            isMusicEnabled = preferences.isMusicEnabled,
+            isMusicEnabled = ceremony.allowsLoops(preferences.isMusicEnabled),
             isMultiplayerVisible = isShowMultiplayer,
         )
     GameLifecycleEffect(gameViewModel)
@@ -102,6 +105,19 @@ internal fun KritzelGuessApp(gameViewModel: GameViewModel) {
     HighScoresOverlay(scores = scores, state = state, isShown = isShowHighScores, isWide = isWideDialogs) {
         isShowHighScores = false
     }
+    BadgeCeremonyHost(
+        state = ceremony,
+        stage =
+            ceremonyStage(
+                gameViewModel = gameViewModel,
+                state = state,
+                isNearby = isShowMultiplayer,
+                isProfileSetup = isProfileSetup,
+            ),
+        isCuePlaying = audio.isCuePlaying(),
+        isCovered = isShowHighScores,
+        stats = preferences.stats,
+    )
 }
 
 @Composable

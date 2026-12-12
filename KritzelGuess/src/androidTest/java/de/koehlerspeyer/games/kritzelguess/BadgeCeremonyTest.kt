@@ -1,0 +1,199 @@
+/*
+ * Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+ * SPDX-License-Identifier: MIT
+ * See LICENSE in the project root for the full license text.
+ */
+package de.koehlerspeyer.games.kritzelguess
+
+import android.media.MediaPlayer
+import android.os.SystemClock
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.lifecycle.ViewModelProvider
+import de.koehlerspeyer.games.kritzelguess.data.PlayerStatsRepository
+import de.koehlerspeyer.games.kritzelguess.game.AppRoute
+import de.koehlerspeyer.games.kritzelguess.game.Badge
+import de.koehlerspeyer.games.kritzelguess.game.GameFormat
+import de.koehlerspeyer.games.kritzelguess.game.GameMode
+import de.koehlerspeyer.games.kritzelguess.game.GamePhase
+import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
+import de.koehlerspeyer.games.kritzelguess.game.PlayMode
+import de.koehlerspeyer.games.kritzelguess.game.PlayedGame
+import de.koehlerspeyer.games.kritzelguess.game.PlayedRound
+import de.koehlerspeyer.games.kritzelguess.game.PlayerStats
+import de.koehlerspeyer.games.kritzelguess.game.StatsOutcome
+import de.koehlerspeyer.games.kritzelguess.game.record
+import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
+import de.koehlerspeyer.games.kritzelguess.ui.BadgeCeremonies
+import de.koehlerspeyer.games.kritzelguess.ui.title
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+
+/**
+ * The badge ceremony on the real app: after a local game it waits on the final results until the result cue has ended,
+ * and Home replays one that was missed. Both mark the shown levels as seen.
+ */
+class BadgeCeremonyTest {
+    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+
+    private lateinit var previous: PlayerStats
+
+    // An earlier game earned First Doodle and Lightning bronze, which no ceremony has shown yet.
+    private val unseen =
+        PlayerStats()
+            .record(
+                PlayedGame(
+                    key = "badge-ceremony-test",
+                    mode = PlayMode.SOLO,
+                    format = GameFormat.POINTS_CHALLENGE,
+                    gameMode = GameMode.EASY,
+                    rounds =
+                        listOf(
+                            PlayedRound(
+                                targetId = "apple",
+                                difficulty = DrawingDifficulty.EASY,
+                                outcome = StatsOutcome.RECOGNIZED,
+                                elapsedMs = 4_000,
+                                timeLimitMs = DrawingDifficulty.EASY.defaultRoundDurationMs,
+                            ),
+                        ),
+                    isFinished = false,
+                    score = 900,
+                ),
+            )
+
+    private fun repository() = PlayerStatsRepository(compose.activity)
+
+    private fun viewModel() = ViewModelProvider(compose.activity)[GameViewModel::class.java]
+
+    private fun exists(tag: String) =
+        compose.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+
+    @Before
+    fun rememberStatistics() {
+        previous = repository().load()
+        compose.waitUntil(LOAD_TIMEOUT_MS) { !viewModel().state.value.isLoading }
+    }
+
+    @After
+    fun restoreStatistics() {
+        compose.runOnIdle {
+            BadgeCeremonies.isEnabled = false
+            viewModel().home()
+            repository().save(previous)
+        }
+    }
+
+    @Test
+    fun cuesOpenWithTheirLengths() {
+        mapOf(R.raw.badge_ceremony to 11_784, R.raw.badge_hit to 2_784).forEach { (resource, lengthMs) ->
+            val player = checkNotNull(MediaPlayer.create(compose.activity, resource))
+            try {
+                assertEquals(lengthMs.toFloat(), player.duration.toFloat(), LENGTH_TOLERANCE_MS)
+            } finally {
+                player.release()
+            }
+        }
+    }
+
+    @Test
+    fun ceremonyFollowsLocalGame() {
+        compose.runOnIdle {
+            viewModel().setFormat(GameFormat.POINTS_CHALLENGE)
+            viewModel().setGameMode(GameMode.EASY)
+        }
+        compose.waitUntil(LOAD_TIMEOUT_MS) { !viewModel().state.value.isLoading }
+        compose.runOnIdle { viewModel().playAgain(listOf("Ceremony")) }
+        compose.waitUntil(LOAD_TIMEOUT_MS) { viewModel().state.value.isRoundStartEnabled }
+        assertFalse(viewModel().state.value.isDemo)
+        compose.runOnIdle {
+            repository().save(unseen)
+            BadgeCeremonies.isEnabled = true
+            viewModel().startRound()
+        }
+        var lastResultAt = 0L
+        repeat(viewModel().state.value.totalRounds) {
+            compose.waitUntil(LOAD_TIMEOUT_MS) { viewModel().state.value.isDrawingEnabled }
+            compose.runOnIdle { viewModel().skip() }
+            compose.waitUntil(LOAD_TIMEOUT_MS) { viewModel().state.value.isTerminal }
+            lastResultAt = SystemClock.elapsedRealtime()
+            // Never during a round or on a round's result, the last one included.
+            assertFalse(exists("badge_ceremony"))
+            compose.runOnIdle { viewModel().nextRound() }
+        }
+        compose.waitUntil(LOAD_TIMEOUT_MS) { viewModel().state.value.phase == GamePhase.GameComplete }
+        // The final results first, while the result cue still plays.
+        assertFalse(exists("badge_ceremony"))
+        compose.waitUntil(CUE_TIMEOUT_MS) { exists("badge_ceremony") }
+        assertTrue(SystemClock.elapsedRealtime() - lastResultAt >= FAILURE_CUE_MIN_MS)
+        finishAndContinue(listOf(Badge.FIRST_DOODLE, Badge.LIGHTNING))
+        assertEquals(GamePhase.GameComplete, viewModel().state.value.phase)
+        assertTrue(repository().load().unseen.isEmpty())
+    }
+
+    @Test
+    fun homeReplaysAMissedCeremony() {
+        // The test clock would otherwise race through the ceremony while the test waits; hold it at the sketch.
+        compose.mainClock.autoAdvance = false
+        compose.runOnIdle {
+            repository().save(unseen)
+            BadgeCeremonies.isEnabled = true
+        }
+        compose.waitUntil(LOAD_TIMEOUT_MS) {
+            compose.mainClock.advanceTimeByFrame()
+            exists("badge_ceremony")
+        }
+        compose.mainClock.advanceTimeBy(SKETCH_MS)
+        assertEquals(AppRoute.Home, viewModel().state.value.route)
+        // Everything fits without scrolling: there is nothing to scroll.
+        compose.onNodeWithTag("ceremony_headline").assertIsDisplayed()
+        compose.onNodeWithTag("ceremony_hat", useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithTag("ceremony_skip").assertIsDisplayed().performClick()
+        compose.mainClock.autoAdvance = true
+        finishAndContinue(listOf(Badge.FIRST_DOODLE, Badge.LIGHTNING))
+        assertTrue(repository().load().unseen.isEmpty())
+        compose.onNodeWithTag(testTag = "new_badges_dot", useUnmergedTree = true).assertDoesNotExist()
+    }
+
+    // The end shows every pin on the hat and names them for TalkBack; Continue closes the ceremony.
+    private fun finishAndContinue(badges: List<Badge>) {
+        compose.waitUntil(CEREMONY_TIMEOUT_MS) { exists("ceremony_continue") }
+        compose.onNodeWithTag("ceremony_recap", useUnmergedTree = true).assertIsDisplayed()
+        val announcement =
+            compose
+                .onNodeWithTag("ceremony_headline")
+                .fetchSemanticsNode()
+                .config
+                .getOrNull(SemanticsProperties.ContentDescription)
+                .orEmpty()
+                .joinToString()
+        badges.forEach { badge ->
+            assertTrue(announcement, announcement.contains(compose.activity.getString(badge.title)))
+            compose.onNodeWithTag("hat_pin_${badge.name.lowercase()}", useUnmergedTree = true).assertExists()
+        }
+        compose.onNodeWithTag("ceremony_badge_count").assertIsDisplayed()
+        compose.onNodeWithTag("ceremony_continue").assertIsDisplayed().performClick()
+        compose.waitUntil(CEREMONY_TIMEOUT_MS) { !exists("badge_ceremony") }
+    }
+
+    private companion object {
+        const val LOAD_TIMEOUT_MS = 60_000L
+        const val CUE_TIMEOUT_MS = 30_000L
+        const val CEREMONY_TIMEOUT_MS = 30_000L
+        // round_failure.mp3 is 15 s long; the ceremony waits for its end.
+        const val FAILURE_CUE_MIN_MS = 10_000L
+        const val LENGTH_TOLERANCE_MS = 60f
+        // Inside the first pin's sketch, before its colour.
+        const val SKETCH_MS = 1_000L
+    }
+}
