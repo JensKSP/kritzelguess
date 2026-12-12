@@ -55,7 +55,9 @@ internal enum class Dismissal {
  * be dismissed, and how wide it gets. Content that scrolls by itself, such as a leaderboard, sets [isScrollable] to
  * false and fills the body with a weight. [alignment] centers short status content such as a pause notice. [kicker] is
  * a short Bavarian aside above the title, such as "Pfiat di already?" before leaving. [isPainted] hangs the icon in a
- * painted house window when the dialog is tall enough; only dialogs with a plain icon on the white pane set it.
+ * painted house window when the dialog is tall enough; only dialogs with a plain icon on the white pane set it. Short
+ * content under a title that may run long, such as a badge's details, sets [isHeadingScrolling]: then the icon and
+ * title scroll with the body, and only the buttons stay pinned.
  */
 internal data class DialogParts(
     val icon: (@Composable () -> Unit)? = null,
@@ -66,6 +68,7 @@ internal data class DialogParts(
     val alignment: Alignment.Horizontal = Alignment.Start,
     val kicker: String? = null,
     val isPainted: Boolean = false,
+    val isHeadingScrolling: Boolean = false,
 )
 
 private val DialogWidth = 420.dp
@@ -126,6 +129,10 @@ internal fun ColumnScope.DialogLayout(
     icon: (@Composable () -> Unit)?,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    if (parts.isHeadingScrolling) {
+        ScrollingHeadingLayout(title = title, parts = parts, icon = icon, content = content)
+        return
+    }
     val cardScroll = rememberScrollState()
     val bodyScroll = rememberScrollState()
     val bodyModifier =
@@ -141,6 +148,27 @@ internal fun ColumnScope.DialogLayout(
         if (!isShort) icon?.let { Box(Modifier.align(Alignment.CenterHorizontally)) { it() } }
         DialogHeading(title, parts.kicker, Modifier.align(Alignment.CenterHorizontally))
         DialogBody(parts, bodyModifier, content)
+        parts.buttons?.invoke()
+    }
+}
+
+// Icon, title and body scroll together above the pinned buttons, so a long title never squeezes the body out.
+@Composable
+private fun ColumnScope.ScrollingHeadingLayout(
+    title: String,
+    parts: DialogParts,
+    icon: (@Composable () -> Unit)?,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(Modifier.weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(
+            Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            icon?.let { Box(Modifier.align(Alignment.CenterHorizontally)) { it() } }
+            DialogHeading(title, parts.kicker, Modifier.align(Alignment.CenterHorizontally))
+            DialogBody(parts, Modifier, content)
+        }
         parts.buttons?.invoke()
     }
 }

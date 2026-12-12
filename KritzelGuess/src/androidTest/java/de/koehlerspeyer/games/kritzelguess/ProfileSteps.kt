@@ -54,7 +54,10 @@ internal fun ComposeTestRule.tapPageBack() = tapDialogButton(hasTestTag("page_ba
 
 private const val PROFILE_READY_MS = 120_000L
 
-/** Opens a tab of the profile page. Very large text moves the tabs into a row that scrolls sideways. */
+/**
+ * Opens a tab of the profile page. Very large text moves the tabs into a row that scrolls sideways, and in a tiny
+ * window the whole page scrolls, so the tab may first need to come into view.
+ */
 internal fun ComposeTestRule.openProfileTab(name: String) {
     val tag = "profile_tab_$name"
     val isScrolling =

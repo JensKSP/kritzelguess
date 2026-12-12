@@ -39,6 +39,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -49,6 +50,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -78,14 +80,15 @@ internal fun ProfileScreen(
     val standings = remember(stats) { stats.badgeStandings() }
     // Each tab keeps its scroll position, which only large text or a short window ever needs.
     val scrolls = ProfileTab.entries.associateWith { rememberScrollState() }
-    Column(
-        Modifier.fillMaxSize().testTag("profile_page"),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Column(Modifier.widthIn(max = PAGE_MAX_WIDTH).fillMaxSize()) {
-            ProfileTopBar(profile = profile, standings = standings, onBack = onBack, onEdit = { isEditing = true })
-            ProfileTabs(selected = tab, onSelect = { tab = it })
-            TabPage(scrolls.getValue(tab), Modifier.weight(1f)) {
+    Box(Modifier.fillMaxSize().testTag("profile_page"), contentAlignment = Alignment.TopCenter) {
+        PageLayout(
+            header = {
+                ProfileTopBar(profile = profile, standings = standings, onBack = onBack, onEdit = { isEditing = true })
+                ProfileTabs(selected = tab, onSelect = { tab = it })
+            },
+            modifier = Modifier.widthIn(max = PAGE_MAX_WIDTH).fillMaxSize(),
+        ) {
+            TabPage(scrolls.getValue(tab)) {
                 when (tab) {
                     ProfileTab.BADGES -> BadgesTab(standings)
                     ProfileTab.DRAWINGS -> DrawingsPanel(stats, onShow = { isCollectionOpen = true })
@@ -115,10 +118,40 @@ internal enum class ProfileTab(@param:StringRes val label: Int) {
 private val PAGE_MAX_WIDTH = 1040.dp
 private val TAB_LABEL_MIN_SIZE = 11.sp
 
+// The header stays put above the tab, which fills the rest of the window and scrolls by itself. When the header leaves
+// the tab too little room, in a very short window or with very large text, the whole page scrolls instead, so every
+// tab stays in reach.
 @Composable
-private fun TabPage(scroll: ScrollState, modifier: Modifier, content: @Composable () -> Unit) {
+private fun PageLayout(header: @Composable () -> Unit, modifier: Modifier, tab: @Composable () -> Unit) {
+    val pageScroll = rememberScrollState()
+    BoxWithConstraints(modifier) {
+        val window = constraints.maxHeight
+        val least = with(LocalDensity.current) { TAB_MIN_HEIGHT.roundToPx() }
+        Layout(
+            content = {
+                Column { header() }
+                Box { tab() }
+            },
+            modifier = Modifier.fillMaxWidth().verticalScroll(pageScroll),
+        ) { (top, page), parts ->
+            val width = parts.maxWidth
+            val bar = top.measure(Constraints(maxWidth = width))
+            val height = maxOf(a = window - bar.height, b = least)
+            val body = page.measure(Constraints.fixed(width = width, height = height))
+            layout(width = width, height = bar.height + height) {
+                bar.place(x = 0, y = 0)
+                body.place(x = 0, y = bar.height)
+            }
+        }
+    }
+}
+
+private val TAB_MIN_HEIGHT = 200.dp
+
+@Composable
+private fun TabPage(scroll: ScrollState, content: @Composable () -> Unit) {
     Box(
-        modifier.fillMaxWidth().verticalScroll(scroll).padding(horizontal = 20.dp, vertical = 12.dp),
+        Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 20.dp, vertical = 12.dp),
         contentAlignment = Alignment.TopCenter,
     ) {
         content()

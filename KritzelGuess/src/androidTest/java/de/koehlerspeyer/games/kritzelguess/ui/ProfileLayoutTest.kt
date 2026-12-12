@@ -56,11 +56,12 @@ import org.junit.Rule
 import org.junit.Test
 
 /**
- * Every tab of the profile page in every language on a small phone, the Galaxy S25, a tablet in both orientations and
- * just above the wide breakpoint with normal and 200 % text, with a full and an empty history: on the S25 and the
- * tablets at normal text no tab scrolls, every pin, statistic and the times table stay inside the page, keep their text
- * inside and never break a word across lines, and the wide layout puts the hat beside the badges. Switching layouts
- * keeps the chosen tab.
+ * Every tab of the profile page in every language on a small phone, the Galaxy S25 with normal and 200 % text, a tablet
+ * in both orientations and just above the wide breakpoint with normal and 200 % text, with a full and an empty history:
+ * on the S25 and the tablets at normal text no tab scrolls, every pin, statistic and the times table stay inside the
+ * page, keep their text inside and never break a word across lines, and the wide layout puts the hat beside the badges.
+ * An active filter keeps its summary whole, a tiny window keeps every tab in reach, and switching layouts keeps the
+ * chosen tab.
  */
 @OptIn(ExperimentalTestApi::class)
 class ProfileLayoutTest {
@@ -70,29 +71,17 @@ class ProfileLayoutTest {
 
     @Test
     fun tabsFitPhonesAndTablets() {
-        compose.setContent {
-            shown?.let { case ->
-                DeviceConfigurationOverride(
-                    DeviceConfigurationOverride.ForcedSize(case.size.viewport) then
-                        DeviceConfigurationOverride.FontScale(case.size.fontScale) then
-                        DeviceConfigurationOverride.Locales(LocaleList(case.locale)),
-                ) {
-                    KritzelGuessTheme {
-                        key(case) {
-                            ProfileScreen(profile = PROFILE, stats = case.stats, onSave = { false }, onBack = {})
-                        }
-                    }
-                }
-            }
-        }
+        showCases()
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val locales = context.resources.getStringArray(R.array.supported_language_tags)
         val problems =
             locales
                 .flatMap { locale ->
-                    PageSize.entries.flatMap { size ->
-                        listOf(STATS, PlayerStats()).map { ProfileCase(locale = locale, size = size, stats = it) }
-                    }
+                    PageSize.entries
+                        .filterNot { it == PageSize.TINY_LARGE_TEXT }
+                        .flatMap { size ->
+                            listOf(STATS, PlayerStats()).map { ProfileCase(locale = locale, size = size, stats = it) }
+                        }
                 }
                 .flatMap { case ->
                     shown = case
@@ -189,21 +178,7 @@ class ProfileLayoutTest {
     // The longest choices in every filter: their summary beside the chip stays whole, also at 200 % text.
     @Test
     fun filterSummaryFits() {
-        compose.setContent {
-            shown?.let { case ->
-                DeviceConfigurationOverride(
-                    DeviceConfigurationOverride.ForcedSize(case.size.viewport) then
-                        DeviceConfigurationOverride.FontScale(case.size.fontScale) then
-                        DeviceConfigurationOverride.Locales(LocaleList(case.locale)),
-                ) {
-                    KritzelGuessTheme {
-                        key(case) {
-                            ProfileScreen(profile = PROFILE, stats = case.stats, onSave = { false }, onBack = {})
-                        }
-                    }
-                }
-            }
-        }
+        showCases()
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val locales = context.resources.getStringArray(R.array.supported_language_tags)
         val problems =
@@ -235,6 +210,26 @@ class ProfileLayoutTest {
         assertTrue(problems.joinToString(separator = "\n", prefix = "\n"), problems.isEmpty())
     }
 
+    // A tiny split-screen window with 200 % text: the bar and tabs fill most of it, so the whole page scrolls and the
+    // content of every tab can still be brought into view.
+    @Test
+    fun tabsStayReachableInTinyWindows() {
+        showCases()
+        shown = ProfileCase(locale = "de", size = PageSize.TINY_LARGE_TEXT, stats = STATS)
+        compose.waitForIdle()
+        val content =
+            mapOf(
+                ProfileTab.BADGES to "badge_regular",
+                ProfileTab.DRAWINGS to "drawings_button",
+                ProfileTab.STATISTICS to "stats_times",
+            )
+        val unreachable = content.filterNot { (tab, tag) ->
+            compose.openProfileTab(tab.name.lowercase())
+            runCatching { compose.onNodeWithTag(tag).performScrollTo().assertIsDisplayed() }.isSuccess
+        }
+        assertTrue("Out of reach: $unreachable", unreachable.isEmpty())
+    }
+
     @Test
     fun tabSurvivesLayoutSwitch() {
         var size by mutableStateOf(PageSize.TABLET_PORTRAIT.viewport)
@@ -252,6 +247,24 @@ class ProfileLayoutTest {
         compose.onNodeWithTag("profile_hat").assertDoesNotExist()
     }
 
+    private fun showCases() {
+        compose.setContent {
+            shown?.let { case ->
+                DeviceConfigurationOverride(
+                    DeviceConfigurationOverride.ForcedSize(case.size.viewport) then
+                        DeviceConfigurationOverride.FontScale(case.size.fontScale) then
+                        DeviceConfigurationOverride.Locales(LocaleList(case.locale)),
+                ) {
+                    KritzelGuessTheme {
+                        key(case) {
+                            ProfileScreen(profile = PROFILE, stats = case.stats, onSave = { false }, onBack = {})
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     private fun tagStartsWith(prefix: String) =
         SemanticsMatcher("test tag starts with $prefix") {
             it.config.getOrNull(SemanticsProperties.TestTag)?.startsWith(prefix) == true
@@ -266,7 +279,8 @@ class ProfileLayoutTest {
         val LIMIT_MS = DrawingDifficulty.EASY.defaultRoundDurationMs
 
         // Badges seen before plus a solo, a pass-and-play and an All you can draw game: every statistic has a value,
-        // the badges these games raise carry New stickers, and the secret badges stay hidden.
+        // the scores are wider than four digits, the badges these games raise carry New stickers, and the secret
+        // badges stay hidden.
         val STATS =
             PlayerStats(badges = mapOf(Badge.REGULAR to 2, Badge.LIGHTNING to 3))
                 .record(game(key = "solo", mode = PlayMode.SOLO, format = GameFormat.POINTS_CHALLENGE, rank = null))
@@ -304,7 +318,7 @@ class ProfileLayoutTest {
                 gameMode = GameMode.INCREASING,
                 rounds = rounds,
                 isFinished = true,
-                score = 1_234,
+                score = 12_345,
                 playerCount = if (mode.isMultiplayer) 2 else 1,
                 rank = rank,
             )
@@ -390,4 +404,7 @@ private enum class PageSize(val viewport: DpSize, val fontScale: Float = 1f, val
     // Some dp above the 840 dp breakpoint: ForcedSize rounds to whole pixels, which can land just below it.
     WIDE_BREAKPOINT(DpSize(width = 848.dp, height = 752.dp)),
     WIDE_LARGE_TEXT(DpSize(width = 848.dp, height = 752.dp), fontScale = 2f, isFitting = false),
+
+    // Only for reaching each tab: words this large in so little room may break.
+    TINY_LARGE_TEXT(DpSize(width = 240.dp, height = 220.dp), fontScale = 2f, isFitting = false),
 }

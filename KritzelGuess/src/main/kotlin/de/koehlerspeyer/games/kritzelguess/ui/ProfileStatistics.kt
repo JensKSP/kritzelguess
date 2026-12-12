@@ -270,6 +270,13 @@ private sealed interface StatValue {
     data class Share(val value: Double) : StatValue
 
     data class Decimal(val value: Double) : StatValue
+
+    fun text(formats: StatFormats): String =
+        when (this) {
+            is Count -> formats.count(value)
+            is Share -> formats.share(value)
+            is Decimal -> formats.decimal(value)
+        }
 }
 
 private fun StatsSummary.tiles(filter: StatsFilter): List<StatTile> {
@@ -310,9 +317,12 @@ private fun StatsSummary.missTiles(): List<StatTile> =
 private fun StatGrid(tiles: List<StatTile>, columns: Int, summary: StatsSummary) {
     val labels = (summary.tiles(StatsFilter()) + summary.missTiles()).map { stringResource(it.label) }
     val words = widestWord(labels, MaterialTheme.typography.bodySmall)
-    // Room for a long value at its real size, so large text never squeezes the label beside it.
+    // Room for the longest value at its real size, at least that of a few digits, so neither a long history nor large
+    // text squeezes the label beside it.
     val formats = rememberStatFormats()
-    val values = listOf(formats.count(COUNT_SAMPLE), formats.share(1.0), formats.decimal(DECIMAL_SAMPLE))
+    val samples = listOf(StatValue.Count(COUNT_SAMPLE), StatValue.Share(1.0), StatValue.Decimal(DECIMAL_SAMPLE))
+    val shown = (summary.tiles(StatsFilter()) + summary.missTiles()).mapNotNull { it.value }
+    val values = (samples + shown).map { it.text(formats) }
     val valueWidth = widestLine(values, MaterialTheme.typography.titleMedium) + STAT_GAP
     val minCellWidth = textCellWidth(fixed = valueWidth, text = STAT_TEXT_WIDTH, words = words)
     EvenGrid(items = tiles, columns = columns, minCellWidth = minCellWidth) { tile, cellModifier ->
@@ -329,13 +339,7 @@ private val STAT_TEXT_WIDTH = 72.dp
 @Composable
 private fun StatLine(tile: StatTile, modifier: Modifier) {
     val formats = rememberStatFormats()
-    val value =
-        when (val stat = tile.value) {
-            null -> NO_VALUE
-            is StatValue.Count -> formats.count(stat.value)
-            is StatValue.Share -> formats.share(stat.value)
-            is StatValue.Decimal -> formats.decimal(stat.value)
-        }
+    val value = tile.value?.text(formats) ?: NO_VALUE
     Row(
         modifier.semantics(mergeDescendants = true) {}.testTag("stat_${tile.tag}"),
         horizontalArrangement = Arrangement.spacedBy(STAT_GAP),

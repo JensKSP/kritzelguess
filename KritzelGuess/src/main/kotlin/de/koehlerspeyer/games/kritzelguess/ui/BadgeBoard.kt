@@ -167,6 +167,7 @@ private fun BadgeDialog(standing: BadgeStanding, onDismiss: () -> Unit) {
                 icon = { BadgePin(standing, size = 72.dp) },
                 buttons = { DialogCloseButton(stringResource(R.string.close), onDismiss) },
                 alignment = Alignment.CenterHorizontally,
+                isHeadingScrolling = true,
             ),
     ) {
         BadgeText(standing, Modifier.fillMaxWidth().testTag("badge_detail"))
