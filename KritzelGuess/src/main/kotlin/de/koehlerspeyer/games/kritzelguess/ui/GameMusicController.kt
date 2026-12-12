@@ -44,7 +44,8 @@ internal class GameMusicController(
     private var isBound = false
     private var isClosed = false
     private var desiredLoop: Int? = null
-    private var scene: MusicScene? = null
+    private var sceneLoop: Int? = null
+    private var cueRound: Pair<String, Int>? = null
     private var lastRequest: MusicRequest? = null
     private var tone: ToneGenerator? = null
     private var loop: MediaPlayer? = null
@@ -163,6 +164,7 @@ internal class GameMusicController(
                 stopLoop()
             }
             playCue(state.roundResults.last().outcome.cueResource)
+            cueRound = sharedRound?.roundKey
             return
         }
         // A shared loop can coexist with a local cue; changing shared phase must not truncate that cue.
@@ -199,22 +201,25 @@ internal class GameMusicController(
     private fun loopFor(request: MusicRequest): Int? {
         // The defeat screen has no loop, even over a restored match; its cue plays until the screen ends.
         val shared = request.sharedRound
-        val next =
+        val scene =
             if (request.isDefeated) {
                 null
             } else {
-                gameMusicTrack(state = request.state, isLoopAllowed = true, sharedRound = shared)?.let { track ->
-                    MusicScene(loop = track.resourceId, matchId = shared?.matchId, round = shared?.round?.number)
-                }
+                gameMusicTrack(state = request.state, isLoopAllowed = true, sharedRound = shared)?.resourceId
             }
-        // Moving on to another loop's scene or shared round ends the previous result cue, also where that loop is
-        // muted or the host plays it. A shared phase change within the same round keeps the cue.
-        if (next != null && next != scene) stopCue()
-        scene = next
+        // Moving on to another loop's scene ends the previous result cue, also where that loop is muted or the
+        // host plays it. A shared phase change within the same scene keeps the cue.
+        if (scene != null && scene != sceneLoop) stopCue()
+        sceneLoop = scene
+        // A result cue also ends with its shared round, even where Compose skipped the phases between two rounds and
+        // the screen has no loop.
+        val round = shared?.roundKey
+        val startedIn = cueRound
+        if (startedIn != null && round != null && round != startedIn) stopCue()
         if (isDefeatCue && !request.isDefeated) stopCue()
         // A muted loop continues where it stopped when music is turned back on.
         if (!request.isEnabled) loopPosition?.let { resumeAt = it }
-        return next?.run { loop.takeIf { request.isEnabled && request.isLoopAllowed } }
+        return scene?.takeIf { request.isEnabled && request.isLoopAllowed }
     }
 
     /**
@@ -332,6 +337,7 @@ internal class GameMusicController(
         cue = null
         cueResource = null
         isDefeatCue = false
+        cueRound = null
     }
 
     private fun releaseIdleFocus() {
@@ -402,7 +408,8 @@ private data class MusicRequest(
     val isDefeated: Boolean,
 )
 
-private data class MusicScene(@RawRes val loop: Int, val matchId: String?, val round: Int?)
+private val MultiplayerMatchState.roundKey: Pair<String, Int>?
+    get() = round?.let { matchId to it.number }
 
 private fun GameState.isResultOfRound(sharedRound: MultiplayerMatchState?): Boolean {
     // A local game and an unknown shared round always match.

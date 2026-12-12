@@ -5,7 +5,7 @@
  */
 package de.koehlerspeyer.games.kritzelguess.ui
 
-import android.media.AudioManager
+import android.content.Context
 import android.os.SystemClock
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -16,7 +16,7 @@ import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.test.platform.app.InstrumentationRegistry
+import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.data.LabelCatalog
 import de.koehlerspeyer.games.kritzelguess.game.GameConfig
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
@@ -26,6 +26,7 @@ import de.koehlerspeyer.games.kritzelguess.ml.AnalysisRequest
 import de.koehlerspeyer.games.kritzelguess.ml.AnalysisResult
 import de.koehlerspeyer.games.kritzelguess.ml.ClassifierInfo
 import de.koehlerspeyer.games.kritzelguess.ml.WritingDetection
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -36,8 +37,10 @@ class MusicResumeTest {
 
     @Test
     fun resumeWithoutFrameKeepsMusic() {
-        val audio =
-            InstrumentationRegistry.getInstrumentation().targetContext.getSystemService(AudioManager::class.java)
+        var music: GameMusicController? = null
+        // The music effect closes the controller when the composition ends.
+        @Suppress("MissingUseCall")
+        val createMusic = { context: Context -> GameMusicController(context).also { music = it } }
         val owner = TestOwner()
         val store = ViewModelStore()
         // InferenceCoordinator closes this engine when the ViewModelStore is cleared.
@@ -62,19 +65,25 @@ class MusicResumeTest {
             compose.setContent {
                 CompositionLocalProvider(LocalLifecycleOwner provides owner) {
                     val state by game.state.collectAsStateWithLifecycle()
-                    rememberGameMusicEffect(gameViewModel = game, state = state, isMusicEnabled = true)
+                    rememberGameMusicEffect(
+                        gameViewModel = game,
+                        state = state,
+                        isMusicEnabled = true,
+                        createMusic = createMusic,
+                    )
                     GameLifecycleEffect(game)
                 }
             }
-            compose.waitUntil(LOAD_TIMEOUT_MS) { audio.isMusicActive }
+            compose.waitUntil(LOAD_TIMEOUT_MS) { music?.isLoopPlaying == true }
             // Both events arrive before Compose draws the paused game.
             compose.runOnIdle {
                 owner.lifecycle.handleLifecycleEvent(Lifecycle.Event.ON_PAUSE)
                 owner.lifecycle.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
             }
-            compose.waitForIdle()
-            SystemClock.sleep(SETTLE_MS)
-            assertTrue(audio.isMusicActive)
+            compose.runOnIdle {
+                assertEquals(R.raw.menu_music, music?.currentLoopResource)
+                assertTrue(music?.isLoopPlaying == true)
+            }
         } finally {
             compose.runOnIdle { store.clear() }
         }
@@ -86,6 +95,5 @@ class MusicResumeTest {
 
     private companion object {
         const val LOAD_TIMEOUT_MS = 10_000L
-        const val SETTLE_MS = 1_000L
     }
 }

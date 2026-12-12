@@ -214,26 +214,26 @@ class ResultCueTest {
     @Test
     fun spectatorCueEndsWithItsRound() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val failure =
+            RoundResult(
+                target = "cat",
+                elapsedMilliseconds = 30_000,
+                points = 0,
+                outcome = RoundOutcome.TIMED_OUT,
+            )
+        val drawing =
+            GameState(route = AppRoute.Game, phase = GamePhase.Drawing, isPaused = false, isNetworkGame = true)
+        val eliminated = drawing.copy(phase = GamePhase.TurnFailed, roundResults = listOf(failure))
+        val first =
+            MultiplayerMatchState(
+                matchId = "match",
+                settings = MultiplayerSettings(),
+                players = emptyList(),
+                phase = MultiplayerMatchPhase.DRAWING,
+                round = sharedRound(number = 1),
+            )
         compose.runOnIdle {
             GameMusicController(context).use { music ->
-                val failure =
-                    RoundResult(
-                        target = "cat",
-                        elapsedMilliseconds = 30_000,
-                        points = 0,
-                        outcome = RoundOutcome.TIMED_OUT,
-                    )
-                val drawing =
-                    GameState(route = AppRoute.Game, phase = GamePhase.Drawing, isPaused = false, isNetworkGame = true)
-                val eliminated = drawing.copy(phase = GamePhase.TurnFailed, roundResults = listOf(failure))
-                val first =
-                    MultiplayerMatchState(
-                        matchId = "match",
-                        settings = MultiplayerSettings(),
-                        players = emptyList(),
-                        phase = MultiplayerMatchPhase.DRAWING,
-                        round = sharedRound(number = 1),
-                    )
                 music.update(state = drawing, enabled = false, isLoopAllowed = false, sharedRound = first)
                 music.update(state = eliminated, enabled = false, isLoopAllowed = false, sharedRound = first)
                 assertEquals(R.raw.round_failure, music.currentCueResource)
@@ -247,6 +247,17 @@ class ResultCueTest {
                 // A burst of updates skips from this round's drawing straight to the next one's.
                 val next = first.copy(round = sharedRound(number = 2))
                 music.update(state = eliminated, enabled = false, isLoopAllowed = false, sharedRound = next)
+                assertNull(music.currentCueResource)
+            }
+            // Also from this round's reveal straight to the next one's, where no loop starts.
+            GameMusicController(context).use { music ->
+                val reveal = first.copy(phase = MultiplayerMatchPhase.REVEAL)
+                music.update(state = drawing, enabled = false, isLoopAllowed = false, sharedRound = first)
+                music.update(state = eliminated, enabled = false, isLoopAllowed = false, sharedRound = first)
+                music.update(state = eliminated, enabled = false, isLoopAllowed = false, sharedRound = reveal)
+                assertEquals(R.raw.round_failure, music.currentCueResource)
+                val nextReveal = reveal.copy(round = sharedRound(number = 2))
+                music.update(state = eliminated, enabled = false, isLoopAllowed = false, sharedRound = nextReveal)
                 assertNull(music.currentCueResource)
             }
         }

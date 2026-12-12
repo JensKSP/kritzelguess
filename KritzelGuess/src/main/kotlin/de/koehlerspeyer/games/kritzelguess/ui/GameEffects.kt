@@ -6,6 +6,7 @@
 package de.koehlerspeyer.games.kritzelguess.ui
 
 import android.app.Activity
+import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -65,6 +66,7 @@ internal fun rememberGameMusicEffect(
     state: GameState,
     isMusicEnabled: Boolean,
     isMultiplayerVisible: Boolean = false,
+    createMusic: (Context) -> GameMusicController = ::GameMusicController,
 ): GameAudioActions {
     val context = LocalContext.current
     val networkState =
@@ -83,7 +85,7 @@ internal fun rememberGameMusicEffect(
     val isDefeated =
         networkState?.run { multiplayerDefeatCueKey(second.match, second.isConnectionDefeat, first.selfId) } != null
     // DisposableEffect owns this controller for the lifetime of the composition.
-    @Suppress("MissingUseCall") val music = remember { GameMusicController(context) }
+    @Suppress("MissingUseCall") val music = remember { createMusic(context) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     var resumes by remember { mutableIntStateOf(0) }
     DisposableEffect(music, lifecycle) {
