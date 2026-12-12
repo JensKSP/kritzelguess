@@ -22,13 +22,44 @@ internal data class PlayerProfile(val name: String, val symbol: PlayerSymbol)
 
 /**
  * Player 1's name as Home, games and the lobby all show it: no control characters, trimmed and limited like every
- * player name. The lobby's own cleaning leaves such a name unchanged. A name needs one visible character; zero-width
- * spaces and joiners alone count as no name, while joiners inside an emoji stay.
+ * player name. The lobby's own cleaning leaves such a name unchanged. A name needs one letter, digit, punctuation mark
+ * or symbol that draws something; joiners, selectors and accents alone count as no name, while they stay inside one.
  */
 internal fun profileName(value: String): String {
     val clean = limitPlayerName(value.filterNot(Char::isISOControl).trim()).trimEnd()
-    return if (clean.any { !it.isWhitespace() && it.category != CharCategory.FORMAT }) clean else ""
+    return if (clean.codePoints().anyMatch(::drawsSomething)) clean else ""
 }
+
+private fun drawsSomething(codePoint: Int) =
+    Character.getType(codePoint) in VISIBLE_TYPES && codePoint !in BLANK_LETTERS
+
+private val VISIBLE_TYPES =
+    setOf(
+            Character.UPPERCASE_LETTER,
+            Character.LOWERCASE_LETTER,
+            Character.TITLECASE_LETTER,
+            Character.MODIFIER_LETTER,
+            Character.OTHER_LETTER,
+            Character.DECIMAL_DIGIT_NUMBER,
+            Character.LETTER_NUMBER,
+            Character.OTHER_NUMBER,
+            Character.CONNECTOR_PUNCTUATION,
+            Character.DASH_PUNCTUATION,
+            Character.START_PUNCTUATION,
+            Character.END_PUNCTUATION,
+            Character.INITIAL_QUOTE_PUNCTUATION,
+            Character.FINAL_QUOTE_PUNCTUATION,
+            Character.OTHER_PUNCTUATION,
+            Character.MATH_SYMBOL,
+            Character.CURRENCY_SYMBOL,
+            Character.MODIFIER_SYMBOL,
+            Character.OTHER_SYMBOL,
+        )
+        .map(Byte::toInt)
+        .toSet()
+
+// Hangul fillers and the blank Braille pattern are letters or symbols that draw nothing.
+private val BLANK_LETTERS = "\u115F\u1160\u3164\uFFA0\u2800".codePoints().toArray().toSet()
 
 internal class PlayerRepository(context: Context) {
     private val preferences = context.applicationContext.getSharedPreferences(PREFERENCES_NAME, 0)

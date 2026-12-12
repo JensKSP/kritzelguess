@@ -8,6 +8,7 @@ package de.koehlerspeyer.games.kritzelguess.ui
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -20,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -27,6 +29,28 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.data.PlayerProfile
+import kotlin.math.roundToInt
+
+/**
+ * Player 1's profile and the About button side by side. About gets at most [ABOUT_SHARE] of the width, so on a narrow
+ * window in a long language its label wraps instead of squeezing the name away; the profile takes the rest.
+ */
+@Composable
+internal fun ProfileAboutRow(profile: @Composable () -> Unit, about: @Composable () -> Unit) {
+    Layout(contents = listOf(profile, about), modifier = Modifier.fillMaxWidth()) { (profiles, abouts), constraints ->
+        val width = constraints.maxWidth
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val aboutButton = abouts.single().measure(loose.copy(maxWidth = (width * ABOUT_SHARE).roundToInt()))
+        val profileButton = profiles.single().measure(loose.copy(maxWidth = width - aboutButton.width))
+        val height = maxOf(a = profileButton.height, b = aboutButton.height)
+        layout(width, height) {
+            profileButton.placeRelative(x = 0, y = (height - profileButton.height) / 2)
+            aboutButton.placeRelative(x = width - aboutButton.width, y = (height - aboutButton.height) / 2)
+        }
+    }
+}
+
+private const val ABOUT_SHARE = 0.4f
 
 /** Player 1's symbol and name on Home; tapping them opens the profile. */
 @Composable

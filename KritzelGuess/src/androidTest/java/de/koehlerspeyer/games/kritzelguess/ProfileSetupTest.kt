@@ -112,9 +112,10 @@ class ProfileSetupTest {
         compose.onNodeWithTag("player_profile").assertTextContains("Mia", substring = true)
         compose.onNodeWithTag("player_name_0").assertDoesNotExist()
         compose.onNodeWithTag("player_count_2").performClick()
-        compose.onNodeWithTag("player_name_1").performScrollTo().assertTextContains("Player 2")
+        val guest = compose.activity.getString(R.string.player_number, 2)
+        compose.onNodeWithTag("player_name_1").performScrollTo().assertTextContains(guest)
         compose.onNodeWithTag("confirm_players").performClick()
-        compose.runOnIdle { assertEquals(listOf("Mia", "Player 2"), viewModel().state.value.players) }
+        compose.runOnIdle { assertEquals(listOf("Mia", guest), viewModel().state.value.players) }
         compose.runOnIdle { viewModel().home() }
         // All you can draw is solo and starts at once.
         compose.runOnIdle { viewModel().setFormat(GameFormat.ALL_YOU_CAN_DRAW) }

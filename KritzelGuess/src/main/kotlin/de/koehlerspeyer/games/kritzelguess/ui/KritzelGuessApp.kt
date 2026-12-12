@@ -82,7 +82,7 @@ internal fun KritzelGuessApp(gameViewModel: GameViewModel) {
                     preferences = preferences,
                     actions =
                         AppActions(
-                            onPlay = { localPlay.start(gameViewModel, playerOne) },
+                            onPlay = { localPlay.start(gameViewModel, playerOne, profile.isConfirmed) },
                             onHighScores = { isShowHighScores = true },
                             onExit = { isConfirm = true },
                             onTogether = multiplayerEntry.request,

@@ -27,8 +27,12 @@ internal class LocalPlay(isGuestSetup: Boolean = false, isProfileEdit: Boolean =
     var isGuestSetup by mutableStateOf(isGuestSetup)
     var isProfileEdit by mutableStateOf(isProfileEdit)
 
-    fun start(gameViewModel: GameViewModel, playerOne: String) {
-        if (gameViewModel.state.value.isAllYouCanDraw) {
+    fun start(gameViewModel: GameViewModel, playerOne: String, isProfileConfirmed: Boolean) {
+        if (!isProfileConfirmed) {
+            // After an update restored a game, its Play Again leads Home, where the profile page asks first; the
+            // restored game itself always finishes.
+            gameViewModel.home()
+        } else if (gameViewModel.state.value.isAllYouCanDraw) {
             gameViewModel.playAgain(listOf(playerOne))
         } else {
             isGuestSetup = true

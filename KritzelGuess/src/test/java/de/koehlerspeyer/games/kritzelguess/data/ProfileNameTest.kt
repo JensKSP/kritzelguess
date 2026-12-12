@@ -29,6 +29,10 @@ class ProfileNameTest {
     fun invisibleNamesAreNoNames() {
         assertEquals("", profileName("\u200B"))
         assertEquals("", profileName("\u2060 \u200B"))
+        assertEquals("", profileName("\uFE0F\u034F"))
+        assertEquals("", profileName("\u3164\u2800"))
+        assertEquals("", profileName("\u0301"))
+        assertEquals("e\u0301", profileName("e\u0301"))
         // A joiner inside an emoji stays.
         val family = "\uD83D\uDC68\u200D\uD83D\uDC67"
         assertEquals("Mia $family", profileName("Mia $family"))
