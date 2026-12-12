@@ -136,8 +136,6 @@ private fun FitLobby() {
         ready = emptySet(),
         actions =
             MultiplayerLobbyActions(
-                nickname = {},
-                symbol = {},
                 join = {},
                 cancelJoin = {},
                 kick = {},

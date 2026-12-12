@@ -295,7 +295,7 @@ android {
                     },
                 )
                 .get()
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunner = "de.koehlerspeyer.games.kritzelguess.KritzelGuessTestRunner"
     }
 
     // Standalone downloads can contain only the native runtime for the device's CPU.

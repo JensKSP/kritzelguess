@@ -121,9 +121,9 @@ class TimeScoringFlowTest {
         compose.onNodeWithTag("mode_increasing").assertDoesNotExist()
         compose.onNodeWithTag("mode_medium").performScrollTo().performClick()
         compose.waitUntil(10_000) { !vm.state.value.isLoading }
+        // All you can draw is solo: Play starts at once, without asking who plays.
         compose.onNodeWithTag("play").performScrollTo().performClick()
-        compose.onNodeWithTag("player_count_2").assertDoesNotExist()
-        compose.onNodeWithTag("confirm_players").performClick()
+        compose.onNodeWithTag("confirm_players").assertDoesNotExist()
         compose.onNodeWithTag("start_round").performClick()
         val targets = mutableListOf<String>()
         repeat(4) { index ->
@@ -162,7 +162,6 @@ class TimeScoringFlowTest {
             assertEquals(pointsScores, HighScoreRepository(compose.activity).load())
         }
         compose.onNodeWithText("Play Again").performScrollTo().performClick()
-        compose.onNodeWithTag("confirm_players").performClick()
         compose.onNodeWithTag("fullscreen_points").assertTextEquals("Drawings recognized: 0")
     }
 

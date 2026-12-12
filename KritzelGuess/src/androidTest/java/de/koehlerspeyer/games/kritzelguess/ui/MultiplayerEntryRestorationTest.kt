@@ -8,6 +8,9 @@ package de.koehlerspeyer.games.kritzelguess.ui
 import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
@@ -36,6 +39,7 @@ class MultiplayerEntryRestorationTest {
     private var calls = 0
     private var isRestoring = false
     private var isRestoredLobbyShown = false
+    private var isProfileConfirmed by mutableStateOf(true)
     private val checker = AgeChecker { _, _ ->
         calls++
         if (calls == 1) AgeCheckDecision.ALLOWED else restoredDecision.await()
@@ -68,6 +72,19 @@ class MultiplayerEntryRestorationTest {
     }
 
     @Test
+    fun restoredLobbyWaitsForProfile() {
+        openLobby()
+        // An install from before profiles restores its lobby request before the first-start page was answered.
+        compose.runOnIdle { isProfileConfirmed = false }
+        restoreNewProcess()
+        restoredDecision.complete(AgeCheckDecision.ALLOWED)
+        compose.onNodeWithTag("test_lobby").assertDoesNotExist()
+        compose.runOnIdle { assertFalse(entry.isVisible) }
+        compose.runOnIdle { isProfileConfirmed = true }
+        compose.onNodeWithTag("test_lobby").assertIsDisplayed()
+    }
+
+    @Test
     fun recreationKeepsLiveSession() {
         openLobby()
         isRestoring = true
@@ -81,7 +98,7 @@ class MultiplayerEntryRestorationTest {
         restoration.setContent {
             CompositionLocalProvider(LocalAgeChecker provides checker) {
                 KritzelGuessTheme {
-                    entry = rememberMultiplayerEntry(session)
+                    entry = rememberMultiplayerEntry(isProfileConfirmed, session)
                     if (entry.isVisible) {
                         SideEffect { if (isRestoring) isRestoredLobbyShown = true }
                         Text("Lobby", Modifier.testTag("test_lobby"))

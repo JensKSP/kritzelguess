@@ -4,7 +4,7 @@
     <string name="mp_local_hint">Di sekitar · tanpa internet atau akun</string>
     <string name="mp_lobby_of">Lobi %1$s</string>
     <string name="mp_nickname">Nama panggilanmu</string>
-    <string name="mp_you">Kamu</string>
+    <string name="mp_profile_on_home">Kamu bisa mengubah nama dan simbolmu di layar beranda.</string>
     <string name="mp_you_name">%1$s (kamu)</string>
     <string name="mp_nearby_lobbies">Lobi di sekitar</string>
     <string name="mp_searching">Mencari…</string>
@@ -100,8 +100,6 @@
     <string name="mp_notice_join_title">Gagal bergabung</string>
     <string name="mp_notice_connection_title">Masalah koneksi</string>
     <string name="mp_symbol_title">Simbolmu</string>
-    <string name="mp_symbol_change">Ganti simbol</string>
-    <string name="mp_symbol_taken">%1$s, dipakai oleh %2$s</string>
     <string name="mp_symbol_hat">Topi tradisional</string>
     <string name="mp_symbol_tree">Pohon</string>
     <string name="mp_symbol_pretzel">Pretzel</string>

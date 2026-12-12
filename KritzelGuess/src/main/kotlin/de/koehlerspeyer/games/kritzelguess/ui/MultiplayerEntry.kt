@@ -23,6 +23,7 @@ internal data class MultiplayerEntry(val isVisible: Boolean, val request: () -> 
 
 @Composable
 internal fun rememberMultiplayerEntry(
+    isProfileConfirmed: Boolean,
     session: MultiplayerEntrySession = viewModel { MultiplayerEntrySession() },
 ): MultiplayerEntry {
     var isRequested by rememberSaveable { mutableStateOf(false) }
@@ -39,7 +40,8 @@ internal fun rememberMultiplayerEntry(
         }
     }
     return MultiplayerEntry(
-        isVisible = isRequested && session.hasPassedCheck,
+        // A request restored from before the profile existed waits behind the first-start page.
+        isVisible = isRequested && session.hasPassedCheck && isProfileConfirmed,
         request = gate.request,
         leave = {
             isRequested = false

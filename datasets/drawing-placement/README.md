@@ -44,7 +44,7 @@ adb -s emulator-5554 shell run-as de.koehlerspeyer.games.kritzelguess.qa cp /dat
 adb -s emulator-5554 shell am instrument -w -r \
   -e class de.koehlerspeyer.games.kritzelguess.DrawingPlacementModelTest \
   -e placementRecognition 1 \
-  de.koehlerspeyer.games.kritzelguess.qa.test/androidx.test.runner.AndroidJUnitRunner
+  de.koehlerspeyer.games.kritzelguess.qa.test/de.koehlerspeyer.games.kritzelguess.KritzelGuessTestRunner
 ```
 
 The test compares every catalog entry before placement and at all three measured

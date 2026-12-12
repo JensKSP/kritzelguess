@@ -41,7 +41,7 @@ may need internet even though the match itself uses local connections.
 
 ## Connect and start
 
-1. Open **Play together** on all devices and enter your nicknames. Your nickname and chosen symbol identify your lobby.
+1. Open **Play together** on all devices. Each device enters under its profile: the nickname and symbol chosen on the first start. They identify your lobby and stay fixed during the session; change them on the home screen.
 2. One person keeps their lobby open. Everyone else selects that lobby under
    **Nearby lobbies** and taps **Join**.
 3. The host checks the guest’s nickname in the join request and taps **Let in**

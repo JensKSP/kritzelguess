@@ -15,7 +15,7 @@ import uuid
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = "de.koehlerspeyer.games.kritzelguess.qa"
 TEST_PACKAGE = PACKAGE + ".test"
-RUNNER = TEST_PACKAGE + "/androidx.test.runner.AndroidJUnitRunner"
+RUNNER = TEST_PACKAGE + "/de.koehlerspeyer.games.kritzelguess.KritzelGuessTestRunner"
 TEST_CLASS = "de.koehlerspeyer.games.kritzelguess.LocalNetworkMultiplayerTest"
 DEFAULT_ADB = Path("/tmp/kritzelguess-android-sdk/platform-tools/adb")
 WIRELESS_SERVICE = re.compile(r"adb-(?P<hardware>.+)-[^-.]+\._adb-tls-connect\._tcp\.?")
