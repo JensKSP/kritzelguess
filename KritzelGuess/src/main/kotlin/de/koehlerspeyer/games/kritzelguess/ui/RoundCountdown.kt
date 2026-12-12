@@ -126,8 +126,16 @@ internal fun finalSecondsLeft(state: GameState): Int? {
 }
 
 /**
- * Names this round for its saved last tick. A restored process counts `roundId` from zero again, but it restores the
- * local session and its finished rounds, so the key never names an earlier round of the same game.
+ * Names the round of [state] for its saved last tick, from identifiers that survive a process restore: the shared match
+ * and its round number in nearby play, and otherwise the local session and its number of finished turns. A restored
+ * process counts `sessionId` and `roundId` again from the start, so they only name a nearby round that has no shared
+ * state yet.
  */
-internal val GameState.countdownRoundKey: String
-    get() = "$localSessionId/$sessionId/$roundId/${roundResults.size}"
+internal fun countdownRoundKey(state: GameState, sharedRound: MultiplayerMatchState?): String {
+    val round = sharedRound?.round
+    return when {
+        sharedRound != null && round != null -> "match/${sharedRound.matchId}/${round.number}"
+        state.isNetworkGame -> "network/${state.sessionId}/${state.roundId}"
+        else -> "local/${state.localSessionId}/${state.roundResults.size}"
+    }
+}

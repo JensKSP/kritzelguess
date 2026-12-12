@@ -48,6 +48,9 @@ private const val PULSE_SCALE = 1.14f
 private const val PULSE_UP_MS = 110
 private const val PULSE_DOWN_MS = 320
 
+// No second shown yet: the clock was just composed.
+private const val UNSEEN_SECOND = -1
+
 /**
  * The round's clock: a mustard sticker in both themes, because it is the one thing to find at a glance. In the last
  * seconds it turns red and pulses with each tick. With animations turned off in the system settings it turns red
@@ -58,13 +61,7 @@ internal fun RoundClock(state: GameState, modifier: Modifier = Modifier) {
     val seconds = finalSecondsLeft(state)
     val isFinal = seconds != null
     val isMotion = ValueAnimator.areAnimatorsEnabled()
-    val pulse =
-        rememberTickPulse(
-            seconds = seconds,
-            timeLeftMs = state.roundTimeLeftMs,
-            isPaused = state.isPaused,
-            isMotion = isMotion,
-        )
+    val pulse = rememberTickPulse(seconds = seconds, isPaused = state.isPaused, isMotion = isMotion)
     // Both colors switch at once: fading dark digits to white over mustard turning red would pass through equal
     // brightness, which leaves the digits unreadable just as the warning begins.
     val container = if (isFinal) Geranienrot else Senf
@@ -112,28 +109,30 @@ private fun ClockDigitsWithWarning(time: String, warning: String?) {
     }
 }
 
-// One pulse at the start of each of the last seconds while the round runs, within the tick's tolerance. A pause stops
-// it at once, and resuming within the same second does not repeat it, just as its tick does not. A clock composed anew
-// partway through a second, as when a rotation switches the layout, waits for the next one rather than pulsing alone.
+// One pulse each time this clock sees a new one of the last seconds while the round runs, so a second never pulses
+// twice. A clock composed anew, as when a rotation switches the layout, starts from the second it shows without
+// pulsing. A second that begins during a pause pulses when the round resumes.
 @Composable
 private fun rememberTickPulse(
     seconds: Int?,
-    timeLeftMs: Long,
     isPaused: Boolean,
     isMotion: Boolean,
 ): Animatable<Float, AnimationVector1D> {
     val pulse = remember { Animatable(1f) }
-    var pulsedSecond by remember { mutableStateOf<Int?>(null) }
+    var shownSecond by remember { mutableStateOf<Int?>(UNSEEN_SECOND) }
     LaunchedEffect(key1 = seconds, key2 = isPaused, key3 = isMotion) {
         pulse.snapTo(1f)
-        val isSecondStart = seconds != null && seconds * MILLIS_PER_SECOND - timeLeftMs <= TICK_LATE_MS
-        val isDue = isSecondStart && isMotion && !isPaused
-        if (seconds == null) {
-            pulsedSecond = null
-        } else if (seconds != pulsedSecond && isDue) {
-            pulsedSecond = seconds
-            pulse.animateTo(PULSE_SCALE, tween(PULSE_UP_MS, easing = FastOutSlowInEasing))
-            pulse.animateTo(1f, tween(PULSE_DOWN_MS, easing = FastOutSlowInEasing))
+        when {
+            shownSecond == UNSEEN_SECOND || seconds == null -> {
+                shownSecond = seconds
+            }
+            seconds != shownSecond && !isPaused -> {
+                shownSecond = seconds
+                if (isMotion) {
+                    pulse.animateTo(PULSE_SCALE, tween(PULSE_UP_MS, easing = FastOutSlowInEasing))
+                    pulse.animateTo(1f, tween(PULSE_DOWN_MS, easing = FastOutSlowInEasing))
+                }
+            }
         }
     }
     return pulse

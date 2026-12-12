@@ -117,24 +117,40 @@ class RoundCountdownTest {
     }
 
     @Test
-    fun restoredGameNamesNextRoundAnew() {
-        val first =
+    fun roundKeysSurviveRestore() {
+        val drawing =
             GameState(
                 target = "cat",
                 route = AppRoute.Game,
                 phase = GamePhase.Drawing,
-                isPaused = false,
                 localSessionId = "game",
                 sessionId = 4,
                 roundId = 1,
-                startedAtMillis = 0,
+                accumulatedMs = 26_050,
                 roundDurationMs = 30_000,
             )
-        val finished = RoundTransitions.finish(first, RoundOutcome.TIMED_OUT, now = 30_000)
-        // Android ends the process on the result screen, and the checkpoint brings the game back without its roundId.
+        // Android ends the process, and the checkpoint brings the game back without its roundId. A round paused just
+        // after a tick keeps its key, so the tick is not played again on Resume.
+        val restoredDrawing = restore(drawing)
+        assertEquals(0L, restoredDrawing.roundId)
+        assertEquals(countdownRoundKey(drawing, null), countdownRoundKey(restoredDrawing, null))
+        // The round after a restored result screen gets a key of its own, so the last saved tick does not silence it.
+        val finished = RoundTransitions.finish(drawing, RoundOutcome.TIMED_OUT, now = 0)
+        val next = GameReducer(GameConfig()).nextRound(restore(finished), target = "dog")
+        assertEquals(drawing.roundId, next.roundId)
+        assertNotEquals(countdownRoundKey(drawing, null), countdownRoundKey(next, null))
+        // A new nearby match after a restore starts its IDs from the start again; its match ID tells it apart.
+        val nearby = runningRound(startedAtMillis = 0, accumulatedMs = 0)
+        assertNotEquals(
+            countdownRoundKey(nearby, sharedMatch()),
+            countdownRoundKey(nearby, sharedMatch().copy(matchId = "next")),
+        )
+    }
+
+    private fun restore(state: GameState): GameState {
         val checkpoint =
             LocalGameCheckpoint(
-                state = finished,
+                state = state,
                 drawing = DrawingSnapshot(strokes = emptyList(), revision = 0, editEpoch = 0),
                 roundModels = listOf(DrawingDifficulty.EASY),
                 timings = gameTimingProfiles(GameConfig()),
@@ -143,9 +159,7 @@ class RoundCountdownTest {
         DataOutputStream(bytes).use { data -> LocalGameCheckpointCodec.write(checkpoint, data) }
         val restored =
             DataInputStream(bytes.toByteArray().inputStream()).use { data -> LocalGameCheckpointCodec.read(data) }
-        val next = GameReducer(GameConfig()).nextRound(restored.state, target = "dog")
-        assertEquals(first.roundId, next.roundId)
-        assertNotEquals(first.countdownRoundKey, next.countdownRoundKey)
+        return restored.state
     }
 
     @Test
