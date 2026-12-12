@@ -80,7 +80,7 @@ See LICENSE in the project root for the full license text.
     <string name="floating_points">+%1$d点</string>
     <string name="auto_advance_countdown">%1$d秒後に次のラウンド</string>
     <string name="cancel_auto_advance">ここにとどまる</string>
-    <string name="recognized_note">Sauber！いい絵だね。次のお題へ！</string>
+    <string name="recognized_note">いい絵だね。次のお題へ！</string>
     <string name="recognized_stamp">Sauber！</string>
     <string name="demo_result_note">デモ結果・認識はシミュレーションです。</string>
     <string name="zero_note">このラウンドは0点です。</string>

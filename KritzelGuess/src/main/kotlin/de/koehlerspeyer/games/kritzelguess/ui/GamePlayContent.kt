@@ -117,9 +117,14 @@ private fun GameCanvas(presentation: GamePresentation, layout: GameLayout, modif
             presentation.state.target,
             Modifier.align(Alignment.Center),
         )
+        // The end padding centers the stamp in the paper left free beside a floating landscape panel.
         SauberStamp(
             presentation.state.phase == GamePhase.Recognized,
-            Modifier.align(Alignment.Center).offset(x = 64.dp, y = 96.dp),
+            Modifier.align(Alignment.Center)
+                .padding(
+                    end = if (layout.isLandscape && !layout.isExpandedLandscape) layout.panelWidth + 16.dp else 0.dp,
+                )
+                .offset(x = 64.dp, y = 96.dp),
         )
         if (layout.isLandscape) {
             WrongGuessFlash(

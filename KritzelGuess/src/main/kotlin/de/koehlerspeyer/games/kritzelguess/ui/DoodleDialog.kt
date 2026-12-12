@@ -98,9 +98,7 @@ internal fun DoodleDialog(
             // A short window, or a keyboard taking the room, would squeeze the body to nothing between the pinned
             // header and buttons. There the icon goes and the whole card scrolls instead.
             val isShort = maxHeight < ShortDialogHeight
-            // Only a tall dialog area has room for the painted house window, so a keyboard or a short window keeps the
-            // plain sticker.
-            val isPainted = parts.isPainted && maxHeight >= PaintedWindowMinHeight
+            val picture = dialogPicture(parts, maxHeight)
             StickerCard(modifier.padding(horizontal = if (isWide) 24.dp else 0.dp).widthIn(max = parts.maxWidth)) {
                 if (isShort && parts.isScrollable) {
                     ScrollingDialogContent(title, parts, content)
@@ -108,7 +106,7 @@ internal fun DoodleDialog(
                     PinnedDialogContent(
                         title = title,
                         parts = parts,
-                        icon = if (isShort) null else parts.icon?.let { icon -> dialogPicture(icon, isPainted) },
+                        icon = picture,
                         content = content,
                     )
                 }
@@ -153,9 +151,9 @@ private fun ColumnScope.PinnedDialogContent(
 @Composable
 private fun DialogHeading(title: String, kicker: String?, modifier: Modifier) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        kicker?.let {
+        kicker?.let { aside ->
             Text(
-                text = it,
+                text = aside,
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
                 color = LocalDoodlePalette.current.aside,
@@ -262,10 +260,15 @@ internal class DialogAction(
         get() = tag?.let { Modifier.testTag(it) } ?: Modifier
 }
 
-// Dialogs that ask for it hang the icon in a painted house window when there is room; others keep the plain sticker.
-private fun dialogPicture(icon: @Composable () -> Unit, isPainted: Boolean): @Composable () -> Unit =
-    if (isPainted) {
-        { PaintedWindow(icon = icon) }
-    } else {
-        icon
+// No icon on a short window. Dialogs that ask for it hang the icon in a painted house window when the dialog area is
+// tall enough, so a keyboard or a short window keeps the plain sticker.
+private fun dialogPicture(parts: DialogParts, maxHeight: Dp): (@Composable () -> Unit)? {
+    val icon = parts.icon
+    return when {
+        icon == null || maxHeight < ShortDialogHeight -> null
+        parts.isPainted && maxHeight >= PaintedWindowMinHeight -> {
+            { PaintedWindow(icon = icon) }
+        }
+        else -> icon
     }
+}

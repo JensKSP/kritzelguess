@@ -9,6 +9,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,10 +29,10 @@ import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import de.koehlerspeyer.games.kritzelguess.ui.theme.Ink
 import de.koehlerspeyer.games.kritzelguess.ui.theme.Lebkuchen
 import de.koehlerspeyer.games.kritzelguess.ui.theme.LocalDoodlePalette
@@ -52,6 +53,7 @@ private data class Icing(val shadow: Dp, val width: Dp, val dash: Dp, val space:
 private val LargeIcing = Icing(shadow = 3.dp, width = 3.dp, dash = 7.dp, space = 5.dp)
 private val SmallIcing = Icing(shadow = 1.5.dp, width = 2.dp, dash = 3.5.dp, space = 2.5.dp)
 private val MedalSize = DpSize(width = 34.dp, height = 31.dp)
+private val MIN_HEART_TEXT = 8.sp
 private val Silver = Color(0xFFD9DEE6)
 private val Bronze = Color(0xFFE3A774)
 
@@ -108,7 +110,8 @@ internal fun GingerbreadHeart(
             color = Zuckerguss,
             textAlign = TextAlign.Center,
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+            // Long scores and large font scales shrink to fit the icing instead of losing digits.
+            autoSize = TextAutoSize.StepBased(minFontSize = MIN_HEART_TEXT, maxFontSize = style.fontSize),
         )
     }
 }

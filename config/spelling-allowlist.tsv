@@ -279,3 +279,21 @@ pt-BR	MORFOLOGIK_RULE_PT_BR	petanca	doodle_names[536]
 pt-BR	MORFOLOGIK_RULE_PT_BR	raclette	doodle_names[671]
 pt-BR	MORFOLOGIK_RULE_PT_BR	spätzle	doodle_names[598]
 pt-BR	MORFOLOGIK_RULE_PT_BR	torii	doodle_names[945]
+
+# Bavarian dialect asides of the village look: "Hoppala!", "Pfiat di" and "scho".
+en	MORFOLOGIK_RULE_EN_US	Hoppala	wrong_guess_title
+en	MORFOLOGIK_RULE_EN_US	Pfiat	dialog_leave_kicker
+en	MORFOLOGIK_RULE_EN_US	di	dialog_leave_kicker
+de	GERMAN_SPELLER_RULE	Hoppala	wrong_guess_title
+de	GERMAN_SPELLER_RULE	Pfiat	dialog_leave_kicker
+de	GERMAN_SPELLER_RULE	di	dialog_leave_kicker
+de	GERMAN_SPELLER_RULE	scho	dialog_leave_kicker
+es	MORFOLOGIK_RULE_ES	Hoppala	wrong_guess_title
+es	MORFOLOGIK_RULE_ES	Pfiat	dialog_leave_kicker
+fr	FR_SPELLING_RULE	Hoppala	wrong_guess_title
+fr	FR_SPELLING_RULE	Pfiat	dialog_leave_kicker
+fr	FR_SPELLING_RULE	di	dialog_leave_kicker
+sv	HUNSPELL_RULE	Hoppala	wrong_guess_title
+sv	HUNSPELL_RULE	Pfiat	dialog_leave_kicker
+pt-BR	MORFOLOGIK_RULE_PT_BR	Hoppala	wrong_guess_title
+pt-BR	MORFOLOGIK_RULE_PT_BR	Pfiat	dialog_leave_kicker

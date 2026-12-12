@@ -145,6 +145,8 @@ internal fun polygon(points: List<Offset>): Path =
 // Blue bands slanting across the white pole, so it reads as the painted spiral of a maypole.
 private fun DrawScope.drawSpiral(pole: Rect) {
     val stripe = pole.height * STRIPE_SHARE
+    // A collapsed pole has no stripe width to step by, and the loop below would never end.
+    if (stripe <= 0f || pole.width <= 0f) return
     val slant = pole.height * STRIPE_SLANT
     var x = pole.left - slant
     while (x < pole.right) {

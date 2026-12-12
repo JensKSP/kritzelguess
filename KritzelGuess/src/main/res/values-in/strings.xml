@@ -79,7 +79,7 @@ See LICENSE in the project root for the full license text.
     <string name="floating_points">+%1$d poin</string>
     <string name="auto_advance_countdown">Ronde berikutnya dalam %1$d dtk</string>
     <string name="cancel_auto_advance">Tetap di sini</string>
-    <string name="recognized_note">Sauber! Bagus gambarnya! Yuk, lanjut!</string>
+    <string name="recognized_note">Bagus gambarnya! Yuk, lanjut!</string>
     <string name="recognized_stamp">Sauber!</string>
     <string name="demo_result_note">Hasil demo • pengenalan disimulasikan.</string>
     <string name="zero_note">Kamu mendapat nol poin di ronde ini.</string>

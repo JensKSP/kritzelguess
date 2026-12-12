@@ -79,7 +79,7 @@ See LICENSE in the project root for the full license text.
     <string name="floating_points">+%1$d pts</string>
     <string name="auto_advance_countdown">Próxima rodada em %1$d s</string>
     <string name="cancel_auto_advance">Ficar aqui</string>
-    <string name="recognized_note">Sauber! Belo desenho! Vamos para o próximo?</string>
+    <string name="recognized_note">Belo desenho! Vamos para o próximo?</string>
     <string name="recognized_stamp">Sauber!</string>
     <string name="demo_result_note">Resultado da demonstração • reconhecimento simulado.</string>
     <string name="zero_note">Você não ganhou pontos nesta rodada.</string>

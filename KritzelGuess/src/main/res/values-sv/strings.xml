@@ -80,7 +80,7 @@ See LICENSE in the project root for the full license text.
     <string name="floating_points">+%1$d p</string>
     <string name="auto_advance_countdown">Nästa runda om %1$d s</string>
     <string name="cancel_auto_advance">Stanna här</string>
-    <string name="recognized_note">Sauber! Snyggt ritat. Vidare till nästa!</string>
+    <string name="recognized_note">Snyggt ritat. Vidare till nästa!</string>
     <string name="recognized_stamp">Sauber!</string>
     <string name="demo_result_note">Demoresultat • igenkänningen simulerades.</string>
     <string name="zero_note">Den här rundan ger noll poäng.</string>

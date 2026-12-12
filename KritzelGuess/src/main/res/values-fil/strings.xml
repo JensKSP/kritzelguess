@@ -80,7 +80,7 @@ See LICENSE in the project root for the full license text.
     <string name="floating_points">+%1$d pts</string>
     <string name="auto_advance_countdown">Susunod na round sa %1$d s</string>
     <string name="cancel_auto_advance">Dito muna</string>
-    <string name="recognized_note">Sauber! Ang galing! Tara sa susunod!</string>
+    <string name="recognized_note">Ang galing! Tara sa susunod!</string>
     <string name="recognized_stamp">Sauber!</string>
     <string name="demo_result_note">Demo na resulta • kunwari lang ang hula.</string>
     <string name="zero_note">Walang puntos sa round na ito.</string>
