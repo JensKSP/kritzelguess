@@ -7,6 +7,8 @@ package de.koehlerspeyer.games.kritzelguess.data
 
 import android.content.Context
 import androidx.core.content.edit
+import de.koehlerspeyer.games.kritzelguess.game.GameFormat
+import de.koehlerspeyer.games.kritzelguess.game.GameMode
 import de.koehlerspeyer.games.kritzelguess.game.PlayedRound
 import de.koehlerspeyer.games.kritzelguess.game.StatsOutcome
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MatchRounds
@@ -21,9 +23,8 @@ internal class MatchRoundsRepository(context: Context) : MatchRoundsStore {
     override fun load(): MatchRounds? = MatchRoundsCodec.decode(preferences.getString(ROUNDS_KEY, null).orEmpty())
 
     override fun save(rounds: MatchRounds?) {
-        preferences.edit {
-            if (rounds == null) remove(ROUNDS_KEY) else putString(ROUNDS_KEY, MatchRoundsCodec.encode(rounds))
-        }
+        val text = rounds?.let(MatchRoundsCodec::encode)
+        preferences.edit { if (text == null) remove(ROUNDS_KEY) else putString(ROUNDS_KEY, text) }
     }
 
     private companion object {
@@ -32,22 +33,32 @@ internal class MatchRoundsRepository(context: Context) : MatchRoundsStore {
 }
 
 /**
- * Plain-text form of [MatchRounds]: a version header, the match line `m finishedRounds isLast matchId`, then one line
- * `p number difficulty outcome elapsedMs timeLimitMs targetId` per round. Damaged round lines are skipped.
+ * Plain-text form of [MatchRounds]: a version header, the match line `m finishedRounds isLast format mode players
+ * matchId`, then one line `p number difficulty outcome elapsedMs timeLimitMs targetId` per round. IDs come from other
+ * devices, so a match ID that would break its line is not stored and such a round is left out. Damaged round lines are
+ * skipped.
  */
 internal object MatchRoundsCodec {
     private const val HEADER = "kritzelguess-nearby-rounds 1"
     private const val MATCH = "m"
     private const val ROUND = "p"
 
-    fun encode(rounds: MatchRounds): String = buildList {
-        add(HEADER)
-        add(line(MATCH, rounds.finishedRounds, if (rounds.isLastAfterFirstRound) 1 else 0, rounds.matchId))
-        rounds.played.forEach { (number, round) ->
-            with(round) { add(line(ROUND, number, difficulty, outcome, elapsedMs, timeLimitMs, targetId)) }
+    fun encode(rounds: MatchRounds): String? {
+        val roundLines =
+            rounds.played
+                .filterValues { it.targetId.isSingleLine }
+                .map { (number, round) ->
+                    with(round) { line(ROUND, number, difficulty, outcome, elapsedMs, timeLimitMs, targetId) }
+                }
+        val matchLine =
+            with(rounds) {
+                val lastFlag = if (isLastAfterFirstRound) 1 else 0
+                line(MATCH, finishedRounds, lastFlag, format, gameMode, playerCount, matchId)
+            }
+        return (listOf(HEADER, matchLine) + roundLines).joinToString(separator = "\n").takeIf {
+            rounds.matchId.isSingleLine
         }
     }
-        .joinToString(separator = "\n")
 
     fun decode(text: String): MatchRounds? {
         val lines = text.lines()
@@ -57,6 +68,9 @@ internal object MatchRoundsCodec {
             MatchRounds(
                 finishedRounds = reader.int(),
                 isLastAfterFirstRound = reader.int() == 1,
+                format = reader.enum(GameFormat.entries),
+                gameMode = reader.enum(GameMode.entries),
+                playerCount = reader.int(),
                 matchId = reader.rest(),
                 played =
                     lines

@@ -6,9 +6,12 @@
 package de.koehlerspeyer.games.kritzelguess.game.multiplayer
 
 import de.koehlerspeyer.games.kritzelguess.game.GameFormat
+import de.koehlerspeyer.games.kritzelguess.game.GameKey
 import de.koehlerspeyer.games.kritzelguess.game.GameMode
+import de.koehlerspeyer.games.kritzelguess.game.MemoryPlayerStatsStore
 import de.koehlerspeyer.games.kritzelguess.game.PlayMode
 import de.koehlerspeyer.games.kritzelguess.game.PlayedGame
+import de.koehlerspeyer.games.kritzelguess.game.PlayerStatsRecorder
 import de.koehlerspeyer.games.kritzelguess.game.StatsOutcome
 import de.koehlerspeyer.games.kritzelguess.game.isComeback
 import de.koehlerspeyer.games.kritzelguess.game.isSpeedSweep
@@ -17,6 +20,7 @@ import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -113,18 +117,55 @@ class MatchStatsObserverTest {
     }
 
     @Test
-    fun restartKeepsCollectedRounds() {
+    fun reopenedMatchKeepsRounds() {
         (1..5).forEach { observer.observe(guestSnapshot(rounds = it), selfId = "me") }
-        val restarted = MatchStatsObserver(store) { recorded += it }
+        val reopened = MatchStatsObserver(store) { recorded += it }
 
-        restarted.observe(guestSnapshot(rounds = 5), selfId = "me")
-        restarted.observe(null, selfId = null)
+        reopened.observe(guestSnapshot(rounds = 5), selfId = "me")
+        reopened.observe(null, selfId = null)
 
         val game = recorded.single()
         assertFalse(game.isFinished)
         assertEquals(5, game.rounds.size)
         assertTrue(game.isLastAfterFirstRound)
         assertNull(store.rounds)
+    }
+
+    @Test
+    fun restartRecordsAbandonedMatch() {
+        (1..5).forEach { observer.observe(guestSnapshot(rounds = it), selfId = "me") }
+        val statsStore = MemoryPlayerStatsStore()
+        val recorder = PlayerStatsRecorder(statsStore)
+
+        recordAbandonedMatch(store, recorder)
+        val restarted = MatchStatsObserver(store) { recorder.record(it) }
+        restarted.observe(guestSnapshot(rounds = 5), selfId = "me")
+        restarted.observe(null, selfId = null)
+
+        val stats = statsStore.stats
+        assertEquals(5, stats.rounds.values.sumOf { it.rounds })
+        assertEquals(
+            GameKey(PlayMode.NEARBY, GameFormat.POINTS_CHALLENGE, GameMode.MEDIUM),
+            stats.games.keys.single(),
+        )
+        assertEquals(1, stats.games.values.single().endedEarly)
+        assertNull(store.rounds)
+    }
+
+    @Test
+    fun unchangedSnapshotAddsNothing() {
+        val snapshot = guestSnapshot(rounds = 4)
+        val empty =
+            MatchRounds(
+                matchId = "m1",
+                format = GameFormat.POINTS_CHALLENGE,
+                gameMode = GameMode.MEDIUM,
+                playerCount = 2,
+            )
+        val collected = empty.with(snapshot, "me")
+
+        assertSame(collected, collected.with(snapshot, "me"))
+        assertEquals(listOf(2, 3, 4), collected.played.keys.sorted())
     }
 
     @Test

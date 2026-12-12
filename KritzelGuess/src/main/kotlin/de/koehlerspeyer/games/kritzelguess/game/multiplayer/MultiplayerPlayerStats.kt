@@ -6,6 +6,8 @@
 package de.koehlerspeyer.games.kritzelguess.game.multiplayer
 
 import androidx.lifecycle.viewModelScope
+import de.koehlerspeyer.games.kritzelguess.game.GameFormat
+import de.koehlerspeyer.games.kritzelguess.game.GameMode
 import de.koehlerspeyer.games.kritzelguess.game.PlayMode
 import de.koehlerspeyer.games.kritzelguess.game.PlayedGame
 import de.koehlerspeyer.games.kritzelguess.game.PlayedRound
@@ -41,10 +43,23 @@ internal interface MatchRoundsStore {
 /** One player's finished rounds of a nearby match by round number, collected until the match is recorded. */
 internal data class MatchRounds(
     val matchId: String,
+    val format: GameFormat,
+    val gameMode: GameMode,
+    val playerCount: Int,
     val played: Map<Int, PlayedRound> = emptyMap(),
     val finishedRounds: Int = 0,
     val isLastAfterFirstRound: Boolean = false,
 )
+
+/**
+ * A new app process has no live nearby match, so rounds that a closed app collected belong to a match that ended early.
+ * Recording them at startup keeps them in order before any newer game.
+ */
+internal fun recordAbandonedMatch(store: MatchRoundsStore, recorder: PlayerStatsRecorder) {
+    val abandoned = store.load() ?: return
+    store.save(null)
+    recorder.record(abandoned.playedGame(isFinished = false))
+}
 
 /**
  * Watches nearby matches. Each match counts once: as finished when its final outcome is committed, or as ended early
@@ -61,8 +76,7 @@ internal class MatchStatsObserver(private val store: MatchRoundsStore, private v
             recordOnce(previous, isFinished = false)
         }
         if (match == null || selfId == null || match.players.none { it.id == selfId }) return
-        val before =
-            current?.collected ?: store.load()?.takeIf { it.matchId == match.matchId } ?: MatchRounds(match.matchId)
+        val before = current?.collected ?: store.load()?.takeIf { it.matchId == match.matchId } ?: match.emptyRounds()
         val collected = before.with(match, selfId)
         if (collected != before && match.matchId != recordedMatchId) store.save(collected)
         val observed = ObservedMatch(match, selfId, collected).also { current = it }
@@ -73,40 +87,52 @@ internal class MatchStatsObserver(private val store: MatchRoundsStore, private v
         if (observed.match.matchId == recordedMatchId) return
         recordedMatchId = observed.match.matchId
         store.save(null)
-        record(observed.playedGame(isFinished))
+        val self = observed.selfId
+        record(
+            observed.collected.playedGame(
+                isFinished = isFinished,
+                score = observed.match.players.firstOrNull { it.id == self }?.totalPoints ?: 0,
+                rank = observed.match.standings.firstOrNull { it.playerId == self }?.rank,
+            ),
+        )
     }
 }
 
 private data class ObservedMatch(val match: MultiplayerMatchState, val selfId: String, val collected: MatchRounds)
 
-/** Adds the finished rounds of a snapshot. Guests receive only the latest rounds of the history, so they add up. */
-internal fun MatchRounds.with(match: MultiplayerMatchState, selfId: String): MatchRounds =
-    match.history
-        .filter { it.isFinalized }
-        .fold(this) { collected, round ->
-            val own = round.results.firstOrNull { it.playerId == selfId }
-            collected.copy(
-                played =
-                    if (own == null) collected.played else collected.played + (round.number to round.playedRound(own)),
-                finishedRounds = maxOf(a = collected.finishedRounds, b = round.number),
-                isLastAfterFirstRound =
-                    if (round.number == 1) round.isStrictlyLast(selfId) else collected.isLastAfterFirstRound,
-            )
-        }
+private fun MultiplayerMatchState.emptyRounds() =
+    MatchRounds(matchId = matchId, format = settings.format, gameMode = settings.mode, playerCount = players.size)
 
-private fun ObservedMatch.playedGame(isFinished: Boolean) =
+/**
+ * Adds the rounds of a snapshot that finished after the collected ones. Guests receive only the latest rounds of the
+ * history, so they add up over the snapshots.
+ */
+internal fun MatchRounds.with(match: MultiplayerMatchState, selfId: String): MatchRounds {
+    val added = match.history.filter { it.isFinalized && it.number > finishedRounds }
+    if (added.isEmpty()) return this
+    val own = added.mapNotNull { round ->
+        round.results.firstOrNull { it.playerId == selfId }?.let { round.number to round.playedRound(it) }
+    }
+    return copy(
+        played = played + own,
+        finishedRounds = added.maxOf { it.number },
+        isLastAfterFirstRound = added.firstOrNull { it.number == 1 }?.isStrictlyLast(selfId) ?: isLastAfterFirstRound,
+    )
+}
+
+internal fun MatchRounds.playedGame(isFinished: Boolean, score: Int = 0, rank: Int? = null) =
     PlayedGame(
-        key = "match:${match.matchId}",
+        key = "match:$matchId",
         mode = PlayMode.NEARBY,
-        format = match.settings.format,
-        gameMode = match.settings.mode,
-        rounds = collected.played.toSortedMap().values.toList(),
+        format = format,
+        gameMode = gameMode,
+        rounds = played.toSortedMap().values.toList(),
         isFinished = isFinished,
-        score = match.players.firstOrNull { it.id == selfId }?.totalPoints ?: 0,
-        playerCount = match.players.size,
-        matchRounds = collected.finishedRounds,
-        rank = match.standings.firstOrNull { it.playerId == selfId }?.rank,
-        isLastAfterFirstRound = collected.isLastAfterFirstRound,
+        score = score,
+        playerCount = playerCount,
+        matchRounds = finishedRounds,
+        rank = rank,
+        isLastAfterFirstRound = isLastAfterFirstRound,
     )
 
 private fun MultiplayerRound.isStrictlyLast(playerId: String): Boolean {

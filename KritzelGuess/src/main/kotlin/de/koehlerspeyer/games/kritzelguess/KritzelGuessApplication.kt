@@ -8,11 +8,23 @@ package de.koehlerspeyer.games.kritzelguess
 import android.app.Application
 import android.content.Context
 import android.system.Os
+import de.koehlerspeyer.games.kritzelguess.data.MatchRoundsRepository
+import de.koehlerspeyer.games.kritzelguess.data.PlayerStatsRepository
+import de.koehlerspeyer.games.kritzelguess.game.PlayerStatsRecorder
+import de.koehlerspeyer.games.kritzelguess.game.multiplayer.recordAbandonedMatch
 
-/** Disable inference telemetry before providers or Activities can initialize ONNX Runtime. */
+/**
+ * Disables inference telemetry before providers or Activities can initialize ONNX Runtime, and records a nearby match
+ * that a closed app left unfinished.
+ */
 class KritzelGuessApplication : Application() {
     override fun attachBaseContext(base: Context) {
         Os.setenv("ORT_DISABLE_TELEMETRY", "1", true)
         super.attachBaseContext(base)
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        recordAbandonedMatch(MatchRoundsRepository(this), PlayerStatsRecorder(PlayerStatsRepository(this)))
     }
 }

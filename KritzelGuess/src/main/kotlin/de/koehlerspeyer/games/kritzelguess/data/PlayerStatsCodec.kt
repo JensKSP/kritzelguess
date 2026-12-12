@@ -34,9 +34,6 @@ internal object PlayerStatsCodec {
     private const val UNSEEN = "u"
     private const val KEY = "k"
 
-    private val String.isSingleLine: Boolean
-        get() = isNotEmpty() && none { it == '\n' || it == '\r' }
-
     fun encode(stats: PlayerStats): String = buildList {
         add(HEADER)
         stats.rounds.forEach { (key, tally) -> add(roundLine(key, tally)) }
@@ -117,6 +114,10 @@ internal object PlayerStatsCodec {
 }
 
 private const val NONE = "-"
+
+/** Text that fits one line of a line-based store. */
+internal val String.isSingleLine: Boolean
+    get() = isNotEmpty() && none { it == '\n' || it == '\r' }
 
 private fun FieldReader.roundKey() = RoundKey(enum(PlayMode.entries), enum(GameFormat.entries), difficulty())
 

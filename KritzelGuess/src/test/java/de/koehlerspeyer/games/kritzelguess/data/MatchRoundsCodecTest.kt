@@ -5,6 +5,8 @@
  */
 package de.koehlerspeyer.games.kritzelguess.data
 
+import de.koehlerspeyer.games.kritzelguess.game.GameFormat
+import de.koehlerspeyer.games.kritzelguess.game.GameMode
 import de.koehlerspeyer.games.kritzelguess.game.StatsOutcome
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MatchRounds
 import de.koehlerspeyer.games.kritzelguess.game.playedRound
@@ -17,6 +19,9 @@ class MatchRoundsCodecTest {
     private val rounds =
         MatchRounds(
             matchId = "match one",
+            format = GameFormat.ALL_YOU_CAN_DRAW,
+            gameMode = GameMode.DIFFICULT,
+            playerCount = 3,
             played =
                 mapOf(
                     1 to playedRound(target = "3d_printer", difficulty = DrawingDifficulty.HARD, elapsedMs = 6_500),
@@ -28,20 +33,28 @@ class MatchRoundsCodecTest {
 
     @Test
     fun roundTripKeepsEverything() {
-        assertEquals(rounds, MatchRoundsCodec.decode(MatchRoundsCodec.encode(rounds)))
+        assertEquals(rounds, MatchRoundsCodec.decode(checkNotNull(MatchRoundsCodec.encode(rounds))))
     }
 
     @Test
     fun damagedRoundIsSkipped() {
-        val text = MatchRoundsCodec.encode(rounds) + "\np 2 EASY RECOGNIZED soon 60000 kite\np 3 EASY"
+        val text = checkNotNull(MatchRoundsCodec.encode(rounds)) + "\np 2 EASY RECOGNIZED soon 60000 kite\np 3 EASY"
 
         assertEquals(rounds, MatchRoundsCodec.decode(text))
     }
 
     @Test
+    fun multiLineIdsAreNotStored() {
+        val broken = rounds.copy(played = rounds.played + (2 to playedRound(target = "kite\np 9 EASY")))
+
+        assertEquals(rounds, MatchRoundsCodec.decode(checkNotNull(MatchRoundsCodec.encode(broken))))
+        assertNull(MatchRoundsCodec.encode(rounds.copy(matchId = "match\r\nk 1")))
+    }
+
+    @Test
     fun foreignTextGivesNothing() {
         assertNull(MatchRoundsCodec.decode(""))
-        assertNull(MatchRoundsCodec.decode("kritzelguess-nearby-rounds 1\nm five 0 match"))
-        assertNull(MatchRoundsCodec.decode("kritzelguess-player-stats 1\nm 5 0 match"))
+        assertNull(MatchRoundsCodec.decode("kritzelguess-nearby-rounds 1\nm five 0 POINTS_CHALLENGE EASY 2 match"))
+        assertNull(MatchRoundsCodec.decode("kritzelguess-player-stats 1\nm 5 0 POINTS_CHALLENGE EASY 2 match"))
     }
 }
