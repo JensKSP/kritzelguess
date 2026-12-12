@@ -26,11 +26,13 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.espresso.Espresso.closeSoftKeyboard
 import androidx.test.platform.app.InstrumentationRegistry
+import de.koehlerspeyer.games.kritzelguess.data.PlayerProfile
 import de.koehlerspeyer.games.kritzelguess.data.PlayerRepository
 import de.koehlerspeyer.games.kritzelguess.game.GamePhase
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
 import de.koehlerspeyer.games.kritzelguess.game.MAX_PLAYERS
 import de.koehlerspeyer.games.kritzelguess.game.PlayerSetup
+import de.koehlerspeyer.games.kritzelguess.multiplayer.PlayerSymbol
 import de.koehlerspeyer.games.kritzelguess.ui.symbolLabel
 import java.io.File
 import org.json.JSONArray
@@ -73,7 +75,7 @@ class StoreScreenshotCaptureTest {
         compose.activity.useTestAgeChecker(game)
         compose.waitUntil(LOAD_TIMEOUT_MS) { !game.state.value.isLoading }
         assertFalse(game.state.value.isDemo)
-        if (sketch != null) prepareProfile(sketch.scene)
+        if (sketch != null) prepareProfile(sketch.scene) else nameDefaultProfile()
         capture("01-home")
         preparePlayers(sketch?.scene)
         val target = if (sketch == null) captureDrawingRound(game) else captureSketch(game, sketch)
@@ -113,6 +115,18 @@ class StoreScreenshotCaptureTest {
         click("profile_save")
     }
 
+    // Without a scene, Player 1 keeps the screenshot language's default name, like a player who never changed it.
+    private fun nameDefaultProfile() {
+        val name = compose.activity.getString(R.string.player_number, 1)
+        compose.runOnIdle { PlayerRepository(compose.activity).saveProfile(PlayerProfile(name, PlayerSymbol.HAT)) }
+        compose.waitUntil(LOAD_TIMEOUT_MS) {
+            compose
+                .onAllNodes(hasTestTag("profile_button") and hasText(name, substring = true))
+                .fetchSemanticsNodes()
+                .isNotEmpty()
+        }
+    }
+
     private fun preparePlayers(scene: CaptureScene?) {
         click("play", scroll = true)
         click("player_count_4")
@@ -132,23 +146,17 @@ class StoreScreenshotCaptureTest {
         text(R.string.all_you_can_draw)
         capture("05-all-you-can-draw")
         click("play_together", scroll = true)
-        // The lobby opens under the artist's profile. Without a scene the profile has no name, which only tests can
-        // reach, so only the lobby itself is awaited. The pill's text is its own node below the tagged surface.
-        val lobbyName =
-            if (scene == null) {
-                hasTestTag("multiplayer_lobby_name")
-            } else {
-                hasTestTag("multiplayer_lobby_name") and hasAnyDescendant(hasText(scene.artist, substring = true))
-            }
+        // The lobby opens under the profile set up before Home. The pill's text is its own node below the tagged
+        // surface.
+        val host = scene?.artist ?: compose.activity.getString(R.string.player_number, 1)
+        val lobbyName = hasTestTag("multiplayer_lobby_name") and hasAnyDescendant(hasText(host, substring = true))
         compose.waitUntil(LOAD_TIMEOUT_MS) { compose.onAllNodes(lobbyName).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("multiplayer_profile").performScrollTo()
-        if (scene != null) {
-            // The artist's saved symbol, not the default hat, must reach the lobby the screenshot shows.
-            val symbol = compose.activity.getString(symbolLabel(scene.symbol))
-            compose
-                .onNode(hasText(symbol) and hasAnyAncestor(hasTestTag("multiplayer_profile")), useUnmergedTree = true)
-                .assertExists()
-        }
+        // The profile's saved symbol must reach the lobby the screenshot shows.
+        val symbol = compose.activity.getString(symbolLabel(scene?.symbol ?: PlayerSymbol.HAT))
+        compose
+            .onNode(hasText(symbol) and hasAnyAncestor(hasTestTag("multiplayer_profile")), useUnmergedTree = true)
+            .assertExists()
         capture("06-nearby-lobby")
         click("multiplayer_help")
         compose.onNodeWithTag("multiplayer_help_dialog").assertExists()

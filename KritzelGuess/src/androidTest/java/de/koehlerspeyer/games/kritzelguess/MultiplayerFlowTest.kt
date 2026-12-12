@@ -173,7 +173,8 @@ class MultiplayerFlowTest {
         firstGuest.performTextInput("!")
         compose.onNodeWithTag("confirm_players").performClick()
         compose.runOnIdle {
-            assertEquals(listOf("Player 1", "Cleo!", "Ben"), viewModel().state.value.players)
+            val playerOne = compose.activity.getString(R.string.player_number, 1)
+            assertEquals(listOf(playerOne, "Cleo!", "Ben"), viewModel().state.value.players)
             assertEquals(listOf("Cleo!", "Ben"), PlayerRepository(compose.activity).load().guests.take(2))
         }
     }
