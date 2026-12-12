@@ -12,6 +12,7 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -28,6 +29,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
@@ -48,7 +52,7 @@ private const val COLOR_MS = 250
 /**
  * The round's clock: a mustard sticker in both themes, because it is the one thing to find at a glance. In the last
  * seconds it turns red and pulses with each tick. With animations turned off in the system settings it turns red
- * without moving. Screen readers then also hear that time is almost up.
+ * without moving. Screen readers then also hear that time is almost up, once, wherever the player's focus is.
  */
 @Composable
 internal fun RoundClock(state: GameState, modifier: Modifier = Modifier) {
@@ -81,12 +85,27 @@ internal fun RoundClock(state: GameState, modifier: Modifier = Modifier) {
         shape = RoundedCornerShape(14.dp),
         border = BorderStroke(2.dp, Ink),
     ) {
+        ClockDigitsWithWarning(time = timeText(state.roundTimeLeftMs), warning = runningOut.takeIf { isFinal })
+    }
+}
+
+@Composable
+private fun ClockDigitsWithWarning(time: String, warning: String?) {
+    Box {
+        // The warning is a live region of its own: the digits change every second, and a live region there would
+        // speak each one. It lies behind the digits, so touching the clock still reads the time.
+        Box(
+            Modifier.matchParentSize().testTag("timer_warning").semantics {
+                liveRegion = LiveRegionMode.Polite
+                if (warning != null) contentDescription = warning
+            },
+        )
         // A fixed minimum width keeps the prompt from shifting as the digits count down.
         Text(
-            text = timeText(state.roundTimeLeftMs),
+            text = time,
             modifier =
                 Modifier.widthIn(min = 96.dp).padding(12.dp).testTag("timer").semantics {
-                    if (isFinal) stateDescription = runningOut
+                    if (warning != null) stateDescription = warning
                 },
             style = MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum"),
             textAlign = TextAlign.Center,

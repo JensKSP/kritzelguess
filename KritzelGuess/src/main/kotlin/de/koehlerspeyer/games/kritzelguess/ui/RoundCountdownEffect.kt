@@ -15,6 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.lifecycle.Lifecycle
@@ -60,6 +61,11 @@ internal fun RoundCountdownEffect(
 private suspend fun waitUntilElapsed(timeMs: Long) =
     withContext(Dispatchers.Main) { delay(timeMs - SystemClock.elapsedRealtime()) }
 
+// The game state that changed while the app was away, such as a local round held on leaving, reaches the composition
+// with the first frame back in front, and a changed deadline restarts the ticks there. Until the frame after it, this
+// effect's deadline may be stale.
+private suspend fun awaitFreshState() = repeat(times = 2) { withFrameNanos {} }
+
 /**
  * Calls [onTick] at each tick toward [deadlineMs] while the app is in front. Compose stops recomposing in the
  * background, so the ticks follow the lifecycle directly rather than a recomposed deadline. A new deadline, as after a
@@ -74,6 +80,7 @@ internal fun CountdownTicksEffect(deadlineMs: Long?, roundKey: Any, onTick: (Cou
     LaunchedEffect(key1 = deadlineMs, key2 = roundKey, key3 = lifecycle) {
         if (deadlineMs != null) {
             lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                awaitFreshState()
                 var tick = nextTick(deadlineMs, SystemClock.elapsedRealtime(), lastSecondsLeft)
                 while (tick != null) {
                     waitUntilElapsed(tick.atMs)

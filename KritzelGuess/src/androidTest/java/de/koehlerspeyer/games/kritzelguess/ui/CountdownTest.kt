@@ -14,9 +14,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.lifecycle.ViewModelStore
@@ -118,11 +120,19 @@ class CountdownTest {
             )
         compose.setContent { RoundClock(state) }
         val description = SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, runningOut)
-        compose.onNodeWithTag("timer").assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.StateDescription))
+        val noDescription = SemanticsMatcher.keyNotDefined(SemanticsProperties.StateDescription)
+        val silent = SemanticsMatcher.keyNotDefined(SemanticsProperties.ContentDescription)
+        // The warning is announced from its own polite live region, which only changes when the last seconds begin.
+        val warning = compose.onNodeWithTag("timer_warning")
+        warning.assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
+        compose.onNodeWithTag("timer").assert(noDescription)
+        warning.assert(silent)
         state = state.copy(roundTimeLeftMs = 3_000)
         compose.onNodeWithTag("timer").assert(description)
+        warning.assert(hasContentDescription(runningOut))
         state = state.copy(phase = GamePhase.Recognized)
-        compose.onNodeWithTag("timer").assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.StateDescription))
+        compose.onNodeWithTag("timer").assert(noDescription)
+        warning.assert(silent)
     }
 
     private fun drawing(startedAt: Long, accumulated: Long) =
