@@ -6,11 +6,13 @@
 package de.koehlerspeyer.games.kritzelguess.ui
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.unit.dp
 
 /**
  * Measure the existing tools, then replace them in place: success takes no more drawing space than the tools did. Only
@@ -23,7 +25,13 @@ internal fun StableDrawingControls(result: (@Composable () -> Unit)?, controls: 
         contents =
             listOf(
                 controls,
-                { if (result != null) Box(Modifier.verticalScroll(rememberScrollState())) { result() } },
+                {
+                    if (result != null) {
+                        // A scroll container clips at its content's edge, so the content keeps room for the comic
+                        // shadow under the Next button.
+                        Box(Modifier.verticalScroll(rememberScrollState()).padding(bottom = ShadowRoom)) { result() }
+                    }
+                },
             ),
     ) { (toolSlot, resultSlot), constraints ->
         val tools = toolSlot.map { it.measure(constraints) }
@@ -38,3 +46,6 @@ internal fun StableDrawingControls(result: (@Composable () -> Unit)?, controls: 
         }
     }
 }
+
+// The default offset of comicShadow.
+private val ShadowRoom = 4.dp
