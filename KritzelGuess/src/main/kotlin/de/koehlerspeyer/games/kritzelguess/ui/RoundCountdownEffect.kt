@@ -82,7 +82,7 @@ internal fun CountdownTicksEffect(deadlineMs: Long?, roundKey: String, onTick: (
         if (deadlineMs != null) {
             lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 awaitFreshState()
-                var tick = nextTick(deadlineMs, SystemClock.elapsedRealtime(), played.secondsLeftIn(roundKey))
+                var tick = firstTick(deadlineMs, SystemClock.elapsedRealtime(), played.secondsLeftIn(roundKey))
                 while (tick != null) {
                     waitUntilElapsed(tick.atMs)
                     // The tick waits for its frame: a pause, skip or recognition just before it is composed first and

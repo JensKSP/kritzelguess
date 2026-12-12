@@ -8,9 +8,8 @@ package de.koehlerspeyer.games.kritzelguess.ui
 import de.koehlerspeyer.games.kritzelguess.game.AppRoute
 import de.koehlerspeyer.games.kritzelguess.game.GamePhase
 import de.koehlerspeyer.games.kritzelguess.game.GameState
-import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerMatchPhase
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerMatchState
-import de.koehlerspeyer.games.kritzelguess.game.multiplayer.localStartAtMs
+import de.koehlerspeyer.games.kritzelguess.game.multiplayer.localDeadlineAtMs
 
 /** The gameplay loop plays faster for the last this many milliseconds of its round. */
 internal const val MUSIC_RUSH_MS = 10_000L
@@ -82,20 +81,8 @@ internal fun ownDeadlineMs(state: GameState): Long? {
 }
 
 /** The shared round's deadline on this device's clock while the match draws; a shared pause stops it. */
-internal fun sharedDeadlineMs(match: MultiplayerMatchState, clockOffsetMs: Long): Long? {
-    val round = match.round ?: return null
-    val isRunning =
-        match.phase == MultiplayerMatchPhase.DRAWING &&
-            !match.isPaused &&
-            !round.isFinalized &&
-            round.startsAtMs != null
-    return if (isRunning) {
-        round.localStartAtMs(accumulatedPauseMs = match.accumulatedPauseMs, clockOffsetMs = clockOffsetMs) +
-            round.durationMs
-    } else {
-        null
-    }
-}
+internal fun sharedDeadlineMs(match: MultiplayerMatchState, clockOffsetMs: Long): Long? =
+    match.localDeadlineAtMs(clockOffsetMs)
 
 /**
  * The next tick toward [deadlineMs] after the one for [lastSecondsLeft], or null when none is left. A tick already
@@ -108,6 +95,18 @@ internal fun nextTick(deadlineMs: Long, nowMs: Long, lastSecondsLeft: Int? = nul
         .map { seconds -> CountdownTick(secondsLeft = seconds, atMs = deadlineMs - seconds * MILLIS_PER_SECOND) }
         .firstOrNull { tick -> tick.isDue(nowMs) }
 }
+
+/**
+ * The first tick toward [deadlineMs] when the countdown starts or starts again. Without a tick saved for the round, as
+ * after a restore from the local checkpoint alone, a tick whose time has passed counts as played: nothing tells whether
+ * it sounded before the app closed.
+ */
+internal fun firstTick(deadlineMs: Long, nowMs: Long, lastSecondsLeft: Int?): CountdownTick? =
+    if (lastSecondsLeft == null) {
+        nextTick(deadlineMs, nowMs + TICK_LATE_MS)
+    } else {
+        nextTick(deadlineMs, nowMs, lastSecondsLeft)
+    }
 
 /** Whether [this] tick may still sound at [nowMs]: a stalled main thread or the background can make it too late. */
 internal fun CountdownTick.isDue(nowMs: Long): Boolean = atMs >= nowMs - TICK_LATE_MS

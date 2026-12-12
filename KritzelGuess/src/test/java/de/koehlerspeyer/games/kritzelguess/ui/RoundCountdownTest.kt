@@ -61,6 +61,10 @@ class RoundCountdownTest {
         val five = checkNotNull(nextTick(deadline, nowMs = deadline - 5_200))
         assertTrue(five.isDue(nowMs = five.atMs + TICK_LATE_MS))
         assertFalse(five.isDue(nowMs = five.atMs + 1_100))
+        // Restored from the checkpoint alone 50 ms after the four-second tick, the countdown goes on with three.
+        assertEquals(3, firstTick(deadline, nowMs = deadline - 3_950, lastSecondsLeft = null)?.secondsLeft)
+        assertEquals(4, firstTick(deadline, nowMs = deadline - 3_950, lastSecondsLeft = 5)?.secondsLeft)
+        assertEquals(5, firstTick(deadline, nowMs = deadline - 7_000, lastSecondsLeft = null)?.secondsLeft)
     }
 
     @Test

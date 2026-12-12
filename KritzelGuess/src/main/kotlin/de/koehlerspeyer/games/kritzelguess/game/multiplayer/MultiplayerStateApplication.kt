@@ -22,7 +22,7 @@ internal fun MultiplayerViewModel.applyMatch(incoming: MultiplayerMatchState) {
         if (match.isPaused || requiresConnectionPause(match)) {
             game.pauseNetworkRound()
         } else {
-            game.resumeNetworkRound()
+            game.resumeNetworkRound(sharedDeadlineMs = match.localDeadlineAtMs(state.value.clockOffsetMs))
         }
         acknowledgeSchedule(match)
     }

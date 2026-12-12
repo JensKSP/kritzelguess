@@ -94,6 +94,54 @@ class NetworkRoundViewModelTest {
     }
 
     @Test
+    fun resumeFollowsSharedPause() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        Dispatchers.setMain(dispatcher)
+        val store = ViewModelStore()
+        try {
+            val vm = createNetworkGame(dispatcher) {}
+            store.put("game", vm)
+            runCurrent()
+            vm.setResumed(true)
+            prepareSharedRound(vm)
+            vm.startNetworkRound(3_000)
+            runCurrent()
+            assertTrue(vm.startNetworkRound(3_000))
+            advanceTimeBy(3_100)
+            runCurrent()
+            assertEquals(GamePhase.Drawing, vm.state.value.phase)
+            // The resume arrives a second late: the host paused for 3 s and this device for 4 s. The round still ends
+            // at the shared deadline, 36 s on this device's clock, rather than a second after it.
+            vm.pauseNetworkRound()
+            advanceTimeBy(4_000)
+            vm.resumeNetworkRound(sharedDeadlineMs = 36_000)
+            advanceTimeBy(1_000)
+            runCurrent()
+            // Now the pause arrives a second late: the host paused for 3 s and this device for 2 s. The round's clock
+            // holds for that second after the resume, and the round ends at the new shared deadline.
+            vm.pauseNetworkRound()
+            val elapsed = vm.state.value.elapsedMilliseconds
+            advanceTimeBy(2_000)
+            vm.resumeNetworkRound(sharedDeadlineMs = 39_000)
+            advanceTimeBy(500)
+            runCurrent()
+            assertEquals(elapsed, vm.state.value.elapsedMilliseconds)
+            advanceTimeBy(28_300)
+            runCurrent()
+            assertEquals(GamePhase.Drawing, vm.state.value.phase)
+            advanceTimeBy(100)
+            runCurrent()
+            assertEquals(GamePhase.TurnFailed, vm.state.value.phase)
+            // The drawing's replay still lasts the round, and its clock never ran backward.
+            assertEquals(30_000L, vm.document.recordedReplay()?.durationMs)
+        } finally {
+            store.clear()
+            runCurrent()
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
     fun lateScheduleIncludesPause() = runTest {
         val dispatcher = StandardTestDispatcher(testScheduler)
         Dispatchers.setMain(dispatcher)

@@ -106,18 +106,36 @@ internal class NetworkRoundBridge(
         }
     }
 
-    fun resume() {
+    /**
+     * Ends a pause. With [sharedDeadlineMs], the shared round's deadline on this device's clock, a drawing round counts
+     * the host's pause rather than the pause measured here, which ends when the resume message arrives. Its time left,
+     * its last seconds and its end then follow the shared countdown that every device ticks to. A longer shared pause
+     * holds the round's clock for a moment after the resume.
+     */
+    fun resume(sharedDeadlineMs: Long? = null) {
         val pausedAt = pausedAtMs ?: return
         val now = clock.nowMs()
-        val duration = (now - pausedAt).coerceAtLeast(0)
-        scheduledStart = scheduledStart?.plus(duration)
+        val measured = (now - pausedAt).coerceAtLeast(0)
+        val duration = sharedPauseMs(pausedAt, sharedDeadlineMs) ?: measured
+        scheduledStart = scheduledStart?.plus(measured)
         if (recordingStartedAtMs != null) {
-            recordingPauseMs += duration
+            // The recording's clock never runs backward, so it counts at most the pause measured here.
+            recordingPauseMs += minOf(a = duration, b = measured)
         }
         pausedAtMs = null
         isPaused = false
-        callbacks.accept(reducer.resume(state.value, now))
+        callbacks.accept(reducer.resume(state.value, pausedAt + duration))
         callbacks.synchronize()
+    }
+
+    // The pause after which this device's drawing round ends at the shared deadline. A late resume message makes it
+    // shorter than the pause measured here; a late pause message makes it longer.
+    private fun sharedPauseMs(pausedAt: Long, sharedDeadlineMs: Long?): Long? {
+        val current = state.value
+        val isPausedDrawing = current.phase == GamePhase.Drawing && current.isPaused
+        if (sharedDeadlineMs == null || !isPausedDrawing) return null
+        val leftAtPause = current.roundDurationMs - current.accumulatedMs
+        return (sharedDeadlineMs - leftAtPause - pausedAt).coerceAtLeast(0)
     }
 
     fun activeClockMs(): Long = (pausedAtMs ?: clock.nowMs()) - recordingPauseMs
