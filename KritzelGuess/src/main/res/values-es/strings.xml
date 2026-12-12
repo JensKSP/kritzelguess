@@ -100,7 +100,7 @@ See LICENSE in the project root for the full license text.
     <string name="result_caption">RONDA TERMINADA</string>
     <string name="summary_caption">PARTIDA TERMINADA</string>
     <string name="options">Opciones</string>
-    <string name="music">Sonido</string>
+    <string name="music">Música</string>
     <string name="game_mode_setting">Dificultad</string>
     <string name="points_challenge">Reto de puntos</string>
     <string name="streak_rules">Juega en solitario. Cada acierto vale un punto. La racha termina si se agota el tiempo o saltas un dibujo.</string>

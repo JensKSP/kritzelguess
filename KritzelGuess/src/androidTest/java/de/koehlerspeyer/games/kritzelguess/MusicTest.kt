@@ -28,6 +28,7 @@ import de.koehlerspeyer.games.kritzelguess.game.RoundResult
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerMatchPhase
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerMatchState
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerSettings
+import de.koehlerspeyer.games.kritzelguess.ui.AudioFocusOwner
 import de.koehlerspeyer.games.kritzelguess.ui.GameMusicController
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -175,7 +176,7 @@ class MusicTest {
     }
 
     @Test
-    fun mutedResultDoesNotReplay() {
+    fun mutedMusicKeepsGuestCue() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         compose.runOnIdle {
             GameMusicController(context).use { music ->
@@ -195,9 +196,9 @@ class MusicTest {
                         roundResults = listOf(failure),
                     )
                 music.update(state = failed, enabled = false, isLoopAllowed = false)
+                assertEquals(R.raw.round_failure, music.currentCueResource)
                 music.update(state = failed, enabled = true, isLoopAllowed = false)
-                assertNull(music.currentCueResource)
-                assertEquals(0L, music.cueStartCount)
+                assertEquals(1L, music.cueStartCount)
             }
         }
     }
@@ -207,14 +208,59 @@ class MusicTest {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         compose.runOnIdle {
             GameMusicController(context).use { music ->
-                music.announceConnectionDefeat(key = "match", enabled = true)
+                music.announceConnectionDefeat(key = "match")
                 assertEquals(R.raw.round_failure, music.currentCueResource)
-                music.announceConnectionDefeat(key = "match", enabled = true)
+                music.announceConnectionDefeat(key = "match")
                 assertEquals(1L, music.cueStartCount)
-                music.announceConnectionDefeat(key = "muted-match", enabled = false)
-                music.announceConnectionDefeat(key = "muted-match", enabled = true)
-                assertEquals(1L, music.cueStartCount)
+                music.announceConnectionDefeat(key = "next-match")
+                assertEquals(2L, music.cueStartCount)
             }
+        }
+    }
+
+    @Test
+    fun musicSettingMutesOnlyLoops() {
+        compose.runOnIdle {
+            var focusRequests = 0
+            val focus =
+                object : AudioFocusOwner {
+                    override val isPaused = false
+
+                    override fun acquire(): Boolean {
+                        focusRequests++
+                        return true
+                    }
+
+                    override fun end() = Unit
+
+                    override fun beginForeground() = Unit
+                }
+            GameMusicController(compose.activity) { focus }
+                .use { music ->
+                    val drawing = GameState(route = AppRoute.Game, phase = GamePhase.Drawing, isPaused = false)
+                    music.update(state = drawing, enabled = false)
+                    assertNull(music.currentLoopResource)
+                    music.wrongGuess()
+                    assertEquals(1L, music.wrongGuessStartCount)
+                    val success =
+                        RoundResult(
+                            target = "cat",
+                            elapsedMilliseconds = 3000,
+                            points = 900,
+                            outcome = RoundOutcome.RECOGNIZED,
+                        )
+                    val recognized = drawing.copy(phase = GamePhase.Recognized, roundResults = listOf(success))
+                    music.update(state = recognized, enabled = false)
+                    assertEquals(R.raw.round_success, music.currentCueResource)
+                    music.announceConnectionDefeat(key = "match")
+                    assertEquals(R.raw.round_failure, music.currentCueResource)
+                    assertEquals(2L, music.cueStartCount)
+                    // Game sounds leave other apps' music playing.
+                    assertEquals(0, focusRequests)
+                    music.setForeground(false)
+                    music.wrongGuess()
+                    assertEquals(1L, music.wrongGuessStartCount)
+                }
         }
     }
 

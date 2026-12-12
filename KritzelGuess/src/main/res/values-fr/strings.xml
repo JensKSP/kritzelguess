@@ -100,7 +100,7 @@ See LICENSE in the project root for the full license text.
     <string name="result_caption">MANCHE TERMINÉE</string>
     <string name="summary_caption">PARTIE TERMINÉE</string>
     <string name="options">Options</string>
-    <string name="music">Son</string>
+    <string name="music">Musique</string>
     <string name="game_mode_setting">Difficulté</string>
     <string name="points_challenge">Défi de points</string>
     <string name="streak_rules">Joue en solo. Chaque bonne réponse rapporte un point. La série prend fin si le temps est écoulé ou si tu passes un dessin.</string>

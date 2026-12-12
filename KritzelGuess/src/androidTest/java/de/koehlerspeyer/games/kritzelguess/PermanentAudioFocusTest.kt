@@ -75,7 +75,7 @@ class PermanentAudioFocusTest {
                 assertEquals(AudioManager.AUDIOFOCUS_REQUEST_GRANTED, manager.requestAudioFocus(interruption))
             }
             compose.waitUntil(5_000) { music?.currentLoopResource == null }
-            // Let the real 140 ms beep cleanup run after the platform focus-loss callback.
+            // Let a 140 ms beep from before the loss finish; it must not reclaim focus.
             if (isBeepPending) compose.waitUntil(5_000) { SystemClock.elapsedRealtime() >= cleanupAfter }
             compose.runOnIdle {
                 val controller = requireNotNull(music)
@@ -84,7 +84,9 @@ class PermanentAudioFocusTest {
                 controller.setForeground(true) // A repeated foreground notification must not reset the loss.
                 controller.update(GameState(isPaused = false), enabled = true)
                 assertNull(controller.currentLoopResource)
+                // Game sounds still play over the other app's music, without taking focus back.
                 controller.wrongGuess()
+                assertEquals(if (isBeepPending) 2L else 1L, controller.wrongGuessStartCount)
                 controller.update(GameState(isPaused = false), enabled = true)
                 assertNull(controller.currentLoopResource)
                 controller.setForeground(false)

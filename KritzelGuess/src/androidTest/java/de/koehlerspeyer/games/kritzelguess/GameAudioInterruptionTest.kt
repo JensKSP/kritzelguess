@@ -86,8 +86,9 @@ class GameAudioInterruptionTest {
                             outcome = RoundOutcome.RECOGNIZED,
                         )
                     music.update(drawing.copy(phase = GamePhase.Recognized, roundResults = listOf(result)), true)
-                    music.announceConnectionDefeat("background-loss", true)
+                    music.announceConnectionDefeat("background-loss")
                     music.wrongGuess()
+                    assertEquals(0L, music.wrongGuessStartCount)
                     assertNull(music.currentCueResource)
                     assertEquals(0L, music.cueStartCount)
                     music.setForeground(true)
@@ -126,15 +127,18 @@ class GameAudioInterruptionTest {
                 assertEquals(AudioManager.AUDIOFOCUS_REQUEST_GRANTED, manager.requestAudioFocus(interruption))
             }
             compose.waitUntil(5_000) { music?.currentLoopResource == null }
-            // Exercise the scheduled beep cleanup while the transient interruption still owns focus.
+            // A beep from before the interruption must not change focus after it ends.
             if (isBeepPending) compose.waitUntil(5_000) { SystemClock.elapsedRealtime() >= cleanupAfter }
             compose.runOnIdle {
                 val controller = requireNotNull(music)
                 controller.update(drawing.copy(elapsedMilliseconds = 1_000), enabled = true)
                 assertNull(controller.currentLoopResource)
                 assertFalse(controller.isLoopPlaying)
-                controller.announceConnectionDefeat("during-call", enabled = true)
+                controller.announceConnectionDefeat("during-call")
                 assertNull(controller.currentCueResource)
+                val beeps = controller.wrongGuessStartCount
+                controller.wrongGuess()
+                assertEquals(beeps, controller.wrongGuessStartCount)
                 controller.update(drawing.copy(elapsedMilliseconds = 2_000), enabled = true)
                 manager.abandonAudioFocusRequest(interruption)
             }
