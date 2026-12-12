@@ -27,6 +27,7 @@ import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
+import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.multiplayer.ConnectionVerification
 import de.koehlerspeyer.games.kritzelguess.ui.theme.KritzelGuessTheme
 import java.io.File
@@ -58,7 +59,9 @@ class MultiplayerAccessScreenTest {
             }
         }
         val reasons = listOf(GateStep.UNDERAGE, GateStep.VERIFY_PLAY, GateStep.PARENT_APPROVAL, GateStep.RETRY)
-        listOf("en", "de", "es", "fil", "fr", "ja", "ko", "sv", "zh").forEach { language ->
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val locales = context.resources.getStringArray(R.array.supported_language_tags)
+        locales.forEach { language ->
             reasons.forEach { reason ->
                 compose.runOnIdle {
                     locale = language
@@ -71,8 +74,8 @@ class MultiplayerAccessScreenTest {
             }
         }
         compose.runOnIdle {
-            assertEquals(36, retries)
-            assertEquals(36, backs)
+            assertEquals(locales.size * reasons.size, retries)
+            assertEquals(locales.size * reasons.size, backs)
         }
     }
 

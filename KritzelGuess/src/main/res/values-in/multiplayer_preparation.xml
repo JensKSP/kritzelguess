@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mp_preparation_timeout">Persiapan memakan waktu terlalu lama.</string>
+    <string name="mp_recovery_restart">Koneksi berubah. Ronde dimulai ulang.</string>
+</resources>

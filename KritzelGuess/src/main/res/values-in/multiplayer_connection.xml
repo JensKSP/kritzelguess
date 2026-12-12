@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler. SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="mp_connection_unavailable">Perangkat ini memerlukan Layanan Google Play untuk bermain bersama. Minta orang dewasa memasang atau memperbaruinya, lalu coba lagi. Kamu tetap bisa bermain di perangkat ini. Jika Layanan Google Play dinonaktifkan, aktifkan di Setelan Android → Aplikasi → Layanan Google Play.</string>
+    <string name="mp_connection_permissions">Izinkan akses ke perangkat di sekitar untuk menemukan permainan.</string>
+    <string name="mp_connection_failed">Gagal terhubung. Periksa Bluetooth dan Wi-Fi.</string>
+    <string name="mp_connection_removed">Tuan rumah mengeluarkanmu.</string>
+    <string name="mp_connection_closed">Tuan rumah menutup lobi.</string>
+    <string name="mp_connection_lost">Koneksi ke tuan rumah terputus.</string>
+    <string name="mp_connection_full">Lobi sudah penuh, permainan sudah dimulai, atau permintaanmu ditolak.</string>
+    <string name="mp_connection_cancelled">Koneksi dibatalkan.</string>
+    <string name="mp_connection_rejected">Koneksi ditolak.</string>
+    <string name="mp_connection_channel">Main bersama</string>
+    <string name="mp_connection_notification_title">Sedang bermain bersama di sekitar</string>
+    <string name="mp_connection_notification_body">Menjaga koneksi permainan.</string>
+    <string name="mp_connection_leave">Keluar dari permainan</string>
+    <string name="mp_connection_service_failed">Koneksi gagal dimulai. Buka aplikasi dan coba lagi.</string>
+</resources>

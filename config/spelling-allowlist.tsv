@@ -193,18 +193,11 @@ sv	HUNSPELL_RULE	Noto	font_license_notice
 sv	HUNSPELL_RULE	Open	font_license_notice
 sv	HUNSPELL_RULE	Project	font_license_notice
 sv	HUNSPELL_RULE	Rittid	round_duration_setting
-sv	HUNSPELL_RULE	spårnings-SDK	privacy_policy
 sv	HUNSPELL_RULE	you	streak_help_setup
 sv	HUNSPELL_RULE	you	streak_leaderboard
 en	EN_SPECIFIC_CASE	Google Play services	mp_connection_unavailable
-en	EN_SPECIFIC_CASE	Google Play services	privacy_policy
 en	EN_SPECIFIC_CASE	Google Play services	store/full-description.txt
-de	GERMAN_SPELLER_RULE	Google-Nearby-Diagnose	privacy_policy
-de	GERMAN_SPELLER_RULE	Nearby	privacy_policy
 de	GERMAN_SPELLER_RULE	Google-Nearby-Diagnosen	store/full-description.txt
-sv	HUNSPELL_RULE	Nearby-diagnostik	privacy_policy
-sv	HUNSPELL_RULE	Nearby	privacy_policy
-sv	HUNSPELL_RULE	Play-tjänster	privacy_policy
 es	DE_TILDE	de	multiplayer_replay_expand
 sv	HUNSPELL_RULE	Play-tjänster	mp_connection_unavailable
 
@@ -230,8 +223,6 @@ sv	HUNSPELL_RULE	draw	feature_unavailable_body
 sv	HUNSPELL_RULE	you	feature_unavailable_body
 
 # Google Family Link product name in the age-signal privacy explanation.
-sv	HUNSPELL_RULE	Family	privacy_policy
-sv	HUNSPELL_RULE	Link	privacy_policy
 sv	HUNSPELL_RULE	Family	age_check_verify_play
 sv	HUNSPELL_RULE	Link	age_check_verify_play
 
@@ -243,13 +234,6 @@ fr	FR_SPELLING_RULE	Anthropic	creation_tools_notice
 sv	HUNSPELL_RULE	Codex	creation_tools_notice
 sv	HUNSPELL_RULE	Anthropic	creation_tools_notice
 
-# Google product names in the merged checkpoint/privacy disclosure.
-de	GERMAN_SPELLER_RULE	Nearby-Spielen	privacy_policy
-es	MORFOLOGIK_RULE_ES	Nearby	privacy_policy
-fr	FR_SPELLING_RULE	Nearby	privacy_policy
-sv	HUNSPELL_RULE	Nearby-repriser	privacy_policy
-sv	HUNSPELL_RULE	Play	privacy_policy
-
 # Google Play and Family Link product names in age-signal recovery guidance.
 sv	HUNSPELL_RULE	Family	mp_access_underage_help
 sv	HUNSPELL_RULE	Link	mp_access_underage_help
@@ -260,3 +244,38 @@ sv	HUNSPELL_RULE	Family	mp_access_approval_help
 sv	HUNSPELL_RULE	Link	mp_access_approval_help
 sv	HUNSPELL_RULE	Play	mp_access_retry_help
 sv	HUNSPELL_RULE	Play-tjänster	mp_access_retry_help
+
+# Brazilian Portuguese drawing vocabulary, product names and attributions.
+pt-BR	MORFOLOGIK_RULE_PT_BR	Anthropic	creation_tools_notice
+pt-BR	MORFOLOGIK_RULE_PT_BR	Canetão	doodle_names[208]
+pt-BR	MORFOLOGIK_RULE_PT_BR	Chieh	oss_models
+pt-BR	MORFOLOGIK_RULE_PT_BR	Codex	creation_tools_notice
+pt-BR	MORFOLOGIK_RULE_PT_BR	Composteira	doodle_names[527]
+pt-BR	MORFOLOGIK_RULE_PT_BR	Font	font_license_notice
+pt-BR	MORFOLOGIK_RULE_PT_BR	Jens	*
+pt-BR	MORFOLOGIK_RULE_PT_BR	KritzelGuess	*
+pt-BR	MORFOLOGIK_RULE_PT_BR	Köhler	*
+pt-BR	MORFOLOGIK_RULE_PT_BR	License	font_license_notice
+pt-BR	MORFOLOGIK_RULE_PT_BR	Marshmallow	doodle_names[631]
+pt-BR	MORFOLOGIK_RULE_PT_BR	ONNX	oss_components
+pt-BR	MORFOLOGIK_RULE_PT_BR	Pitaia	doodle_names[681]
+pt-BR	MORFOLOGIK_RULE_PT_BR	Pretzel	*
+pt-BR	MORFOLOGIK_RULE_PT_BR	Quicksand	font_license_notice
+pt-BR	MORFOLOGIK_RULE_PT_BR	Runtime	oss_components
+pt-BR	MORFOLOGIK_RULE_PT_BR	SIL Open	font_license_notice
+pt-BR	MORFOLOGIK_RULE_PT_BR	Sans	font_license_notice
+pt-BR	MORFOLOGIK_RULE_PT_BR	Schuhplattler	doodle_names[375]
+pt-BR	MORFOLOGIK_RULE_PT_BR	Ukulele	doodle_names[451]
+pt-BR	MORFOLOGIK_RULE_PT_BR	ViTamin	*
+pt-BR	MORFOLOGIK_RULE_PT_BR	Wolpertinger	doodle_names[408]
+pt-BR	MORFOLOGIK_RULE_PT_BR	Yuille	oss_models
+pt-BR	MORFOLOGIK_RULE_PT_BR	curling	doodle_names[487]
+pt-BR	MORFOLOGIK_RULE_PT_BR	djembê	doodle_names[938]
+pt-BR	MORFOLOGIK_RULE_PT_BR	döner	doodle_names[702]
+pt-BR	MORFOLOGIK_RULE_PT_BR	edelweiss	*
+pt-BR	MORFOLOGIK_RULE_PT_BR	lacrosse	doodle_names[440]
+pt-BR	MORFOLOGIK_RULE_PT_BR	moai	doodle_names[943]
+pt-BR	MORFOLOGIK_RULE_PT_BR	petanca	doodle_names[536]
+pt-BR	MORFOLOGIK_RULE_PT_BR	raclette	doodle_names[671]
+pt-BR	MORFOLOGIK_RULE_PT_BR	spätzle	doodle_names[598]
+pt-BR	MORFOLOGIK_RULE_PT_BR	torii	doodle_names[945]

@@ -2,12 +2,11 @@
 # Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
 # SPDX-License-Identifier: MIT
 # See LICENSE in the project root for the full license text.
-"""Rebuild Play artwork from the app's vector mark and the public policy from Android strings.
+"""Rebuild Play artwork from the app's vector mark.
 
 Requires librsvg, Cairo and ImageMagick. Artwork extends the app's existing vector design.
 """
 
-from html import escape
 import ctypes
 import ctypes.util
 from pathlib import Path
@@ -158,54 +157,6 @@ def write_artwork():
         render_svg(source, target / (name + ".png"), width, height, png_format)
 
 
-def write_privacy():
-    resource = ET.parse(ROOT / "KritzelGuess/src/main/res/values/privacy.xml").getroot()
-    policy = resource.find("string[@name='privacy_policy']").text.replace("\\n", "\n")
-    sections = []
-    for index, paragraph in enumerate(policy.split("\n\n")):
-        if index > 1 and "\n" in paragraph:
-            heading, body = paragraph.split("\n", 1)
-            sections.append(f"<h2>{escape(heading)}</h2><p>{escape(body)}</p>")
-        else:
-            sections.append(f"<p>{escape(paragraph)}</p>")
-    target = STORE / "privacy"
-    target.mkdir(parents=True, exist_ok=True)
-    target.joinpath("index.html").write_text(
-        '''<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KritzelGuess privacy policy</title>
-<meta name="description" content="How KritzelGuess handles drawings, player nicknames and scores on your device.">
-<style>
-body{margin:0;background:#fbf6ea;color:#1c2740;font:18px/1.65 system-ui,sans-serif}
-main{max-width:760px;margin:0 auto;padding:48px 24px 80px}
-.brand{color:#0b62ad;font-weight:800;letter-spacing:-.03em;font-size:26px}
-h1{font-size:clamp(32px,6vw,48px);line-height:1.15;letter-spacing:-.04em;margin:28px 0}
-h2{font-size:23px;margin:36px 0 8px}p{margin:12px 0;overflow-wrap:anywhere}
-footer{border-top:1px solid #d8ceb9;margin-top:40px;padding-top:20px;font-size:15px}
-a{color:#0b62ad}
-</style></head><body><main><div class="brand">KritzelGuess</div><h1>Privacy policy</h1>
-'''
-        + "\n".join(sections)
-        + '''
-<h2>Official Google information</h2>
-<p>For details of Google's own services, see
-<a href="https://developers.google.com/nearby/connections/overview#data_collection">Nearby data collection</a>,
-<a href="https://support.google.com/accounts/answer/6078260?hl=en">Usage and diagnostics controls</a>,
-<a href="https://developer.android.com/google/play/age-signals/overview#data-safety">Play Age Signals</a>, and
-<a href="https://policies.google.com/privacy?hl=en">Google's Privacy Policy</a>.
-These references supplement the KritzelGuess processing notice above.
-Opening an external link loads that provider's website in your browser.</p>
-<footer>Contact: <a href="mailto:anliegen.jk@koehler-speyer.de">anliegen.jk@koehler-speyer.de</a><br>
-Provider information: Koehler, Jens, c/o Impressumservice Dein-Impressum,
-Stettiner Str. 41, 35410 Hungen.<br>
-<a href="../legal/imprint-de.html">Imprint (German)</a>
-<p>This game and its pages were created using OpenAI Codex and Anthropic Claude.</p></footer>
-</main></body></html>
-''', encoding="utf-8",
-    )
-
-
 if __name__ == "__main__":
     write_artwork()
-    write_privacy()
-    print("Updated play-store/graphics/ and play-store/privacy/index.html.")
+    print("Updated play-store/graphics/.")

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="play_together_rules_title">Aturan main bersama</string>
+    <string name="play_together_rules_body">• Bermainlah hanya dengan orang yang kamu kenal dan yang ada di dekatmu.\n• Pakai nama panggilan dan hindari nama asli.\n• Buatlah gambar yang sesuai untuk anak-anak. Jangan menggambar atau membagikan hal yang tidak sopan atau membuat orang lain tidak nyaman.\n• Semua teman bermainmu bisa melihat nama panggilan, gambar, dan hasilmu.\n• Tuan rumah bisa mengeluarkan pemain. Siapa pun bisa menyembunyikan gambar pemain lain.</string>
+    <string name="play_together_rules_accept">Aku setuju</string>
+    <string name="multiplayer_replay_hide">Sembunyikan gambar karya %1$s</string>
+    <string name="multiplayer_replay_show">Tampilkan gambar karya %1$s</string>
+    <string name="multiplayer_replay_hidden">Gambar disembunyikan</string>
+    <string name="age_check_status_title">Pemeriksaan usia</string>
+    <string name="age_check_checking">Memeriksa usiamu melalui Google Play…</string>
+    <string name="age_check_verify_play">Periksa setelan verifikasi dan berbagi usia di Google Play atau Family Link, lalu coba lagi.</string>
+    <string name="age_check_parent_approval">Minta orang tua atau walimu memeriksa permintaan persetujuan untuk perubahan pada permainan ini di Google Play.</string>
+    <string name="age_check_retry_body">Pemeriksaan usia sedang tidak tersedia. Coba lagi nanti.</string>
+    <string name="age_check_retry">Coba lagi</string>
+    <string name="mp_access_title">Kamu belum bisa main bersama</string>
+    <string name="mp_access_checking">Memeriksa ketersediaan mode main bersama melalui Google Play…</string>
+    <string name="mp_access_underage">Main bersama tersedia untuk usia 6 tahun ke atas. Menurut Google Play, usiamu masih di bawah itu. Kamu tetap bisa bermain di perangkat ini.</string>
+    <string name="mp_access_verify">Google Play perlu melakukan pemeriksaan sebelum kamu bisa main bersama. Minta bantuan orang dewasa. Kamu tetap bisa bermain di perangkat ini.</string>
+    <string name="mp_access_approval">Permainan ini telah berubah. Minta orang tuamu memeriksa perubahannya di Google Play. Kamu tetap bisa bermain di perangkat ini.</string>
+    <string name="mp_access_retry">Kami belum bisa memastikan apakah kamu bisa main bersama. Minta bantuan orang dewasa, lalu coba lagi. Kamu tetap bisa bermain di perangkat ini.</string>
+    <string name="mp_access_local">Main bersama ditujukan untuk keluarga, teman, dan teman sekolah di satu tempat. Tetaplah berdekatan, sebaiknya dalam satu ruangan. Permainan memakai koneksi jarak dekat. Bermainlah hanya dengan orang yang kamu kenal dan yang ada di dekatmu.</string>
+    <string name="mp_access_underage_help">Jika usia di Akun Google ini salah, perbaiki di setelan Akun Google atau Family Link. Kemudian kembali dan ketuk Coba lagi.</string>
+    <string name="mp_access_verify_help">Buka Play Store dengan akun yang sama dan selesaikan verifikasi usia yang diminta. Untuk akun yang diawasi, periksa setelan berbagi usia di Family Link. Kemudian kembali dan ketuk Coba lagi.</string>
+    <string name="mp_access_approval_help">Menurut Google Play, perubahan pada permainan ini masih menunggu persetujuan atau sudah ditolak. Tinjau permintaan perubahan di Google Play atau Family Link. Jika disetujui, kembali dan ketuk Coba lagi.</string>
+    <string name="mp_access_retry_help">Periksa koneksi internet. Di Setelan Android → Aplikasi, pastikan Play Store dan Layanan Google Play aktif. Perbarui keduanya, lalu ketuk Coba lagi.</string>
+    <string name="mp_access_parent_help">Untuk orang dewasa</string>
+    <string name="mp_join_known_person">Izinkan masuk hanya orang yang kamu kenal dan yang ada di dekatmu. Periksa nama panggilannya bersama sebelum mengetuk Izinkan masuk.</string>
+</resources>

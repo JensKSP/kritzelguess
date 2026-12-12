@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string-array name="doodle_names">
+    <item>Matahari</item><item>Apel</item><item>Kucing</item><item>Mata</item>
+    <item>Topi</item><item>Cangkir</item><item>Kursi</item><item>Kunci</item>
+    <item>Mobil</item><item>Rumah</item><item>Payung</item><item>Malaikat</item>
+    <item>Ikan</item><item>Telinga</item><item>Celana pendek</item><item>Pohon</item>
+    <item>Jam beker</item><item>Roda</item><item>Bus</item><item>Gembor</item>
+    <item>Pagar</item><item>Anjing</item><item>Kupluk</item><item>Piring</item>
+    <item>Meja</item><item>Gunting</item><item>Hadiah</item><item>Sepeda</item>
+    <item>Tanda panah</item><item>Ember</item><item>Bulan</item><item>Es loli</item>
+    <item>Lebah</item><item>Mulut</item><item>Celana dalam</item><item>Mangkuk</item>
+    <item>Kotak surat</item><item>Palu</item><item>Dadu</item><item>Pesawat terbang</item>
+    <item>Tapal kuda</item><item>Bunga</item><item>Pisang</item><item>Mencit</item>
+    <item>Gigi</item><item>Mahkota</item><item>Garpu</item><item>Tempat tidur</item>
+    <item>Paku</item><item>Keping domino</item><item>Bendera</item><item>Tangga portabel</item>
+    <item>Bintang</item><item>Es krim kerucut</item><item>Laba-laba</item><item>Tangan</item>
+    <item>Kaus</item><item>Sendok</item><item>Bantal</item><item>Kepingan puzzle</item>
+    <item>Lampu lalu lintas</item><item>Sikat gigi</item><item>Daun</item><item>Kelinci</item>
+    <item>Celana panjang</item><item>Pisau</item><item>Pintu</item><item>Klip kertas</item>
+    <item>Layang-layang</item><item>Sisir</item><item>Awan</item><item>Pir</item>
+    <item>Kelelawar</item><item>Kumis</item><item>Wajan datar</item><item>Jendela</item>
+    <item>Ayunan</item><item>Kacamata</item><item>Piza</item><item>Babi</item>
+    <item>Wajah tersenyum</item><item>Kaus kaki</item><item>Botol</item><item>Anak tangga</item>
+    <item>Penghapus</item><item>Jungkat-jungkit</item><item>Senter</item><item>Pelangi</item>
+    <item>Buah ceri</item><item>Bintang laut</item><item>Lengan</item><item>Sarung tangan</item>
+    <item>Poci teh</item><item>Lilin</item><item>Amplop</item><item>Kereta luncur</item>
+    <item>Ransel</item><item>Jamur</item><item>Donat</item><item>Ular</item>
+    <item>Dasi</item><item>Jam</item><item>Buku</item><item>Boneka salju</item>
+    <item>Tetes hujan</item><item>Stroberi</item><item>Siput</item><item>Wajah</item>
+    <item>Dasi kupu-kupu</item><item>Kilat</item><item>Lolipop</item><item>Cacing</item>
+    <item>Jari</item><item>Vas</item><item>Kepingan salju</item><item>Anggur</item>
+    <item>Landak susu</item><item>Gunung</item><item>Permen berbungkus</item><item>Tungkai</item>
+    <item>Hati</item><item>Biskuit</item><item>Wortel</item><item>Pretzel</item>
+    <item>Bawang bombai</item><item>Kue berlapis</item><item>Sapi</item><item>Nanas</item>
+    <item>Sofa</item><item>Televisi</item><item>Tas sekolah</item><item>Gaun</item>
+    <item>Sepeda motor</item><item>Kincir angin</item><item>Bola sepak</item><item>Gitar</item>
+    <item>Robot</item><item>Cokelat batangan</item><item>Bola basket</item><item>Hidran</item>
+    <item>Pedang</item><item>Hamburger</item><item>Oven</item><item>Tang</item>
+    <item>Telepon</item><item>Jaket</item><item>Lokomotif uap</item><item>Ring basket</item>
+    <item>Biola</item><item>Teleskop</item><item>Selimut</item><item>Celana kulit Bavaria</item>
+    <item>Helm</item><item>Api unggun</item><item>Lumba-lumba</item><item>Blackberry</item>
+    <item>Ketel listrik</item><item>Bangku taman</item><item>Gergaji</item><item>Laptop</item>
+    <item>Mantel</item><item>Gedung pencakar langit</item><item>Raket tenis</item><item>Selo</item>
+    <item>Tabung reaksi</item><item>Penyihir</item><item>Perosotan</item><item>Katak</item>
+    <item>Lemon</item><item>Mesin kopi</item><item>Kursi berlengan</item><item>Bor</item>
+    <item>Tetikus komputer</item><item>Penggaris segitiga</item><item>Sweter</item><item>Skuter motor</item>
+    <item>Tongkat hoki</item><item>Piano</item><item>Labu laboratorium</item><item>Snorkel</item>
+    <item>Beruang</item><item>Hot dog</item><item>Timbangan</item><item>Tanaman hias dalam ruangan</item>
+    <item>Papan ketik</item><item>Kalkulator</item><item>Kereta gantung</item><item>Iglo</item>
+    <item>Sarung tangan bisbol</item><item>Trompet</item><item>Magnet</item><item>Sosis putih dalam mangkuk sup</item>
+    <item>Kuda</item><item>Lemari pakaian</item><item>Sekop</item><item>Pencetak</item>
+    <item>Jangka</item><item>Sepatu bot</item><item>Skuter dorong</item><item>Tenda tipi</item>
+    <item>Sarung tinju</item><item>Baterai</item><item>Kesatria</item><item>Kue jahe berbentuk hati</item>
+    <item>Kompor</item><item>Bingkai gambar</item><item>Garu</item><item>Ponsel</item>
+    <item>Spidol</item><item>Sepatu kets</item><item>Helikopter</item><item>Rumah pohon</item>
+    <item>Dumbel</item><item>Tuba</item><item>Bola lampu</item><item>Tiang pesta Mei</item>
+    <item>Kentang goreng</item><item>Oven gelombang mikro</item><item>Lemari laci</item><item>Gerobak dorong</item>
+    <item>Kamera</item><item>Sandal jepit</item><item>Truk</item><item>Rumah kaca</item>
+    <item>Trofi</item><item>Terompet Prancis</item><item>Lonceng sapi</item><item>Buaya</item>
+    <item>Mesin pencuci piring</item><item>Rak buku</item><item>Headphone</item><item>Balon udara kemudi</item>
+    <item>Papan luncur beroda</item><item>Saksofon</item><item>Stetoskop</item><item>Alien</item>
+    <item>Pondok Alpen</item><item>Monyet</item><item>Panci</item><item>Lampu lantai</item>
+    <item>Gunting pangkas</item><item>Pengeras suara</item><item>Pelubang kertas</item><item>Traktor</item>
+    <item>Sepatu roda</item><item>Klarinet</item><item>Alat suntik</item><item>Piring terbang</item>
+    <item>Ban pelampung</item><item>Domba</item><item>Saringan pasta</item><item>Perapian</item>
+    <item>Selang taman</item><item>Radio</item><item>Paspor</item><item>Tas tangan</item>
+    <item>Parasut</item><item>Seruling melintang</item><item>Plester luka</item><item>Dinosaurus</item>
+    <item>Tong</item><item>Jerapah</item><item>Pembuka sumbat gabus</item><item>Wastafel</item>
+    <item>Pot bunga</item><item>Konsol gim</item><item>Stapler</item><item>Dompet</item>
+    <item>Air mancur</item><item>Papan ski</item><item>Drum</item><item>Unikorn</item>
+    <item>Lentera</item><item>Hiu</item><item>Bak mandi</item><item>Pemanggang barbeku</item>
+    <item>Tuas kendali gim</item><item>Kartu pos</item><item>Koper</item><item>Layang gantung</item>
+    <item>Rumah anjing</item><item>Papan seluncur salju</item><item>Akordeon</item><item>Kursi roda</item>
+    <item>Komidi putar</item><item>Bunglon</item><item>Rumah burung</item><item>Gulungan selotip</item>
+    <item>Jam tangan</item><item>Ambulans</item><item>Papan selancar</item><item>Otak</item>
+    <item>Bianglala</item><item>Kambing</item><item>Persik</item><item>Kloset</item>
+    <item>Stopkontak</item><item>Lem stik</item><item>Kapal selam</item><item>Paru-paru</item>
+    <item>Arum manis</item><item>Mesin cuci</item><item>Steker</item><item>Mobil polisi</item>
+    <item>Gurita</item><item>Rasberi</item><item>Palet cat</item><item>Kano</item>
+    <item>Semut</item><item>Setrika</item><item>Kalender</item><item>Ekskavator</item>
+    <item>Keledai</item><item>Radiator</item><item>Perahu dayung</item><item>Badak</item>
+    <item>Kaca pembesar</item><item>Kepiting</item><item>Labu kuning</item><item>Jam pasir</item>
+    <item>Kapal pesiar</item><item>Kue jahe berbentuk orang</item><item>Karavan</item><item>Ayam</item>
+    <item>Brokoli</item><item>Stoples madu</item><item>Bus tingkat</item><item>Kuda laut</item>
+    <item>Kembang kol</item><item>Kemudi kapal</item><item>Capung</item><item>Baling-baling kapal</item>
+    <item>Bebek</item><item>Paprika</item><item>Unta</item><item>Berondong jagung</item>
+    <item>Anjing laut</item><item>Cabai</item><item>Mufin</item><item>Angsa</item>
+    <item>Bawang putih</item><item>Kanguru</item><item>Sosis</item><item>Flamingo</item>
+    <item>Bunga matahari</item><item>Koala</item><item>Burung bayan</item><item>Rusa</item>
+    <item>Panda</item><item>Burung hantu</item><item>Rakun</item><item>Burung unta</item>
+    <item>Pakis</item><item>Babi hutan</item><item>Runjung pinus</item><item>Bajing</item>
+    <item>Biji ek</item><item>Rubah</item><item>Kaktus</item><item>Gajah</item>
+    <item>Fosil trilobit</item><item>Perahu layar</item><item>Kastel</item><item>Blender</item>
+    <item>Kunci pas</item><item>Meja pingpong</item><item>Kontrabas</item><item>Pemukul bisbol</item>
+    <item>Lampu gantung</item><item>Articok</item><item>Celana kodok</item><item>Baju zirah</item>
+    <item>Pengering rambut</item><item>Pemutar piringan hitam</item><item>Kentaur</item><item>Penari Schuhplattler</item>
+    <item>Kotak pendingin</item><item>Alat pemadam api</item><item>Air terjun</item><item>Kupu-kupu</item>
+    <item>Janggut</item><item>Truk pengaduk beton</item><item>Gereja</item><item>Tudung keju</item>
+    <item>Harpa</item><item>Yoyo</item><item>Bak mandi air panas</item><item>Ponco hujan</item>
+    <item>Baju zirah rantai</item><item>Pengeriting rambut</item><item>Sempoa</item><item>Minotaur</item>
+    <item>Bunga edelweis</item><item>Teropong binokular</item><item>Pena bulu</item><item>Pohon cemara</item>
+    <item>Gorila</item><item>Trem</item><item>Akuaduk</item><item>Penumbuk kentang</item>
+    <item>Ragum meja</item><item>Piano grand</item><item>Gasing</item><item>Mesin jahit</item>
+    <item>Kacang tanah</item><item>Jubah mandi</item><item>Belati berburu tradisional</item><item>Grifon</item>
+    <item>Wolpertinger</item><item>Kompas</item><item>Lobster</item><item>Mobil pikap</item>
+    <item>Mikser tangan</item><item>Gergaji rantai</item><item>Raket bulu tangkis</item><item>Mainan putar jari</item>
+    <item>Kipas angin langit-langit</item><item>Asparagus</item><item>Kimono</item><item>Mistar hitung</item>
+    <item>Burung feniks</item><item>Topeng karnaval</item><item>Pohon palem</item><item>Kelabang</item>
+    <item>Truk sampah</item><item>Tenda sirkus</item><item>Cawan telur</item><item>Raket skuasy</item>
+    <item>Boneka pegas dalam kotak</item><item>Kursi goyang</item><item>Wafel</item><item>Pemotong kuku</item>
+    <item>Perekam kaset</item><item>Pegasus</item><item>Kalkun</item><item>Teledu</item>
+    <item>Kereta pompa tangan</item><item>Viaduk</item><item>Alat pres kentang</item><item>Peniup daun</item>
+    <item>Tongkat lakros</item><item>Tikus mainan putar</item><item>Kursi kantor</item><item>Penjepit bulu mata</item>
+    <item>Meriam penghormatan</item><item>Semanggi</item><item>Sangkar burung</item><item>Balon udara panas</item>
+    <item>Piramida</item><item>Jangka sorong</item><item>Tongkat golf</item><item>Ukulele</item>
+    <item>Kuda mainan bertongkat</item><item>Kursi makan bayi</item><item>Rok balet</item><item>Perekam pita gulung</item>
+    <item>Sfinks</item><item>Salib di tepi jalan</item><item>Elang</item><item>Forklift</item>
+    <item>Lumbung</item><item>Penggiling daging</item><item>Lapangan golf mini</item><item>Kuda goyang</item>
+    <item>Kursi santai lipat</item><item>Umbi adas</item><item>Bikini</item><item>Sekstan</item>
+    <item>Siklop</item><item>Cambuk Bavaria</item><item>Kapak es</item><item>Ikan pari</item>
+    <item>Mobil van</item><item>Jembatan gantung</item><item>Waterpas</item><item>Pin boling</item>
+    <item>Boneka tali</item><item>Tempat tidur gantung</item><item>Baju renang</item><item>Lipstik</item>
+    <item>Patung kurcaci taman</item><item>Karabiner</item><item>Kumbang rusa</item><item>Mobil penyapu jalan</item>
+    <item>Mercusuar</item><item>Pembuka kaleng</item><item>Penyiram rumput</item><item>Batu curling</item>
+    <item>Tempat tidur tingkat</item><item>Lobak</item><item>Baju selam</item><item>Botol parfum</item>
+    <item>Panji arak-arakan</item><item>Sabuk pengaman panjat</item><item>Gletser</item><item>Kumbang koksi</item>
+    <item>Kandang ayam</item><item>Busur derajat</item><item>Bagpipe</item><item>Rumah boneka</item>
+    <item>Topi koki</item><item>Dispenser sabun</item><item>Proyektor film</item><item>Yeti</item>
+    <item>Jarum jahit</item><item>Gua</item><item>Jangkar</item><item>Troli penggulung selang</item>
+    <item>Harmonika</item><item>Lintasan kelereng</item><item>Penyedot toilet</item><item>Bandul Newton</item>
+    <item>Kerbau</item><item>Walrus</item><item>Kereta kuda</item><item>Tanda kunci G</item>
+    <item>Peniris salad putar</item><item>Seruling pan</item><item>Kubus Rubik</item><item>Sekat lipat</item>
+    <item>Kue sus</item><item>Sombrero</item><item>Pasta gigi</item><item>Paus orka</item>
+    <item>Teratai</item><item>Troli belanja</item><item>Pengiris telur</item><item>Bak kompos</item>
+    <item>Okarina</item><item>Gantungan mantel</item><item>Pipet tetes</item><item>Osiloskop</item>
+    <item>Mamut berbulu</item><item>Pompa angguk minyak</item><item>Pantai</item><item>Berang-berang</item>
+    <item>Bola petanque</item><item>Fagot</item><item>Mainan sortir bentuk</item><item>Rak sepatu</item>
+    <item>Penutup telinga</item><item>Alat ukur tekanan darah</item><item>Proyektor video</item><item>Set drum</item>
+    <item>Kompor kemah</item><item>Akuarium</item><item>Kapal hidrofoil</item><item>Tong penampung air hujan</item>
+    <item>Frisbee</item><item>Botol peniup gelembung sabun</item><item>Tempat payung</item><item>Masker tidur</item>
+    <item>Kawat gigi</item><item>Termos</item><item>Lengkungan batu</item><item>Burung nasar</item>
+    <item>Kereta bayi</item><item>Parutan kotak</item><item>Terompet Alpen</item><item>Pistol air</item>
+    <item>Rak jemuran</item><item>Monokel</item><item>Gigi palsu</item><item>Kamera web</item>
+    <item>Kuali penyihir</item><item>Lobak spiral</item><item>Botol minum lapangan</item><item>Ikan todak</item>
+    <item>Mobil derek</item><item>Lesung dan alu</item><item>Bedeng tanaman tinggi</item><item>Xilofon</item>
+    <item>Boneka beruang</item><item>Papan setrika</item><item>Bros</item><item>Multimeter</item>
+    <item>Bola kristal</item><item>Pisau lipat</item><item>Tebing</item><item>Kapal bantalan udara</item>
+    <item>Turbin angin</item><item>Pistol lem panas</item><item>Keranjang cucian</item><item>Roti gulung kayu manis</item>
+    <item>Alat bantu dengar</item><item>Kamera pengawas</item><item>Tongkat sihir</item><item>Perkakas multifungsi</item>
+    <item>Penguin</item><item>Troli barang</item><item>Anjungan minyak</item><item>Sendok sayur</item>
+    <item>Kisi tanaman rambat</item><item>Alat musik segitiga</item><item>Bumerang</item><item>Polong kapri</item>
+    <item>Tiang infus</item><item>Buku mantra</item><item>Wajan spätzle keju</item><item>Ransel air minum</item>
+    <item>Armadilo</item><item>Truk tangki</item><item>Pistol staples</item><item>Busur dan anak panah</item>
+    <item>Tamborin</item><item>Sepeda roda tiga</item><item>Pemukul lalat</item><item>Tandu</item>
+    <item>Kamera instan</item><item>Sepatu badut</item><item>Anggrek</item><item>Burung pelikan</item>
+    <item>Kapal uap beroda dayung</item><item>Tangki penyimpan gas</item><item>Pergola</item><item>Busur silang</item>
+    <item>Kastanyet</item><item>Perangkap tikus</item><item>Kentang</item><item>Transformator</item>
+    <item>Ayam karet</item><item>Salib puncak gunung</item><item>Mata kail</item><item>Terumbu karang</item>
+    <item>Sigung</item><item>Perahu motor cepat</item><item>Silo</item><item>Pistol dempul</item>
+    <item>Palang tunggal</item><item>Marakas</item><item>Bola salju kaca</item><item>Marshmallow tusuk</item>
+    <item>Tripod kamera</item><item>Fasad rumah Bavaria berlukis</item><item>Terarium</item><item>Derek menara</item>
+    <item>Observatorium</item><item>Kantong penghias kue</item><item>Palang sejajar</item><item>Gong</item>
+    <item>Boneka anjing tekel berkepala goyang</item><item>Pelembap udara</item><item>Kacamata hidung dan kumis</item><item>Serok ikan</item>
+    <item>Burung pelatuk</item><item>Perahu gondola</item><item>Planetarium</item><item>Cetakan kue kering</item>
+    <item>Kunci pipa</item><item>Simpai</item><item>Penyangga partitur</item><item>Kereta luncur taman hiburan</item>
+    <item>Kipas angin</item><item>Fondue keju</item><item>Tongsis</item><item>Harpun</item>
+    <item>Bambu</item><item>Hiu martil</item><item>Platform kerja angkat</item><item>Loyang bongkar pasang</item>
+    <item>Penebar benih</item><item>Papan loncat kolam renang</item><item>Tongkat dirigen</item><item>Mesin uap</item>
+    <item>Masker selam</item><item>Katamaran</item><item>Pagoda</item><item>Loyang tulban</item>
+    <item>Tang catut</item><item>Mesin tik</item><item>Brankas</item><item>Pemanggang raklet</item>
+    <item>Lampu cincin</item><item>Tanaman ekor kucing</item><item>Ubur-ubur</item><item>Mesin gilas jalan</item>
+    <item>Kuil</item><item>Wajan cekung</item><item>Sekop gali</item><item>Trampolin</item>
+    <item>Jam kukuk</item><item>Buah naga</item><item>Oasis</item><item>Pemakan semut</item>
+    <item>Jet ski</item><item>Jam bandul berdiri</item><item>Mikrofon</item><item>Merak</item>
+    <item>Gapura kemenangan</item><item>Panci presto</item><item>Garpu jerami</item><item>Cangkang telur</item>
+    <item>Pompa air</item><item>Landak</item><item>Perahu kayuh</item><item>Obelisk</item>
+    <item>Corong penyaring kopi</item><item>Ketam kayu</item><item>Megafon</item><item>Bak mandi burung</item>
+    <item>Teko moka</item><item>Sabit bergagang panjang</item><item>Roti isi kebab doner</item><item>Blok katrol</item>
+    <item>Burung tukan</item><item>Pintu putar</item><item>Alat seduh kopi tekan</item><item>Pahat kayu</item>
+    <item>Buah ara</item><item>Walkie-talkie</item><item>Ikan buntal</item><item>Mobil salju</item>
+    <item>Sabit</item><item>Tusuk kebab</item><item>Roda gigi</item><item>Kapal induk</item>
+    <item>Kura-kura</item><item>Cangkul</item><item>Bantalan bola</item><item>Samudra</item>
+    <item>Paha ayam</item><item>Perute Wi-Fi</item><item>Burung kolibri</item><item>Motor roda empat</item>
+    <item>Sekop taman kecil</item><item>Pegas spiral</item><item>Sarang tawon</item><item>Ikan sungut ganda</item>
+    <item>Pesawat bersayap ganda</item><item>Gergaji bundar</item><item>Flashdisk USB</item><item>Nyamuk</item>
+    <item>Mobil balap</item><item>Disket</item><item>Jaring laba-laba</item><item>Marmot</item>
+    <item>Pesawat layang</item><item>Piringan hitam</item><item>Gokar</item><item>Landasan tempa</item>
+    <item>Polong vanili</item><item>Panel surya</item><item>Pesawat ulang-alik</item><item>Ravioli</item>
+    <item>Lalat rumah</item><item>Sepeda tandem</item><item>Bor penghancur beton</item><item>Hamster</item>
+    <item>Kendaraan penjelajah bulan</item><item>Angsa putih berleher panjang</item><item>Sepeda roda depan besar</item><item>Sidat</item>
+    <item>Setir</item><item>Tapir</item><item>Sepeda roda satu</item><item>Burung bangau</item>
+    <item>Ikan badut</item><item>Sepeda rebah</item><item>Bison</item><item>Busi</item>
+    <item>Nautilus</item><item>Riksa</item><item>Ibeks</item><item>Udang</item>
+    <item>Sepeda kargo</item><item>Burung raja-udang</item><item>Platipus</item><item>Burung hudhud</item>
+    <item>Kerang remis</item><item>Tiram</item><item>Burung kiwi</item><item>Karang</item>
+    <item>Burung dodo</item><item>Aksolotl</item><item>Salamander</item><item>Iguana</item>
+    <item>Burung pufin</item><item>Cicak</item><item>Burung camar</item><item>Menara Eiffel</item>
+    <item>Tembok Besar Tiongkok</item><item>Mona Lisa</item><item>Bola bisbol</item><item>Komputer</item>
+    <item>Berlian</item><item>Keping hoki</item><item>Kolam renang</item><item>Senapan</item>
+    <item>Sistem stereo</item><item>Mikrocip</item><item>Rambu stop</item><item>Lampu jalan</item>
+    <item>Perosotan air</item><item>Topi Bavaria</item><item>Kacang mete</item><item>Mug keramik Bavaria</item>
+    <item>Rumah kecil penanda cuaca</item><item>Kacang almon</item><item>Celemek</item><item>Tulang</item>
+    <item>Pembatas buku</item><item>Bola boling</item><item>Kancing</item><item>Permen tongkat</item>
+    <item>Ulat</item><item>Sumpit</item><item>Jepitan baju</item><item>Koin</item>
+    <item>Gembok kombinasi</item><item>Telur Paskah</item><item>Jejak kaki</item><item>Es batu</item>
+    <item>Pil</item><item>Spons</item><item>Bola tenis</item><item>Tomat</item>
+    <item>Pergelangan kaki</item><item>Bayi</item><item>Gelas beker</item><item>Kursi bantal</item>
+    <item>Sarang lebah</item><item>Lonceng</item><item>Buket bunga</item><item>Tas kerja</item>
+    <item>Gesper</item><item>Mobil kemah</item><item>Mesin kasir</item><item>Seledri</item>
+    <item>Sereal</item><item>Anak ayam</item><item>Papan jepit</item><item>Tali jemuran</item>
+    <item>Teko kopi</item><item>Botol saus tomat</item><item>Korset</item><item>Kartu kredit</item>
+    <item>Popok</item><item>Boneka</item><item>Laci</item><item>Penyangga kanvas</item>
+    <item>Sidik jari</item><item>Joran pancing</item><item>Helm sepak bola Amerika</item><item>Corong</item>
+    <item>Gerbang</item><item>Ikan mas koki</item><item>Marmut</item><item>Sikat rambut</item>
+    <item>Gantungan baju</item><item>Lempeng sarang lebah</item><item>Jaket bertudung</item><item>Inhaler</item>
+    <item>Selai</item><item>Celana jin</item><item>Kap lampu</item><item>Rompi pelampung</item>
+    <item>Medali</item><item>Ngengat</item><item>Kikir kuku</item><item>Cat kuku</item>
+    <item>Selai kacang</item><item>Bendera segitiga</item><item>Penggiling merica</item><item>Celengan babi</item>
+    <item>Prem</item><item>Tikus</item><item>Sandal</item><item>Keranjang belanja</item>
+    <item>Bangku pendek</item><item>Jam randik</item><item>Tiara</item><item>Kacang kenari</item>
+    <item>Tawon</item><item>Peluit</item><item>Sayap</item><item>Yoghurt</item>
+    <item>Antena</item><item>Kutang</item><item>Pinggan kaserol</item><item>Kastel Jepang</item>
+    <item>Citah</item><item>Bajing belang</item><item>Tanduk kelimpahan</item><item>Feret</item>
+    <item>Lemari arsip</item><item>Lemari pembeku</item><item>Tungku</item><item>Patung gargoyle</item>
+    <item>Masker gas</item><item>Kacamata pelindung</item><item>Semprotan rambut</item><item>Cokelat panas</item>
+    <item>Inkubator</item><item>Jas laboratorium</item><item>Mimbar baca</item><item>Macan tutul</item>
+    <item>Llama</item><item>Maskara</item><item>Metronom</item><item>Benalu</item>
+    <item>Origami</item><item>Kacang pekan</item><item>Bandul</item><item>Periskop</item>
+    <item>Merpati</item><item>Jam saku</item><item>Beruang kutub</item><item>Kaus polo</item>
+    <item>Prisma</item><item>Rakit</item><item>Domba jantan</item><item>Rusa kutub</item>
+    <item>Pelana</item><item>Pterodaktil</item><item>Kerang kipas</item><item>Pisau bedah</item>
+    <item>Papan skor</item><item>Jembatan Menara London</item><item>Spidometer</item><item>Kelosan benang</item>
+    <item>Cumi-cumi</item><item>Lambung</item><item>Kereta bawah tanah</item><item>Taksi</item>
+    <item>Kodok</item><item>Kotak perkakas</item><item>Rak handuk</item><item>Mesin lari</item>
+    <item>Trisula</item><item>Mesin penjual otomatis</item><item>Kaset video</item><item>Bola voli</item>
+    <item>Serigala</item><item>Pencetak 3D</item><item>Helm selam</item><item>Helm Viking</item>
+    <item>Organ pipa</item><item>Lira</item><item>Drum djembe</item><item>Astrolab</item>
+    <item>Trenggiling</item><item>Ibis</item><item>Velosiraptor</item><item>Patung moai</item>
+    <item>Stupa</item><item>Gerbang torii</item><item>Piramida berundak Maya</item><item>Modul bulan</item>
+    <item>Satelit</item><item>Kotak P3K</item>
+  </string-array>
+</resources>

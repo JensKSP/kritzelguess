@@ -15,6 +15,8 @@ See LICENSE in the project root for the full license text.
         <item>ko</item>
         <item>fil</item>
         <item>sv</item>
+        <item>pt-BR</item>
+        <item>id</item>
     </string-array>
     <string-array name="supported_language_names" translatable="false">
         <item>English</item>
@@ -26,5 +28,7 @@ See LICENSE in the project root for the full license text.
         <item>한국어</item>
         <item>Filipino</item>
         <item>Svenska</item>
+        <item>Português (Brasil)</item>
+        <item>Bahasa Indonesia</item>
     </string-array>
 </resources>

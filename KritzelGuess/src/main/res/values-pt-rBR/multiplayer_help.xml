@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler. SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="mp_help_label">Conexão e ajuda</string>
+    <string name="mp_help_title">Jogue com quem está por perto</string>
+    <string name="mp_help_nearby_title">A que distância podemos jogar?</string>
+    <string name="mp_help_nearby">Jogar juntos é para familiares, amigos e colegas de escola que estão no mesmo lugar. Fiquem perto uns dos outros, de preferência no mesmo cômodo. A partida usa conexões de curto alcance. Jogue só com pessoas que você conhece e que estão aí com você.</string>
+    <string name="mp_help_radio_title">Bluetooth ou Wi-Fi?</string>
+    <string name="mp_help_radio">Ligue o Bluetooth e o Wi-Fi em todos os aparelhos. O aplicativo escolhe a conexão automaticamente. Vocês podem jogar sem internet, dados móveis, rede Wi-Fi compartilhada ou roteador. Não é preciso parear os aparelhos pelo Bluetooth.</string>
+    <string name="mp_help_join_title">Como entrar e começar</string>
+    <string name="mp_help_join">Abram Jogar juntos em todos os aparelhos. Uma pessoa deixa sua sala aberta. As outras selecionam essa sala e tocam em Entrar. O anfitrião confere o apelido de cada pessoa, toca em Aceitar e escolhe as configurações da partida. Os convidados tocam em Tudo pronto e o anfitrião inicia o jogo.</string>
+    <string name="mp_help_permissions_title">Quais permissões são necessárias?</string>
+    <string name="mp_help_permissions">Permita o acesso a dispositivos próximos quando o Android pedir. No Android 12/12L, permita também o acesso à localização para encontrar os aparelhos. Se o sistema pedir, permita o acesso a dispositivos Wi-Fi próximos ou à rede local. Todos os aparelhos precisam do Google Play Services.</string>
+    <string name="mp_help_trouble_title">A sala não aparece?</string>
+    <string name="mp_help_trouble">Aproximem os aparelhos, confiram o Bluetooth, o Wi-Fi e as permissões do aplicativo e abram a sala de novo. No Android 12/12L, ativem a localização para encontrar os aparelhos. Usem a mesma versão atualizada do aplicativo em todos os aparelhos. Mantenham o aparelho do anfitrião desbloqueado e com o aplicativo aberto.</string>
+</resources>

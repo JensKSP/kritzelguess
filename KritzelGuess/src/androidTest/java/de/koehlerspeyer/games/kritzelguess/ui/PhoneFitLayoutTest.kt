@@ -27,6 +27,8 @@ import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.test.platform.app.InstrumentationRegistry
+import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.GameFormat
 import de.koehlerspeyer.games.kritzelguess.game.GameMode
 import de.koehlerspeyer.games.kritzelguess.game.GameState
@@ -40,7 +42,6 @@ import org.junit.Test
 // The Galaxy S25 at its default display size: 1080 × 2340 px at 480 dpi is 360 × 780 dp, and the status bar (34.3 dp)
 // and three-button navigation bar (48 dp) leave 697.7 dp.
 private val S25_VIEWPORT = DpSize(width = 360.dp, height = 697.dp)
-private val LOCALES = listOf("en", "de", "es", "fil", "fr", "ja", "ko", "sv", "zh")
 
 /** Checks that the title screens fit an S25 without scrolling, in every language. */
 @OptIn(ExperimentalTestApi::class)
@@ -64,8 +65,11 @@ class PhoneFitLayoutTest {
                 }
             }
         }
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val locales = context.resources.getStringArray(R.array.supported_language_tags)
         val overflows =
-            LOCALES.flatMap { locale -> FitScreen.entries.map { FitCase(locale = locale, screen = it) } }
+            locales
+                .flatMap { locale -> FitScreen.entries.map { FitCase(locale = locale, screen = it) } }
                 .mapNotNull { case ->
                     shown = case
                     compose.waitForIdle()

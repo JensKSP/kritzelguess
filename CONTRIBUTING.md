@@ -16,11 +16,11 @@ For changes to drawing input, device behavior or inference, connect an Android 1
 ./gradlew -PisolatedGameTest=true :KritzelGuess:connectedDebugAndroidTest
 ```
 
-The test app has a separate application ID. Keep player-facing text in resources for the six supported languages. Include the source, author and license with new artwork. Keep hand-maintained files under 500 lines and 64 KiB.
+The test app has a separate application ID. Keep player-facing text in resources for every supported language. Include the source, author and license with new artwork. Keep hand-maintained files under 500 lines and 64 KiB.
 
 ## Language and security checks
 
-Run `python3 tools/check_translations.py` to check all nine Android locales, array lengths, model IDs and format arguments. For spelling, run `python3 tools/check_spelling.py /path/to/LanguageTool-6.6/languagetool-commandline.jar`. This checks the app strings, all drawing names and both Play listings. Japanese and Chinese use LanguageTool’s common typo and word-confusion rules. Korean and Filipino are not spell-checked: LanguageTool has no Korean checker, and its Tagalog rules reject the English loanwords Filipino uses. Only reviewed names, vocabulary and contextual false positives belong in `config/spelling-allowlist.tsv`.
+Run `python3 tools/check_translations.py` to check all supported Android locales, array lengths, model IDs and format arguments. For spelling, run `python3 tools/check_spelling.py /path/to/LanguageTool-6.6/languagetool-commandline.jar`. This checks the app strings, all drawing names and both Play listings. Japanese and Chinese use LanguageTool’s common typo and word-confusion rules. LanguageTool 6.6 lacks Korean and Indonesian checkers. The spelling check skips Filipino because the Tagalog rules reject its English loanwords. Only reviewed names, vocabulary and contextual false positives belong in `config/spelling-allowlist.tsv`.
 
 Both CI workflows explicitly run Detekt. CodeQL scans Java/Kotlin, Python and GitHub Actions. High and critical findings block the PR and the nightly release.
 

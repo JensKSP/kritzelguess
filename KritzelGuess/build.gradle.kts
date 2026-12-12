@@ -22,6 +22,10 @@ import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
 
+abstract class SyncPrivacyPolicyTask : Exec() {
+    @get:OutputDirectory abstract val outputDirectory: DirectoryProperty
+}
+
 abstract class GenerateDependencyNoticesTask : DefaultTask() {
     @get:InputFiles @get:PathSensitive(PathSensitivity.NAME_ONLY) abstract val archives: ConfigurableFileCollection
 
@@ -386,6 +390,17 @@ androidComponents {
             generateGitBuildInfo,
             GenerateGitBuildInfoTask::outputDirectory,
         )
+        if (variant.buildType == "release" && !gradle.startParameter.isOffline) {
+            val syncPolicy =
+                tasks.register<SyncPrivacyPolicyTask>("syncReleasePrivacyPolicy") {
+                    workingDir(rootDir)
+                    outputDirectory.set(layout.buildDirectory.dir("generated/privacy/release/res"))
+                    commandLine("python3", "tools/sync_privacy_policy.py")
+                    argumentProviders.add { listOf("--output", outputDirectory.get().asFile.absolutePath) }
+                    outputs.upToDateWhen { false } // The published policy can change between releases.
+                }
+            variant.sources.res?.addGeneratedSourceDirectory(syncPolicy, SyncPrivacyPolicyTask::outputDirectory)
+        }
         if (variant.buildType == "release") {
             // Compress native libraries in direct APK downloads. Play controls delivery from the AAB.
             variant.packaging.jniLibs.useLegacyPackaging.set(true)

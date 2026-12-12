@@ -10,9 +10,10 @@ import sys
 
 from check_translations import FORMAT, LOCALES, RES, ROOT, read_resources
 
-LANGUAGES = {"en": "en-US", "de": "de-DE", "es": "es", "fr": "fr", "ja": "ja", "zh-Hans": "zh-CN", "sv": "sv"}
-# LanguageTool has no Korean checker, and its Tagalog rules reject the English loanwords Filipino uses.
-UNCHECKED = {"ko", "fil"}
+LANGUAGES = {"en": "en-US", "de": "de-DE", "es": "es", "fr": "fr", "ja": "ja", "zh-Hans": "zh-CN", "sv": "sv",
+             "pt-BR": "pt-BR"}
+# LanguageTool 6.6 lacks Korean and Indonesian checkers. Its Tagalog rules reject Filipino loanwords.
+UNCHECKED = {"ko", "fil", "id"}
 # Japanese conversion/typing mistakes and Chinese word/idiom errors have language-specific categories.
 CATEGORIES = {"ja": {"CAT2", "CAT3"}, "zh-Hans": {"CAT1", "CAT2"}}
 CONTACT = re.compile(r"https?://[^\s]+|[\w.+-]+@[\w.-]+")
@@ -28,6 +29,8 @@ def decode_escape(escape):
 def check_language(locale, jar, exceptions):
     # Android resources store \uXXXX escapes; the store listing is published as plain text.
     resources = read_resources(RES / LOCALES[locale])
+    # The release imports the website's policy verbatim. Corrections belong in the website source.
+    resources.pop("privacy_policy")
     entries = {key: UNICODE_ESCAPE.sub(decode_escape, value) for key, value in resources.items()}
     store_lang = {"de": "de-DE", "en": "en-US"}.get(locale)
     if store_lang:

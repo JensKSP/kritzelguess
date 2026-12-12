@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="share_drawing">Bagikan gambar</string>
+    <string name="share_message">Gambarku dari KritzelGuess</string>
+    <string name="share_recognized_in">Dikenali dalam %1$s</string>
+    <string name="share_not_recognized">Tidak dikenali</string>
+    <string name="share_last_guess">Tebakan aplikasi: %1$s</string>
+</resources>

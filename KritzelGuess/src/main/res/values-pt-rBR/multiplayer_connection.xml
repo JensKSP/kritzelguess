@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler. SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="mp_connection_unavailable">Este aparelho precisa do Google Play Services para jogar com outras pessoas por perto. Peça a um adulto para instalar ou atualizar esse serviço e tente de novo. Você ainda pode jogar neste aparelho. Se o serviço estiver desativado, ative-o em Configurações do Android → Apps → Google Play Services.</string>
+    <string name="mp_connection_permissions">Permita o acesso a dispositivos próximos para encontrar partidas.</string>
+    <string name="mp_connection_failed">Falha ao conectar. Verifique o Bluetooth e o Wi-Fi.</string>
+    <string name="mp_connection_removed">O anfitrião removeu você da sala.</string>
+    <string name="mp_connection_closed">O anfitrião fechou a sala.</string>
+    <string name="mp_connection_lost">A conexão com o anfitrião caiu.</string>
+    <string name="mp_connection_full">A sala está cheia, já está em jogo ou recusou seu pedido.</string>
+    <string name="mp_connection_cancelled">Conexão cancelada.</string>
+    <string name="mp_connection_rejected">Conexão recusada.</string>
+    <string name="mp_connection_channel">Jogar juntos</string>
+    <string name="mp_connection_notification_title">Jogando com pessoas por perto</string>
+    <string name="mp_connection_notification_body">Mantém a partida conectada.</string>
+    <string name="mp_connection_leave">Sair da partida</string>
+    <string name="mp_connection_service_failed">Não foi possível iniciar a conexão. Abra o aplicativo e tente de novo.</string>
+</resources>

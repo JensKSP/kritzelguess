@@ -25,6 +25,7 @@ jobs:
           SOURCE_SHA: ${{ inputs.source_sha }}
         run: python3 .github/scripts/release_metadata.py checkout
       - run: python3 tools/check_translations.py
+      - run: python3 -m unittest discover -s tools -p test_sync_privacy_policy.py
       - name: Check model bundle and family catalog alignment
         run: python3 tools/expansion/family_catalog.py
       - name: Check spelling in every language LanguageTool supports

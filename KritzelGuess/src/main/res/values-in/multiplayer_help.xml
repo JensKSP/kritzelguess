@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler. SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="mp_help_label">Koneksi dan bantuan</string>
+    <string name="mp_help_title">Main bersama di sekitar</string>
+    <string name="mp_help_nearby_title">Seberapa dekat jaraknya?</string>
+    <string name="mp_help_nearby">Main bersama ditujukan untuk keluarga, teman, dan teman sekolah di satu tempat. Tetaplah berdekatan, sebaiknya dalam satu ruangan. Permainan memakai koneksi jarak dekat. Bermainlah hanya dengan orang yang kamu kenal dan yang ada di dekatmu.</string>
+    <string name="mp_help_radio_title">Bluetooth atau Wi-Fi?</string>
+    <string name="mp_help_radio">Aktifkan Bluetooth dan Wi-Fi di semua perangkat. Aplikasi memilih koneksi secara otomatis. Kamu tidak memerlukan internet, data seluler, jaringan Wi-Fi yang sama, atau perute. Bluetooth juga tidak perlu dipasangkan secara manual.</string>
+    <string name="mp_help_join_title">Cara bergabung dan memulai</string>
+    <string name="mp_help_join">Buka Main bersama di semua perangkat. Satu orang membiarkan lobinya terbuka. Pemain lain memilih lobi itu lalu mengetuk Gabung. Tuan rumah memeriksa nama tamu, mengetuk Izinkan masuk, dan memilih pengaturan permainan. Para tamu mengetuk Aku siap, lalu tuan rumah memulai permainan.</string>
+    <string name="mp_help_permissions_title">Izin apa saja yang diperlukan?</string>
+    <string name="mp_help_permissions">Izinkan akses ke perangkat di sekitar saat Android memintanya. Di Android 12/12L, izinkan juga akses lokasi untuk menemukan perangkat. Izinkan akses Wi-Fi di sekitar atau jaringan lokal jika diminta. Layanan Google Play harus tersedia di setiap perangkat.</string>
+    <string name="mp_help_trouble_title">Lobi tidak ditemukan?</string>
+    <string name="mp_help_trouble">Dekatkan perangkat, periksa Bluetooth, Wi-Fi, dan izin aplikasi, lalu buka kembali lobi. Di Android 12/12L, aktifkan Lokasi untuk menemukan perangkat. Gunakan versi terbaru aplikasi yang sama di semua perangkat. Pastikan perangkat tuan rumah tidak terkunci dan aplikasinya tetap terbuka.</string>
+</resources>

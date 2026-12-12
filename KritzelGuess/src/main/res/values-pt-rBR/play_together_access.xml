@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="play_together_rules_title">Regras para jogar juntos</string>
+    <string name="play_together_rules_body">• Jogue só com pessoas que você conhece e que estão aí com você.\n• Use um apelido e evite usar seu nome real.\n• Faça desenhos adequados para crianças. Evite desenhar ou compartilhar algo ofensivo ou que possa incomodar alguém.\n• Quem joga com você vê seu apelido, seus desenhos e seus resultados.\n• O anfitrião pode remover jogadores. Qualquer pessoa pode ocultar os desenhos de outro jogador.</string>
+    <string name="play_together_rules_accept">Concordo</string>
+    <string name="multiplayer_replay_hide">Ocultar desenhos de %1$s</string>
+    <string name="multiplayer_replay_show">Mostrar desenhos de %1$s</string>
+    <string name="multiplayer_replay_hidden">Desenhos ocultos</string>
+    <string name="age_check_status_title">Verificação de idade</string>
+    <string name="age_check_checking">Verificando sua idade com o Google Play…</string>
+    <string name="age_check_verify_play">Confira as configurações de verificação e compartilhamento de idade no Google Play ou no Family Link e tente de novo.</string>
+    <string name="age_check_parent_approval">Peça a um responsável para verificar no Google Play o pedido de aprovação das mudanças neste jogo.</string>
+    <string name="age_check_retry_body">A verificação de idade está indisponível. Tente de novo mais tarde.</string>
+    <string name="age_check_retry">Tentar de novo</string>
+    <string name="mp_access_title">Você ainda não pode jogar com outras pessoas por perto</string>
+    <string name="mp_access_checking">Consultando o Google Play para saber se você pode jogar com outras pessoas…</string>
+    <string name="mp_access_underage">Jogar juntos é para quem tem 6 anos ou mais. Segundo o Google Play, você ainda não tem essa idade. Você pode continuar jogando neste aparelho.</string>
+    <string name="mp_access_verify">O Google Play precisa fazer uma verificação antes de liberar o modo Jogar juntos. Peça ajuda a um adulto. Você pode continuar jogando neste aparelho.</string>
+    <string name="mp_access_approval">O jogo mudou. Peça a um responsável para conferir as mudanças no Google Play. Você pode continuar jogando neste aparelho.</string>
+    <string name="mp_access_retry">Não foi possível verificar se você pode usar o modo Jogar juntos. Peça ajuda a um adulto e tente de novo. Você pode continuar jogando neste aparelho.</string>
+    <string name="mp_access_local">Jogar juntos é para familiares, amigos e colegas de escola que estão no mesmo lugar. Fiquem perto uns dos outros, de preferência no mesmo cômodo. A partida usa conexões de curto alcance. Jogue só com pessoas que você conhece e que estão aí com você.</string>
+    <string name="mp_access_underage_help">Se a idade nesta Conta do Google estiver errada, corrija-a nas configurações da conta ou no Family Link. Depois, volte e toque em Tentar de novo.</string>
+    <string name="mp_access_verify_help">Abra a Play Store com a mesma conta e conclua a verificação de idade solicitada. Para contas supervisionadas, confira o compartilhamento de idade no Family Link. Depois, volte e toque em Tentar de novo.</string>
+    <string name="mp_access_approval_help">Segundo o Google Play, a aprovação das mudanças neste jogo está pendente ou foi recusada. Confira o pedido de mudança no Google Play ou no Family Link. Se aprovar, volte e toque em Tentar de novo.</string>
+    <string name="mp_access_retry_help">Verifique a conexão com a internet. Em Configurações do Android → Apps, confira se a Play Store e o Google Play Services estão ativados. Atualize os dois e toque em Tentar de novo.</string>
+    <string name="mp_access_parent_help">Para adultos</string>
+    <string name="mp_join_known_person">Aceite apenas pessoas que você conhece e que estão aí com você. Confiram o apelido juntos antes de tocar em Aceitar.</string>
+</resources>
