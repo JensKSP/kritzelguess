@@ -57,6 +57,7 @@ See LICENSE in the project root for the full license text.
     <string name="draw_label">IGUHIT ITO</string>
     <string name="points_label">%1$d pts</string>
     <string name="time_value">%1$.1f s</string>
+    <string name="timer_running_out">Malapit nang maubos ang oras</string>
     <string name="total_points">KABUUANG PUNTOS</string>
     <string name="undo">I-undo</string>
     <string name="clear">Burahin</string>

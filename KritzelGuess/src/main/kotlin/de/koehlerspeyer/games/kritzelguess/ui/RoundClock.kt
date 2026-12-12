@@ -1,0 +1,95 @@
+/*
+ * Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+ * SPDX-License-Identifier: MIT
+ * See LICENSE in the project root for the full license text.
+ */
+package de.koehlerspeyer.games.kritzelguess.ui
+
+import android.animation.ValueAnimator
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import de.koehlerspeyer.games.kritzelguess.R
+import de.koehlerspeyer.games.kritzelguess.game.GameState
+import de.koehlerspeyer.games.kritzelguess.ui.theme.Geranienrot
+import de.koehlerspeyer.games.kritzelguess.ui.theme.Ink
+import de.koehlerspeyer.games.kritzelguess.ui.theme.RautenWeiss
+import de.koehlerspeyer.games.kritzelguess.ui.theme.Senf
+
+private const val TIMER_TILT_DEGREES = 2f
+private const val PULSE_SCALE = 1.14f
+private const val PULSE_UP_MS = 110
+private const val PULSE_DOWN_MS = 320
+private const val COLOR_MS = 250
+
+/**
+ * The round's clock: a mustard sticker in both themes, because it is the one thing to find at a glance. In the last
+ * seconds it turns red and pulses with each tick. With animations turned off in the system settings it turns red
+ * without moving. Screen readers then also hear that time is almost up.
+ */
+@Composable
+internal fun RoundClock(state: GameState, modifier: Modifier = Modifier) {
+    val seconds = finalSecondsLeft(state)
+    val isFinal = seconds != null
+    val isMotion = ValueAnimator.areAnimatorsEnabled()
+    val pulse = remember { Animatable(1f) }
+    LaunchedEffect(seconds, isMotion) {
+        pulse.snapTo(1f)
+        if (seconds != null && isMotion && !state.isPaused) {
+            pulse.animateTo(PULSE_SCALE, tween(PULSE_UP_MS, easing = FastOutSlowInEasing))
+            pulse.animateTo(1f, tween(PULSE_DOWN_MS, easing = FastOutSlowInEasing))
+        }
+    }
+    val colorSpec = if (isMotion) tween<Color>(COLOR_MS) else snap()
+    val container by animateColorAsState(if (isFinal) Geranienrot else Senf, colorSpec, label = "clock")
+    val content by animateColorAsState(if (isFinal) RautenWeiss else Ink, colorSpec, label = "clock digits")
+    val runningOut = stringResource(R.string.timer_running_out)
+    Surface(
+        modifier =
+            modifier
+                .graphicsLayer {
+                    scaleX = pulse.value
+                    scaleY = pulse.value
+                }
+                .rotate(TIMER_TILT_DEGREES)
+                .testTag("fullscreen_time"),
+        color = container,
+        contentColor = content,
+        shape = RoundedCornerShape(14.dp),
+        border = BorderStroke(2.dp, Ink),
+    ) {
+        // A fixed minimum width keeps the prompt from shifting as the digits count down.
+        Text(
+            text = timeText(state.roundTimeLeftMs),
+            modifier =
+                Modifier.widthIn(min = 96.dp).padding(12.dp).testTag("timer").semantics {
+                    if (isFinal) stateDescription = runningOut
+                },
+            style = MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum"),
+            textAlign = TextAlign.Center,
+        )
+    }
+}

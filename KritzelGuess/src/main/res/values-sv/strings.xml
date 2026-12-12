@@ -57,6 +57,7 @@ See LICENSE in the project root for the full license text.
     <string name="draw_label">RITA DETTA</string>
     <string name="points_label">%1$d p</string>
     <string name="time_value">%1$.1f s</string>
+    <string name="timer_running_out">Tiden är nästan slut</string>
     <string name="total_points">TOTALPOÄNG</string>
     <string name="undo">Ångra</string>
     <string name="clear">Rensa</string>

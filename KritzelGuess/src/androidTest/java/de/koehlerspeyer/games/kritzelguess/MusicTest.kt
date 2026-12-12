@@ -10,6 +10,7 @@ import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.media.AudioAttributes
 import android.media.MediaPlayer
+import android.os.SystemClock
 import android.provider.Settings
 import android.view.Surface
 import androidx.compose.ui.test.assertIsOff
@@ -27,6 +28,7 @@ import de.koehlerspeyer.games.kritzelguess.game.RoundOutcome
 import de.koehlerspeyer.games.kritzelguess.game.RoundResult
 import de.koehlerspeyer.games.kritzelguess.ui.AudioFocusOwner
 import de.koehlerspeyer.games.kritzelguess.ui.GameMusicController
+import de.koehlerspeyer.games.kritzelguess.ui.MUSIC_RUSH_SPEED
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
@@ -47,11 +49,18 @@ class MusicTest {
                 .setUsage(AudioAttributes.USAGE_GAME)
                 .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                 .build()
-        listOf(R.raw.menu_music, R.raw.gameplay_music, R.raw.round_success, R.raw.round_failure).forEach { resource ->
-            val player = MediaPlayer.create(context, resource, attributes, 0)
-            assertTrue("Music resource $resource did not decode", player != null && player.duration > 0)
-            player?.release()
-        }
+        listOf(
+                R.raw.menu_music,
+                R.raw.gameplay_music,
+                R.raw.round_success,
+                R.raw.round_failure,
+                R.raw.countdown_tick,
+            )
+            .forEach { resource ->
+                val player = MediaPlayer.create(context, resource, attributes, 0)
+                assertTrue("Music resource $resource did not decode", player != null && player.duration > 0)
+                player?.release()
+            }
     }
 
     @Test
@@ -120,6 +129,77 @@ class MusicTest {
     }
 
     @Test
+    fun tickYieldsToOtherSounds() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        // The controller belongs to the main thread, so the finally block closes it there.
+        @Suppress("MissingUseCall") val music = compose.runOnIdle { GameMusicController(context) }
+        try {
+            compose.waitUntil(LOAD_TIMEOUT_MS) { compose.runOnIdle { music.isTickReady } }
+            compose.runOnIdle {
+                // Ticks are game sounds: the music setting does not mute them.
+                val drawing = GameState(route = AppRoute.Game, phase = GamePhase.Drawing, isPaused = false)
+                music.update(state = drawing, enabled = false)
+                music.countdownTick(isHigh = false)
+                assertEquals(1L, music.tickStartCount)
+                music.wrongGuess()
+                music.countdownTick(isHigh = true)
+                assertEquals(1L, music.tickStartCount)
+            }
+            SystemClock.sleep(BEEP_END_MS)
+            compose.runOnIdle {
+                music.countdownTick(isHigh = true)
+                assertEquals(2L, music.tickStartCount)
+                val result =
+                    RoundResult(target = "cat", elapsedMilliseconds = 0, points = 0, outcome = RoundOutcome.TIMED_OUT)
+                val timedOut =
+                    GameState(
+                        route = AppRoute.Game,
+                        phase = GamePhase.TurnFailed,
+                        isPaused = false,
+                        roundResults = listOf(result),
+                    )
+                music.update(state = timedOut, enabled = false)
+                assertEquals(R.raw.round_failure, music.currentCueResource)
+                music.countdownTick(isHigh = true)
+                assertEquals(2L, music.tickStartCount)
+                music.setForeground(false)
+                music.countdownTick(isHigh = true)
+                assertEquals(2L, music.tickStartCount)
+            }
+        } finally {
+            compose.runOnIdle { music.close() }
+        }
+    }
+
+    @Test
+    fun onlyGameplayLoopHurries() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        compose.runOnIdle {
+            GameMusicController(context).use { music ->
+                val drawing = GameState(route = AppRoute.Game, phase = GamePhase.Drawing, isPaused = false)
+                music.update(state = drawing, enabled = true)
+                assertEquals(1f, music.currentLoopSpeed)
+                music.setRushed(true)
+                assertEquals(MUSIC_RUSH_SPEED, music.currentLoopSpeed)
+                music.update(state = drawing.copy(isPaused = true), enabled = true)
+                assertNull(music.currentLoopResource)
+                // A loop that starts again near the deadline starts hurried.
+                music.update(state = drawing, enabled = true)
+                assertEquals(R.raw.gameplay_music, music.currentLoopResource)
+                assertEquals(MUSIC_RUSH_SPEED, music.currentLoopSpeed)
+                music.setRushed(false)
+                assertEquals(1f, music.currentLoopSpeed)
+                music.setRushed(true)
+                music.update(state = drawing.copy(phase = GamePhase.WaitingToDraw), enabled = true)
+                assertEquals(R.raw.menu_music, music.currentLoopResource)
+                assertEquals(1f, music.currentLoopSpeed)
+                music.update(state = drawing, enabled = false)
+                assertNull(music.currentLoopSpeed)
+            }
+        }
+    }
+
+    @Test
     fun musicSettingSurvivesRecreation() {
         compose.activity.getSharedPreferences("audio", 0).edit(commit = true) {
             putBoolean("music_enabled", false)
@@ -161,5 +241,12 @@ class MusicTest {
         } finally {
             automation.setRotation(if (isRotationLocked) rotation else UiAutomation.ROTATION_UNFREEZE)
         }
+    }
+
+    private companion object {
+        const val LOAD_TIMEOUT_MS = 5_000L
+
+        /** The wrong-guess beep lasts 140 ms. */
+        const val BEEP_END_MS = 250L
     }
 }

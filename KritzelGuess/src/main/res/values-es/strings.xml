@@ -57,6 +57,7 @@ See LICENSE in the project root for the full license text.
     <string name="draw_label">DIBUJA ESTO</string>
     <string name="points_label">%1$d ptos.</string>
     <string name="time_value">%1$.1f s</string>
+    <string name="timer_running_out">Casi se acaba el tiempo</string>
     <string name="total_points">PUNTOS TOTALES</string>
     <string name="undo">Deshacer</string>
     <string name="clear">Borrar</string>
