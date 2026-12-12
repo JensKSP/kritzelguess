@@ -56,6 +56,13 @@ class HighScoreTableTest {
     }
 
     @Test
+    fun keepsWholeCharactersInNames() {
+        // A profile may hold 15 letters and an emoji; cutting 16 UTF-16 units would leave half of the emoji.
+        val name = "abcdefghijklmno\uD83D\uDE00"
+        assertEquals(name, HighScoreTable.insert(emptyList(), "$name extra", 42).single().name)
+    }
+
+    @Test
     fun tenthPlaceQualification() {
         assertTrue(HighScoreTable.qualifies(defaults, 301))
         assertFalse(HighScoreTable.qualifies(defaults, 300))

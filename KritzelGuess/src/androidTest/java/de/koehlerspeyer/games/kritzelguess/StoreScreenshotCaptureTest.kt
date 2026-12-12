@@ -11,6 +11,7 @@ import android.os.SystemClock
 import android.view.WindowManager
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -30,6 +31,7 @@ import de.koehlerspeyer.games.kritzelguess.game.GamePhase
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
 import de.koehlerspeyer.games.kritzelguess.game.MAX_PLAYERS
 import de.koehlerspeyer.games.kritzelguess.game.PlayerSetup
+import de.koehlerspeyer.games.kritzelguess.ui.symbolLabel
 import java.io.File
 import org.json.JSONArray
 import org.json.JSONObject
@@ -130,16 +132,23 @@ class StoreScreenshotCaptureTest {
         text(R.string.all_you_can_draw)
         capture("05-all-you-can-draw")
         click("play_together", scroll = true)
-        // The lobby opens under the profile; without a scene the profile was never named and shows "Player 1".
-        val host = scene?.artist ?: compose.activity.getString(R.string.player_number, 1)
-        compose.waitUntil(LOAD_TIMEOUT_MS) {
-            compose
-                // The pill's text is its own node below the tagged surface.
-                .onAllNodes(hasTestTag("multiplayer_lobby_name") and hasAnyDescendant(hasText(host, substring = true)))
-                .fetchSemanticsNodes()
-                .isNotEmpty()
-        }
+        // The lobby opens under the artist's profile. Without a scene the profile has no name, which only tests can
+        // reach, so only the lobby itself is awaited. The pill's text is its own node below the tagged surface.
+        val lobbyName =
+            if (scene == null) {
+                hasTestTag("multiplayer_lobby_name")
+            } else {
+                hasTestTag("multiplayer_lobby_name") and hasAnyDescendant(hasText(scene.artist, substring = true))
+            }
+        compose.waitUntil(LOAD_TIMEOUT_MS) { compose.onAllNodes(lobbyName).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("multiplayer_profile").performScrollTo()
+        if (scene != null) {
+            // The artist's saved symbol, not the default hat, must reach the lobby the screenshot shows.
+            val symbol = compose.activity.getString(symbolLabel(scene.symbol))
+            compose
+                .onNode(hasText(symbol) and hasAnyAncestor(hasTestTag("multiplayer_profile")), useUnmergedTree = true)
+                .assertExists()
+        }
         capture("06-nearby-lobby")
         click("multiplayer_help")
         compose.onNodeWithTag("multiplayer_help_dialog").assertExists()

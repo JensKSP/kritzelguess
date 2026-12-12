@@ -36,6 +36,15 @@ class PlayerSetupTest {
     }
 
     @Test
+    fun namesStayWithinNearbyBytes() {
+        // Sixteen 4-byte emoji fill the 64-byte nearby budget exactly.
+        val emoji = "\uD83D\uDE00"
+        assertEquals(emoji.repeat(MAX_PLAYER_NAME_LENGTH), limitPlayerName(emoji.repeat(MAX_PLAYER_NAME_LENGTH + 1)))
+        // One letter with thousands of accents is a single character but far too many bytes to save.
+        assertEquals("ab", limitPlayerName("ab" + "a" + "\u0301".repeat(35_000)))
+    }
+
+    @Test
     fun countAndGuestSlotsAreChecked() {
         assertThrows(IllegalArgumentException::class.java) { PlayerSetup(0, guests) }
         assertThrows(IllegalArgumentException::class.java) { PlayerSetup(MAX_PLAYERS + 1, guests) }

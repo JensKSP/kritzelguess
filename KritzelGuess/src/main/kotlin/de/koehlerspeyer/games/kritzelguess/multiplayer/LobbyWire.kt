@@ -187,8 +187,14 @@ internal object LobbyWire {
 
     fun sameProof(first: ByteArray, second: ByteArray): Boolean = MessageDigest.isEqual(first, second)
 
-    fun safeName(value: String, maxBytes: Int, maxCharacters: Int): String {
-        val clean = value.trim().filterNot(Char::isISOControl)
+    fun safeName(value: String, maxBytes: Int, maxCharacters: Int): String =
+        cutName(value.trim().filterNot(Char::isISOControl), maxBytes, maxCharacters)
+
+    /**
+     * The longest start of [clean] within both limits that ends between whole characters. The byte limit matters too:
+     * one character can carry any number of accents.
+     */
+    fun cutName(clean: String, maxBytes: Int, maxCharacters: Int): String {
         val iterator = BreakIterator.getCharacterInstance().apply { setText(clean) }
         var end = iterator.first()
         var count = 0

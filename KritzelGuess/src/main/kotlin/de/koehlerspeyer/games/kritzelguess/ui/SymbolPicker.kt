@@ -5,6 +5,7 @@
  */
 package de.koehlerspeyer.games.kritzelguess.ui
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -95,20 +96,20 @@ private fun SymbolOption(
     }
 }
 
-@Composable
-internal fun symbolName(symbol: PlayerSymbol): String =
-    stringResource(
-        when (symbol) {
-            PlayerSymbol.HAT -> R.string.mp_symbol_hat
-            PlayerSymbol.TREE -> R.string.mp_symbol_tree
-            PlayerSymbol.PRETZEL -> R.string.mp_symbol_pretzel
-            PlayerSymbol.CHOCOLATE -> R.string.mp_symbol_chocolate
-            PlayerSymbol.HEART -> R.string.mp_symbol_heart
-            PlayerSymbol.EDELWEISS -> R.string.mp_symbol_edelweiss
-            PlayerSymbol.STAG -> R.string.mp_symbol_stag
-            PlayerSymbol.MAYPOLE -> R.string.mp_symbol_maypole
-        },
-    )
+@Composable internal fun symbolName(symbol: PlayerSymbol): String = stringResource(symbolLabel(symbol))
+
+@StringRes
+internal fun symbolLabel(symbol: PlayerSymbol): Int =
+    when (symbol) {
+        PlayerSymbol.HAT -> R.string.mp_symbol_hat
+        PlayerSymbol.TREE -> R.string.mp_symbol_tree
+        PlayerSymbol.PRETZEL -> R.string.mp_symbol_pretzel
+        PlayerSymbol.CHOCOLATE -> R.string.mp_symbol_chocolate
+        PlayerSymbol.HEART -> R.string.mp_symbol_heart
+        PlayerSymbol.EDELWEISS -> R.string.mp_symbol_edelweiss
+        PlayerSymbol.STAG -> R.string.mp_symbol_stag
+        PlayerSymbol.MAYPOLE -> R.string.mp_symbol_maypole
+    }
 
 private const val SYMBOLS_PER_ROW = 4
 
