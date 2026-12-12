@@ -110,6 +110,8 @@ class PlayerStatsRecorderTest {
 
         observer.observe(restored)
         observer.observe(restored.copy(isLoading = false, error = "Model unavailable"))
+        observer.observe(restored.copy(isLoading = false))
+        observer.observe(restored.copy(isDemo = false))
         observer.observe(GameState(route = AppRoute.Home))
 
         assertEquals(2, recorded.single().rounds.size)

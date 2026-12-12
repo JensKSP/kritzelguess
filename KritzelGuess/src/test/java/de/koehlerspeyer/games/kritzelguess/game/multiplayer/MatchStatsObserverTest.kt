@@ -22,7 +22,8 @@ import org.junit.Test
 
 class MatchStatsObserverTest {
     private val recorded = mutableListOf<PlayedGame>()
-    private val observer = MatchStatsObserver { recorded += it }
+    private val store = MemoryMatchRoundsStore()
+    private val observer = MatchStatsObserver(store) { recorded += it }
 
     @Test
     fun committedMatchCountsOnce() {
@@ -112,6 +113,21 @@ class MatchStatsObserverTest {
     }
 
     @Test
+    fun restartKeepsCollectedRounds() {
+        (1..5).forEach { observer.observe(guestSnapshot(rounds = it), selfId = "me") }
+        val restarted = MatchStatsObserver(store) { recorded += it }
+
+        restarted.observe(guestSnapshot(rounds = 5), selfId = "me")
+        restarted.observe(null, selfId = null)
+
+        val game = recorded.single()
+        assertFalse(game.isFinished)
+        assertEquals(5, game.rounds.size)
+        assertTrue(game.isLastAfterFirstRound)
+        assertNull(store.rounds)
+    }
+
+    @Test
     fun restoredMatchUsesCachedId() {
         val match = match(rounds = 1, phase = MultiplayerMatchPhase.DRAWING)
 
@@ -119,6 +135,9 @@ class MatchStatsObserverTest {
         assertEquals("me", match.statsPlayerId(lobbyId = "new", cachedOwnerId = "me"))
         assertNull(match.statsPlayerId(lobbyId = "new", cachedOwnerId = null))
     }
+
+    private fun guestSnapshot(rounds: Int) =
+        match(rounds = rounds, phase = MultiplayerMatchPhase.REVEAL).let { it.copy(history = it.history.takeLast(3)) }
 
     // "me" times out in round 1, then recognizes every drawing and wins on total points.
     private fun match(rounds: Int, phase: MultiplayerMatchPhase): MultiplayerMatchState {
@@ -169,4 +188,12 @@ class MatchStatsObserverTest {
     }
 
     private fun MultiplayerRound.points(playerId: String) = results.first { it.playerId == playerId }.points
+}
+
+private class MemoryMatchRoundsStore(var rounds: MatchRounds? = null) : MatchRoundsStore {
+    override fun load(): MatchRounds? = rounds
+
+    override fun save(rounds: MatchRounds?) {
+        this.rounds = rounds
+    }
 }

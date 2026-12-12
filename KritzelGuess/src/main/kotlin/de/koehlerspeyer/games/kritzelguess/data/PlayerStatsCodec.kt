@@ -188,7 +188,7 @@ private class DecodedStats {
 }
 
 /** Reads one line's fields after its type; a missing or malformed field marks the whole line invalid. */
-private class FieldReader(line: String) {
+internal class FieldReader(line: String) {
     private val fields = line.split(' ')
     private var next = 1
 

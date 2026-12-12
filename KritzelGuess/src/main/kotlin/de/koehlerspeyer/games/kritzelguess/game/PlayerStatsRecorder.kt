@@ -32,16 +32,9 @@ internal class PlayerStatsRecorder(private val store: PlayerStatsStore) {
 }
 
 /**
- * The demo classifier is answering. While a model loads or after loading failed, the flag still shows its default or
- * previous value, so it says nothing about the game then.
- */
-internal val GameState.isDemoInUse: Boolean
-    get() = isDemo && !isLoading && error == null
-
-/**
  * Watches local games. Each game counts once: as finished when all turns are done, or as ended early when it leaves the
- * game screen or a new game replaces it first. Nearby rounds count through their match. A game that uses the demo
- * classifier at any time is excluded for good.
+ * game screen or a new game replaces it first. Nearby rounds count through their match. A game in which the demo
+ * classifier guessed any round is excluded for good.
  */
 internal class LocalGameStatsObserver(
     private val record: (PlayedGame) -> Unit,
@@ -60,7 +53,7 @@ internal class LocalGameStatsObserver(
         if (isCounted) {
             current = state
             when {
-                state.isDemoInUse -> handleOnce(state) { exclude(state.statsKey) }
+                state.hasNewDemoResult(previous) -> handleOnce(state) { exclude(state.statsKey) }
                 state.areAllTurnsFinished -> handleOnce(state) { record(state.playedGame(isFinished = true)) }
             }
         }
@@ -75,6 +68,13 @@ internal class LocalGameStatsObserver(
 
 private val GameState.statsKey: String
     get() = "local:$localSessionId"
+
+// A result arrived while the demo classifier was answering. The flag alone says nothing while a model loads or after
+// loading failed: a restored game shows its default `true` then.
+private fun GameState.hasNewDemoResult(previous: GameState?): Boolean {
+    val before = previous?.takeIf { it.localSessionId == localSessionId } ?: return false
+    return isDemo && roundResults.size > before.roundResults.size
+}
 
 /** Player 1's part of a local game; pass-and-play ranks Player 1 by total points among all players. */
 internal fun GameState.playedGame(isFinished: Boolean): PlayedGame {
