@@ -77,6 +77,7 @@ internal fun rememberGameMusicEffect(
             null
         }
     val multiplayer by rememberUpdatedState(networkState?.third)
+    val isMusicOn by rememberUpdatedState(isMusicEnabled)
     val isLoopAllowed = networkState?.run { isSessionMusicAllowed(first) } ?: true
     val sharedRound = networkState?.run { second.match }
     // The defeat cue ends with the defeat screen, also where no loop starts that would end it.
@@ -87,13 +88,13 @@ internal fun rememberGameMusicEffect(
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     DisposableEffect(music, lifecycle) {
         // Results and defeats that arrived while the app was stopped are in the ViewModels but not yet in this
-        // composition.
-        fun update() =
-            music.setForeground(
-                foreground = lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED),
-                current = gameViewModel.state.value,
-                currentDefeat = multiplayer?.currentDefeatKey(),
-            )
+        // composition. After those are consumed, the live state decides about a cue deferred before leaving.
+        fun update() {
+            val isResumed = lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+            val game = gameViewModel.state.value
+            music.setForeground(foreground = isResumed, current = game, currentDefeat = multiplayer?.currentDefeatKey())
+            if (isResumed) music.refresh(game = game, isMusicEnabled = isMusicOn, multiplayer = multiplayer)
+        }
         val observer = LifecycleEventObserver { _, _ -> update() }
         lifecycle.addObserver(observer)
         update()
@@ -127,6 +128,15 @@ internal fun rememberGameMusicEffect(
         onWrongGuess = music::wrongGuess,
     )
 }
+
+private fun GameMusicController.refresh(game: GameState, isMusicEnabled: Boolean, multiplayer: MultiplayerViewModel?) =
+    update(
+        state = game,
+        enabled = isMusicEnabled,
+        isLoopAllowed = multiplayer?.run { isSessionMusicAllowed(lobby.value) } ?: true,
+        sharedRound = multiplayer?.run { state.value.match },
+        isDefeated = multiplayer?.currentDefeatKey() != null,
+    )
 
 private fun MultiplayerViewModel.currentDefeatKey(): String? =
     multiplayerDefeatCueKey(state.value.match, state.value.isConnectionDefeat, lobby.value.selfId)

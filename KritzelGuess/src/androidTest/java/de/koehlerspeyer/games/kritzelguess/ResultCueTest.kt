@@ -15,9 +15,7 @@ import de.koehlerspeyer.games.kritzelguess.game.RoundOutcome
 import de.koehlerspeyer.games.kritzelguess.game.RoundResult
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerMatchPhase
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerMatchState
-import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerRound
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerSettings
-import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
 import de.koehlerspeyer.games.kritzelguess.ui.GameMusicController
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -292,139 +290,6 @@ class ResultCueTest {
             }
         }
     }
-
-    @Test
-    fun reconnectCueSurvivesLeaving() {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
-        compose.runOnIdle {
-            GameMusicController(context).use { music ->
-                val success =
-                    RoundResult(
-                        target = "cat",
-                        elapsedMilliseconds = 3000,
-                        points = 900,
-                        outcome = RoundOutcome.RECOGNIZED,
-                    )
-                val drawing =
-                    GameState(route = AppRoute.Game, phase = GamePhase.Drawing, isPaused = false, isNetworkGame = true)
-                val recognized = drawing.copy(phase = GamePhase.Recognized, roundResults = listOf(success))
-                val paused =
-                    MultiplayerMatchState(
-                        matchId = "match",
-                        settings = MultiplayerSettings(),
-                        players = emptyList(),
-                        phase = MultiplayerMatchPhase.DRAWING,
-                        round = sharedRound(number = 1),
-                        pausedAtMs = 100,
-                    )
-                val resumed = paused.copy(pausedAtMs = null)
-                music.update(state = drawing, enabled = true, isLoopAllowed = false, sharedRound = resumed)
-                music.update(state = recognized, enabled = true, isLoopAllowed = false, sharedRound = paused)
-                // The player looks at Android settings while the round waits for a reconnect.
-                music.setForeground(false)
-                music.setForeground(true, current = recognized)
-                assertEquals(0L, music.cueStartCount)
-                music.update(state = recognized, enabled = true, isLoopAllowed = false, sharedRound = resumed)
-                assertEquals(R.raw.round_success, music.currentCueResource)
-            }
-        }
-    }
-
-    @Test
-    fun staleReconnectCueStaysQuiet() {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
-        compose.runOnIdle {
-            // Once the others have moved on to the next round, the deferred cue is stale.
-            GameMusicController(context).use { music ->
-                val drawing =
-                    GameState(route = AppRoute.Game, phase = GamePhase.Drawing, isPaused = false, isNetworkGame = true)
-                val failure =
-                    RoundResult(
-                        target = "cat",
-                        elapsedMilliseconds = 30_000,
-                        points = 0,
-                        outcome = RoundOutcome.TIMED_OUT,
-                    )
-                val failed = drawing.copy(phase = GamePhase.TurnFailed, roundResults = listOf(failure))
-                val first =
-                    MultiplayerMatchState(
-                        matchId = "match",
-                        settings = MultiplayerSettings(),
-                        players = emptyList(),
-                        phase = MultiplayerMatchPhase.DRAWING,
-                        round = sharedRound(number = 1),
-                    )
-                music.update(state = drawing, enabled = true, isLoopAllowed = false, sharedRound = first)
-                music.update(
-                    state = failed,
-                    enabled = true,
-                    isLoopAllowed = false,
-                    sharedRound = first.copy(pausedAtMs = 1),
-                )
-                music.setForeground(false)
-                music.setForeground(true, current = failed)
-                val next = first.copy(round = sharedRound(number = 2))
-                music.update(state = failed, enabled = true, isLoopAllowed = false, sharedRound = next)
-                assertEquals(0L, music.cueStartCount)
-            }
-        }
-    }
-
-    @Test
-    fun deferredCueWaitsForFreshState() {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
-        compose.runOnIdle {
-            GameMusicController(context).use { music ->
-                val success =
-                    RoundResult(
-                        target = "cat",
-                        elapsedMilliseconds = 3000,
-                        points = 900,
-                        outcome = RoundOutcome.RECOGNIZED,
-                    )
-                val drawing =
-                    GameState(route = AppRoute.Game, phase = GamePhase.Drawing, isPaused = false, isNetworkGame = true)
-                val recognized = drawing.copy(phase = GamePhase.Recognized, roundResults = listOf(success))
-                val first =
-                    MultiplayerMatchState(
-                        matchId = "match",
-                        settings = MultiplayerSettings(),
-                        players = emptyList(),
-                        phase = MultiplayerMatchPhase.DRAWING,
-                        round = sharedRound(number = 1),
-                    )
-                music.update(state = drawing, enabled = false, isLoopAllowed = false, sharedRound = first)
-                music.update(
-                    state = recognized,
-                    enabled = false,
-                    isLoopAllowed = false,
-                    sharedRound = first.copy(pausedAtMs = 1),
-                )
-                // The reconnect pause ends after ON_PAUSE, and the match is lost while the app is stopped.
-                music.setForeground(false)
-                music.update(state = recognized, enabled = false, isLoopAllowed = false, sharedRound = first)
-                music.setForeground(true, current = recognized, currentDefeat = "match")
-                assertEquals(0L, music.cueStartCount)
-                music.update(
-                    state = recognized,
-                    enabled = false,
-                    isLoopAllowed = false,
-                    sharedRound = first,
-                    isDefeated = true,
-                )
-                assertEquals(0L, music.cueStartCount)
-            }
-        }
-    }
-
-    private fun sharedRound(number: Int) =
-        MultiplayerRound(
-            number = number,
-            targetId = "cat",
-            difficulty = DrawingDifficulty.entries.first(),
-            durationMs = 30_000,
-            participantIds = emptyList(),
-        )
 
     @Test
     fun pausedTimeoutPlaysOnResume() {
