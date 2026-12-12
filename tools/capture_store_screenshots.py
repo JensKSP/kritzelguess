@@ -25,8 +25,10 @@ IMAGES = ("01-home", "02-pass-and-play", "03-drawing", "04-recognized", "05-all-
 
 
 def run(args, *command, binary=False):
+    # The standalone journey can play three 60-second rounds before saving the other screens.
+    timeout = 300 if command[:3] == ("shell", "am", "instrument") else 180
     return subprocess.check_output(
-        [str(args.adb), "-s", args.serial, *command], text=not binary, timeout=180,
+        [str(args.adb), "-s", args.serial, *command], text=not binary, timeout=timeout,
     )
 
 

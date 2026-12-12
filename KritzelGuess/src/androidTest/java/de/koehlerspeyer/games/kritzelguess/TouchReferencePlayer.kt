@@ -10,6 +10,7 @@ import android.view.InputDevice
 import android.view.MotionEvent
 import androidx.compose.ui.geometry.Offset
 import androidx.test.platform.app.InstrumentationRegistry
+import de.koehlerspeyer.games.kritzelguess.drawing.DrawingDocument
 import de.koehlerspeyer.games.kritzelguess.drawing.DrawingSnapshot
 import de.koehlerspeyer.games.kritzelguess.drawing.Stroke
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
@@ -18,6 +19,14 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 internal data class TraceProgress(val strokeIndex: Int, val frameCount: Int, val elapsedMs: Long)
+
+internal fun TraceProgress.evidence(document: DrawingDocument): JSONObject =
+    JSONObject()
+        .put("strokeIndex", strokeIndex)
+        .put("frameCount", frameCount)
+        .put("elapsedMs", elapsedMs)
+        .put("hasActiveStroke", document.hasActiveStroke)
+        .put("visibleStrokes", document.snapshot().strokes.size)
 
 /** Real touchscreen input, one finger stroke at a time; model inference keeps running between frames. */
 internal class TouchReferencePlayer(

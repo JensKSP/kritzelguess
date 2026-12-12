@@ -201,21 +201,24 @@ class StoreScreenshotCaptureTest {
         compose.mainClock.advanceTimeByFrame()
         // Let Compose apply the last pen lift and wait for Android layout and drawing to settle.
         compose.waitForIdle()
-        check(acquire("03-drawing") { game.state.value.phase == GamePhase.Drawing }) {
-            "Drawing completed too close to recognition: ${sketch.target}"
-        }
+        val progress =
+            TraceProgress(strokeIndex = expected - 1, frameCount = frames, elapsedMs = playback.getLong("elapsedMs"))
         drawingCapture =
-            JSONObject()
-                .put("strokeIndex", expected - 1)
-                .put("frameCount", frames)
-                .put("elapsedMs", playback.getLong("elapsedMs"))
-                .put("hasActiveStroke", false)
-                .put("visibleStrokes", expected)
+            checkNotNull(acquireDrawing(game, progress)) {
+                "Drawing completed too close to recognition: ${sketch.target}"
+            }
         return sketch.target
     }
 
     private fun captureDrawingRound(game: GameViewModel): String {
-        repeat(MAX_CAPTURE_ATTEMPTS) {
+        repeat(MAX_CAPTURE_ATTEMPTS) { attempt ->
+            if (attempt > 0) {
+                InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                    game.home()
+                    game.playAgain(listOf("Player 1"))
+                }
+                compose.waitForIdle()
+            }
             compose.waitUntil(LOAD_TIMEOUT_MS) { game.state.value.isRoundStartEnabled }
             click("start_round")
             compose.waitUntil(LOAD_TIMEOUT_MS) { game.state.value.isDrawingEnabled }
@@ -229,35 +232,31 @@ class StoreScreenshotCaptureTest {
                     target = target,
                     onFrame = { progress ->
                         if (!isCaptured && progress.elapsedMs >= DRAWING_CAPTURE_MS) {
-                            isCaptured = capture("03-drawing") { game.state.value.phase == GamePhase.Drawing }
-                            if (isCaptured) {
-                                drawingCapture =
-                                    JSONObject()
-                                        .put("strokeIndex", progress.strokeIndex)
-                                        .put("frameCount", progress.frameCount)
-                                        .put("elapsedMs", progress.elapsedMs)
-                                        .put("hasActiveStroke", game.document.hasActiveStroke)
-                                        .put("visibleStrokes", game.document.snapshot().strokes.size)
+                            settle()
+                            acquireDrawing(game, progress)?.let { evidence ->
+                                drawingCapture = evidence
+                                isCaptured = true
                             }
                         }
                     },
                     onProgress = {},
                 )
             assertTrue(strokes > 0)
-            if (isCaptured) return target
-            InstrumentationRegistry.getInstrumentation().runOnMainSync {
-                game.home()
-                game.playAgain(listOf("Player 1"))
-            }
-            compose.waitForIdle()
+            // Random reference drawings can time out. Only keep a matched drawing/result pair.
+            if (isCaptured && awaitResult(game) == GamePhase.Recognized) return target
         }
-        error("Recognition completed during every drawing capture; no drawing/result pair was saved")
+        error("No recognized drawing/result pair after $MAX_CAPTURE_ATTEMPTS random prompts")
+    }
+
+    private fun awaitResult(game: GameViewModel): GamePhase {
+        compose.waitUntil(game.state.value.roundDurationMs + LOAD_TIMEOUT_MS) {
+            game.state.value.isTerminal
+        }
+        return game.state.value.phase
     }
 
     private fun captureRecognition(game: GameViewModel) {
-        compose.waitUntil(game.state.value.roundDurationMs + LOAD_TIMEOUT_MS) {
-            game.state.value.phase == GamePhase.Recognized
-        }
+        assertEquals(GamePhase.Recognized, awaitResult(game))
         compose.waitForIdle()
         assertEquals("Recognition must not grow panels over the ink", drawingPanels, panelBounds())
         compose.onNodeWithTag("recognized_result").assertExists()
@@ -288,18 +287,30 @@ class StoreScreenshotCaptureTest {
             check(it.exists() || it.mkdirs())
         }
 
-    private fun capture(name: String, isCurrent: () -> Boolean = { true }): Boolean {
+    private fun settle() {
         compose.waitForIdle()
         SystemClock.sleep(SETTLE_MS)
-        return acquire(name, isCurrent)
     }
 
-    private fun acquire(name: String, isCurrent: () -> Boolean): Boolean {
-        if (!isCurrent()) return false
+    private fun capture(name: String) {
+        settle()
+        acquire<Unit>(name) {}
+    }
+
+    private fun acquireDrawing(game: GameViewModel, progress: TraceProgress): JSONObject? {
+        if (game.state.value.phase != GamePhase.Drawing) return null
+        return acquire("03-drawing") {
+            // Check the phase and copy the document metadata together, before slow PNG encoding.
+            compose.runOnUiThread {
+                if (game.state.value.phase == GamePhase.Drawing) progress.evidence(game.document) else null
+            }
+        }
+    }
+
+    private fun <T : Any> acquire(name: String, snapshot: () -> T?): T? {
         val bitmap = checkNotNull(InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot())
         return try {
-            // The phase must span pixel acquisition. Encoding the captured bitmap can take much longer.
-            isCurrent().also { current -> if (current) saveCapture(bitmap, name) }
+            snapshot()?.also { saveCapture(bitmap, name) }
         } finally {
             bitmap.recycle()
         }

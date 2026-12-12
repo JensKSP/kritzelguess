@@ -21,7 +21,9 @@ import org.json.JSONObject
 
 /** Largest missed detail as a fraction of the longer axis, comparing corresponding pen strokes. */
 internal fun maxTraceDeviation(planned: DrawingSnapshot, actual: DrawingSnapshot): Float {
-    if (planned.strokes.size != actual.strokes.size) return 1f
+    if (planned.strokes.size != actual.strokes.size || actual.isEmpty || actual.strokes.any { it.points.isEmpty() }) {
+        return 1f
+    }
     val points = planned.strokes.flatMap { it.points }
     val span =
         maxOf(

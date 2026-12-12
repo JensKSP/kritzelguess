@@ -6,6 +6,7 @@
 package de.koehlerspeyer.games.kritzelguess
 
 import androidx.compose.ui.geometry.Offset
+import de.koehlerspeyer.games.kritzelguess.drawing.DrawingDocument
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
@@ -62,6 +63,18 @@ class CaptureDrawingTest {
         LocalReferenceTrace.verifyTimedDeviation(.03f)
         assertThrows(IllegalStateException::class.java) { LocalReferenceTrace.verifyTimedDeviation(deviation) }
         assertThrows(IllegalStateException::class.java) { LocalReferenceTrace.verifyTimedDeviation(.0301f) }
+    }
+
+    @Test
+    fun freezesActiveStrokeEvidence() {
+        val document = DrawingDocument()
+        document.begin(x = 10f, y = 20f, time = 0L)
+        val progress = TraceProgress(strokeIndex = 0, frameCount = 1, elapsedMs = 100)
+        val evidence = progress.evidence(document)
+        document.finish()
+        document.clear()
+        assertEquals(true, evidence.getBoolean("hasActiveStroke"))
+        assertEquals(1, evidence.getInt("visibleStrokes"))
     }
 
     @Test
