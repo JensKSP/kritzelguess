@@ -98,7 +98,7 @@ private fun LobbyContent(
     var isSettingsShown by rememberSaveable { mutableStateOf(false) }
     when (lobby.role) {
         LobbyRole.CLOSED,
-        LobbyRole.ALONE -> TwoPanes(isWide, { ProfileCard(lobby, actions) }) { NearbyCard(lobby, actions) }
+        LobbyRole.ALONE -> TwoPanes(isWide, { ProfileCard(lobby) }) { NearbyCard(lobby, actions) }
         LobbyRole.JOINING -> JoiningCard(actions.cancelJoin)
         LobbyRole.HOST,
         LobbyRole.GUEST ->

@@ -104,7 +104,7 @@ Answer the IARC questionnaire from the actual content:
 
 ## App access / reviewer instructions
 
-Choose a format on the home screen. In Points challenge, tap Play and confirm one to four nicknames. Each player gets three timed drawings. Scores from all difficulties share one local top ten. In All you can draw, choose a difficulty on the home screen, tap Play and confirm one nickname. Each correct guess extends the streak. A skip or timeout ends it. Each difficulty has its own local top ten.
+On the first start, enter a nickname and pick a symbol. Choose a format on the home screen. In Points challenge, tap Play, choose one to four players and confirm the other players’ nicknames. Each player gets three timed drawings. Scores from all difficulties share one local top ten. In All you can draw, choose a difficulty on the home screen and tap Play; the game starts with your nickname. Each correct guess extends the streak. A skip or timeout ends it. Each difficulty has its own local top ten.
 
 For nearby play, choose Play together on each device. If Google Play reports
 an age range entirely below six, or requires verification or approval, an

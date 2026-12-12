@@ -63,6 +63,7 @@ internal fun NavGraphBuilder.gameRoutes(
                     onAbout = viewModel::about,
                     onHighScores = currentActions.onHighScores,
                     onTogether = currentActions.onTogether,
+                    onProfile = currentActions.onProfile,
                 ),
             preferences = preferences.value,
         )

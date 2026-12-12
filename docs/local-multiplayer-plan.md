@@ -55,35 +55,36 @@ for other lobbies at the same time. There is no separate Create lobby step.
 
 The initial screen contains:
 
-1. The user's nickname and a short explanation of local, account-free play.
+1. The user's nickname and symbol, read-only, and a short explanation of local, account-free play.
 2. The resulting lobby name, for example "Mia’s lobby".
 3. Nearby lobbies, with lobby name, last-known availability and join action.
 4. Search, permission and connection status, plus a way to leave multiplayer.
 
-The nickname is the same saved name as Player 1 in solo and pass-and-play games;
-editing it in either place changes both. Without a saved name it is the localized
-"Player 1". A lobby has no name of its own: it carries its host's nickname, and each
+The nickname and symbol are Player 1's profile, chosen on the first start and
+used in solo and pass-and-play games too. Only Home changes them, so they stay fixed
+for a whole session. Without a saved name the nickname is the localized "Player 1". A lobby has no name of its own: it carries its host's nickname, and each
 device shows it in its own language, for example "Mia’s lobby". The app reads no
 device or Bluetooth name. Nicknames keep the 16-character limit, 64 UTF-8 bytes on
-the wire, and never cut a grapheme or UTF-8 sequence. Names are presentation only:
+the wire, and never cut a grapheme or UTF-8 sequence. Names typed in the app are
+limited to 16 UTF-16 units, so every device counts at most 16 characters whatever
+Unicode data it has. Names are presentation only:
 the random session ID, never shown, identifies a lobby for discovery and joining,
 and player IDs identify players, so identical names stay distinct.
 Duplicate nicknames receive a visible slot suffix in player lists and reveal cards.
-The nickname can change while alone; a new advertisement follows once typing pauses.
-Once guests connect, the advertised name stays stable until the group returns to an
-unconnected lobby. Live occupancy is authoritative at admission,
+The nickname cannot change in multiplayer: the lobby advertises the profile name for
+the whole session, and a name changed on Home applies the next time Play together
+opens. Live occupancy is authoritative at admission,
 not in cached discovery entries; a discovered lobby may already be full or playing.
 
-Every player wears a Bavarian symbol with their initial on it: Trachtenhut,
-Zapfhahn, Brezn, Maßkrug, Lebkuchenherz, Edelweiß, Hirsch or Maibaum. No two
-players in a lobby share one. The device saves the player's choice and sends it
-with the advertisement and the join request. The host keeps it when it is free and
-otherwise hands out the first free symbol, so a joining player never takes one
-from someone already in the lobby. Players can change their symbol in the lobby but
-not during a match. The picker locks symbols other players wear. A guest's change goes through
-the host, who checks it again, so two players picking the same symbol at once
-cannot both get it. Like the name, the advertised symbol stays stable while guests
-are connected.
+Every player wears a Bavarian symbol with their initial on it: traditional hat,
+tree, pretzel, chocolate bar, gingerbread heart, edelweiss, stag or maypole. No two
+players in a lobby share one. The symbol is part of the profile and is sent with
+the advertisement and the join request. The host keeps it when it is free and
+otherwise hands out the first free symbol for that lobby only, so a joining player
+never takes one from someone already in the lobby; the saved profile does not
+change. Like the name, the symbol cannot change in multiplayer. Hosts still accept
+a rename or symbol change from guests on older app versions and check the symbol
+again, so two players never end up with the same one.
 
 Entering this screen intentionally makes the nickname discoverable as the lobby name.
 Discovery and advertising stop when leaving multiplayer. If permissions or radio
@@ -103,10 +104,10 @@ that the lobby is available. Request permissions only when entering multiplayer.
 
 | State | Own lobby advertised | Nearby lobby list | Main actions |
 | --- | --- | --- | --- |
-| Alone, searching | Yes | Yes | Rename, join, leave |
+| Alone, searching | Yes | Yes | Join, leave |
 | Joining another lobby | Until verified guest commitment | Temporarily locked | Cancel connection |
 | Hosting 2-4 players | Yes, for joins/reconnects | No | Settings, remove guest, start, leave |
-| Guest in a lobby | No | No | Nickname, ready, leave |
+| Guest in a lobby | No | No | Ready, leave |
 | Match running | Host: reconnects only | No | Play, view status, leave |
 
 Proposed details:

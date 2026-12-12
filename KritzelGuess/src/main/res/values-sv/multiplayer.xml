@@ -4,7 +4,7 @@
     <string name="mp_local_hint">I närheten · utan internet eller konto</string>
     <string name="mp_lobby_of">Lobby: %1$s</string>
     <string name="mp_nickname">Ditt namn</string>
-    <string name="mp_you">Du</string>
+    <string name="mp_profile_on_home">Du kan ändra namn och symbol på startskärmen.</string>
     <string name="mp_you_name">%1$s (du)</string>
     <string name="mp_nearby_lobbies">Lobbyer i närheten</string>
     <string name="mp_searching">Söker…</string>
@@ -100,8 +100,6 @@
     <string name="mp_notice_join_title">Kunde inte gå med</string>
     <string name="mp_notice_connection_title">Anslutningsproblem</string>
     <string name="mp_symbol_title">Din symbol</string>
-    <string name="mp_symbol_change">Byt symbol</string>
-    <string name="mp_symbol_taken">%1$s, tagen av %2$s</string>
     <string name="mp_symbol_hat">Folkdräktshatt</string>
     <string name="mp_symbol_tree">Träd</string>
     <string name="mp_symbol_pretzel">Kringla</string>

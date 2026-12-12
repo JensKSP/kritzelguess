@@ -155,6 +155,8 @@ private fun SummaryPanel(
                 Button(
                     onClick = navigation.onReplay,
                     modifier = Modifier.weight(1f).heightIn(min = 52.dp).comicShadow(ButtonDefaults.shape, shadow),
+                    // Like Play on Home: a game restored by Android waits for recognition before the next one.
+                    enabled = !state.isLoading,
                     border = inkBorder(),
                 ) {
                     Text(stringResource(R.string.play_again))
@@ -167,6 +169,7 @@ private fun SummaryPanel(
             Button(
                 onClick = navigation.onReplay,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).comicShadow(ButtonDefaults.shape, shadow),
+                enabled = !state.isLoading,
                 border = inkBorder(),
             ) {
                 Text(stringResource(R.string.play_again))
