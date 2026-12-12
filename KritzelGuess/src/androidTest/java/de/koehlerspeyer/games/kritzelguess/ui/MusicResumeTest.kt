@@ -74,7 +74,8 @@ class MusicResumeTest {
                     GameLifecycleEffect(game)
                 }
             }
-            compose.waitUntil(LOAD_TIMEOUT_MS) { music?.isLoopPlaying == true }
+            // The controller and its player belong to the main thread.
+            compose.waitUntil(LOAD_TIMEOUT_MS) { compose.runOnIdle { music?.isLoopPlaying == true } }
             // Both events arrive before Compose draws the paused game.
             compose.runOnIdle {
                 owner.lifecycle.handleLifecycleEvent(Lifecycle.Event.ON_PAUSE)
