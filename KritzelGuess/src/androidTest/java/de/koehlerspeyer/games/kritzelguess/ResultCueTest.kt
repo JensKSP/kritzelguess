@@ -15,7 +15,9 @@ import de.koehlerspeyer.games.kritzelguess.game.RoundOutcome
 import de.koehlerspeyer.games.kritzelguess.game.RoundResult
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerMatchPhase
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerMatchState
+import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerRound
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerSettings
+import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
 import de.koehlerspeyer.games.kritzelguess.ui.GameMusicController
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -208,6 +210,56 @@ class ResultCueTest {
             }
         }
     }
+
+    @Test
+    fun spectatorCueEndsWithItsRound() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        compose.runOnIdle {
+            GameMusicController(context).use { music ->
+                val failure =
+                    RoundResult(
+                        target = "cat",
+                        elapsedMilliseconds = 30_000,
+                        points = 0,
+                        outcome = RoundOutcome.TIMED_OUT,
+                    )
+                val drawing =
+                    GameState(route = AppRoute.Game, phase = GamePhase.Drawing, isPaused = false, isNetworkGame = true)
+                val eliminated = drawing.copy(phase = GamePhase.TurnFailed, roundResults = listOf(failure))
+                val first =
+                    MultiplayerMatchState(
+                        matchId = "match",
+                        settings = MultiplayerSettings(),
+                        players = emptyList(),
+                        phase = MultiplayerMatchPhase.DRAWING,
+                        round = sharedRound(number = 1),
+                    )
+                music.update(state = drawing, enabled = false, isLoopAllowed = false, sharedRound = first)
+                music.update(state = eliminated, enabled = false, isLoopAllowed = false, sharedRound = first)
+                assertEquals(R.raw.round_failure, music.currentCueResource)
+                music.update(
+                    state = eliminated,
+                    enabled = false,
+                    isLoopAllowed = false,
+                    sharedRound = first.copy(phase = MultiplayerMatchPhase.COLLECTING),
+                )
+                assertEquals(R.raw.round_failure, music.currentCueResource)
+                // A burst of updates skips from this round's drawing straight to the next one's.
+                val next = first.copy(round = sharedRound(number = 2))
+                music.update(state = eliminated, enabled = false, isLoopAllowed = false, sharedRound = next)
+                assertNull(music.currentCueResource)
+            }
+        }
+    }
+
+    private fun sharedRound(number: Int) =
+        MultiplayerRound(
+            number = number,
+            targetId = "cat",
+            difficulty = DrawingDifficulty.entries.first(),
+            durationMs = 30_000,
+            participantIds = emptyList(),
+        )
 
     @Test
     fun restoredGameStaysQuiet() {

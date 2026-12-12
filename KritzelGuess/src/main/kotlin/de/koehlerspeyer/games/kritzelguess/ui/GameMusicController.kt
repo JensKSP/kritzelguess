@@ -44,7 +44,7 @@ internal class GameMusicController(
     private var isBound = false
     private var isClosed = false
     private var desiredLoop: Int? = null
-    private var sceneLoop: Int? = null
+    private var scene: MusicScene? = null
     private var lastRequest: MusicRequest? = null
     private var tone: ToneGenerator? = null
     private var loop: MediaPlayer? = null
@@ -198,21 +198,23 @@ internal class GameMusicController(
 
     private fun loopFor(request: MusicRequest): Int? {
         // The defeat screen has no loop, even over a restored match; its cue plays until the screen ends.
-        val scene =
+        val shared = request.sharedRound
+        val next =
             if (request.isDefeated) {
                 null
             } else {
-                gameMusicTrack(state = request.state, isLoopAllowed = true, sharedRound = request.sharedRound)
-                    ?.resourceId
+                gameMusicTrack(state = request.state, isLoopAllowed = true, sharedRound = shared)?.let { track ->
+                    MusicScene(loop = track.resourceId, matchId = shared?.matchId, round = shared?.round?.number)
+                }
             }
-        // Moving on to another loop's scene ends the previous result cue, also where that loop is muted or the
-        // host plays it. A shared phase change within the same scene keeps the cue.
-        if (scene != null && scene != sceneLoop) stopCue()
-        sceneLoop = scene
+        // Moving on to another loop's scene or shared round ends the previous result cue, also where that loop is
+        // muted or the host plays it. A shared phase change within the same round keeps the cue.
+        if (next != null && next != scene) stopCue()
+        scene = next
         if (isDefeatCue && !request.isDefeated) stopCue()
         // A muted loop continues where it stopped when music is turned back on.
         if (!request.isEnabled) loopPosition?.let { resumeAt = it }
-        return scene?.takeIf { request.isEnabled && request.isLoopAllowed }
+        return next?.run { loop.takeIf { request.isEnabled && request.isLoopAllowed } }
     }
 
     /**
@@ -399,6 +401,8 @@ private data class MusicRequest(
     val sharedRound: MultiplayerMatchState?,
     val isDefeated: Boolean,
 )
+
+private data class MusicScene(@RawRes val loop: Int, val matchId: String?, val round: Int?)
 
 private fun GameState.isResultOfRound(sharedRound: MultiplayerMatchState?): Boolean {
     // A local game and an unknown shared round always match.

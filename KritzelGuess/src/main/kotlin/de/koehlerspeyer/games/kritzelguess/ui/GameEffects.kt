@@ -116,6 +116,8 @@ internal fun rememberGameMusicEffect(
         state.roundResults.size,
         isMusicEnabled,
         isLoopAllowed,
+        sharedRound?.matchId,
+        sharedRound?.round?.number,
         sharedRound?.phase,
         sharedRound?.isPaused,
         isDefeated,
