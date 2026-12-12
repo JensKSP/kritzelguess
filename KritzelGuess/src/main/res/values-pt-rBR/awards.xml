@@ -26,7 +26,7 @@ See LICENSE in the project root for the full license text.
     <string name="badge_regular">Presença garantida</string>
     <string name="badge_regular_rule">Partidas concluídas</string>
     <string name="badge_lightning">Relâmpago</string>
-    <string name="badge_lightning_rule">Desenhos reconhecidos logo no primeiro palpite</string>
+    <string name="badge_lightning_rule">Desenhos reconhecidos no primeiro momento possível de uma rodada</string>
     <string name="badge_photo_finish">No último segundo</string>
     <string name="badge_photo_finish_rule">Desenhos reconhecidos com 3 segundos ou menos restantes</string>
     <string name="badge_perfectionist">Perfeccionista</string>
@@ -34,7 +34,7 @@ See LICENSE in the project root for the full license text.
     <string name="badge_on_a_roll">Em chamas</string>
     <string name="badge_on_a_roll_rule">Maior sequência em uma partida de All you can draw</string>
     <string name="badge_champion">Pódio</string>
-    <string name="badge_champion_rule">Vitórias no multijogador</string>
+    <string name="badge_champion_rule">Vitórias no multijogador em partidas com três rodadas ou mais</string>
     <string name="badge_easy_expert">Mestre do Fácil</string>
     <string name="badge_easy_expert_rule">Desenhos reconhecidos no Fácil</string>
     <string name="badge_medium_expert">Mestre do Médio</string>
@@ -48,13 +48,13 @@ See LICENSE in the project root for the full license text.
     <string name="badge_first_doodle">Primeiro rabisco</string>
     <string name="badge_first_doodle_rule">Faça o jogo reconhecer seu primeiro desenho.</string>
     <string name="badge_first_win">Primeira vitória</string>
-    <string name="badge_first_win_rule">Vença sua primeira partida multijogador.</string>
+    <string name="badge_first_win_rule">Vença sua primeira partida multijogador com três rodadas ou mais.</string>
     <string name="badge_first_perfect_game">Primeira partida perfeita</string>
     <string name="badge_first_perfect_game_rule">Faça o jogo reconhecer todas as rodadas de uma partida solo do Desafio de pontos.</string>
     <string name="badge_speed_sweep">Rapidez total</string>
     <string name="badge_speed_sweep_rule">Termine uma partida do Desafio de pontos com três rodadas ou mais e todos os desenhos reconhecidos em até 10 segundos.</string>
     <string name="badge_full_house">Casa cheia</string>
-    <string name="badge_full_house_rule">Vença uma partida com quatro jogadores.</string>
+    <string name="badge_full_house_rule">Vença uma partida com quatro jogadores e três rodadas ou mais.</string>
     <string name="badge_comeback">Virada</string>
     <string name="badge_comeback_rule">Vença uma partida do Desafio de pontos depois de ficar em último lugar após a primeira rodada.</string>
     <string name="badge_all_rounder">Versátil</string>
@@ -105,5 +105,6 @@ See LICENSE in the project root for the full license text.
     <string name="drawings_show">Ver coleção</string>
     <string name="drawings_not_drawn">Ainda não desenhado</string>
     <string name="drawings_recognized_times">%1$d×</string>
+    <string name="drawings_recognized_description">Vezes reconhecido: %1$d</string>
     <string name="drawings_missed">Ainda não reconhecido</string>
 </resources>

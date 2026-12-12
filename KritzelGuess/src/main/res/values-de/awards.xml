@@ -26,7 +26,7 @@ See LICENSE in the project root for the full license text.
     <string name="badge_regular">Stammgast</string>
     <string name="badge_regular_rule">Beendete Spiele</string>
     <string name="badge_lightning">Blitzschnell</string>
-    <string name="badge_lightning_rule">Bilder, die schon beim allerersten Raten erkannt wurden</string>
+    <string name="badge_lightning_rule">Bilder, die zum frühestmöglichen Zeitpunkt einer Runde erkannt wurden</string>
     <string name="badge_photo_finish">Fotofinish</string>
     <string name="badge_photo_finish_rule">Bilder, die mit höchstens 3 Sekunden Restzeit erkannt wurden</string>
     <string name="badge_perfectionist">Makellos</string>
@@ -34,7 +34,7 @@ See LICENSE in the project root for the full license text.
     <string name="badge_on_a_roll">In Fahrt</string>
     <string name="badge_on_a_roll_rule">Längste Serie in einem Spiel All you can draw</string>
     <string name="badge_champion">Champion</string>
-    <string name="badge_champion_rule">Siege im Mehrspieler</string>
+    <string name="badge_champion_rule">Siege im Mehrspieler in Spielen mit mindestens drei Runden</string>
     <string name="badge_easy_expert">Profi auf Einfach</string>
     <string name="badge_easy_expert_rule">Auf Einfach erkannte Bilder</string>
     <string name="badge_medium_expert">Profi auf Mittel</string>
@@ -48,13 +48,13 @@ See LICENSE in the project root for the full license text.
     <string name="badge_first_doodle">Erste Kritzelei</string>
     <string name="badge_first_doodle_rule">Lass dein erstes Bild erkennen.</string>
     <string name="badge_first_win">Erster Sieg</string>
-    <string name="badge_first_win_rule">Gewinne dein erstes Spiel im Mehrspieler.</string>
+    <string name="badge_first_win_rule">Gewinne dein erstes Spiel im Mehrspieler mit mindestens drei Runden.</string>
     <string name="badge_first_perfect_game">Erstes perfektes Spiel</string>
     <string name="badge_first_perfect_game_rule">Lass in einem Solo-Spiel der Punktechallenge jede Runde erkennen.</string>
     <string name="badge_speed_sweep">Durchmarsch</string>
     <string name="badge_speed_sweep_rule">Beende eine Punktechallenge mit mindestens drei Runden, in der jedes Bild innerhalb von 10 Sekunden erkannt wird.</string>
     <string name="badge_full_house">Volles Haus</string>
-    <string name="badge_full_house_rule">Gewinne ein Spiel mit vier Personen.</string>
+    <string name="badge_full_house_rule">Gewinne ein Spiel mit vier Personen und mindestens drei Runden.</string>
     <string name="badge_comeback">Comeback</string>
     <string name="badge_comeback_rule">Gewinne eine Punktechallenge, nachdem du nach der ersten Runde auf dem letzten Platz lagst.</string>
     <string name="badge_all_rounder">Rundum stark</string>
@@ -105,5 +105,6 @@ See LICENSE in the project root for the full license text.
     <string name="drawings_show">Sammlung ansehen</string>
     <string name="drawings_not_drawn">Noch nicht gezeichnet</string>
     <string name="drawings_recognized_times">%1$d×</string>
+    <string name="drawings_recognized_description">So oft erkannt: %1$d</string>
     <string name="drawings_missed">Noch nicht erkannt</string>
 </resources>

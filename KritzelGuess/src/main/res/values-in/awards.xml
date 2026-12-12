@@ -26,7 +26,7 @@ See LICENSE in the project root for the full license text.
     <string name="badge_regular">Langganan</string>
     <string name="badge_regular_rule">Permainan yang selesai</string>
     <string name="badge_lightning">Kilat</string>
-    <string name="badge_lightning_rule">Gambar yang dikenali pada tebakan pertama</string>
+    <string name="badge_lightning_rule">Gambar yang dikenali pada saat paling awal dalam ronde</string>
     <string name="badge_photo_finish">Detik terakhir</string>
     <string name="badge_photo_finish_rule">Gambar yang dikenali dengan sisa waktu 3 detik atau kurang</string>
     <string name="badge_perfectionist">Perfeksionis</string>
@@ -34,7 +34,7 @@ See LICENSE in the project root for the full license text.
     <string name="badge_on_a_roll">Lagi panas</string>
     <string name="badge_on_a_roll_rule">Rangkaian terpanjang dalam satu permainan All you can draw</string>
     <string name="badge_champion">Juara</string>
-    <string name="badge_champion_rule">Kemenangan multipemain</string>
+    <string name="badge_champion_rule">Kemenangan multipemain dalam permainan minimal tiga ronde</string>
     <string name="badge_easy_expert">Jago Mudah</string>
     <string name="badge_easy_expert_rule">Gambar yang dikenali di Mudah</string>
     <string name="badge_medium_expert">Jago Sedang</string>
@@ -48,13 +48,13 @@ See LICENSE in the project root for the full license text.
     <string name="badge_first_doodle">Coretan pertama</string>
     <string name="badge_first_doodle_rule">Buat gambar pertamamu dikenali.</string>
     <string name="badge_first_win">Kemenangan pertama</string>
-    <string name="badge_first_win_rule">Menangkan permainan multipemain pertamamu.</string>
+    <string name="badge_first_win_rule">Menangkan permainan multipemain pertamamu dengan minimal tiga ronde.</string>
     <string name="badge_first_perfect_game">Permainan sempurna pertama</string>
     <string name="badge_first_perfect_game_rule">Buat semua ronde dalam permainan solo Tantangan poin dikenali.</string>
     <string name="badge_speed_sweep">Sapu bersih kilat</string>
     <string name="badge_speed_sweep_rule">Selesaikan permainan Tantangan poin dengan minimal tiga ronde, dan buat setiap gambar dikenali dalam 10 detik.</string>
     <string name="badge_full_house">Rumah penuh</string>
-    <string name="badge_full_house_rule">Menangkan permainan dengan empat pemain.</string>
+    <string name="badge_full_house_rule">Menangkan permainan dengan empat pemain dan minimal tiga ronde.</string>
     <string name="badge_comeback">Bangkit</string>
     <string name="badge_comeback_rule">Menangkan permainan Tantangan poin setelah berada di posisi terakhir usai ronde pertama.</string>
     <string name="badge_all_rounder">Serba bisa</string>
@@ -105,5 +105,6 @@ See LICENSE in the project root for the full license text.
     <string name="drawings_show">Lihat koleksi</string>
     <string name="drawings_not_drawn">Belum digambar</string>
     <string name="drawings_recognized_times">%1$d×</string>
+    <string name="drawings_recognized_description">Jumlah dikenali: %1$d</string>
     <string name="drawings_missed">Belum dikenali</string>
 </resources>

@@ -12,6 +12,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
@@ -20,6 +21,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
@@ -33,6 +35,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -49,6 +52,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -56,6 +60,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import de.koehlerspeyer.games.kritzelguess.R
+import de.koehlerspeyer.games.kritzelguess.data.DoodleNames
 import de.koehlerspeyer.games.kritzelguess.data.LabelCatalog
 import de.koehlerspeyer.games.kritzelguess.game.DrawingTally
 import de.koehlerspeyer.games.kritzelguess.game.PlayerStats
@@ -104,9 +109,10 @@ private fun CollectionLine(label: String, count: Int, total: Int, tag: String) {
             Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
             Text(stringResource(R.string.badge_progress, count, total), style = MaterialTheme.typography.labelLarge)
         }
+        // The count above already says it; the bar alone would be read as a bare percentage.
         LinearProgressIndicator(
             progress = { count.toFloat() / total },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().clearAndSetSemantics {},
             trackColor = MaterialTheme.colorScheme.surfaceVariant,
             strokeCap = StrokeCap.Round,
         )
@@ -124,11 +130,7 @@ internal fun DrawingCollectionDialog(
     ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) {
     var difficulty by rememberSaveable { mutableStateOf(DrawingDifficulty.EASY) }
-    val assets = LocalContext.current.assets
-    val ids by
-        produceState(initialValue = emptyList(), difficulty, assets) {
-            value = withContext(ioDispatcher) { catalog(assets, difficulty) }
-        }
+    val names = rememberDoodleNames()
     DoodleDialog(
         title = stringResource(R.string.drawings_title),
         onDismiss = onDismiss,
@@ -139,11 +141,50 @@ internal fun DrawingCollectionDialog(
                 isScrollable = false,
             ),
     ) {
+        // Each difficulty gets its own catalog and scroll position, so a switch never shows the previous drawings.
+        key(difficulty) {
+            CollectionGrid(stats = stats, difficulty = difficulty, names = names, ioDispatcher = ioDispatcher) {
+                difficulty = it
+            }
+        }
+    }
+}
+
+// The filters and the count scroll with the drawings, so even a short window keeps room for the grid.
+@Composable
+private fun ColumnScope.CollectionGrid(
+    stats: PlayerStats,
+    difficulty: DrawingDifficulty,
+    names: DoodleNames,
+    ioDispatcher: CoroutineDispatcher,
+    onSelect: (DrawingDifficulty) -> Unit,
+) {
+    val assets = LocalContext.current.assets
+    val ids by
+        produceState(initialValue = emptyList(), assets) {
+            value = withContext(ioDispatcher) { catalog(assets, difficulty) }
+        }
+    LazyVerticalGrid(
+        columns = GridCells.Adaptive(TILE_WIDTH),
+        modifier = Modifier.weight(1f, fill = false).testTag("collection_grid"),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        item(span = { GridItemSpan(maxLineSpan) }) { CollectionFilter(stats, difficulty, onSelect) }
+        items(ids, key = { it }) { id ->
+            DrawingTile(id = id, tally = stats.drawings[id], names = names, ioDispatcher = ioDispatcher)
+        }
+    }
+}
+
+@Composable
+private fun CollectionFilter(stats: PlayerStats, difficulty: DrawingDifficulty, onSelect: (DrawingDifficulty) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             DrawingDifficulty.entries.forEach { option ->
                 FilterChip(
                     selected = option == difficulty,
-                    onClick = { difficulty = option },
+                    onClick = { onSelect(option) },
                     label = { Text(stringResource(option.label)) },
                     modifier = Modifier.testTag("collection_tab_${option.name.lowercase()}"),
                 )
@@ -153,14 +194,6 @@ internal fun DrawingCollectionDialog(
             text = stringResource(R.string.badge_progress, stats.collected(difficulty), difficulty.classCount),
             style = MaterialTheme.typography.labelLarge,
         )
-        LazyVerticalGrid(
-            columns = GridCells.Adaptive(TILE_WIDTH),
-            modifier = Modifier.weight(1f, fill = false).testTag("collection_grid"),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            items(ids, key = { it }) { id -> DrawingTile(id, stats.drawings[id], ioDispatcher) }
-        }
     }
 }
 
@@ -171,7 +204,7 @@ private fun catalog(assets: AssetManager, difficulty: DrawingDifficulty): List<S
     assets.open("ml/${difficulty.name.lowercase()}.txt").bufferedReader().use { LabelCatalog.parse(it.readText()).ids }
 
 @Composable
-private fun DrawingTile(id: String, tally: DrawingTally?, ioDispatcher: CoroutineDispatcher) {
+private fun DrawingTile(id: String, tally: DrawingTally?, names: DoodleNames, ioDispatcher: CoroutineDispatcher) {
     val drawn = tally?.takeIf { it.drawn > 0 }
     Surface(
         modifier = Modifier.semantics(mergeDescendants = true) {}.testTag("drawing_$id"),
@@ -184,7 +217,11 @@ private fun DrawingTile(id: String, tally: DrawingTally?, ioDispatcher: Coroutin
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            if (drawn == null) UnknownDrawing() else DrawnDrawing(id, drawn, ioDispatcher)
+            if (drawn == null) {
+                UnknownDrawing()
+            } else {
+                DrawnDrawing(id = id, tally = drawn, name = names.displayName(id), ioDispatcher = ioDispatcher)
+            }
         }
     }
 }
@@ -206,12 +243,17 @@ private fun UnknownDrawing() {
 
 // Missed drawings stay faded until they are recognized once.
 @Composable
-private fun DrawnDrawing(id: String, tally: DrawingTally, ioDispatcher: CoroutineDispatcher) {
+private fun DrawnDrawing(id: String, tally: DrawingTally, name: String, ioDispatcher: CoroutineDispatcher) {
     val isRecognized = tally.recognized > 0
     ReferenceThumbnail(id, ioDispatcher, Modifier.alpha(if (isRecognized) 1f else MISSED_ALPHA))
-    TileLabel(doodleName(id))
+    TileLabel(name)
     if (isRecognized) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        val description = stringResource(R.string.drawings_recognized_description, tally.recognized)
+        // The compact count reads as a bare number; TalkBack hears what it counts.
+        Row(
+            modifier = Modifier.clearAndSetSemantics { contentDescription = description },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Icon(
                 imageVector = Icons.Rounded.Check,
                 contentDescription = null,

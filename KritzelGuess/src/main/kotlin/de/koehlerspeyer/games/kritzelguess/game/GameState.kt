@@ -14,7 +14,11 @@ internal enum class AppRoute {
     Help,
     About,
     Profile,
-    Game,
+    Game;
+
+    /** A page opened from Home: going back changes only the route and keeps the loaded model. */
+    val isPage: Boolean
+        get() = this == Help || this == About || this == Profile
 }
 
 internal enum class GamePhase {

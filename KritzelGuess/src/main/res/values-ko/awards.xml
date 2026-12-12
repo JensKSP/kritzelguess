@@ -26,7 +26,7 @@ See LICENSE in the project root for the full license text.
     <string name="badge_regular">단골</string>
     <string name="badge_regular_rule">끝까지 플레이한 게임</string>
     <string name="badge_lightning">번개</string>
-    <string name="badge_lightning_rule">첫 판정에서 AI가 알아본 그림</string>
+    <string name="badge_lightning_rule">라운드에서 가장 이른 시점에 AI가 알아본 그림</string>
     <string name="badge_photo_finish">아슬아슬</string>
     <string name="badge_photo_finish_rule">3초 이하 남기고 AI가 알아본 그림</string>
     <string name="badge_perfectionist">완벽주의</string>
@@ -34,7 +34,7 @@ See LICENSE in the project root for the full license text.
     <string name="badge_on_a_roll">연속 행진</string>
     <string name="badge_on_a_roll_rule">All you can draw 한 게임의 최장 연속 기록</string>
     <string name="badge_champion">챔피언</string>
-    <string name="badge_champion_rule">멀티플레이 승리</string>
+    <string name="badge_champion_rule">3라운드 이상인 멀티플레이 승리</string>
     <string name="badge_easy_expert">쉬움 고수</string>
     <string name="badge_easy_expert_rule">쉬움에서 AI가 알아본 그림</string>
     <string name="badge_medium_expert">보통 고수</string>
@@ -48,13 +48,13 @@ See LICENSE in the project root for the full license text.
     <string name="badge_first_doodle">첫 낙서</string>
     <string name="badge_first_doodle_rule">AI가 처음으로 그림을 알아보게 해 보세요.</string>
     <string name="badge_first_win">첫 승리</string>
-    <string name="badge_first_win_rule">멀티플레이에서 처음으로 이겨 보세요.</string>
+    <string name="badge_first_win_rule">3라운드 이상인 멀티플레이에서 처음으로 이겨 보세요.</string>
     <string name="badge_first_perfect_game">첫 퍼펙트 게임</string>
     <string name="badge_first_perfect_game_rule">혼자 하는 점수 챌린지에서 AI가 모든 라운드의 그림을 알아보게 해 보세요.</string>
     <string name="badge_speed_sweep">스피드 완승</string>
     <string name="badge_speed_sweep_rule">3라운드 이상인 점수 챌린지에서 AI가 모든 그림을 10초 안에 알아보게 해 보세요.</string>
     <string name="badge_full_house">풀하우스</string>
-    <string name="badge_full_house_rule">4명이 하는 게임에서 이겨 보세요.</string>
+    <string name="badge_full_house_rule">4명이 하는 3라운드 이상 게임에서 이겨 보세요.</string>
     <string name="badge_comeback">역전승</string>
     <string name="badge_comeback_rule">1라운드 후 꼴찌였던 점수 챌린지에서 이겨 보세요.</string>
     <string name="badge_all_rounder">올라운더</string>
@@ -105,5 +105,6 @@ See LICENSE in the project root for the full license text.
     <string name="drawings_show">컬렉션 보기</string>
     <string name="drawings_not_drawn">아직 그리지 않음</string>
     <string name="drawings_recognized_times">%1$d회</string>
+    <string name="drawings_recognized_description">AI가 알아본 횟수: %1$d</string>
     <string name="drawings_missed">아직 알아보지 못함</string>
 </resources>

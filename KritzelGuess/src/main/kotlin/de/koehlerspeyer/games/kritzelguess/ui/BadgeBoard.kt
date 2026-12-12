@@ -25,11 +25,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.BadgeStanding
-import de.koehlerspeyer.games.kritzelguess.ui.theme.Ink
 
 /** All badges in two groups, levelled ones first, laid out in [columns] columns. */
 @Composable
@@ -144,9 +145,10 @@ private fun BadgeProgress(progress: Int, goal: Int) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
+        // The count beside it already says it; the bar alone would be read as a bare percentage.
         LinearProgressIndicator(
             progress = { (progress.toFloat() / goal).coerceIn(minimumValue = 0f, maximumValue = 1f) },
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).clearAndSetSemantics {},
             trackColor = MaterialTheme.colorScheme.surfaceVariant,
             strokeCap = StrokeCap.Round,
         )
@@ -163,12 +165,12 @@ private fun NewSticker() {
     Surface(
         shape = CircleShape,
         color = MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = Ink,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
         border = inkBorder(1.dp),
     ) {
         Text(
             text = stringResource(R.string.badge_new),
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 1.dp),
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 1.dp).testTag("new_sticker"),
             style = MaterialTheme.typography.labelSmall,
         )
     }
@@ -179,7 +181,10 @@ private fun NewSticker() {
 internal fun ProfileSectionTitle(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
-        modifier = modifier.padding(top = 8.dp).markerUnderline(MaterialTheme.colorScheme.secondaryContainer),
+        modifier =
+            modifier.padding(top = 8.dp).markerUnderline(MaterialTheme.colorScheme.secondaryContainer).semantics {
+                heading()
+            },
         style = MaterialTheme.typography.headlineSmall,
     )
 }

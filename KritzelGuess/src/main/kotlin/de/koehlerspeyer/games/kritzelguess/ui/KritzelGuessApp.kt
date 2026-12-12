@@ -60,7 +60,7 @@ internal fun KritzelGuessApp(gameViewModel: GameViewModel) {
     GameLifecycleEffect(gameViewModel)
     // The first start asks for the profile on Home; a game restored after an update finishes first.
     val isProfileSetup = !profile.isConfirmed && !isShowMultiplayer && state.route == AppRoute.Home
-    if (!isShowMultiplayer && !isProfileSetup) GameNavigationEffect(state.route, nav)
+    if (!isShowMultiplayer && !isProfileSetup) GameNavigationEffect(state.route, nav, gameViewModel::openPage)
     var isConfirm by rememberSaveable { mutableStateOf(false) }
     PauseMenuEffect(gameViewModel, isConfirm)
     KeepScreenOnEffect(!isShowMultiplayer && state.route == AppRoute.Game && !state.isResumeHeld)

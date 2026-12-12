@@ -20,6 +20,7 @@ import androidx.compose.ui.test.FontScale
 import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.Locales
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.then
@@ -31,7 +32,15 @@ import androidx.test.platform.app.InstrumentationRegistry
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.data.PlayerProfile
 import de.koehlerspeyer.games.kritzelguess.game.Badge
+import de.koehlerspeyer.games.kritzelguess.game.GameFormat
+import de.koehlerspeyer.games.kritzelguess.game.GameMode
+import de.koehlerspeyer.games.kritzelguess.game.PlayMode
+import de.koehlerspeyer.games.kritzelguess.game.PlayedGame
+import de.koehlerspeyer.games.kritzelguess.game.PlayedRound
 import de.koehlerspeyer.games.kritzelguess.game.PlayerStats
+import de.koehlerspeyer.games.kritzelguess.game.StatsOutcome
+import de.koehlerspeyer.games.kritzelguess.game.record
+import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
 import de.koehlerspeyer.games.kritzelguess.multiplayer.PlayerSymbol
 import de.koehlerspeyer.games.kritzelguess.ui.theme.KritzelGuessTheme
 import org.junit.Assert.assertTrue
@@ -104,7 +113,12 @@ class ProfileLayoutTest {
             } else {
                 emptyList()
             }
-        return outside + spilled.distinct() + besides
+        // Without these the checks above would pass on a page that never showed its statistics or stickers.
+        val missing =
+            listOf("stat_games", "stats_times", "new_sticker").filterNot { tag ->
+                compose.onAllNodes(hasTestTag(tag), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+            }
+        return missing.map { "$case: $it is missing" } + outside + spilled.distinct() + besides
     }
 
     private fun tagStartsWith(prefix: String) =
@@ -116,11 +130,47 @@ class ProfileLayoutTest {
         const val TOLERANCE = 1f
         val PROFILE = PlayerProfile("Maximilian", PlayerSymbol.STAG)
 
-        // Some earned, new and secret badges, so every kind of card and pin is on the page.
+        // Badges seen before plus a solo, a pass-and-play and an All you can draw game: every statistic has a value,
+        // the badges these games raise carry New stickers, and the secret badges stay hidden.
         val STATS =
-            PlayerStats(
-                badges = mapOf(Badge.REGULAR to 2, Badge.LIGHTNING to 3, Badge.FIRST_DOODLE to 1, Badge.COMEBACK to 1),
-                unseen = emptyList(),
+            PlayerStats(badges = mapOf(Badge.REGULAR to 2, Badge.LIGHTNING to 3))
+                .record(game(key = "solo", mode = PlayMode.SOLO, format = GameFormat.POINTS_CHALLENGE, rank = null))
+                .record(
+                    game(key = "party", mode = PlayMode.PASS_AND_PLAY, format = GameFormat.POINTS_CHALLENGE, rank = 1),
+                )
+                .record(game(key = "streak", mode = PlayMode.SOLO, format = GameFormat.ALL_YOU_CAN_DRAW, rank = null))
+
+        val LIMIT_MS = DrawingDifficulty.EASY.defaultRoundDurationMs
+
+        // Recognized at once, recognized late, out of time and skipped, so every way a round ends is counted.
+        fun game(key: String, mode: PlayMode, format: GameFormat, rank: Int?): PlayedGame {
+            val rounds =
+                listOf(
+                    round(id = "apple", outcome = StatsOutcome.RECOGNIZED, elapsedMs = 3_000),
+                    round(id = "tree", outcome = StatsOutcome.RECOGNIZED, elapsedMs = 17_000),
+                    round(id = "cat", outcome = StatsOutcome.TIMED_OUT, elapsedMs = LIMIT_MS),
+                    round(id = "sun", outcome = StatsOutcome.SKIPPED, elapsedMs = 2_000),
+                )
+            return PlayedGame(
+                key = key,
+                mode = mode,
+                format = format,
+                gameMode = GameMode.EASY,
+                rounds = rounds,
+                isFinished = true,
+                score = 1_234,
+                playerCount = if (mode.isMultiplayer) 2 else 1,
+                rank = rank,
+            )
+        }
+
+        fun round(id: String, outcome: StatsOutcome, elapsedMs: Long) =
+            PlayedRound(
+                targetId = id,
+                difficulty = DrawingDifficulty.EASY,
+                outcome = outcome,
+                elapsedMs = elapsedMs,
+                timeLimitMs = LIMIT_MS,
             )
     }
 }

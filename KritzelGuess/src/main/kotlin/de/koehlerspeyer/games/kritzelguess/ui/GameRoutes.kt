@@ -59,11 +59,11 @@ internal fun NavGraphBuilder.gameRoutes(
             actions =
                 HomeActions(
                     onPlay = currentActions.onPlay,
-                    onHelp = viewModel::help,
-                    onAbout = viewModel::about,
+                    onHelp = { viewModel.openPage(AppRoute.Help) },
+                    onAbout = { viewModel.openPage(AppRoute.About) },
                     onHighScores = currentActions.onHighScores,
                     onTogether = currentActions.onTogether,
-                    onProfile = viewModel::profile,
+                    onProfile = { viewModel.openPage(AppRoute.Profile) },
                 ),
             preferences = preferences.value,
         )

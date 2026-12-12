@@ -26,7 +26,7 @@ See LICENSE in the project root for the full license text.
     <string name="badge_regular">Stamgäst</string>
     <string name="badge_regular_rule">Avslutade spel</string>
     <string name="badge_lightning">Blixten</string>
-    <string name="badge_lightning_rule">Teckningar som kändes igen redan vid första gissningen</string>
+    <string name="badge_lightning_rule">Teckningar som kändes igen vid tidigast möjliga tillfälle i en runda</string>
     <string name="badge_photo_finish">Målfoto</string>
     <string name="badge_photo_finish_rule">Teckningar som kändes igen med högst 3 sekunder kvar</string>
     <string name="badge_perfectionist">Perfektionist</string>
@@ -34,7 +34,7 @@ See LICENSE in the project root for the full license text.
     <string name="badge_on_a_roll">I farten</string>
     <string name="badge_on_a_roll_rule">Längsta sviten i ett spel av All you can draw</string>
     <string name="badge_champion">Mästare</string>
-    <string name="badge_champion_rule">Vinster i flerspelarläge</string>
+    <string name="badge_champion_rule">Vinster i flerspelarläge i spel med minst tre rundor</string>
     <string name="badge_easy_expert">Expert på Lätt</string>
     <string name="badge_easy_expert_rule">Teckningar som kändes igen på Lätt</string>
     <string name="badge_medium_expert">Expert på Medel</string>
@@ -48,13 +48,13 @@ See LICENSE in the project root for the full license text.
     <string name="badge_first_doodle">Första klottret</string>
     <string name="badge_first_doodle_rule">Få din första teckning igenkänd.</string>
     <string name="badge_first_win">Första vinsten</string>
-    <string name="badge_first_win_rule">Vinn ditt första spel i flerspelarläge.</string>
+    <string name="badge_first_win_rule">Vinn ditt första spel i flerspelarläge med minst tre rundor.</string>
     <string name="badge_first_perfect_game">Första perfekta spelet</string>
     <string name="badge_first_perfect_game_rule">Få varje runda igenkänd i ett solospel i Poängutmaning.</string>
     <string name="badge_speed_sweep">Blixtsvep</string>
     <string name="badge_speed_sweep_rule">Avsluta ett spel i Poängutmaning med minst tre rundor där varje teckning känns igen inom 10 sekunder.</string>
     <string name="badge_full_house">Fullt hus</string>
-    <string name="badge_full_house_rule">Vinn ett spel med fyra spelare.</string>
+    <string name="badge_full_house_rule">Vinn ett spel med fyra spelare och minst tre rundor.</string>
     <string name="badge_comeback">Comeback</string>
     <string name="badge_comeback_rule">Vinn ett spel i Poängutmaning efter att ha legat sist efter första rundan.</string>
     <string name="badge_all_rounder">Mångsidig</string>
@@ -105,5 +105,6 @@ See LICENSE in the project root for the full license text.
     <string name="drawings_show">Visa samlingen</string>
     <string name="drawings_not_drawn">Inte ritat än</string>
     <string name="drawings_recognized_times">%1$d×</string>
+    <string name="drawings_recognized_description">Antal gånger igenkänd: %1$d</string>
     <string name="drawings_missed">Inte igenkänt än</string>
 </resources>

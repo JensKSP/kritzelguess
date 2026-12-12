@@ -26,7 +26,7 @@ See LICENSE in the project root for the full license text.
     <string name="badge_regular">Fidèle</string>
     <string name="badge_regular_rule">Parties terminées</string>
     <string name="badge_lightning">Éclair</string>
-    <string name="badge_lightning_rule">Dessins reconnus dès la première proposition</string>
+    <string name="badge_lightning_rule">Dessins reconnus au tout premier moment possible d’une manche</string>
     <string name="badge_photo_finish">Photo-finish</string>
     <string name="badge_photo_finish_rule">Dessins reconnus avec 3 secondes ou moins restantes</string>
     <string name="badge_perfectionist">Perfectionniste</string>
@@ -34,7 +34,7 @@ See LICENSE in the project root for the full license text.
     <string name="badge_on_a_roll">En pleine forme</string>
     <string name="badge_on_a_roll_rule">Plus longue série dans une partie All you can draw</string>
     <string name="badge_champion">Podium</string>
-    <string name="badge_champion_rule">Victoires en multijoueur</string>
+    <string name="badge_champion_rule">Victoires en multijoueur dans des parties d’au moins trois manches</string>
     <string name="badge_easy_expert">Pro du Facile</string>
     <string name="badge_easy_expert_rule">Dessins reconnus en Facile</string>
     <string name="badge_medium_expert">Pro du Moyen</string>
@@ -48,13 +48,13 @@ See LICENSE in the project root for the full license text.
     <string name="badge_first_doodle">Premier gribouillis</string>
     <string name="badge_first_doodle_rule">Fais reconnaître ton premier dessin.</string>
     <string name="badge_first_win">Première victoire</string>
-    <string name="badge_first_win_rule">Gagne ta première partie multijoueur.</string>
+    <string name="badge_first_win_rule">Gagne ta première partie multijoueur d’au moins trois manches.</string>
     <string name="badge_first_perfect_game">Première partie parfaite</string>
     <string name="badge_first_perfect_game_rule">Fais reconnaître chaque manche d’une partie en solo du Défi de points.</string>
     <string name="badge_speed_sweep">Grand chelem éclair</string>
     <string name="badge_speed_sweep_rule">Termine une partie du Défi de points d’au moins trois manches avec chaque dessin reconnu en 10 secondes au plus.</string>
     <string name="badge_full_house">Salle comble</string>
-    <string name="badge_full_house_rule">Gagne une partie à quatre joueurs.</string>
+    <string name="badge_full_house_rule">Gagne une partie à quatre joueurs d’au moins trois manches.</string>
     <string name="badge_comeback">Retour gagnant</string>
     <string name="badge_comeback_rule">Gagne une partie du Défi de points après avoir été à la dernière place après la première manche.</string>
     <string name="badge_all_rounder">Touche-à-tout</string>
@@ -105,5 +105,6 @@ See LICENSE in the project root for the full license text.
     <string name="drawings_show">Voir la collection</string>
     <string name="drawings_not_drawn">Pas encore dessiné</string>
     <string name="drawings_recognized_times">%1$d×</string>
+    <string name="drawings_recognized_description">Nombre de fois reconnu : %1$d</string>
     <string name="drawings_missed">Pas encore reconnu</string>
 </resources>

@@ -26,7 +26,7 @@ See LICENSE in the project root for the full license text.
     <string name="badge_regular">Regular</string>
     <string name="badge_regular_rule">Games finished</string>
     <string name="badge_lightning">Lightning</string>
-    <string name="badge_lightning_rule">Drawings recognized at the very first guess</string>
+    <string name="badge_lightning_rule">Drawings recognized at the earliest possible moment in a round</string>
     <string name="badge_photo_finish">Photo Finish</string>
     <string name="badge_photo_finish_rule">Drawings recognized with 3 seconds or less left</string>
     <string name="badge_perfectionist">Perfectionist</string>
@@ -34,7 +34,7 @@ See LICENSE in the project root for the full license text.
     <string name="badge_on_a_roll">On a Roll</string>
     <string name="badge_on_a_roll_rule">Longest streak in one All you can draw game</string>
     <string name="badge_champion">Champion</string>
-    <string name="badge_champion_rule">Multiplayer wins</string>
+    <string name="badge_champion_rule">Multiplayer wins in games of three or more rounds</string>
     <string name="badge_easy_expert">Easy Expert</string>
     <string name="badge_easy_expert_rule">Drawings recognized on Easy</string>
     <string name="badge_medium_expert">Medium Expert</string>
@@ -48,13 +48,13 @@ See LICENSE in the project root for the full license text.
     <string name="badge_first_doodle">First Doodle</string>
     <string name="badge_first_doodle_rule">Get your first drawing recognized.</string>
     <string name="badge_first_win">First Win</string>
-    <string name="badge_first_win_rule">Win your first multiplayer game.</string>
+    <string name="badge_first_win_rule">Win your first multiplayer game of three or more rounds.</string>
     <string name="badge_first_perfect_game">First Perfect Game</string>
     <string name="badge_first_perfect_game_rule">Get every round of a solo Points challenge game recognized.</string>
     <string name="badge_speed_sweep">Speed Sweep</string>
     <string name="badge_speed_sweep_rule">Finish a Points challenge game of three or more rounds with every drawing recognized within 10 seconds.</string>
     <string name="badge_full_house">Full House</string>
-    <string name="badge_full_house_rule">Win a game with four players.</string>
+    <string name="badge_full_house_rule">Win a game of three or more rounds with four players.</string>
     <string name="badge_comeback">Comeback</string>
     <string name="badge_comeback_rule">Win a Points challenge game after being in last place after the first round.</string>
     <string name="badge_all_rounder">All-Rounder</string>
@@ -105,5 +105,6 @@ See LICENSE in the project root for the full license text.
     <string name="drawings_show">Show collection</string>
     <string name="drawings_not_drawn">Not drawn yet</string>
     <string name="drawings_recognized_times">%1$d×</string>
+    <string name="drawings_recognized_description">Times recognized: %1$d</string>
     <string name="drawings_missed">Not recognized yet</string>
 </resources>

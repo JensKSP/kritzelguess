@@ -17,10 +17,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -43,41 +45,63 @@ import java.text.NumberFormat
 import java.util.Locale
 
 /**
+ * The chosen filters. They live above the phone and tablet layouts, so turning a tablet or resizing a window across the
+ * breakpoint keeps them.
+ */
+@Composable
+internal fun rememberStatsFilter(): MutableState<StatsFilter> =
+    rememberSaveable(stateSaver = StatsFilterSaver) { mutableStateOf(StatsFilter()) }
+
+private val StatsFilterSaver =
+    listSaver<StatsFilter, String>(
+        save = { listOf(it.mode.name, it.format?.name.orEmpty(), it.difficulty?.name.orEmpty()) },
+        restore = { (mode, format, difficulty) ->
+            StatsFilter(
+                mode = ModeFilter.valueOf(mode),
+                format = GameFormat.entries.firstOrNull { it.name == format },
+                difficulty = DrawingDifficulty.entries.firstOrNull { it.name == difficulty },
+            )
+        },
+    )
+
+/**
  * Player 1's statistics, narrowed by who played, the game and the difficulty. Wins appear only where multiplayer games
  * count, perfect games only where solo Points challenge games count, scores and streaks only for their own game.
  */
 @Composable
-internal fun StatisticsPanel(stats: PlayerStats, columns: Int, modifier: Modifier = Modifier) {
-    var mode by rememberSaveable { mutableStateOf(ModeFilter.ALL) }
-    var format by rememberSaveable { mutableStateOf<GameFormat?>(null) }
-    var difficulty by rememberSaveable { mutableStateOf<DrawingDifficulty?>(null) }
-    val filter = StatsFilter(mode = mode, format = format, difficulty = difficulty)
+internal fun StatisticsPanel(
+    stats: PlayerStats,
+    columns: Int,
+    filter: StatsFilter,
+    onFilter: (StatsFilter) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val summary = remember(stats, filter) { stats.summary(filter) }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         ProfileSectionTitle(stringResource(R.string.stats_title))
         FilterChips(
             label = R.string.stats_players,
             options = ModeFilter.entries.map { it to it.label },
-            selected = mode,
+            selected = filter.mode,
             tag = "stats_mode",
         ) {
-            mode = it
+            onFilter(filter.copy(mode = it))
         }
         FilterChips(
             label = R.string.stats_game,
             options = listOf(null to R.string.stats_all) + GameFormat.entries.map { it to it.label },
-            selected = format,
+            selected = filter.format,
             tag = "stats_format",
         ) {
-            format = it
+            onFilter(filter.copy(format = it))
         }
         FilterChips(
             label = R.string.stats_difficulty,
             options = listOf(null to R.string.stats_all) + DrawingDifficulty.entries.map { it to it.label },
-            selected = difficulty,
+            selected = filter.difficulty,
             tag = "stats_difficulty",
         ) {
-            difficulty = it
+            onFilter(filter.copy(difficulty = it))
         }
         if (summary.isEmpty) {
             Text(
@@ -98,7 +122,7 @@ internal fun StatisticsPanel(stats: PlayerStats, columns: Int, modifier: Modifie
             )
             EvenGrid(summary.missTiles(), columns) { tile, cellModifier -> StatTile(tile, cellModifier) }
         }
-        if (difficulty == null) {
+        if (filter.difficulty == null) {
             Text(
                 text = stringResource(R.string.stats_mixed_note),
                 style = MaterialTheme.typography.bodySmall,

@@ -5,8 +5,10 @@
  */
 package de.koehlerspeyer.games.kritzelguess
 
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -15,6 +17,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.lifecycle.ViewModelProvider
 import de.koehlerspeyer.games.kritzelguess.data.DoodleNames
+import de.koehlerspeyer.games.kritzelguess.data.LabelCatalog
 import de.koehlerspeyer.games.kritzelguess.data.PlayerStatsRepository
 import de.koehlerspeyer.games.kritzelguess.game.AppRoute
 import de.koehlerspeyer.games.kritzelguess.game.GameFormat
@@ -29,6 +32,7 @@ import de.koehlerspeyer.games.kritzelguess.game.record
 import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -138,13 +142,24 @@ class ProfilePageTest {
         compose
             .onNodeWithTag("drawing_apple")
             .assertTextContains(names.displayName("apple"))
-            .assertTextContains(text(R.string.drawings_recognized_times, 1))
+            .assert(hasContentDescription(text(R.string.drawings_recognized_description, 1)))
         compose.onNodeWithTag("collection_grid").performScrollToNode(hasTestTag("drawing_cat"))
         compose.onNodeWithTag("drawing_cat").assertTextContains(text(R.string.drawings_missed))
         compose.onNodeWithTag("collection_grid").performScrollToNode(hasTestTag("drawing_sun"))
         compose.onNodeWithTag("drawing_sun").assertTextContains(text(R.string.drawings_not_drawn))
+        // The filters scroll with the drawings. Difficult replaces the Easy drawings and starts at its top.
+        compose.onNodeWithTag("collection_grid").performScrollToNode(hasTestTag("collection_tab_hard"))
         compose.onNodeWithTag("collection_tab_hard").performClick()
-        compose.waitUntil(LOAD_TIMEOUT_MS) { !exists("drawing_apple") }
+        val firstHard = catalog(DrawingDifficulty.HARD).first()
+        compose.waitUntil(LOAD_TIMEOUT_MS) { exists("drawing_$firstHard") }
+        compose.onNodeWithTag("drawing_$firstHard").assertIsDisplayed()
+        assertFalse(exists("drawing_apple"))
+    }
+
+    private fun catalog(difficulty: DrawingDifficulty): List<String> {
+        val assets = compose.activity.assets
+        val text = assets.open("ml/${difficulty.name.lowercase()}.txt").bufferedReader().use { it.readText() }
+        return LabelCatalog.parse(text).ids
     }
 
     // The dot and the pins sit inside merged nodes: the profile button and the hat.

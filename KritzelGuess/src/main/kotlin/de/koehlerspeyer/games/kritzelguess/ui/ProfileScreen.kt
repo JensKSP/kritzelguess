@@ -66,13 +66,16 @@ internal fun ProfileScreen(
 ) {
     var isEditing by rememberSaveable { mutableStateOf(false) }
     var isCollectionOpen by rememberSaveable { mutableStateOf(false) }
+    var statsFilter by rememberStatsFilter()
     val standings = remember(stats) { stats.badgeStandings() }
     val sections =
         ProfileSections(
             header = { ProfileHeader(profile, standings, onEdit = { isEditing = true }) },
             hat = { ProfileHat(standings, Modifier.widthIn(max = HAT_MAX_WIDTH).fillMaxWidth()) },
             badges = { columns -> BadgeBoard(standings, columns) },
-            statistics = { columns -> StatisticsPanel(stats, columns) },
+            statistics = { columns ->
+                StatisticsPanel(stats = stats, columns = columns, filter = statsFilter, onFilter = { statsFilter = it })
+            },
             drawings = { DrawingsPanel(stats, onShow = { isCollectionOpen = true }) },
         )
     BoxWithConstraints(Modifier.fillMaxSize().testTag("profile_page")) {

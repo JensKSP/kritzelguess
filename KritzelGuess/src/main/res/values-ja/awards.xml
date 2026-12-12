@@ -26,7 +26,7 @@ See LICENSE in the project root for the full license text.
     <string name="badge_regular">常連さん</string>
     <string name="badge_regular_rule">最後まで遊んだゲーム</string>
     <string name="badge_lightning">電光石火</string>
-    <string name="badge_lightning_rule">最初の判定で当ててもらえた絵</string>
+    <string name="badge_lightning_rule">ラウンドで最も早いタイミングで当ててもらえた絵</string>
     <string name="badge_photo_finish">ギリギリセーフ</string>
     <string name="badge_photo_finish_rule">残り3秒以内で当ててもらえた絵</string>
     <string name="badge_perfectionist">完璧主義</string>
@@ -34,7 +34,7 @@ See LICENSE in the project root for the full license text.
     <string name="badge_on_a_roll">絶好調</string>
     <string name="badge_on_a_roll_rule">All you can drawの1ゲームでの最長連続記録</string>
     <string name="badge_champion">チャンピオン</string>
-    <string name="badge_champion_rule">マルチプレイでの勝利</string>
+    <string name="badge_champion_rule">3ラウンド以上のマルチプレイでの勝利</string>
     <string name="badge_easy_expert">かんたん名人</string>
     <string name="badge_easy_expert_rule">かんたんで当ててもらえた絵</string>
     <string name="badge_medium_expert">ふつう名人</string>
@@ -48,13 +48,13 @@ See LICENSE in the project root for the full license text.
     <string name="badge_first_doodle">はじめての落書き</string>
     <string name="badge_first_doodle_rule">初めて絵を当ててもらおう。</string>
     <string name="badge_first_win">初勝利</string>
-    <string name="badge_first_win_rule">マルチプレイで初めて勝とう。</string>
+    <string name="badge_first_win_rule">3ラウンド以上のマルチプレイで初めて勝とう。</string>
     <string name="badge_first_perfect_game">初めてのパーフェクト</string>
     <string name="badge_first_perfect_game_rule">1人用ポイントチャレンジで全ラウンドを当ててもらおう。</string>
     <string name="badge_speed_sweep">スピード制覇</string>
     <string name="badge_speed_sweep_rule">3ラウンド以上のポイントチャレンジで、すべての絵を10秒以内に当ててもらおう。</string>
     <string name="badge_full_house">満員御礼</string>
-    <string name="badge_full_house_rule">4人のゲームで勝とう。</string>
+    <string name="badge_full_house_rule">3ラウンド以上の4人のゲームで勝とう。</string>
     <string name="badge_comeback">大逆転</string>
     <string name="badge_comeback_rule">1ラウンド目で最下位になったポイントチャレンジで勝とう。</string>
     <string name="badge_all_rounder">オールラウンダー</string>
@@ -105,5 +105,6 @@ See LICENSE in the project root for the full license text.
     <string name="drawings_show">コレクションを見る</string>
     <string name="drawings_not_drawn">まだ描いていません</string>
     <string name="drawings_recognized_times">%1$d回</string>
+    <string name="drawings_recognized_description">当ててもらえた回数：%1$d</string>
     <string name="drawings_missed">まだ当ててもらえていません</string>
 </resources>
