@@ -20,13 +20,31 @@ class ProfileNameTest {
 
     @Test
     fun longNamesStopBetweenCharacters() {
-        assertEquals("abcdefghijklmno\uD83D\uDE00", profileName("abcdefghijklmno\uD83D\uDE00x"))
+        assertEquals("abcdefghijklmn\uD83D\uDE00", profileName("abcdefghijklmn\uD83D\uDE00x"))
+        assertEquals("abcdefghijklmno", profileName("abcdefghijklmno\uD83D\uDE00x"))
         assertEquals("abcdefghijklmno", profileName("abcdefghijklmno x"))
     }
 
     @Test
+    fun invisibleNamesAreNoNames() {
+        assertEquals("", profileName("\u200B"))
+        assertEquals("", profileName("\u2060 \u200B"))
+        // A joiner inside an emoji stays.
+        val family = "\uD83D\uDC68\u200D\uD83D\uDC67"
+        assertEquals("Mia $family", profileName("Mia $family"))
+    }
+
+    @Test
     fun theLobbyShowsTheSameName() {
-        val typed = listOf("Mia", " Mi\u0007a ", "\u0007 Mia", "abcdefghijklmno x", "abcdefghijklmno\uD83D\uDE00x")
+        val typed =
+            listOf(
+                "Mia",
+                " Mi\u0007a ",
+                "\u0007 Mia",
+                "abcdefghijklmno x",
+                "abcdefghijklmn\uD83D\uDE00x",
+                "\u00e9".repeat(20),
+            )
         typed.map(::profileName).forEach { name ->
             val lobby =
                 LobbyWire.safeName(

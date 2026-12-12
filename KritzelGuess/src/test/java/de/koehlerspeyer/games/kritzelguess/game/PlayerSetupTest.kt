@@ -28,19 +28,21 @@ class PlayerSetupTest {
 
     @Test
     fun namesKeepWholeCharacters() {
-        // 15 letters and an emoji: a cut after 16 UTF-16 units would leave half of the emoji.
-        assertEquals("abcdefghijklmno\uD83D\uDE00", limitPlayerName("abcdefghijklmno\uD83D\uDE00x"))
-        assertEquals("abcdefghijklmnoe\u0301", limitPlayerName("abcdefghijklmnoe\u0301x"))
+        // An emoji or accented letter that crosses the 16th unit goes whole, never by half.
+        assertEquals("abcdefghijklmn\uD83D\uDE00", limitPlayerName("abcdefghijklmn\uD83D\uDE00x"))
+        assertEquals("abcdefghijklmno", limitPlayerName("abcdefghijklmno\uD83D\uDE00x"))
+        assertEquals("abcdefghijklmno", limitPlayerName("abcdefghijklmnoe\u0301x"))
         assertEquals("Mia ", limitPlayerName("Mia "))
         assertEquals("", limitPlayerName(""))
     }
 
     @Test
-    fun namesStayWithinNearbyBytes() {
-        // Sixteen 4-byte emoji fill the 64-byte nearby budget exactly.
+    fun limitIsTheSameOnEveryDevice() {
         val emoji = "\uD83D\uDE00"
-        assertEquals(emoji.repeat(MAX_PLAYER_NAME_LENGTH), limitPlayerName(emoji.repeat(MAX_PLAYER_NAME_LENGTH + 1)))
-        // One letter with thousands of accents is a single character but far too many bytes to save.
+        assertEquals(emoji.repeat(MAX_PLAYER_NAME_LENGTH / 2), limitPlayerName(emoji.repeat(MAX_PLAYER_NAME_LENGTH)))
+        // Older Unicode data counts this Kannada pair as two characters; the unit limit leaves it out everywhere.
+        assertEquals("abcdefghijklmno", limitPlayerName("abcdefghijklmno\u0C95\u0CF3"))
+        // One letter with thousands of accents is a single character but far too long to save.
         assertEquals("ab", limitPlayerName("ab" + "a" + "\u0301".repeat(35_000)))
     }
 

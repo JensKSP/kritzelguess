@@ -57,9 +57,13 @@ class HighScoreTableTest {
 
     @Test
     fun keepsWholeCharactersInNames() {
-        // A profile may hold 15 letters and an emoji; cutting 16 UTF-16 units would leave half of the emoji.
-        val name = "abcdefghijklmno\uD83D\uDE00"
+        // An emoji that crosses the 16th UTF-16 unit is left out whole instead of by half.
+        val name = "abcdefghijklmn\uD83D\uDE00"
         assertEquals(name, HighScoreTable.insert(emptyList(), "$name extra", 42).single().name)
+        assertEquals(
+            "abcdefghijklmno",
+            HighScoreTable.insert(emptyList(), "abcdefghijklmno\uD83D\uDE00", 42).single().name,
+        )
     }
 
     @Test

@@ -5,8 +5,7 @@
  */
 package de.koehlerspeyer.games.kritzelguess.game
 
-import de.koehlerspeyer.games.kritzelguess.multiplayer.LobbyWire
-import de.koehlerspeyer.games.kritzelguess.multiplayer.NearbyLimits
+import java.text.BreakIterator
 
 internal const val MAX_PLAYERS = 4
 internal const val MAX_GUESTS = MAX_PLAYERS - 1
@@ -29,9 +28,15 @@ internal data class PlayerSetup(val count: Int = 1, val guests: List<String> = L
 internal fun PlayerSetup.lineup(playerOne: String): List<String> = listOf(playerOne) + activeGuests
 
 /**
- * Keeps at most [MAX_PLAYER_NAME_LENGTH] characters as people see them, and no more bytes than a nearby name, so typing
- * never splits an emoji or separates an accent from its letter. Every name field, saved player and high score uses this
- * limit. Spaces stay while typing; names are trimmed when they are saved.
+ * Keeps at most [MAX_PLAYER_NAME_LENGTH] UTF-16 units and cuts only between whole characters, so typing never splits an
+ * emoji or separates an accent from its letter. Every name field, saved player and high score uses this limit.
+ *
+ * Units, not characters, because Android versions with older Unicode data split some scripts into more characters: a
+ * name of 16 units is at most 16 characters and 48 UTF-8 bytes on every nearby device. Spaces stay while typing; names
+ * are trimmed when they are saved.
  */
-internal fun limitPlayerName(value: String): String =
-    LobbyWire.cutName(value, maxBytes = NearbyLimits.NAME_BYTES, maxCharacters = MAX_PLAYER_NAME_LENGTH)
+internal fun limitPlayerName(value: String): String {
+    if (value.length <= MAX_PLAYER_NAME_LENGTH) return value
+    val end = BreakIterator.getCharacterInstance().apply { setText(value) }.preceding(MAX_PLAYER_NAME_LENGTH + 1)
+    return value.substring(startIndex = 0, endIndex = end)
+}

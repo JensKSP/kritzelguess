@@ -16,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,15 +48,26 @@ internal class ProfileState(private val repository: PlayerRepository) {
 
     fun save(updated: PlayerProfile) {
         repository.saveProfile(updated)
+        refresh()
+    }
+
+    fun refresh() {
         profile = repository.profile()
-        isConfirmed = true
+        isConfirmed = repository.isProfileConfirmed()
     }
 }
 
+/** Follows saved changes, so a second window of the app never plays under an older profile. */
 @Composable
 internal fun rememberProfileState(): ProfileState {
     val context = LocalContext.current
-    return remember(context) { ProfileState(PlayerRepository(context)) }
+    val repository = remember(context) { PlayerRepository(context) }
+    val state = remember(repository) { ProfileState(repository) }
+    DisposableEffect(repository, state) {
+        val stop = repository.observe(state::refresh)
+        onDispose { stop() }
+    }
+    return state
 }
 
 /** The name games show for Player 1; only a profile that was never saved falls back to "Player 1". */

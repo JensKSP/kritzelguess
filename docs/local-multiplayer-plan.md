@@ -65,7 +65,9 @@ used in solo and pass-and-play games too. Only Home changes them, so they stay f
 for a whole session. Without a saved name the nickname is the localized "Player 1". A lobby has no name of its own: it carries its host's nickname, and each
 device shows it in its own language, for example "Mia’s lobby". The app reads no
 device or Bluetooth name. Nicknames keep the 16-character limit, 64 UTF-8 bytes on
-the wire, and never cut a grapheme or UTF-8 sequence. Names are presentation only:
+the wire, and never cut a grapheme or UTF-8 sequence. Names typed in the app are
+limited to 16 UTF-16 units, so every device counts at most 16 characters whatever
+Unicode data it has. Names are presentation only:
 the random session ID, never shown, identifies a lobby for discovery and joining,
 and player IDs identify players, so identical names stay distinct.
 Duplicate nicknames receive a visible slot suffix in player lists and reveal cards.

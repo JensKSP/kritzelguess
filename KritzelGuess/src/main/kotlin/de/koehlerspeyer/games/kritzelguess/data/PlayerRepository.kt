@@ -6,13 +6,12 @@
 package de.koehlerspeyer.games.kritzelguess.data
 
 import android.content.Context
+import android.content.SharedPreferences
 import androidx.core.content.edit
 import de.koehlerspeyer.games.kritzelguess.game.MAX_GUESTS
 import de.koehlerspeyer.games.kritzelguess.game.MAX_PLAYERS
 import de.koehlerspeyer.games.kritzelguess.game.PlayerSetup
 import de.koehlerspeyer.games.kritzelguess.game.limitPlayerName
-import de.koehlerspeyer.games.kritzelguess.multiplayer.LobbyWire
-import de.koehlerspeyer.games.kritzelguess.multiplayer.NearbyLimits
 import de.koehlerspeyer.games.kritzelguess.multiplayer.PlayerSymbol
 
 /**
@@ -22,16 +21,14 @@ import de.koehlerspeyer.games.kritzelguess.multiplayer.PlayerSymbol
 internal data class PlayerProfile(val name: String, val symbol: PlayerSymbol)
 
 /**
- * Player 1's name as Home, games and the lobby all show it: no control characters, trimmed, and cut between whole
- * characters to the nearby limits. The lobby's own cleaning leaves such a name unchanged.
+ * Player 1's name as Home, games and the lobby all show it: no control characters, trimmed and limited like every
+ * player name. The lobby's own cleaning leaves such a name unchanged. A name needs one visible character; zero-width
+ * spaces and joiners alone count as no name, while joiners inside an emoji stay.
  */
-internal fun profileName(value: String): String =
-    LobbyWire.safeName(
-            value = value.filterNot(Char::isISOControl),
-            maxBytes = NearbyLimits.NAME_BYTES,
-            maxCharacters = NearbyLimits.NICKNAME_CHARACTERS,
-        )
-        .trimEnd()
+internal fun profileName(value: String): String {
+    val clean = limitPlayerName(value.filterNot(Char::isISOControl).trim()).trimEnd()
+    return if (clean.any { !it.isWhitespace() && it.category != CharCategory.FORMAT }) clean else ""
+}
 
 internal class PlayerRepository(context: Context) {
     private val preferences = context.applicationContext.getSharedPreferences(PREFERENCES_NAME, 0)
@@ -60,6 +57,21 @@ internal class PlayerRepository(context: Context) {
             name = profileName(preferences.getString(nameKey(0), "").orEmpty()),
             symbol = PlayerSymbol.fromSaved(preferences.getString(SYMBOL_KEY, null)),
         )
+
+    /**
+     * Calls [onChange] whenever saved players change, also when another window of the app saves the profile, until the
+     * returned function runs.
+     */
+    fun observe(onChange: () -> Unit): () -> Unit {
+        // Preferences hold listeners weakly; the returned function keeps this one alive while it is observed.
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> onChange() }
+        preferences.registerOnSharedPreferenceChangeListener(listener)
+        profileState.registerOnSharedPreferenceChangeListener(listener)
+        return {
+            preferences.unregisterOnSharedPreferenceChangeListener(listener)
+            profileState.unregisterOnSharedPreferenceChangeListener(listener)
+        }
+    }
 
     /** Installs from before the first-start page see it once, filled in with the name and symbol they already had. */
     fun isProfileConfirmed(): Boolean = profileState.getBoolean(CONFIRMED_KEY, false)
