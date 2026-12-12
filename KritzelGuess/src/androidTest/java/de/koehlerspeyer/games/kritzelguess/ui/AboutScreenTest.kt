@@ -94,6 +94,7 @@ class AboutScreenTest {
         showAbout()
         compose.onNodeWithTag("app_author").assertTextEquals(context.getString(R.string.author))
         compose.onNodeWithTag("app_author_email").assertTextEquals("anliegen.jk@koehler-speyer.de")
+        compose.onNodeWithTag("app_made_with").assertTextEquals(context.getString(R.string.about_made_with))
         compose.onNodeWithTag("licenses_button").performScrollTo().performClick()
         compose.waitUntil(10_000) { compose.onAllNodesWithTag("license_list").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("license_entry_licenses/KritzelGuess-MIT.txt").performClick()

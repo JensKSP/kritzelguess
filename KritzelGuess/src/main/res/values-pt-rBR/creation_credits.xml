@@ -2,4 +2,5 @@
 <resources>
     <string name="creation_tools_title">Ferramentas de criação</string>
     <string name="creation_tools_notice">Este jogo e suas páginas foram criados com o Codex da OpenAI e o Claude da Anthropic.</string>
+    <string name="about_made_with">Projetado e programado com Anthropic Claude e OpenAI Codex</string>
 </resources>
