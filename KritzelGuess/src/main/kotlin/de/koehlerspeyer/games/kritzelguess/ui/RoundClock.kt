@@ -6,10 +6,8 @@
 package de.koehlerspeyer.games.kritzelguess.ui
 
 import android.animation.ValueAnimator
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
@@ -21,11 +19,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -47,7 +43,6 @@ private const val TIMER_TILT_DEGREES = 2f
 private const val PULSE_SCALE = 1.14f
 private const val PULSE_UP_MS = 110
 private const val PULSE_DOWN_MS = 320
-private const val COLOR_MS = 250
 
 /**
  * The round's clock: a mustard sticker in both themes, because it is the one thing to find at a glance. In the last
@@ -67,9 +62,10 @@ internal fun RoundClock(state: GameState, modifier: Modifier = Modifier) {
             pulse.animateTo(1f, tween(PULSE_DOWN_MS, easing = FastOutSlowInEasing))
         }
     }
-    val colorSpec = if (isMotion) tween<Color>(COLOR_MS) else snap()
-    val container by animateColorAsState(if (isFinal) Geranienrot else Senf, colorSpec, label = "clock")
-    val content by animateColorAsState(if (isFinal) RautenWeiss else Ink, colorSpec, label = "clock digits")
+    // Both colors switch at once: fading dark digits to white over mustard turning red would pass through equal
+    // brightness, which leaves the digits unreadable just as the warning begins.
+    val container = if (isFinal) Geranienrot else Senf
+    val content = if (isFinal) RautenWeiss else Ink
     val runningOut = stringResource(R.string.timer_running_out)
     Surface(
         modifier =

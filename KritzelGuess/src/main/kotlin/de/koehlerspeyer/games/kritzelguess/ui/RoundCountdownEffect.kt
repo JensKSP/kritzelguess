@@ -84,6 +84,9 @@ internal fun CountdownTicksEffect(deadlineMs: Long?, roundKey: Any, onTick: (Cou
                 var tick = nextTick(deadlineMs, SystemClock.elapsedRealtime(), lastSecondsLeft)
                 while (tick != null) {
                     waitUntilElapsed(tick.atMs)
+                    // The tick waits for its frame: a pause, skip or recognition just before it is composed first and
+                    // ends this effect before the tick sounds or counts.
+                    withFrameNanos {}
                     lastSecondsLeft = tick.secondsLeft
                     // A tick that a stalled main thread delayed too long is skipped rather than played late.
                     if (tick.isDue(SystemClock.elapsedRealtime())) currentOnTick(tick)
