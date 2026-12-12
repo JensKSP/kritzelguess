@@ -92,6 +92,8 @@ class PlayerRepositoryTest {
         val stale = ProfileDraft(state.profile).apply { name = "Ben" }
         // Another window saves first; this window's older edit must not undo that.
         repository.saveProfile(PlayerProfile("Lena", PlayerSymbol.STAG))
+        // A game that starts now plays under the newer name, before this window draws again.
+        assertEquals("Lena", state.currentName(fallback = "Player 1"))
         assertFalse(state.save(stale))
         assertEquals(PlayerProfile("Lena", PlayerSymbol.STAG), state.profile)
         assertTrue(state.save(ProfileDraft(state.profile).apply { name = "Ben" }))

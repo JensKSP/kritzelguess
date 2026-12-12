@@ -42,12 +42,12 @@ import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
 internal fun KritzelGuessApp(gameViewModel: GameViewModel) {
     val state by gameViewModel.state.collectAsStateWithLifecycle()
     val profile = rememberProfileState()
-    val playerOne = profile.profile.displayName()
+    val fallbackName = stringResource(R.string.player_number, 1)
     val preferences = rememberHomePreferences(gameViewModel).copy(profile = profile.profile)
     val localPlay = rememberLocalPlay()
     val scores = rememberGameScores(state)
     var isShowHighScores by rememberSaveable { mutableStateOf(false) }
-    val multiplayerEntry = rememberMultiplayerEntry()
+    val multiplayerEntry = rememberMultiplayerEntry(profile.isConfirmed)
     val isShowMultiplayer = multiplayerEntry.isVisible
     val nav = rememberNavController()
     val audio =
@@ -82,7 +82,7 @@ internal fun KritzelGuessApp(gameViewModel: GameViewModel) {
                     preferences = preferences,
                     actions =
                         AppActions(
-                            onPlay = { localPlay.start(gameViewModel, playerOne, profile.isConfirmed) },
+                            onPlay = { localPlay.start(gameViewModel, profile, fallbackName) },
                             onHighScores = { isShowHighScores = true },
                             onExit = { isConfirm = true },
                             onTogether = multiplayerEntry.request,

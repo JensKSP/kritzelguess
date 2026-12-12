@@ -15,7 +15,9 @@ import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.data.PlayerRepository
 import de.koehlerspeyer.games.kritzelguess.game.AppRoute
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
@@ -30,13 +32,13 @@ internal class LocalPlay(isGuestSetup: Boolean = false, isProfileEdit: Boolean =
     var isGuestSetup by mutableStateOf(isGuestSetup)
     var isProfileEdit by mutableStateOf(isProfileEdit)
 
-    fun start(gameViewModel: GameViewModel, playerOne: String, isProfileConfirmed: Boolean) {
-        if (!isProfileConfirmed) {
+    fun start(gameViewModel: GameViewModel, profile: ProfileState, fallbackName: String) {
+        if (!profile.isConfirmed) {
             // After an update restored a game, its Play Again leads Home, where the profile page asks first; the
             // restored game itself always finishes.
             gameViewModel.home()
         } else if (gameViewModel.state.value.isAllYouCanDraw) {
-            gameViewModel.playAgain(listOf(playerOne))
+            gameViewModel.playAgain(listOf(profile.currentName(fallbackName)))
         } else {
             isGuestSetup = true
         }
@@ -79,13 +81,13 @@ private fun GuestSetup(profile: ProfileState, onDone: (List<String>?) -> Unit) {
     val context = LocalContext.current
     val repository = remember(context) { PlayerRepository(context) }
     val saved = remember(repository) { repository.load() }
-    val playerOne = profile.profile.displayName()
+    val fallbackName = stringResource(R.string.player_number, 1)
     PlayerSetupDialog(
         initial = saved,
         playerOne = profile.profile,
         onConfirm = { setup ->
             repository.save(setup)
-            onDone(setup.lineup(playerOne))
+            onDone(setup.lineup(profile.currentName(fallbackName)))
         },
         onDismiss = { onDone(null) },
     )

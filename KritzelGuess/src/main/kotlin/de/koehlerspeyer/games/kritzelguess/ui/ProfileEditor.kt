@@ -59,6 +59,12 @@ internal class ProfileState(private val repository: PlayerRepository) {
         return isSaved
     }
 
+    /** Player 1's name as saved at this moment, for a game that starts now: another window may have saved since. */
+    fun currentName(fallback: String): String {
+        refresh()
+        return profile.name.ifBlank { fallback }
+    }
+
     fun refresh() {
         profile = repository.profile()
         isConfirmed = repository.isProfileConfirmed()
