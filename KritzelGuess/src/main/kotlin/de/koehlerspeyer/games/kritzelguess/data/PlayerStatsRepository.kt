@@ -6,6 +6,7 @@
 package de.koehlerspeyer.games.kritzelguess.data
 
 import android.content.Context
+import android.content.SharedPreferences
 import androidx.core.content.edit
 import de.koehlerspeyer.games.kritzelguess.game.PlayerStats
 import de.koehlerspeyer.games.kritzelguess.game.PlayerStatsStore
@@ -18,6 +19,17 @@ internal class PlayerStatsRepository(context: Context) : PlayerStatsStore {
 
     override fun save(stats: PlayerStats) {
         preferences.edit { putString(STATS_KEY, PlayerStatsCodec.encode(stats)) }
+    }
+
+    /** Calls [onChange] after each saved change of the statistics, not of the match progress beside them. */
+    fun observe(onChange: () -> Unit): () -> Unit {
+        // Preferences hold listeners weakly; the returned function keeps this one alive while it is observed. A null
+        // key means the file was cleared.
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == null || key == STATS_KEY) onChange()
+        }
+        preferences.registerOnSharedPreferenceChangeListener(listener)
+        return { preferences.unregisterOnSharedPreferenceChangeListener(listener) }
     }
 
     companion object {

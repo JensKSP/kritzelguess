@@ -29,11 +29,16 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import de.koehlerspeyer.games.kritzelguess.R
+import de.koehlerspeyer.games.kritzelguess.data.PlayerProfile
+import de.koehlerspeyer.games.kritzelguess.game.Badge
+import de.koehlerspeyer.games.kritzelguess.game.BadgeLevel
 import de.koehlerspeyer.games.kritzelguess.game.GameFormat
 import de.koehlerspeyer.games.kritzelguess.game.GameMode
 import de.koehlerspeyer.games.kritzelguess.game.GameState
+import de.koehlerspeyer.games.kritzelguess.game.PlayerStats
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerSettings
 import de.koehlerspeyer.games.kritzelguess.multiplayer.MultiplayerLobbyState
+import de.koehlerspeyer.games.kritzelguess.multiplayer.PlayerSymbol
 import de.koehlerspeyer.games.kritzelguess.ui.theme.KritzelGuessTheme
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -98,6 +103,7 @@ private data class FitCase(val locale: String, val screen: FitScreen) {
 private enum class FitScreen(val content: @Composable () -> Unit) {
     HOME_OPTIONS({ FitHome(GameState(isLoading = false, isDemo = false)) }),
     HOME_POINTS({ FitHome(GameState(isLoading = false, isDemo = false)) }),
+    HOME_NEW_BADGES({ FitHome(GameState(isLoading = false, isDemo = false), stats = NEW_BADGES) }),
     HOME_STREAK_EASY({ FitHome(streak(GameMode.EASY)) }),
     HOME_STREAK_MEDIUM({ FitHome(streak(GameMode.MEDIUM)) }),
     HOME_STREAK_DIFFICULT({ FitHome(streak(GameMode.DIFFICULT)) }),
@@ -110,8 +116,16 @@ private enum class FitScreen(val content: @Composable () -> Unit) {
 private fun streak(mode: GameMode) =
     GameState(isLoading = false, isDemo = false, format = GameFormat.ALL_YOU_CAN_DRAW, gameMode = mode)
 
+// Two unseen badges put the dot on Player 1's symbol; a long name fills the row beside it.
+private val NEW_BADGES =
+    PlayerStats(
+        badges = mapOf(Badge.FIRST_DOODLE to 1, Badge.LIGHTNING to 1),
+        unseen =
+            listOf(BadgeLevel(badge = Badge.FIRST_DOODLE, level = 1), BadgeLevel(badge = Badge.LIGHTNING, level = 1)),
+    )
+
 @Composable
-private fun FitHome(state: GameState) {
+private fun FitHome(state: GameState, stats: PlayerStats = PlayerStats()) {
     HomeScreen(
         state = state,
         actions = HomeActions(onPlay = {}, onHelp = {}, onAbout = {}, onHighScores = {}),
@@ -124,6 +138,8 @@ private fun FitHome(state: GameState) {
                 onMusicEnabled = {},
                 autoAdvanceSeconds = 0,
                 onAutoAdvance = {},
+                profile = PlayerProfile(name = "Maximilian", symbol = PlayerSymbol.STAG),
+                stats = stats,
             ),
     )
 }
@@ -136,8 +152,6 @@ private fun FitLobby() {
         ready = emptySet(),
         actions =
             MultiplayerLobbyActions(
-                nickname = {},
-                symbol = {},
                 join = {},
                 cancelJoin = {},
                 kick = {},

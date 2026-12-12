@@ -78,7 +78,7 @@ private fun TallAbout(onBack: () -> Unit, isLarge: Boolean, isFestive: Boolean, 
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.Top,
     ) {
-        Box(Modifier.widthIn(max = ABOUT_COLUMN_MAX_WIDTH).fillMaxWidth()) { AboutBackButton(onBack) }
+        Box(Modifier.widthIn(max = ABOUT_COLUMN_MAX_WIDTH).fillMaxWidth()) { PageBackButton(onBack) }
         Spacer(Modifier.weight(1f))
         Column(
             Modifier.widthIn(max = ABOUT_COLUMN_MAX_WIDTH).fillMaxWidth(),
@@ -101,7 +101,7 @@ private fun WideAbout(onBack: () -> Unit, details: @Composable () -> Unit) {
         Modifier.fillMaxSize().padding(horizontal = 28.dp, vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(Modifier.widthIn(max = ABOUT_WIDE_MAX_WIDTH).fillMaxWidth()) { AboutBackButton(onBack) }
+        Box(Modifier.widthIn(max = ABOUT_WIDE_MAX_WIDTH).fillMaxWidth()) { PageBackButton(onBack) }
         Row(
             Modifier.widthIn(max = ABOUT_WIDE_MAX_WIDTH).fillMaxWidth().weight(1f),
             verticalAlignment = Alignment.CenterVertically,
@@ -118,9 +118,10 @@ private fun WideAbout(onBack: () -> Unit, details: @Composable () -> Unit) {
     }
 }
 
+/** The way back to Home at the top of a page such as About or the profile. */
 @Composable
-private fun AboutBackButton(onBack: () -> Unit) {
-    TextButton(onClick = onBack, modifier = Modifier.heightIn(min = 48.dp)) {
+internal fun PageBackButton(onBack: () -> Unit) {
+    TextButton(onClick = onBack, modifier = Modifier.heightIn(min = 48.dp).testTag("page_back")) {
         Icon(Icons.AutoMirrored.Rounded.ArrowBack, null)
         Spacer(Modifier.width(8.dp))
         Text(stringResource(R.string.back))

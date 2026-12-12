@@ -15,7 +15,6 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import de.koehlerspeyer.games.kritzelguess.game.GameFormat
@@ -97,6 +96,8 @@ class LocalPartyMultiplayerTest {
             compose.onAllNodesWithTag("play_together").fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty()
         }
         compose.activity.useTestAgeChecker()
+        // The lobby opens under the profile name, which stays fixed for the whole session.
+        compose.editProfile(config.name())
         click("play_together")
         compose.waitForIdle()
         controller = ViewModelProvider(compose.activity).get("nearby-multiplayer", MultiplayerViewModel::class.java)
@@ -111,7 +112,6 @@ class LocalPartyMultiplayerTest {
                 click = { click(it) },
             )
         scenario.await("automatic own lobby") { model().lobby.value.role == LobbyRole.ALONE }
-        replace(tag = "multiplayer_nickname", value = config.name())
         journal.publish("lobby_created")
     }
 
@@ -263,10 +263,6 @@ class LocalPartyMultiplayerTest {
         val node = compose.onNodeWithTag(tag)
         if (scroll) node.performScrollTo()
         node.performClick()
-    }
-
-    private fun replace(tag: String, value: String) {
-        compose.onNodeWithTag(tag).performScrollTo().performTextReplacement(value)
     }
 
     private fun awaitFinalResultsUi() {

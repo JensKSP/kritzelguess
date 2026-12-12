@@ -1,0 +1,305 @@
+/*
+ * Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+ * SPDX-License-Identifier: MIT
+ * See LICENSE in the project root for the full license text.
+ */
+package de.koehlerspeyer.games.kritzelguess.ui
+
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import de.koehlerspeyer.games.kritzelguess.R
+import de.koehlerspeyer.games.kritzelguess.game.GameFormat
+import de.koehlerspeyer.games.kritzelguess.game.ModeFilter
+import de.koehlerspeyer.games.kritzelguess.game.PlayerStats
+import de.koehlerspeyer.games.kritzelguess.game.RecognitionTimes
+import de.koehlerspeyer.games.kritzelguess.game.StatsFilter
+import de.koehlerspeyer.games.kritzelguess.game.StatsSummary
+import de.koehlerspeyer.games.kritzelguess.game.summary
+import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
+import java.text.NumberFormat
+import java.util.Locale
+
+/**
+ * Player 1's statistics, narrowed by who played, the game and the difficulty. Wins appear only where multiplayer games
+ * count, perfect games only where solo Points challenge games count, scores and streaks only for their own game.
+ */
+@Composable
+internal fun StatisticsPanel(stats: PlayerStats, columns: Int, modifier: Modifier = Modifier) {
+    var mode by rememberSaveable { mutableStateOf(ModeFilter.ALL) }
+    var format by rememberSaveable { mutableStateOf<GameFormat?>(null) }
+    var difficulty by rememberSaveable { mutableStateOf<DrawingDifficulty?>(null) }
+    val filter = StatsFilter(mode = mode, format = format, difficulty = difficulty)
+    val summary = remember(stats, filter) { stats.summary(filter) }
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        ProfileSectionTitle(stringResource(R.string.stats_title))
+        FilterChips(
+            label = R.string.stats_players,
+            options = ModeFilter.entries.map { it to it.label },
+            selected = mode,
+            tag = "stats_mode",
+        ) {
+            mode = it
+        }
+        FilterChips(
+            label = R.string.stats_game,
+            options = listOf(null to R.string.stats_all) + GameFormat.entries.map { it to it.label },
+            selected = format,
+            tag = "stats_format",
+        ) {
+            format = it
+        }
+        FilterChips(
+            label = R.string.stats_difficulty,
+            options = listOf(null to R.string.stats_all) + DrawingDifficulty.entries.map { it to it.label },
+            selected = difficulty,
+            tag = "stats_difficulty",
+        ) {
+            difficulty = it
+        }
+        if (summary.isEmpty) {
+            Text(
+                text = stringResource(R.string.stats_empty),
+                modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).testTag("stats_empty"),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        } else {
+            EvenGrid(summary.tiles(filter), columns) { tile, cellModifier -> StatTile(tile, cellModifier) }
+            RecognitionTimesTable(summary.times)
+            Text(
+                text = stringResource(R.string.stats_not_recognized),
+                modifier = Modifier.padding(top = 4.dp),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            EvenGrid(summary.missTiles(), columns) { tile, cellModifier -> StatTile(tile, cellModifier) }
+        }
+        if (difficulty == null) {
+            Text(
+                text = stringResource(R.string.stats_mixed_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun <T> FilterChips(
+    @StringRes label: Int,
+    options: List<Pair<T, Int>>,
+    selected: T,
+    tag: String,
+    onSelect: (T) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(stringResource(label), style = MaterialTheme.typography.labelLarge)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            options.forEach { (value, text) ->
+                FilterChip(
+                    selected = value == selected,
+                    onClick = { onSelect(value) },
+                    label = { Text(stringResource(text)) },
+                    modifier = Modifier.testTag("${tag}_${value?.run { toString().lowercase() } ?: "all"}"),
+                )
+            }
+        }
+    }
+}
+
+private val ModeFilter.label: Int
+    get() =
+        when (this) {
+            ModeFilter.ALL -> R.string.stats_all
+            ModeFilter.SOLO -> R.string.stats_solo
+            ModeFilter.MULTIPLAYER -> R.string.stats_multiplayer
+        }
+
+private val GameFormat.label: Int
+    get() =
+        when (this) {
+            GameFormat.POINTS_CHALLENGE -> R.string.points_challenge
+            GameFormat.ALL_YOU_CAN_DRAW -> R.string.all_you_can_draw
+        }
+
+internal val DrawingDifficulty.label: Int
+    get() =
+        when (this) {
+            DrawingDifficulty.EASY -> R.string.mode_easy
+            DrawingDifficulty.MEDIUM -> R.string.mode_medium
+            DrawingDifficulty.HARD -> R.string.mode_difficult
+        }
+
+/** One number of the statistics; [value] is null while no game feeds it. */
+private data class StatTile(@param:StringRes val label: Int, val value: StatValue?, val tag: String)
+
+private sealed interface StatValue {
+    data class Count(val value: Int) : StatValue
+
+    data class Share(val value: Double) : StatValue
+
+    data class Decimal(val value: Double) : StatValue
+}
+
+private fun StatsSummary.tiles(filter: StatsFilter): List<StatTile> {
+    val hasMultiplayer = filter.mode != ModeFilter.SOLO
+    val hasSoloChallenge = filter.mode != ModeFilter.MULTIPLAYER && filter.format != GameFormat.ALL_YOU_CAN_DRAW
+    return listOfNotNull(
+        StatTile(R.string.stats_games_finished, StatValue.Count(finishedGames), "games"),
+        StatTile(R.string.stats_rounds, StatValue.Count(rounds), "rounds"),
+        StatTile(R.string.stats_recognized, StatValue.Count(recognized), "recognized"),
+        StatTile(R.string.stats_success_rate, successRate?.let { StatValue.Share(it) }, "success"),
+        StatTile(R.string.stats_wins, StatValue.Count(wins), "wins").takeIf { hasMultiplayer },
+        StatTile(R.string.stats_perfect_games, StatValue.Count(perfectGames), "perfect").takeIf { hasSoloChallenge },
+        StatTile(R.string.stats_best_score, bestScore?.let { StatValue.Count(it) }, "best_score").takeIf {
+            filter.format != GameFormat.ALL_YOU_CAN_DRAW
+        },
+        StatTile(R.string.stats_average_score, averageScore?.let { StatValue.Count(it) }, "average_score").takeIf {
+            filter.format != GameFormat.ALL_YOU_CAN_DRAW
+        },
+        StatTile(R.string.stats_best_streak, bestStreak?.let { StatValue.Count(it) }, "best_streak").takeIf {
+            filter.format != GameFormat.POINTS_CHALLENGE
+        },
+        StatTile(R.string.stats_recognized_per_game, recognizedPerGame?.let { StatValue.Decimal(it) }, "per_game"),
+        StatTile(R.string.stats_games_ended_early, StatValue.Count(endedEarly), "ended_early"),
+    )
+}
+
+private fun StatsSummary.missTiles(): List<StatTile> =
+    listOf(
+        StatTile(R.string.timed_out, StatValue.Count(timedOut), "timed_out"),
+        StatTile(R.string.skipped, StatValue.Count(skipped), "skipped"),
+        StatTile(R.string.writing_detected, StatValue.Count(writingDetected), "writing"),
+        StatTile(R.string.stats_left_early, StatValue.Count(leftEarly), "left_early"),
+    )
+
+@Composable
+private fun StatTile(tile: StatTile, modifier: Modifier) {
+    val formats = rememberStatFormats()
+    val value =
+        when (val stat = tile.value) {
+            null -> NO_VALUE
+            is StatValue.Count -> formats.count(stat.value)
+            is StatValue.Share -> formats.share(stat.value)
+            is StatValue.Decimal -> formats.decimal(stat.value)
+        }
+    Surface(
+        modifier = modifier.semantics(mergeDescendants = true) {}.testTag("stat_${tile.tag}"),
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surface,
+        border = inkBorder(1.dp),
+    ) {
+        Column(
+            Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Text(value, style = MaterialTheme.typography.titleLarge, modifier = Modifier.testTag("stat_value"))
+            Text(
+                text = stringResource(tile.label),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+private const val NO_VALUE = "–"
+
+@Composable
+private fun RecognitionTimesTable(times: List<RecognitionTimes>) {
+    if (times.isEmpty()) return
+    val formats = rememberStatFormats()
+    Column(Modifier.fillMaxWidth().testTag("stats_times"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            text = stringResource(R.string.stats_times),
+            modifier = Modifier.padding(top = 4.dp),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        TimesRow(
+            listOf(
+                "",
+                stringResource(R.string.stats_fastest),
+                stringResource(R.string.stats_average),
+                stringResource(R.string.stats_slowest),
+            ),
+            isHeader = true,
+        )
+        times.forEach { time ->
+            val seconds =
+                listOf(time.fastestMs, time.averageMs, time.slowestMs).map { ms ->
+                    stringResource(R.string.stats_seconds, formats.decimal(ms / MS_PER_SECOND))
+                }
+            TimesRow(listOf(stringResource(time.difficulty.label)) + seconds)
+        }
+    }
+}
+
+@Composable
+private fun TimesRow(cells: List<String>, isHeader: Boolean = false) {
+    val style = if (isHeader) MaterialTheme.typography.labelMedium else MaterialTheme.typography.bodyMedium
+    val color = if (isHeader) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
+    Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
+        Text(text = cells.first(), modifier = Modifier.weight(FIRST_COLUMN_WEIGHT), style = style, color = color)
+        cells.drop(1).forEach { cell ->
+            Text(
+                text = cell,
+                modifier = Modifier.weight(1f),
+                style = style,
+                color = color,
+                textAlign = TextAlign.End,
+            )
+        }
+    }
+}
+
+private const val FIRST_COLUMN_WEIGHT = 1.3f
+private const val MS_PER_SECOND = 1000.0
+
+/** Numbers in the app language: grouped counts, whole percents and one decimal. */
+@Stable
+private class StatFormats(locale: Locale) {
+    private val counts = NumberFormat.getIntegerInstance(locale)
+    private val shares = NumberFormat.getPercentInstance(locale)
+    private val decimals =
+        NumberFormat.getNumberInstance(locale).apply {
+            minimumFractionDigits = 1
+            maximumFractionDigits = 1
+        }
+
+    fun count(value: Int): String = counts.format(value)
+
+    fun share(value: Double): String = shares.format(value)
+
+    fun decimal(value: Double): String = decimals.format(value)
+}
+
+@Composable
+private fun rememberStatFormats(): StatFormats {
+    val locale = LocalConfiguration.current.locales[0]
+    return remember(locale) { StatFormats(locale) }
+}

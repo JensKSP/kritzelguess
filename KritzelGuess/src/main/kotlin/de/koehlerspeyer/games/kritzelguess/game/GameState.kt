@@ -13,6 +13,7 @@ internal enum class AppRoute {
     Home,
     Help,
     About,
+    Profile,
     Game,
 }
 

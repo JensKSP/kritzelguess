@@ -26,4 +26,6 @@ internal data class AppActions(
     val onHighScores: () -> Unit,
     val onExit: () -> Unit,
     val onTogether: () -> Unit = {},
+    // Saves Player 1's edit and reports whether it was saved; a refused edit keeps the dialog open.
+    val onProfileSave: (ProfileDraft) -> Boolean = { false },
 )

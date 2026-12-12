@@ -14,7 +14,6 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import de.koehlerspeyer.games.kritzelguess.drawing.DrawingReplayEventType
@@ -107,13 +106,14 @@ class LocalNetworkMultiplayerTest {
     private fun enterLobby() {
         compose.waitForIdle()
         journal.publish("opening")
+        // The lobby opens under the profile name, which stays fixed for the whole session.
+        compose.editProfile(config.name())
         click("play_together")
         compose.waitForIdle()
         await("automatic lobby", LOBBY_TIMEOUT_MS) {
             controller = ViewModelProvider(compose.activity).get("nearby-multiplayer", MultiplayerViewModel::class.java)
             model().lobby.value.role == LobbyRole.ALONE
         }
-        replace(tag = "multiplayer_nickname", value = config.name())
         assertEquals(config.name(), model().lobby.value.lobbyName)
         journal.publish("lobby_created")
         journal.screenshot("lobby")
@@ -348,10 +348,6 @@ class LocalNetworkMultiplayerTest {
         val node = compose.onNodeWithTag(tag)
         if (scroll) node.performScrollTo()
         node.performClick()
-    }
-
-    private fun replace(tag: String, value: String) {
-        compose.onNodeWithTag(tag).performScrollTo().performTextReplacement(value)
     }
 
     private fun clickText(text: String) {

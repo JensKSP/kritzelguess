@@ -1,0 +1,109 @@
+<!--
+Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT
+See LICENSE in the project root for the full license text.
+-->
+<resources>
+    <!-- Player 1’s profile page and the Home entry. -->
+    <string name="profile_open">Ouvrir le profil</string>
+    <string name="profile_new_badges">Nouveaux badges</string>
+    <string name="profile_badge_count">Badges : %1$d sur %2$d</string>
+    <string name="profile_hat_description">Ton chapeau avec %1$d épinglettes sur %2$d</string>
+    <string name="profile_hat_empty">Ton chapeau est encore nu. Chaque badge obtenu y ajoute une épinglette.</string>
+    <!-- Badges: hat pins in bronze, silver and gold, or blue-and-white enamel for one-time badges. -->
+    <string name="badges_title">Badges</string>
+    <string name="badges_levelled">Bronze, argent et or</string>
+    <string name="badges_one_time">Badges uniques</string>
+    <string name="badge_bronze">Bronze</string>
+    <string name="badge_silver">Argent</string>
+    <string name="badge_gold">Or</string>
+    <string name="badge_earned">Obtenu</string>
+    <string name="badge_not_earned">Pas encore obtenu</string>
+    <string name="badge_new">Nouveau</string>
+    <string name="badge_progress">%1$d / %2$d</string>
+    <string name="badge_secret">Badge secret</string>
+    <string name="badge_secret_rule">Continue à jouer pour découvrir comment l’obtenir.</string>
+    <string name="badge_regular">Fidèle</string>
+    <string name="badge_regular_rule">Parties terminées</string>
+    <string name="badge_lightning">Éclair</string>
+    <string name="badge_lightning_rule">Dessins reconnus dès la première proposition</string>
+    <string name="badge_photo_finish">Photo-finish</string>
+    <string name="badge_photo_finish_rule">Dessins reconnus avec 3 secondes ou moins restantes</string>
+    <string name="badge_perfectionist">Perfectionniste</string>
+    <string name="badge_perfectionist_rule">Parties en solo du Défi de points avec chaque manche reconnue</string>
+    <string name="badge_on_a_roll">En pleine forme</string>
+    <string name="badge_on_a_roll_rule">Plus longue série dans une partie All you can draw</string>
+    <string name="badge_champion">Podium</string>
+    <string name="badge_champion_rule">Victoires en multijoueur</string>
+    <string name="badge_easy_expert">Pro du Facile</string>
+    <string name="badge_easy_expert_rule">Dessins reconnus en Facile</string>
+    <string name="badge_medium_expert">Pro du Moyen</string>
+    <string name="badge_medium_expert_rule">Dessins reconnus en Moyen</string>
+    <string name="badge_difficult_expert">Pro du Difficile</string>
+    <string name="badge_difficult_expert_rule">Dessins reconnus en Difficile</string>
+    <string name="badge_collector">Collection</string>
+    <string name="badge_collector_rule">Dessins différents reconnus</string>
+    <string name="badge_misunderstood_artist">Génie incompris</string>
+    <string name="badge_misunderstood_artist_rule">Dessins pour lesquels le temps s’est écoulé</string>
+    <string name="badge_first_doodle">Premier gribouillis</string>
+    <string name="badge_first_doodle_rule">Fais reconnaître ton premier dessin.</string>
+    <string name="badge_first_win">Première victoire</string>
+    <string name="badge_first_win_rule">Gagne ta première partie multijoueur.</string>
+    <string name="badge_first_perfect_game">Première partie parfaite</string>
+    <string name="badge_first_perfect_game_rule">Fais reconnaître chaque manche d’une partie en solo du Défi de points.</string>
+    <string name="badge_speed_sweep">Grand chelem éclair</string>
+    <string name="badge_speed_sweep_rule">Termine une partie du Défi de points d’au moins trois manches avec chaque dessin reconnu en 10 secondes au plus.</string>
+    <string name="badge_full_house">Salle comble</string>
+    <string name="badge_full_house_rule">Gagne une partie à quatre joueurs.</string>
+    <string name="badge_comeback">Retour gagnant</string>
+    <string name="badge_comeback_rule">Gagne une partie du Défi de points après avoir été à la dernière place après la première manche.</string>
+    <string name="badge_all_rounder">Touche-à-tout</string>
+    <string name="badge_all_rounder_rule">Réussis une partie parfaite ou une victoire en Facile, Moyen et Difficile.</string>
+    <string name="badge_specialist">Spécialité</string>
+    <string name="badge_specialist_rule">Fais reconnaître le même dessin cinq fois.</string>
+    <string name="badge_nemesis_defeated">Bête noire vaincue</string>
+    <string name="badge_nemesis_defeated_rule">Fais reconnaître un dessin raté au moins trois fois auparavant.</string>
+    <string name="badge_easy_collection">Collection Facile</string>
+    <string name="badge_easy_collection_rule">Fais reconnaître au moins une fois les 150 dessins du niveau Facile.</string>
+    <string name="badge_medium_collection">Collection Moyen</string>
+    <string name="badge_medium_collection_rule">Fais reconnaître au moins une fois les 300 dessins du niveau Moyen.</string>
+    <string name="badge_difficult_collection">Collection Difficile</string>
+    <string name="badge_difficult_collection_rule">Fais reconnaître au moins une fois les 500 dessins du niveau Difficile.</string>
+    <string name="badge_master_collector">Grande collection</string>
+    <string name="badge_master_collector_rule">Fais reconnaître au moins une fois les 950 dessins.</string>
+    <!-- Statistics, narrowed by players, game and difficulty. -->
+    <string name="stats_title">Statistiques</string>
+    <string name="stats_players">Mode</string>
+    <string name="stats_game">Jeu</string>
+    <string name="stats_difficulty">Difficulté</string>
+    <string name="stats_all">Tout</string>
+    <string name="stats_solo">Solo</string>
+    <string name="stats_multiplayer">Multijoueur</string>
+    <string name="stats_games_finished">Parties terminées</string>
+    <string name="stats_games_ended_early">Parties interrompues</string>
+    <string name="stats_rounds">Manches jouées</string>
+    <string name="stats_recognized">Dessins reconnus</string>
+    <string name="stats_success_rate">Taux de réussite</string>
+    <string name="stats_wins">Victoires</string>
+    <string name="stats_perfect_games">Parties parfaites</string>
+    <string name="stats_best_score">Meilleur score</string>
+    <string name="stats_average_score">Score moyen</string>
+    <string name="stats_best_streak">Meilleure série</string>
+    <string name="stats_recognized_per_game">Reconnus par partie</string>
+    <string name="stats_not_recognized">Non reconnus</string>
+    <string name="stats_left_early">Départ anticipé</string>
+    <string name="stats_times">Temps avant reconnaissance</string>
+    <string name="stats_fastest">Le plus rapide</string>
+    <string name="stats_average">Moyenne</string>
+    <string name="stats_slowest">Le plus lent</string>
+    <string name="stats_seconds">%1$s s</string>
+    <string name="stats_empty">Rien pour l’instant. Termine une manche pour lancer tes statistiques.</string>
+    <string name="stats_mixed_note">Les parties en difficulté progressive ou aléatoire ne comptent que dans Tout. Leurs manches comptent dans la difficulté où elles ont été dessinées.</string>
+    <!-- The collection of all 950 drawings; never-drawn ones show as “?”. -->
+    <string name="drawings_title">Dessins</string>
+    <string name="drawings_all">Tous les dessins</string>
+    <string name="drawings_show">Voir la collection</string>
+    <string name="drawings_not_drawn">Pas encore dessiné</string>
+    <string name="drawings_recognized_times">%1$d×</string>
+    <string name="drawings_missed">Pas encore reconnu</string>
+</resources>

@@ -1,0 +1,109 @@
+<!--
+Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT
+See LICENSE in the project root for the full license text.
+-->
+<resources>
+    <!-- Player 1’s profile page and the Home entry. -->
+    <string name="profile_open">Öppna profilen</string>
+    <string name="profile_new_badges">Nya märken</string>
+    <string name="profile_badge_count">Märken: %1$d av %2$d</string>
+    <string name="profile_hat_description">Din hatt med %1$d av %2$d hattnålar</string>
+    <string name="profile_hat_empty">Din hatt är fortfarande tom. Varje märke du får sätter en ny nål på den.</string>
+    <!-- Badges: hat pins in bronze, silver and gold, or blue-and-white enamel for one-time badges. -->
+    <string name="badges_title">Märken</string>
+    <string name="badges_levelled">Brons, silver och guld</string>
+    <string name="badges_one_time">Engångsmärken</string>
+    <string name="badge_bronze">Brons</string>
+    <string name="badge_silver">Silver</string>
+    <string name="badge_gold">Guld</string>
+    <string name="badge_earned">Uppnått</string>
+    <string name="badge_not_earned">Inte uppnått än</string>
+    <string name="badge_new">Ny</string>
+    <string name="badge_progress">%1$d / %2$d</string>
+    <string name="badge_secret">Hemligt märke</string>
+    <string name="badge_secret_rule">Fortsätt spela för att ta reda på hur du får det.</string>
+    <string name="badge_regular">Stamgäst</string>
+    <string name="badge_regular_rule">Avslutade spel</string>
+    <string name="badge_lightning">Blixten</string>
+    <string name="badge_lightning_rule">Teckningar som kändes igen redan vid första gissningen</string>
+    <string name="badge_photo_finish">Målfoto</string>
+    <string name="badge_photo_finish_rule">Teckningar som kändes igen med högst 3 sekunder kvar</string>
+    <string name="badge_perfectionist">Perfektionist</string>
+    <string name="badge_perfectionist_rule">Solospel i Poängutmaning där varje runda kändes igen</string>
+    <string name="badge_on_a_roll">I farten</string>
+    <string name="badge_on_a_roll_rule">Längsta sviten i ett spel av All you can draw</string>
+    <string name="badge_champion">Mästare</string>
+    <string name="badge_champion_rule">Vinster i flerspelarläge</string>
+    <string name="badge_easy_expert">Expert på Lätt</string>
+    <string name="badge_easy_expert_rule">Teckningar som kändes igen på Lätt</string>
+    <string name="badge_medium_expert">Expert på Medel</string>
+    <string name="badge_medium_expert_rule">Teckningar som kändes igen på Medel</string>
+    <string name="badge_difficult_expert">Expert på Svår</string>
+    <string name="badge_difficult_expert_rule">Teckningar som kändes igen på Svår</string>
+    <string name="badge_collector">Samlare</string>
+    <string name="badge_collector_rule">Olika motiv som kändes igen</string>
+    <string name="badge_misunderstood_artist">Missförstått geni</string>
+    <string name="badge_misunderstood_artist_rule">Teckningar där tiden tog slut</string>
+    <string name="badge_first_doodle">Första klottret</string>
+    <string name="badge_first_doodle_rule">Få din första teckning igenkänd.</string>
+    <string name="badge_first_win">Första vinsten</string>
+    <string name="badge_first_win_rule">Vinn ditt första spel i flerspelarläge.</string>
+    <string name="badge_first_perfect_game">Första perfekta spelet</string>
+    <string name="badge_first_perfect_game_rule">Få varje runda igenkänd i ett solospel i Poängutmaning.</string>
+    <string name="badge_speed_sweep">Blixtsvep</string>
+    <string name="badge_speed_sweep_rule">Avsluta ett spel i Poängutmaning med minst tre rundor där varje teckning känns igen inom 10 sekunder.</string>
+    <string name="badge_full_house">Fullt hus</string>
+    <string name="badge_full_house_rule">Vinn ett spel med fyra spelare.</string>
+    <string name="badge_comeback">Comeback</string>
+    <string name="badge_comeback_rule">Vinn ett spel i Poängutmaning efter att ha legat sist efter första rundan.</string>
+    <string name="badge_all_rounder">Mångsidig</string>
+    <string name="badge_all_rounder_rule">Klara ett perfekt spel eller en vinst på Lätt, Medel och Svår.</string>
+    <string name="badge_specialist">Specialist</string>
+    <string name="badge_specialist_rule">Få samma motiv igenkänt fem gånger.</string>
+    <string name="badge_nemesis_defeated">Ärkefienden besegrad</string>
+    <string name="badge_nemesis_defeated_rule">Få ett motiv igenkänt som har missats minst tre gånger tidigare.</string>
+    <string name="badge_easy_collection">Samling Lätt</string>
+    <string name="badge_easy_collection_rule">Få alla 150 motiv på Lätt igenkända minst en gång.</string>
+    <string name="badge_medium_collection">Samling Medel</string>
+    <string name="badge_medium_collection_rule">Få alla 300 motiv på Medel igenkända minst en gång.</string>
+    <string name="badge_difficult_collection">Samling Svår</string>
+    <string name="badge_difficult_collection_rule">Få alla 500 motiv på Svår igenkända minst en gång.</string>
+    <string name="badge_master_collector">Mästarsamlare</string>
+    <string name="badge_master_collector_rule">Få alla 950 motiv igenkända minst en gång.</string>
+    <!-- Statistics, narrowed by players, game and difficulty. -->
+    <string name="stats_title">Statistik</string>
+    <string name="stats_players">Spelsätt</string>
+    <string name="stats_game">Spel</string>
+    <string name="stats_difficulty">Svårighet</string>
+    <string name="stats_all">Alla</string>
+    <string name="stats_solo">Solo</string>
+    <string name="stats_multiplayer">Flera spelare</string>
+    <string name="stats_games_finished">Avslutade spel</string>
+    <string name="stats_games_ended_early">Avbrutna spel</string>
+    <string name="stats_rounds">Spelade rundor</string>
+    <string name="stats_recognized">Igenkända teckningar</string>
+    <string name="stats_success_rate">Träffsäkerhet</string>
+    <string name="stats_wins">Vinster</string>
+    <string name="stats_perfect_games">Perfekta spel</string>
+    <string name="stats_best_score">Bästa poäng</string>
+    <string name="stats_average_score">Snittpoäng</string>
+    <string name="stats_best_streak">Bästa svit</string>
+    <string name="stats_recognized_per_game">Igenkända per spel</string>
+    <string name="stats_not_recognized">Inte igenkända</string>
+    <string name="stats_left_early">Lämnade i förtid</string>
+    <string name="stats_times">Tid till igenkänning</string>
+    <string name="stats_fastest">Snabbast</string>
+    <string name="stats_average">Snitt</string>
+    <string name="stats_slowest">Långsammast</string>
+    <string name="stats_seconds">%1$s s</string>
+    <string name="stats_empty">Inget här än. Avsluta en runda så börjar din statistik.</string>
+    <string name="stats_mixed_note">Spel med stigande eller slumpad svårighet räknas bara under Alla. Deras rundor räknas under den svårighet de ritades på.</string>
+    <!-- The collection of all 950 drawings; never-drawn ones show as “?”. -->
+    <string name="drawings_title">Motiv</string>
+    <string name="drawings_all">Alla motiv</string>
+    <string name="drawings_show">Visa samlingen</string>
+    <string name="drawings_not_drawn">Inte ritat än</string>
+    <string name="drawings_recognized_times">%1$d×</string>
+    <string name="drawings_missed">Inte igenkänt än</string>
+</resources>

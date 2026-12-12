@@ -63,6 +63,7 @@ internal fun NavGraphBuilder.gameRoutes(
                     onAbout = viewModel::about,
                     onHighScores = currentActions.onHighScores,
                     onTogether = currentActions.onTogether,
+                    onProfile = viewModel::profile,
                 ),
             preferences = preferences.value,
         )
@@ -73,6 +74,15 @@ internal fun NavGraphBuilder.gameRoutes(
         HowToPlayScreen(isDemo = state.isDemo, isAllYouCanDraw = state.isAllYouCanDraw, onBack = viewModel::home)
     }
     composable(AppRoute.About.name) { AboutScreen(gameViewModel.value::home) }
+    composable(AppRoute.Profile.name) {
+        val current by preferences
+        ProfileScreen(
+            profile = current.profile,
+            stats = current.stats,
+            onSave = actions.value.onProfileSave,
+            onBack = gameViewModel.value::home,
+        )
+    }
     composable(AppRoute.Game.name) {
         val viewModel by gameViewModel
         val currentActions by actions

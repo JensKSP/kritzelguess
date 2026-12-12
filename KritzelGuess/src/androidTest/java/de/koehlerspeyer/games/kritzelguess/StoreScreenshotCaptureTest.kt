@@ -11,7 +11,8 @@ import android.os.SystemClock
 import android.view.WindowManager
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.test.assert
-import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
@@ -21,14 +22,17 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.espresso.Espresso.closeSoftKeyboard
 import androidx.test.platform.app.InstrumentationRegistry
+import de.koehlerspeyer.games.kritzelguess.data.PlayerProfile
 import de.koehlerspeyer.games.kritzelguess.data.PlayerRepository
 import de.koehlerspeyer.games.kritzelguess.game.GamePhase
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
+import de.koehlerspeyer.games.kritzelguess.game.MAX_PLAYERS
 import de.koehlerspeyer.games.kritzelguess.game.PlayerSetup
+import de.koehlerspeyer.games.kritzelguess.multiplayer.PlayerSymbol
+import de.koehlerspeyer.games.kritzelguess.ui.symbolLabel
 import java.io.File
 import org.json.JSONArray
 import org.json.JSONObject
@@ -70,6 +74,7 @@ class StoreScreenshotCaptureTest {
         compose.activity.useTestAgeChecker(game)
         compose.waitUntil(LOAD_TIMEOUT_MS) { !game.state.value.isLoading }
         assertFalse(game.state.value.isDemo)
+        if (sketch != null) prepareProfile(sketch.scene) else nameDefaultProfile()
         capture("01-home")
         preparePlayers(sketch?.scene)
         val target = if (sketch == null) captureDrawingRound(game) else captureSketch(game, sketch)
@@ -99,26 +104,36 @@ class StoreScreenshotCaptureTest {
         File(directory(), "capture.json").writeText(metadata.toString(2) + "\n")
     }
 
-    private fun preparePlayers(scene: CaptureScene?) {
-        if (scene != null) {
-            val players = PlayerRepository(compose.activity)
-            players.save(PlayerSetup(count = scene.names.size, names = scene.names))
-            players.saveNearbySymbol(scene.symbol.name)
+    // The artist plays as Player 1, so their name and symbol are the profile, set on the profile page like a player
+    // would.
+    private fun prepareProfile(scene: CaptureScene) {
+        PlayerRepository(compose.activity).save(PlayerSetup(count = MAX_PLAYERS, guests = scene.guests))
+        compose.editProfile(name = scene.artist, symbol = scene.symbol)
+    }
+
+    // Without a scene, Player 1 keeps the screenshot language's default name, like a player who never changed it.
+    private fun nameDefaultProfile() {
+        val name = compose.activity.getString(R.string.player_number, 1)
+        compose.runOnIdle { PlayerRepository(compose.activity).saveProfile(PlayerProfile(name, PlayerSymbol.HAT)) }
+        compose.waitUntil(LOAD_TIMEOUT_MS) {
+            compose
+                .onAllNodes(hasTestTag("profile_button") and hasText(name, substring = true))
+                .fetchSemanticsNodes()
+                .isNotEmpty()
         }
+    }
+
+    private fun preparePlayers(scene: CaptureScene?) {
         click("play", scroll = true)
         click("player_count_4")
-        scene?.names.orEmpty().forEachIndexed { index, name ->
-            compose.onNodeWithTag("player_name_$index").assert(hasText(name))
+        if (scene != null) {
+            compose.onNodeWithTag("player_profile").assert(hasText(scene.artist, substring = true))
+            scene.guests.forEachIndexed { index, name ->
+                compose.onNodeWithTag("player_name_${index + 1}").assert(hasText(name))
+            }
         }
         capture("02-pass-and-play")
         click("player_count_${scene?.playerCount ?: 1}", scroll = true)
-        if (scene != null) {
-            scene.activeNames.forEachIndexed { index, name ->
-                if (name != scene.names[index]) {
-                    compose.onNodeWithTag("player_name_$index").performScrollTo().performTextReplacement(name)
-                }
-            }
-        }
         closeSoftKeyboard()
         click("confirm_players")
     }
@@ -127,28 +142,18 @@ class StoreScreenshotCaptureTest {
         text(R.string.all_you_can_draw)
         capture("05-all-you-can-draw")
         click("play_together", scroll = true)
-        compose.waitUntil(LOAD_TIMEOUT_MS) {
-            compose.onAllNodesWithTag("multiplayer_nickname").fetchSemanticsNodes().isNotEmpty()
-        }
-        val nickname = compose.onNodeWithTag("multiplayer_nickname")
-        if (scene == null) {
-            nickname.performTextReplacement("Player 1")
-        } else {
-            compose.waitUntil(LOAD_TIMEOUT_MS) {
-                compose
-                    .onAllNodes(hasTestTag("multiplayer_nickname") and hasText(scene.artist))
-                    .fetchSemanticsNodes()
-                    .isNotEmpty()
-            }
-        }
-        closeSoftKeyboard()
-        nickname.performScrollTo()
+        // The lobby opens under the profile set up before Home. The pill's text is its own node below the tagged
+        // surface.
+        val host = scene?.artist ?: compose.activity.getString(R.string.player_number, 1)
+        val lobbyName = hasTestTag("multiplayer_lobby_name") and hasAnyDescendant(hasText(host, substring = true))
+        compose.waitUntil(LOAD_TIMEOUT_MS) { compose.onAllNodes(lobbyName).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("multiplayer_profile").performScrollTo()
+        // The profile's saved symbol must reach the lobby the screenshot shows.
+        val symbol = compose.activity.getString(symbolLabel(scene?.symbol ?: PlayerSymbol.HAT))
+        compose
+            .onNode(hasText(symbol) and hasAnyAncestor(hasTestTag("multiplayer_profile")), useUnmergedTree = true)
+            .assertExists()
         capture("06-nearby-lobby")
-        if (scene != null) {
-            click("multiplayer_symbol_change", scroll = true)
-            compose.onNodeWithTag("symbol_${scene.symbol.name.lowercase()}").assertIsSelected()
-            click("multiplayer_symbols_close")
-        }
         click("multiplayer_help")
         compose.onNodeWithTag("multiplayer_help_dialog").assertExists()
         click("multiplayer_help_close")

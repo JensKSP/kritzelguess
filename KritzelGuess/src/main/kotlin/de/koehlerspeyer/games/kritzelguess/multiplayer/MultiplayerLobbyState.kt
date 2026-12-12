@@ -62,8 +62,4 @@ internal data class MultiplayerLobbyState(
     /** The host may have handed out another symbol when this player's choice was already taken. */
     val ownSymbol
         get() = players.firstOrNull { it.id == selfId }?.symbol ?: symbol
-
-    /** Symbols other players in this lobby wear, so nobody can pick them. */
-    val takenSymbols
-        get() = players.filterNot { it.id == selfId }.associate { it.symbol to it.name }
 }

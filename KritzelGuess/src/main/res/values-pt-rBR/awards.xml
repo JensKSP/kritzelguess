@@ -1,0 +1,109 @@
+<!--
+Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT
+See LICENSE in the project root for the full license text.
+-->
+<resources>
+    <!-- Player 1’s profile page and the Home entry. -->
+    <string name="profile_open">Abrir perfil</string>
+    <string name="profile_new_badges">Medalhas novas</string>
+    <string name="profile_badge_count">Medalhas: %1$d de %2$d</string>
+    <string name="profile_hat_description">Seu chapéu com %1$d de %2$d broches</string>
+    <string name="profile_hat_empty">Seu chapéu ainda está vazio. Cada medalha conquistada adiciona um broche.</string>
+    <!-- Badges: hat pins in bronze, silver and gold, or blue-and-white enamel for one-time badges. -->
+    <string name="badges_title">Medalhas</string>
+    <string name="badges_levelled">Bronze, prata e ouro</string>
+    <string name="badges_one_time">Medalhas únicas</string>
+    <string name="badge_bronze">Bronze</string>
+    <string name="badge_silver">Prata</string>
+    <string name="badge_gold">Ouro</string>
+    <string name="badge_earned">Conquistada</string>
+    <string name="badge_not_earned">Ainda não conquistada</string>
+    <string name="badge_new">Nova</string>
+    <string name="badge_progress">%1$d / %2$d</string>
+    <string name="badge_secret">Medalha secreta</string>
+    <string name="badge_secret_rule">Continue jogando para descobrir como conquistá-la.</string>
+    <string name="badge_regular">Presença garantida</string>
+    <string name="badge_regular_rule">Partidas concluídas</string>
+    <string name="badge_lightning">Relâmpago</string>
+    <string name="badge_lightning_rule">Desenhos reconhecidos logo no primeiro palpite</string>
+    <string name="badge_photo_finish">No último segundo</string>
+    <string name="badge_photo_finish_rule">Desenhos reconhecidos com 3 segundos ou menos restantes</string>
+    <string name="badge_perfectionist">Perfeccionista</string>
+    <string name="badge_perfectionist_rule">Partidas solo do Desafio de pontos com todas as rodadas reconhecidas</string>
+    <string name="badge_on_a_roll">Em chamas</string>
+    <string name="badge_on_a_roll_rule">Maior sequência em uma partida de All you can draw</string>
+    <string name="badge_champion">Pódio</string>
+    <string name="badge_champion_rule">Vitórias no multijogador</string>
+    <string name="badge_easy_expert">Mestre do Fácil</string>
+    <string name="badge_easy_expert_rule">Desenhos reconhecidos no Fácil</string>
+    <string name="badge_medium_expert">Mestre do Médio</string>
+    <string name="badge_medium_expert_rule">Desenhos reconhecidos no Médio</string>
+    <string name="badge_difficult_expert">Mestre do Difícil</string>
+    <string name="badge_difficult_expert_rule">Desenhos reconhecidos no Difícil</string>
+    <string name="badge_collector">Coleção</string>
+    <string name="badge_collector_rule">Desenhos diferentes reconhecidos</string>
+    <string name="badge_misunderstood_artist">Gênio incompreendido</string>
+    <string name="badge_misunderstood_artist_rule">Desenhos em que o tempo acabou</string>
+    <string name="badge_first_doodle">Primeiro rabisco</string>
+    <string name="badge_first_doodle_rule">Faça o jogo reconhecer seu primeiro desenho.</string>
+    <string name="badge_first_win">Primeira vitória</string>
+    <string name="badge_first_win_rule">Vença sua primeira partida multijogador.</string>
+    <string name="badge_first_perfect_game">Primeira partida perfeita</string>
+    <string name="badge_first_perfect_game_rule">Faça o jogo reconhecer todas as rodadas de uma partida solo do Desafio de pontos.</string>
+    <string name="badge_speed_sweep">Rapidez total</string>
+    <string name="badge_speed_sweep_rule">Termine uma partida do Desafio de pontos com três rodadas ou mais e todos os desenhos reconhecidos em até 10 segundos.</string>
+    <string name="badge_full_house">Casa cheia</string>
+    <string name="badge_full_house_rule">Vença uma partida com quatro jogadores.</string>
+    <string name="badge_comeback">Virada</string>
+    <string name="badge_comeback_rule">Vença uma partida do Desafio de pontos depois de ficar em último lugar após a primeira rodada.</string>
+    <string name="badge_all_rounder">Versátil</string>
+    <string name="badge_all_rounder_rule">Faça uma partida perfeita ou vença no Fácil, no Médio e no Difícil.</string>
+    <string name="badge_specialist">Especialidade</string>
+    <string name="badge_specialist_rule">Faça o jogo reconhecer o mesmo desenho cinco vezes.</string>
+    <string name="badge_nemesis_defeated">Rival vencido</string>
+    <string name="badge_nemesis_defeated_rule">Faça o jogo reconhecer um desenho que já falhou três vezes ou mais.</string>
+    <string name="badge_easy_collection">Coleção Fácil</string>
+    <string name="badge_easy_collection_rule">Faça o jogo reconhecer pelo menos uma vez todos os 150 desenhos do Fácil.</string>
+    <string name="badge_medium_collection">Coleção Médio</string>
+    <string name="badge_medium_collection_rule">Faça o jogo reconhecer pelo menos uma vez todos os 300 desenhos do Médio.</string>
+    <string name="badge_difficult_collection">Coleção Difícil</string>
+    <string name="badge_difficult_collection_rule">Faça o jogo reconhecer pelo menos uma vez todos os 500 desenhos do Difícil.</string>
+    <string name="badge_master_collector">Coleção completa</string>
+    <string name="badge_master_collector_rule">Faça o jogo reconhecer pelo menos uma vez todos os 950 desenhos.</string>
+    <!-- Statistics, narrowed by players, game and difficulty. -->
+    <string name="stats_title">Estatísticas</string>
+    <string name="stats_players">Modo</string>
+    <string name="stats_game">Jogo</string>
+    <string name="stats_difficulty">Dificuldade</string>
+    <string name="stats_all">Tudo</string>
+    <string name="stats_solo">Solo</string>
+    <string name="stats_multiplayer">Multijogador</string>
+    <string name="stats_games_finished">Partidas concluídas</string>
+    <string name="stats_games_ended_early">Partidas encerradas antes do fim</string>
+    <string name="stats_rounds">Rodadas jogadas</string>
+    <string name="stats_recognized">Desenhos reconhecidos</string>
+    <string name="stats_success_rate">Taxa de acerto</string>
+    <string name="stats_wins">Vitórias</string>
+    <string name="stats_perfect_games">Partidas perfeitas</string>
+    <string name="stats_best_score">Melhor pontuação</string>
+    <string name="stats_average_score">Pontuação média</string>
+    <string name="stats_best_streak">Melhor sequência</string>
+    <string name="stats_recognized_per_game">Reconhecidos por partida</string>
+    <string name="stats_not_recognized">Não reconhecidos</string>
+    <string name="stats_left_early">Saída antecipada</string>
+    <string name="stats_times">Tempo até reconhecer</string>
+    <string name="stats_fastest">Mais rápido</string>
+    <string name="stats_average">Média</string>
+    <string name="stats_slowest">Mais lento</string>
+    <string name="stats_seconds">%1$s s</string>
+    <string name="stats_empty">Ainda não há nada aqui. Termine uma rodada para começar suas estatísticas.</string>
+    <string name="stats_mixed_note">Partidas com dificuldade crescente ou aleatória contam só em Tudo. As rodadas delas contam na dificuldade em que foram desenhadas.</string>
+    <!-- The collection of all 950 drawings; never-drawn ones show as “?”. -->
+    <string name="drawings_title">Desenhos</string>
+    <string name="drawings_all">Todos os desenhos</string>
+    <string name="drawings_show">Ver coleção</string>
+    <string name="drawings_not_drawn">Ainda não desenhado</string>
+    <string name="drawings_recognized_times">%1$d×</string>
+    <string name="drawings_missed">Ainda não reconhecido</string>
+</resources>

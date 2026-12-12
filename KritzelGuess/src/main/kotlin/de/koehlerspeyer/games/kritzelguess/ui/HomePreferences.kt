@@ -5,8 +5,11 @@
  */
 package de.koehlerspeyer.games.kritzelguess.ui
 
+import de.koehlerspeyer.games.kritzelguess.data.PlayerProfile
 import de.koehlerspeyer.games.kritzelguess.game.GameFormat
 import de.koehlerspeyer.games.kritzelguess.game.GameMode
+import de.koehlerspeyer.games.kritzelguess.game.PlayerStats
+import de.koehlerspeyer.games.kritzelguess.multiplayer.PlayerSymbol
 
 internal data class HomeActions(
     val onPlay: () -> Unit,
@@ -14,6 +17,7 @@ internal data class HomeActions(
     val onAbout: () -> Unit,
     val onHighScores: () -> Unit,
     val onTogether: () -> Unit = {},
+    val onProfile: () -> Unit = {},
 )
 
 internal data class HomePreferences(
@@ -24,4 +28,7 @@ internal data class HomePreferences(
     val onMusicEnabled: (Boolean) -> Unit,
     val autoAdvanceSeconds: Int,
     val onAutoAdvance: (Int) -> Unit,
+    val profile: PlayerProfile = PlayerProfile(name = "", symbol = PlayerSymbol.HAT),
+    /** Player 1's statistics and badges, for the profile page and the new-badge dot on Home. */
+    val stats: PlayerStats = PlayerStats(),
 )

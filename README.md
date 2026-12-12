@@ -13,7 +13,7 @@ Draw with your finger and see whether KritzelGuess can name your sketch before t
 
 ## Points challenge
 
-Play solo or pass one device between up to four players. Confirm your nicknames, then take turns drawing three prompts each. The clock starts when the next player taps **Start**. Faster correct guesses earn more points. Skipping a prompt or running out of time scores zero for that round.
+On the first start, pick a nickname and a symbol. That profile is Player 1 in every game. Tap it on Home to see Player 1's badges, statistics and drawings, or to change the name and symbol. Play solo or pass one device between up to four players: add up to three guests and confirm their nicknames, then take turns drawing three prompts each. The clock starts when the next player taps **Start**. Faster correct guesses earn more points. Skipping a prompt or running out of time scores zero for that round.
 
 <img src="docs/images/round-result.png" width="300" alt="The recognized drawing stays visible with the result and points in the existing controls area.">
 

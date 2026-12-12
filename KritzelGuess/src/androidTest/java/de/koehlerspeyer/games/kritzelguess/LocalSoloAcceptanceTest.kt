@@ -20,7 +20,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
-import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import de.koehlerspeyer.games.kritzelguess.data.HighScoreEntry
@@ -136,14 +135,18 @@ class LocalSoloAcceptanceTest {
     }
 
     private fun startGame() {
+        // The solo player is Player 1, named on the profile page that opens from Home.
+        compose.editProfile(config.playerName)
         awaitEnabled("play")
         click("play", scroll = true)
-        await("player setup dialog") {
-            compose.onAllNodesWithTag("confirm_players").fetchSemanticsNodes().isNotEmpty()
+        // All you can draw is solo and starts at once; Points challenge asks who else plays.
+        if (!config.isSurvival) {
+            await("player setup dialog") {
+                compose.onAllNodesWithTag("confirm_players").fetchSemanticsNodes().isNotEmpty()
+            }
+            click("player_count_1", scroll = true)
+            click("confirm_players")
         }
-        if (!config.isSurvival) click("player_count_1", scroll = true)
-        compose.onNodeWithTag("player_name_0").performTextReplacement(config.playerName)
-        click("confirm_players")
         await("ready to start") { model().state.value.isRoundStartEnabled }
         assertEquals(1, model().state.value.players.size)
         scoresBefore = scoreRepository().load()
@@ -248,7 +251,7 @@ class LocalSoloAcceptanceTest {
         journal.publish("summary")
         checkHighScore()
         text(R.string.play_again, scroll = true)
-        click("confirm_players")
+        if (!config.isSurvival) click("confirm_players")
         await("play again ready") { model().state.value.isRoundStartEnabled }
         assertTrue(model().state.value.roundResults.isEmpty())
         assertEquals(1, model().state.value.currentRound)
