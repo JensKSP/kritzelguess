@@ -7,6 +7,7 @@ package de.koehlerspeyer.games.kritzelguess.ui
 
 import android.animation.ValueAnimator
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
@@ -19,7 +20,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.graphicsLayer
@@ -54,14 +58,7 @@ internal fun RoundClock(state: GameState, modifier: Modifier = Modifier) {
     val seconds = finalSecondsLeft(state)
     val isFinal = seconds != null
     val isMotion = ValueAnimator.areAnimatorsEnabled()
-    val pulse = remember { Animatable(1f) }
-    LaunchedEffect(seconds, isMotion) {
-        pulse.snapTo(1f)
-        if (seconds != null && isMotion && !state.isPaused) {
-            pulse.animateTo(PULSE_SCALE, tween(PULSE_UP_MS, easing = FastOutSlowInEasing))
-            pulse.animateTo(1f, tween(PULSE_DOWN_MS, easing = FastOutSlowInEasing))
-        }
-    }
+    val pulse = rememberTickPulse(seconds = seconds, isPaused = state.isPaused, isMotion = isMotion)
     // Both colors switch at once: fading dark digits to white over mustard turning red would pass through equal
     // brightness, which leaves the digits unreadable just as the warning begins.
     val container = if (isFinal) Geranienrot else Senf
@@ -107,4 +104,27 @@ private fun ClockDigitsWithWarning(time: String, warning: String?) {
             textAlign = TextAlign.Center,
         )
     }
+}
+
+// One pulse for each of the last seconds while the round runs. A pause stops it at once, and resuming within the same
+// second does not repeat it, just as its tick does not.
+@Composable
+private fun rememberTickPulse(
+    seconds: Int?,
+    isPaused: Boolean,
+    isMotion: Boolean,
+): Animatable<Float, AnimationVector1D> {
+    val pulse = remember { Animatable(1f) }
+    var pulsedSecond by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(key1 = seconds, key2 = isPaused, key3 = isMotion) {
+        pulse.snapTo(1f)
+        if (seconds == null) {
+            pulsedSecond = null
+        } else if (seconds != pulsedSecond && isMotion && !isPaused) {
+            pulsedSecond = seconds
+            pulse.animateTo(PULSE_SCALE, tween(PULSE_UP_MS, easing = FastOutSlowInEasing))
+            pulse.animateTo(1f, tween(PULSE_DOWN_MS, easing = FastOutSlowInEasing))
+        }
+    }
+    return pulse
 }

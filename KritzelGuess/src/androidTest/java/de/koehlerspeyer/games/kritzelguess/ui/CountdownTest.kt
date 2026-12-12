@@ -19,6 +19,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.lifecycle.ViewModelStore
@@ -133,6 +134,26 @@ class CountdownTest {
         state = state.copy(phase = GamePhase.Recognized)
         compose.onNodeWithTag("timer").assert(noDescription)
         warning.assert(silent)
+    }
+
+    @Test
+    fun restoredTickStaysInItsRound() {
+        val played = mutableListOf<Pair<String, Int>>()
+        val tester = StateRestorationTester(compose)
+        // Plain variables: the restored composition reads the next round, as when a nearby match moved on meanwhile.
+        var round = "1/1"
+        var deadline = SystemClock.elapsedRealtime() + 1_200
+        tester.setContent {
+            CountdownTicksEffect(deadlineMs = deadline, roundKey = round) { tick ->
+                played += round to tick.secondsLeft
+            }
+        }
+        compose.waitUntil(TIMEOUT_MS) { compose.runOnIdle { "1/1" to 1 in played } }
+        round = "1/2"
+        deadline = SystemClock.elapsedRealtime() + 5_100
+        tester.emulateSavedInstanceStateRestore()
+        // The saved last tick of round 1 does not silence round 2.
+        compose.waitUntil(TIMEOUT_MS) { compose.runOnIdle { "1/2" to 5 in played } }
     }
 
     private fun drawing(startedAt: Long, accumulated: Long) =

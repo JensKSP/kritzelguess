@@ -48,7 +48,7 @@ internal fun RoundCountdownEffect(
             isDefeated = isDefeated,
         )
     val haptics = LocalHapticFeedback.current
-    CountdownTicksEffect(deadlineMs = deadlines.drawing, roundKey = state.sessionId to state.roundId) { tick ->
+    CountdownTicksEffect(deadlineMs = deadlines.drawing, roundKey = "${state.sessionId}/${state.roundId}") { tick ->
         music.countdownTick(tick.isHigh)
         haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
     }
@@ -69,25 +69,26 @@ private suspend fun awaitFreshState() = repeat(times = 2) { withFrameNanos {} }
 /**
  * Calls [onTick] at each tick toward [deadlineMs] while the app is in front. Compose stops recomposing in the
  * background, so the ticks follow the lifecycle directly rather than a recomposed deadline. A new deadline, as after a
- * pause or a clock correction, continues after the last tick of [roundKey]. That tick is saved with the round, so an
- * Activity recreation never repeats it either. No deadline stops the ticks still to come.
+ * pause or a clock correction, continues after the last tick of [roundKey]. That tick is saved with its round, so an
+ * Activity recreation never repeats it either, nor carries it into a later round: a nearby match goes on while the app
+ * is away. No deadline stops the ticks still to come.
  */
 @Composable
-internal fun CountdownTicksEffect(deadlineMs: Long?, roundKey: Any, onTick: (CountdownTick) -> Unit) {
-    var lastSecondsLeft by rememberSaveable(roundKey) { mutableStateOf<Int?>(null) }
+internal fun CountdownTicksEffect(deadlineMs: Long?, roundKey: String, onTick: (CountdownTick) -> Unit) {
+    var played by rememberSaveable { mutableStateOf<Pair<String, Int>?>(null) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val currentOnTick by rememberUpdatedState(onTick)
     LaunchedEffect(key1 = deadlineMs, key2 = roundKey, key3 = lifecycle) {
         if (deadlineMs != null) {
             lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 awaitFreshState()
-                var tick = nextTick(deadlineMs, SystemClock.elapsedRealtime(), lastSecondsLeft)
+                var tick = nextTick(deadlineMs, SystemClock.elapsedRealtime(), played.secondsLeftIn(roundKey))
                 while (tick != null) {
                     waitUntilElapsed(tick.atMs)
                     // The tick waits for its frame: a pause, skip or recognition just before it is composed first and
                     // ends this effect before the tick sounds or counts.
                     withFrameNanos {}
-                    lastSecondsLeft = tick.secondsLeft
+                    played = roundKey to tick.secondsLeft
                     // A tick that a stalled main thread delayed too long is skipped rather than played late.
                     if (tick.isDue(SystemClock.elapsedRealtime())) currentOnTick(tick)
                     tick = nextTick(deadlineMs, SystemClock.elapsedRealtime(), tick.secondsLeft)
@@ -96,6 +97,10 @@ internal fun CountdownTicksEffect(deadlineMs: Long?, roundKey: Any, onTick: (Cou
         }
     }
 }
+
+// The last tick played in [roundKey], if the saved tick belongs to it.
+private fun Pair<String, Int>?.secondsLeftIn(roundKey: String): Int? =
+    if (this != null && first == roundKey) second else null
 
 /**
  * Whether the gameplay loop should play faster for its round ending at [deadlineMs]. The answer comes from the clock
@@ -106,10 +111,11 @@ internal fun CountdownTicksEffect(deadlineMs: Long?, roundKey: Any, onTick: (Cou
 internal fun rememberMusicRush(deadlineMs: Long?): Boolean {
     var wakeups by remember { mutableIntStateOf(0) }
     LaunchedEffect(deadlineMs) {
-        if (deadlineMs != null && rushDelayMs(deadlineMs, SystemClock.elapsedRealtime()) > 0) {
+        if (deadlineMs != null) {
             while (rushDelayMs(deadlineMs, SystemClock.elapsedRealtime()) > 0) {
                 waitUntilElapsed(deadlineMs - MUSIC_RUSH_MS)
             }
+            // This also wakes the caller when the time came between its composition and this effect.
             wakeups++
         }
     }
