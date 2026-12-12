@@ -7,14 +7,19 @@ package de.koehlerspeyer.games.kritzelguess
 
 import android.content.Context
 import android.content.pm.ActivityInfo
+import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.os.Bundle
+import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import de.koehlerspeyer.games.kritzelguess.data.AppLanguage
+import de.koehlerspeyer.games.kritzelguess.ui.KeyShortcuts
 import de.koehlerspeyer.games.kritzelguess.ui.KritzelGuessApp
+import de.koehlerspeyer.games.kritzelguess.ui.LocalKeyShortcuts
 import de.koehlerspeyer.games.kritzelguess.ui.theme.KritzelGuessTheme
 
 private const val TABLET_MIN_WIDTH_DP = 600
@@ -22,6 +27,7 @@ private const val TABLET_MIN_WIDTH_DP = 600
 /** Android entry point that hosts the game and its Compose theme. */
 class MainActivity : ComponentActivity() {
     private var isPhone: Boolean? = null
+    private val shortcuts = KeyShortcuts()
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppLanguage.localizedContext(newBase))
@@ -33,11 +39,26 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         val container = AppContainer(applicationContext)
         setContent {
-            KritzelGuessTheme {
-                KritzelGuessApp(viewModel(factory = container.viewModelFactory))
+            CompositionLocalProvider(LocalKeyShortcuts provides shortcuts) {
+                KritzelGuessTheme { KritzelGuessApp(viewModel(factory = container.viewModelFactory)) }
             }
         }
     }
+
+    // Keys reach these only when nothing on screen used them.
+    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean =
+        shortcuts.handle(event) || isEscapeBack(keyCode) || super.onKeyDown(keyCode, event)
+
+    override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean {
+        if (!isEscapeBack(keyCode)) return super.onKeyUp(keyCode, event)
+        onBackPressedDispatcher.onBackPressed()
+        return true
+    }
+
+    // Chromebook and PC keyboards use Esc where phones use Back. Home has nothing to go back to, so Esc never closes
+    // the game by accident.
+    private fun isEscapeBack(keyCode: Int): Boolean =
+        keyCode == KeyEvent.KEYCODE_ESCAPE && onBackPressedDispatcher.hasEnabledCallbacks()
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
@@ -45,7 +66,9 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun updateOrientation(configuration: Configuration) {
-        val isPortraitOnly = configuration.smallestScreenWidthDp in 1 until TABLET_MIN_WIDTH_DP
+        // Phones stay upright; Chromebook and desktop windows can be resized narrow and must never be rotated.
+        val isDesktop = packageManager.hasSystemFeature(PackageManager.FEATURE_PC)
+        val isPortraitOnly = !isDesktop && configuration.smallestScreenWidthDp in 1 until TABLET_MIN_WIDTH_DP
         if (isPhone != isPortraitOnly) {
             isPhone = isPortraitOnly
             requestedOrientation =

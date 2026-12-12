@@ -10,26 +10,31 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.Layout
 
-/** Measure the existing tools, then replace them in place: success never takes more drawing space. */
+/**
+ * Measure the existing tools, then replace them in place: success takes no more drawing space than the tools did. Only
+ * when large text or a long translation makes the result taller does the panel grow, so its way on is never cut off;
+ * beyond the available height the result scrolls.
+ */
 @Composable
 internal fun StableDrawingControls(result: (@Composable () -> Unit)?, controls: @Composable () -> Unit) {
-    Box {
-        Box(
-            Modifier.layout { measurable, constraints ->
-                val tools = measurable.measure(constraints)
-                layout(width = tools.width, height = tools.height) {
-                    // Unplaced controls are neither drawn nor exposed to touch or accessibility.
-                    if (result == null) tools.placeRelative(0, 0)
-                }
-            },
-        ) {
-            controls()
-        }
-        if (result != null) {
-            Box(Modifier.matchParentSize().clipToBounds().verticalScroll(rememberScrollState())) { result() }
+    Layout(
+        contents =
+            listOf(
+                controls,
+                { if (result != null) Box(Modifier.verticalScroll(rememberScrollState())) { result() } },
+            ),
+    ) { (toolSlot, resultSlot), constraints ->
+        val tools = toolSlot.map { it.measure(constraints) }
+        val toolsHeight = tools.maxOfOrNull { it.height } ?: 0
+        val width = tools.maxOfOrNull { it.width } ?: constraints.minWidth
+        val results = resultSlot.map { it.measure(constraints.copy(minWidth = width, maxWidth = width)) }
+        val height = (results.map { it.height } + toolsHeight).max()
+        layout(width = width, height = height) {
+            // Unplaced controls are neither drawn nor exposed to touch or accessibility.
+            if (result == null) tools.forEach { it.placeRelative(x = 0, y = 0) }
+            results.forEach { it.placeRelative(x = 0, y = 0) }
         }
     }
 }

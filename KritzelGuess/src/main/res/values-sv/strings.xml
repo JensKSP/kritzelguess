@@ -32,9 +32,6 @@ See LICENSE in the project root for the full license text.
     <string name="back">Tillbaka</string>
     <string name="demo_notice">Demoläge – ingen igenkänningsmodell installerad</string>
     <string name="round_label">Runda %1$d av %2$d</string>
-    <string name="round_difficulty">Svårighet: %1$s</string>
-    <string name="round_guessing_model">Modell: %1$s</string>
-    <string name="model_demo">Demo – ingen igenkänningsmodell</string>
     <string name="model_loading">Laddar…</string>
     <string name="help_intro">I Poängutmaning spelar du ensam eller turas om med upp till fyra spelare på en enhet. Ju snabbare din teckning känns igen, desto fler poäng får du.</string>
     <string name="help_setup_title">Välj spelare</string>
@@ -47,7 +44,10 @@ See LICENSE in the project root for the full license text.
     <string name="help_turns">Alla får tre rundor. Skicka enheten vidare efter varje teckning. Nästa spelare trycker på Starta när det är dags. Varje spelares totalpoäng räknas i en gemensam topp tio för alla svårigheter. Längre tidsgränser sänker startpoängen proportionellt. Kortare ger ingen bonus.</string>
     <string name="help_demo">Demoläget använder simulerade gissningar. Testa ritverktygen och turordningen, men räkna inte med riktig igenkänning.</string>
     <string name="help_step_position">Tips %1$d av %2$d</string>
-    <string name="help_lifecycle">ViTamin-S gissar offline. Det går minst tre sekunder mellan gissningarna, och ingen gissning upprepas i samma teckning. Klockan pausas när du lämnar appen.</string>
+    <string name="help_previous">Föregående tips</string>
+    <string name="help_next">Nästa</string>
+    <string name="help_done">Uppfattat</string>
+    <string name="help_lifecycle">KritzelGuess gissar offline. Det går minst tre sekunder mellan gissningarna, och ingen gissning upprepas i samma teckning. Klockan pausas när du lämnar appen.</string>
     <string name="draw_label">RITA DETTA</string>
     <string name="points_label">%1$d p</string>
     <string name="time_value">%1$.1f s</string>
@@ -55,9 +55,7 @@ See LICENSE in the project root for the full license text.
     <string name="undo">Ångra</string>
     <string name="clear">Rensa</string>
     <string name="skip">Hoppa över</string>
-    <string name="guesses">Modellgissning</string>
     <string name="model_guessed">Modellen gissade…</string>
-    <string name="simulated_guesses">Demogissning</string>
     <string name="ready_title">Redo?</string>
     <string name="start_hint">Tryck på Starta när du är redo.</string>
     <string name="start_round">Starta</string>
@@ -129,7 +127,6 @@ See LICENSE in the project root for the full license text.
     <string name="first_guess_countdown">Första försök om %1$.1f s</string>
     <string name="next_guess_countdown">Nästa försök om %1$.1f s</string>
     <string name="waiting_new_ink">Redo för nästa penndrag</string>
-    <string name="attempt_count">Försök: %1$d</string>
     <string name="starting_points_setting">Startpoäng: %1$d</string>
     <string name="round_duration_setting">Rittid: %1$d s</string>
     <string name="auto_advance_setting">Efter en igenkänd teckning</string>
@@ -145,7 +142,6 @@ See LICENSE in the project root for the full license text.
     <string name="history_keeps_running">Nedräkningen fortsätter medan historiken är öppen.</string>
     <string name="close_history">Stäng historik</string>
     <string name="close">Stäng</string>
-    <string name="banked_progress">Igenkända: %1$d · Säkrat: %2$d p</string>
     <string name="high_scores">Topplista</string>
     <string name="current_scores">Aktuella resultat</string>
     <string name="previous_scores">Tidigare resultat</string>

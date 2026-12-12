@@ -5,28 +5,49 @@
  */
 package de.koehlerspeyer.games.kritzelguess.ui
 
-import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.text.style.TextAlign
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.GameState
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
 
 @Composable
 private fun EndGameDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.end_title)) },
-        text = { Text(stringResource(R.string.end_body)) },
-        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.end_game)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.resume)) } },
-    )
+    DoodleDialog(
+        title = stringResource(R.string.end_title),
+        onDismiss = onDismiss,
+        parts =
+            DialogParts(
+                icon = { DialogIcon(Icons.Rounded.Pause) },
+                buttons = {
+                    DialogButtons(
+                        confirm =
+                            DialogAction(
+                                text = stringResource(R.string.end_game),
+                                onClick = onConfirm,
+                                tag = "end_game_confirm",
+                            ),
+                        dismiss =
+                            DialogAction(
+                                text = stringResource(R.string.resume),
+                                onClick = onDismiss,
+                                tag = "end_game_cancel",
+                            ),
+                        isDestructive = true,
+                    )
+                },
+            ),
+    ) {
+        Text(stringResource(R.string.end_body), Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+    }
 }
 
 /** The end-game question doubles as the pause menu: the round clock stops while it is open. */
@@ -57,18 +78,33 @@ internal fun PauseDialogs(state: GameState, viewModel: GameViewModel, isMenuOpen
 
 @Composable
 private fun PausedDialog(onContinue: () -> Unit, onEnd: () -> Unit) {
-    AlertDialog(
-        // Back continues, but a stray tap beside the dialog must not restart the clock.
-        onDismissRequest = onContinue,
+    // Back continues, but a stray tap beside the dialog must not restart the clock.
+    DoodleDialog(
+        title = stringResource(R.string.paused_title),
+        onDismiss = onContinue,
         modifier = Modifier.testTag("paused_dialog"),
-        properties = DialogProperties(dismissOnClickOutside = false),
-        title = { Text(stringResource(R.string.paused_title)) },
-        text = { Text(stringResource(R.string.paused_body)) },
-        confirmButton = {
-            TextButton(onClick = onContinue, modifier = Modifier.testTag("continue_round")) {
-                Text(stringResource(R.string.resume))
-            }
-        },
-        dismissButton = { TextButton(onClick = onEnd) { Text(stringResource(R.string.end_game)) } },
-    )
+        parts =
+            DialogParts(
+                icon = { DialogIcon(Icons.Rounded.Pause) },
+                buttons = {
+                    DialogButtons(
+                        confirm =
+                            DialogAction(
+                                text = stringResource(R.string.resume),
+                                onClick = onContinue,
+                                tag = "continue_round",
+                            ),
+                        dismiss =
+                            DialogAction(
+                                text = stringResource(R.string.end_game),
+                                onClick = onEnd,
+                                tag = "paused_cancel",
+                            ),
+                    )
+                },
+                dismissal = Dismissal.BackOnly,
+            ),
+    ) {
+        Text(stringResource(R.string.paused_body), Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+    }
 }

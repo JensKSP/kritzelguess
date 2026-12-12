@@ -17,9 +17,11 @@ import de.koehlerspeyer.games.kritzelguess.ui.LocalAgeChecker
 import de.koehlerspeyer.games.kritzelguess.ui.theme.KritzelGuessTheme
 
 /** Keep the real game and inference while making opt-in UI scenarios independent of Google accounts. */
-internal fun MainActivity.useTestAgeChecker() {
+internal fun MainActivity.useTestAgeChecker(captureGame: GameViewModel? = null) {
     InstrumentationRegistry.getInstrumentation().runOnMainSync {
-        val game = ViewModelProvider(this, AppContainer(applicationContext).viewModelFactory)[GameViewModel::class.java]
+        val game =
+            captureGame
+                ?: ViewModelProvider(this, AppContainer(applicationContext).viewModelFactory)[GameViewModel::class.java]
         setContent {
             CompositionLocalProvider(LocalAgeChecker provides AgeChecker { _, _ -> AgeCheckDecision.ALLOWED }) {
                 KritzelGuessTheme { KritzelGuessApp(game) }

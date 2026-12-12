@@ -251,14 +251,19 @@ internal fun RoundResultNavigation(
     state: GameState,
     actions: RoundResultActions,
     onShare: (() -> Unit)?,
-    isCompact: Boolean = false,
     onCancelAuto: (() -> Unit)? = null,
 ) {
-    RoundResultActionsRow(actions = actions, onShare = onShare, isCompact = isCompact, onCancelAuto = onCancelAuto)
+    RoundResultActionsRow(actions = actions, onShare = onShare, onCancelAuto = onCancelAuto)
+    NextRoundButton(state = state, onNext = actions.onNext, modifier = Modifier.fillMaxWidth())
+}
+
+/** The main way on from a result: the next round, the next player or the summary. */
+@Composable
+internal fun NextRoundButton(state: GameState, onNext: () -> Unit, modifier: Modifier = Modifier) {
     Button(
-        onClick = actions.onNext,
+        onClick = onNext,
         modifier =
-            Modifier.fillMaxWidth()
+            modifier
                 .heightIn(min = 52.dp)
                 .comicShadow(ButtonDefaults.shape, LocalDoodlePalette.current.shadow)
                 .testTag("next_round_button"),
@@ -277,18 +282,13 @@ internal fun RoundResultNavigation(
 }
 
 @Composable
-private fun RoundResultActionsRow(
-    actions: RoundResultActions,
-    onShare: (() -> Unit)?,
-    isCompact: Boolean,
-    onCancelAuto: (() -> Unit)?,
-) {
+private fun RoundResultActionsRow(actions: RoundResultActions, onShare: (() -> Unit)?, onCancelAuto: (() -> Unit)?) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
         TextButton(onClick = actions.onHistory, modifier = Modifier.testTag("result_history")) {
-            Text(stringResource(if (isCompact) R.string.history_short else R.string.guess_history))
+            Text(stringResource(R.string.guess_history))
         }
         if (onShare != null) {
-            RoundShareAction(onShare = onShare, isCompact = isCompact)
+            RoundShareAction(onShare = onShare, isCompact = false)
         }
         if (onCancelAuto != null) {
             TextButton(onClick = onCancelAuto, modifier = Modifier.testTag("cancel_auto_advance")) {
@@ -299,7 +299,7 @@ private fun RoundResultActionsRow(
 }
 
 @Composable
-private fun RoundShareAction(onShare: () -> Unit, isCompact: Boolean) {
+internal fun RoundShareAction(onShare: () -> Unit, isCompact: Boolean) {
     TextButton(onClick = onShare, modifier = Modifier.testTag("share_drawing")) {
         Icon(
             Icons.Rounded.Share,

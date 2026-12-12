@@ -90,9 +90,10 @@ class MultiplayerAccessScreenTest {
             }
         }
         compose.onNodeWithTag("multiplayer_join_request").assertExists()
-        compose.onNodeWithTag("multiplayer_cancel").performScrollTo().assertIsDisplayed().performClick()
+        // The answers stay pinned below the scrolling text, so they are on screen without scrolling.
+        compose.onNodeWithTag("multiplayer_cancel").assertIsDisplayed().performClick()
         compose.runOnIdle { assertEquals(false, isApproved) }
-        compose.onNodeWithTag("multiplayer_confirm").performScrollTo().assertIsDisplayed().performClick()
+        compose.onNodeWithTag("multiplayer_confirm").assertIsDisplayed().performClick()
         compose.runOnIdle { assertEquals(true, isApproved) }
     }
 

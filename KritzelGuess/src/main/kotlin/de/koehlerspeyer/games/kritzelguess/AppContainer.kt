@@ -20,8 +20,7 @@ import de.koehlerspeyer.games.kritzelguess.game.PlayerStatsRecorder
 import de.koehlerspeyer.games.kritzelguess.ml.ClassifierFactory
 import kotlinx.coroutines.launch
 
-internal class AppContainer(context: Context) {
-    val config = GameConfig(sampleIntervalMs = 500)
+internal class AppContainer(context: Context, val config: GameConfig = GameConfig(sampleIntervalMs = 500)) {
     private val engine = ClassifierFactory(context.assets)
     private val playerStats = PlayerStatsRecorder(PlayerStatsRepository(context.applicationContext))
     val viewModelFactory =
