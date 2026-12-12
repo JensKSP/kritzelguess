@@ -311,28 +311,31 @@ private fun StatsSummary.missTiles(): List<StatTile> =
         StatTile(R.string.stats_left_early, StatValue.Count(leftEarly), "left_early"),
     )
 
-// Fewer columns when a line would break a word of a label. Every label counts, also those of statistics the filter
-// hides, so switching filters never changes the columns.
+// Fewer columns when a line would break a word of a label. Every statistic counts, also those the filter hides, so
+// switching filters never changes the columns. Each needs room for its value at its real size, at least that of a few
+// digits, beside the longest word of its label, so neither a long history nor large text squeezes the label.
 @Composable
 private fun StatGrid(tiles: List<StatTile>, columns: Int, summary: StatsSummary) {
-    val labels = (summary.tiles(StatsFilter()) + summary.missTiles()).map { stringResource(it.label) }
-    val words = widestWord(labels, MaterialTheme.typography.bodySmall)
-    // Room for the longest value at its real size, at least that of a few digits, so neither a long history nor large
-    // text squeezes the label beside it.
+    val all = summary.tiles(StatsFilter()) + summary.missTiles()
     val formats = rememberStatFormats()
-    val samples = listOf(StatValue.Count(COUNT_SAMPLE), StatValue.Share(1.0), StatValue.Decimal(DECIMAL_SAMPLE))
-    val shown = (summary.tiles(StatsFilter()) + summary.missTiles()).mapNotNull { it.value }
-    val values = (samples + shown).map { it.text(formats) }
-    val valueWidth = widestLine(values, MaterialTheme.typography.titleMedium) + STAT_GAP
-    val minCellWidth = textCellWidth(fixed = valueWidth, text = STAT_TEXT_WIDTH, words = words)
+    val words = wordWidths(all.map { stringResource(it.label) }, MaterialTheme.typography.bodySmall)
+    val values = lineWidths(all.map { it.value?.text(formats) ?: NO_VALUE }, MaterialTheme.typography.titleMedium)
+    val sample = widestLine(SAMPLES.map { it.text(formats) }, MaterialTheme.typography.titleMedium)
+    val minCellWidth =
+        all.indices.maxOf { index ->
+            textCellWidth(
+                fixed = maxOf(a = values[index], b = sample) + STAT_GAP,
+                text = STAT_TEXT_WIDTH,
+                words = words[index],
+            )
+        }
     EvenGrid(items = tiles, columns = columns, minCellWidth = minCellWidth) { tile, cellModifier ->
         StatLine(tile, cellModifier)
     }
 }
 
 // Room for a few words of a label beside its value, such as "1,234", "100 %" or "12.5".
-private const val COUNT_SAMPLE = 9_999
-private const val DECIMAL_SAMPLE = 99.9
+private val SAMPLES = listOf(StatValue.Count(9_999), StatValue.Share(1.0), StatValue.Decimal(99.9))
 private val STAT_GAP = 8.dp
 private val STAT_TEXT_WIDTH = 72.dp
 

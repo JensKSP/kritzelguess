@@ -21,16 +21,22 @@ import java.util.Locale
  * Pieces end where the app language allows a line break, so Chinese, Japanese and Korean count single characters.
  */
 @Composable
-internal fun widestWord(texts: List<String>, style: TextStyle): Dp {
+internal fun widestWord(texts: List<String>, style: TextStyle): Dp = wordWidths(texts, style).maxOrNull() ?: 0.dp
+
+/** The width of the widest piece that cannot wrap of each of [texts], set in [style], as [widestWord] measures it. */
+@Composable
+internal fun wordWidths(texts: List<String>, style: TextStyle): List<Dp> {
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     val locale = LocalConfiguration.current.locales[0]
     return remember(texts, style, density, locale, measurer) {
-        val widest =
-            texts
-                .flatMap { it.unbreakablePieces(locale) }
-                .maxOfOrNull { piece -> measurer.measure(text = piece, style = style, softWrap = false).size.width }
-        with(density) { (widest ?: 0).toDp() }
+        texts.map { text ->
+            val widest =
+                text.unbreakablePieces(locale).maxOfOrNull { piece ->
+                    measurer.measure(text = piece, style = style, softWrap = false).size.width
+                }
+            with(density) { (widest ?: 0).toDp() }
+        }
     }
 }
 

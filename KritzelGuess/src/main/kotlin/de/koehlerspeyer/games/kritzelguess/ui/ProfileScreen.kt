@@ -151,7 +151,10 @@ private val TAB_MIN_HEIGHT = 200.dp
 @Composable
 private fun TabPage(scroll: ScrollState, content: @Composable () -> Unit) {
     Box(
-        Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 20.dp, vertical = 12.dp),
+        Modifier.fillMaxSize()
+            .testTag("profile_content")
+            .verticalScroll(scroll)
+            .padding(horizontal = 20.dp, vertical = 12.dp),
         contentAlignment = Alignment.TopCenter,
     ) {
         content()

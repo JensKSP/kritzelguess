@@ -225,7 +225,12 @@ class ProfileLayoutTest {
             )
         val unreachable = content.filterNot { (tab, tag) ->
             compose.openProfileTab(tab.name.lowercase())
-            runCatching { compose.onNodeWithTag(tag).performScrollTo().assertIsDisplayed() }.isSuccess
+            // The page first, then the tab within it: a scroll to a node moves only the innermost list around it.
+            runCatching {
+                compose.onNodeWithTag("profile_content").performScrollTo()
+                compose.onNodeWithTag(tag).performScrollTo().assertIsDisplayed()
+            }
+                .isSuccess
         }
         assertTrue("Out of reach: $unreachable", unreachable.isEmpty())
     }
