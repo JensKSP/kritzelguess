@@ -73,7 +73,7 @@ internal class MultiplayerViewModel(
     internal var isLastReplayFinished = false
     internal var lastPreparedReport = 0L
     internal var lastScheduleAck = 0L
-    private val resultCache = MultiplayerResultCache(appContext)
+    internal val resultCache = MultiplayerResultCache(appContext)
     internal var hostFingerprint = ""
     internal var isReplayEncoding = false
     private val targets = mutableMapOf<DrawingDifficulty, TargetRepository>()

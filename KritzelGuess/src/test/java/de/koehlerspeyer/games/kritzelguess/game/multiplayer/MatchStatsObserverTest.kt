@@ -11,6 +11,7 @@ import de.koehlerspeyer.games.kritzelguess.game.PlayMode
 import de.koehlerspeyer.games.kritzelguess.game.PlayedGame
 import de.koehlerspeyer.games.kritzelguess.game.StatsOutcome
 import de.koehlerspeyer.games.kritzelguess.game.isComeback
+import de.koehlerspeyer.games.kritzelguess.game.isSpeedSweep
 import de.koehlerspeyer.games.kritzelguess.game.isWin
 import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
 import org.junit.Assert.assertEquals
@@ -82,11 +83,41 @@ class MatchStatsObserverTest {
                     },
             )
 
-        val game = checkNotNull(forfeited.playedGame(selfId = "me", isFinished = true))
+        observer.observe(forfeited, selfId = "me")
+
+        val game = recorded.single()
 
         assertTrue(game.rounds.all { it.outcome == StatsOutcome.LEFT_EARLY })
         assertNull(game.rank)
         assertFalse(game.isWin)
+    }
+
+    @Test
+    fun guestKeepsEarlierRounds() {
+        (1..5).forEach { rounds ->
+            val phase = if (rounds == 5) MultiplayerMatchPhase.COMPLETE else MultiplayerMatchPhase.REVEAL
+            val snapshot = match(rounds = rounds, phase = phase)
+            observer.observe(snapshot.copy(history = snapshot.history.takeLast(3)), selfId = "me")
+        }
+
+        val game = recorded.single()
+        assertEquals(
+            listOf("drawing_1", "drawing_5"),
+            listOf(game.rounds.first(), game.rounds.last()).map { it.targetId },
+        )
+        assertEquals(5, game.rounds.size)
+        assertEquals(5, game.matchRounds)
+        assertTrue(game.isComeback)
+        assertFalse(game.isSpeedSweep)
+    }
+
+    @Test
+    fun restoredMatchUsesCachedId() {
+        val match = match(rounds = 1, phase = MultiplayerMatchPhase.DRAWING)
+
+        assertEquals("me", match.statsPlayerId(lobbyId = "me", cachedOwnerId = "rival"))
+        assertEquals("me", match.statsPlayerId(lobbyId = "new", cachedOwnerId = "me"))
+        assertNull(match.statsPlayerId(lobbyId = "new", cachedOwnerId = null))
     }
 
     // "me" times out in round 1, then recognizes every drawing and wins on total points.

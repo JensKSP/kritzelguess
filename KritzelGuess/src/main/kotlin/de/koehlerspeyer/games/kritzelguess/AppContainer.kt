@@ -38,7 +38,7 @@ internal class AppContainer(context: Context, val config: GameConfig = GameConfi
 
     // Nearby matches record through MultiplayerViewModel; local games are observed here.
     private fun recordPlayerStats(game: GameViewModel) {
-        val observer = LocalGameStatsObserver { played -> playerStats.record(played) }
+        val observer = LocalGameStatsObserver(record = { playerStats.record(it) }, exclude = playerStats::exclude)
         game.viewModelScope.launch { game.state.collect(observer::observe) }
     }
 }

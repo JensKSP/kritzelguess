@@ -120,8 +120,9 @@ Rule details:
   elapsed time below the difficulty's first delay plus one interval (6 / 7 / 8 s).
 - Misunderstood Artist counts only rounds that ran out of time, not skips or writing.
 - Secret badges show as "?" until earned.
-- Earned levels never decrease. Each newly earned level is queued as unseen until the
-  ceremony shows it.
+- Earned levels never decrease. Each badge that rises waits as unseen at its new level
+  until the ceremony shows it. A badge that crosses several levels before its ceremony
+  shows only the highest, matching the one pin per badge on the hat.
 
 ## 7. Badge ceremony
 
