@@ -2,4 +2,5 @@
 <resources>
     <string name="creation_tools_title">Alat pembuatan</string>
     <string name="creation_tools_notice">Permainan ini beserta halamannya dibuat menggunakan OpenAI Codex dan Anthropic Claude.</string>
+    <string name="about_made_with">Dirancang dan dikodekan dengan Anthropic Claude dan OpenAI Codex</string>
 </resources>

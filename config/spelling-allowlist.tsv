@@ -228,11 +228,17 @@ sv	HUNSPELL_RULE	Link	age_check_verify_play
 
 # Product names in the creation-tool attribution.
 de	GERMAN_SPELLER_RULE	Anthropic	creation_tools_notice
+de	GERMAN_SPELLER_RULE	Anthropic	about_made_with
 es	MORFOLOGIK_RULE_ES	Codex	creation_tools_notice
+es	MORFOLOGIK_RULE_ES	Codex	about_made_with
 es	MORFOLOGIK_RULE_ES	Anthropic	creation_tools_notice
+es	MORFOLOGIK_RULE_ES	Anthropic	about_made_with
 fr	FR_SPELLING_RULE	Anthropic	creation_tools_notice
+fr	FR_SPELLING_RULE	Anthropic	about_made_with
 sv	HUNSPELL_RULE	Codex	creation_tools_notice
+sv	HUNSPELL_RULE	Codex	about_made_with
 sv	HUNSPELL_RULE	Anthropic	creation_tools_notice
+sv	HUNSPELL_RULE	Anthropic	about_made_with
 
 # Google Play and Family Link product names in age-signal recovery guidance.
 sv	HUNSPELL_RULE	Family	mp_access_underage_help
@@ -247,9 +253,11 @@ sv	HUNSPELL_RULE	Play-tjänster	mp_access_retry_help
 
 # Brazilian Portuguese drawing vocabulary, product names and attributions.
 pt-BR	MORFOLOGIK_RULE_PT_BR	Anthropic	creation_tools_notice
+pt-BR	MORFOLOGIK_RULE_PT_BR	Anthropic	about_made_with
 pt-BR	MORFOLOGIK_RULE_PT_BR	Canetão	doodle_names[208]
 pt-BR	MORFOLOGIK_RULE_PT_BR	Chieh	oss_models
 pt-BR	MORFOLOGIK_RULE_PT_BR	Codex	creation_tools_notice
+pt-BR	MORFOLOGIK_RULE_PT_BR	Codex	about_made_with
 pt-BR	MORFOLOGIK_RULE_PT_BR	Composteira	doodle_names[527]
 pt-BR	MORFOLOGIK_RULE_PT_BR	Font	font_license_notice
 pt-BR	MORFOLOGIK_RULE_PT_BR	Jens	*
