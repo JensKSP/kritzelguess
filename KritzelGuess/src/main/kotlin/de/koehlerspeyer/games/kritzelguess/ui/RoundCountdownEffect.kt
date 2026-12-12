@@ -10,14 +10,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.compose.currentStateAsState
+import androidx.lifecycle.repeatOnLifecycle
 import de.koehlerspeyer.games.kritzelguess.game.GameState
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerMatchState
 import kotlinx.coroutines.Dispatchers
@@ -26,8 +28,8 @@ import kotlinx.coroutines.withContext
 
 /**
  * Plays this device's countdown ticks with a short haptic each and hurries the gameplay loop near its round's end. The
- * haptics follow the system's touch feedback setting. Ticks and haptics belong to the visible game; the controller also
- * keeps the ticks out of the background. Composed before the music update, so a loop that starts plays at its tempo.
+ * haptics follow the system's touch feedback setting. Composed before the music update, so a loop that starts plays at
+ * its tempo.
  */
 @Composable
 internal fun RoundCountdownEffect(
@@ -44,12 +46,8 @@ internal fun RoundCountdownEffect(
             clockOffsetMs = clockOffsetMs,
             isDefeated = isDefeated,
         )
-    val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     val haptics = LocalHapticFeedback.current
-    CountdownTicksEffect(
-        deadlineMs = deadlines.drawing?.takeIf { lifecycleState.isAtLeast(Lifecycle.State.RESUMED) },
-        roundKey = state.sessionId to state.roundId,
-    ) { tick ->
+    CountdownTicksEffect(deadlineMs = deadlines.drawing, roundKey = state.sessionId to state.roundId) { tick ->
         music.countdownTick(tick.isHigh)
         haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
     }
@@ -62,27 +60,28 @@ internal fun RoundCountdownEffect(
 private suspend fun waitUntilElapsed(timeMs: Long) =
     withContext(Dispatchers.Main) { delay(timeMs - SystemClock.elapsedRealtime()) }
 
-/** The last tick played in one round, so that a pause or a clock correction never repeats it. */
-private class CountdownProgress {
-    var lastSecondsLeft: Int? = null
-}
-
 /**
- * Calls [onTick] at each tick toward [deadlineMs]. A new deadline, as after a pause or a clock correction, continues
- * after the last tick of [roundKey]; no deadline stops the ticks still to come.
+ * Calls [onTick] at each tick toward [deadlineMs] while the app is in front. Compose stops recomposing in the
+ * background, so the ticks follow the lifecycle directly rather than a recomposed deadline. A new deadline, as after a
+ * pause or a clock correction, continues after the last tick of [roundKey]. That tick is saved with the round, so an
+ * Activity recreation never repeats it either. No deadline stops the ticks still to come.
  */
 @Composable
 internal fun CountdownTicksEffect(deadlineMs: Long?, roundKey: Any, onTick: (CountdownTick) -> Unit) {
-    val progress = remember(roundKey) { CountdownProgress() }
+    var lastSecondsLeft by rememberSaveable(roundKey) { mutableStateOf<Int?>(null) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
     val currentOnTick by rememberUpdatedState(onTick)
-    LaunchedEffect(deadlineMs, progress) {
+    LaunchedEffect(key1 = deadlineMs, key2 = roundKey, key3 = lifecycle) {
         if (deadlineMs != null) {
-            var tick = nextTick(deadlineMs, SystemClock.elapsedRealtime(), progress.lastSecondsLeft)
-            while (tick != null) {
-                waitUntilElapsed(tick.atMs)
-                progress.lastSecondsLeft = tick.secondsLeft
-                currentOnTick(tick)
-                tick = nextTick(deadlineMs, SystemClock.elapsedRealtime(), tick.secondsLeft)
+            lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                var tick = nextTick(deadlineMs, SystemClock.elapsedRealtime(), lastSecondsLeft)
+                while (tick != null) {
+                    waitUntilElapsed(tick.atMs)
+                    lastSecondsLeft = tick.secondsLeft
+                    // A tick that a stalled main thread delayed too long is skipped rather than played late.
+                    if (tick.isDue(SystemClock.elapsedRealtime())) currentOnTick(tick)
+                    tick = nextTick(deadlineMs, SystemClock.elapsedRealtime(), tick.secondsLeft)
+                }
             }
         }
     }

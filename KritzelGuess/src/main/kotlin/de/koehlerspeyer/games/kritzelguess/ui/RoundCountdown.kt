@@ -106,8 +106,11 @@ internal fun nextTick(deadlineMs: Long, nowMs: Long, lastSecondsLeft: Int? = nul
     return (first downTo 1)
         .asSequence()
         .map { seconds -> CountdownTick(secondsLeft = seconds, atMs = deadlineMs - seconds * MILLIS_PER_SECOND) }
-        .firstOrNull { tick -> tick.atMs >= nowMs - TICK_LATE_MS }
+        .firstOrNull { tick -> tick.isDue(nowMs) }
 }
+
+/** Whether [this] tick may still sound at [nowMs]: a stalled main thread or the background can make it too late. */
+internal fun CountdownTick.isDue(nowMs: Long): Boolean = atMs >= nowMs - TICK_LATE_MS
 
 /** How long until the loop speeds up for [deadlineMs]; zero once it should already play faster. */
 internal fun rushDelayMs(deadlineMs: Long, nowMs: Long): Long = (deadlineMs - MUSIC_RUSH_MS - nowMs).coerceAtLeast(0)

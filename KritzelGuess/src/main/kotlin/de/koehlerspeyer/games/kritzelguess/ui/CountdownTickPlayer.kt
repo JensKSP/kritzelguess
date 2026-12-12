@@ -21,6 +21,11 @@ private const val MINOR_THIRD_UP_RATE = 1.189f
  * whether a game sound may play at all.
  */
 internal class CountdownTickPlayer(context: Context) : AutoCloseable {
+    /** Loading takes a moment after creation; a tick before then stays silent. */
+    var isReady = false
+        private set
+
+    // The listener comes before the load: the pool drops a completion that arrives while it has none.
     private val pool =
         SoundPool.Builder()
             .setMaxStreams(1)
@@ -31,17 +36,9 @@ internal class CountdownTickPlayer(context: Context) : AutoCloseable {
                     .build(),
             )
             .build()
+            .apply { setOnLoadCompleteListener { _, _, status -> if (status == 0) isReady = true } }
     private val sound = pool.load(context, R.raw.countdown_tick, 1)
     private var stream = 0
-
-    /** Loading takes a moment after creation; a tick before then stays silent. */
-    var isReady = false
-        private set
-
-    init {
-        // The pool reports on this thread's looper, so the listener is in place before the load can complete.
-        pool.setOnLoadCompleteListener { _, loaded, status -> if (loaded == sound && status == 0) isReady = true }
-    }
 
     /** Returns whether the tick started. */
     fun play(isHigh: Boolean): Boolean {

@@ -19,7 +19,9 @@ import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerRound
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerSettings
 import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class RoundCountdownTest {
@@ -47,6 +49,10 @@ class RoundCountdownTest {
         // A busy main thread still ticks; after the background, only the ticks still ahead play.
         assertEquals(4, nextTick(deadline, nowMs = deadline - 3_900)?.secondsLeft)
         assertEquals(3, nextTick(deadline, nowMs = deadline - 3_400)?.secondsLeft)
+        // A tick whose wait a stalled main thread stretched past the tolerance is skipped, not played late.
+        val five = checkNotNull(nextTick(deadline, nowMs = deadline - 5_200))
+        assertTrue(five.isDue(nowMs = five.atMs + TICK_LATE_MS))
+        assertFalse(five.isDue(nowMs = five.atMs + 1_100))
     }
 
     @Test
