@@ -289,16 +289,45 @@ class MusicTest {
     }
 
     @Test
-    fun defeatCueEndsInLobby() {
+    fun defeatCueEndsWithScreen() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         compose.runOnIdle {
             GameMusicController(context).use { music ->
                 val lobby = GameState(isPaused = false)
-                music.update(state = lobby, enabled = false)
+                music.update(state = lobby, enabled = false, isDefeated = true)
                 music.announceConnectionDefeat(key = "match")
                 assertEquals(R.raw.round_failure, music.currentCueResource)
+                music.update(state = lobby, enabled = false, isDefeated = true)
+                assertEquals(R.raw.round_failure, music.currentCueResource)
+                // Leaving the defeat screen ends the cue, also where no loop starts.
                 music.update(state = lobby, enabled = false)
                 assertNull(music.currentCueResource)
+            }
+        }
+    }
+
+    @Test
+    fun backgroundResultStaysQuiet() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        compose.runOnIdle {
+            GameMusicController(context).use { music ->
+                val failure =
+                    RoundResult(
+                        target = "cat",
+                        elapsedMilliseconds = 30_000,
+                        points = 0,
+                        outcome = RoundOutcome.TIMED_OUT,
+                    )
+                val drawing =
+                    GameState(route = AppRoute.Game, phase = GamePhase.Drawing, isPaused = false, isNetworkGame = true)
+                music.update(state = drawing, enabled = false, isLoopAllowed = false)
+                music.setForeground(false)
+                // The nearby round ended while the app was stopped; the composition learns it after the return.
+                val failed = drawing.copy(phase = GamePhase.TurnFailed, roundResults = listOf(failure))
+                music.setForeground(true, current = failed)
+                music.update(state = failed, enabled = false, isLoopAllowed = false)
+                assertNull(music.currentCueResource)
+                assertEquals(0L, music.cueStartCount)
             }
         }
     }

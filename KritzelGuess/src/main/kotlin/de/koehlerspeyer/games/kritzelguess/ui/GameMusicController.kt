@@ -50,6 +50,7 @@ internal class GameMusicController(
     private var loopResource: Int? = null
     private var cue: MediaPlayer? = null
     private var cueResource: Int? = null
+    private var isDefeatCue = false
     private var observedResult = ""
     private var observedDefeat = ""
     private var cueStarts = 0L
@@ -112,10 +113,9 @@ internal class GameMusicController(
         if (!isForeground) return
         claimExclusiveOwnership()
         desiredLoop = null
-        // The defeat ends the scene, so the next loop's scene ends this cue, as starting that loop would.
-        sceneLoop = null
         stopLoop()
         playCue(R.raw.round_failure)
+        isDefeatCue = cue != null
     }
 
     fun update(
@@ -123,9 +123,16 @@ internal class GameMusicController(
         enabled: Boolean,
         isLoopAllowed: Boolean = true,
         sharedRound: MultiplayerMatchState? = null,
+        isDefeated: Boolean = false,
     ) {
         val request =
-            MusicRequest(state = state, isEnabled = enabled, isLoopAllowed = isLoopAllowed, sharedRound = sharedRound)
+            MusicRequest(
+                state = state,
+                isEnabled = enabled,
+                isLoopAllowed = isLoopAllowed,
+                sharedRound = sharedRound,
+                isDefeated = isDefeated,
+            )
         val isFirstUpdate = lastRequest == null
         lastRequest = request
         claimExclusiveOwnership()
@@ -158,7 +165,7 @@ internal class GameMusicController(
     }
 
     private fun takeNewResult(state: GameState, isFirstUpdate: Boolean, isPaused: Boolean): Boolean {
-        val marker = "${state.sessionId}:${state.roundResults.size}"
+        val marker = state.resultMarker
         // Only the result of the round on screen is new, and only a controller that saw it arrive plays it. A new
         // controller, as after an Activity recreation, and a local pause, as for a restored game, consume existing
         // results; so does the background. A reconnect pause defers a new cue until the shared round resumes.
@@ -175,13 +182,17 @@ internal class GameMusicController(
         // host plays it. A shared phase change within the same scene keeps the cue.
         if (scene != null && scene != sceneLoop) stopCue()
         sceneLoop = scene
+        if (isDefeatCue && !request.isDefeated) stopCue()
         // A muted loop continues where it stopped when music is turned back on.
         if (!request.isEnabled) loopPosition?.let { resumeAt = it }
         return scene?.takeIf { request.isEnabled && request.isLoopAllowed }
     }
 
-    /** Visibility is independent of the shared network clock and stops audio immediately on pause. */
-    fun setForeground(foreground: Boolean) {
+    /**
+     * Visibility is independent of the shared network clock and stops audio immediately on pause. On return, [current]
+     * is the newest game state; results that arrived in the background are not announced.
+     */
+    fun setForeground(foreground: Boolean, current: GameState? = null) {
         if (isForeground == foreground) return
         isForeground = foreground
         if (!foreground) {
@@ -196,8 +207,10 @@ internal class GameMusicController(
                     enabled = request.isEnabled,
                     isLoopAllowed = request.isLoopAllowed,
                     sharedRound = request.sharedRound,
+                    isDefeated = request.isDefeated,
                 )
             }
+            current?.let { observedResult = it.resultMarker }
         }
     }
 
@@ -287,6 +300,7 @@ internal class GameMusicController(
         cue?.stopAndRelease()
         cue = null
         cueResource = null
+        isDefeatCue = false
     }
 
     private fun releaseIdleFocus() {
@@ -354,7 +368,11 @@ private data class MusicRequest(
     val isEnabled: Boolean,
     val isLoopAllowed: Boolean,
     val sharedRound: MultiplayerMatchState?,
+    val isDefeated: Boolean,
 )
+
+private val GameState.resultMarker: String
+    get() = "$sessionId:${roundResults.size}"
 
 private fun gameAudioAttributes(): AudioAttributes =
     AudioAttributes.Builder()

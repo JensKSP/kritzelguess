@@ -9,6 +9,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import de.koehlerspeyer.games.kritzelguess.game.AppRoute
 import de.koehlerspeyer.games.kritzelguess.game.GamePhase
@@ -18,8 +19,21 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 
-class WrongGuessSoundTest {
+class GameSoundEffectsTest {
     @get:Rule val compose = createComposeRule()
+
+    @Test
+    fun defeatAnnouncedOnce() {
+        val restoration = StateRestorationTester(compose)
+        var announcements = 0
+        restoration.setContent { ConnectionDefeatEffect("match") { announcements++ } }
+        compose.waitForIdle()
+        assertEquals(1, announcements)
+        // An Activity recreation restores the saved key and does not announce the same defeat again.
+        restoration.emulateSavedInstanceStateRestore()
+        compose.waitForIdle()
+        assertEquals(1, announcements)
+    }
 
     @Test
     fun restoredGuessesStayQuiet() {

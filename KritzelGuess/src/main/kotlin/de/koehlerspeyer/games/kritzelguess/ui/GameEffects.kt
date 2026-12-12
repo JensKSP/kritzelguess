@@ -70,17 +70,25 @@ internal fun rememberGameMusicEffect(
             val controller = rememberMultiplayerController(gameViewModel)
             val lobby by controller.lobby.collectAsStateWithLifecycle()
             val shared by controller.state.collectAsStateWithLifecycle()
-            Pair(first = lobby, second = shared.match)
+            Pair(first = lobby, second = shared)
         } else {
             null
         }
     val isLoopAllowed = networkState?.run { isSessionMusicAllowed(first) } ?: true
-    val sharedRound = networkState?.second
+    val sharedRound = networkState?.run { second.match }
+    // The defeat cue ends with the defeat screen, also where no loop starts that would end it.
+    val isDefeated =
+        networkState?.run { multiplayerDefeatCueKey(second.match, second.isConnectionDefeat, first.selfId) } != null
     // DisposableEffect owns this controller for the lifetime of the composition.
     @Suppress("MissingUseCall") val music = remember { GameMusicController(context) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     DisposableEffect(music, lifecycle) {
-        fun update() = music.setForeground(lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))
+        // Results that arrived while the app was stopped are in the ViewModel but not yet in this composition.
+        fun update() =
+            music.setForeground(
+                foreground = lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED),
+                current = gameViewModel.state.value,
+            )
         val observer = LifecycleEventObserver { _, _ -> update() }
         lifecycle.addObserver(observer)
         update()
@@ -99,8 +107,15 @@ internal fun rememberGameMusicEffect(
         isLoopAllowed,
         sharedRound?.phase,
         sharedRound?.isPaused,
+        isDefeated,
     ) {
-        music.update(state = state, enabled = isMusicEnabled, isLoopAllowed = isLoopAllowed, sharedRound = sharedRound)
+        music.update(
+            state = state,
+            enabled = isMusicEnabled,
+            isLoopAllowed = isLoopAllowed,
+            sharedRound = sharedRound,
+            isDefeated = isDefeated,
+        )
     }
     return GameAudioActions(
         onConnectionDefeat = music::announceConnectionDefeat,
