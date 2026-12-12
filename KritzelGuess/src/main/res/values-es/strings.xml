@@ -55,7 +55,9 @@ See LICENSE in the project root for the full license text.
     <string name="undo">Deshacer</string>
     <string name="clear">Borrar</string>
     <string name="skip">Saltar</string>
-    <string name="model_guessed">El modelo ha dicho…</string>
+    <string name="wrong_guess_title">¡Hoppala! Yo dije…</string>
+    <string name="dialog_leave_kicker">¿Pfiat di tan pronto?</string>
+    <string name="local_winner_cheer">¡Sauber, %1$s!</string>
     <string name="ready_title">¿Listo?</string>
     <string name="start_hint">Pulsa Empezar cuando estés listo.</string>
     <string name="start_round">Empezar</string>
@@ -78,7 +80,8 @@ See LICENSE in the project root for the full license text.
     <string name="floating_points">+%1$d ptos.</string>
     <string name="auto_advance_countdown">Siguiente ronda en %1$d s</string>
     <string name="cancel_auto_advance">Quedarme aquí</string>
-    <string name="recognized_note">Buen dibujo. ¡Vamos al siguiente!</string>
+    <string name="recognized_note">¡Sauber! Buen dibujo. ¡Vamos al siguiente!</string>
+    <string name="recognized_stamp">¡Sauber!</string>
     <string name="demo_result_note">Resultado demo • reconocimiento simulado.</string>
     <string name="zero_note">Esta ronda vale cero puntos.</string>
     <string name="expected_doodle_caption">Una forma de dibujarlo</string>

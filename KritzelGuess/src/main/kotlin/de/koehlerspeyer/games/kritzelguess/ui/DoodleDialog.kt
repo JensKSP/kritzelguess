@@ -25,14 +25,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import de.koehlerspeyer.games.kritzelguess.ui.theme.LocalDoodlePalette
 
 /** How a [DoodleDialog] may be closed without one of its buttons. */
 internal enum class Dismissal {
@@ -49,7 +53,8 @@ internal enum class Dismissal {
 /**
  * The optional parts of a [DoodleDialog]: a round [icon] above the title, [buttons] pinned under the body, how it may
  * be dismissed, and how wide it gets. Content that scrolls by itself, such as a leaderboard, sets [isScrollable] to
- * false and fills the body with a weight. [alignment] centers short status content such as a pause notice.
+ * false and fills the body with a weight. [alignment] centers short status content such as a pause notice. [kicker] is
+ * a short Bavarian aside above the title, such as "Pfiat di already?" before leaving.
  */
 internal data class DialogParts(
     val icon: (@Composable () -> Unit)? = null,
@@ -58,9 +63,11 @@ internal data class DialogParts(
     val maxWidth: Dp = DialogWidth,
     val isScrollable: Boolean = true,
     val alignment: Alignment.Horizontal = Alignment.Start,
+    val kicker: String? = null,
 )
 
 private val DialogWidth = 420.dp
+private val PaintedWindowMinHeight = 560.dp
 
 /**
  * The one dialog of the game: an ink-outlined sticker with a centered title, a body that scrolls when it is long and
@@ -90,7 +97,16 @@ internal fun DoodleDialog(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                parts.icon?.invoke()
+                parts.icon?.let { DialogPicture(it) }
+                parts.kicker?.let { kicker ->
+                    Text(
+                        text = kicker,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = LocalDoodlePalette.current.aside,
+                        textAlign = TextAlign.Center,
+                    )
+                }
                 Text(
                     text = title,
                     style = MaterialTheme.typography.headlineSmall,
@@ -191,4 +207,15 @@ internal class DialogAction(
 ) {
     val tagModifier: Modifier
         get() = tag?.let { Modifier.testTag(it) } ?: Modifier
+}
+
+// Tall windows hang the icon in a painted house window; short ones keep the plain sticker.
+@Composable
+private fun DialogPicture(icon: @Composable () -> Unit) {
+    val minHeight = with(LocalDensity.current) { PaintedWindowMinHeight.roundToPx() }
+    if (LocalWindowInfo.current.containerSize.height >= minHeight) {
+        PaintedWindow(icon = icon)
+    } else {
+        icon()
+    }
 }

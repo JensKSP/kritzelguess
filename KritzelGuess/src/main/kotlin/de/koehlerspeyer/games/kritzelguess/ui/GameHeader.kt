@@ -21,8 +21,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -47,6 +45,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.GamePhase
@@ -85,9 +84,15 @@ internal fun GameHeader(state: GameState, onExit: () -> Unit, promptMaxLines: In
                 }
                 RoundLine(state)
             }
-            ScorePill(state)
+            ScoreHeart(state)
         }
         DrawingPrompt(state, promptMaxLines)
+        if (state.roundDurationMs > 0) {
+            MaypoleTimer(
+                fraction = state.roundTimeLeftMs / state.roundDurationMs.toFloat(),
+                modifier = Modifier.padding(top = 4.dp, start = 4.dp),
+            )
+        }
     }
 }
 
@@ -122,43 +127,25 @@ private fun RoundLine(state: GameState) {
     }
 }
 
-// Points at stake, or the streak in All you can draw, as a small outlined pill that screen readers hear in full.
+// Points at stake, or the streak in All you can draw, piped on a gingerbread heart; screen readers hear it in full.
 @Composable
-private fun ScorePill(state: GameState) {
+private fun ScoreHeart(state: GameState) {
     val label =
         if (state.isAllYouCanDraw) {
             stringResource(R.string.streak_score, state.totalScore)
         } else {
             stringResource(R.string.points_label, state.remainingScore)
         }
-    Surface(
+    GingerbreadHeart(
+        text = (if (state.isAllYouCanDraw) state.totalScore else state.remainingScore).toString(),
         modifier =
             Modifier.clearAndSetSemantics {
                 text = AnnotatedString(label)
                 testTag = "fullscreen_points"
             },
-        shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = inkBorder(1.5.dp),
-    ) {
-        Row(
-            Modifier.padding(start = 8.dp, end = 12.dp, top = 6.dp, bottom = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            Icon(
-                imageVector = if (state.isAllYouCanDraw) Icons.Rounded.CheckCircle else Icons.Rounded.Star,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
-                tint = MaterialTheme.colorScheme.primary,
-            )
-            Text(
-                if (state.isAllYouCanDraw) state.totalScore.toString() else label,
-                style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
-                maxLines = 1,
-            )
-        }
-    }
+        size = DpSize(width = 58.dp, height = 52.dp),
+        style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum", fontWeight = FontWeight.Bold),
+    )
 }
 
 @Composable

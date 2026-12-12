@@ -56,7 +56,9 @@ See LICENSE in the project root for the full license text.
     <string name="undo">Undo</string>
     <string name="clear">Clear</string>
     <string name="skip">Skip</string>
-    <string name="model_guessed">The model guessed…</string>
+    <string name="wrong_guess_title">Hoppala! I guessed…</string>
+    <string name="dialog_leave_kicker">Pfiat di already?</string>
+    <string name="local_winner_cheer">Sauber, %1$s!</string>
     <string name="guess_percentage" translatable="false">%1$d%%</string>
     <string name="ready_title">Ready?</string>
     <string name="start_hint">Press Start when you are ready.</string>
@@ -80,7 +82,8 @@ See LICENSE in the project root for the full license text.
     <string name="floating_points">+%1$d pts</string>
     <string name="auto_advance_countdown">Next round in %1$d s</string>
     <string name="cancel_auto_advance">Stay here</string>
-    <string name="recognized_note">Nice sketch. On to the next one!</string>
+    <string name="recognized_note">Sauber! Nice sketch. On to the next one!</string>
+    <string name="recognized_stamp">Sauber!</string>
     <string name="demo_result_note">Demo result • recognition was simulated.</string>
     <string name="zero_note">This round earns zero points.</string>
     <string name="expected_doodle_caption">One way to draw it</string>

@@ -27,6 +27,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -190,10 +191,16 @@ private fun HomeMenuButtons(
     preferences: HomePreferences,
 ) {
     PlayButtons(!state.isLoading && state.error == null, actions)
-    OutlinedButton(
+    // Loden green, like the jackets at a village fair: the way to play with others.
+    Button(
         onClick = actions.onTogether,
         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("play_together"),
         shape = MaterialTheme.shapes.medium,
+        colors =
+            ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.tertiary,
+                contentColor = MaterialTheme.colorScheme.onTertiary,
+            ),
         border = inkBorder(),
     ) {
         Icon(Icons.Rounded.Groups, contentDescription = null, modifier = Modifier.size(20.dp))

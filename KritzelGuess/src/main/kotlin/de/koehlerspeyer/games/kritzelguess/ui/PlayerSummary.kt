@@ -11,8 +11,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.EmojiEvents
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -24,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.GameState
@@ -63,7 +63,7 @@ internal fun PlayerScores(state: GameState, historyActions: HistoryActions) {
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        RankMedal(rank)
+                        HeartMedal(rank)
                         Text(state.players[player], Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
                         Text(
                             stringResource(R.string.points_label, totals[player]),
@@ -93,8 +93,8 @@ private fun playerTotals(state: GameState): List<Int> =
     state.players.indices.map { player -> state.resultsForPlayer(player).sumOf { it.points } }
 
 /**
- * Pass and play ends like a nearby match: a trophy between the dancers and the winner as the headline, or a tie, or no
- * winner when nobody scored.
+ * Pass and play ends at the maypole: the winner's name piped on a gingerbread heart, a cow in a flower crown cheering,
+ * and "Sauber" for the winner as the headline, or a tie, or no winner when nobody scored.
  */
 @Composable
 internal fun PassAndPlayWinner(state: GameState) {
@@ -102,20 +102,21 @@ internal fun PassAndPlayWinner(state: GameState) {
     val best = totals.maxOrNull() ?: 0
     val winners = state.players.filterIndexed { index, _ -> totals[index] == best }
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Schuhplattler()
-            HeroIcon(
-                icon = Icons.Rounded.EmojiEvents,
-                container = MaterialTheme.colorScheme.secondaryContainer,
-                content = MaterialTheme.colorScheme.onSecondaryContainer,
+        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            MaypoleArt(Modifier.size(width = 48.dp, height = 150.dp))
+            GingerbreadHeart(
+                text = if (best == 0) "" else winners.joinToString(" & "),
+                modifier = Modifier.padding(bottom = 10.dp),
+                size = DpSize(width = 124.dp, height = 110.dp),
+                style = MaterialTheme.typography.titleLarge,
             )
-            DirndlDancer()
+            CowFace(Modifier.size(width = 72.dp, height = 51.dp))
         }
         Text(
             text =
                 when {
                     best == 0 -> stringResource(R.string.mp_no_winner)
-                    winners.size == 1 -> stringResource(R.string.mp_winner, winners.single())
+                    winners.size == 1 -> stringResource(R.string.local_winner_cheer, winners.single())
                     else -> stringResource(R.string.mp_tie, winners.joinToString())
                 },
             style = MaterialTheme.typography.headlineLarge,

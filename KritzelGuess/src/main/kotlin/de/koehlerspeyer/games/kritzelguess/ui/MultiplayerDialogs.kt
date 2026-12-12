@@ -80,11 +80,12 @@ internal fun LeaveDialog(isHost: Boolean, onDismiss: () -> Unit, onLeave: () -> 
         onDismiss = onDismiss,
         parts =
             DialogParts(
+                kicker = stringResource(R.string.dialog_leave_kicker),
                 icon = {
                     HeroIcon(
                         icon = Icons.AutoMirrored.Rounded.Logout,
-                        container = MaterialTheme.colorScheme.tertiaryContainer,
-                        content = MaterialTheme.colorScheme.onTertiaryContainer,
+                        container = MaterialTheme.colorScheme.errorContainer,
+                        content = MaterialTheme.colorScheme.onErrorContainer,
                     )
                 },
                 buttons = {

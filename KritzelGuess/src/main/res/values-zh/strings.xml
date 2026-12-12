@@ -55,7 +55,9 @@ See LICENSE in the project root for the full license text.
     <string name="undo">撤销</string>
     <string name="clear">清空</string>
     <string name="skip">跳过</string>
-    <string name="model_guessed">模型猜的是…</string>
+    <string name="wrong_guess_title">Hoppala！我猜的是…</string>
+    <string name="dialog_leave_kicker">这就 Pfiat di 啦？</string>
+    <string name="local_winner_cheer">Sauber，%1$s！</string>
     <string name="ready_title">准备好了吗？</string>
     <string name="start_hint">准备好后点“开始”。</string>
     <string name="start_round">开始</string>
@@ -78,7 +80,8 @@ See LICENSE in the project root for the full license text.
     <string name="floating_points">+%1$d分</string>
     <string name="auto_advance_countdown">%1$d秒后进入下一轮</string>
     <string name="cancel_auto_advance">留在此处</string>
-    <string name="recognized_note">画得不错，继续下一题！</string>
+    <string name="recognized_note">Sauber！画得不错，继续下一题！</string>
+    <string name="recognized_stamp">Sauber！</string>
     <string name="demo_result_note">演示结果 • 识别为模拟。</string>
     <string name="zero_note">本轮得零分。</string>
     <string name="expected_doodle_caption">可以这样画</string>

@@ -55,7 +55,9 @@ See LICENSE in the project root for the full license text.
     <string name="undo">Rückgängig</string>
     <string name="clear">Löschen</string>
     <string name="skip">Überspringen</string>
-    <string name="model_guessed">Das Modell tippte auf…</string>
+    <string name="wrong_guess_title">Hoppala! Ich tippte auf…</string>
+    <string name="dialog_leave_kicker">Pfiat di, scho?</string>
+    <string name="local_winner_cheer">Sauber, %1$s!</string>
     <string name="ready_title">Bereit?</string>
     <string name="start_hint">Drücke Start, wenn du bereit bist.</string>
     <string name="start_round">Start</string>
@@ -78,7 +80,8 @@ See LICENSE in the project root for the full license text.
     <string name="floating_points">+%1$d Pkt.</string>
     <string name="auto_advance_countdown">Nächste Runde in %1$d s</string>
     <string name="cancel_auto_advance">Hierbleiben</string>
-    <string name="recognized_note">Sauber gezeichnet. Auf zum nächsten Bild!</string>
+    <string name="recognized_note">Sauber! Auf zum nächsten Bild!</string>
+    <string name="recognized_stamp">Sauber!</string>
     <string name="demo_result_note">Demoergebnis • Erkennung war simuliert.</string>
     <string name="zero_note">Diese Runde gibt null Punkte.</string>
     <string name="expected_doodle_caption">So könnte es aussehen</string>

@@ -26,6 +26,7 @@ private fun EndGameDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
         onDismiss = onDismiss,
         parts =
             DialogParts(
+                kicker = stringResource(R.string.dialog_leave_kicker),
                 icon = { DialogIcon(Icons.Rounded.Pause) },
                 buttons = {
                     DialogButtons(

@@ -16,10 +16,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.SmartToy
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -47,7 +43,6 @@ import de.koehlerspeyer.games.kritzelguess.game.GamePhase
 import de.koehlerspeyer.games.kritzelguess.game.GameState
 
 private const val MAX_EARLIER_GUESSES = 4
-private const val AVATAR_ICON_INSET = .2f
 private val BubbleTail = 8.dp
 
 /**
@@ -70,20 +65,6 @@ internal fun GuessPanel(state: GameState, onHistory: () -> Unit) {
         ) {
             Text(stringResource(R.string.history_short))
         }
-    }
-}
-
-/** The guesser itself: a mustard robot sticker, shared by the bubble and the wrong-guess banner. */
-@Composable
-internal fun GuesserAvatar(modifier: Modifier = Modifier, size: Dp = 40.dp) {
-    Surface(
-        modifier = modifier.size(size),
-        shape = CircleShape,
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-        border = inkBorder(1.5.dp),
-    ) {
-        Icon(Icons.Rounded.SmartToy, contentDescription = null, modifier = Modifier.padding(size * AVATAR_ICON_INSET))
     }
 }
 
@@ -142,7 +123,7 @@ private fun ConfidenceBar(confidence: Float, modifier: Modifier = Modifier) {
     LinearProgressIndicator(
         progress = { confidence },
         modifier = modifier.height(5.dp),
-        color = MaterialTheme.colorScheme.primary,
+        color = MaterialTheme.colorScheme.tertiary,
         // The default track is the mustard container, which would read as a second bar.
         trackColor = MaterialTheme.colorScheme.surfaceVariant,
     )

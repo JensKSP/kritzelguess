@@ -118,6 +118,10 @@ private fun GameCanvas(presentation: GamePresentation, layout: GameLayout, modif
             presentation.state.target,
             Modifier.align(Alignment.Center),
         )
+        SauberStamp(
+            presentation.state.phase == GamePhase.Recognized,
+            Modifier.align(Alignment.Center).offset(x = 64.dp, y = 96.dp),
+        )
         if (layout.isLandscape) {
             WrongGuessFlash(
                 presentation.isShowWrongGuess,
