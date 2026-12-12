@@ -46,6 +46,8 @@ import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import de.koehlerspeyer.games.kritzelguess.R
@@ -56,6 +58,7 @@ import de.koehlerspeyer.games.kritzelguess.ui.theme.RautenWeiss
 import de.koehlerspeyer.games.kritzelguess.ui.theme.Zuckerguss
 import kotlin.math.atan
 
+private const val TITLE_LINE_HEIGHT = 1.1f
 private const val DOODLE_TILT_DEGREES = -8f
 private const val DOODLE_MARK_SCALE = 1.35f
 private const val HEART_TILT_DEGREES = 12f
@@ -193,16 +196,24 @@ internal fun CompactHomeTitle() {
     }
 }
 
+/** How big the home hero is drawn: phones, tablets, and large windows such as a desktop or a big tablet. */
+internal enum class HeroSize(val mark: Dp, val title: TextUnit, val bunting: Dp, val gap: Dp) {
+    Small(mark = 108.dp, title = 40.sp, bunting = 400.dp, gap = 8.dp),
+    Large(mark = 152.dp, title = 56.sp, bunting = 520.dp, gap = 12.dp),
+    Huge(mark = 208.dp, title = 72.sp, bunting = 640.dp, gap = 16.dp),
+}
+
+/** Bunting, logo and name; centered in whatever height it gets, so it lines up with the menu beside it. */
 @Composable
-internal fun HomeHero(large: Boolean, modifier: Modifier = Modifier) {
+internal fun HomeHero(size: HeroSize, modifier: Modifier = Modifier) {
     Column(
         modifier.padding(vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(if (large) 12.dp else 8.dp),
+        verticalArrangement = Arrangement.spacedBy(size.gap, Alignment.CenterVertically),
     ) {
-        Bunting(Modifier.widthIn(max = if (large) 520.dp else 400.dp))
+        Bunting(Modifier.widthIn(max = size.bunting))
         Box(Modifier.padding(bottom = 8.dp)) {
-            DoodleMark(Modifier.size(if (large) 152.dp else 108.dp))
+            DoodleMark(Modifier.size(size.mark))
             GingerbreadHeart(
                 text = stringResource(R.string.home_greeting),
                 modifier =
@@ -217,8 +228,8 @@ internal fun HomeHero(large: Boolean, modifier: Modifier = Modifier) {
             modifier = Modifier.markerUnderline(MaterialTheme.colorScheme.secondaryContainer),
             style =
                 MaterialTheme.typography.displayLarge.copy(
-                    fontSize = if (large) 56.sp else 40.sp,
-                    lineHeight = if (large) 62.sp else 46.sp,
+                    fontSize = size.title,
+                    lineHeight = size.title * TITLE_LINE_HEIGHT,
                 ),
             color = MaterialTheme.colorScheme.onBackground,
             textAlign = TextAlign.Center,

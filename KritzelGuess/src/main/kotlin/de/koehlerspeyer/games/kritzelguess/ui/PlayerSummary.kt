@@ -11,14 +11,18 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import de.koehlerspeyer.games.kritzelguess.R
@@ -33,25 +37,38 @@ import de.koehlerspeyer.games.kritzelguess.game.resultsForPlayer
  */
 @Composable
 internal fun PlayerScores(state: GameState, historyActions: HistoryActions) {
+    val totals = playerTotals(state)
     Text(stringResource(R.string.player_scores), style = MaterialTheme.typography.titleMedium)
     state.players.indices
-        .sortedByDescending { index -> state.resultsForPlayer(index).sumOf { it.points } }
+        .sortedByDescending { totals[it] }
         .forEach { player ->
+            // Equal totals share a rank, so a tie gives two gold medals.
+            val rank = 1 + totals.count { it > totals[player] }
             Surface(
                 modifier = Modifier.fillMaxWidth().testTag("player_score_$player"),
                 shape = MaterialTheme.shapes.medium,
-                color = MaterialTheme.colorScheme.secondaryContainer,
+                color =
+                    if (rank == 1 && totals[player] > 0) {
+                        MaterialTheme.colorScheme.secondaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.surfaceContainerLow
+                    },
                 border = inkBorder(1.5.dp),
             ) {
                 Column(
                     Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RankMedal(rank)
                         Text(state.players[player], Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
                         Text(
-                            stringResource(R.string.points_label, state.resultsForPlayer(player).sumOf { it.points }),
+                            stringResource(R.string.points_label, totals[player]),
                             style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
                         )
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -70,6 +87,42 @@ internal fun PlayerScores(state: GameState, historyActions: HistoryActions) {
                 }
             }
         }
+}
+
+private fun playerTotals(state: GameState): List<Int> =
+    state.players.indices.map { player -> state.resultsForPlayer(player).sumOf { it.points } }
+
+/**
+ * Pass and play ends like a nearby match: a trophy between the dancers and the winner as the headline, or a tie, or no
+ * winner when nobody scored.
+ */
+@Composable
+internal fun PassAndPlayWinner(state: GameState) {
+    val totals = playerTotals(state)
+    val best = totals.maxOrNull() ?: 0
+    val winners = state.players.filterIndexed { index, _ -> totals[index] == best }
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Schuhplattler()
+            HeroIcon(
+                icon = Icons.Rounded.EmojiEvents,
+                container = MaterialTheme.colorScheme.secondaryContainer,
+                content = MaterialTheme.colorScheme.onSecondaryContainer,
+            )
+            DirndlDancer()
+        }
+        Text(
+            text =
+                when {
+                    best == 0 -> stringResource(R.string.mp_no_winner)
+                    winners.size == 1 -> stringResource(R.string.mp_winner, winners.single())
+                    else -> stringResource(R.string.mp_tie, winners.joinToString())
+                },
+            style = MaterialTheme.typography.headlineLarge,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.testTag("local_winner"),
+        )
+    }
 }
 
 @Composable

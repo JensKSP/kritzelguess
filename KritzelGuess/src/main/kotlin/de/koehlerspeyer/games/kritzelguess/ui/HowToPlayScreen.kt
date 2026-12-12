@@ -7,11 +7,8 @@ package de.koehlerspeyer.games.kritzelguess.ui
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -24,11 +21,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -55,21 +50,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import de.koehlerspeyer.games.kritzelguess.R
-import de.koehlerspeyer.games.kritzelguess.ui.theme.Himmelblau
 import de.koehlerspeyer.games.kritzelguess.ui.theme.Ink
 import de.koehlerspeyer.games.kritzelguess.ui.theme.LocalDoodlePalette
 import de.koehlerspeyer.games.kritzelguess.ui.theme.Senf
-import kotlinx.coroutines.launch
 
 private const val STEP_TILT_DEGREES = 6f
 private const val WIDE_CARD_RATIO = 1.4f
 private const val WIDE_DOODLE_SHARE = .4f
+private const val TEXT_SHARE = .6f
 
 private data class HelpStep(
     val number: String,
@@ -159,10 +153,15 @@ private fun HelpHeader(mode: HelpMode, onBack: () -> Unit, compact: Boolean) {
             MultiplayerConnectionHelp(compact = true)
         }
     } else {
-        TextButton(onClick = onBack, modifier = Modifier.heightIn(min = 48.dp)) {
-            Icon(Icons.AutoMirrored.Rounded.ArrowBack, null)
-            Spacer(Modifier.width(8.dp))
-            Text(stringResource(R.string.back))
+        // Back and the connection help share the top row, so the info button never sits alone under the title.
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = onBack, modifier = Modifier.heightIn(min = 48.dp)) {
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, null)
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.back))
+            }
+            Spacer(Modifier.weight(1f))
+            MultiplayerConnectionHelp(compact = true)
         }
         Text(
             stringResource(R.string.help_caption),
@@ -170,7 +169,6 @@ private fun HelpHeader(mode: HelpMode, onBack: () -> Unit, compact: Boolean) {
             color = MaterialTheme.colorScheme.primary,
         )
         Text(stringResource(R.string.how_to_play), style = MaterialTheme.typography.headlineLarge)
-        MultiplayerConnectionHelp(compact = true)
     }
     ModeChips(mode)
     Text(
@@ -223,8 +221,10 @@ private fun PagedHelp(mode: HelpMode, isDemo: Boolean, onBack: () -> Unit, compa
     val steps = mode.guide.steps
     // Switching modes starts the other guide at its first tip.
     val pager = key(mode.guide) { rememberPagerState { steps.size } }
+    val scope = rememberCoroutineScope()
+    val focus = rememberInitialFocus()
     Column(
-        Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 8.dp),
+        Modifier.fillMaxSize().pagerKeys(pager, scope, focus).padding(horizontal = 20.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         HelpHeader(mode, onBack, compact = compact)
@@ -236,17 +236,24 @@ private fun PagedHelp(mode: HelpMode, isDemo: Boolean, onBack: () -> Unit, compa
         ) { page ->
             // Equal cards like a deck; the padding keeps each comic shadow inside the pager's clip.
             BoxWithConstraints(Modifier.fillMaxSize().padding(end = 6.dp, bottom = 6.dp)) {
+                // Height decides whether the doodle fits, so phones show it too; only short windows drop it.
                 val layout =
                     when {
                         maxWidth >= 600.dp && maxWidth > maxHeight * WIDE_CARD_RATIO && maxHeight >= 240.dp ->
                             CardLayout.Wide
-                        maxWidth >= 480.dp && maxHeight >= 420.dp -> CardLayout.Tall
+                        maxHeight >= 400.dp && maxWidth < 480.dp -> CardLayout.Narrow
+                        maxHeight >= 400.dp -> CardLayout.Tall
                         else -> CardLayout.Compact
                     }
-                Instruction(steps[page], Modifier.fillMaxSize(), layout)
+                Instruction(
+                    step = steps[page],
+                    modifier = Modifier.fillMaxSize(),
+                    layout = layout,
+                    maxTextHeight = maxHeight * TEXT_SHARE,
+                )
             }
         }
-        PageDots(pager)
+        HelpPagerControls(pager, onDone = onBack)
         if (isDemo) {
             Text(
                 stringResource(R.string.help_demo),
@@ -262,45 +269,22 @@ private fun PagedHelp(mode: HelpMode, isDemo: Boolean, onBack: () -> Unit, compa
     }
 }
 
-@Composable
-private fun PageDots(pager: PagerState) {
-    val scope = rememberCoroutineScope()
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-        repeat(pager.pageCount) { page ->
-            val isCurrent = pager.currentPage == page
-            val description = stringResource(R.string.help_step_position, page + 1, pager.pageCount)
-            Box(
-                Modifier.size(40.dp)
-                    .clickable { scope.launch { pager.animateScrollToPage(page) } }
-                    .semantics {
-                        contentDescription = description
-                        selected = isCurrent
-                    },
-                contentAlignment = Alignment.Center,
-            ) {
-                Box(
-                    Modifier.size(if (isCurrent) 14.dp else 10.dp)
-                        .background(
-                            if (isCurrent) Himmelblau else MaterialTheme.colorScheme.outlineVariant,
-                            CircleShape,
-                        )
-                        .border(1.5.dp, LocalDoodlePalette.current.outline, CircleShape),
-                )
-            }
-        }
-    }
-}
-
 /** Grid cards show text only; swiped cards add a doodle once they have room for one. */
 private enum class CardLayout {
     Grid,
     Compact,
+    Narrow,
     Tall,
     Wide,
 }
 
 @Composable
-private fun Instruction(step: HelpStep, modifier: Modifier, layout: CardLayout = CardLayout.Grid) {
+private fun Instruction(
+    step: HelpStep,
+    modifier: Modifier,
+    layout: CardLayout = CardLayout.Grid,
+    maxTextHeight: Dp = Dp.Infinity,
+) {
     val shape = RoundedCornerShape(22.dp)
     Surface(
         modifier = modifier.comicShadow(shape, LocalDoodlePalette.current.shadow),
@@ -309,7 +293,8 @@ private fun Instruction(step: HelpStep, modifier: Modifier, layout: CardLayout =
         border = inkBorder(),
     ) {
         when (layout) {
-            CardLayout.Tall -> TallCard(step)
+            CardLayout.Tall -> TallCard(step, isNarrow = false, maxTextHeight)
+            CardLayout.Narrow -> TallCard(step, isNarrow = true, maxTextHeight)
             CardLayout.Wide -> WideCard(step)
             CardLayout.Grid -> TextCard(step, compact = false)
             CardLayout.Compact -> TextCard(step, compact = true)
@@ -337,18 +322,46 @@ private fun TextCard(step: HelpStep, compact: Boolean) {
     }
 }
 
-// Portrait tablets: the doodle fills whatever height the larger text leaves.
+// Portrait screens: the doodle fills whatever height the text leaves. Phones use smaller text, and the text
+// scrolls only as a fallback for large font sizes, so the doodle always keeps part of the card.
 @Composable
-private fun TallCard(step: HelpStep) {
-    Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+private fun TallCard(step: HelpStep, isNarrow: Boolean, maxTextHeight: Dp) {
+    val look = tallCardLook(isNarrow)
+    Column(Modifier.padding(look.padding), verticalArrangement = Arrangement.spacedBy(look.gap)) {
         HelpIllustration(step.picture, Modifier.fillMaxWidth().weight(1f))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            StepSticker(step.number)
-            Text(stringResource(step.title), style = MaterialTheme.typography.headlineSmall)
+        Column(
+            Modifier.heightIn(max = maxTextHeight).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(look.textGap),
+        ) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                StepSticker(step.number)
+                Text(stringResource(step.title), style = look.title)
+            }
+            Text(stringResource(step.body), style = look.body)
         }
-        Text(
-            stringResource(step.body),
-            style = MaterialTheme.typography.bodyLarge.copy(fontSize = 19.sp, lineHeight = 28.sp),
+    }
+}
+
+private data class TallCardLook(
+    val padding: Dp,
+    val gap: Dp,
+    val textGap: Dp,
+    val title: TextStyle,
+    val body: TextStyle,
+)
+
+@Composable
+private fun tallCardLook(isNarrow: Boolean): TallCardLook {
+    val type = MaterialTheme.typography
+    return if (isNarrow) {
+        TallCardLook(padding = 18.dp, gap = 12.dp, textGap = 8.dp, title = type.titleLarge, body = type.bodyLarge)
+    } else {
+        TallCardLook(
+            padding = 24.dp,
+            gap = 16.dp,
+            textGap = 16.dp,
+            title = type.headlineSmall,
+            body = type.bodyLarge.copy(fontSize = 19.sp, lineHeight = 28.sp),
         )
     }
 }

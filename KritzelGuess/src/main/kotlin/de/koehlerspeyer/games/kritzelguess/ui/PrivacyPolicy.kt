@@ -6,15 +6,10 @@
 package de.koehlerspeyer.games.kritzelguess.ui
 
 import android.widget.Toast
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.PrivacyTip
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,7 +20,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import de.koehlerspeyer.games.kritzelguess.R
 
 @Composable
@@ -41,33 +35,43 @@ internal fun PrivacyPolicyButton(modifier: Modifier = Modifier) {
         val uriHandler = LocalUriHandler.current
         val context = LocalContext.current
         val url = stringResource(R.string.privacy_web_url)
-        AlertDialog(
-            onDismissRequest = { isOpen = false },
-            title = { Text(stringResource(R.string.privacy_title)) },
-            text = {
-                Column(
-                    Modifier.verticalScroll(rememberScrollState()).testTag("privacy_policy"),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    stringResource(R.string.privacy_policy).split("\n\n").forEach { Text(it) }
-                }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = {
-                        try {
-                            uriHandler.openUri(url)
-                        } catch (_: IllegalArgumentException) {
-                            Toast.makeText(context, R.string.privacy_browser_unavailable, Toast.LENGTH_SHORT).show()
-                        }
+        DoodleDialog(
+            title = stringResource(R.string.privacy_title),
+            onDismiss = { isOpen = false },
+            modifier = Modifier.testTag("privacy_policy"),
+            parts =
+                DialogParts(
+                    icon = { DialogIcon(Icons.Rounded.Shield) },
+                    buttons = {
+                        DialogButtons(
+                            confirm =
+                                DialogAction(
+                                    text = stringResource(R.string.close),
+                                    onClick = { isOpen = false },
+                                    tag = "privacy_confirm",
+                                ),
+                            dismiss =
+                                DialogAction(
+                                    text = stringResource(R.string.privacy_online),
+                                    onClick = {
+                                        try {
+                                            uriHandler.openUri(url)
+                                        } catch (_: IllegalArgumentException) {
+                                            Toast.makeText(
+                                                    context,
+                                                    R.string.privacy_browser_unavailable,
+                                                    Toast.LENGTH_SHORT,
+                                                )
+                                                .show()
+                                        }
+                                    },
+                                    tag = "privacy_cancel",
+                                ),
+                        )
                     },
-                ) {
-                    Text(stringResource(R.string.privacy_online))
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { isOpen = false }) { Text(stringResource(R.string.close)) }
-            },
-        )
+                ),
+        ) {
+            stringResource(R.string.privacy_policy).split("\n\n").forEach { Text(it) }
+        }
     }
 }

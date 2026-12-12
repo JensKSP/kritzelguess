@@ -5,35 +5,49 @@
  */
 package de.koehlerspeyer.games.kritzelguess.ui
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Groups
+import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import de.koehlerspeyer.games.kritzelguess.R
 
 @Composable
 internal fun PlayTogetherRulesDialog(onDismiss: () -> Unit, onAccept: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
+    DoodleDialog(
+        title = stringResource(R.string.play_together_rules_title),
+        onDismiss = onDismiss,
         modifier = Modifier.testTag("play_together_rules"),
-        title = { Text(stringResource(R.string.play_together_rules_title)) },
-        text = {
-            Text(stringResource(R.string.play_together_rules_body), Modifier.verticalScroll(rememberScrollState()))
-        },
-        confirmButton = {
-            TextButton(onClick = onAccept, modifier = Modifier.testTag("play_together_rules_accept")) {
-                Text(stringResource(R.string.play_together_rules_accept))
-            }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.mp_cancel)) } },
-    )
+        parts =
+            DialogParts(
+                icon = { DialogIcon(Icons.Rounded.Groups) },
+                buttons = {
+                    DialogButtons(
+                        confirm =
+                            DialogAction(
+                                text = stringResource(R.string.play_together_rules_accept),
+                                onClick = onAccept,
+                                tag = "play_together_rules_accept",
+                            ),
+                        dismiss =
+                            DialogAction(
+                                text = stringResource(R.string.mp_cancel),
+                                onClick = onDismiss,
+                                tag = "play_together_rules_cancel",
+                            ),
+                    )
+                },
+            ),
+    ) {
+        Text(stringResource(R.string.play_together_rules_body))
+    }
 }
 
 @Composable
@@ -48,29 +62,40 @@ internal fun AgeStatusDialog(step: GateStep, onDismiss: () -> Unit, onRetry: () 
             GateStep.RULES -> error("An input dialog is not an age status")
         }
     val title = R.string.age_check_status_title
-    AlertDialog(
-        onDismissRequest = onDismiss,
+    DoodleDialog(
+        title = stringResource(title),
+        onDismiss = onDismiss,
         modifier = Modifier.testTag("age_status_${step.name.lowercase()}"),
-        title = { Text(stringResource(title)) },
-        text = {
-            Column {
-                Text(stringResource(body))
-                if (step == GateStep.CHECKING) {
-                    CircularProgressIndicator()
-                }
-            }
-        },
-        confirmButton = {
-            if (step != GateStep.CHECKING) {
-                TextButton(onClick = onRetry, modifier = Modifier.testTag("age_check_retry")) {
-                    Text(stringResource(R.string.age_check_retry))
-                }
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.mp_cancel)) }
-        },
-    )
+        parts =
+            DialogParts(
+                icon = { DialogIcon(Icons.Rounded.VerifiedUser) },
+                buttons = {
+                    if (step == GateStep.CHECKING) {
+                        DialogCloseButton(stringResource(R.string.mp_cancel), onDismiss)
+                    } else {
+                        DialogButtons(
+                            confirm =
+                                DialogAction(
+                                    text = stringResource(R.string.age_check_retry),
+                                    onClick = onRetry,
+                                    tag = "age_check_retry",
+                                ),
+                            dismiss =
+                                DialogAction(
+                                    text = stringResource(R.string.mp_cancel),
+                                    onClick = onDismiss,
+                                    tag = "age_check_cancel",
+                                ),
+                        )
+                    }
+                },
+            ),
+    ) {
+        Text(stringResource(body), Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+        if (step == GateStep.CHECKING) {
+            CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally))
+        }
+    }
 }
 
 @Composable

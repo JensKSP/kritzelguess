@@ -18,12 +18,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.History
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -32,7 +29,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -148,7 +144,11 @@ private fun SummaryPanel(
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.primary,
         )
-        Text(stringResource(R.string.summary_title), style = MaterialTheme.typography.headlineLarge)
+        if (state.isMultiplayer && !state.isAllYouCanDraw) {
+            PassAndPlayWinner(state)
+        } else {
+            Text(stringResource(R.string.summary_title), style = MaterialTheme.typography.headlineLarge)
+        }
         SessionResults(state, historyActions)
         if (compact) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -308,55 +308,53 @@ internal fun GuessHistoryDialog(
     displayName: (String) -> String,
     state: GameState? = null,
 ) {
-    AlertDialog(
-        onDismissRequest = onClose,
-        title = { Text(stringResource(R.string.guess_history)) },
-        text = {
-            Column(
-                Modifier.fillMaxWidth().heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Text(stringResource(R.string.history_time_note), style = MaterialTheme.typography.bodySmall)
-                if (isDemo) Text(stringResource(R.string.demo_notice), color = MaterialTheme.colorScheme.primary)
-                if (state != null && state.isDrawingEnabled) {
-                    Text(
-                        if (state.isAllYouCanDraw) {
-                            timeText(state.roundTimeLeftMs)
-                        } else {
-                            stringResource(
-                                R.string.history_live_budget,
-                                timeText(state.roundTimeLeftMs),
-                                state.remainingScore,
-                            )
-                        },
-                        fontWeight = FontWeight.Bold,
+    DoodleDialog(
+        title = stringResource(R.string.guess_history),
+        onDismiss = onClose,
+        parts =
+            DialogParts(
+                icon = { DialogIcon(Icons.Rounded.History) },
+                buttons = { DialogCloseButton(stringResource(R.string.close_history), onClose) },
+            ),
+    ) {
+        Text(stringResource(R.string.history_time_note), style = MaterialTheme.typography.bodySmall)
+        if (isDemo) Text(stringResource(R.string.demo_notice), color = MaterialTheme.colorScheme.primary)
+        if (state != null && state.isDrawingEnabled) {
+            Text(
+                if (state.isAllYouCanDraw) {
+                    timeText(state.roundTimeLeftMs)
+                } else {
+                    stringResource(
+                        R.string.history_live_budget,
+                        timeText(state.roundTimeLeftMs),
+                        state.remainingScore,
                     )
-                    Text(stringResource(R.string.history_keeps_running), style = MaterialTheme.typography.bodySmall)
-                }
-                if (history.isEmpty()) Text(stringResource(R.string.no_guess_yet))
-                history.forEachIndexed { index, guess ->
-                    Row(
-                        Modifier.fillMaxWidth().testTag("guess_history_$index"),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(timeText(guess.elapsedMilliseconds), style = MaterialTheme.typography.titleMedium)
-                        Column(Modifier.weight(1f)) {
-                            Text(displayName(guess.label), style = MaterialTheme.typography.titleMedium)
-                            Text(
-                                stringResource(
-                                    R.string.guess_percentage,
-                                    (guess.confidence * CONFIDENCE_PERCENT_SCALE).toInt(),
-                                ),
-                                style = MaterialTheme.typography.bodySmall,
-                            )
-                        }
-                    }
+                },
+                fontWeight = FontWeight.Bold,
+            )
+            Text(stringResource(R.string.history_keeps_running), style = MaterialTheme.typography.bodySmall)
+        }
+        if (history.isEmpty()) Text(stringResource(R.string.no_guess_yet))
+        history.forEachIndexed { index, guess ->
+            Row(
+                Modifier.fillMaxWidth().testTag("guess_history_$index"),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(timeText(guess.elapsedMilliseconds), style = MaterialTheme.typography.titleMedium)
+                Column(Modifier.weight(1f)) {
+                    Text(displayName(guess.label), style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        stringResource(
+                            R.string.guess_percentage,
+                            (guess.confidence * CONFIDENCE_PERCENT_SCALE).toInt(),
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
                 }
             }
-        },
-        confirmButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.close_history)) } },
-    )
+        }
+    }
 }
 
 @Composable

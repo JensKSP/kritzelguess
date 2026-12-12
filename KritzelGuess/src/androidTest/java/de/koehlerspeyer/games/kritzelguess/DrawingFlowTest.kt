@@ -41,21 +41,9 @@ class DrawingFlowTest {
             compose
                 .onNodeWithTag("round_difficulty")
                 .assertIsDisplayed()
-                .assertTextEquals(
-                    compose.activity.getString(
-                        R.string.round_difficulty,
-                        compose.activity.getString(difficulties[round]),
-                    ),
-                )
-            compose
-                .onNodeWithTag("round_guessing_model")
-                .assertIsDisplayed()
-                .assertTextEquals(
-                    compose.activity.getString(
-                        R.string.round_guessing_model,
-                        compose.activity.getString(R.string.vitamin_name),
-                    ),
-                )
+                .assertTextEquals(compose.activity.getString(difficulties[round]))
+            // The header keeps to the round; the model name stays in the About screen.
+            compose.onNodeWithTag("round_guessing_model").assertDoesNotExist()
             compose.onNodeWithText("Skip").performClick()
             compose.onNodeWithText(if (round == 2) "View Summary" else "Next Round").performClick()
         }

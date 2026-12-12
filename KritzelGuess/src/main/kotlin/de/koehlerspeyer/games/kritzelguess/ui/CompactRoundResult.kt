@@ -15,6 +15,7 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,42 +43,58 @@ internal fun CompactRoundResult(
         Modifier.fillMaxWidth().testTag("recognized_result"),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Icon(
-                imageVector = Icons.Rounded.CheckCircle,
-                contentDescription = null,
-                modifier = Modifier.size(28.dp),
-                tint = MaterialTheme.colorScheme.primary,
-            )
-            Text(
-                text = outcomeText(result.outcome),
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.weight(1f).testTag("result_title").semantics { liveRegion = LiveRegionMode.Polite },
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                stringResource(
-                    if (state.isAllYouCanDraw) R.string.streak_score else R.string.floating_points,
-                    if (state.isAllYouCanDraw) state.totalScore else result.points,
-                ),
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.testTag(if (state.isAllYouCanDraw) "streak_score" else "round_points_awarded"),
-            )
+        CompactResultHeader(state, result)
+        countdown?.let { CompactCountdown(it) }
+        // One row keeps the way on inside the slim tools' footprint: History and Share stay small beside it.
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            TextButton(onClick = actions.onHistory, modifier = Modifier.testTag("result_history")) {
+                Text(stringResource(R.string.history_short))
+            }
+            if (onShare != null) {
+                RoundShareAction(onShare = onShare, isCompact = true)
+            }
+            NextRoundButton(state = state, onNext = actions.onNext, modifier = Modifier.weight(1f))
         }
-        if (countdown != null) {
-            Text(
-                stringResource(R.string.auto_advance_countdown, countdown.secondsLeft),
-                style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.testTag("auto_advance_countdown"),
-            )
-        }
-        RoundResultNavigation(
-            state = state,
-            actions = actions,
-            onShare = onShare,
-            isCompact = true,
-            onCancelAuto = countdown?.onCancel,
+    }
+}
+
+@Composable
+private fun CompactResultHeader(state: GameState, result: RoundResult) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Icon(
+            imageVector = Icons.Rounded.CheckCircle,
+            contentDescription = null,
+            modifier = Modifier.size(28.dp),
+            tint = MaterialTheme.colorScheme.primary,
         )
+        Text(
+            text = outcomeText(result.outcome),
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.weight(1f).testTag("result_title").semantics { liveRegion = LiveRegionMode.Polite },
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            stringResource(
+                if (state.isAllYouCanDraw) R.string.streak_score else R.string.floating_points,
+                if (state.isAllYouCanDraw) state.totalScore else result.points,
+            ),
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.testTag(if (state.isAllYouCanDraw) "streak_score" else "round_points_awarded"),
+        )
+    }
+}
+
+@Composable
+private fun CompactCountdown(countdown: ResultCountdown) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            stringResource(R.string.auto_advance_countdown, countdown.secondsLeft),
+            style = MaterialTheme.typography.bodySmall,
+            modifier = Modifier.weight(1f).testTag("auto_advance_countdown"),
+        )
+        TextButton(onClick = countdown.onCancel, modifier = Modifier.testTag("cancel_auto_advance")) {
+            Text(stringResource(R.string.cancel_auto_advance))
+        }
     }
 }

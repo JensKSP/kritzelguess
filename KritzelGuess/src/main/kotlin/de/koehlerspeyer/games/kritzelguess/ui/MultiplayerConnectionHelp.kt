@@ -7,11 +7,8 @@ package de.koehlerspeyer.games.kritzelguess.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -42,33 +39,35 @@ internal fun MultiplayerConnectionHelp(compact: Boolean = false) {
         }
     }
     if (isOpen) {
-        AlertDialog(
-            onDismissRequest = { isOpen = false },
+        DoodleDialog(
+            title = stringResource(R.string.mp_help_title),
+            onDismiss = { isOpen = false },
             modifier = Modifier.testTag("multiplayer_help_dialog"),
-            title = { Text(stringResource(R.string.mp_help_title)) },
-            text = {
-                Column(
-                    Modifier.verticalScroll(rememberScrollState()).testTag("multiplayer_help_content"),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    listOf(
-                            R.string.mp_help_nearby_title to R.string.mp_help_nearby,
-                            R.string.mp_help_radio_title to R.string.mp_help_radio,
-                            R.string.mp_help_join_title to R.string.mp_help_join,
-                            R.string.mp_help_permissions_title to R.string.mp_help_permissions,
-                            R.string.mp_help_trouble_title to R.string.mp_help_trouble,
+            parts =
+                DialogParts(
+                    icon = { DialogIcon(Icons.Rounded.Info) },
+                    buttons = {
+                        DialogCloseButton(
+                            stringResource(R.string.close),
+                            onClick = { isOpen = false },
+                            modifier = Modifier.testTag("multiplayer_help_close"),
                         )
-                        .forEach { (title, body) ->
-                            Text(stringResource(title), style = MaterialTheme.typography.titleSmall)
-                            Text(stringResource(body), style = MaterialTheme.typography.bodyMedium)
-                        }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { isOpen = false }, modifier = Modifier.testTag("multiplayer_help_close")) {
-                    Text(stringResource(R.string.close))
-                }
-            },
-        )
+                    },
+                ),
+        ) {
+            Column(Modifier.testTag("multiplayer_help_content"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                listOf(
+                        R.string.mp_help_nearby_title to R.string.mp_help_nearby,
+                        R.string.mp_help_radio_title to R.string.mp_help_radio,
+                        R.string.mp_help_join_title to R.string.mp_help_join,
+                        R.string.mp_help_permissions_title to R.string.mp_help_permissions,
+                        R.string.mp_help_trouble_title to R.string.mp_help_trouble,
+                    )
+                    .forEach { (title, body) ->
+                        Text(stringResource(title), style = MaterialTheme.typography.titleSmall)
+                        Text(stringResource(body), style = MaterialTheme.typography.bodyMedium)
+                    }
+            }
+        }
     }
 }

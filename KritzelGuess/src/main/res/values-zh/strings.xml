@@ -32,9 +32,6 @@ See LICENSE in the project root for the full license text.
     <string name="back">返回</string>
     <string name="demo_notice">演示模式——未安装识别模型</string>
     <string name="round_label">第%1$d轮，共%2$d轮</string>
-    <string name="round_difficulty">难度：%1$s</string>
-    <string name="round_guessing_model">模型：%1$s</string>
-    <string name="model_demo">演示——无识别模型</string>
     <string name="model_loading">加载中…</string>
     <string name="help_intro">在积分挑战中，可以单人游玩，也可以最多四人共用一台设备轮流画。画得越快被猜中，得分越高。</string>
     <string name="help_setup_title">选择玩家</string>
@@ -47,7 +44,10 @@ See LICENSE in the project root for the full license text.
     <string name="help_turns">每人画三轮。每幅画结束后，把设备交给下一位，准备好后点“开始”。所有难度共用一个前十名排行榜，按每个人三轮的总分排名。延长时间会按比例降低起始分，缩短时间没有加分。</string>
     <string name="help_demo">演示模式使用模拟猜测。可体验绘画工具和轮流操作，但不提供真实识别。</string>
     <string name="help_step_position">提示%1$d / %2$d</string>
-    <string name="help_lifecycle">ViTamin-S 在本机离线猜图。两次猜测至少间隔三秒。同一幅画不会收到重复的猜测。离开应用时会暂停计时。</string>
+    <string name="help_previous">上一条提示</string>
+    <string name="help_next">下一条</string>
+    <string name="help_done">知道了</string>
+    <string name="help_lifecycle">KritzelGuess 在本机离线猜图。两次猜测至少间隔三秒。同一幅画不会收到重复的猜测。离开应用时会暂停计时。</string>
     <string name="draw_label">画出这个</string>
     <string name="points_label">%1$d分</string>
     <string name="time_value">%1$.1f秒</string>
@@ -55,9 +55,7 @@ See LICENSE in the project root for the full license text.
     <string name="undo">撤销</string>
     <string name="clear">清空</string>
     <string name="skip">跳过</string>
-    <string name="guesses">模型猜测</string>
     <string name="model_guessed">模型猜的是…</string>
-    <string name="simulated_guesses">演示猜测</string>
     <string name="ready_title">准备好了吗？</string>
     <string name="start_hint">准备好后点“开始”。</string>
     <string name="start_round">开始</string>
@@ -129,7 +127,6 @@ See LICENSE in the project root for the full license text.
     <string name="first_guess_countdown">距首次猜测%1$.1f秒</string>
     <string name="next_guess_countdown">距下次猜测%1$.1f秒</string>
     <string name="waiting_new_ink">等待你的下一笔</string>
-    <string name="attempt_count">猜测次数：%1$d</string>
     <string name="starting_points_setting">初始分：%1$d</string>
     <string name="round_duration_setting">绘画时间：%1$d秒</string>
     <string name="auto_advance_setting">猜中绘画后</string>
@@ -145,7 +142,6 @@ See LICENSE in the project root for the full license text.
     <string name="history_keeps_running">查看记录时仍会继续计时。</string>
     <string name="close_history">关闭记录</string>
     <string name="close">关闭</string>
-    <string name="banked_progress">已猜中%1$d个 • 已获得%2$d分</string>
     <string name="high_scores">排行榜</string>
     <string name="current_scores">当前成绩</string>
     <string name="previous_scores">历史成绩</string>

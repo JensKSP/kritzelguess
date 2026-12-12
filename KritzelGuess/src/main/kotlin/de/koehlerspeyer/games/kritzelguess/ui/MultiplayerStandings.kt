@@ -138,7 +138,7 @@ private fun standingNote(player: MultiplayerMatchPlayer): String? {
 }
 
 @Composable
-private fun RankMedal(rank: Int?) {
+internal fun RankMedal(rank: Int?) {
     // Gold, silver and bronze stickers for the top three; plain numbers below; nothing for players who left.
     val color =
         when (rank) {
