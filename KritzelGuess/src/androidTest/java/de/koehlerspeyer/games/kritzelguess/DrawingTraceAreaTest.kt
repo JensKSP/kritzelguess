@@ -75,6 +75,17 @@ class DrawingTraceAreaTest {
         assertTrue(ink.width > 0)
     }
 
+    @Test
+    fun reportsMissingInk() {
+        val canvas = Rect(left = 0f, top = 0f, right = 1000f, bottom = 1000f)
+        val area = area(canvas = canvas, content = canvas, controls = emptyList())
+        val planned = area.fit(snapshot(listOf(point(x = 0f, y = 0f), point(x = 100f, y = 100f)), width = 24f))
+        val actual = planned.copy(strokes = emptyList())
+        assertEquals(0, area.report(actual).getJSONArray("ink").length())
+        assertEquals(4, area.report(planned).getJSONArray("ink").length())
+        assertEquals(1f, maxTraceDeviation(planned, actual), 0f)
+    }
+
     @Test(expected = IllegalArgumentException::class)
     fun oversizedBrushFails() {
         val area =
