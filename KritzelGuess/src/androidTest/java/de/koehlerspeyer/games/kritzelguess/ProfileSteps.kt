@@ -18,7 +18,10 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.test.espresso.Espresso.closeSoftKeyboard
 import de.koehlerspeyer.games.kritzelguess.multiplayer.PlayerSymbol
 
-/** Names Player 1 on Home as a player does, also right after a cold start and in short windows. */
+/**
+ * Names Player 1 as a player does, on the profile page that opens from Home, and returns to Home. Also works right
+ * after a cold start and in short windows.
+ */
 internal fun ComposeTestRule.editProfile(name: String, symbol: PlayerSymbol? = null) {
     // Home keeps the button disabled while recognition loads, and a click on it then does nothing.
     waitUntil(timeoutMillis = PROFILE_READY_MS) {
@@ -27,10 +30,12 @@ internal fun ComposeTestRule.editProfile(name: String, symbol: PlayerSymbol? = n
             .isNotEmpty()
     }
     onNodeWithTag("profile_button").performScrollTo().performClick()
+    onNodeWithTag("profile_edit").performScrollTo().performClick()
     onNodeWithTag("profile_name").performScrollTo().performTextReplacement(name)
     closeSoftKeyboard()
     symbol?.let { onNodeWithTag("symbol_${it.name.lowercase()}").performScrollTo().performClick() }
     tapDialogButton(hasTestTag("profile_save"))
+    onNodeWithTag("page_back").performClick()
     waitForIdle()
 }
 

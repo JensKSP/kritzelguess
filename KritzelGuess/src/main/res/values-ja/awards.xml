@@ -1,0 +1,109 @@
+<!--
+Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT
+See LICENSE in the project root for the full license text.
+-->
+<resources>
+    <!-- Player 1’s profile page and the Home entry. -->
+    <string name="profile_open">プロフィールを開く</string>
+    <string name="profile_new_badges">新しいバッジ</string>
+    <string name="profile_badge_count">バッジ：%1$d／%2$d</string>
+    <string name="profile_hat_description">帽子のピン：%1$d／%2$d</string>
+    <string name="profile_hat_empty">帽子にはまだ何も付いていません。バッジを手に入れるたびにピンが増えます。</string>
+    <!-- Badges: hat pins in bronze, silver and gold, or blue-and-white enamel for one-time badges. -->
+    <string name="badges_title">バッジ</string>
+    <string name="badges_levelled">銅・銀・金</string>
+    <string name="badges_one_time">1回だけのバッジ</string>
+    <string name="badge_bronze">銅</string>
+    <string name="badge_silver">銀</string>
+    <string name="badge_gold">金</string>
+    <string name="badge_earned">獲得済み</string>
+    <string name="badge_not_earned">未獲得</string>
+    <string name="badge_new">NEW</string>
+    <string name="badge_progress">%1$d / %2$d</string>
+    <string name="badge_secret">ひみつのバッジ</string>
+    <string name="badge_secret_rule">遊び続けると、手に入れ方がわかります。</string>
+    <string name="badge_regular">常連さん</string>
+    <string name="badge_regular_rule">最後まで遊んだゲーム</string>
+    <string name="badge_lightning">電光石火</string>
+    <string name="badge_lightning_rule">最初の判定で当ててもらえた絵</string>
+    <string name="badge_photo_finish">ギリギリセーフ</string>
+    <string name="badge_photo_finish_rule">残り3秒以内で当ててもらえた絵</string>
+    <string name="badge_perfectionist">完璧主義</string>
+    <string name="badge_perfectionist_rule">全ラウンドを当ててもらえた1人用ポイントチャレンジ</string>
+    <string name="badge_on_a_roll">絶好調</string>
+    <string name="badge_on_a_roll_rule">All you can drawの1ゲームでの最長連続記録</string>
+    <string name="badge_champion">チャンピオン</string>
+    <string name="badge_champion_rule">マルチプレイでの勝利</string>
+    <string name="badge_easy_expert">かんたん名人</string>
+    <string name="badge_easy_expert_rule">かんたんで当ててもらえた絵</string>
+    <string name="badge_medium_expert">ふつう名人</string>
+    <string name="badge_medium_expert_rule">ふつうで当ててもらえた絵</string>
+    <string name="badge_difficult_expert">むずかしい名人</string>
+    <string name="badge_difficult_expert_rule">むずかしいで当ててもらえた絵</string>
+    <string name="badge_collector">コレクター</string>
+    <string name="badge_collector_rule">当ててもらえたお題の種類</string>
+    <string name="badge_misunderstood_artist">孤高の芸術家</string>
+    <string name="badge_misunderstood_artist_rule">時間切れになった絵</string>
+    <string name="badge_first_doodle">はじめての落書き</string>
+    <string name="badge_first_doodle_rule">初めて絵を当ててもらおう。</string>
+    <string name="badge_first_win">初勝利</string>
+    <string name="badge_first_win_rule">マルチプレイで初めて勝とう。</string>
+    <string name="badge_first_perfect_game">初めてのパーフェクト</string>
+    <string name="badge_first_perfect_game_rule">1人用ポイントチャレンジで全ラウンドを当ててもらおう。</string>
+    <string name="badge_speed_sweep">スピード制覇</string>
+    <string name="badge_speed_sweep_rule">3ラウンド以上のポイントチャレンジで、すべての絵を10秒以内に当ててもらおう。</string>
+    <string name="badge_full_house">満員御礼</string>
+    <string name="badge_full_house_rule">4人のゲームで勝とう。</string>
+    <string name="badge_comeback">大逆転</string>
+    <string name="badge_comeback_rule">1ラウンド目で最下位になったポイントチャレンジで勝とう。</string>
+    <string name="badge_all_rounder">オールラウンダー</string>
+    <string name="badge_all_rounder_rule">かんたん・ふつう・むずかしいのそれぞれで、パーフェクトか勝利を達成しよう。</string>
+    <string name="badge_specialist">スペシャリスト</string>
+    <string name="badge_specialist_rule">同じお題を5回当ててもらおう。</string>
+    <string name="badge_nemesis_defeated">宿敵撃破</string>
+    <string name="badge_nemesis_defeated_rule">これまで3回以上外れたお題を当ててもらおう。</string>
+    <string name="badge_easy_collection">かんたんコンプリート</string>
+    <string name="badge_easy_collection_rule">かんたんの150のお題をすべて1回以上当ててもらおう。</string>
+    <string name="badge_medium_collection">ふつうコンプリート</string>
+    <string name="badge_medium_collection_rule">ふつうの300のお題をすべて1回以上当ててもらおう。</string>
+    <string name="badge_difficult_collection">むずかしいコンプリート</string>
+    <string name="badge_difficult_collection_rule">むずかしいの500のお題をすべて1回以上当ててもらおう。</string>
+    <string name="badge_master_collector">完全制覇</string>
+    <string name="badge_master_collector_rule">950のお題をすべて1回以上当ててもらおう。</string>
+    <!-- Statistics, narrowed by players, game and difficulty. -->
+    <string name="stats_title">記録</string>
+    <string name="stats_players">遊び方</string>
+    <string name="stats_game">ゲーム</string>
+    <string name="stats_difficulty">難易度</string>
+    <string name="stats_all">すべて</string>
+    <string name="stats_solo">1人用</string>
+    <string name="stats_multiplayer">マルチプレイ</string>
+    <string name="stats_games_finished">最後まで遊んだゲーム</string>
+    <string name="stats_games_ended_early">途中で終えたゲーム</string>
+    <string name="stats_rounds">遊んだラウンド</string>
+    <string name="stats_recognized">当ててもらえた絵</string>
+    <string name="stats_success_rate">成功率</string>
+    <string name="stats_wins">勝利</string>
+    <string name="stats_perfect_games">パーフェクト</string>
+    <string name="stats_best_score">ベストスコア</string>
+    <string name="stats_average_score">平均スコア</string>
+    <string name="stats_best_streak">最長連続記録</string>
+    <string name="stats_recognized_per_game">1ゲームあたりの正解</string>
+    <string name="stats_not_recognized">当ててもらえなかった絵</string>
+    <string name="stats_left_early">途中退出</string>
+    <string name="stats_times">当ててもらえるまでの時間</string>
+    <string name="stats_fastest">最速</string>
+    <string name="stats_average">平均</string>
+    <string name="stats_slowest">最遅</string>
+    <string name="stats_seconds">%1$s秒</string>
+    <string name="stats_empty">まだ記録がありません。ラウンドを終えると記録が始まります。</string>
+    <string name="stats_mixed_note">だんだん難しく・ランダムな難易度のゲームは「すべて」にだけ数えます。そのラウンドは、描いたときの難易度に数えます。</string>
+    <!-- The collection of all 950 drawings; never-drawn ones show as “?”. -->
+    <string name="drawings_title">お題</string>
+    <string name="drawings_all">すべてのお題</string>
+    <string name="drawings_show">コレクションを見る</string>
+    <string name="drawings_not_drawn">まだ描いていません</string>
+    <string name="drawings_recognized_times">%1$d回</string>
+    <string name="drawings_missed">まだ当ててもらえていません</string>
+</resources>

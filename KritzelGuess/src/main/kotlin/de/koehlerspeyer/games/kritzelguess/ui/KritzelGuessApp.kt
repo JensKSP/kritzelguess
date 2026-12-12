@@ -86,7 +86,7 @@ internal fun KritzelGuessApp(gameViewModel: GameViewModel) {
                             onHighScores = { isShowHighScores = true },
                             onExit = { isConfirm = true },
                             onTogether = multiplayerEntry.request,
-                            onProfile = { localPlay.isProfileEdit = true },
+                            onProfileSave = profile::save,
                         ),
                 )
             }

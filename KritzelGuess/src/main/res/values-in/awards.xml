@@ -1,0 +1,109 @@
+<!--
+Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT
+See LICENSE in the project root for the full license text.
+-->
+<resources>
+    <!-- Player 1’s profile page and the Home entry. -->
+    <string name="profile_open">Buka profil</string>
+    <string name="profile_new_badges">Lencana baru</string>
+    <string name="profile_badge_count">Lencana: %1$d dari %2$d</string>
+    <string name="profile_hat_description">Topimu dengan %1$d dari %2$d pin</string>
+    <string name="profile_hat_empty">Topimu masih polos. Setiap lencana yang kamu dapat menambah satu pin.</string>
+    <!-- Badges: hat pins in bronze, silver and gold, or blue-and-white enamel for one-time badges. -->
+    <string name="badges_title">Lencana</string>
+    <string name="badges_levelled">Perunggu, perak, dan emas</string>
+    <string name="badges_one_time">Lencana sekali dapat</string>
+    <string name="badge_bronze">Perunggu</string>
+    <string name="badge_silver">Perak</string>
+    <string name="badge_gold">Emas</string>
+    <string name="badge_earned">Didapat</string>
+    <string name="badge_not_earned">Belum didapat</string>
+    <string name="badge_new">Baru</string>
+    <string name="badge_progress">%1$d / %2$d</string>
+    <string name="badge_secret">Lencana rahasia</string>
+    <string name="badge_secret_rule">Terus main untuk tahu cara mendapatkannya.</string>
+    <string name="badge_regular">Langganan</string>
+    <string name="badge_regular_rule">Permainan yang selesai</string>
+    <string name="badge_lightning">Kilat</string>
+    <string name="badge_lightning_rule">Gambar yang dikenali pada tebakan pertama</string>
+    <string name="badge_photo_finish">Detik terakhir</string>
+    <string name="badge_photo_finish_rule">Gambar yang dikenali dengan sisa waktu 3 detik atau kurang</string>
+    <string name="badge_perfectionist">Perfeksionis</string>
+    <string name="badge_perfectionist_rule">Permainan solo Tantangan poin dengan semua ronde dikenali</string>
+    <string name="badge_on_a_roll">Lagi panas</string>
+    <string name="badge_on_a_roll_rule">Rangkaian terpanjang dalam satu permainan All you can draw</string>
+    <string name="badge_champion">Juara</string>
+    <string name="badge_champion_rule">Kemenangan multipemain</string>
+    <string name="badge_easy_expert">Jago Mudah</string>
+    <string name="badge_easy_expert_rule">Gambar yang dikenali di Mudah</string>
+    <string name="badge_medium_expert">Jago Sedang</string>
+    <string name="badge_medium_expert_rule">Gambar yang dikenali di Sedang</string>
+    <string name="badge_difficult_expert">Jago Sulit</string>
+    <string name="badge_difficult_expert_rule">Gambar yang dikenali di Sulit</string>
+    <string name="badge_collector">Kolektor</string>
+    <string name="badge_collector_rule">Gambar berbeda yang dikenali</string>
+    <string name="badge_misunderstood_artist">Seniman tak dipahami</string>
+    <string name="badge_misunderstood_artist_rule">Gambar yang kehabisan waktu</string>
+    <string name="badge_first_doodle">Coretan pertama</string>
+    <string name="badge_first_doodle_rule">Buat gambar pertamamu dikenali.</string>
+    <string name="badge_first_win">Kemenangan pertama</string>
+    <string name="badge_first_win_rule">Menangkan permainan multipemain pertamamu.</string>
+    <string name="badge_first_perfect_game">Permainan sempurna pertama</string>
+    <string name="badge_first_perfect_game_rule">Buat semua ronde dalam permainan solo Tantangan poin dikenali.</string>
+    <string name="badge_speed_sweep">Sapu bersih kilat</string>
+    <string name="badge_speed_sweep_rule">Selesaikan permainan Tantangan poin dengan minimal tiga ronde, dan buat setiap gambar dikenali dalam 10 detik.</string>
+    <string name="badge_full_house">Rumah penuh</string>
+    <string name="badge_full_house_rule">Menangkan permainan dengan empat pemain.</string>
+    <string name="badge_comeback">Bangkit</string>
+    <string name="badge_comeback_rule">Menangkan permainan Tantangan poin setelah berada di posisi terakhir usai ronde pertama.</string>
+    <string name="badge_all_rounder">Serba bisa</string>
+    <string name="badge_all_rounder_rule">Raih permainan sempurna atau kemenangan di Mudah, Sedang, dan Sulit.</string>
+    <string name="badge_specialist">Spesialis</string>
+    <string name="badge_specialist_rule">Buat gambar yang sama dikenali lima kali.</string>
+    <string name="badge_nemesis_defeated">Musuh bebuyutan kalah</string>
+    <string name="badge_nemesis_defeated_rule">Buat gambar dikenali setelah sebelumnya gagal setidaknya tiga kali.</string>
+    <string name="badge_easy_collection">Koleksi Mudah</string>
+    <string name="badge_easy_collection_rule">Buat semua 150 gambar di Mudah dikenali setidaknya sekali.</string>
+    <string name="badge_medium_collection">Koleksi Sedang</string>
+    <string name="badge_medium_collection_rule">Buat semua 300 gambar di Sedang dikenali setidaknya sekali.</string>
+    <string name="badge_difficult_collection">Koleksi Sulit</string>
+    <string name="badge_difficult_collection_rule">Buat semua 500 gambar di Sulit dikenali setidaknya sekali.</string>
+    <string name="badge_master_collector">Kolektor ulung</string>
+    <string name="badge_master_collector_rule">Buat semua 950 gambar dikenali setidaknya sekali.</string>
+    <!-- Statistics, narrowed by players, game and difficulty. -->
+    <string name="stats_title">Statistik</string>
+    <string name="stats_players">Cara main</string>
+    <string name="stats_game">Permainan</string>
+    <string name="stats_difficulty">Tingkat</string>
+    <string name="stats_all">Semua</string>
+    <string name="stats_solo">Solo</string>
+    <string name="stats_multiplayer">Multipemain</string>
+    <string name="stats_games_finished">Permainan selesai</string>
+    <string name="stats_games_ended_early">Permainan dihentikan lebih awal</string>
+    <string name="stats_rounds">Ronde dimainkan</string>
+    <string name="stats_recognized">Gambar dikenali</string>
+    <string name="stats_success_rate">Tingkat keberhasilan</string>
+    <string name="stats_wins">Kemenangan</string>
+    <string name="stats_perfect_games">Permainan sempurna</string>
+    <string name="stats_best_score">Skor terbaik</string>
+    <string name="stats_average_score">Skor rata-rata</string>
+    <string name="stats_best_streak">Rangkaian terbaik</string>
+    <string name="stats_recognized_per_game">Dikenali per permainan</string>
+    <string name="stats_not_recognized">Tidak dikenali</string>
+    <string name="stats_left_early">Keluar lebih awal</string>
+    <string name="stats_times">Waktu sampai dikenali</string>
+    <string name="stats_fastest">Tercepat</string>
+    <string name="stats_average">Rata-rata</string>
+    <string name="stats_slowest">Terlama</string>
+    <string name="stats_seconds">%1$s dtk</string>
+    <string name="stats_empty">Belum ada apa-apa. Selesaikan satu ronde untuk memulai statistikmu.</string>
+    <string name="stats_mixed_note">Permainan dengan tingkat Meningkat atau Tingkat acak hanya dihitung di Semua. Rondenya dihitung di tingkat saat digambar.</string>
+    <!-- The collection of all 950 drawings; never-drawn ones show as “?”. -->
+    <string name="drawings_title">Gambar</string>
+    <string name="drawings_all">Semua gambar</string>
+    <string name="drawings_show">Lihat koleksi</string>
+    <string name="drawings_not_drawn">Belum digambar</string>
+    <string name="drawings_recognized_times">%1$d×</string>
+    <string name="drawings_missed">Belum dikenali</string>
+</resources>

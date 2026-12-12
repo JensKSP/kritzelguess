@@ -414,6 +414,10 @@ internal class GameViewModel(
         if (state.value.route == AppRoute.Home) mutableState.value = state.value.copy(route = AppRoute.About)
     }
 
+    fun profile() {
+        if (state.value.route == AppRoute.Home) mutableState.value = state.value.copy(route = AppRoute.Profile)
+    }
+
     fun clearSavedSession() = sessionStore?.clear()
 
     fun home() {

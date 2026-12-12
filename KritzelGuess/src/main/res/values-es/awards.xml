@@ -1,0 +1,109 @@
+<!--
+Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT
+See LICENSE in the project root for the full license text.
+-->
+<resources>
+    <!-- Player 1’s profile page and the Home entry. -->
+    <string name="profile_open">Abrir perfil</string>
+    <string name="profile_new_badges">Insignias nuevas</string>
+    <string name="profile_badge_count">%1$d de %2$d insignias</string>
+    <string name="profile_hat_description">Tu sombrero con %1$d de %2$d broches</string>
+    <string name="profile_hat_empty">Tu sombrero aún está vacío. Cada insignia que ganes le añade un broche.</string>
+    <!-- Badges: hat pins in bronze, silver and gold, or blue-and-white enamel for one-time badges. -->
+    <string name="badges_title">Insignias</string>
+    <string name="badges_levelled">Bronce, plata y oro</string>
+    <string name="badges_one_time">Insignias únicas</string>
+    <string name="badge_bronze">Bronce</string>
+    <string name="badge_silver">Plata</string>
+    <string name="badge_gold">Oro</string>
+    <string name="badge_earned">Conseguida</string>
+    <string name="badge_not_earned">Todavía sin conseguir</string>
+    <string name="badge_new">Nueva</string>
+    <string name="badge_progress">%1$d / %2$d</string>
+    <string name="badge_secret">Insignia secreta</string>
+    <string name="badge_secret_rule">Sigue jugando para descubrir cómo conseguirla.</string>
+    <string name="badge_regular">Habitual</string>
+    <string name="badge_regular_rule">Partidas terminadas</string>
+    <string name="badge_lightning">Relámpago</string>
+    <string name="badge_lightning_rule">Dibujos reconocidos al primer intento</string>
+    <string name="badge_photo_finish">Por los pelos</string>
+    <string name="badge_photo_finish_rule">Dibujos reconocidos con 3 segundos o menos de margen</string>
+    <string name="badge_perfectionist">Perfeccionista</string>
+    <string name="badge_perfectionist_rule">Partidas en solitario del Reto de puntos con todas las rondas reconocidas</string>
+    <string name="badge_on_a_roll">Racha imparable</string>
+    <string name="badge_on_a_roll_rule">Racha más larga en una partida de All you can draw</string>
+    <string name="badge_champion">Triunfos</string>
+    <string name="badge_champion_rule">Victorias en multijugador</string>
+    <string name="badge_easy_expert">Maestría en Fácil</string>
+    <string name="badge_easy_expert_rule">Dibujos reconocidos en Fácil</string>
+    <string name="badge_medium_expert">Maestría en Medio</string>
+    <string name="badge_medium_expert_rule">Dibujos reconocidos en Medio</string>
+    <string name="badge_difficult_expert">Maestría en Difícil</string>
+    <string name="badge_difficult_expert_rule">Dibujos reconocidos en Difícil</string>
+    <string name="badge_collector">Coleccionismo</string>
+    <string name="badge_collector_rule">Dibujos distintos reconocidos</string>
+    <string name="badge_misunderstood_artist">Arte incomprendido</string>
+    <string name="badge_misunderstood_artist_rule">Dibujos que se quedaron sin tiempo</string>
+    <string name="badge_first_doodle">Primer garabato</string>
+    <string name="badge_first_doodle_rule">Consigue que reconozcan tu primer dibujo.</string>
+    <string name="badge_first_win">Primera victoria</string>
+    <string name="badge_first_win_rule">Gana tu primera partida multijugador.</string>
+    <string name="badge_first_perfect_game">Primera partida perfecta</string>
+    <string name="badge_first_perfect_game_rule">Consigue que reconozcan todas las rondas de una partida en solitario del Reto de puntos.</string>
+    <string name="badge_speed_sweep">Pleno exprés</string>
+    <string name="badge_speed_sweep_rule">Termina una partida del Reto de puntos de tres rondas o más con cada dibujo reconocido en 10 segundos o menos.</string>
+    <string name="badge_full_house">Casa llena</string>
+    <string name="badge_full_house_rule">Gana una partida de cuatro jugadores.</string>
+    <string name="badge_comeback">Remontada</string>
+    <string name="badge_comeback_rule">Gana una partida del Reto de puntos tras ir en último lugar después de la primera ronda.</string>
+    <string name="badge_all_rounder">Todoterreno</string>
+    <string name="badge_all_rounder_rule">Consigue una partida perfecta o una victoria en Fácil, Medio y Difícil.</string>
+    <string name="badge_specialist">Especialidad</string>
+    <string name="badge_specialist_rule">Consigue que reconozcan el mismo dibujo cinco veces.</string>
+    <string name="badge_nemesis_defeated">Némesis vencida</string>
+    <string name="badge_nemesis_defeated_rule">Consigue que reconozcan un dibujo que antes falló tres veces o más.</string>
+    <string name="badge_easy_collection">Colección Fácil</string>
+    <string name="badge_easy_collection_rule">Consigue que reconozcan al menos una vez los 150 dibujos de Fácil.</string>
+    <string name="badge_medium_collection">Colección Medio</string>
+    <string name="badge_medium_collection_rule">Consigue que reconozcan al menos una vez los 300 dibujos de Medio.</string>
+    <string name="badge_difficult_collection">Colección Difícil</string>
+    <string name="badge_difficult_collection_rule">Consigue que reconozcan al menos una vez los 500 dibujos de Difícil.</string>
+    <string name="badge_master_collector">Gran colección</string>
+    <string name="badge_master_collector_rule">Consigue que reconozcan al menos una vez los 950 dibujos.</string>
+    <!-- Statistics, narrowed by players, game and difficulty. -->
+    <string name="stats_title">Estadísticas</string>
+    <string name="stats_players">Modo</string>
+    <string name="stats_game">Juego</string>
+    <string name="stats_difficulty">Dificultad</string>
+    <string name="stats_all">Todo</string>
+    <string name="stats_solo">En solitario</string>
+    <string name="stats_multiplayer">Multijugador</string>
+    <string name="stats_games_finished">Partidas terminadas</string>
+    <string name="stats_games_ended_early">Partidas sin terminar</string>
+    <string name="stats_rounds">Rondas jugadas</string>
+    <string name="stats_recognized">Dibujos reconocidos</string>
+    <string name="stats_success_rate">Tasa de acierto</string>
+    <string name="stats_wins">Victorias</string>
+    <string name="stats_perfect_games">Partidas perfectas</string>
+    <string name="stats_best_score">Mejor puntuación</string>
+    <string name="stats_average_score">Puntuación media</string>
+    <string name="stats_best_streak">Mejor racha</string>
+    <string name="stats_recognized_per_game">Reconocidos por partida</string>
+    <string name="stats_not_recognized">No reconocidos</string>
+    <string name="stats_left_early">Salida anticipada</string>
+    <string name="stats_times">Tiempo hasta acertar</string>
+    <string name="stats_fastest">Más rápido</string>
+    <string name="stats_average">Media</string>
+    <string name="stats_slowest">Más lento</string>
+    <string name="stats_seconds">%1$s s</string>
+    <string name="stats_empty">Aún no hay nada. Termina una ronda para empezar tus estadísticas.</string>
+    <string name="stats_mixed_note">Las partidas de dificultad creciente o aleatoria solo cuentan en Todo. Sus rondas cuentan en la dificultad en la que se dibujaron.</string>
+    <!-- The collection of all 950 drawings; never-drawn ones show as “?”. -->
+    <string name="drawings_title">Dibujos</string>
+    <string name="drawings_all">Todos los dibujos</string>
+    <string name="drawings_show">Ver colección</string>
+    <string name="drawings_not_drawn">Todavía sin dibujar</string>
+    <string name="drawings_recognized_times">%1$d×</string>
+    <string name="drawings_missed">Todavía sin reconocer</string>
+</resources>

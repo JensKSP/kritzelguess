@@ -1,0 +1,109 @@
+<!--
+Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT
+See LICENSE in the project root for the full license text.
+-->
+<resources>
+    <!-- Player 1’s profile page and the Home entry. -->
+    <string name="profile_open">Buksan ang profile</string>
+    <string name="profile_new_badges">Mga bagong badge</string>
+    <string name="profile_badge_count">Mga badge: %1$d sa %2$d</string>
+    <string name="profile_hat_description">Ang sumbrero mo na may %1$d sa %2$d pin</string>
+    <string name="profile_hat_empty">Wala pang pin ang sumbrero mo. May dagdag na pin sa bawat badge na makukuha mo.</string>
+    <!-- Badges: hat pins in bronze, silver and gold, or blue-and-white enamel for one-time badges. -->
+    <string name="badges_title">Mga badge</string>
+    <string name="badges_levelled">Bronze, silver at gold</string>
+    <string name="badges_one_time">Mga minsanang badge</string>
+    <string name="badge_bronze">Bronze</string>
+    <string name="badge_silver">Silver</string>
+    <string name="badge_gold">Gold</string>
+    <string name="badge_earned">Nakuha na</string>
+    <string name="badge_not_earned">Hindi pa nakukuha</string>
+    <string name="badge_new">Bago</string>
+    <string name="badge_progress">%1$d / %2$d</string>
+    <string name="badge_secret">Lihim na badge</string>
+    <string name="badge_secret_rule">Maglaro pa para malaman kung paano ito makukuha.</string>
+    <string name="badge_regular">Suki</string>
+    <string name="badge_regular_rule">Mga natapos na laro</string>
+    <string name="badge_lightning">Kidlat</string>
+    <string name="badge_lightning_rule">Mga drowing na nahulaan sa pinakaunang hula</string>
+    <string name="badge_photo_finish">Photo finish</string>
+    <string name="badge_photo_finish_rule">Mga drowing na nahulaan nang 3 segundo o mas kaunti na lang ang natitira</string>
+    <string name="badge_perfectionist">Perpekto</string>
+    <string name="badge_perfectionist_rule">Mga solo na laro sa Hamon sa Puntos na nahulaan ang bawat round</string>
+    <string name="badge_on_a_roll">Tuloy-tuloy</string>
+    <string name="badge_on_a_roll_rule">Pinakamahabang streak sa isang laro ng All you can draw</string>
+    <string name="badge_champion">Kampeon</string>
+    <string name="badge_champion_rule">Mga panalo sa multiplayer</string>
+    <string name="badge_easy_expert">Eksperto sa Madali</string>
+    <string name="badge_easy_expert_rule">Mga drowing na nahulaan sa Madali</string>
+    <string name="badge_medium_expert">Eksperto sa Katamtaman</string>
+    <string name="badge_medium_expert_rule">Mga drowing na nahulaan sa Katamtaman</string>
+    <string name="badge_difficult_expert">Eksperto sa Mahirap</string>
+    <string name="badge_difficult_expert_rule">Mga drowing na nahulaan sa Mahirap</string>
+    <string name="badge_collector">Kolektor</string>
+    <string name="badge_collector_rule">Iba’t ibang drowing na nahulaan</string>
+    <string name="badge_misunderstood_artist">Di-naunawaang artista</string>
+    <string name="badge_misunderstood_artist_rule">Mga drowing na naubusan ng oras</string>
+    <string name="badge_first_doodle">Unang drowing</string>
+    <string name="badge_first_doodle_rule">Ipahula ang una mong drowing.</string>
+    <string name="badge_first_win">Unang panalo</string>
+    <string name="badge_first_win_rule">Manalo sa una mong multiplayer na laro.</string>
+    <string name="badge_first_perfect_game">Unang perpektong laro</string>
+    <string name="badge_first_perfect_game_rule">Ipahula ang bawat round ng isang solo na laro sa Hamon sa Puntos.</string>
+    <string name="badge_speed_sweep">Mabilisang sweep</string>
+    <string name="badge_speed_sweep_rule">Tapusin ang isang laro sa Hamon sa Puntos na may tatlo o higit pang round, at ipahula ang bawat drowing sa loob ng 10 segundo.</string>
+    <string name="badge_full_house">Full house</string>
+    <string name="badge_full_house_rule">Manalo sa larong may apat na manlalaro.</string>
+    <string name="badge_comeback">Bawi</string>
+    <string name="badge_comeback_rule">Manalo sa Hamon sa Puntos kahit huli ka pagkatapos ng unang round.</string>
+    <string name="badge_all_rounder">All-around</string>
+    <string name="badge_all_rounder_rule">Makakuha ng perpektong laro o panalo sa Madali, Katamtaman at Mahirap.</string>
+    <string name="badge_specialist">Espesyalista</string>
+    <string name="badge_specialist_rule">Ipahula ang parehong drowing nang limang beses.</string>
+    <string name="badge_nemesis_defeated">Talo ang karibal</string>
+    <string name="badge_nemesis_defeated_rule">Ipahula ang drowing na hindi nahulaan nang tatlo o higit pang beses dati.</string>
+    <string name="badge_easy_collection">Koleksyong Madali</string>
+    <string name="badge_easy_collection_rule">Ipahula nang kahit isang beses ang lahat ng 150 drowing sa Madali.</string>
+    <string name="badge_medium_collection">Koleksyong Katamtaman</string>
+    <string name="badge_medium_collection_rule">Ipahula nang kahit isang beses ang lahat ng 300 drowing sa Katamtaman.</string>
+    <string name="badge_difficult_collection">Koleksyong Mahirap</string>
+    <string name="badge_difficult_collection_rule">Ipahula nang kahit isang beses ang lahat ng 500 drowing sa Mahirap.</string>
+    <string name="badge_master_collector">Master na kolektor</string>
+    <string name="badge_master_collector_rule">Ipahula nang kahit isang beses ang lahat ng 950 drowing.</string>
+    <!-- Statistics, narrowed by players, game and difficulty. -->
+    <string name="stats_title">Mga istatistika</string>
+    <string name="stats_players">Paraan ng laro</string>
+    <string name="stats_game">Laro</string>
+    <string name="stats_difficulty">Antas</string>
+    <string name="stats_all">Lahat</string>
+    <string name="stats_solo">Solo</string>
+    <string name="stats_multiplayer">Multiplayer</string>
+    <string name="stats_games_finished">Mga natapos na laro</string>
+    <string name="stats_games_ended_early">Mga larong maagang natapos</string>
+    <string name="stats_rounds">Mga nalarong round</string>
+    <string name="stats_recognized">Mga nahulaang drowing</string>
+    <string name="stats_success_rate">Rate ng tagumpay</string>
+    <string name="stats_wins">Mga panalo</string>
+    <string name="stats_perfect_games">Mga perpektong laro</string>
+    <string name="stats_best_score">Pinakamataas na score</string>
+    <string name="stats_average_score">Karaniwang score</string>
+    <string name="stats_best_streak">Pinakamahabang streak</string>
+    <string name="stats_recognized_per_game">Nahulaan bawat laro</string>
+    <string name="stats_not_recognized">Hindi nahulaan</string>
+    <string name="stats_left_early">Maagang umalis</string>
+    <string name="stats_times">Oras bago mahulaan</string>
+    <string name="stats_fastest">Pinakamabilis</string>
+    <string name="stats_average">Karaniwan</string>
+    <string name="stats_slowest">Pinakamabagal</string>
+    <string name="stats_seconds">%1$s s</string>
+    <string name="stats_empty">Wala pa rito. Tapusin ang isang round para magsimula ang istatistika mo.</string>
+    <string name="stats_mixed_note">Sa Lahat lang binibilang ang mga larong Papahirap at Random na antas. Ang mga round nila ay binibilang sa antas kung saan iginuhit ang mga ito.</string>
+    <!-- The collection of all 950 drawings; never-drawn ones show as “?”. -->
+    <string name="drawings_title">Mga drowing</string>
+    <string name="drawings_all">Lahat ng drowing</string>
+    <string name="drawings_show">Tingnan ang koleksyon</string>
+    <string name="drawings_not_drawn">Hindi pa naiguguhit</string>
+    <string name="drawings_recognized_times">%1$d×</string>
+    <string name="drawings_missed">Hindi pa nahuhulaan</string>
+</resources>

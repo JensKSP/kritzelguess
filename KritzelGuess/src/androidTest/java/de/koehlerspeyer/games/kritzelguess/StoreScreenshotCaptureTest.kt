@@ -104,7 +104,8 @@ class StoreScreenshotCaptureTest {
         File(directory(), "capture.json").writeText(metadata.toString(2) + "\n")
     }
 
-    // The artist plays as Player 1, so their name and symbol are the profile, set on Home like a player would.
+    // The artist plays as Player 1, so their name and symbol are the profile, set on the profile page like a player
+    // would.
     private fun prepareProfile(scene: CaptureScene) {
         PlayerRepository(compose.activity).save(PlayerSetup(count = MAX_PLAYERS, guests = scene.guests))
         compose.editProfile(name = scene.artist, symbol = scene.symbol)

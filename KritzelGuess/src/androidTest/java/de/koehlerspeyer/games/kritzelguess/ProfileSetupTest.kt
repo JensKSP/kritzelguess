@@ -34,7 +34,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
-/** The first start asks for Player 1's profile; Home edits it, and every local game starts with it. */
+/** The first start asks for Player 1's profile; the profile page edits it, and every local game starts with it. */
 class ProfileSetupTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
 
@@ -89,18 +89,23 @@ class ProfileSetupTest {
     }
 
     @Test
-    fun homeEditsTheProfile() {
+    fun profilePageEditsTheProfile() {
         compose.runOnIdle { repository().saveProfile(PlayerProfile("Mia", PlayerSymbol.TREE)) }
         compose.activityRule.scenario.recreate()
         compose.onNodeWithTag("profile_button").performScrollTo().performClick()
+        compose.onNodeWithTag("profile_page_name").assertTextContains("Mia")
+        compose.onNodeWithTag("profile_edit").performScrollTo().performClick()
         compose.onNodeWithTag("profile_name").performTextReplacement("Ben")
         compose.tapDialogButton(hasText(compose.activity.getString(R.string.cancel_player_setup)))
-        compose.onNodeWithTag("profile_button").performScrollTo().assertTextContains("Mia").performClick()
+        compose.onNodeWithTag("profile_page_name").assertTextContains("Mia")
+        compose.onNodeWithTag("profile_edit").performScrollTo().performClick()
         compose.onNodeWithTag("profile_name").assertTextContains("Mia").performTextReplacement("Ben")
         compose.onNodeWithTag("symbol_heart").performScrollTo().performClick()
         compose.tapDialogButton(hasTestTag("profile_save"))
-        compose.onNodeWithTag("profile_button").performScrollTo().assertTextContains("Ben")
+        compose.onNodeWithTag("profile_page_name").assertTextContains("Ben")
         assertEquals(PlayerProfile("Ben", PlayerSymbol.HEART), repository().profile())
+        compose.onNodeWithTag("page_back").performClick()
+        compose.onNodeWithTag("profile_button").performScrollTo().assertTextContains("Ben")
     }
 
     @Test
@@ -110,6 +115,7 @@ class ProfileSetupTest {
         val tree = compose.activity.getString(symbolLabel(PlayerSymbol.TREE))
         // TalkBack hears the symbol beside the name.
         compose.onNodeWithTag("profile_button").performScrollTo().assert(hasContentDescription(tree)).performClick()
+        compose.onNodeWithTag("profile_edit").performScrollTo().performClick()
         compose.onNodeWithTag("symbol_heart").performScrollTo().performClick()
         // Another window renames the player while this one still edits the old profile.
         compose.runOnIdle { repository().saveProfile(PlayerProfile("Ben", PlayerSymbol.TREE)) }
