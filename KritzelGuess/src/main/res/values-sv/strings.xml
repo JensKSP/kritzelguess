@@ -100,7 +100,7 @@ See LICENSE in the project root for the full license text.
     <string name="result_caption">RUNDAN KLAR</string>
     <string name="summary_caption">SPELOMGÅNGEN KLAR</string>
     <string name="options">Alternativ</string>
-    <string name="music">Ljud</string>
+    <string name="music">Musik</string>
     <string name="game_mode_setting">Svårighet</string>
     <string name="points_challenge">Poängutmaning</string>
     <string name="streak_rules">Spela ensam. Varje rätt gissning ger en poäng. Sviten tar slut om tiden rinner ut eller om du hoppar över.</string>

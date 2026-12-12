@@ -99,7 +99,7 @@ See LICENSE in the project root for the full license text.
     <string name="result_caption">RONDE SELESAI</string>
     <string name="summary_caption">PERMAINAN SELESAI</string>
     <string name="options">Opsi</string>
-    <string name="music">Suara</string>
+    <string name="music">Musik</string>
     <string name="game_mode_setting">Tingkat kesulitan</string>
     <string name="points_challenge">Tantangan poin</string>
     <string name="streak_rules">Main sendiri. Setiap tebakan benar bernilai satu poin. Rangkaianmu berakhir jika waktu habis atau kamu melewati gambar.</string>

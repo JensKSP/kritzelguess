@@ -99,7 +99,7 @@ See LICENSE in the project root for the full license text.
     <string name="result_caption">RODADA CONCLUÍDA</string>
     <string name="summary_caption">PARTIDA CONCLUÍDA</string>
     <string name="options">Opções</string>
-    <string name="music">Som</string>
+    <string name="music">Música</string>
     <string name="game_mode_setting">Dificuldade</string>
     <string name="points_challenge">Desafio de pontos</string>
     <string name="streak_rules">Jogue por conta própria. Cada desenho reconhecido vale um ponto. A sequência acaba se o tempo se esgotar ou se você pular um desenho.</string>

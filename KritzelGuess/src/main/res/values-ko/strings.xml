@@ -100,7 +100,7 @@ See LICENSE in the project root for the full license text.
     <string name="result_caption">라운드 완료</string>
     <string name="summary_caption">게임 완료</string>
     <string name="options">옵션</string>
-    <string name="music">소리</string>
+    <string name="music">음악</string>
     <string name="game_mode_setting">난이도</string>
     <string name="points_challenge">점수 챌린지</string>
     <string name="streak_rules">혼자 플레이해요. 정답마다 1점을 얻어요. 시간이 다 되거나 건너뛰면 연속 기록이 끝나요.</string>

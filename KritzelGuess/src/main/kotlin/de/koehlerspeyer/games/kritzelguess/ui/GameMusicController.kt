@@ -10,8 +10,6 @@ import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.MediaPlayer
 import android.media.ToneGenerator
-import android.os.Handler
-import android.os.Looper
 import androidx.annotation.RawRes
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.AppRoute
@@ -25,7 +23,13 @@ private const val EVENT_VOLUME = .58f
 private const val WRONG_GUESS_VOLUME = 80
 private const val WRONG_GUESS_DURATION_MS = 140
 
-/** Owns one background loop and one round-result cue. All calls are made on main. */
+/**
+ * Owns one background loop, one round-result cue and the wrong-guess beep. All calls are made on main.
+ *
+ * The music setting mutes only the loops. Cues and the beep are game sounds that the device volume controls. They use
+ * the audio focus a loop already holds but never request it, so other apps' music keeps playing. They stay quiet in the
+ * background, during calls and while a transient interruption has paused the game's music.
+ */
 @Suppress("TooManyFunctions") // Playback, focus and lifecycle share one audio owner.
 internal class GameMusicController(
     context: Context,
@@ -35,9 +39,11 @@ internal class GameMusicController(
 ) : AutoCloseable {
     private val appContext = context.applicationContext
     private val attributes = gameAudioAttributes()
+    private val audio = appContext.getSystemService(AudioManager::class.java)
     private var isForeground = true
     private var isClosed = false
     private var desiredLoop: Int? = null
+    private var sceneLoop: Int? = null
     private var lastRequest: MusicRequest? = null
     private var tone: ToneGenerator? = null
     private var loop: MediaPlayer? = null
@@ -47,9 +53,15 @@ internal class GameMusicController(
     private var observedResult = ""
     private var observedDefeat = ""
     private var cueStarts = 0L
+    private var wrongGuessStarts = 0L
 
     private val focus = focusFactory(::focusChanged)
     private var resumeAt: Pair<Int, Int>? = null
+    private val modeListener = AudioManager.OnModeChangedListener(::audioModeChanged)
+
+    init {
+        audio.addOnModeChangedListener(appContext.mainExecutor, modeListener)
+    }
 
     private val loopPosition: Pair<Int, Int>?
         get() {
@@ -72,21 +84,36 @@ internal class GameMusicController(
     internal val cueStartCount: Long
         get() = cueStarts
 
+    internal val wrongGuessStartCount: Long
+        get() = wrongGuessStarts
+
     private fun focusChanged(change: FocusChange) {
         if (change == FocusChange.RESUMED && isForeground && !isClosed) {
-            desiredLoop?.let(::playLoop)
+            // Music may have been muted during the interruption; then nothing needs the returned focus.
+            val resource = desiredLoop
+            if (resource == null) releaseIdleFocus() else playLoop(resource)
         } else {
             loopPosition?.let { resumeAt = it }
             stopAll(releaseFocus = false)
         }
     }
 
-    fun announceConnectionDefeat(key: String, enabled: Boolean) {
+    private fun audioModeChanged(mode: Int) {
+        // Game sounds hold no focus of their own, so a call that starts while they play stops them here.
+        if (mode == AudioManager.MODE_NORMAL) return
+        stopCue()
+        tone?.stopTone()
+        releaseIdleFocus()
+    }
+
+    fun announceConnectionDefeat(key: String) {
         if (key == observedDefeat) return
         observedDefeat = key
-        if (!enabled || !isForeground) return
+        if (!isForeground) return
         claimExclusiveOwnership()
         desiredLoop = null
+        // The defeat ends the scene, so the next loop's scene ends this cue, as starting that loop would.
+        sceneLoop = null
         stopLoop()
         playCue(R.raw.round_failure)
     }
@@ -97,24 +124,20 @@ internal class GameMusicController(
         isLoopAllowed: Boolean = true,
         sharedRound: MultiplayerMatchState? = null,
     ) {
-        lastRequest =
+        val request =
             MusicRequest(state = state, isEnabled = enabled, isLoopAllowed = isLoopAllowed, sharedRound = sharedRound)
+        val isFirstUpdate = lastRequest == null
+        lastRequest = request
         claimExclusiveOwnership()
-        val resultMarker = "${state.sessionId}:${state.roundResults.size}"
-        val hasNewResult = state.roundResults.isNotEmpty() && resultMarker != observedResult
-
         val isPaused = state.isPaused || sharedRound?.isPaused == true
-        if (!enabled || isPaused || !isForeground) {
+        val hasNewResult = takeNewResult(state = state, isFirstUpdate = isFirstUpdate, isPaused = isPaused)
+        if (isPaused || !isForeground) {
             desiredLoop = null
-            // Muting consumes existing results; a reconnect pause defers a new cue until resume.
-            if (!enabled || !isForeground) observedResult = resultMarker
             loopPosition?.let { resumeAt = it }
             stopAll()
             return
         }
-        observedResult = resultMarker
-        val requestedLoop =
-            gameMusicTrack(state = state, isLoopAllowed = isLoopAllowed, sharedRound = sharedRound)?.resourceId
+        val requestedLoop = loopFor(request)
         desiredLoop = requestedLoop
         if (state.route == AppRoute.Game && hasNewResult) {
             if (sharedRound?.phase == MultiplayerMatchPhase.DRAWING && requestedLoop != null) {
@@ -132,6 +155,29 @@ internal class GameMusicController(
         } else {
             playLoop(requestedLoop)
         }
+    }
+
+    private fun takeNewResult(state: GameState, isFirstUpdate: Boolean, isPaused: Boolean): Boolean {
+        val marker = "${state.sessionId}:${state.roundResults.size}"
+        // Only the result of the round on screen is new, and only a controller that saw it arrive plays it. A new
+        // controller, as after an Activity recreation, and a local pause, as for a restored game, consume existing
+        // results; so does the background. A reconnect pause defers a new cue until the shared round resumes.
+        val isNew = !isFirstUpdate && state.isTerminal && state.roundResults.isNotEmpty() && marker != observedResult
+        val isDeferred = isPaused && isForeground && state.isNetworkGame && !isFirstUpdate
+        if (!isDeferred) observedResult = marker
+        return isNew && !isPaused && isForeground
+    }
+
+    private fun loopFor(request: MusicRequest): Int? {
+        val scene =
+            gameMusicTrack(state = request.state, isLoopAllowed = true, sharedRound = request.sharedRound)?.resourceId
+        // Moving on to another loop's scene ends the previous result cue, also where that loop is muted or the
+        // host plays it. A shared phase change within the same scene keeps the cue.
+        if (scene != null && scene != sceneLoop) stopCue()
+        sceneLoop = scene
+        // A muted loop continues where it stopped when music is turned back on.
+        if (!request.isEnabled) loopPosition?.let { resumeAt = it }
+        return scene?.takeIf { request.isEnabled && request.isLoopAllowed }
     }
 
     /** Visibility is independent of the shared network clock and stops audio immediately on pause. */
@@ -156,11 +202,14 @@ internal class GameMusicController(
     }
 
     fun wrongGuess() {
-        if (isClosed || !isForeground || lastRequest?.isEnabled != true) return
-        if (!focus.acquire() || focus.isPaused) return
+        if (!canPlayGameSound()) return
         val player = tone ?: ToneGenerator(AudioManager.STREAM_MUSIC, WRONG_GUESS_VOLUME).also { tone = it }
-        player.startTone(ToneGenerator.TONE_PROP_BEEP, WRONG_GUESS_DURATION_MS)
-        Handler(Looper.getMainLooper()).postDelayed({ releaseIdleFocus() }, WRONG_GUESS_DURATION_MS.toLong())
+        if (player.startTone(ToneGenerator.TONE_PROP_BEEP, WRONG_GUESS_DURATION_MS)) wrongGuessStarts++
+    }
+
+    private fun canPlayGameSound(): Boolean {
+        if (isClosed || !isForeground || focus.isPaused) return false
+        return audio.mode == AudioManager.MODE_NORMAL // Not while a call is ringing or active.
     }
 
     private fun acquirePlaybackFocus(): Boolean {
@@ -186,7 +235,11 @@ internal class GameMusicController(
     }
 
     private fun playCue(@RawRes resource: Int) {
-        if (!acquirePlaybackFocus()) return
+        if (!canPlayGameSound()) {
+            // A stopped loop may have left its focus for this cue.
+            releaseIdleFocus()
+            return
+        }
         stopCue()
         cue =
             create(resource).also { player ->
@@ -262,6 +315,7 @@ internal class GameMusicController(
             isClosed = true
             desiredLoop = null
             lastRequest = null
+            audio.removeOnModeChangedListener(modeListener)
             // An Activity recreation can dispose the old composition after the new
             // controller has started. The old owner must never stop the new music.
             if (activeController === this) {

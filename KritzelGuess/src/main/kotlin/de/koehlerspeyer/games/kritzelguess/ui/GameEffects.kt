@@ -103,7 +103,7 @@ internal fun rememberGameMusicEffect(
         music.update(state = state, enabled = isMusicEnabled, isLoopAllowed = isLoopAllowed, sharedRound = sharedRound)
     }
     return GameAudioActions(
-        onConnectionDefeat = { key -> music.announceConnectionDefeat(key = key, enabled = isMusicEnabled) },
+        onConnectionDefeat = music::announceConnectionDefeat,
         onWrongGuess = music::wrongGuess,
     )
 }

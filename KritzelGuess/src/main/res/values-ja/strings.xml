@@ -100,7 +100,7 @@ See LICENSE in the project root for the full license text.
     <string name="result_caption">ラウンド終了</string>
     <string name="summary_caption">ゲーム終了</string>
     <string name="options">設定</string>
-    <string name="music">サウンド</string>
+    <string name="music">音楽</string>
     <string name="game_mode_setting">難易度</string>
     <string name="points_challenge">ポイントチャレンジ</string>
     <string name="streak_rules">1人で連続記録に挑戦します。正解するたびに1点。時間切れかスキップで終了します。</string>
