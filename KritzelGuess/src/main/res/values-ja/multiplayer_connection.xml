@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright (c) 2026 Jens Köhler. SPDX-License-Identifier: MIT -->
 <resources>
+    <string name="mp_bluetooth_off">Bluetoothをオンにして、ゲームに戻ってください。</string>
+    <string name="mp_wifi_off">Wi-Fiをオンにして、ゲームに戻ってください。ネットワークに接続する必要はありません。</string>
+    <string name="mp_radios_off">BluetoothとWi-Fiをオンにして、ゲームに戻ってください。ネットワークに接続する必要はありません。</string>
+    <string name="mp_radios_unavailable">この端末ではBluetoothもWi-Fiも使えません。1台の端末で一緒に遊べます。</string>
+    <string name="mp_bluetooth_settings">Bluetoothの設定</string>
+    <string name="mp_wifi_settings">Wi-Fiの設定</string>
     <string name="mp_connection_unavailable">一緒に遊ぶには、この端末にGoogle Play開発者サービスが必要です。大人にインストールや更新を手伝ってもらい、もう一度試してください。この端末では引き続き遊べます。Google Play開発者サービスが無効な場合は、Androidの設定→アプリ→Google Play開発者サービスで有効にしてください。</string>
     <string name="mp_connection_permissions">ゲームを探すには、付近のデバイスへのアクセスを許可してください。</string>
     <string name="mp_connection_failed">接続できませんでした。Bluetooth と Wi-Fi を確認してください。</string>

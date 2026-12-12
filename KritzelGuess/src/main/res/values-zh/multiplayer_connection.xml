@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright (c) 2026 Jens Köhler. SPDX-License-Identifier: MIT -->
 <resources>
+    <string name="mp_bluetooth_off">请开启蓝牙，然后返回游戏。</string>
+    <string name="mp_wifi_off">请开启 Wi-Fi，然后返回游戏。无需连接到网络。</string>
+    <string name="mp_radios_off">请开启蓝牙和 Wi-Fi，然后返回游戏。无需连接到网络。</string>
+    <string name="mp_radios_unavailable">此设备无法使用蓝牙和 Wi-Fi。你们仍然可以在同一台设备上一起玩。</string>
+    <string name="mp_bluetooth_settings">蓝牙设置</string>
+    <string name="mp_wifi_settings">Wi-Fi 设置</string>
     <string name="mp_connection_unavailable">一起玩需要这台设备有Google Play服务。请让大人帮忙安装或更新，再试一次。你仍然可以在这台设备上玩。如果Google Play服务已停用，请在Android设置 → 应用 → Google Play服务中启用。</string>
     <string name="mp_connection_permissions">请允许访问附近的设备，以查找游戏。</string>
     <string name="mp_connection_failed">无法连接。请检查蓝牙和 Wi-Fi。</string>

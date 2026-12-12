@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -118,6 +117,15 @@ private fun GameCanvas(presentation: GamePresentation, layout: GameLayout, modif
             presentation.state.target,
             Modifier.align(Alignment.Center),
         )
+        // The end padding centers the stamp in the paper left free beside a floating landscape panel.
+        SauberStamp(
+            presentation.state.phase == GamePhase.Recognized,
+            Modifier.align(Alignment.Center)
+                .padding(
+                    end = if (layout.isLandscape && !layout.isExpandedLandscape) layout.panelWidth + 16.dp else 0.dp,
+                )
+                .offset(x = 64.dp, y = 96.dp),
+        )
         if (layout.isLandscape) {
             WrongGuessFlash(
                 presentation.isShowWrongGuess,
@@ -156,9 +164,13 @@ private fun LandscapePanel(presentation: GamePresentation, actions: PanelActions
             actions.extras.status?.invoke()
             if (actions.extras.result == null) {
                 GuessPanel(presentation.state, actions.onHistory)
-                EarlierGuesses(presentation.state, Modifier.padding(horizontal = 4.dp))
             }
-            Spacer(Modifier.weight(1f))
+            // Earlier guesses get only the room left above the tools, which stay pinned to the bottom.
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                if (actions.extras.result == null) {
+                    EarlierGuesses(presentation.state, Modifier.padding(horizontal = 4.dp))
+                }
+            }
             DemoNotice(presentation.state.isDemo)
             if (actions.extras.result != null) {
                 actions.extras.result.invoke()

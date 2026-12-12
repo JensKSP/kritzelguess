@@ -6,13 +6,11 @@
 package de.koehlerspeyer.games.kritzelguess.ui
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Leaderboard
@@ -36,8 +34,6 @@ import de.koehlerspeyer.games.kritzelguess.game.GameFormat
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerMatchPlayer
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerMatchState
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerStanding
-import de.koehlerspeyer.games.kritzelguess.ui.theme.Ink
-import de.koehlerspeyer.games.kritzelguess.ui.theme.Senf
 
 /** Ranked players with a medal, avatar, name, score and a short note for anyone out or gone. */
 @Composable
@@ -80,7 +76,7 @@ private fun StandingRow(player: MultiplayerMatchPlayer, seat: Int, standing: Mul
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            RankMedal(standing.rank)
+            HeartMedal(standing.rank)
             PlayerAvatar(
                 name = player.name,
                 seat = seat,
@@ -137,33 +133,4 @@ private fun standingNote(player: MultiplayerMatchPlayer): String? {
     }
 }
 
-@Composable
-internal fun RankMedal(rank: Int?) {
-    // Gold, silver and bronze stickers for the top three; plain numbers below; nothing for players who left.
-    val color =
-        when (rank) {
-            1 -> Senf
-            2 -> Silver
-            3 -> Bronze
-            else -> MaterialTheme.colorScheme.surfaceContainerHigh
-        }
-    Box(Modifier.size(32.dp), contentAlignment = Alignment.Center) {
-        if (rank != null) {
-            Surface(
-                modifier = Modifier.size(32.dp),
-                shape = CircleShape,
-                color = color,
-                contentColor = Ink,
-                border = inkBorder(1.5.dp),
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Text(rank.toString(), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                }
-            }
-        }
-    }
-}
-
-private val Silver = Color(0xFFD9DEE6)
-private val Bronze = Color(0xFFE3A774)
 private const val WINNER_TINT = 0.45f

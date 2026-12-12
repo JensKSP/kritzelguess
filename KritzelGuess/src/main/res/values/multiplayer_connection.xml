@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright (c) 2026 Jens Köhler. SPDX-License-Identifier: MIT -->
 <resources>
+    <string name="mp_bluetooth_off">Turn on Bluetooth, then come back to the game.</string>
+    <string name="mp_wifi_off">Turn on Wi-Fi, then come back to the game. You don’t need to join a network.</string>
+    <string name="mp_radios_off">Turn on Bluetooth and Wi-Fi, then come back to the game. You don’t need to join a network.</string>
+    <string name="mp_radios_unavailable">Bluetooth and Wi-Fi are unavailable on this device. You can still play on one device.</string>
+    <string name="mp_bluetooth_settings">Bluetooth settings</string>
+    <string name="mp_wifi_settings">Wi-Fi settings</string>
     <string name="mp_connection_unavailable">This device needs Google Play services to play together. Ask a grown-up to install or update them, then try again. You can still play on this device. If Google Play services are switched off, turn them on in Android Settings → Apps → Google Play services.</string>
     <string name="mp_connection_permissions">Allow access to nearby devices to find games.</string>
     <string name="mp_connection_failed">Couldn’t connect. Check Bluetooth and Wi-Fi.</string>

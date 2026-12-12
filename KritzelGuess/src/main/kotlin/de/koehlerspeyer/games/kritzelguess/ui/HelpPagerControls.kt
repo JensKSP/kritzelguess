@@ -14,9 +14,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -98,8 +100,12 @@ private fun PageDots(pager: PagerState, modifier: Modifier) {
         repeat(pager.pageCount) { page ->
             val isCurrent = pager.currentPage == page
             val description = stringResource(R.string.help_step_position, page + 1, pager.pageCount)
+            // Each dot shares the width left between Previous and Next, up to its full 40 dp target.
             Box(
-                Modifier.size(40.dp)
+                Modifier.weight(1f, fill = false)
+                    .widthIn(max = 40.dp)
+                    .fillMaxWidth()
+                    .height(40.dp)
                     .clickable { scope.launch { pager.animateScrollToPage(page) } }
                     .semantics {
                         contentDescription = description

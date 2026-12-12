@@ -55,7 +55,9 @@ See LICENSE in the project root for the full license text.
     <string name="undo">元に戻す</string>
     <string name="clear">消す</string>
     <string name="skip">スキップ</string>
-    <string name="model_guessed">モデルの予想は…</string>
+    <string name="wrong_guess_title">Hoppala! 予想は…</string>
+    <string name="dialog_leave_kicker">もう Pfiat di？</string>
+    <string name="local_winner_cheer">Sauber、%1$s！</string>
     <string name="ready_title">準備はいい？</string>
     <string name="start_hint">準備できたらスタートを押してね。</string>
     <string name="start_round">スタート</string>
@@ -79,6 +81,7 @@ See LICENSE in the project root for the full license text.
     <string name="auto_advance_countdown">%1$d秒後に次のラウンド</string>
     <string name="cancel_auto_advance">ここにとどまる</string>
     <string name="recognized_note">いい絵だね。次のお題へ！</string>
+    <string name="recognized_stamp">Sauber！</string>
     <string name="demo_result_note">デモ結果・認識はシミュレーションです。</string>
     <string name="zero_note">このラウンドは0点です。</string>
     <string name="expected_doodle_caption">こんな描き方もあるよ</string>

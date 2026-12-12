@@ -17,6 +17,7 @@ import kotlinx.coroutines.launch
 /** Keeps host advertising stable while connected, and searches only when necessary. */
 @SuppressLint("MissingPermission")
 internal class NearbySessionRadio(private val owner: NearbyMultiplayerSession) {
+    private val radioCheck = NearbyRadioCheck()
     private var isAdvertising = false
     private var isDiscovering = false
     var generation = 0
@@ -28,7 +29,7 @@ internal class NearbySessionRadio(private val owner: NearbyMultiplayerSession) {
     private val discovery =
         object : EndpointDiscoveryCallback() {
             override fun onEndpointFound(endpointId: String, info: DiscoveredEndpointInfo) {
-                owner.scope.launch { found(endpointId, info) }
+                owner.scope.launch { if (isDiscovering) found(endpointId, info) }
             }
 
             override fun onEndpointLost(endpointId: String) {
@@ -45,11 +46,33 @@ internal class NearbySessionRadio(private val owner: NearbyMultiplayerSession) {
         val isPaused = !owner.isForeground && value.role == LobbyRole.ALONE
         if (isInactive || isPaused) return
         if (!NearbyPermissions.granted(owner.context)) {
-            owner.notice(R.string.mp_connection_permissions)
+            if (value.radioIssue == null) owner.notice(R.string.mp_connection_permissions)
             return
         }
-        advertise()
-        discover()
+        // Keep established sessions and their reconnection window independent of lobby setup.
+        if (value.role != LobbyRole.ALONE || isLobbyReady()) {
+            advertise()
+            discover()
+        }
+    }
+
+    private fun isLobbyReady(): Boolean {
+        val previous = owner.state.value.radioIssue
+        val issue =
+            radioCheck.update(
+                previous = previous,
+                observed = NearbyRadioIssue.check(owner.context),
+                nowMs = owner.now(),
+            )
+        if (issue != previous) {
+            if (issue != null) {
+                if (isAdvertising || isDiscovering) stop()
+                owner.handshake.cancelNewAdmissions()
+                owner.found.clear()
+            }
+            owner.publishState(owner.state.value.copy(radioIssue = issue, lobbies = emptyList()))
+        }
+        return issue == null
     }
 
     fun stopDiscovery() {
@@ -64,6 +87,7 @@ internal class NearbySessionRadio(private val owner: NearbyMultiplayerSession) {
 
     fun stop() {
         generation++
+        radioCheck.reset()
         stopDiscovery()
         stopAdvertising()
     }

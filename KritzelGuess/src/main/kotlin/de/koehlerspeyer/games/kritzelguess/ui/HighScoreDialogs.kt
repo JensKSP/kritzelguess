@@ -62,20 +62,22 @@ internal fun HighScoresDialog(
                 icon = { DialogIcon(Icons.Rounded.EmojiEvents) },
                 buttons = { DialogCloseButton(stringResource(R.string.close), onClose) },
                 maxWidth = if (twoColumns) 800.dp else 420.dp,
-                isScrollable = false,
             ),
     ) {
         if (legacyEntries.isNotEmpty()) {
             ScoreTableSelector(isShowLegacy) { isShowLegacy = it }
         }
         Text(displayedExplanation, style = MaterialTheme.typography.bodySmall)
+        // The whole body scrolls as one, so the selector and explanation never squeeze the scores out of a short
+        // window.
         if (twoColumns && displayedEntries.isNotEmpty()) {
-            WideHighScoreList(displayedEntries, Modifier.fillMaxWidth().weight(1f, fill = false))
+            WideHighScoreList(displayedEntries, Modifier.fillMaxWidth())
         } else {
             HighScoreList(
-                displayedEntries,
+                entries = displayedEntries,
                 compact = false,
-                modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
+                modifier = Modifier.fillMaxWidth(),
+                isScrolling = false,
             )
         }
     }
@@ -94,6 +96,7 @@ private fun WideHighScoreList(entries: List<HighScoreEntry>, modifier: Modifier)
                 compact = false,
                 firstRank = column * half + 1,
                 modifier = Modifier.weight(1f),
+                isScrolling = false,
             )
         }
     }
@@ -105,9 +108,10 @@ internal fun HighScoreList(
     compact: Boolean,
     modifier: Modifier = Modifier,
     firstRank: Int = 1,
+    isScrolling: Boolean = true,
 ) {
     Column(
-        modifier.verticalScroll(rememberScrollState()),
+        modifier.then(if (isScrolling) Modifier.verticalScroll(rememberScrollState()) else Modifier),
         // Ten entries with details fit a phone dialog without scrolling; the scroll is a fallback.
         verticalArrangement = Arrangement.spacedBy(if (compact) 5.dp else 7.dp),
     ) {

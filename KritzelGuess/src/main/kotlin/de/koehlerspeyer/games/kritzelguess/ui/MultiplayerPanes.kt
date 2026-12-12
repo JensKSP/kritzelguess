@@ -5,6 +5,7 @@
  */
 package de.koehlerspeyer.games.kritzelguess.ui
 
+import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -47,6 +48,7 @@ import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerUiState
 import de.koehlerspeyer.games.kritzelguess.multiplayer.LobbyRole
 import de.koehlerspeyer.games.kritzelguess.multiplayer.MultiplayerLobbyState
 import de.koehlerspeyer.games.kritzelguess.multiplayer.NearbyLimits
+import de.koehlerspeyer.games.kritzelguess.multiplayer.NearbyRadioIssue
 import de.koehlerspeyer.games.kritzelguess.multiplayer.PlayerSymbol
 
 /**
@@ -209,6 +211,36 @@ internal fun MultiplayerPermissionPane(onRequest: () -> Unit, onSettings: () -> 
         ) {
             Icon(Icons.Rounded.Settings, contentDescription = null, modifier = Modifier.size(18.dp))
             Text(stringResource(R.string.mp_open_settings), Modifier.padding(start = 8.dp))
+        }
+        MultiplayerConnectionHelp()
+        LeaveTextButton(onLeave)
+    }
+}
+
+@Composable
+internal fun MultiplayerRadioPane(issue: NearbyRadioIssue, onSettings: (String) -> Unit, onLeave: () -> Unit) {
+    val message =
+        when (issue) {
+            NearbyRadioIssue.BLUETOOTH_OFF -> R.string.mp_bluetooth_off
+            NearbyRadioIssue.WIFI_OFF -> R.string.mp_wifi_off
+            NearbyRadioIssue.BOTH_OFF -> R.string.mp_radios_off
+            NearbyRadioIssue.UNAVAILABLE -> R.string.mp_radios_unavailable
+        }
+    MultiplayerMessagePane(
+        icon = Icons.Rounded.LinkOff,
+        title = stringResource(R.string.mp_play_together),
+        body = stringResource(message),
+    ) {
+        val button = Modifier.fillMaxWidth().heightIn(min = 56.dp)
+        if (issue == NearbyRadioIssue.BLUETOOTH_OFF || issue == NearbyRadioIssue.BOTH_OFF) {
+            Button(onClick = { onSettings(Settings.ACTION_BLUETOOTH_SETTINGS) }, modifier = button) {
+                Text(stringResource(R.string.mp_bluetooth_settings))
+            }
+        }
+        if (issue == NearbyRadioIssue.WIFI_OFF || issue == NearbyRadioIssue.BOTH_OFF) {
+            Button(onClick = { onSettings(Settings.ACTION_WIFI_SETTINGS) }, modifier = button) {
+                Text(stringResource(R.string.mp_wifi_settings))
+            }
         }
         MultiplayerConnectionHelp()
         LeaveTextButton(onLeave)

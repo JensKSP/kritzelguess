@@ -14,6 +14,7 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -36,8 +37,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -45,7 +48,9 @@ import androidx.compose.ui.unit.dp
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.GamePhase
 import de.koehlerspeyer.games.kritzelguess.game.GameState
+import de.koehlerspeyer.games.kritzelguess.ui.theme.Geranienrot
 import de.koehlerspeyer.games.kritzelguess.ui.theme.Ink
+import de.koehlerspeyer.games.kritzelguess.ui.theme.Lodengruen
 import de.koehlerspeyer.games.kritzelguess.ui.theme.Paper
 import de.koehlerspeyer.games.kritzelguess.ui.theme.Senf
 import kotlinx.coroutines.delay
@@ -90,12 +95,12 @@ internal fun WrongGuessFlash(isVisible: Boolean, label: String, modifier: Modifi
         exit =
             fadeOut(tween(BANNER_FADE_MS)) + slideOutVertically(tween(BANNER_FADE_MS)) { -it / BANNER_SLIDE_DIVISOR },
     ) {
-        // A mustard speech sticker; its hard shadow stays inside the banner's slot on the canvas.
+        // A geranium-red speech sticker: Hoppala, wrong guess. Its hard shadow stays inside the banner's slot.
         Surface(
             modifier = Modifier.fillMaxWidth().comicShadow(BannerShape, Ink, 4.dp).testTag("wrong_guess_overlay"),
             shape = BannerShape,
-            color = Senf,
-            contentColor = Ink,
+            color = Geranienrot,
+            contentColor = Color.White,
             border = BorderStroke(2.dp, Ink),
         ) {
             Row(
@@ -105,7 +110,11 @@ internal fun WrongGuessFlash(isVisible: Boolean, label: String, modifier: Modifi
             ) {
                 GuesserAvatar(size = 44.dp)
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.model_guessed), style = MaterialTheme.typography.labelMedium)
+                    Text(
+                        stringResource(R.string.wrong_guess_title),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                    )
                     Text(
                         text = label,
                         modifier = Modifier.testTag("wrong_guess_label"),
@@ -167,3 +176,34 @@ internal fun PromptFlash(isVisible: Boolean, target: String, modifier: Modifier 
 }
 
 @Composable private fun humanizePrompt(label: String): String = doodleName(label)
+
+/**
+ * A loden-green "Sauber!" rubber stamp pressed onto a recognized drawing, the way a teacher stamps a good page. It is
+ * decoration: the result card below says the same in words for screen readers.
+ */
+@Composable
+internal fun SauberStamp(isVisible: Boolean, modifier: Modifier = Modifier) {
+    AnimatedVisibility(
+        visible = isVisible,
+        modifier = modifier,
+        enter = scaleIn(tween(durationMillis = 220), initialScale = 1.6f) + fadeIn(),
+        exit = fadeOut(),
+    ) {
+        Text(
+            text = stringResource(R.string.recognized_stamp),
+            modifier =
+                Modifier.rotate(STAMP_TILT_DEGREES)
+                    .background(Paper.copy(alpha = STAMP_PAPER_ALPHA), StampShape)
+                    .border(BorderStroke(3.dp, Lodengruen), StampShape)
+                    .padding(horizontal = 16.dp, vertical = 6.dp)
+                    .clearAndSetSemantics {},
+            color = Lodengruen,
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Black,
+        )
+    }
+}
+
+private const val STAMP_TILT_DEGREES = -12f
+private const val STAMP_PAPER_ALPHA = .85f
+private val StampShape = RoundedCornerShape(12.dp)
