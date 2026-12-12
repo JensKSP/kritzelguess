@@ -24,8 +24,10 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.then
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.intl.LocaleList
@@ -46,6 +48,8 @@ import de.koehlerspeyer.games.kritzelguess.game.StatsOutcome
 import de.koehlerspeyer.games.kritzelguess.game.record
 import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
 import de.koehlerspeyer.games.kritzelguess.multiplayer.PlayerSymbol
+import de.koehlerspeyer.games.kritzelguess.openProfileTab
+import de.koehlerspeyer.games.kritzelguess.tapDialogButton
 import de.koehlerspeyer.games.kritzelguess.ui.theme.KritzelGuessTheme
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -94,7 +98,7 @@ class ProfileLayoutTest {
                     shown = case
                     compose.waitForIdle()
                     ProfileTab.entries.flatMap { tab ->
-                        compose.onNodeWithTag("profile_tab_${tab.name.lowercase()}").performClick()
+                        compose.openProfileTab(tab.name.lowercase())
                         compose.waitForIdle()
                         problems(case, tab)
                     }
@@ -111,18 +115,23 @@ class ProfileLayoutTest {
                     tagStartsWith("badge_") or
                         tagStartsWith("stat_") or
                         hasTestTag("stats_times") or
+                        hasTestTag("stats_filter_summary") or
                         tagStartsWith("collection_") or
                         tagStartsWith("profile_tab_"),
                     useUnmergedTree = true,
                 )
                 .fetchSemanticsNodes()
-        val outside = cards.mapNotNull { card ->
-            val bounds = card.layoutBounds()
-            "$where: ${card.tag} leaves the page"
-                .takeIf {
-                    bounds.left < page.left - TOLERANCE || bounds.right > page.right + TOLERANCE
+        // Tabs may scroll sideways when very large text leaves a name no room.
+        val outside =
+            cards
+                .filterNot { it.tag.startsWith("profile_tab_") }
+                .mapNotNull { card ->
+                    val bounds = card.layoutBounds()
+                    "$where: ${card.tag} leaves the page"
+                        .takeIf {
+                            bounds.left < page.left - TOLERANCE || bounds.right > page.right + TOLERANCE
+                        }
                 }
-        }
         val spilled = cards.flatMap { card ->
             val bounds = card.layoutBounds()
             card.descendants().mapNotNull { child ->
@@ -134,7 +143,7 @@ class ProfileLayoutTest {
             val isTab = card.tag.startsWith("profile_tab_")
             card
                 .textLayouts()
-                .filter { it.breaksInsideWord() || isTab && it.hasVisualOverflow }
+                .filter { it.breaksInsideWord() || isTab && it.isCut() }
                 .map { "$where: ${card.tag} breaks or cuts ${it.text}" }
         }
         val besides =
@@ -147,7 +156,16 @@ class ProfileLayoutTest {
             }
         val overflow = scrollRange()
         val scrolls = listOfNotNull("$where scrolls by $overflow px".takeIf { case.size.isFitting && overflow > 0f })
-        // Without these the checks above would pass on a tab that never showed its pins, statistics or collection.
+        return missing(case, tab).map { "$where: $it is missing" } +
+            outside +
+            spilled.distinct() +
+            broken +
+            besides +
+            scrolls
+    }
+
+    // Without these the checks above would pass on a tab that never showed its pins, statistics or collection.
+    private fun missing(case: ProfileCase, tab: ProfileTab): List<String> {
         val expected =
             when (tab) {
                 ProfileTab.BADGES ->
@@ -156,10 +174,9 @@ class ProfileLayoutTest {
                 ProfileTab.STATISTICS ->
                     if (case.stats == STATS) listOf("stat_games", "stats_times") else listOf("stats_empty")
             }
-        val missing = expected.filterNot { tag ->
+        return expected.filterNot { tag ->
             compose.onAllNodes(hasTestTag(tag), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
         }
-        return missing.map { "$where: $it is missing" } + outside + spilled.distinct() + broken + besides + scrolls
     }
 
     private fun scrollRange(): Float {
@@ -167,6 +184,55 @@ class ProfileLayoutTest {
         return compose.onAllNodes(SemanticsMatcher.keyIsDefined(axis)).fetchSemanticsNodes().maxOfOrNull {
             it.config[axis].maxValue()
         } ?: 0f
+    }
+
+    // The longest choices in every filter: their summary beside the chip stays whole, also at 200 % text.
+    @Test
+    fun filterSummaryFits() {
+        compose.setContent {
+            shown?.let { case ->
+                DeviceConfigurationOverride(
+                    DeviceConfigurationOverride.ForcedSize(case.size.viewport) then
+                        DeviceConfigurationOverride.FontScale(case.size.fontScale) then
+                        DeviceConfigurationOverride.Locales(LocaleList(case.locale)),
+                ) {
+                    KritzelGuessTheme {
+                        key(case) {
+                            ProfileScreen(profile = PROFILE, stats = case.stats, onSave = { false }, onBack = {})
+                        }
+                    }
+                }
+            }
+        }
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val locales = context.resources.getStringArray(R.array.supported_language_tags)
+        val problems =
+            locales
+                .flatMap { locale ->
+                    listOf(PageSize.GALAXY_S25, PageSize.S25_LARGE_TEXT).map {
+                        ProfileCase(locale = locale, size = it, stats = STATS)
+                    }
+                }
+                .flatMap { case ->
+                    shown = case
+                    compose.waitForIdle()
+                    compose.openProfileTab("statistics")
+                    compose.onNodeWithTag("stats_filters").performClick()
+                    listOf("stats_mode_multiplayer", "stats_format_points_challenge", "stats_difficulty_medium")
+                        .forEach {
+                            compose.onNodeWithTag(it).performScrollTo().performClick()
+                        }
+                    compose.tapDialogButton(hasTestTag("stats_filters_close"))
+                    compose.waitForIdle()
+                    problems(case, ProfileTab.STATISTICS) +
+                        listOfNotNull(
+                            "$case: the filter summary is missing"
+                                .takeIf {
+                                    compose.onAllNodesWithTag("stats_filter_summary").fetchSemanticsNodes().isEmpty()
+                                },
+                        )
+                }
+        assertTrue(problems.joinToString(separator = "\n", prefix = "\n"), problems.isEmpty())
     }
 
     @Test
@@ -177,7 +243,7 @@ class ProfileLayoutTest {
                 KritzelGuessTheme { ProfileScreen(profile = PROFILE, stats = STATS, onSave = { false }, onBack = {}) }
             }
         }
-        compose.onNodeWithTag("profile_tab_statistics").performClick()
+        compose.openProfileTab("statistics")
         compose.onNodeWithTag("stat_games").assertIsDisplayed()
         size = PageSize.TABLET_LANDSCAPE.viewport
         compose.onNodeWithTag("stat_games").assertIsDisplayed()
@@ -209,12 +275,25 @@ class ProfileLayoutTest {
                 )
                 .record(game(key = "streak", mode = PlayMode.SOLO, format = GameFormat.ALL_YOU_CAN_DRAW, rank = null))
 
-        // Recognized at once, recognized late, out of time and skipped, so every way a round ends is counted.
+        // Recognized at once and late on all three difficulties, out of time and skipped, so every way a round ends
+        // is counted and the times table has a column per difficulty.
         fun game(key: String, mode: PlayMode, format: GameFormat, rank: Int?): PlayedGame {
             val rounds =
                 listOf(
                     round(id = "apple", outcome = StatsOutcome.RECOGNIZED, elapsedMs = 3_000),
                     round(id = "tree", outcome = StatsOutcome.RECOGNIZED, elapsedMs = 17_000),
+                    round(
+                        id = "violin",
+                        outcome = StatsOutcome.RECOGNIZED,
+                        elapsedMs = 9_000,
+                        difficulty = DrawingDifficulty.MEDIUM,
+                    ),
+                    round(
+                        id = "submarine",
+                        outcome = StatsOutcome.RECOGNIZED,
+                        elapsedMs = 12_500,
+                        difficulty = DrawingDifficulty.HARD,
+                    ),
                     round(id = "cat", outcome = StatsOutcome.TIMED_OUT, elapsedMs = LIMIT_MS),
                     round(id = "sun", outcome = StatsOutcome.SKIPPED, elapsedMs = 2_000),
                 )
@@ -222,7 +301,7 @@ class ProfileLayoutTest {
                 key = key,
                 mode = mode,
                 format = format,
-                gameMode = GameMode.EASY,
+                gameMode = GameMode.INCREASING,
                 rounds = rounds,
                 isFinished = true,
                 score = 1_234,
@@ -231,13 +310,18 @@ class ProfileLayoutTest {
             )
         }
 
-        fun round(id: String, outcome: StatsOutcome, elapsedMs: Long) =
+        fun round(
+            id: String,
+            outcome: StatsOutcome,
+            elapsedMs: Long,
+            difficulty: DrawingDifficulty = DrawingDifficulty.EASY,
+        ) =
             PlayedRound(
                 targetId = id,
-                difficulty = DrawingDifficulty.EASY,
+                difficulty = difficulty,
                 outcome = outcome,
                 elapsedMs = elapsedMs,
-                timeLimitMs = LIMIT_MS,
+                timeLimitMs = difficulty.defaultRoundDurationMs,
             )
     }
 }
@@ -253,14 +337,22 @@ private fun SemanticsNode.layoutBounds(): Rect {
 
 private fun SemanticsNode.descendants(): List<Rect> = children.flatMap { listOf(it.layoutBounds()) + it.descendants() }
 
-private fun SemanticsNode.textLayouts(): List<TextLayoutResult> = children.flatMap { child ->
+private fun SemanticsNode.textLayouts(): List<TextLayoutResult> {
     val layouts = mutableListOf<TextLayoutResult>()
-    child.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts)
-    layouts + child.textLayouts()
+    config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts)
+    return layouts + children.flatMap { it.textLayouts() }
 }
 
 private val TextLayoutResult.text: String
     get() = layoutInput.text.text
+
+// Line widths, not the paragraph's: a tab in a scrolling row is laid out without a width limit. A pixel absorbs
+// rounding.
+private const val LINE_TOLERANCE = 1f
+
+private fun TextLayoutResult.isCut(): Boolean =
+    multiParagraph.didExceedMaxLines ||
+        (0 until lineCount).any { line -> getLineRight(line) - getLineLeft(line) > size.width + LINE_TOLERANCE }
 
 // Chinese, Japanese and Korean text may wrap between any two characters; other scripts only between words.
 private fun TextLayoutResult.breaksInsideWord(): Boolean =
@@ -291,6 +383,7 @@ private data class ProfileCase(val locale: String, val size: PageSize, val stats
 private enum class PageSize(val viewport: DpSize, val fontScale: Float = 1f, val isFitting: Boolean = true) {
     SMALL_PHONE(DpSize(width = 320.dp, height = 640.dp), isFitting = false),
     GALAXY_S25(DpSize(width = 360.dp, height = 697.dp)),
+    S25_LARGE_TEXT(DpSize(width = 360.dp, height = 697.dp), fontScale = 2f, isFitting = false),
     TABLET_PORTRAIT(DpSize(width = 800.dp, height = 1232.dp)),
     TABLET_LANDSCAPE(DpSize(width = 1280.dp, height = 752.dp)),
 

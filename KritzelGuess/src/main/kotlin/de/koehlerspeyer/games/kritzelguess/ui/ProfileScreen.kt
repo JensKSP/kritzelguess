@@ -25,6 +25,7 @@ import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
@@ -165,21 +166,40 @@ private fun ProfileTopBar(
 
 @Composable
 private fun ProfileTabs(selected: ProfileTab, onSelect: (ProfileTab) -> Unit) {
+    val labels = ProfileTab.entries.map { stringResource(it.label) }
+    val style = MaterialTheme.typography.titleSmall
+    val smallestWord = widestWord(labels, style.copy(fontSize = TAB_LABEL_MIN_SIZE))
     // Measured outside the row: a tab measures its name's intrinsic size, which a BoxWithConstraints cannot give.
     BoxWithConstraints {
-        val labelWidth = maxWidth / ProfileTab.entries.size - TAB_TEXT_PADDING * 2
-        PrimaryTabRow(
-            selectedTabIndex = selected.ordinal,
-            containerColor = MaterialTheme.colorScheme.background,
-        ) {
+        val labelWidth = maxWidth / labels.size - TAB_TEXT_PADDING * 2
+        // Very large text can leave a word no room even at the smallest size; then the tabs scroll sideways instead.
+        val isScrolling = smallestWord > labelWidth
+        val tabs: @Composable () -> Unit = {
             ProfileTab.entries.forEach { tab ->
                 Tab(
                     selected = tab == selected,
                     onClick = { onSelect(tab) },
                     modifier = Modifier.testTag("profile_tab_${tab.name.lowercase()}"),
-                    text = { TabLabel(label = stringResource(tab.label), width = labelWidth) },
+                    text = {
+                        val label = labels[tab.ordinal]
+                        if (isScrolling) Text(label, style = style, maxLines = 1) else TabLabel(label, labelWidth)
+                    },
                 )
             }
+        }
+        if (isScrolling) {
+            PrimaryScrollableTabRow(
+                selectedTabIndex = selected.ordinal,
+                containerColor = MaterialTheme.colorScheme.background,
+                edgePadding = 0.dp,
+                tabs = tabs,
+            )
+        } else {
+            PrimaryTabRow(
+                selectedTabIndex = selected.ordinal,
+                containerColor = MaterialTheme.colorScheme.background,
+                tabs = tabs,
+            )
         }
     }
 }

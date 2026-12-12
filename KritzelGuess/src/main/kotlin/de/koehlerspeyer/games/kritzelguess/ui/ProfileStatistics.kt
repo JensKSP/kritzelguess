@@ -122,7 +122,11 @@ private fun FilterBar(filter: StatsFilter, onOpen: () -> Unit) {
             )
             .map { stringResource(it) }
     val isActive = choices.isNotEmpty()
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    // The choices move below the chip when they do not fit beside it.
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
         AssistChip(
             onClick = onOpen,
             label = { Text(stringResource(R.string.stats_filters)) },
@@ -138,7 +142,7 @@ private fun FilterBar(filter: StatsFilter, onOpen: () -> Unit) {
         if (isActive) {
             Text(
                 text = choices.joinToString(separator = " · "),
-                modifier = Modifier.weight(1f).testTag("stats_filter_summary"),
+                modifier = Modifier.testTag("stats_filter_summary"),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -152,7 +156,16 @@ private fun FilterDialog(filter: StatsFilter, onFilter: (StatsFilter) -> Unit, o
     DoodleDialog(
         title = stringResource(R.string.stats_filters),
         onDismiss = onDismiss,
-        parts = DialogParts(buttons = { DialogCloseButton(stringResource(R.string.close), onDismiss) }),
+        parts =
+            DialogParts(
+                buttons = {
+                    DialogCloseButton(
+                        stringResource(R.string.close),
+                        onDismiss,
+                        Modifier.testTag("stats_filters_close"),
+                    )
+                },
+            ),
     ) {
         FilterChips(
             label = R.string.stats_players,
@@ -297,14 +310,20 @@ private fun StatsSummary.missTiles(): List<StatTile> =
 private fun StatGrid(tiles: List<StatTile>, columns: Int, summary: StatsSummary) {
     val labels = (summary.tiles(StatsFilter()) + summary.missTiles()).map { stringResource(it.label) }
     val words = widestWord(labels, MaterialTheme.typography.bodySmall)
-    val minCellWidth = textCellWidth(fixed = STAT_VALUE_WIDTH, text = STAT_TEXT_WIDTH, words = words)
+    // Room for a long value at its real size, so large text never squeezes the label beside it.
+    val formats = rememberStatFormats()
+    val values = listOf(formats.count(COUNT_SAMPLE), formats.share(1.0), formats.decimal(DECIMAL_SAMPLE))
+    val valueWidth = widestLine(values, MaterialTheme.typography.titleMedium) + STAT_GAP
+    val minCellWidth = textCellWidth(fixed = valueWidth, text = STAT_TEXT_WIDTH, words = words)
     EvenGrid(items = tiles, columns = columns, minCellWidth = minCellWidth) { tile, cellModifier ->
         StatLine(tile, cellModifier)
     }
 }
 
-// Room for a value such as "1,234" and the gap, beside room for a few words of a label.
-private val STAT_VALUE_WIDTH = 56.dp
+// Room for a few words of a label beside its value, such as "1,234", "100 %" or "12.5".
+private const val COUNT_SAMPLE = 9_999
+private const val DECIMAL_SAMPLE = 99.9
+private val STAT_GAP = 8.dp
 private val STAT_TEXT_WIDTH = 72.dp
 
 @Composable
@@ -319,7 +338,7 @@ private fun StatLine(tile: StatTile, modifier: Modifier) {
         }
     Row(
         modifier.semantics(mergeDescendants = true) {}.testTag("stat_${tile.tag}"),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(STAT_GAP),
     ) {
         Text(
             text = value,

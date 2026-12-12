@@ -15,7 +15,6 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToIndex
@@ -118,11 +117,11 @@ class ProfilePageTest {
     @Test
     fun statisticsFollowTheFilters() {
         compose.onNodeWithTag("profile_button").performScrollTo().performClick()
-        compose.onNodeWithTag("profile_tab_statistics").performClick()
-        compose.onNodeWithTag("stat_games").assertIsDisplayed().assertTextContains("1")
+        compose.openProfileTab("statistics")
+        compose.onNodeWithTag("stat_games").performScrollTo().assertTextContains("1")
         compose.onNodeWithTag("stat_rounds").assertTextContains("2")
-        compose.onNodeWithTag("stat_timed_out").assertIsDisplayed().assertTextContains("1")
-        compose.onNodeWithTag("stats_times").assertIsDisplayed()
+        compose.onNodeWithTag("stat_timed_out").performScrollTo().assertTextContains("1")
+        compose.onNodeWithTag("stats_times").performScrollTo()
         compose.onNodeWithTag("stat_wins").assertExists()
         chooseFilter(filter = "stats_mode", choice = "solo")
         compose.onNodeWithTag("stats_filter_summary").assertTextContains(text(R.string.stats_solo))
@@ -138,17 +137,17 @@ class ProfilePageTest {
 
     // The filters wait in a dialog behind one chip; a choice applies at once.
     private fun chooseFilter(filter: String, choice: String) {
-        compose.onNodeWithTag("stats_filters").performClick()
+        compose.onNodeWithTag("stats_filters").performScrollTo().performClick()
         compose.onNodeWithTag("${filter}_$choice").performScrollTo().performClick()
-        compose.onNodeWithText(text(R.string.close)).performClick()
+        compose.tapDialogButton(hasTestTag("stats_filters_close"))
         compose.waitForIdle()
     }
 
     // Opens a badge's details from its pin, checks the texts and closes them again.
     private fun showBadge(badge: String, vararg texts: String) {
-        compose.onNodeWithTag("badge_$badge").assertIsDisplayed().performClick()
-        texts.forEach { compose.onNode(hasText(it) and isDialogText()).assertIsDisplayed() }
-        compose.onNodeWithText(text(R.string.close)).performClick()
+        compose.onNodeWithTag("badge_$badge").performScrollTo().performClick()
+        texts.forEach { compose.onNode(hasText(it) and isDialogText()).assertExists() }
+        compose.tapDialogButton(hasText(text(R.string.close)))
         compose.onNodeWithTag("badge_detail").assertDoesNotExist()
     }
 
@@ -158,12 +157,12 @@ class ProfilePageTest {
     fun collectionShowsOnlyDrawings() {
         val names = DoodleNames(compose.activity)
         compose.onNodeWithTag("profile_button").performScrollTo().performClick()
-        compose.onNodeWithTag("profile_tab_drawings").performClick()
+        compose.openProfileTab("drawings")
         compose
             .onNodeWithTag("collection_easy")
-            .assertIsDisplayed()
+            .performScrollTo()
             .assertTextContains(text(R.string.badge_progress, 1, 150))
-        compose.onNodeWithTag("drawings_button").assertIsDisplayed().performClick()
+        compose.onNodeWithTag("drawings_button").performScrollTo().performClick()
         compose.waitUntil(LOAD_TIMEOUT_MS) { exists("drawing_apple") }
         compose
             .onNodeWithTag("drawing_apple")
@@ -186,8 +185,8 @@ class ProfilePageTest {
     fun collectionKeepsScrollPosition() {
         val easy = catalog(DrawingDifficulty.EASY)
         compose.onNodeWithTag("profile_button").performScrollTo().performClick()
-        compose.onNodeWithTag("profile_tab_drawings").performClick()
-        compose.onNodeWithTag("drawings_button").performClick()
+        compose.openProfileTab("drawings")
+        compose.onNodeWithTag("drawings_button").performScrollTo().performClick()
         compose.waitUntil(LOAD_TIMEOUT_MS) { exists("drawing_${easy.first()}") }
         // The filters are the grid's first item.
         compose.onNodeWithTag("collection_grid").performScrollToIndex(SCROLLED_TILE + 1)

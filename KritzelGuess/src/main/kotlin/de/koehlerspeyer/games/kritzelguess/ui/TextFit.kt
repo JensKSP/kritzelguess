@@ -34,6 +34,20 @@ internal fun widestWord(texts: List<String>, style: TextStyle): Dp {
     }
 }
 
+/** The width of each of [texts] on one line, set in [style]. */
+@Composable
+internal fun lineWidths(texts: List<String>, style: TextStyle): List<Dp> {
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    return remember(texts, style, density, measurer) {
+        texts.map { with(density) { measurer.measure(text = it, style = style, softWrap = false).size.width.toDp() } }
+    }
+}
+
+/** The width of the widest of [texts] on one line, set in [style]. */
+@Composable
+internal fun widestLine(texts: List<String>, style: TextStyle): Dp = lineWidths(texts, style).maxOrNull() ?: 0.dp
+
 /**
  * The narrowest card whose text still reads well: [fixed] for pictures, padding and gaps, beside text [text] wide at
  * the default font size, and never narrower than [words], the widest word it shows. One dp absorbs pixel rounding.

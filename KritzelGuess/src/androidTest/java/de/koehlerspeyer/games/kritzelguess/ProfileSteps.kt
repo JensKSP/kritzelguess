@@ -53,3 +53,12 @@ internal fun ComposeTestRule.tapDialogButton(matcher: SemanticsMatcher) {
 internal fun ComposeTestRule.tapPageBack() = tapDialogButton(hasTestTag("page_back"))
 
 private const val PROFILE_READY_MS = 120_000L
+
+/** Opens a tab of the profile page. Very large text moves the tabs into a row that scrolls sideways. */
+internal fun ComposeTestRule.openProfileTab(name: String) {
+    val tag = "profile_tab_$name"
+    val isScrolling =
+        onAllNodes(hasTestTag(tag) and hasAnyAncestor(hasScrollAction())).fetchSemanticsNodes().isNotEmpty()
+    if (isScrolling) onNodeWithTag(tag).performScrollTo()
+    onNodeWithTag(tag).performClick()
+}
