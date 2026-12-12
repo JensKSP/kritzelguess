@@ -4,7 +4,7 @@
     <string name="mp_local_hint">À proximité · sans internet ni compte</string>
     <string name="mp_lobby_of">Salon : %1$s</string>
     <string name="mp_nickname">Ton nom</string>
-    <string name="mp_you">Toi</string>
+    <string name="mp_profile_on_home">Tu peux changer ton nom et ton symbole sur l’écran d’accueil.</string>
     <string name="mp_you_name">%1$s (toi)</string>
     <string name="mp_nearby_lobbies">Salons à proximité</string>
     <string name="mp_searching">Recherche…</string>
@@ -100,8 +100,6 @@
     <string name="mp_notice_join_title">Impossible de rejoindre</string>
     <string name="mp_notice_connection_title">Problème de connexion</string>
     <string name="mp_symbol_title">Ton symbole</string>
-    <string name="mp_symbol_change">Changer de symbole</string>
-    <string name="mp_symbol_taken">%1$s, déjà pris par %2$s</string>
     <string name="mp_symbol_hat">Chapeau traditionnel</string>
     <string name="mp_symbol_tree">Arbre</string>
     <string name="mp_symbol_pretzel">Bretzel</string>

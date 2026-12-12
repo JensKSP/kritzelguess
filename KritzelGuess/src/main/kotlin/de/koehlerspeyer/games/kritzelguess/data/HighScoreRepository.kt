@@ -15,6 +15,7 @@ import de.koehlerspeyer.games.kritzelguess.game.GameState
 import de.koehlerspeyer.games.kritzelguess.game.RoundOutcome
 import de.koehlerspeyer.games.kritzelguess.game.RoundResult
 import de.koehlerspeyer.games.kritzelguess.game.ScoreCalculator
+import de.koehlerspeyer.games.kritzelguess.game.limitPlayerName
 import de.koehlerspeyer.games.kritzelguess.game.resultsForPlayer
 import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
 
@@ -22,7 +23,6 @@ internal data class HighScoreEntry(val name: String, val score: Int, val details
 
 internal object HighScoreTable {
     const val MAX_ENTRIES = 10
-    const val MAX_NAME_LENGTH = 16
     private const val STREAK_NAME_SHIFT = 3
 
     // Keep the original table solely to recognize an untouched installation.
@@ -124,7 +124,7 @@ internal object HighScoreTable {
     }
 
     fun insert(entries: List<HighScoreEntry>, name: String, score: Int, details: String = ""): List<HighScoreEntry> {
-        val cleanName = name.trim().take(MAX_NAME_LENGTH)
+        val cleanName = limitPlayerName(name.trim()).trimEnd()
         if (cleanName.isEmpty() || score < 0) return entries.sortedByDescending { it.score }.take(MAX_ENTRIES)
         return (entries + HighScoreEntry(cleanName, score, details)).sortedByDescending { it.score }.take(MAX_ENTRIES)
     }
