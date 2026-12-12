@@ -15,8 +15,7 @@ import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
 import de.koehlerspeyer.games.kritzelguess.game.MonotonicClock
 import de.koehlerspeyer.games.kritzelguess.ml.ClassifierFactory
 
-internal class AppContainer(context: Context) {
-    val config = GameConfig(sampleIntervalMs = 500)
+internal class AppContainer(context: Context, val config: GameConfig = GameConfig(sampleIntervalMs = 500)) {
     private val engine = ClassifierFactory(context.assets)
     val viewModelFactory =
         object : ViewModelProvider.Factory {

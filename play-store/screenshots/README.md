@@ -114,6 +114,39 @@ license. See the [third-party notices](../../THIRD_PARTY_NOTICES.md) for all cre
 
 ## Drawing pace and future video captures
 
+The separate PlayDeveloper workflow in `tools/media/` owns new artwork, shot
+selection, review and exports. The historical captures above keep their original
+provenance. For new recordings use the sibling checkout and run its
+`python3 tools/media/make.py capture RUN --serial EMULATOR` command.
+
+The isolated `.media.qa` instrumentation accepts `mediaTarget` and reads
+`files/media.json` in the QA app's private directory. Version 1 contains a
+matching `target` and `strokes`, each an array of `[x, y, elapsedMs]` positions
+in a 0–1024 square. Times increase across all strokes, including at least 40 ms
+between a lift and the next touch. The test selects the target's actual difficulty
+and uses the game configuration's allowlist for prompt selection. The complete
+classifier, sampling, clock and scoring remain active. Only the test APK reads
+the trace or the host's optional video cues.
+
+Store the scene separately in `files/scene.json`. Its four ordered `players`
+each have a unique `name` and a unique `symbol` from the game's `PlayerSymbol`
+enum. The setup shows the full roster. For each new game the test moves
+`artist` to the first seat and uses the first `playerCount` seats. The same
+artist's saved symbol is checked in the Nearby picker. `roundSeconds` follows
+the app slider (30 to 120 in steps of 15). `drawAtMs` is the earliest time in
+the round to start drawing, always after the prompt disappears. The test
+records the scene, actual playing order and difficulty in `capture.json`.
+
+Authored takes fit the same measured canvas as reference traces. They interpolate
+by timestamp and advance Compose rendering alongside the actual touch events.
+After saving placement evidence the test rejects timed traces that deviate
+by more than 3% of the longer drawing dimension in either direction. It also
+rejects clipped ink, interrupted strokes and recognition during acquisition
+of the drawing image. The recording includes actual guesses.
+The separate result screenshot records the real score. PlayDeveloper checks
+the trace digest before matching recordings to individual drawing approvals.
+The distance-based playback below still applies to bundled references.
+
 Live capture and acceptance journeys use `TouchReferencePlayer` through
 `LocalReferenceTrace`. The helper injects real touchscreen down/move/up events,
 paces movement by distance at 260 dp/s, emits frames about every 16 ms and pauses

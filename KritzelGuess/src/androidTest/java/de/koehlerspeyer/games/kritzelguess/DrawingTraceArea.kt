@@ -98,7 +98,7 @@ internal class DrawingTraceArea(
             .put("canvas", rectangle(canvas))
             .put("content", rectangle(content))
             .put("safe", rectangle(safe))
-            .put("ink", rectangle(inkBounds(drawing)))
+            .put("ink", if (drawing.isEmpty) JSONArray() else rectangle(inkBounds(drawing)))
             .put("marginPx", margin)
             .put(
                 "world",

@@ -5,6 +5,7 @@
 """Capture the current English game on an emulator, restoring its display settings afterward."""
 
 import argparse
+from contextlib import contextmanager
 import hashlib
 import json
 from pathlib import Path
@@ -24,8 +25,10 @@ IMAGES = ("01-home", "02-pass-and-play", "03-drawing", "04-recognized", "05-all-
 
 
 def run(args, *command, binary=False):
+    # The standalone journey can play three 60-second rounds before saving the other screens.
+    timeout = 300 if command[:3] == ("shell", "am", "instrument") else 180
     return subprocess.check_output(
-        [str(args.adb), "-s", args.serial, *command], text=not binary, timeout=180,
+        [str(args.adb), "-s", args.serial, *command], text=not binary, timeout=timeout,
     )
 
 
@@ -45,12 +48,13 @@ def settings(args, action, key, value=None):
     return shell(args, *command)
 
 
-def capture(args, profile, provenance):
-    size, density = PROFILES[profile]
+def prepare_profile(args, size, density, package):
+    if not package.endswith(".qa"):
+        raise ValueError("Only QA packages can be reset")
     shell(args, "wm", "size", size)
     shell(args, "wm", "density", density)
-    shell(args, "am", "force-stop", PACKAGE)
-    if shell(args, "pm", "clear", PACKAGE) != "Success":
+    shell(args, "am", "force-stop", package)
+    if shell(args, "pm", "clear", package) != "Success":
         raise RuntimeError("Could not reset the isolated QA app")
     api = int(shell(args, "getprop", "ro.build.version.sdk"))
     permissions = ["BLUETOOTH_SCAN", "BLUETOOTH_CONNECT", "BLUETOOTH_ADVERTISE"]
@@ -60,7 +64,12 @@ def capture(args, profile, provenance):
     if api >= 37:
         permissions.append("ACCESS_LOCAL_NETWORK")
     for permission in permissions:
-        shell(args, "pm", "grant", PACKAGE, "android.permission." + permission)
+        shell(args, "pm", "grant", package, "android.permission." + permission)
+
+
+def capture(args, profile, provenance):
+    size, density = PROFILES[profile]
+    prepare_profile(args, size, density, PACKAGE)
     output = run(args, "shell", "am", "instrument", "-w", "-r", "-e", "class", TEST_CLASS,
                  "-e", "role", "screenshots", "-e", "storeScreenshots", "1", RUNNER)
     evidence = ROOT / "build/store-screenshots" / profile
@@ -100,8 +109,8 @@ def validate_playback(metadata):
         raise ValueError("The drawing screenshot must record in-progress stroke evidence")
 
 
-def restore(args, size, density, rotation, demo):
-    commands = [("am", "force-stop", PACKAGE), ("wm", "size", size), ("wm", "density", density)]
+def restore(args, size, density, rotation, demo, package):
+    commands = [("am", "force-stop", package), ("wm", "size", size), ("wm", "density", density)]
     for key, value in rotation.items():
         commands.append(("settings", "delete", "system", key) if value == "null" else
                         ("settings", "put", "system", key, value))
@@ -134,10 +143,20 @@ def main():
         "gitCommit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
         "workingTreeModified": bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT)),
     }
+    with emulator(args, PACKAGE):
+        for profile in PROFILES if args.profile == "all" else (args.profile,):
+            capture(args, profile, provenance)
+
+
+@contextmanager
+def emulator(args, package):
+    """Share the checked install and display restoration with external media workflows."""
+    if not package.endswith(".qa"):
+        raise ValueError("An isolated QA package is required")
     if shell(args, "getprop", "ro.kernel.qemu") != "1":
         raise SystemExit("Display overrides are restricted to emulators; use physical-device captures separately.")
-    verify_apk(args, args.app_apk, PACKAGE)
-    verify_apk(args, args.test_apk, TEST_PACKAGE)
+    verify_apk(args, args.app_apk, package)
+    verify_apk(args, args.test_apk, package + ".test")
     run(args, "install", "-r", str(args.app_apk))
     run(args, "install", "-r", str(args.test_apk))
     original_size = override(shell(args, "wm", "size"))
@@ -157,10 +176,9 @@ def main():
             ("notifications", "--es", "visible", "false"),
         ):
             shell(args, "am", "broadcast", "-a", "com.android.systemui.demo", "--es", "command", *command)
-        for profile in PROFILES if args.profile == "all" else (args.profile,):
-            capture(args, profile, provenance)
+        yield
     finally:
-        restore(args, original_size, original_density, original_settings, original_demo)
+        restore(args, original_size, original_density, original_settings, original_demo, package)
 
 
 if __name__ == "__main__":
