@@ -7,6 +7,7 @@ package de.koehlerspeyer.games.kritzelguess.ui
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -32,6 +33,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import de.koehlerspeyer.games.kritzelguess.R
@@ -166,13 +169,17 @@ private fun SeatRow(
             player.name
         }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        PlayerAvatar(
-            name = player.name,
-            seat = lobby.players.indexOf(player),
-            symbol = player.symbol,
-            status = status,
-            size = 40.dp,
-        )
+        // TalkBack hears the symbol the host assigned instead of the drawn initial.
+        val symbol = symbolName(player.symbol)
+        Box(Modifier.clearAndSetSemantics { contentDescription = symbol }) {
+            PlayerAvatar(
+                name = player.name,
+                seat = lobby.players.indexOf(player),
+                symbol = player.symbol,
+                status = status,
+                size = 40.dp,
+            )
+        }
         Column(Modifier.weight(1f)) {
             Text(
                 text = name,

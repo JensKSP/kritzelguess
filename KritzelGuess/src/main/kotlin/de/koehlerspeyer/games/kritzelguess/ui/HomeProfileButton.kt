@@ -54,7 +54,12 @@ private const val ABOUT_SHARE = 0.4f
 
 /** Player 1's symbol and name on Home; tapping them opens the profile. */
 @Composable
-internal fun HomeProfileButton(profile: PlayerProfile, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun HomeProfileButton(
+    profile: PlayerProfile,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
     val name = profile.displayName()
     Row(
         modifier =
@@ -62,6 +67,7 @@ internal fun HomeProfileButton(profile: PlayerProfile, onClick: () -> Unit, modi
                 .heightIn(min = 48.dp)
                 .clip(MaterialTheme.shapes.medium)
                 .clickable(
+                    enabled = enabled,
                     onClickLabel = stringResource(R.string.profile_edit),
                     role = Role.Button,
                     onClick = onClick,

@@ -6,6 +6,7 @@
 package de.koehlerspeyer.games.kritzelguess.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -14,7 +15,9 @@ import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.koehlerspeyer.games.kritzelguess.data.PlayerRepository
+import de.koehlerspeyer.games.kritzelguess.game.AppRoute
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
 import de.koehlerspeyer.games.kritzelguess.game.lineup
 
@@ -52,13 +55,16 @@ internal class LocalPlay(isGuestSetup: Boolean = false, isProfileEdit: Boolean =
 
 @Composable
 internal fun LocalPlayDialogs(localPlay: LocalPlay, profile: ProfileState, gameViewModel: GameViewModel) {
+    val isHome = gameViewModel.state.collectAsStateWithLifecycle().value.route == AppRoute.Home
+    // The editor belongs to Home: a game that starts closes it unsaved.
+    LaunchedEffect(isHome) { if (!isHome) localPlay.isProfileEdit = false }
     if (localPlay.isGuestSetup) {
         GuestSetup(profile) { players ->
             localPlay.isGuestSetup = false
             if (players != null) gameViewModel.playAgain(players)
         }
     }
-    if (localPlay.isProfileEdit) {
+    if (localPlay.isProfileEdit && isHome) {
         ProfileDialog(
             profile = profile.profile,
             onSave = { updated ->

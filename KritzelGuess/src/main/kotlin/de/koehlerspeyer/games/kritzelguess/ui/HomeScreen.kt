@@ -219,7 +219,8 @@ private fun HomeMenuButtons(
     }
     // Player 1 shares the About row, so Home keeps its height and still fits a phone without scrolling.
     ProfileAboutRow(
-        profile = { HomeProfileButton(preferences.profile, actions.onProfile) },
+        // Like Play: while recognition loads a game may be starting, and it keeps the name it started with.
+        profile = { HomeProfileButton(preferences.profile, actions.onProfile, enabled = !state.isLoading) },
         about = {
             TextButton(onClick = actions.onAbout, modifier = Modifier.heightIn(min = 48.dp).testTag("about")) {
                 Text(stringResource(R.string.about), textAlign = TextAlign.Center)
