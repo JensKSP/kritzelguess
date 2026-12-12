@@ -41,6 +41,7 @@ internal class GameMusicController(
     private val attributes = gameAudioAttributes()
     private val audio = appContext.getSystemService(AudioManager::class.java)
     private var isForeground = true
+    private var isBound = false
     private var isClosed = false
     private var desiredLoop: Int? = null
     private var sceneLoop: Int? = null
@@ -138,8 +139,9 @@ internal class GameMusicController(
         lastRequest = request
         claimExclusiveOwnership()
         val isPaused = state.isPaused || sharedRound?.isPaused == true
-        val hasNewResult = takeNewResult(state = state, isPaused = isPaused)
-        if (isPaused || !isForeground) {
+        val hasNewResult = takeNewResult(state = state, isPaused = isPaused, sharedRound = sharedRound)
+        // The defeat screen keeps its cue while the abandoned match behind it is paused.
+        if (!isForeground || isPaused && !isDefeated) {
             desiredLoop = null
             loopPosition?.let { resumeAt = it }
             stopAll()
@@ -167,13 +169,14 @@ internal class GameMusicController(
 
     // A cue plays only for a result that arrived while this controller watched its session in the foreground, and
     // only while that round's result shows.
-    private fun takeNewResult(state: GameState, isPaused: Boolean): Boolean {
+    private fun takeNewResult(state: GameState, isPaused: Boolean, sharedRound: MultiplayerMatchState?): Boolean {
         val marker = state.resultMarker
-        val isWatched = state.sessionId == watchedSession
+        val isWatched = state.sessionId == watchedSession && state.isResultOfRound(sharedRound)
         watchedSession = state.sessionId
         val isNew = isWatched && state.isTerminal && state.roundResults.isNotEmpty() && marker != observedResult
         when {
-            // A session first seen here, as after a restore or an Activity recreation, brings no new results.
+            // A session first seen here, as after a restore or an Activity recreation, brings no new results. Nor
+            // does a network result once the shared match has moved on to another round.
             !isWatched -> observedResult = marker
             // Results that arrive in the background stay quiet; one deferred before leaving stays pending.
             !isForeground -> if (marker != backgroundMarker) observedResult = marker
@@ -209,7 +212,13 @@ internal class GameMusicController(
      * background are not announced.
      */
     fun setForeground(foreground: Boolean, current: GameState? = null, currentDefeat: String? = null) {
-        if (isForeground == foreground) return
+        val isFirstBinding = !isBound
+        isBound = true
+        if (isForeground == foreground) {
+            // A controller created in the foreground, as after an Activity recreation, starts after what came before.
+            if (isFirstBinding && foreground) currentDefeat?.let { observedDefeat = it }
+            return
+        }
         isForeground = foreground
         if (!foreground) {
             desiredLoop = null
@@ -389,6 +398,12 @@ private data class MusicRequest(
     val sharedRound: MultiplayerMatchState?,
     val isDefeated: Boolean,
 )
+
+private fun GameState.isResultOfRound(sharedRound: MultiplayerMatchState?): Boolean {
+    // A local game and an unknown shared round always match.
+    val number = sharedRound?.round?.number ?: return true
+    return number == currentRound
+}
 
 private val GameState.resultMarker: String
     get() = "$sessionId:${roundResults.size}"
