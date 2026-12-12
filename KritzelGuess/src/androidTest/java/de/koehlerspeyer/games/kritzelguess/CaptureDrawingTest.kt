@@ -29,14 +29,14 @@ class CaptureDrawingTest {
     @Test
     fun rejectsInvalidScenes() {
         listOf(
-                scene.replace("Hans", "mia"),
-                scene.replace("HAT", "HEART"),
-                scene.replace("HAT", "INVALID"),
-                scene.replace("Hans", " "),
-                scene.replace("60", "61"),
-                scene.replace("1950", "61000"),
-                scene.replace("Count\":2", "Count\":5"),
-                scene.replace("artist\":\"Maria", "artist\":\"Lee"),
+                scene.replace(oldValue = "Hans", newValue = "mia"),
+                scene.replace(oldValue = "HAT", newValue = "HEART"),
+                scene.replace(oldValue = "HAT", newValue = "INVALID"),
+                scene.replace(oldValue = "Hans", newValue = " "),
+                scene.replace(oldValue = "60", newValue = "61"),
+                scene.replace(oldValue = "1950", newValue = "61000"),
+                scene.replace(oldValue = "Count\":2", newValue = "Count\":5"),
+                scene.replace(oldValue = "artist\":\"Maria", newValue = "artist\":\"Lee"),
             )
             .forEach { assertThrows(IllegalArgumentException::class.java) { CaptureScene(JSONObject(it)) } }
     }

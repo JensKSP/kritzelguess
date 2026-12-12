@@ -110,7 +110,12 @@ internal class CaptureDrawing(
             val settings = File(context.filesDir, "scene.json")
             require(settings.length() in 1..8192)
             val scene = CaptureScene(JSONObject(settings.readText()))
-            return CaptureDrawing(target, parse(JSONObject(bytes.decodeToString()), target, brushWidth), sha, scene)
+            return CaptureDrawing(
+                target = target,
+                drawing = parse(JSONObject(bytes.decodeToString()), target, brushWidth),
+                sha256 = sha,
+                scene = scene,
+            )
         }
 
         fun parse(source: JSONObject, target: String, brushWidth: Float): DrawingSnapshot {

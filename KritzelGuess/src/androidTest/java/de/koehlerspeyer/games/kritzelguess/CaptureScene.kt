@@ -18,7 +18,7 @@ internal class CaptureScene(source: JSONObject) {
     private val slots = source.getJSONArray("players").also { require(it.length() == MAX_PLAYERS) }
     val names = List(MAX_PLAYERS) { slots.getJSONObject(it).get("name") as String }
     private val symbols = List(MAX_PLAYERS) { PlayerSymbol.valueOf(slots.getJSONObject(it).getString("symbol")) }
-    val artist = source.getString("artist")
+    val artist: String = source.getString("artist")
     val playerCount = source.get("playerCount") as Int
     val roundSeconds = source.get("roundSeconds") as Int
     val drawAtMs = source.get("drawAtMs") as Int

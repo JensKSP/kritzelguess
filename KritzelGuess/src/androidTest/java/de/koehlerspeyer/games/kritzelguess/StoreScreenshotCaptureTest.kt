@@ -82,7 +82,7 @@ class StoreScreenshotCaptureTest {
                 .put("target", target)
                 .put("language", compose.activity.resources.configuration.locales[0].language)
                 .put("drawingSha256", sketch?.sha256)
-                .put("scene", sketch?.scene?.report())
+                .put("scene", sketch?.run { scene.report() })
                 .put("difficulty", result.model.name)
                 .put("activeNames", JSONArray(game.state.value.players))
                 .put("guesses", JSONArray(result.guessHistory.map { it.label }))
@@ -107,14 +107,16 @@ class StoreScreenshotCaptureTest {
         }
         click("play", scroll = true)
         click("player_count_4")
-        scene?.names?.forEachIndexed { index, name ->
+        scene?.names.orEmpty().forEachIndexed { index, name ->
             compose.onNodeWithTag("player_name_$index").assert(hasText(name))
         }
         capture("02-pass-and-play")
         click("player_count_${scene?.playerCount ?: 1}", scroll = true)
-        scene?.activeNames?.forEachIndexed { index, name ->
-            if (name != scene.names[index]) {
-                compose.onNodeWithTag("player_name_$index").performScrollTo().performTextReplacement(name)
+        if (scene != null) {
+            scene.activeNames.forEachIndexed { index, name ->
+                if (name != scene.names[index]) {
+                    compose.onNodeWithTag("player_name_$index").performScrollTo().performTextReplacement(name)
+                }
             }
         }
         closeSoftKeyboard()
