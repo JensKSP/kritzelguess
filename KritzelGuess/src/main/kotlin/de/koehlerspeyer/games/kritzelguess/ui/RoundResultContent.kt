@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -268,6 +269,8 @@ internal fun NextRoundButton(state: GameState, onNext: () -> Unit, modifier: Mod
                 .comicShadow(ButtonDefaults.shape, LocalDoodlePalette.current.shadow)
                 .testTag("next_round_button"),
         border = inkBorder(),
+        // Slimmer sides than Material's 24 dp let "Next Player" share a row with History and Share on small phones.
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
     ) {
         Text(
             stringResource(

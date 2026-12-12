@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -132,6 +133,7 @@ private fun ConfidenceBar(confidence: Float, modifier: Modifier = Modifier) {
 @Composable
 private fun GuessCountdown(state: GameState, modifier: Modifier = Modifier) {
     val remaining = (state.nextGuessAtMs - state.elapsedMilliseconds).coerceAtLeast(0)
+    val isCounting = !state.isLoading && remaining > 0
     Text(
         text =
             when {
@@ -147,7 +149,8 @@ private fun GuessCountdown(state: GameState, modifier: Modifier = Modifier) {
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
+        // Long translations lose their start rather than the seconds, which are the part that changes.
+        overflow = if (isCounting) TextOverflow.StartEllipsis else TextOverflow.Ellipsis,
     )
 }
 
@@ -156,7 +159,8 @@ private fun GuessCountdown(state: GameState, modifier: Modifier = Modifier) {
 internal fun EarlierGuesses(state: GameState, modifier: Modifier = Modifier) {
     val earlier = state.guessHistory.dropLast(1).asReversed().take(MAX_EARLIER_GUESSES)
     if (earlier.isEmpty()) return
-    Column(modifier.fillMaxWidth().testTag("earlier_guesses"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    // Only whole rows that fit the room left above the tools appear, so new guesses never push the tools away.
+    WholeRows(modifier.fillMaxWidth().testTag("earlier_guesses"), gap = 4.dp) {
         Text(
             stringResource(R.string.guess_history),
             style = MaterialTheme.typography.labelMedium,
@@ -178,6 +182,24 @@ internal fun EarlierGuesses(state: GameState, modifier: Modifier = Modifier) {
                     style = MaterialTheme.typography.labelMedium,
                 )
             }
+        }
+    }
+}
+
+// Stacks rows top-down and leaves out any row that would not fit whole; a heading without a row under it goes too.
+@Composable
+private fun WholeRows(modifier: Modifier, gap: Dp, content: @Composable () -> Unit) {
+    Layout(content, modifier) { measurables, constraints ->
+        val space = gap.roundToPx()
+        val rows = measurables.map { it.measure(constraints.copy(minHeight = 0)) }
+        val bottoms = rows.runningFold(-space) { bottom, row -> bottom + space + row.height }.drop(1)
+        val count = bottoms.count { it <= constraints.maxHeight }.takeIf { it >= 2 } ?: 0
+        val height = if (count == 0) 0 else bottoms[count - 1]
+        layout(
+            width = constraints.maxWidth,
+            height = height.coerceIn(minimumValue = constraints.minHeight, maximumValue = constraints.maxHeight),
+        ) {
+            rows.take(count).forEachIndexed { index, row -> row.placeRelative(x = 0, y = bottoms[index] - row.height) }
         }
     }
 }

@@ -11,6 +11,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -96,9 +97,10 @@ internal fun GameHeader(state: GameState, onExit: () -> Unit, promptMaxLines: In
     }
 }
 
+// On a narrow phone the difficulty moves under the round rather than cutting the round number off.
 @Composable
 private fun RoundLine(state: GameState) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    FlowRow(itemVerticalAlignment = Alignment.CenterVertically) {
         Text(
             text =
                 if (state.isAllYouCanDraw) {
@@ -109,21 +111,22 @@ private fun RoundLine(state: GameState) {
             style = MaterialTheme.typography.labelLarge,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f, fill = false),
         )
-        Text(
-            text = " · ",
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.clearAndSetSemantics {},
-        )
-        Text(
-            text = modelDifficultyName(state.selectedModel),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary,
-            maxLines = 1,
-            modifier = Modifier.testTag("round_difficulty"),
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = " · ",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.clearAndSetSemantics {},
+            )
+            Text(
+                text = modelDifficultyName(state.selectedModel),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+                maxLines = 1,
+                modifier = Modifier.testTag("round_difficulty"),
+            )
+        }
     }
 }
 

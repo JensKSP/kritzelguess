@@ -81,6 +81,7 @@ internal fun LeaveDialog(isHost: Boolean, onDismiss: () -> Unit, onLeave: () -> 
         parts =
             DialogParts(
                 kicker = stringResource(R.string.dialog_leave_kicker),
+                isPainted = true,
                 icon = {
                     HeroIcon(
                         icon = Icons.AutoMirrored.Rounded.Logout,

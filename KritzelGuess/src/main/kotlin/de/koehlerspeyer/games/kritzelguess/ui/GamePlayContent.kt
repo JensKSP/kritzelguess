@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -160,9 +159,13 @@ private fun LandscapePanel(presentation: GamePresentation, actions: PanelActions
             actions.extras.status?.invoke()
             if (actions.extras.result == null) {
                 GuessPanel(presentation.state, actions.onHistory)
-                EarlierGuesses(presentation.state, Modifier.padding(horizontal = 4.dp))
             }
-            Spacer(Modifier.weight(1f))
+            // Earlier guesses get only the room left above the tools, which stay pinned to the bottom.
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                if (actions.extras.result == null) {
+                    EarlierGuesses(presentation.state, Modifier.padding(horizontal = 4.dp))
+                }
+            }
             DemoNotice(presentation.state.isDemo)
             if (actions.extras.result != null) {
                 actions.extras.result.invoke()

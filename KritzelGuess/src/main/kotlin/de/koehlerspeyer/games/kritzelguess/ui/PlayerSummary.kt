@@ -38,17 +38,19 @@ import de.koehlerspeyer.games.kritzelguess.game.resultsForPlayer
 @Composable
 internal fun PlayerScores(state: GameState, historyActions: HistoryActions) {
     val totals = playerTotals(state)
+    val hasScores = totals.any { it > 0 }
     Text(stringResource(R.string.player_scores), style = MaterialTheme.typography.titleMedium)
     state.players.indices
         .sortedByDescending { totals[it] }
         .forEach { player ->
-            // Equal totals share a rank, so a tie gives two gold medals.
-            val rank = 1 + totals.count { it > totals[player] }
+            // Equal totals share a rank, so a tie gives two gold medals. When nobody scored, nobody gets a medal,
+            // matching the "No winner" headline.
+            val rank = if (hasScores) 1 + totals.count { it > totals[player] } else null
             Surface(
                 modifier = Modifier.fillMaxWidth().testTag("player_score_$player"),
                 shape = MaterialTheme.shapes.medium,
                 color =
-                    if (rank == 1 && totals[player] > 0) {
+                    if (rank == 1) {
                         MaterialTheme.colorScheme.secondaryContainer
                     } else {
                         MaterialTheme.colorScheme.surfaceContainerLow
