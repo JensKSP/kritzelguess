@@ -74,10 +74,11 @@ class MultiplayerEntryRestorationTest {
     @Test
     fun restoredLobbyWaitsForProfile() {
         openLobby()
-        // An install from before profiles restores its lobby request before the first-start page was answered.
-        compose.runOnIdle { isProfileConfirmed = false }
         restoreNewProcess()
+        // An install from before profiles passes the check while its first-start page is still unanswered.
+        compose.runOnIdle { isProfileConfirmed = false }
         restoredDecision.complete(AgeCheckDecision.ALLOWED)
+        compose.waitForIdle()
         compose.onNodeWithTag("test_lobby").assertDoesNotExist()
         compose.runOnIdle { assertFalse(entry.isVisible) }
         compose.runOnIdle { isProfileConfirmed = true }
