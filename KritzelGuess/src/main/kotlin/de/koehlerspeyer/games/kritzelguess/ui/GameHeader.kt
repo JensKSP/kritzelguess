@@ -21,6 +21,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -40,6 +42,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.testTag
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -47,7 +51,6 @@ import androidx.compose.ui.unit.dp
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.GamePhase
 import de.koehlerspeyer.games.kritzelguess.game.GameState
-import de.koehlerspeyer.games.kritzelguess.game.RoundOutcome
 import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
 import de.koehlerspeyer.games.kritzelguess.ui.theme.Himmelblau
 import de.koehlerspeyer.games.kritzelguess.ui.theme.Ink
@@ -59,71 +62,102 @@ private const val QUESTION_TILT_DEGREES = -6f
 private const val SCRIBBLE_MARGIN = .06f
 private const val SCRIBBLE_STEP = .45f
 
+/**
+ * The drawing screen's header: who draws, which round and how hard, the points at stake, then the prompt and the clock.
+ * Everything else, such as the model name or banked totals, waits for the round result.
+ */
 @Composable
 internal fun GameHeader(state: GameState, onExit: () -> Unit, promptMaxLines: Int) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        if (state.isMultiplayer) {
-            Text(
-                stringResource(R.string.player_turn, state.players[state.currentPlayerIndex]),
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.testTag("current_player"),
-            )
-        }
-        Row(verticalAlignment = Alignment.CenterVertically) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             IconButton(onClick = onExit, modifier = Modifier.size(48.dp)) {
                 Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.exit_game))
             }
             Column(Modifier.weight(1f)) {
-                Text(
-                    if (state.isAllYouCanDraw) {
-                        stringResource(R.string.all_you_can_draw)
-                    } else {
-                        stringResource(R.string.round_label, state.currentRound, state.totalRounds)
-                    },
-                    style = MaterialTheme.typography.labelLarge,
-                )
-                Text(
-                    text = stringResource(R.string.round_difficulty, modelDifficultyName(state.selectedModel)),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.testTag("round_difficulty"),
-                )
+                if (state.isMultiplayer) {
+                    Text(
+                        text = stringResource(R.string.player_turn, state.players[state.currentPlayerIndex]),
+                        style = MaterialTheme.typography.titleSmall,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.testTag("current_player"),
+                    )
+                }
+                RoundLine(state)
             }
-            Text(
-                if (state.isAllYouCanDraw) {
-                    stringResource(R.string.streak_score, state.totalScore)
-                } else {
-                    stringResource(R.string.points_label, state.remainingScore)
-                },
-                modifier = Modifier.testTag("fullscreen_points"),
-                style = MaterialTheme.typography.labelLarge,
-            )
+            ScorePill(state)
         }
-        // A nearby match keeps the header to round, difficulty and points: its shared standings appear between
-        // rounds and the participant strip shows everyone, so the model name and this device's totals stay out.
-        if (!state.isNetworkGame) SoloRoundDetails(state)
         DrawingPrompt(state, promptMaxLines)
     }
 }
 
 @Composable
-private fun SoloRoundDetails(state: GameState) {
-    Text(
-        text = stringResource(R.string.round_guessing_model, guessingModelName(state)),
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.testTag("round_guessing_model"),
-    )
-    if (!state.isAllYouCanDraw) {
+private fun RoundLine(state: GameState) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
-            stringResource(
-                R.string.banked_progress,
-                state.currentPlayerResults.count { it.outcome == RoundOutcome.RECOGNIZED },
-                state.currentPlayerScore,
-            ),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            text =
+                if (state.isAllYouCanDraw) {
+                    stringResource(R.string.all_you_can_draw)
+                } else {
+                    stringResource(R.string.round_label, state.currentRound, state.totalRounds)
+                },
+            style = MaterialTheme.typography.labelLarge,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false),
         )
+        Text(
+            text = " · ",
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.clearAndSetSemantics {},
+        )
+        Text(
+            text = modelDifficultyName(state.selectedModel),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary,
+            maxLines = 1,
+            modifier = Modifier.testTag("round_difficulty"),
+        )
+    }
+}
+
+// Points at stake, or the streak in All you can draw, as a small outlined pill that screen readers hear in full.
+@Composable
+private fun ScorePill(state: GameState) {
+    val label =
+        if (state.isAllYouCanDraw) {
+            stringResource(R.string.streak_score, state.totalScore)
+        } else {
+            stringResource(R.string.points_label, state.remainingScore)
+        }
+    Surface(
+        modifier =
+            Modifier.clearAndSetSemantics {
+                text = AnnotatedString(label)
+                testTag = "fullscreen_points"
+            },
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = inkBorder(1.5.dp),
+    ) {
+        Row(
+            Modifier.padding(start = 8.dp, end = 12.dp, top = 6.dp, bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Icon(
+                imageVector = if (state.isAllYouCanDraw) Icons.Rounded.CheckCircle else Icons.Rounded.Star,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+                tint = MaterialTheme.colorScheme.primary,
+            )
+            Text(
+                if (state.isAllYouCanDraw) state.totalScore.toString() else label,
+                style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
+                maxLines = 1,
+            )
+        }
     }
 }
 
@@ -134,16 +168,6 @@ internal fun modelDifficultyName(model: DrawingDifficulty): String =
             DrawingDifficulty.EASY -> R.string.mode_easy
             DrawingDifficulty.MEDIUM -> R.string.mode_medium
             DrawingDifficulty.HARD -> R.string.mode_difficult
-        },
-    )
-
-@Composable
-private fun guessingModelName(state: GameState): String =
-    stringResource(
-        when {
-            state.isLoading -> R.string.model_loading
-            state.isDemo -> R.string.model_demo
-            else -> R.string.vitamin_name
         },
     )
 

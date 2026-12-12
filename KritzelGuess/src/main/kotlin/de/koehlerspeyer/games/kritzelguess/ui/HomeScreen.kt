@@ -79,6 +79,8 @@ internal fun HomeScreen(
     }
     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         val isExpanded = maxWidth >= 840.dp && maxWidth > maxHeight
+        // Desktop windows and big tablets get a bigger logo instead of a phone-sized one in a wide field.
+        val heroSize = if (maxWidth >= 1100.dp && maxHeight >= 680.dp) HeroSize.Huge else HeroSize.Large
         if (isExpanded) {
             Row(
                 Modifier.widthIn(max = HOME_MAX_WIDTH).fillMaxHeight().padding(horizontal = 28.dp),
@@ -89,6 +91,7 @@ internal fun HomeScreen(
                     isOptionsOpen = isOptionsOpen,
                     onClose = toggleOptions,
                     modifier = Modifier.weight(1f).fillMaxHeight(),
+                    heroSize = heroSize,
                     options = options,
                 )
                 FillingScrollColumn(
@@ -117,12 +120,13 @@ private fun HomeHeroOrOptions(
     isOptionsOpen: Boolean,
     onClose: () -> Unit,
     modifier: Modifier,
+    heroSize: HeroSize,
     options: @Composable (Boolean) -> Unit,
 ) {
     if (isOptionsOpen) {
         OptionsPanel(onClose = onClose, modifier = modifier) { options(true) }
     } else {
-        HomeHero(large = true, modifier = modifier)
+        HomeHero(size = heroSize, modifier = modifier)
     }
 }
 
@@ -144,7 +148,7 @@ private fun PortraitHome(
                 CompactHomeTitle()
             }
         } else {
-            HomeHero(large = largeHero)
+            HomeHero(size = if (largeHero) HeroSize.Large else HeroSize.Small)
         }
         HomeControls(selector, buttons, compact)
     }

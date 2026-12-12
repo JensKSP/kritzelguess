@@ -67,6 +67,7 @@ internal fun GamePlayContent(
     onHistory: () -> Unit,
     extras: GamePlayExtras = GamePlayExtras(),
 ) {
+    KeyShortcutEffect { event -> drawingShortcut(event, presentation) }
     BoxWithConstraints(Modifier.fillMaxSize().background(Paper).semantics { testTagsAsResourceId = true }) {
         val isLandscape = maxWidth > maxHeight
         val isExpandedLandscape = isLandscape && maxWidth >= 840.dp
@@ -153,7 +154,10 @@ private fun LandscapePanel(presentation: GamePresentation, actions: PanelActions
         ) {
             GameHeader(presentation.state, actions.onExit, promptMaxLines = 2)
             actions.extras.status?.invoke()
-            if (actions.extras.result == null) GuessPanel(presentation.state, actions.onHistory)
+            if (actions.extras.result == null) {
+                GuessPanel(presentation.state, actions.onHistory)
+                EarlierGuesses(presentation.state, Modifier.padding(horizontal = 4.dp))
+            }
             Spacer(Modifier.weight(1f))
             DemoNotice(presentation.state.isDemo)
             if (actions.extras.result != null) {

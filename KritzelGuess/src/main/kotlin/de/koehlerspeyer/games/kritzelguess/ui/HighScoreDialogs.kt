@@ -10,15 +10,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,7 +29,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.DialogProperties
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.data.HighScoreEntry
 import de.koehlerspeyer.games.kritzelguess.game.GameState
@@ -55,36 +53,32 @@ internal fun HighScoresDialog(
     var isShowLegacy by rememberSaveable { mutableStateOf(false) }
     val displayedExplanation = if (isShowLegacy) stringResource(R.string.legacy_score_explanation) else explanation
     val displayedEntries = if (isShowLegacy) legacyEntries else entries
-    AlertDialog(
-        onDismissRequest = onClose,
-        modifier = if (twoColumns) Modifier.width(800.dp) else Modifier,
-        properties = DialogProperties(usePlatformDefaultWidth = !twoColumns),
-        title = { Text(stringResource(R.string.high_scores)) },
-        text = {
-            Column(
-                Modifier.fillMaxWidth().heightIn(max = 520.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                if (legacyEntries.isNotEmpty()) {
-                    ScoreTableSelector(isShowLegacy) { isShowLegacy = it }
-                }
-                Text(
-                    displayedExplanation,
-                    style = MaterialTheme.typography.bodySmall,
-                )
-                if (twoColumns && displayedEntries.isNotEmpty()) {
-                    WideHighScoreList(displayedEntries, Modifier.fillMaxWidth().weight(1f, fill = false))
-                } else {
-                    HighScoreList(
-                        displayedEntries,
-                        compact = false,
-                        modifier = Modifier.fillMaxWidth().weight(1f),
-                    )
-                }
-            }
-        },
-        confirmButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.close)) } },
-    )
+    DoodleDialog(
+        title = stringResource(R.string.high_scores),
+        onDismiss = onClose,
+        modifier = Modifier.heightIn(max = 640.dp),
+        parts =
+            DialogParts(
+                icon = { DialogIcon(Icons.Rounded.EmojiEvents) },
+                buttons = { DialogCloseButton(stringResource(R.string.close), onClose) },
+                maxWidth = if (twoColumns) 800.dp else 420.dp,
+                isScrollable = false,
+            ),
+    ) {
+        if (legacyEntries.isNotEmpty()) {
+            ScoreTableSelector(isShowLegacy) { isShowLegacy = it }
+        }
+        Text(displayedExplanation, style = MaterialTheme.typography.bodySmall)
+        if (twoColumns && displayedEntries.isNotEmpty()) {
+            WideHighScoreList(displayedEntries, Modifier.fillMaxWidth().weight(1f, fill = false))
+        } else {
+            HighScoreList(
+                displayedEntries,
+                compact = false,
+                modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
+            )
+        }
+    }
 }
 
 @Composable

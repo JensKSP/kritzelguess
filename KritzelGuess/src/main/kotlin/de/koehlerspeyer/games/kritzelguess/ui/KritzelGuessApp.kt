@@ -6,16 +6,16 @@
 package de.koehlerspeyer.games.kritzelguess.ui
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -144,24 +144,42 @@ private fun PlayerSetupOverlay(show: Boolean, state: GameState, gameViewModel: G
 
 @Composable
 private fun ModelErrorDialog(state: GameState, gameViewModel: GameViewModel) {
-    AlertDialog(
-        onDismissRequest = {},
-        title = { Text(stringResource(R.string.error_title)) },
-        // state.error keeps the technical cause for tests and diagnostics; players get a translated explanation.
-        text = { Text(stringResource(R.string.error_body)) },
-        confirmButton = {
-            Column {
-                TextButton(onClick = gameViewModel::retry) { Text(stringResource(R.string.retry)) }
-                // Demo mode never recognizes drawings, so store builds do not offer it.
-                if (state.isDemoAllowed && BuildConfig.DEBUG) {
-                    TextButton(onClick = gameViewModel::continueInDemo) {
-                        Text(stringResource(R.string.continue_demo))
+    // state.error keeps the technical cause for tests and diagnostics; players get a translated explanation.
+    // Demo mode never recognizes drawings, so store builds do not offer it.
+    val isDemoOffered = state.isDemoAllowed && BuildConfig.DEBUG
+    DoodleDialog(
+        title = stringResource(R.string.error_title),
+        onDismiss = {},
+        parts =
+            DialogParts(
+                icon = {
+                    DialogIcon(
+                        Icons.Rounded.ErrorOutline,
+                        container = MaterialTheme.colorScheme.errorContainer,
+                        content = MaterialTheme.colorScheme.onErrorContainer,
+                    )
+                },
+                buttons = {
+                    val retry = DialogAction(text = stringResource(R.string.retry), onClick = gameViewModel::retry)
+                    val home = DialogAction(text = stringResource(R.string.home), onClick = gameViewModel::home)
+                    if (isDemoOffered) {
+                        DialogButtonColumn(
+                            retry,
+                            DialogAction(
+                                text = stringResource(R.string.continue_demo),
+                                onClick = gameViewModel::continueInDemo,
+                            ),
+                            home,
+                        )
+                    } else {
+                        DialogButtonColumn(retry, home)
                     }
-                }
-            }
-        },
-        dismissButton = { TextButton(onClick = gameViewModel::home) { Text(stringResource(R.string.home)) } },
-    )
+                },
+                dismissal = Dismissal.Never,
+            ),
+    ) {
+        Text(stringResource(R.string.error_body), Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+    }
 }
 
 /** Only demo mode needs a note: without a model the guesses are simulated. */

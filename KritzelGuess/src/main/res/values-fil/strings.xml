@@ -32,9 +32,6 @@ See LICENSE in the project root for the full license text.
     <string name="back">Bumalik</string>
     <string name="demo_notice">Demo mode — walang naka-install na model</string>
     <string name="round_label">Round %1$d sa %2$d</string>
-    <string name="round_difficulty">Antas: %1$s</string>
-    <string name="round_guessing_model">Model: %1$s</string>
-    <string name="model_demo">Demo — walang model na panghula</string>
     <string name="model_loading">Naglo-load…</string>
     <string name="help_intro">Sa Hamon sa Puntos, maglaro nang solo o magsalitan ang hanggang apat na manlalaro sa iisang device. Mas mabilis mahulaan ang drowing mo, mas malaki ang puntos.</string>
     <string name="help_setup_title">Pumili ng manlalaro</string>
@@ -47,7 +44,10 @@ See LICENSE in the project root for the full license text.
     <string name="help_turns">Tatlong round bawat isa. Ipasa ang device pagkatapos ng bawat drowing. I-tap ng susunod ang Simulan kapag handa na. Pasok ang kabuuan ng bawat manlalaro sa iisang top ten para sa lahat ng antas. Mas mahabang oras, mas mababang panimulang puntos. Walang bonus sa mas maikling oras.</string>
     <string name="help_demo">Kunwaring hula lang ang nasa Demo mode. Subukan ang pagguhit at salitan, pero walang tunay na pagkilala.</string>
     <string name="help_step_position">Tip %1$d sa %2$d</string>
-    <string name="help_lifecycle">Offline humuhula ang ViTamin-S. Tatlong segundo man lang ang pagitan ng hula, at walang inuulit sa isang drowing. Hihinto ang oras kapag umalis sa app.</string>
+    <string name="help_previous">Nakaraang tip</string>
+    <string name="help_next">Susunod</string>
+    <string name="help_done">Sige</string>
+    <string name="help_lifecycle">Offline humuhula ang KritzelGuess. Tatlong segundo man lang ang pagitan ng hula, at walang inuulit sa isang drowing. Hihinto ang oras kapag umalis sa app.</string>
     <string name="draw_label">IGUHIT ITO</string>
     <string name="points_label">%1$d pts</string>
     <string name="time_value">%1$.1f s</string>
@@ -55,9 +55,7 @@ See LICENSE in the project root for the full license text.
     <string name="undo">I-undo</string>
     <string name="clear">Burahin</string>
     <string name="skip">Laktawan</string>
-    <string name="guesses">Hula ng model</string>
     <string name="model_guessed">Ang hula ng model…</string>
-    <string name="simulated_guesses">Demo na hula</string>
     <string name="ready_title">Handa ka na?</string>
     <string name="start_hint">I-tap ang Simulan kapag handa ka na.</string>
     <string name="start_round">Simulan</string>
@@ -129,7 +127,6 @@ See LICENSE in the project root for the full license text.
     <string name="first_guess_countdown">Unang hula sa %1$.1f s</string>
     <string name="next_guess_countdown">Hula ulit sa %1$.1f s</string>
     <string name="waiting_new_ink">Handa sa susunod mong guhit</string>
-    <string name="attempt_count">Subok: %1$d</string>
     <string name="starting_points_setting">Panimulang puntos: %1$d</string>
     <string name="round_duration_setting">Oras sa pagguhit: %1$d s</string>
     <string name="auto_advance_setting">Kapag nahulaan ang drowing</string>
@@ -145,7 +142,6 @@ See LICENSE in the project root for the full license text.
     <string name="history_keeps_running">Tuloy ang oras habang bukas ang history.</string>
     <string name="close_history">Isara ang history</string>
     <string name="close">Isara</string>
-    <string name="banked_progress">Nahulaan: %1$d · Naipon: %2$d pts</string>
     <string name="high_scores">High Scores</string>
     <string name="current_scores">Mga score ngayon</string>
     <string name="previous_scores">Mga dating score</string>

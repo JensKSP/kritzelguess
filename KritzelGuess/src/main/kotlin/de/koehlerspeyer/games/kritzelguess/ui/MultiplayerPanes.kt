@@ -68,11 +68,15 @@ internal fun MultiplayerPauseDialog(
     val remainingMs =
         (pausedAt + RECONNECT_GRACE_MS - hostNowMs).coerceIn(minimumValue = 0, maximumValue = RECONNECT_GRACE_MS)
     val seconds = ((remainingMs + MILLIS_PER_SECOND - 1) / MILLIS_PER_SECOND).toInt()
-    MultiplayerDialog(
-        icon = { CountdownRing(seconds, remainingMs / RECONNECT_GRACE_MS.toFloat(), size = 80.dp) },
+    DoodleDialog(
         title = stringResource(if (lobby.isIsolated) R.string.mp_offline_title else R.string.mp_paused_title),
         onDismiss = {},
-        isDismissible = false,
+        parts =
+            DialogParts(
+                icon = { CountdownRing(seconds, remainingMs / RECONNECT_GRACE_MS.toFloat(), size = 80.dp) },
+                dismissal = Dismissal.Never,
+                alignment = Alignment.CenterHorizontally,
+            ),
     ) {
         val missing =
             match.players.withIndex().filter { it.value.id in lobby.missingPlayerIds && it.value.id != lobby.selfId }

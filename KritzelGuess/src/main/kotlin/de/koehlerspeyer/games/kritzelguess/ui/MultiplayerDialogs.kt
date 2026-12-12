@@ -5,16 +5,8 @@
  */
 package de.koehlerspeyer.games.kritzelguess.ui
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.Block
@@ -24,83 +16,58 @@ import androidx.compose.material.icons.rounded.PersonAdd
 import androidx.compose.material.icons.rounded.PersonRemove
 import androidx.compose.material.icons.rounded.SyncProblem
 import androidx.compose.material.icons.rounded.Warning
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.multiplayer.ConnectionVerification
-
-/**
- * A sticker dialog with an icon, a short title and actions underneath. [isDismissible] keeps pauses and verification on
- * screen until the game or the player resolves them.
- */
-@Composable
-internal fun MultiplayerDialog(
-    icon: (@Composable () -> Unit)?,
-    title: String,
-    onDismiss: () -> Unit,
-    isDismissible: Boolean = true,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(dismissOnBackPress = isDismissible, dismissOnClickOutside = isDismissible),
-    ) {
-        StickerCard(Modifier.widthIn(max = 420.dp).fillMaxWidth()) {
-            Column(
-                Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                icon?.invoke()
-                Text(
-                    title,
-                    style = MaterialTheme.typography.headlineSmall,
-                    modifier = Modifier.semantics { heading() },
-                )
-                content()
-            }
-        }
-    }
-}
 
 /** The host lets a new player in by name; the joining guest already chose this lobby and is not asked. */
 @Composable
 internal fun JoinRequestDialog(pending: ConnectionVerification, onConnection: (Boolean) -> Unit) {
-    MultiplayerDialog(
-        icon = {
-            HeroIcon(
-                icon = Icons.Rounded.PersonAdd,
-                container = MaterialTheme.colorScheme.primaryContainer,
-                content = MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier.testTag("multiplayer_join_request"),
-            )
-        },
+    DoodleDialog(
         title = stringResource(R.string.mp_join_request, pending.name),
         onDismiss = { onConnection(false) },
-        isDismissible = false,
+        parts =
+            DialogParts(
+                icon = {
+                    HeroIcon(
+                        icon = Icons.Rounded.PersonAdd,
+                        container = MaterialTheme.colorScheme.primaryContainer,
+                        content = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.testTag("multiplayer_join_request"),
+                    )
+                },
+                buttons = {
+                    DialogButtons(
+                        confirm =
+                            DialogAction(
+                                text = stringResource(R.string.mp_let_in),
+                                onClick = { onConnection(true) },
+                                tag = "multiplayer_confirm",
+                            ),
+                        dismiss =
+                            DialogAction(
+                                text = stringResource(R.string.mp_decline),
+                                onClick = { onConnection(false) },
+                                tag = "multiplayer_cancel",
+                            ),
+                    )
+                },
+                dismissal = Dismissal.Never,
+            ),
     ) {
-        Text(stringResource(R.string.mp_join_known_person), textAlign = TextAlign.Center)
-        DialogButtons(
-            confirm = stringResource(R.string.mp_let_in),
-            onConfirm = { onConnection(true) },
-            tagPrefix = "multiplayer",
-            dismiss = stringResource(R.string.mp_decline),
-            onDismiss = { onConnection(false) },
+        Text(
+            stringResource(R.string.mp_join_known_person),
+            Modifier.fillMaxWidth(),
+            textAlign = TextAlign.Center,
         )
     }
 }
@@ -108,28 +75,41 @@ internal fun JoinRequestDialog(pending: ConnectionVerification, onConnection: (B
 /** Only the host is asked, because leaving ends the group for everyone. */
 @Composable
 internal fun LeaveDialog(isHost: Boolean, onDismiss: () -> Unit, onLeave: () -> Unit) {
-    MultiplayerDialog(
-        icon = {
-            HeroIcon(
-                icon = Icons.AutoMirrored.Rounded.Logout,
-                container = MaterialTheme.colorScheme.tertiaryContainer,
-                content = MaterialTheme.colorScheme.onTertiaryContainer,
-            )
-        },
+    DoodleDialog(
         title = stringResource(R.string.mp_leave_title),
         onDismiss = onDismiss,
+        parts =
+            DialogParts(
+                icon = {
+                    HeroIcon(
+                        icon = Icons.AutoMirrored.Rounded.Logout,
+                        container = MaterialTheme.colorScheme.tertiaryContainer,
+                        content = MaterialTheme.colorScheme.onTertiaryContainer,
+                    )
+                },
+                buttons = {
+                    DialogButtons(
+                        confirm =
+                            DialogAction(
+                                text = stringResource(R.string.mp_leave),
+                                onClick = onLeave,
+                                tag = "multiplayer_leave_confirm",
+                            ),
+                        dismiss =
+                            DialogAction(
+                                text = stringResource(R.string.mp_cancel),
+                                onClick = onDismiss,
+                                tag = "multiplayer_leave_cancel",
+                            ),
+                        isDestructive = true,
+                    )
+                },
+            ),
     ) {
         Text(
             stringResource(if (isHost) R.string.mp_leave_body else R.string.mp_leave_guest_body),
-            modifier = Modifier.testTag("multiplayer_leave_dialog"),
+            modifier = Modifier.fillMaxWidth().testTag("multiplayer_leave_dialog"),
             textAlign = TextAlign.Center,
-        )
-        DialogButtons(
-            confirm = stringResource(R.string.mp_leave),
-            onConfirm = onLeave,
-            tagPrefix = "multiplayer_leave",
-            dismiss = stringResource(R.string.mp_cancel),
-            onDismiss = onDismiss,
         )
     }
 }
@@ -137,21 +117,26 @@ internal fun LeaveDialog(isHost: Boolean, onDismiss: () -> Unit, onLeave: () -> 
 /** Connection news such as removal, a full lobby or a closed lobby, until the player taps OK. */
 @Composable
 internal fun NoticeDialog(notice: Int, onDismiss: () -> Unit) {
-    MultiplayerDialog(
-        icon = {
-            HeroIcon(
-                icon = noticeIcon(notice),
-                container = MaterialTheme.colorScheme.errorContainer,
-                content = MaterialTheme.colorScheme.onErrorContainer,
-            )
-        },
+    DoodleDialog(
         title = stringResource(noticeTitle(notice)),
         onDismiss = onDismiss,
+        parts =
+            DialogParts(
+                icon = {
+                    HeroIcon(
+                        icon = noticeIcon(notice),
+                        container = MaterialTheme.colorScheme.errorContainer,
+                        content = MaterialTheme.colorScheme.onErrorContainer,
+                    )
+                },
+                buttons = { DialogCloseButton(stringResource(R.string.mp_ok), onDismiss) },
+            ),
     ) {
-        Text(stringResource(notice), Modifier.testTag("multiplayer_notice"), textAlign = TextAlign.Center)
-        Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-            Text(stringResource(R.string.mp_ok))
-        }
+        Text(
+            stringResource(notice),
+            Modifier.fillMaxWidth().testTag("multiplayer_notice"),
+            textAlign = TextAlign.Center,
+        )
     }
 }
 
@@ -179,31 +164,6 @@ private fun noticeTitle(notice: Int): Int =
         R.string.mp_connection_cancelled -> R.string.mp_notice_join_title
         else -> R.string.mp_notice_connection_title
     }
-
-@Composable
-internal fun DialogButtons(
-    confirm: String,
-    onConfirm: () -> Unit,
-    tagPrefix: String,
-    dismiss: String,
-    onDismiss: () -> Unit,
-) {
-    Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        OutlinedButton(
-            onClick = onDismiss,
-            modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("${tagPrefix}_cancel"),
-            border = inkBorder(),
-        ) {
-            Text(dismiss, textAlign = TextAlign.Center)
-        }
-        Button(
-            onClick = onConfirm,
-            modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("${tagPrefix}_confirm"),
-        ) {
-            Text(confirm, textAlign = TextAlign.Center)
-        }
-    }
-}
 
 /** A quiet text button for the secondary way out of a dialog or panel. */
 @Composable

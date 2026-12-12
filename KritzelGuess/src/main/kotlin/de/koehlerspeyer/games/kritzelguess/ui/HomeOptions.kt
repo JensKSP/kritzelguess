@@ -15,12 +15,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -69,17 +67,20 @@ internal fun OptionsButton(open: Boolean, onToggle: () -> Unit, modifier: Modifi
 /** Phones show the options as a dialog, so opening them never pushes the home screen past one page. */
 @Composable
 internal fun OptionsDialog(onClose: () -> Unit, content: @Composable () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onClose,
-        title = { Text(stringResource(R.string.options)) },
-        // Scrolling is only a fallback for very small screens or large font sizes.
-        text = { Column(Modifier.verticalScroll(rememberScrollState())) { content() } },
-        confirmButton = {
-            TextButton(onClick = onClose, modifier = Modifier.testTag("close_options")) {
-                Text(stringResource(R.string.close))
-            }
-        },
-    )
+    // Scrolling is only a fallback for very small screens or large font sizes.
+    DoodleDialog(
+        title = stringResource(R.string.options),
+        onDismiss = onClose,
+        parts =
+            DialogParts(
+                icon = { DialogIcon(Icons.Rounded.Tune) },
+                buttons = {
+                    DialogCloseButton(stringResource(R.string.close), onClose, Modifier.testTag("close_options"))
+                },
+            ),
+    ) {
+        content()
+    }
 }
 
 /** Wide screens show the options as a card in place of the logo, next to the unchanged buttons. */
