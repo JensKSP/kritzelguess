@@ -2,4 +2,5 @@
 <resources>
     <string name="creation_tools_title">制作ツール</string>
     <string name="creation_tools_notice">このゲームと関連ページは、OpenAI CodexとAnthropic Claudeを使用して制作されました。</string>
+    <string name="about_made_with">Anthropic Claude と OpenAI Codex でデザイン・開発</string>
 </resources>

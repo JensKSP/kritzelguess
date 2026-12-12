@@ -2,4 +2,5 @@
 <resources>
     <string name="creation_tools_title">Verktyg för skapandet</string>
     <string name="creation_tools_notice">Det här spelet och dess webbsidor skapades med OpenAI Codex och Anthropic Claude.</string>
+    <string name="about_made_with">Designat och kodat med Anthropic Claude och OpenAI Codex</string>
 </resources>
