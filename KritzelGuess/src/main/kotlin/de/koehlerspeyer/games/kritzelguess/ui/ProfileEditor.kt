@@ -74,11 +74,11 @@ internal fun rememberProfileState(): ProfileState {
 @Composable
 internal fun PlayerProfile.displayName(): String = name.ifBlank { stringResource(R.string.player_number, 1) }
 
-/** An unsaved edit of the profile that survives rotation; the name is required. */
+/** An unsaved edit of [base], the saved profile it started from, that survives rotation; the name is required. */
 @Stable
-internal class ProfileDraft(initialName: String, initialSymbol: PlayerSymbol) {
-    var name by mutableStateOf(initialName)
-    var symbol by mutableStateOf(initialSymbol)
+internal class ProfileDraft(val base: PlayerProfile) {
+    var name by mutableStateOf(base.name)
+    var symbol by mutableStateOf(base.symbol)
 
     // Judged on the name as it will be saved, so a name of only spaces or control characters is not complete.
     val isComplete
@@ -87,10 +87,21 @@ internal class ProfileDraft(initialName: String, initialSymbol: PlayerSymbol) {
     fun toProfile() = PlayerProfile(name = profileName(name), symbol = symbol)
 
     companion object {
-        val Saver =
+        /**
+         * Brings an edit back after Android recreates the app, but only while [current] is still the profile it started
+         * from. Otherwise another window saved in between, and the old edit would undo that save.
+         */
+        fun saver(current: PlayerProfile) =
             listSaver<ProfileDraft, String>(
-                save = { listOf(it.name, it.symbol.name) },
-                restore = { ProfileDraft(it[0], PlayerSymbol.fromSaved(it[1])) },
+                save = { listOf(it.base.name, it.base.symbol.name, it.name, it.symbol.name) },
+                restore = { (baseName, baseSymbol, savedName, savedSymbol) ->
+                    ProfileDraft(current).apply {
+                        if (PlayerProfile(baseName, PlayerSymbol.fromSaved(baseSymbol)) == current) {
+                            name = savedName
+                            symbol = PlayerSymbol.fromSaved(savedSymbol)
+                        }
+                    }
+                },
             )
     }
 }
@@ -99,7 +110,7 @@ internal class ProfileDraft(initialName: String, initialSymbol: PlayerSymbol) {
 // that was already replaced there.
 @Composable
 internal fun rememberProfileDraft(initial: PlayerProfile): ProfileDraft =
-    rememberSaveable(initial, saver = ProfileDraft.Saver) { ProfileDraft(initial.name, initial.symbol) }
+    rememberSaveable(initial, saver = ProfileDraft.saver(initial)) { ProfileDraft(initial) }
 
 /** The name field and the symbol grid, shared by the first-start page and the edit dialog. */
 @Composable

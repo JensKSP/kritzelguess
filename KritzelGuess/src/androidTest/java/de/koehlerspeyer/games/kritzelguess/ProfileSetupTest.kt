@@ -11,9 +11,10 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
@@ -93,11 +94,11 @@ class ProfileSetupTest {
         compose.activityRule.scenario.recreate()
         compose.onNodeWithTag("profile_button").performScrollTo().performClick()
         compose.onNodeWithTag("profile_name").performTextReplacement("Ben")
-        compose.onNodeWithText(compose.activity.getString(R.string.cancel_player_setup)).performClick()
+        compose.tapDialogButton(hasText(compose.activity.getString(R.string.cancel_player_setup)))
         compose.onNodeWithTag("profile_button").performScrollTo().assertTextContains("Mia").performClick()
         compose.onNodeWithTag("profile_name").assertTextContains("Mia").performTextReplacement("Ben")
         compose.onNodeWithTag("symbol_heart").performScrollTo().performClick()
-        compose.onNodeWithTag("profile_save").performClick()
+        compose.tapDialogButton(hasTestTag("profile_save"))
         compose.onNodeWithTag("profile_button").performScrollTo().assertTextContains("Ben")
         assertEquals(PlayerProfile("Ben", PlayerSymbol.HEART), repository().profile())
     }
@@ -115,7 +116,7 @@ class ProfileSetupTest {
         compose.onNodeWithTag("profile_name").assertTextContains("Ben")
         compose.onNodeWithTag("symbol_tree").performScrollTo().assertIsSelected()
         compose.onNodeWithTag("symbol_stag").performScrollTo().performClick()
-        compose.onNodeWithTag("profile_save").performClick()
+        compose.tapDialogButton(hasTestTag("profile_save"))
         assertEquals(PlayerProfile("Ben", PlayerSymbol.STAG), repository().profile())
     }
 
@@ -131,10 +132,10 @@ class ProfileSetupTest {
         compose.onNodeWithTag("play").performScrollTo().performClick()
         compose.onNodeWithTag("player_profile").assertTextContains("Mia", substring = true)
         compose.onNodeWithTag("player_name_0").assertDoesNotExist()
-        compose.onNodeWithTag("player_count_2").performClick()
+        compose.onNodeWithTag("player_count_2").performScrollTo().performClick()
         val guest = compose.activity.getString(R.string.player_number, 2)
         compose.onNodeWithTag("player_name_1").performScrollTo().assertTextContains(guest)
-        compose.onNodeWithTag("confirm_players").performClick()
+        compose.tapDialogButton(hasTestTag("confirm_players"))
         compose.runOnIdle { assertEquals(listOf("Mia", guest), viewModel().state.value.players) }
         compose.runOnIdle { viewModel().home() }
         // All you can draw is solo and starts at once.

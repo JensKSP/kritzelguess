@@ -5,6 +5,7 @@
  */
 package de.koehlerspeyer.games.kritzelguess
 
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasTestTag
@@ -29,13 +30,16 @@ internal fun ComposeTestRule.editProfile(name: String, symbol: PlayerSymbol? = n
     onNodeWithTag("profile_name").performScrollTo().performTextReplacement(name)
     closeSoftKeyboard()
     symbol?.let { onNodeWithTag("symbol_${it.name.lowercase()}").performScrollTo().performClick() }
-    // Tall dialogs pin Save below the scrolling body; short ones scroll it with the symbols.
-    val isScrolled =
-        onAllNodes(hasTestTag("profile_save") and hasAnyAncestor(hasScrollAction())).fetchSemanticsNodes().isNotEmpty()
-    val save = onNodeWithTag("profile_save")
-    if (isScrolled) save.performScrollTo()
-    save.performClick()
+    tapDialogButton(hasTestTag("profile_save"))
     waitForIdle()
+}
+
+/** Taps a dialog button: tall dialogs pin their buttons below the body, short ones scroll them with it. */
+internal fun ComposeTestRule.tapDialogButton(matcher: SemanticsMatcher) {
+    val isScrolled = onAllNodes(matcher and hasAnyAncestor(hasScrollAction())).fetchSemanticsNodes().isNotEmpty()
+    val button = onNode(matcher)
+    if (isScrolled) button.performScrollTo()
+    button.performClick()
 }
 
 private const val PROFILE_READY_MS = 120_000L
