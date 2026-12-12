@@ -20,15 +20,26 @@ internal class MatchRoundsRepository(context: Context) : MatchRoundsStore {
     private val preferences =
         context.applicationContext.getSharedPreferences(PlayerStatsRepository.PREFERENCES_NAME, Context.MODE_PRIVATE)
 
+    override val recordedMatchId: String?
+        get() = preferences.getString(RECORDED_KEY, null)
+
     override fun load(): MatchRounds? = MatchRoundsCodec.decode(preferences.getString(ROUNDS_KEY, null).orEmpty())
 
-    override fun save(rounds: MatchRounds?) {
-        val text = rounds?.let(MatchRoundsCodec::encode)
+    override fun save(rounds: MatchRounds) {
+        val text = MatchRoundsCodec.encode(rounds)
         preferences.edit { if (text == null) remove(ROUNDS_KEY) else putString(ROUNDS_KEY, text) }
+    }
+
+    override fun markRecorded(matchId: String) {
+        preferences.edit {
+            remove(ROUNDS_KEY)
+            putString(RECORDED_KEY, matchId)
+        }
     }
 
     private companion object {
         const val ROUNDS_KEY = "nearby_match"
+        const val RECORDED_KEY = "recorded_nearby_match"
     }
 }
 

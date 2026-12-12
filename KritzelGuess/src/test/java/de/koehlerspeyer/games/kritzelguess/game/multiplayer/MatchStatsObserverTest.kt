@@ -12,10 +12,12 @@ import de.koehlerspeyer.games.kritzelguess.game.MemoryPlayerStatsStore
 import de.koehlerspeyer.games.kritzelguess.game.PlayMode
 import de.koehlerspeyer.games.kritzelguess.game.PlayedGame
 import de.koehlerspeyer.games.kritzelguess.game.PlayerStatsRecorder
+import de.koehlerspeyer.games.kritzelguess.game.RECORDED_KEY_LIMIT
 import de.koehlerspeyer.games.kritzelguess.game.StatsOutcome
 import de.koehlerspeyer.games.kritzelguess.game.isComeback
 import de.koehlerspeyer.games.kritzelguess.game.isSpeedSweep
 import de.koehlerspeyer.games.kritzelguess.game.isWin
+import de.koehlerspeyer.games.kritzelguess.game.playedGame
 import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -28,6 +30,7 @@ class MatchStatsObserverTest {
     private val recorded = mutableListOf<PlayedGame>()
     private val store = MemoryMatchRoundsStore()
     private val observer = MatchStatsObserver(store) { recorded += it }
+    private val nearbyKey = GameKey(PlayMode.NEARBY, GameFormat.POINTS_CHALLENGE, GameMode.MEDIUM)
 
     @Test
     fun committedMatchCountsOnce() {
@@ -144,11 +147,24 @@ class MatchStatsObserverTest {
 
         val stats = statsStore.stats
         assertEquals(5, stats.rounds.values.sumOf { it.rounds })
-        assertEquals(
-            GameKey(PlayMode.NEARBY, GameFormat.POINTS_CHALLENGE, GameMode.MEDIUM),
-            stats.games.keys.single(),
-        )
+        assertEquals(nearbyKey, stats.games.keys.single())
         assertEquals(1, stats.games.values.single().endedEarly)
+        assertNull(store.rounds)
+    }
+
+    @Test
+    fun recordedMatchOutlastsKeyList() {
+        (1..5).forEach { observer.observe(guestSnapshot(rounds = it), selfId = "me") }
+        val statsStore = MemoryPlayerStatsStore()
+        val recorder = PlayerStatsRecorder(statsStore)
+
+        recordAbandonedMatch(store, recorder)
+        List(RECORDED_KEY_LIMIT) { playedGame() }.forEach { recorder.record(it) }
+        val restarted = MatchStatsObserver(store) { recorder.record(it) }
+        restarted.observe(guestSnapshot(rounds = 5), selfId = "me")
+        restarted.observe(null, selfId = null)
+
+        assertEquals(1, statsStore.stats.games.getValue(nearbyKey).endedEarly)
         assertNull(store.rounds)
     }
 
@@ -232,9 +248,17 @@ class MatchStatsObserverTest {
 }
 
 private class MemoryMatchRoundsStore(var rounds: MatchRounds? = null) : MatchRoundsStore {
+    override var recordedMatchId: String? = null
+        private set
+
     override fun load(): MatchRounds? = rounds
 
-    override fun save(rounds: MatchRounds?) {
+    override fun save(rounds: MatchRounds) {
         this.rounds = rounds
+    }
+
+    override fun markRecorded(matchId: String) {
+        rounds = null
+        recordedMatchId = matchId
     }
 }

@@ -35,9 +35,15 @@ internal fun MultiplayerMatchState.statsPlayerId(lobbyId: String, cachedOwnerId:
 
 /** Keeps the collected rounds of the match in progress, so a match restored after the app was closed keeps them. */
 internal interface MatchRoundsStore {
+    /** The latest recorded match. Unlike the statistics' key list, it outlasts any number of newer local games. */
+    val recordedMatchId: String?
+
     fun load(): MatchRounds?
 
-    fun save(rounds: MatchRounds?)
+    fun save(rounds: MatchRounds)
+
+    /** Drops the collected rounds once their match is recorded. */
+    fun markRecorded(matchId: String)
 }
 
 /** One player's finished rounds of a nearby match by round number, collected until the match is recorded. */
@@ -57,8 +63,8 @@ internal data class MatchRounds(
  */
 internal fun recordAbandonedMatch(store: MatchRoundsStore, recorder: PlayerStatsRecorder) {
     val abandoned = store.load() ?: return
-    store.save(null)
-    recorder.record(abandoned.playedGame(isFinished = false))
+    if (abandoned.matchId != store.recordedMatchId) recorder.record(abandoned.playedGame(isFinished = false))
+    store.markRecorded(abandoned.matchId)
 }
 
 /**
@@ -67,7 +73,6 @@ internal fun recordAbandonedMatch(store: MatchRoundsStore, recorder: PlayerStats
  */
 internal class MatchStatsObserver(private val store: MatchRoundsStore, private val record: (PlayedGame) -> Unit) {
     private var current: ObservedMatch? = null
-    private var recordedMatchId: String? = null
 
     fun observe(match: MultiplayerMatchState?, selfId: String?) {
         val previous = current
@@ -78,15 +83,14 @@ internal class MatchStatsObserver(private val store: MatchRoundsStore, private v
         if (match == null || selfId == null || match.players.none { it.id == selfId }) return
         val before = current?.collected ?: store.load()?.takeIf { it.matchId == match.matchId } ?: match.emptyRounds()
         val collected = before.with(match, selfId)
-        if (collected != before && match.matchId != recordedMatchId) store.save(collected)
+        if (collected != before && match.matchId != store.recordedMatchId) store.save(collected)
         val observed = ObservedMatch(match, selfId, collected).also { current = it }
         if (match.isFinalOutcomeCommitted) recordOnce(observed, isFinished = true)
     }
 
     private fun recordOnce(observed: ObservedMatch, isFinished: Boolean) {
-        if (observed.match.matchId == recordedMatchId) return
-        recordedMatchId = observed.match.matchId
-        store.save(null)
+        val matchId = observed.match.matchId
+        if (matchId == store.recordedMatchId) return
         val self = observed.selfId
         record(
             observed.collected.playedGame(
@@ -95,6 +99,7 @@ internal class MatchStatsObserver(private val store: MatchRoundsStore, private v
                 rank = observed.match.standings.firstOrNull { it.playerId == self }?.rank,
             ),
         )
+        store.markRecorded(matchId)
     }
 }
 
