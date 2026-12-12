@@ -52,6 +52,8 @@ internal class GameMusicController(
     private var cueResource: Int? = null
     private var isDefeatCue = false
     private var observedResult = ""
+    private var watchedSession: Long? = null
+    private var backgroundMarker: String? = null
     private var observedDefeat = ""
     private var cueStarts = 0L
     private var wrongGuessStarts = 0L
@@ -133,11 +135,10 @@ internal class GameMusicController(
                 sharedRound = sharedRound,
                 isDefeated = isDefeated,
             )
-        val isFirstUpdate = lastRequest == null
         lastRequest = request
         claimExclusiveOwnership()
         val isPaused = state.isPaused || sharedRound?.isPaused == true
-        val hasNewResult = takeNewResult(state = state, isFirstUpdate = isFirstUpdate, isPaused = isPaused)
+        val hasNewResult = takeNewResult(state = state, isPaused = isPaused)
         if (isPaused || !isForeground) {
             desiredLoop = null
             loopPosition?.let { resumeAt = it }
@@ -164,14 +165,22 @@ internal class GameMusicController(
         }
     }
 
-    private fun takeNewResult(state: GameState, isFirstUpdate: Boolean, isPaused: Boolean): Boolean {
+    // A cue plays only for a result that arrived while this controller watched its session in the foreground, and
+    // only while that round's result shows.
+    private fun takeNewResult(state: GameState, isPaused: Boolean): Boolean {
         val marker = state.resultMarker
-        // Only the result of the round on screen is new, and only a controller that saw it arrive plays it. A new
-        // controller, as after an Activity recreation, and a local pause, as for a restored game, consume existing
-        // results; so does the background. A reconnect pause defers a new cue until the shared round resumes.
-        val isNew = !isFirstUpdate && state.isTerminal && state.roundResults.isNotEmpty() && marker != observedResult
-        val isDeferred = isPaused && isForeground && state.isNetworkGame && !isFirstUpdate
-        if (!isDeferred) observedResult = marker
+        val isWatched = state.sessionId == watchedSession
+        watchedSession = state.sessionId
+        val isNew = isWatched && state.isTerminal && state.roundResults.isNotEmpty() && marker != observedResult
+        when {
+            // A session first seen here, as after a restore or an Activity recreation, brings no new results.
+            !isWatched -> observedResult = marker
+            // Results that arrive in the background stay quiet; one deferred before leaving stays pending.
+            !isForeground -> if (marker != backgroundMarker) observedResult = marker
+            // A pause, local or for a reconnect, defers a new cue until the round resumes.
+            isPaused -> Unit
+            else -> observedResult = marker
+        }
         return isNew && !isPaused && isForeground
     }
 
@@ -204,6 +213,7 @@ internal class GameMusicController(
         isForeground = foreground
         if (!foreground) {
             desiredLoop = null
+            backgroundMarker = lastRequest?.run { state.resultMarker }
             loopPosition?.let { resumeAt = it }
             stopAll()
         } else {
@@ -217,7 +227,8 @@ internal class GameMusicController(
                     isDefeated = request.isDefeated,
                 )
             }
-            current?.let { observedResult = it.resultMarker }
+            // A result deferred before leaving stays pending; newer ones arrived in the background.
+            current?.resultMarker?.takeIf { it != backgroundMarker }?.let { observedResult = it }
             currentDefeat?.let { observedDefeat = it }
         }
     }
