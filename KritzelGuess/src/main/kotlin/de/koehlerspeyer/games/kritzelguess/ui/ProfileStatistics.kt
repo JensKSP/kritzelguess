@@ -19,12 +19,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
@@ -112,7 +110,7 @@ internal fun StatisticsPanel(
                 textAlign = TextAlign.Center,
             )
         } else {
-            EvenGrid(summary.tiles(filter), columns) { tile, cellModifier -> StatTile(tile, cellModifier) }
+            StatGrid(summary.tiles(filter), columns)
             RecognitionTimesTable(summary.times)
             Text(
                 text = stringResource(R.string.stats_not_recognized),
@@ -120,7 +118,7 @@ internal fun StatisticsPanel(
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.primary,
             )
-            EvenGrid(summary.missTiles(), columns) { tile, cellModifier -> StatTile(tile, cellModifier) }
+            StatGrid(summary.missTiles(), columns)
         }
         if (filter.difficulty == null) {
             Text(
@@ -220,6 +218,18 @@ private fun StatsSummary.missTiles(): List<StatTile> =
         StatTile(R.string.writing_detected, StatValue.Count(writingDetected), "writing"),
         StatTile(R.string.stats_left_early, StatValue.Count(leftEarly), "left_early"),
     )
+
+@Composable
+private fun StatGrid(tiles: List<StatTile>, columns: Int) {
+    val minCellWidth = textCellWidth(fixed = STAT_FIXED_WIDTH, text = STAT_TEXT_WIDTH)
+    EvenGrid(items = tiles, columns = columns, minCellWidth = minCellWidth) { tile, cellModifier ->
+        StatTile(tile, cellModifier)
+    }
+}
+
+// Padding, plus room for the longest word of a label.
+private val STAT_FIXED_WIDTH = 24.dp
+private val STAT_TEXT_WIDTH = 96.dp
 
 @Composable
 private fun StatTile(tile: StatTile, modifier: Modifier) {

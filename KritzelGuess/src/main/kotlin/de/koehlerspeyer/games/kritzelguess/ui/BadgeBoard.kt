@@ -6,7 +6,9 @@
 package de.koehlerspeyer.games.kritzelguess.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -23,11 +25,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.BadgeStanding
@@ -55,25 +59,51 @@ private fun BadgeGroupTitle(text: String) {
     )
 }
 
-/** Rows of equal height, so cards beside each other line up even when one name wraps. */
+/**
+ * Rows of equal height, so cards beside each other line up even when one name wraps. Uses up to [columns] columns, and
+ * fewer where a cell would be narrower than [minCellWidth].
+ */
 @Composable
-internal fun <T> EvenGrid(items: List<T>, columns: Int, cell: @Composable (T, Modifier) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        items.chunked(columns).forEach { row ->
-            Row(
-                Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                row.forEach { item -> cell(item, Modifier.weight(1f).fillMaxHeight()) }
-                repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+internal fun <T> EvenGrid(items: List<T>, columns: Int, minCellWidth: Dp, cell: @Composable (T, Modifier) -> Unit) {
+    BoxWithConstraints {
+        val fitting =
+            ((maxWidth + GRID_SPACING) / (minCellWidth + GRID_SPACING))
+                .toInt()
+                .coerceIn(minimumValue = 1, maximumValue = columns)
+        Column(verticalArrangement = Arrangement.spacedBy(GRID_SPACING)) {
+            items.chunked(fitting).forEach { row ->
+                Row(
+                    Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                    horizontalArrangement = Arrangement.spacedBy(GRID_SPACING),
+                ) {
+                    row.forEach { item -> cell(item, Modifier.weight(1f).fillMaxHeight()) }
+                    repeat(fitting - row.size) { Spacer(Modifier.weight(1f)) }
+                }
             }
         }
     }
 }
 
+/**
+ * The narrowest card whose text still reads well: [fixed] for pictures and padding, [text] at the default font size.
+ */
+@Composable internal fun textCellWidth(fixed: Dp, text: Dp): Dp = fixed + text * LocalDensity.current.fontScale
+
+private val GRID_SPACING = 10.dp
+
+// Pin, padding and gaps, plus room for the longest words of a name or rule.
+private val BADGE_FIXED_WIDTH = 84.dp
+private val BADGE_TEXT_WIDTH = 120.dp
+
 @Composable
 private fun BadgeGrid(standings: List<BadgeStanding>, columns: Int) {
-    EvenGrid(standings, columns) { standing, modifier -> BadgeCard(standing, modifier) }
+    EvenGrid(
+        items = standings,
+        columns = columns,
+        minCellWidth = textCellWidth(fixed = BADGE_FIXED_WIDTH, text = BADGE_TEXT_WIDTH),
+    ) { standing, modifier ->
+        BadgeCard(standing, modifier)
+    }
 }
 
 @Composable
@@ -106,12 +136,13 @@ private fun BadgeText(standing: BadgeStanding, modifier: Modifier) {
         if (standing.isEarned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
     val goal = standing.nextGoal.takeUnless { standing.isHidden }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(
-                text = stringResource(name),
-                modifier = Modifier.weight(1f, fill = false),
-                style = MaterialTheme.typography.titleSmall,
-            )
+        // The sticker moves under the name when both do not fit, so large text never squeezes the name.
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(text = stringResource(name), style = MaterialTheme.typography.titleSmall)
             if (standing.isNew) NewSticker()
         }
         Text(

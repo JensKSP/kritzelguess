@@ -412,9 +412,12 @@ internal class GameViewModel(
 
     fun clearSavedSession() = sessionStore?.clear()
 
-    /** Returns Home and ends the game. From a page only the route changes, so the model stays loaded for Play. */
+    /**
+     * Returns Home and ends the game. From a page only the route changes, so the model stays loaded for Play; a model
+     * error shown over the page still ends everything, so its Home button dismisses it.
+     */
     fun home() {
-        if (state.value.route.isPage) {
+        if (state.value.route.isPage && state.value.error == null) {
             mutableState.value = state.value.copy(route = AppRoute.Home)
             return
         }

@@ -14,6 +14,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
 import androidx.lifecycle.ViewModelProvider
 import de.koehlerspeyer.games.kritzelguess.data.DoodleNames
@@ -156,6 +157,24 @@ class ProfilePageTest {
         assertFalse(exists("drawing_apple"))
     }
 
+    @Test
+    fun collectionKeepsScrollPosition() {
+        val easy = catalog(DrawingDifficulty.EASY)
+        compose.onNodeWithTag("profile_button").performScrollTo().performClick()
+        compose.onNodeWithTag("drawings_button").performScrollTo().performClick()
+        compose.waitUntil(LOAD_TIMEOUT_MS) { exists("drawing_${easy.first()}") }
+        // The filters are the grid's first item.
+        compose.onNodeWithTag("collection_grid").performScrollToIndex(SCROLLED_TILE + 1)
+        compose.onNodeWithTag("drawing_${easy[SCROLLED_TILE]}").assertIsDisplayed()
+        // The new activity reads the catalog again on the IO dispatcher, which the test does not wait for. Until it
+        // arrives the grid must not settle on its top.
+        compose.activityRule.scenario.recreate()
+        compose.waitUntil(LOAD_TIMEOUT_MS) { isDisplayed("drawing_${easy[SCROLLED_TILE]}") }
+        assertFalse(exists("drawing_${easy.first()}"))
+    }
+
+    private fun isDisplayed(tag: String) = runCatching { compose.onNodeWithTag(tag).assertIsDisplayed() }.isSuccess
+
     private fun catalog(difficulty: DrawingDifficulty): List<String> {
         val assets = compose.activity.assets
         val text = assets.open("ml/${difficulty.name.lowercase()}.txt").bufferedReader().use { it.readText() }
@@ -177,6 +196,7 @@ class ProfilePageTest {
 
     private companion object {
         const val LOAD_TIMEOUT_MS = 10_000L
+        const val SCROLLED_TILE = 120
         val DURATION_MS = DrawingDifficulty.EASY.defaultRoundDurationMs
     }
 }

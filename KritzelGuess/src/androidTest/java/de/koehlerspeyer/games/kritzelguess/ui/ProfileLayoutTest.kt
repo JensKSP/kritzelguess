@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -24,6 +25,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.then
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -48,9 +50,9 @@ import org.junit.Rule
 import org.junit.Test
 
 /**
- * The profile page in every language on a small phone, the Galaxy S25 and a tablet in both orientations: every badge
- * card and statistic stays inside the page and keeps its text inside its card, and a landscape tablet puts the hat
- * beside the badges.
+ * The profile page in every language on a small phone, the Galaxy S25, a tablet in both orientations and the narrowest
+ * wide layout with 200 % text: every badge card and statistic stays inside the page, keeps its text inside its card and
+ * never breaks a word across lines, and the wide layout puts the hat beside the badges.
  */
 @OptIn(ExperimentalTestApi::class)
 class ProfileLayoutTest {
@@ -64,7 +66,7 @@ class ProfileLayoutTest {
             shown?.let { case ->
                 DeviceConfigurationOverride(
                     DeviceConfigurationOverride.ForcedSize(case.size.viewport) then
-                        DeviceConfigurationOverride.FontScale(1f) then
+                        DeviceConfigurationOverride.FontScale(case.size.fontScale) then
                         DeviceConfigurationOverride.Locales(LocaleList(case.locale)),
                 ) {
                     KritzelGuessTheme {
@@ -105,8 +107,12 @@ class ProfileLayoutTest {
                 "$case: text in ${card.tag} spills out".takeUnless { bounds.inflate(TOLERANCE).contains(child) }
             }
         }
+        // A word split over lines means its text got too little width, like a title squeezed by a New sticker.
+        val broken = cards.flatMap { card ->
+            card.textLayouts().filter { it.breaksInsideWord() }.map { "$case: ${card.tag} breaks a word in ${it.text}" }
+        }
         val besides =
-            if (case.size == PageSize.TABLET_LANDSCAPE) {
+            if (case.size.viewport.width >= WIDE_MIN_WIDTH) {
                 val hat = compose.onNodeWithTag("profile_hat").fetchSemanticsNode().layoutBounds()
                 val badge = compose.onNodeWithTag("badge_regular").fetchSemanticsNode().layoutBounds()
                 listOfNotNull("$case: the hat is not beside the badges".takeIf { hat.right > badge.left })
@@ -118,7 +124,7 @@ class ProfileLayoutTest {
             listOf("stat_games", "stats_times", "new_sticker").filterNot { tag ->
                 compose.onAllNodes(hasTestTag(tag), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
             }
-        return missing.map { "$case: $it is missing" } + outside + spilled.distinct() + besides
+        return missing.map { "$case: $it is missing" } + outside + spilled.distinct() + broken + besides
     }
 
     private fun tagStartsWith(prefix: String) =
@@ -128,7 +134,11 @@ class ProfileLayoutTest {
 
     private companion object {
         const val TOLERANCE = 1f
+        val WIDE_MIN_WIDTH = 840.dp
         val PROFILE = PlayerProfile("Maximilian", PlayerSymbol.STAG)
+
+        // Before STATS: companion properties start in order, and the games below read it.
+        val LIMIT_MS = DrawingDifficulty.EASY.defaultRoundDurationMs
 
         // Badges seen before plus a solo, a pass-and-play and an All you can draw game: every statistic has a value,
         // the badges these games raise carry New stickers, and the secret badges stay hidden.
@@ -139,8 +149,6 @@ class ProfileLayoutTest {
                     game(key = "party", mode = PlayMode.PASS_AND_PLAY, format = GameFormat.POINTS_CHALLENGE, rank = 1),
                 )
                 .record(game(key = "streak", mode = PlayMode.SOLO, format = GameFormat.ALL_YOU_CAN_DRAW, rank = null))
-
-        val LIMIT_MS = DrawingDifficulty.EASY.defaultRoundDurationMs
 
         // Recognized at once, recognized late, out of time and skipped, so every way a round ends is counted.
         fun game(key: String, mode: PlayMode, format: GameFormat, rank: Int?): PlayedGame {
@@ -186,6 +194,32 @@ private fun SemanticsNode.layoutBounds(): Rect {
 
 private fun SemanticsNode.descendants(): List<Rect> = children.flatMap { listOf(it.layoutBounds()) + it.descendants() }
 
+private fun SemanticsNode.textLayouts(): List<TextLayoutResult> = children.flatMap { child ->
+    val layouts = mutableListOf<TextLayoutResult>()
+    child.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts)
+    layouts + child.textLayouts()
+}
+
+private val TextLayoutResult.text: String
+    get() = layoutInput.text.text
+
+// Chinese, Japanese and Korean text may wrap between any two characters; other scripts only between words.
+private fun TextLayoutResult.breaksInsideWord(): Boolean =
+    (1 until lineCount).any { line ->
+        val at = getLineStart(line)
+        at in 1 until text.length && text[at - 1].isWordLetter() && text[at].isWordLetter()
+    }
+
+private fun Char.isWordLetter(): Boolean = isLetter() && Character.UnicodeScript.of(code) !in WRAP_ANYWHERE
+
+private val WRAP_ANYWHERE =
+    setOf(
+        Character.UnicodeScript.HAN,
+        Character.UnicodeScript.HIRAGANA,
+        Character.UnicodeScript.KATAKANA,
+        Character.UnicodeScript.HANGUL,
+    )
+
 private fun Rect.contains(other: Rect): Boolean =
     other.left >= left && other.top >= top && other.right <= right && other.bottom <= bottom
 
@@ -193,9 +227,10 @@ private data class ProfileCase(val locale: String, val size: PageSize) {
     override fun toString() = "${size.name.lowercase()} [$locale]"
 }
 
-private enum class PageSize(val viewport: DpSize) {
+private enum class PageSize(val viewport: DpSize, val fontScale: Float = 1f) {
     SMALL_PHONE(DpSize(width = 320.dp, height = 640.dp)),
     GALAXY_S25(DpSize(width = 360.dp, height = 697.dp)),
     TABLET_PORTRAIT(DpSize(width = 800.dp, height = 1232.dp)),
     TABLET_LANDSCAPE(DpSize(width = 1280.dp, height = 752.dp)),
+    WIDE_LARGE_TEXT(DpSize(width = 840.dp, height = 752.dp), fontScale = 2f),
 }

@@ -24,6 +24,8 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 /** Help, About and the profile page are pages of Home: leaving one ends no game and keeps the loaded model. */
@@ -89,6 +91,34 @@ class PageRouteTest {
             // Only Home opens pages, and a game is no page.
             vm.openPage(AppRoute.Game)
             assertEquals(AppRoute.Home, vm.state.value.route)
+        } finally {
+            store.clear()
+            runCurrent()
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    fun homeDismissesPageModelError() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        Dispatchers.setMain(dispatcher)
+        val store = ViewModelStore()
+        try {
+            val vm =
+                GameViewModel(
+                    config = GameConfig(),
+                    clock = MonotonicClock { testScheduler.currentTime },
+                    createEngine = { _, _ -> error("broken model") },
+                    workerDispatcherFactory = { dispatcher },
+                )
+            store.put("game", vm)
+            // The model fails to load while Help is open.
+            vm.openPage(AppRoute.Help)
+            runCurrent()
+            assertNotNull(vm.state.value.error)
+            vm.home()
+            assertEquals(AppRoute.Home, vm.state.value.route)
+            assertNull(vm.state.value.error)
         } finally {
             store.clear()
             runCurrent()

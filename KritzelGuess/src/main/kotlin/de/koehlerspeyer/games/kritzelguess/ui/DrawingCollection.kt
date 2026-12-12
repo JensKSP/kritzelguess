@@ -24,6 +24,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.GridView
@@ -161,20 +162,26 @@ private fun ColumnScope.CollectionGrid(
 ) {
     val assets = LocalContext.current.assets
     val ids by
-        produceState(initialValue = emptyList(), assets) {
+        produceState<List<String>?>(initialValue = null, assets) {
             value = withContext(ioDispatcher) { catalog(assets, difficulty) }
         }
-    LazyVerticalGrid(
-        columns = GridCells.Adaptive(TILE_WIDTH),
-        modifier = Modifier.weight(1f, fill = false).testTag("collection_grid"),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        item(span = { GridItemSpan(maxLineSpan) }) { CollectionFilter(stats, difficulty, onSelect) }
-        items(ids, key = { it }) { id ->
-            DrawingTile(id = id, tally = stats.drawings[id], names = names, ioDispatcher = ioDispatcher)
+    val gridState = rememberLazyGridState()
+    // The grid waits for its catalog: measured with the filters alone, it would clamp a scroll position restored after
+    // a rotation or after Android ended the process.
+    ids?.let { catalog ->
+        LazyVerticalGrid(
+            columns = GridCells.Adaptive(TILE_WIDTH),
+            modifier = Modifier.weight(1f, fill = false).testTag("collection_grid"),
+            state = gridState,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            item(span = { GridItemSpan(maxLineSpan) }) { CollectionFilter(stats, difficulty, onSelect) }
+            items(catalog, key = { it }) { id ->
+                DrawingTile(id = id, tally = stats.drawings[id], names = names, ioDispatcher = ioDispatcher)
+            }
         }
-    }
+    } ?: CollectionFilter(stats, difficulty, onSelect)
 }
 
 @Composable
