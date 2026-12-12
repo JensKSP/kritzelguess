@@ -5,7 +5,7 @@
 [![Android build and device tests](https://github.com/JensKSP/kritzelguess/actions/workflows/nightly.yml/badge.svg?branch=main)](https://github.com/JensKSP/kritzelguess/actions/workflows/nightly.yml)
 [![Pull request checks](https://github.com/JensKSP/kritzelguess/actions/workflows/pr.yml/badge.svg)](https://github.com/JensKSP/kritzelguess/actions/workflows/pr.yml)
 
-[**Download APKs from GitHub Releases**](https://github.com/JensKSP/kritzelguess/releases)
+[**Download APKs from GitHub Releases**](https://github.com/JensKSP/kritzelguess/releases) · [Roadmap](docs/roadmap.md)
 
 Draw with your finger and see whether KritzelGuess can name your sketch before time runs out. Designed for ages 4 and up, this offline Android game brings Bavarian music and humor to 950 drawing prompts. The model runs on your phone or tablet. If its first guess misses, keep drawing.
 
