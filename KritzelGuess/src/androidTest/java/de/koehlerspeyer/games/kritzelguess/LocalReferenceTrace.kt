@@ -25,21 +25,13 @@ internal object LocalReferenceTrace {
         game: GameViewModel,
         target: String,
         onFrame: ((TraceProgress) -> Unit)? = null,
+        timedDrawing: DrawingSnapshot? = null,
         onProgress: (Int) -> Unit,
     ): Int {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val area = DrawingTraceArea.read(game)
-        val bitmap =
-            instrumentation.targetContext.assets.open("references/$target.png").use {
-                requireNotNull(BitmapFactory.decodeStream(it))
-            }
-        val drawing =
-            try {
-                area.fit(snapshot(bitmap = bitmap, target = target, brushWidth = game.config.brushWidth))
-            } finally {
-                bitmap.recycle()
-            }
-        val player = TouchReferencePlayer(game = game, area = area)
+        val drawing = area.fit(timedDrawing ?: reference(target, game.config.brushWidth))
+        val player = TouchReferencePlayer(game = game, area = area, isTimed = timedDrawing != null)
         val drawn = player.play(drawing = drawing, onFrame = onFrame, onProgress = onProgress)
         val actual = game.document.snapshot()
         val evidence =
@@ -53,11 +45,23 @@ internal object LocalReferenceTrace {
                     .put("target", target)
                     .put("plannedStrokes", drawing.strokes.size)
                     .put("drawnStrokes", drawn)
+                    .apply { if (timedDrawing != null) put("maxDeviation", maxTraceDeviation(drawing, actual)) }
                     .put("plannedInk", area.report(drawing).getJSONArray("ink"))
                     .put("playback", player.report())
                     .toString(2) + "\n",
             )
+        if (timedDrawing != null) area.verify(actual)
         return drawn
+    }
+
+    private fun reference(target: String, brushWidth: Float): DrawingSnapshot {
+        val assets = InstrumentationRegistry.getInstrumentation().targetContext.assets
+        val bitmap = assets.open("references/$target.png").use { requireNotNull(BitmapFactory.decodeStream(it)) }
+        return try {
+            snapshot(bitmap = bitmap, target = target, brushWidth = brushWidth)
+        } finally {
+            bitmap.recycle()
+        }
     }
 
     /** Shared source geometry; live traces additionally fit the measured unobstructed screen area. */

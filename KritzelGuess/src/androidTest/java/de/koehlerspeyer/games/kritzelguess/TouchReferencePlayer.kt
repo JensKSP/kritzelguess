@@ -20,7 +20,11 @@ import org.json.JSONObject
 internal data class TraceProgress(val strokeIndex: Int, val frameCount: Int, val elapsedMs: Long)
 
 /** Real touchscreen input, one finger stroke at a time; model inference keeps running between frames. */
-internal class TouchReferencePlayer(private val game: GameViewModel, private val area: DrawingTraceArea) {
+internal class TouchReferencePlayer(
+    private val game: GameViewModel,
+    private val area: DrawingTraceArea,
+    private val isTimed: Boolean = false,
+) {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val density = instrumentation.targetContext.resources.displayMetrics.density
     private val roundId = game.state.value.roundId
@@ -37,6 +41,10 @@ internal class TouchReferencePlayer(private val game: GameViewModel, private val
         onProgress: (Int) -> Unit,
     ): Int {
         drawing.strokes.forEachIndexed { index, stroke ->
+            if (isTimed && isDrawingCurrent()) {
+                val wait = stroke.points.first().timestampMs - elapsedMs()
+                if (wait > 0) SystemClock.sleep(wait)
+            }
             if (isDrawingCurrent()) {
                 val start = elapsedMs()
                 startedStrokes++
@@ -50,7 +58,7 @@ internal class TouchReferencePlayer(private val game: GameViewModel, private val
                         .put("completed", isComplete),
                 )
                 onProgress(startedStrokes)
-                if (isComplete && isDrawingCurrent()) SystemClock.sleep(PEN_LIFT_MS)
+                if (!isTimed && isComplete && isDrawingCurrent()) SystemClock.sleep(PEN_LIFT_MS)
             }
         }
         return startedStrokes
@@ -60,9 +68,14 @@ internal class TouchReferencePlayer(private val game: GameViewModel, private val
         JSONObject()
             .put("input", "touchscreen")
             .put("strokeByStroke", true)
-            .put("frameIntervalMs", FRAME_MS)
-            .put("penLiftPauseMs", PEN_LIFT_MS)
-            .put("speedDpPerSecond", SPEED_DP_PER_SECOND)
+            .put("frameIntervalMs", if (isTimed) AUTHORED_FRAME_MS else FRAME_MS)
+            .put("timing", if (isTimed) "authored" else "distance")
+            .apply {
+                if (!isTimed) {
+                    put("penLiftPauseMs", PEN_LIFT_MS)
+                    put("speedDpPerSecond", SPEED_DP_PER_SECOND)
+                }
+            }
             .put("startedStrokes", startedStrokes)
             .put("completedStrokes", completedStrokes)
             .put("deliveredFrames", frames)
@@ -80,16 +93,25 @@ internal class TouchReferencePlayer(private val game: GameViewModel, private val
                     )
                 },
                 density,
+                if (isTimed) stroke.points.map { it.timestampMs } else null,
             )
         val downAt = SystemClock.uptimeMillis()
         var position = path.pointAt(0f)
         send(action = MotionEvent.ACTION_DOWN, position = position, downAt = downAt)
         var fraction = 0f
+        var sentAt = downAt
+        var pathTimeMs = 0L
         try {
             while (fraction < 1f && isDrawingCurrent()) {
-                SystemClock.sleep(FRAME_MS)
+                // Synchronous dispatch and rendering already consume part of an authored frame.
+                val wait = if (isTimed) sentAt + AUTHORED_FRAME_MS - SystemClock.uptimeMillis() else FRAME_MS
+                if (wait > 0) SystemClock.sleep(wait)
                 if (isDrawingCurrent()) {
-                    fraction = ((SystemClock.uptimeMillis() - downAt).toFloat() / path.durationMs).coerceAtMost(1f)
+                    sentAt = SystemClock.uptimeMillis()
+                    // Recover gradually from a busy frame instead of cutting across the next corner.
+                    pathTimeMs =
+                        if (isTimed) minOf(a = sentAt - downAt, b = pathTimeMs + MAX_STEP_MS) else sentAt - downAt
+                    fraction = (pathTimeMs.toFloat() / path.durationMs).coerceAtMost(1f)
                     position = path.pointAt(fraction)
                     send(action = MotionEvent.ACTION_MOVE, position = position, downAt = downAt)
                     frames++
@@ -120,29 +142,37 @@ internal class TouchReferencePlayer(private val game: GameViewModel, private val
     private fun elapsedMs(): Long = SystemClock.uptimeMillis() - startedAtMs
 
     companion object {
+        const val AUTHORED_FRAME_MS = 22L
+        const val MAX_STEP_MS = 32L
         const val FRAME_MS = 16L
         const val PEN_LIFT_MS = 180L
         const val SPEED_DP_PER_SECOND = 260f
     }
 }
 
-/** Travel by distance, not source point count: dense reference files must not become slow-motion strokes. */
-internal class StrokeTimeline(private val points: List<Offset>, density: Float) {
-    private val distances = points.zipWithNext { a, b -> (b - a).getDistance() }
-    private val length = distances.sum()
+/** Travel by distance for bundled references, or by the supplied time between successive pen positions. */
+internal class StrokeTimeline(private val points: List<Offset>, density: Float, timestamps: List<Long>? = null) {
+    private val weights =
+        timestamps?.zipWithNext { a, b -> (b - a).toFloat() } ?: points.zipWithNext { a, b -> (b - a).getDistance() }
+    private val length = weights.sum()
     val durationMs =
-        (length / density / TouchReferencePlayer.SPEED_DP_PER_SECOND * 1000)
-            .roundToLong()
-            .coerceIn(minimumValue = 120L, maximumValue = 4000L)
+        if (timestamps != null) {
+            length.roundToLong()
+        } else {
+            (length / density / TouchReferencePlayer.SPEED_DP_PER_SECOND * 1000)
+                .roundToLong()
+                .coerceIn(minimumValue = 120L, maximumValue = 4000L)
+        }
 
     init {
         require(points.isNotEmpty())
         require(density > 0)
+        require(timestamps == null || timestamps.size == points.size && points.size >= 2 && weights.all { it > 0 })
     }
 
     fun pointAt(fraction: Float): Offset {
         var remaining = length * fraction.coerceIn(minimumValue = 0f, maximumValue = 1f)
-        distances.forEachIndexed { index, distance ->
+        weights.forEachIndexed { index, distance ->
             if (distance > 0 && remaining <= distance) {
                 return points[index] + (points[index + 1] - points[index]) * (remaining / distance)
             }
