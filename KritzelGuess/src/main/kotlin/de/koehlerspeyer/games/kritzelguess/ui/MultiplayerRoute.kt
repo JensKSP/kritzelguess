@@ -28,10 +28,13 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import de.koehlerspeyer.games.kritzelguess.data.PlayerStatsRepository
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
+import de.koehlerspeyer.games.kritzelguess.game.PlayerStatsRecorder
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerUiState
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerViewModel
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.isFinalOutcomeCommitted
+import de.koehlerspeyer.games.kritzelguess.game.multiplayer.recordPlayerStats
 import de.koehlerspeyer.games.kritzelguess.multiplayer.MultiplayerLobbyState
 import de.koehlerspeyer.games.kritzelguess.multiplayer.NearbyPermissions
 
@@ -132,7 +135,9 @@ internal fun rememberMultiplayerController(gameViewModel: GameViewModel): Multip
             object : ViewModelProvider.Factory {
                 @Suppress("UNCHECKED_CAST")
                 override fun <T : ViewModel> create(modelClass: Class<T>): T =
-                    MultiplayerViewModel(context.applicationContext, gameViewModel) as T
+                    MultiplayerViewModel(context.applicationContext, gameViewModel).apply {
+                        recordPlayerStats(PlayerStatsRecorder(PlayerStatsRepository(context.applicationContext)))
+                    } as T
             }
         }
     return viewModel(key = "nearby-multiplayer", factory = factory)

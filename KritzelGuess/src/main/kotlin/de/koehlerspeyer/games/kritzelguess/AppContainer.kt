@@ -9,25 +9,37 @@ import android.content.Context
 import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
 import de.koehlerspeyer.games.kritzelguess.data.LocalGameSessionRepository
+import de.koehlerspeyer.games.kritzelguess.data.PlayerStatsRepository
 import de.koehlerspeyer.games.kritzelguess.game.GameConfig
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
+import de.koehlerspeyer.games.kritzelguess.game.LocalGameStatsObserver
 import de.koehlerspeyer.games.kritzelguess.game.MonotonicClock
+import de.koehlerspeyer.games.kritzelguess.game.PlayerStatsRecorder
 import de.koehlerspeyer.games.kritzelguess.ml.ClassifierFactory
+import kotlinx.coroutines.launch
 
 internal class AppContainer(context: Context) {
     val config = GameConfig(sampleIntervalMs = 500)
     private val engine = ClassifierFactory(context.assets)
+    private val playerStats = PlayerStatsRecorder(PlayerStatsRepository(context.applicationContext))
     val viewModelFactory =
         object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T =
                 GameViewModel(
-                    config = config,
-                    clock = MonotonicClock { SystemClock.elapsedRealtime() },
-                    createEngine = engine::create,
-                    sessionStore = LocalGameSessionRepository(context.applicationContext),
-                )
-                    as T
+                        config = config,
+                        clock = MonotonicClock { SystemClock.elapsedRealtime() },
+                        createEngine = engine::create,
+                        sessionStore = LocalGameSessionRepository(context.applicationContext),
+                    )
+                    .also(::recordPlayerStats) as T
         }
+
+    // Nearby matches record through MultiplayerViewModel; local games are observed here.
+    private fun recordPlayerStats(game: GameViewModel) {
+        val observer = LocalGameStatsObserver { played -> playerStats.record(played) }
+        game.viewModelScope.launch { game.state.collect(observer::observe) }
+    }
 }
