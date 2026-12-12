@@ -66,6 +66,22 @@ class LobbyAdmissionTest {
     }
 
     @Test
+    fun radiosOffBlockJoins() {
+        val lobby = state(LobbyRole.ALONE).copy(radioIssue = NearbyRadioIssue.WIFI_OFF)
+        assertFalse(lobby.isJoinAllowed)
+        assertFalse(
+            LobbyAdmission.acceptsFirstJoin(
+                state = lobby,
+                ownSession = first,
+                identity =
+                    EndpointIdentity(sessionId = second, name = "Second", playerId = second, targetSessionId = first),
+                outgoingSession = null,
+                isAdmissionPaused = false,
+            ),
+        )
+    }
+
+    @Test
     fun pendingAndBackgroundLockJoin() {
         val request = EndpointIdentity(sessionId = second, name = "Second", playerId = second, targetSessionId = first)
         assertFalse(

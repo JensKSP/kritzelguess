@@ -20,7 +20,7 @@ internal object LobbyAdmission {
         val isInvalidIdentity =
             identity.targetSessionId != ownSession || state.players.any { it.id == identity.playerId }
         val isRejected = isInvalidIdentity || state.isInMatch || state.isMigrating || isCapacityUnavailable
-        if (isRejected) return false
+        if (isRejected || state.radioIssue != null) return false
         return when (state.role) {
             LobbyRole.ALONE,
             LobbyRole.HOST -> true

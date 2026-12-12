@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright (c) 2026 Jens Köhler. SPDX-License-Identifier: MIT -->
 <resources>
+    <string name="mp_bluetooth_off">Schalte Bluetooth ein und komm dann zurück ins Spiel.</string>
+    <string name="mp_wifi_off">Schalte WLAN ein und komm dann zurück ins Spiel. Du musst dich mit keinem Netzwerk verbinden.</string>
+    <string name="mp_radios_off">Schalte Bluetooth und WLAN ein und komm dann zurück ins Spiel. Du musst dich mit keinem Netzwerk verbinden.</string>
+    <string name="mp_radios_unavailable">Auf diesem Gerät sind Bluetooth und WLAN nicht verfügbar. Ihr könnt trotzdem auf einem Gerät spielen.</string>
+    <string name="mp_bluetooth_settings">Bluetooth-Einstellungen</string>
+    <string name="mp_wifi_settings">WLAN-Einstellungen</string>
     <string name="mp_connection_unavailable">Zum Zusammen-Spielen braucht dieses Gerät die Google Play-Dienste. Bitte einen Erwachsenen, sie zu installieren oder zu aktualisieren. Versuche es danach erneut. Du kannst weiter auf diesem Gerät spielen. Sind die Google Play-Dienste ausgeschaltet, schalte sie unter Android-Einstellungen → Apps → Google Play-Dienste wieder ein.</string>
     <string name="mp_connection_permissions">Erlaube den Zugriff auf Geräte in der Nähe, um Spiele zu finden.</string>
     <string name="mp_connection_failed">Verbindung fehlgeschlagen. Prüfe Bluetooth und WLAN.</string>
