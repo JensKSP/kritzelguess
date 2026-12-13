@@ -85,6 +85,7 @@ internal fun DoodleDialog(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val isWide = parts.maxWidth > DialogWidth
+    OpenDialogs.Counted()
     Dialog(
         onDismissRequest = onDismiss,
         properties =

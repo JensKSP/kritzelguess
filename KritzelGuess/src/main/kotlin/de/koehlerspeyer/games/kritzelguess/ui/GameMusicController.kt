@@ -204,8 +204,12 @@ internal class GameMusicController(
     fun holdLoop(isHeld: Boolean) {
         if (isHeld == isLoopHeld) return
         isLoopHeld = isHeld
+        // An old screen's ceremony can end after a recreated screen's controller has taken over; it leaves that music.
+        if (isClosed || !isActiveOwner()) return
         lastRequest?.let { request -> apply(request = request, isReplay = true) }
     }
+
+    private fun isActiveOwner(): Boolean = synchronized(ownershipLock) { activeController === this }
 
     private fun holdCurrentLoop() {
         loopPosition?.let { resumeAt = it }

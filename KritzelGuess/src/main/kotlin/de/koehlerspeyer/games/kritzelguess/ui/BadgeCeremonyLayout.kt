@@ -22,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
@@ -44,6 +45,8 @@ internal fun ColumnScope.CeremonyCard(
     onClose: () -> Unit,
 ) {
     BoxWithConstraints(Modifier.weight(1f, fill = false).fillMaxWidth()) {
+        // Each pin and the recap start scrolled to the top, so a new pin never plays out of view.
+        val scrollKey = scene.step.pin to scene.step.isFinished
         val isSideBySide = maxWidth > maxHeight && maxHeight < SIDE_BY_SIDE_HEIGHT && maxWidth >= SIDE_BY_SIDE_WIDTH
         val viewport = maxHeight
         val stage: @Composable () -> Unit = { CeremonyStage(scene, flight, Modifier.fillMaxWidth()) }
@@ -55,11 +58,11 @@ internal fun ColumnScope.CeremonyCard(
                 CeremonyStack(
                     viewport = viewport,
                     isStageGrowing = scene.step.isFinished,
-                    modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
+                    modifier = Modifier.weight(1f).verticalScroll(key(scrollKey) { rememberScrollState() }),
                     parts = CeremonyParts(top = { CeremonyHeadline(scene) }, stage = stage) { PinText(scene) },
                 )
                 Column(
-                    Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
+                    Modifier.weight(1f).fillMaxHeight().verticalScroll(key(scrollKey) { rememberScrollState() }),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(STACK_GAP, Alignment.CenterVertically),
                 ) {
@@ -72,7 +75,7 @@ internal fun ColumnScope.CeremonyCard(
             CeremonyStack(
                 viewport = viewport,
                 isStageGrowing = scene.step.isFinished,
-                modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+                modifier = Modifier.fillMaxWidth().verticalScroll(key(scrollKey) { rememberScrollState() }),
                 parts =
                     CeremonyParts(top = { CeremonyHeadline(scene) }, stage = stage) {
                         PinText(scene)

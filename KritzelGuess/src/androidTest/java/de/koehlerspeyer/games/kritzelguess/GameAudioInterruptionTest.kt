@@ -130,6 +130,27 @@ class GameAudioInterruptionTest {
     }
 
     @Test
+    fun oldHoldLeavesNewOwner() {
+        compose.runOnIdle {
+            val menu = GameState(isPaused = false)
+            GameMusicController(compose.activity) { TestFocus().apply { isGranted = true } }
+                .use { old ->
+                    old.update(menu, enabled = true)
+                    old.holdLoop(true)
+                    GameMusicController(compose.activity) { TestFocus().apply { isGranted = true } }
+                        .use { recreated ->
+                            recreated.update(menu, enabled = true)
+                            // The recreated screen's controller has taken over; the old ceremony's end leaves its
+                            // music.
+                            old.holdLoop(false)
+                            assertEquals(R.raw.menu_music, recreated.currentLoopResource)
+                            assertNull(old.currentLoopResource)
+                        }
+                }
+        }
+    }
+
+    @Test
     fun mutedPauseReleasesFocus() {
         compose.runOnIdle {
             val focus = TestFocus().apply { isGranted = true }

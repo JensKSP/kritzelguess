@@ -10,6 +10,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -40,6 +41,24 @@ import de.koehlerspeyer.games.kritzelguess.game.mustEndCeremony
  */
 internal object BadgeCeremonies {
     var isEnabled by mutableStateOf(true)
+}
+
+/**
+ * How many of the game's dialogs are in the composition. Compose follows it, so a badge ceremony waits for a dialog
+ * from the frame it is asked for, before its window takes the focus.
+ */
+internal object OpenDialogs {
+    var count by mutableIntStateOf(0)
+        private set
+
+    /** Counts the calling dialog while it is shown. */
+    @Composable
+    fun Counted() {
+        DisposableEffect(Unit) {
+            count++
+            onDispose { count-- }
+        }
+    }
 }
 
 /** The ceremony on screen, if any. */
@@ -80,25 +99,12 @@ internal fun BadgeCeremonyHost(
     isCovered: Boolean,
     stats: PlayerStats,
 ) {
-    val isAudioBusy = audio.isAudioBusy()
     val context = LocalContext.current
     val recorder = remember(context) { PlayerStatsRecorder(PlayerStatsRepository(context)) }
     val lifecycleOwner = LocalLifecycleOwner.current
-    val lifecycle by lifecycleOwner.lifecycle.currentStateAsState()
-    val isResumed = lifecycle.isAtLeast(Lifecycle.State.RESUMED)
-    // Every dialog has a window of its own and takes the focus from the game's, so this also waits for them.
-    val isWindowFocused = LocalWindowInfo.current.isWindowFocused
-    val isStartAllowed =
-        BadgeCeremonies.isEnabled &&
-            mayStartCeremony(
-                stage = stage,
-                isResumed = isResumed,
-                isAudioBusy = isAudioBusy,
-                isCovered = isCovered || !isWindowFocused,
-            )
-    val isEndDue =
-        !BadgeCeremonies.isEnabled ||
-            mustEndCeremony(stage = stage, isResumed = isResumed, isAudioBusy = isAudioBusy, isCovered = isCovered)
+    val gate = ceremonyGate(stage = stage, isAudioBusy = audio.isAudioBusy(), isCovered = isCovered)
+    val isStartAllowed = gate.isStartAllowed
+    val isEndDue = gate.isEndDue
     val isEndDueNow by rememberUpdatedState(isEndDue)
     val isIdle = state.current == null
     LaunchedEffect(key1 = isIdle && isStartAllowed, key2 = !isIdle && isEndDue, key3 = stats.unseen) {
@@ -127,6 +133,30 @@ internal fun BadgeCeremonyHost(
             if (state.current === current && !isEndDueNow && isResumedNow) recorder.markSeen(current.levels)
         },
         onClose = { state.current = null },
+    )
+}
+
+/** When a ceremony may start, and when a running one must end unseen. */
+private data class CeremonyGate(val isStartAllowed: Boolean, val isEndDue: Boolean)
+
+@Composable
+private fun ceremonyGate(stage: CeremonyStage, isAudioBusy: Boolean, isCovered: Boolean): CeremonyGate {
+    val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+    val isResumed = lifecycle.isAtLeast(Lifecycle.State.RESUMED)
+    val isAnyCovered = isCovered || OpenDialogs.count > 0
+    // Every dialog has a window of its own and takes the focus from the game's, so this also waits for them.
+    val isWindowFocused = LocalWindowInfo.current.isWindowFocused
+    if (!BadgeCeremonies.isEnabled) return CeremonyGate(isStartAllowed = false, isEndDue = true)
+    return CeremonyGate(
+        isStartAllowed =
+            mayStartCeremony(
+                stage = stage,
+                isResumed = isResumed,
+                isAudioBusy = isAudioBusy,
+                isCovered = isAnyCovered || !isWindowFocused,
+            ),
+        isEndDue =
+            mustEndCeremony(stage = stage, isResumed = isResumed, isAudioBusy = isAudioBusy, isCovered = isAnyCovered),
     )
 }
 
