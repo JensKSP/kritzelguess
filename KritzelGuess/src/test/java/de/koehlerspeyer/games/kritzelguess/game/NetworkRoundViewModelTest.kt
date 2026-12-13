@@ -31,6 +31,7 @@ import kotlinx.coroutines.test.setMain
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -126,6 +127,7 @@ class NetworkRoundViewModelTest {
             val elapsed = vm.state.value.elapsedMilliseconds
             advanceTimeBy(2_000)
             vm.resumeNetworkRound(sharedStartMs = 9_000)
+            assertEquals(11_100L, vm.networkResumeAtMs.value)
             vm.begin(100f, 100f)
             advanceTimeBy(500)
             runCurrent()
@@ -134,6 +136,7 @@ class NetworkRoundViewModelTest {
             advanceTimeBy(600)
             runCurrent()
             assertFalse(vm.state.value.isPaused)
+            assertNull(vm.networkResumeAtMs.value)
             // A stroke with half a second left stays in the replay: its clock and the round's never part.
             advanceTimeBy(27_300)
             runCurrent()
@@ -178,6 +181,42 @@ class NetworkRoundViewModelTest {
             vm.resumeNetworkRound(sharedStartMs = 6_000)
             assertEquals(GamePhase.TurnFailed, vm.state.value.phase)
             assertFalse(vm.state.value.isDrawingEnabled)
+        } finally {
+            store.clear()
+            runCurrent()
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    fun correctionMovesStartEarlier() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        Dispatchers.setMain(dispatcher)
+        val store = ViewModelStore()
+        try {
+            val vm = createNetworkGame(dispatcher) {}
+            store.put("game", vm)
+            runCurrent()
+            vm.setResumed(true)
+            prepareSharedRound(vm)
+            vm.startNetworkRound(3_000)
+            runCurrent()
+            assertTrue(vm.startNetworkRound(3_000))
+            advanceTimeBy(1_000)
+            runCurrent()
+            // The host paused for 0.1 s before the start, and a clock-offset correction of 0.2 s arrived since the
+            // round was scheduled, so the shared start is now at 2.9 s on this device's clock: earlier than planned.
+            vm.pauseNetworkRound()
+            advanceTimeBy(100)
+            vm.resumeNetworkRound(sharedStartMs = 2_900)
+            assertNull(vm.networkResumeAtMs.value)
+            advanceTimeBy(1_750)
+            runCurrent()
+            assertEquals(GamePhase.WaitingToDraw, vm.state.value.phase)
+            advanceTimeBy(50)
+            runCurrent()
+            assertEquals(GamePhase.Drawing, vm.state.value.phase)
+            assertEquals(2_900L, vm.state.value.startedAtMillis)
         } finally {
             store.clear()
             runCurrent()

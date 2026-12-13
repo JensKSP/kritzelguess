@@ -48,6 +48,7 @@ internal class GameViewModel(
             restoredSession?.state ?: GameState(totalRounds = config.rounds),
         )
     val state = mutableState.asStateFlow()
+
     var catalog: LabelCatalog? = null
         private set
 
@@ -89,6 +90,10 @@ internal class GameViewModel(
                 ),
         )
     }
+
+    /** When a nearby round that waits out the host's longer pause resumes on this device, or null when none waits. */
+    val networkResumeAtMs
+        get() = networkRound.resumeAtMs
 
     init {
         restoredSession?.let { document.restore(it.drawing) }

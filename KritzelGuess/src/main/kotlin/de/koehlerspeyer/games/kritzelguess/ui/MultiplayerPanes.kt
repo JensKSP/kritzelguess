@@ -60,20 +60,20 @@ internal fun MultiplayerPauseDialog(
     ui: MultiplayerUiState,
     lobby: MultiplayerLobbyState,
     hostNowMs: Long,
-    onRemove: (String) -> Unit,
-    onLeave: () -> Unit,
+    actions: PauseActions,
+    isResuming: Boolean = false,
 ) {
     val match = ui.match ?: return
-    val pausedAt = match.pausedAtMs ?: return
-    val remainingMs =
-        (pausedAt + RECONNECT_GRACE_MS - hostNowMs).coerceIn(minimumValue = 0, maximumValue = RECONNECT_GRACE_MS)
-    val seconds = ((remainingMs + MILLIS_PER_SECOND - 1) / MILLIS_PER_SECOND).toInt()
+    // After a late pause message the host resumes first; this device stays paused, and keeps the popup over the canvas,
+    // until the host's pause would have ended, so no stroke begins on a canvas that does not take ink yet.
+    val pausedAt = match.pausedAtMs
+    if (pausedAt == null && !isResuming) return
     DoodleDialog(
         title = stringResource(if (lobby.isIsolated) R.string.mp_offline_title else R.string.mp_paused_title),
         onDismiss = {},
         parts =
             DialogParts(
-                icon = { CountdownRing(seconds, remainingMs / RECONNECT_GRACE_MS.toFloat(), size = 80.dp) },
+                icon = pausedAt?.let { { ReconnectRing(pausedAt = it, hostNowMs = hostNowMs) } },
                 dismissal = Dismissal.Never,
                 alignment = Alignment.CenterHorizontally,
             ),
@@ -91,7 +91,7 @@ internal fun MultiplayerPauseDialog(
                         name = player.name,
                         seat = seat,
                         symbol = player.symbol,
-                        onRemove = { onRemove(player.id) }.takeIf { lobby.isHost && !lobby.isIsolated },
+                        onRemove = { actions.remove(player.id) }.takeIf { lobby.isHost && !lobby.isIsolated },
                         removeTag = "pause_kick_${player.id}",
                     )
                 }
@@ -104,8 +104,19 @@ internal fun MultiplayerPauseDialog(
         }
         PauseOutlook(lobby)
         MultiplayerConnectionHelp()
-        LeaveTextButton(onLeave)
+        LeaveTextButton(actions.leave)
     }
+}
+
+/** What the pause popup's buttons do: remove a missing player, as the host, or leave the match. */
+internal data class PauseActions(val remove: (String) -> Unit, val leave: () -> Unit)
+
+@Composable
+private fun ReconnectRing(pausedAt: Long, hostNowMs: Long) {
+    val remainingMs =
+        (pausedAt + RECONNECT_GRACE_MS - hostNowMs).coerceIn(minimumValue = 0, maximumValue = RECONNECT_GRACE_MS)
+    val seconds = ((remainingMs + MILLIS_PER_SECOND - 1) / MILLIS_PER_SECOND).toInt()
+    CountdownRing(seconds, remainingMs / RECONNECT_GRACE_MS.toFloat(), size = 80.dp)
 }
 
 @Composable

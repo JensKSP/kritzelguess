@@ -10,6 +10,8 @@ import de.koehlerspeyer.games.kritzelguess.drawing.startRecording
 import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
 import de.koehlerspeyer.games.kritzelguess.ml.InferenceCoordinator
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 /** Local real-inference preparation and clock scheduling, independent of the network transport. */
 internal class NetworkRoundBridge(
@@ -29,8 +31,13 @@ internal class NetworkRoundBridge(
 
     private var pausedAtMs: Long? = null
 
-    // When a resume that follows the host's longer pause takes effect.
-    private var resumeAtMs: Long? = null
+    private val pendingResumeAtMs = MutableStateFlow<Long?>(null)
+
+    /**
+     * When a resume that waits out the host's longer pause takes effect on this device's clock, or null when none
+     * waits. The round stays paused until then, so the pause stays on screen.
+     */
+    val resumeAtMs: StateFlow<Long?> = pendingResumeAtMs.asStateFlow()
     private var recordingPauseMs = 0L
     private var recordingStartedAtMs: Long? = null
 
@@ -38,7 +45,7 @@ internal class NetworkRoundBridge(
         scheduledStart = null
         isPaused = false
         pausedAtMs = null
-        resumeAtMs = null
+        pendingResumeAtMs.value = null
         recordingPauseMs = 0
         recordingStartedAtMs = null
         isPreparing = true
@@ -94,13 +101,13 @@ internal class NetworkRoundBridge(
         isWarmupQueued = false
         isPaused = false
         pausedAtMs = null
-        resumeAtMs = null
+        pendingResumeAtMs.value = null
         recordingStartedAtMs = null
         recordingPauseMs = 0
     }
 
     fun pause() {
-        resumeAtMs = null
+        pendingResumeAtMs.value = null
         if (!isPaused && state.value.isNetworkGame) {
             val now = clock.nowMs()
             pausedAtMs = now
@@ -115,35 +122,37 @@ internal class NetworkRoundBridge(
 
     /**
      * Ends a pause. With [sharedStartMs], the shared round's start on this device's clock after the host's pauses, the
-     * round counts the host's pause rather than the pause measured here, which ends when the resume message arrives. A
-     * pending start then moves to the shared start, and a drawing round's time left, last seconds and end follow the
-     * shared schedule that every device counts down to. When the host paused longer, as after a late pause message, the
-     * round stays paused until the host's pause would have ended, so it never draws while its clock stands still.
+     * round moves by the shift that puts it on the shared schedule rather than by the pause measured here, which ends
+     * when the resume message arrives. A pending start then moves to the shared start, and a drawing round's time left,
+     * last seconds and end follow the shared schedule that every device counts down to. The shift may be shorter than
+     * the pause measured here, or even negative after a clock-offset correction. When it is longer, as after a late
+     * pause message, the round stays paused until the host's pause would have ended, so it never draws while its clock
+     * stands still.
      */
     fun resume(sharedStartMs: Long? = null) {
         val pausedAt = pausedAtMs ?: return
-        val pause =
-            sharedPauseMs(
+        val shift =
+            sharedShiftMs(
                 state = state.value,
                 pendingStartMs = scheduledStart,
                 pausedAt = pausedAt,
                 sharedStartMs = sharedStartMs,
             ) ?: (clock.nowMs() - pausedAt).coerceAtLeast(0)
-        resumeAtMs = pausedAt + pause
+        pendingResumeAtMs.value = pausedAt + shift
         finishResume()
     }
 
     private fun finishResume() {
         val pausedAt = pausedAtMs ?: return
-        val resumeAt = resumeAtMs?.takeIf { it <= clock.nowMs() } ?: return
-        val pause = resumeAt - pausedAt
-        // The round's clock, its pending start and its recording all count the same pause, so they never part.
-        scheduledStart = scheduledStart?.plus(pause)
+        val resumeAt = pendingResumeAtMs.value?.takeIf { it <= clock.nowMs() } ?: return
+        val shift = resumeAt - pausedAt
+        // The round's clock, its pending start and its recording all move by the same signed shift, so they never part.
+        scheduledStart = scheduledStart?.plus(shift)
         if (recordingStartedAtMs != null) {
-            recordingPauseMs += pause
+            recordingPauseMs += shift
         }
         pausedAtMs = null
-        resumeAtMs = null
+        pendingResumeAtMs.value = null
         isPaused = false
         // The budget is checked at once: a resume that arrives after the shared deadline ends the round rather than
         // opening the drawing again until the next tick.
@@ -183,15 +192,13 @@ internal data class NetworkRoundCallbacks(
     val synchronize: () -> Unit,
 )
 
-// The pause that puts this device's round on the shared schedule. A late resume message makes it shorter than the
-// pause measured here, and a late pause message makes it longer.
-private fun sharedPauseMs(state: GameState, pendingStartMs: Long?, pausedAt: Long, sharedStartMs: Long?): Long? {
-    val pause =
-        when {
-            sharedStartMs == null -> null
-            pendingStartMs != null -> sharedStartMs - pendingStartMs
-            state.phase == GamePhase.Drawing && state.isPaused -> sharedStartMs + state.accumulatedMs - pausedAt
-            else -> null
-        }
-    return pause?.coerceAtLeast(0)
-}
+// The signed shift that puts this device's round on the shared schedule. A late resume message makes it shorter than
+// the pause measured here, and a late pause message makes it longer. A clock-offset correction since the round was
+// scheduled adds to it, and can make it negative, so it is never clamped.
+private fun sharedShiftMs(state: GameState, pendingStartMs: Long?, pausedAt: Long, sharedStartMs: Long?): Long? =
+    when {
+        sharedStartMs == null -> null
+        pendingStartMs != null -> sharedStartMs - pendingStartMs
+        state.phase == GamePhase.Drawing && state.isPaused -> sharedStartMs + state.accumulatedMs - pausedAt
+        else -> null
+    }
