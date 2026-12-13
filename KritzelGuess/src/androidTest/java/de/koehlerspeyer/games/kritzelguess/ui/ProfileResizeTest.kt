@@ -11,6 +11,10 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.input.InputModeManager
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -22,10 +26,12 @@ import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.Locales
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.then
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.intl.LocaleList
@@ -41,13 +47,14 @@ import org.junit.Rule
 import org.junit.Test
 
 /** The profile keeps its place while its window or text size changes, as when a phone turns or a window resizes. */
-@OptIn(ExperimentalTestApi::class)
+@OptIn(ExperimentalTestApi::class, ExperimentalComposeUiApi::class)
 class ProfileResizeTest {
     @get:Rule val compose = createComposeRule()
 
     private var size by mutableStateOf(PageSize.S25_LARGE_TEXT.viewport)
     private var fontScale by mutableFloatStateOf(PageSize.S25_LARGE_TEXT.fontScale)
     private var page by mutableIntStateOf(0)
+    private var inputModes: InputModeManager? = null
 
     // Scrolled down on a phone with large text, in a short tablet window, on a phone held sideways and in a window too
     // short for the header above a tab, then resized until the tab or the page fits in another layout, and back: the
@@ -93,7 +100,7 @@ class ProfileResizeTest {
 
     // With very large text the tabs scroll sideways, each as wide as its name, so the neighbours of a short one show
     // beside it. Statistics, chosen in a wider window, stays in view when the window narrows, without scrolling to it
-    // again.
+    // again, and keeps a keyboard's focus.
     @Test
     fun selectedTabStaysInView() {
         size = DpSize(width = 400.dp, height = 700.dp)
@@ -110,7 +117,10 @@ class ProfileResizeTest {
                 node.size.width <= name + padding + TOLERANCE,
             )
         }
+        compose.runOnIdle { inputModes?.requestInputMode(InputMode.Keyboard) }
+        compose.onNodeWithTag("profile_tab_statistics").requestFocus().assertIsFocused()
         size = DpSize(width = 220.dp, height = 700.dp)
+        compose.onNodeWithTag("profile_tab_statistics").assertIsFocused()
         val tab = compose.onNodeWithTag("profile_tab_statistics").fetchSemanticsNode().span()
         val window = compose.onNodeWithTag("profile_page").fetchSemanticsNode().span()
         assertTrue(
@@ -128,6 +138,7 @@ class ProfileResizeTest {
                 if (locale == null) window else window then DeviceConfigurationOverride.Locales(LocaleList(locale)),
             ) {
                 KritzelGuessTheme {
+                    inputModes = LocalInputModeManager.current
                     key(page) { ProfileScreen(profile = PROFILE, stats = STATS, onSave = { false }, onBack = {}) }
                 }
             }

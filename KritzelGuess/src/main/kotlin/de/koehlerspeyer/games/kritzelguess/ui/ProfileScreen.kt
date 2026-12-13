@@ -35,16 +35,18 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -65,6 +67,7 @@ import de.koehlerspeyer.games.kritzelguess.data.PlayerStatsRepository
 import de.koehlerspeyer.games.kritzelguess.game.BadgeStanding
 import de.koehlerspeyer.games.kritzelguess.game.PlayerStats
 import de.koehlerspeyer.games.kritzelguess.game.badgeStandings
+import kotlin.math.roundToInt
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
@@ -289,12 +292,18 @@ private fun ProfileTabs(selected: ProfileTab, onSelect: (ProfileTab) -> Unit) {
         // A scrolling tab takes its name's width, yet no more than the window: a longer name shrinks or wraps there.
         // The name is capped, not the tab, which would fill all the width it is allowed.
         val nameRoom = maxWidth - TAB_TEXT_PADDING * 2
+        // Where each tab lies in the row, left to right in pixels, as last laid out.
+        val spans = remember { arrayOfNulls<IntRange>(ProfileTab.entries.size) }
         val tabs: @Composable () -> Unit = {
             ProfileTab.entries.forEach { tab ->
                 Tab(
                     selected = tab == selected,
                     onClick = { onSelect(tab) },
-                    modifier = Modifier.testTag("profile_tab_${tab.name.lowercase()}"),
+                    modifier =
+                        Modifier.testTag("profile_tab_${tab.name.lowercase()}").onPlaced { tabPlace ->
+                            val left = tabPlace.positionInParent().x.roundToInt()
+                            spans[tab.ordinal] = left..left + tabPlace.size.width
+                        },
                     text = {
                         val label = labels[tab.ordinal]
                         if (isScrolling) {
@@ -307,16 +316,13 @@ private fun ProfileTabs(selected: ProfileTab, onSelect: (ProfileTab) -> Unit) {
             }
         }
         if (isScrolling) {
-            // Material brings the selected tab into view only when the selection changes. A new row for each width,
-            // text size and language does that too, so a narrower window never leaves the selected tab out of view.
-            key(constraints.maxWidth, density, labels) {
-                PrimaryScrollableTabRow(
-                    selectedTabIndex = selected.ordinal,
-                    containerColor = MaterialTheme.colorScheme.background,
-                    edgePadding = 0.dp,
-                    tabs = tabs,
-                )
-            }
+            ScrollingTabRow(
+                selected = selected,
+                spans = spans,
+                window = constraints.maxWidth,
+                labels = labels,
+                tabs = tabs,
+            )
         } else {
             PrimaryTabRow(
                 selectedTabIndex = selected.ordinal,
@@ -325,6 +331,37 @@ private fun ProfileTabs(selected: ProfileTab, onSelect: (ProfileTab) -> Unit) {
             )
         }
     }
+}
+
+// Material brings the selected tab into view only when the selection changes. So once a new window width, text size
+// or language is laid out, the row scrolls the selected tab into view itself, by where spans says each tab lies. The
+// row stays composed, so a tab focused from a keyboard keeps its focus.
+@Composable
+private fun ScrollingTabRow(
+    selected: ProfileTab,
+    spans: Array<IntRange?>,
+    window: Int,
+    labels: List<String>,
+    tabs: @Composable () -> Unit,
+) {
+    val scroll = rememberScrollState()
+    val density = LocalDensity.current
+    LaunchedEffect(key1 = window, key2 = density, key3 = labels) {
+        withFrameNanos {}
+        spans[selected.ordinal]?.let { span ->
+            when {
+                span.first < scroll.value -> scroll.scrollTo(span.first)
+                span.last > scroll.value + window -> scroll.scrollTo(span.last - window)
+            }
+        }
+    }
+    PrimaryScrollableTabRow(
+        selectedTabIndex = selected.ordinal,
+        scrollState = scroll,
+        containerColor = MaterialTheme.colorScheme.background,
+        edgePadding = 0.dp,
+        tabs = tabs,
+    )
 }
 
 // Material's padding on each side of a tab's name.
