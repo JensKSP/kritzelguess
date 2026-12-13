@@ -35,9 +35,9 @@ internal fun rememberPromptFlash(state: GameState): Boolean {
     val haptics = LocalHapticFeedback.current
     val voice = LocalPromptVoice.current
     val word = doodleName(state.target)
-    val isDrawing = state.phase == GamePhase.Drawing && !state.isPaused
-    LaunchedEffect(keys = arrayOf<Any>(voice, state.sessionId, state.roundId, isDrawing)) {
-        if (!isDrawing) voice.stop()
+    // Each step away from drawing stops the word, also from a round's result to the game's summary.
+    LaunchedEffect(keys = arrayOf<Any>(voice, state.sessionId, state.roundId, state.phase, state.isPaused)) {
+        if (state.phase != GamePhase.Drawing || state.isPaused) voice.stop()
     }
     DisposableEffect(voice) { onDispose { voice.stop() } }
     LaunchedEffect(state.roundResults.size) {

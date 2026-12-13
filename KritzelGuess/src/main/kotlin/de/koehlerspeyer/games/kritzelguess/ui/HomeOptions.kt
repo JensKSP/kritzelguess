@@ -127,7 +127,7 @@ internal fun OptionsContent(state: GameState, twoColumns: Boolean, preferences: 
     if (twoColumns) {
         Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                ModeSettings(state, preferences)
+                ModeSettings(state, preferences, isNarrow = true)
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 TimingSettings(state, preferences)
@@ -142,8 +142,8 @@ internal fun OptionsContent(state: GameState, twoColumns: Boolean, preferences: 
 }
 
 @Composable
-private fun ModeSettings(state: GameState, preferences: HomePreferences) {
-    LanguageAndVoiceSettings(preferences)
+private fun ModeSettings(state: GameState, preferences: HomePreferences, isNarrow: Boolean = false) {
+    LanguageAndVoiceSettings(preferences, isStacked = isNarrow)
     if (!state.isAllYouCanDraw) DifficultySelector(state, preferences.onMode)
 }
 

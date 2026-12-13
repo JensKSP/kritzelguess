@@ -27,6 +27,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -37,14 +38,32 @@ import de.koehlerspeyer.games.kritzelguess.ui.theme.RautenWeiss
 
 /**
  * The language button with the switch for reading the word aloud beside it, as the voice speaks the language chosen
- * there. The switch is the speaker sticker of the game screen, so it takes no extra line. Where the language has no
- * voice, a note under them offers the speech engine's voice downloads.
+ * there. The switch is the speaker sticker of the game screen, so it takes no extra line in the phone dialog. A narrow
+ * column of the wide options panel, which has room below, gets the switch under the button with its name beside it.
+ * Where the language has no voice, a note under them offers the speech engine's voice downloads.
  */
 @Composable
-internal fun LanguageAndVoiceSettings(preferences: HomePreferences) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        LanguageSettings(Modifier.weight(1f))
-        ReadAloudSwitch(isOn = preferences.isReadAloudEnabled, onChange = preferences.onReadAloud)
+internal fun LanguageAndVoiceSettings(preferences: HomePreferences, isStacked: Boolean = false) {
+    val switch =
+        @Composable {
+            ReadAloudSwitch(isOn = preferences.isReadAloudEnabled, onChange = preferences.onReadAloud)
+        }
+    if (isStacked) {
+        LanguageSettings()
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            switch()
+            // The switch already carries this name for TalkBack.
+            Text(
+                text = stringResource(R.string.read_aloud_setting),
+                modifier = Modifier.weight(1f).clearAndSetSemantics {},
+                style = MaterialTheme.typography.titleSmall,
+            )
+        }
+    } else {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            LanguageSettings(Modifier.weight(1f))
+            switch()
+        }
     }
     if (isVoiceMissing(preferences)) NoVoiceNote()
 }
