@@ -16,6 +16,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.lifecycle.ViewModelProvider
 import de.koehlerspeyer.games.kritzelguess.data.PlayerStatsRepository
 import de.koehlerspeyer.games.kritzelguess.game.AppRoute
@@ -157,10 +158,10 @@ class BadgeCeremonyTest {
         }
         compose.mainClock.advanceTimeBy(SKETCH_MS)
         assertEquals(AppRoute.Home, viewModel().state.value.route)
-        // Everything fits without scrolling: there is nothing to scroll.
-        compose.onNodeWithTag("ceremony_headline").assertIsDisplayed()
-        compose.onNodeWithTag("ceremony_hat", useUnmergedTree = true).assertIsDisplayed()
-        compose.onNodeWithTag("ceremony_skip").assertIsDisplayed().performClick()
+        // A small screen with large text may scroll; BadgeCeremonyLayoutTest checks the sizes that must fit.
+        compose.onNodeWithTag("ceremony_headline").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("ceremony_hat", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("ceremony_skip").performScrollTo().assertIsDisplayed().performClick()
         compose.mainClock.autoAdvance = true
         finishAndContinue(listOf(Badge.FIRST_DOODLE, Badge.LIGHTNING))
         assertTrue(repository().load().unseen.isEmpty())
@@ -224,7 +225,7 @@ class BadgeCeremonyTest {
     // The end shows every pin on the hat and names them for TalkBack; Continue closes the ceremony.
     private fun finishAndContinue(badges: List<Badge>) {
         compose.waitUntil(CEREMONY_TIMEOUT_MS) { exists("ceremony_continue") }
-        compose.onNodeWithTag("ceremony_recap", useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithTag("ceremony_recap", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
         val announcement =
             compose
                 .onNodeWithTag("ceremony_headline")
@@ -237,8 +238,8 @@ class BadgeCeremonyTest {
             assertTrue(announcement, announcement.contains(compose.activity.getString(badge.title)))
             compose.onNodeWithTag("hat_pin_${badge.name.lowercase()}", useUnmergedTree = true).assertExists()
         }
-        compose.onNodeWithTag("ceremony_badge_count").assertIsDisplayed()
-        compose.onNodeWithTag("ceremony_continue").assertIsDisplayed().performClick()
+        compose.onNodeWithTag("ceremony_badge_count").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("ceremony_continue").performScrollTo().assertIsDisplayed().performClick()
         compose.waitUntil(CEREMONY_TIMEOUT_MS) { !exists("badge_ceremony") }
     }
 

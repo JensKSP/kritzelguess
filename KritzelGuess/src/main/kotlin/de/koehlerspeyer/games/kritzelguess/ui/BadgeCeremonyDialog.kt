@@ -196,7 +196,7 @@ private suspend fun BadgeCeremony.runClock(
         val cue = pins[frame.pin].cue
         if (!frame.isFinished && frame.pin > cued && frame.pinMs >= cue.cueMs) {
             cued = frame.pin
-            sound.play(cue)
+            sound.play(cue = cue, offsetMs = frame.pinMs - cue.cueMs)
         }
         if (!frame.isFinished && frame.pin > tapped && frame.pinMs >= cue.colorMs) {
             tapped = frame.pin

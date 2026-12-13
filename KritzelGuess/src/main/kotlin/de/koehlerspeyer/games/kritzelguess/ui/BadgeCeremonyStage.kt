@@ -73,8 +73,9 @@ internal fun CeremonyStage(scene: CeremonyScene, flight: FlightPoints, modifier:
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
         // At least the smallest pin where the width allows, so a narrow window does not shrink it further.
         val byWidth = (maxWidth * STAGE_WIDTH_SHARE).coerceAtLeast(minOf(a = MIN_PIN_SIZE, b = maxWidth))
-        val size = minOf(a = maxHeight, b = byWidth, c = PIN_MAX_SIZE)
-        key(scene.step.pin) { PinOnStage(scene, flight, size) }
+        // The sketch pencil reaches above the pin's rim; the stage keeps that room free of the headline.
+        val size = minOf(a = maxHeight / (1 + PENCIL_SHARE), b = byWidth, c = PIN_MAX_SIZE)
+        Box(Modifier.padding(top = size * PENCIL_SHARE)) { key(scene.step.pin) { PinOnStage(scene, flight, size) } }
     }
 }
 
@@ -246,6 +247,12 @@ internal fun CeremonyEffects(scene: CeremonyScene, flight: FlightPoints, modifie
 
 private val PIN_MAX_SIZE = 200.dp
 internal val MIN_PIN_SIZE = 96.dp
+
+/** The pencil's size as a share of the pin it sketches. */
+internal const val PENCIL_SHARE = .26f
+
+/** The least height of a pin's stage: the smallest pin and the pencil above it. */
+internal val MIN_STAGE_HEIGHT = MIN_PIN_SIZE * (1 + PENCIL_SHARE)
 private val RECAP_PIN_SIZE = 40.dp
 private val HOP = 48.dp
 internal const val STAGE_WIDTH_SHARE = .6f

@@ -161,11 +161,13 @@ Implementation details (phase 3):
   another dialog over the ceremony; it plays again once they are over. Looking at the profile
   page does not mark anything.
 - While it runs on Home, the menu loop pauses and then continues where it stopped.
-- It starts only once nothing else holds the screen or the sound: no other dialog is open,
-  no result cue plays, no other app has paused the game's sounds for a moment, and no game
+- It starts only once nothing else holds the screen or the sound: no other dialog of the same
+  screen is open or asked for, the Play Together access check included, no result cue plays, no other app has paused the game's sounds for a moment, and no game
   is loading or showing its loading error, as after Play Again.
-- The card keeps at least 96 dp for the pin. Where large text leaves less on a small
-  window, the card scrolls instead of clipping the pin or the buttons.
+- The card keeps at least 96 dp for the pin, and room above it for the sketch pencil. Where
+  large text leaves less on a small window, the card scrolls instead of clipping the pin or
+  the buttons, and each pin starts scrolled to the top.
+- After a late frame the cue starts where the animation already is, so they stay together.
 
 ### Music
 

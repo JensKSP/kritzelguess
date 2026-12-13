@@ -6,6 +6,8 @@
 package de.koehlerspeyer.games.kritzelguess.ui
 
 import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -15,21 +17,34 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 
-/** A badge ceremony waits for the game's dialogs from the frame they are asked for. */
+/** A badge ceremony waits for its app composition's dialogs from the frame they are asked for. */
 class OpenDialogsTest {
     @get:Rule val compose = createComposeRule()
 
     private var isShown by mutableStateOf(false)
 
+    @Test fun doodleDialogCounts() = verifyCounted { DoodleDialog(title = "Dialog", onDismiss = {}) { Text("Body") } }
+
     @Test
-    fun dialogsCountWhileShown() {
+    fun accessCheckCounts() = verifyCounted { MultiplayerAccessScreen(step = GateStep.CHECKING, onDismiss = {}) {} }
+
+    private fun verifyCounted(dialog: @Composable () -> Unit) {
+        val dialogs = OpenDialogs()
+        val elsewhere = OpenDialogs()
         compose.setContent {
-            KritzelGuessTheme { if (isShown) DoodleDialog(title = "Dialog", onDismiss = {}) { Text("Body") } }
+            KritzelGuessTheme {
+                CompositionLocalProvider(LocalOpenDialogs provides dialogs) { if (isShown) dialog() }
+                // Another app composition's counter stays apart.
+                CompositionLocalProvider(LocalOpenDialogs provides elsewhere) {}
+            }
         }
-        val before = compose.runOnIdle { OpenDialogs.count }
+        compose.runOnIdle { assertEquals(0, dialogs.count) }
         isShown = true
-        compose.runOnIdle { assertEquals(before + 1, OpenDialogs.count) }
+        compose.runOnIdle {
+            assertEquals(1, dialogs.count)
+            assertEquals(0, elsewhere.count)
+        }
         isShown = false
-        compose.runOnIdle { assertEquals(before, OpenDialogs.count) }
+        compose.runOnIdle { assertEquals(0, dialogs.count) }
     }
 }

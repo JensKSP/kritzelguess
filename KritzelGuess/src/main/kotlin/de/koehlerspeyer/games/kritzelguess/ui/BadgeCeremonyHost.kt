@@ -15,6 +15,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.lifecycle.Lifecycle
@@ -44,20 +45,33 @@ internal object BadgeCeremonies {
 }
 
 /**
- * How many of the game's dialogs are in the composition. Compose follows it, so a badge ceremony waits for a dialog
- * from the frame it is asked for, before its window takes the focus.
+ * How many of the game's dialogs are in one app composition. Compose follows it, so that composition's badge ceremony
+ * waits for a dialog from the frame it is asked for, before its window takes the focus.
  */
-internal object OpenDialogs {
+@Stable
+internal class OpenDialogs {
     var count by mutableIntStateOf(0)
         private set
 
-    /** Counts the calling dialog while it is shown. */
-    @Composable
-    fun Counted() {
-        DisposableEffect(Unit) {
-            count++
-            onDispose { count-- }
-        }
+    fun opened() {
+        count++
+    }
+
+    fun closed() {
+        count--
+    }
+}
+
+/** The dialogs of the app composition around; [KritzelGuessApp] provides its own. */
+internal val LocalOpenDialogs = staticCompositionLocalOf { OpenDialogs() }
+
+/** Counts the calling dialog in [LocalOpenDialogs] while it is shown. */
+@Composable
+internal fun CountOpenDialog() {
+    val dialogs = LocalOpenDialogs.current
+    DisposableEffect(dialogs) {
+        dialogs.opened()
+        onDispose { dialogs.closed() }
     }
 }
 
@@ -143,7 +157,7 @@ private data class CeremonyGate(val isStartAllowed: Boolean, val isEndDue: Boole
 private fun ceremonyGate(stage: CeremonyStage, isAudioBusy: Boolean, isCovered: Boolean): CeremonyGate {
     val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     val isResumed = lifecycle.isAtLeast(Lifecycle.State.RESUMED)
-    val isAnyCovered = isCovered || OpenDialogs.count > 0
+    val isAnyCovered = isCovered || LocalOpenDialogs.current.count > 0
     // Every dialog has a window of its own and takes the focus from the game's, so this also waits for them.
     val isWindowFocused = LocalWindowInfo.current.isWindowFocused
     if (!BadgeCeremonies.isEnabled) return CeremonyGate(isStartAllowed = false, isEndDue = true)

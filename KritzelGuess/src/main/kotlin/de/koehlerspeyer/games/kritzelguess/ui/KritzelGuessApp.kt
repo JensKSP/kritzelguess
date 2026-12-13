@@ -38,10 +38,17 @@ import de.koehlerspeyer.games.kritzelguess.game.AppRoute
 import de.koehlerspeyer.games.kritzelguess.game.GameState
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
 
+/** The app. Its dialogs hold back its own badge ceremonies, not those of another activity's composition. */
+@Composable
+internal fun KritzelGuessApp(gameViewModel: GameViewModel) {
+    val openDialogs = remember { OpenDialogs() }
+    CompositionLocalProvider(LocalOpenDialogs provides openDialogs) { AppContent(gameViewModel) }
+}
+
 // The root wires the screens, dialogs and effects together; each of them lives in its own function.
 @Suppress("LongMethod")
 @Composable
-internal fun KritzelGuessApp(gameViewModel: GameViewModel) {
+private fun AppContent(gameViewModel: GameViewModel) {
     val state by gameViewModel.state.collectAsStateWithLifecycle()
     val profile = rememberProfileState()
     val fallbackName = stringResource(R.string.player_number, 1)

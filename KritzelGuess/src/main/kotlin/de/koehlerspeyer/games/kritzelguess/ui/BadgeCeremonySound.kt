@@ -57,12 +57,15 @@ internal class BadgeCeremonySound(context: Context) : AutoCloseable {
             }
     }
 
-    /** Starts [cue] from its beginning and ends any other; not while a call is ringing or active. */
-    fun play(cue: CeremonyCue) {
+    /**
+     * Starts [cue] [offsetMs] into it, where the animation already is after a late frame, and ends any other; not while
+     * a call is ringing or active, and not once the cue would be over.
+     */
+    fun play(cue: CeremonyCue, offsetMs: Long = 0) {
         stop()
-        if (audio.mode != AudioManager.MODE_NORMAL) return
-        val player = players[cue] ?: return
-        player.seekTo(0)
+        val offset = offsetMs.coerceAtLeast(0)
+        val player = players[cue]?.takeIf { audio.mode == AudioManager.MODE_NORMAL && offset < it.duration } ?: return
+        player.seekTo(offset.toInt())
         player.start()
         started += cue
     }

@@ -377,7 +377,7 @@ private fun ReplayDialog(
     playback: ReplayPlayback,
     onDismiss: () -> Unit,
 ) {
-    OpenDialogs.Counted()
+    CountOpenDialog()
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize().padding(12.dp), shape = MaterialTheme.shapes.large, border = inkBorder()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

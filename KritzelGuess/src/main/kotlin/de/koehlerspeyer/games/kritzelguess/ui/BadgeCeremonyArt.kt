@@ -180,7 +180,6 @@ private val CrayonColors = listOf(Senf, Geranienrot, Himmelblau, Wiese, Aprikose
 private const val MOTIF_SHARE = .5f
 private const val MOTIF_START = .78f
 private const val MOTIF_ALPHA = .6f
-private const val PENCIL_SHARE = .26f
 private const val SKETCH_LINE = 2f
 private const val FACE_SHARE = .72f
 private const val RIM_END = .4f

@@ -109,7 +109,7 @@ private fun CeremonyStack(viewport: Dp, isStageGrowing: Boolean, modifier: Modif
         val gaps = gap * (above.size + stages.size + below.size - 1).coerceAtLeast(0)
         val share =
             (viewport.roundToPx() - gaps - (tops + bottoms).sumOf { it.height }).coerceAtLeast(
-                MIN_PIN_SIZE.roundToPx(),
+                MIN_STAGE_HEIGHT.roundToPx(),
             )
         val stageConstraints =
             Constraints(
