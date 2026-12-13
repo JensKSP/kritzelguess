@@ -28,6 +28,9 @@ internal class NetworkRoundBridge(
         private set
 
     private var pausedAtMs: Long? = null
+
+    // When a resume that follows the host's longer pause takes effect.
+    private var resumeAtMs: Long? = null
     private var recordingPauseMs = 0L
     private var recordingStartedAtMs: Long? = null
 
@@ -35,6 +38,7 @@ internal class NetworkRoundBridge(
         scheduledStart = null
         isPaused = false
         pausedAtMs = null
+        resumeAtMs = null
         recordingPauseMs = 0
         recordingStartedAtMs = null
         isPreparing = true
@@ -73,6 +77,7 @@ internal class NetworkRoundBridge(
 
     fun tick() {
         requestWarmup()
+        finishResume()
         val start = scheduledStart ?: return
         val isReady = !state.value.isLoading && state.value.error == null
         if (isPaused || clock.nowMs() < start || !isReady) return
@@ -89,11 +94,13 @@ internal class NetworkRoundBridge(
         isWarmupQueued = false
         isPaused = false
         pausedAtMs = null
+        resumeAtMs = null
         recordingStartedAtMs = null
         recordingPauseMs = 0
     }
 
     fun pause() {
+        resumeAtMs = null
         if (!isPaused && state.value.isNetworkGame) {
             val now = clock.nowMs()
             pausedAtMs = now
@@ -107,35 +114,39 @@ internal class NetworkRoundBridge(
     }
 
     /**
-     * Ends a pause. With [sharedDeadlineMs], the shared round's deadline on this device's clock, a drawing round counts
-     * the host's pause rather than the pause measured here, which ends when the resume message arrives. Its time left,
-     * its last seconds and its end then follow the shared countdown that every device ticks to. A longer shared pause
-     * holds the round's clock for a moment after the resume.
+     * Ends a pause. With [sharedStartMs], the shared round's start on this device's clock after the host's pauses, the
+     * round counts the host's pause rather than the pause measured here, which ends when the resume message arrives. A
+     * pending start then moves to the shared start, and a drawing round's time left, last seconds and end follow the
+     * shared deadline that every device ticks to. When the host paused longer, as after a late pause message, the round
+     * stays paused until the host's pause would have ended, so it never draws while its clock stands still.
      */
-    fun resume(sharedDeadlineMs: Long? = null) {
+    fun resume(sharedStartMs: Long? = null) {
         val pausedAt = pausedAtMs ?: return
-        val now = clock.nowMs()
-        val measured = (now - pausedAt).coerceAtLeast(0)
-        val duration = sharedPauseMs(pausedAt, sharedDeadlineMs) ?: measured
-        scheduledStart = scheduledStart?.plus(measured)
-        if (recordingStartedAtMs != null) {
-            // The recording's clock never runs backward, so it counts at most the pause measured here.
-            recordingPauseMs += minOf(a = duration, b = measured)
-        }
-        pausedAtMs = null
-        isPaused = false
-        callbacks.accept(reducer.resume(state.value, pausedAt + duration))
-        callbacks.synchronize()
+        val pause =
+            sharedPauseMs(
+                state = state.value,
+                pendingStartMs = scheduledStart,
+                pausedAt = pausedAt,
+                sharedStartMs = sharedStartMs,
+            ) ?: (clock.nowMs() - pausedAt).coerceAtLeast(0)
+        resumeAtMs = pausedAt + pause
+        finishResume()
     }
 
-    // The pause after which this device's drawing round ends at the shared deadline. A late resume message makes it
-    // shorter than the pause measured here; a late pause message makes it longer.
-    private fun sharedPauseMs(pausedAt: Long, sharedDeadlineMs: Long?): Long? {
-        val current = state.value
-        val isPausedDrawing = current.phase == GamePhase.Drawing && current.isPaused
-        if (sharedDeadlineMs == null || !isPausedDrawing) return null
-        val leftAtPause = current.roundDurationMs - current.accumulatedMs
-        return (sharedDeadlineMs - leftAtPause - pausedAt).coerceAtLeast(0)
+    private fun finishResume() {
+        val pausedAt = pausedAtMs ?: return
+        val resumeAt = resumeAtMs?.takeIf { it <= clock.nowMs() } ?: return
+        val pause = resumeAt - pausedAt
+        // The round's clock, its pending start and its recording all count the same pause, so they never part.
+        scheduledStart = scheduledStart?.plus(pause)
+        if (recordingStartedAtMs != null) {
+            recordingPauseMs += pause
+        }
+        pausedAtMs = null
+        resumeAtMs = null
+        isPaused = false
+        callbacks.accept(reducer.resume(state.value, resumeAt))
+        callbacks.synchronize()
     }
 
     fun activeClockMs(): Long = (pausedAtMs ?: clock.nowMs()) - recordingPauseMs
@@ -169,3 +180,16 @@ internal data class NetworkRoundCallbacks(
     val accept: (GameState) -> Unit,
     val synchronize: () -> Unit,
 )
+
+// The pause that puts this device's round on the shared schedule. A late resume message makes it shorter than the
+// pause measured here, and a late pause message makes it longer.
+private fun sharedPauseMs(state: GameState, pendingStartMs: Long?, pausedAt: Long, sharedStartMs: Long?): Long? {
+    val pause =
+        when {
+            sharedStartMs == null -> null
+            pendingStartMs != null -> sharedStartMs - pendingStartMs
+            state.phase == GamePhase.Drawing && state.isPaused -> sharedStartMs + state.accumulatedMs - pausedAt
+            else -> null
+        }
+    return pause?.coerceAtLeast(0)
+}

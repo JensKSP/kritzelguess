@@ -7,6 +7,7 @@ package de.koehlerspeyer.games.kritzelguess.game
 
 import androidx.lifecycle.ViewModelStore
 import de.koehlerspeyer.games.kritzelguess.data.LabelCatalog
+import de.koehlerspeyer.games.kritzelguess.drawing.DrawingReplayEventType
 import de.koehlerspeyer.games.kritzelguess.drawing.recordedReplay
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerRound
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.localStartAtMs
@@ -110,30 +111,78 @@ class NetworkRoundViewModelTest {
             advanceTimeBy(3_100)
             runCurrent()
             assertEquals(GamePhase.Drawing, vm.state.value.phase)
-            // The resume arrives a second late: the host paused for 3 s and this device for 4 s. The round still ends
-            // at the shared deadline, 36 s on this device's clock, rather than a second after it.
+            // The resume arrives a second late: the host paused for 3 s and this device for 4 s. The shared start moved
+            // to 6 s, so the round resumes a second back and ends at 36 s on this device's clock, not a second later.
             vm.pauseNetworkRound()
             advanceTimeBy(4_000)
-            vm.resumeNetworkRound(sharedDeadlineMs = 36_000)
+            vm.resumeNetworkRound(sharedStartMs = 6_000)
+            assertFalse(vm.state.value.isPaused)
+            assertEquals(6_100L, vm.state.value.startedAtMillis)
             advanceTimeBy(1_000)
             runCurrent()
-            // Now the pause arrives a second late: the host paused for 3 s and this device for 2 s. The round's clock
-            // holds for that second after the resume, and the round ends at the new shared deadline.
+            // Now the pause arrives a second late: the host paused for 3 s and this device for 2 s. The round stays
+            // paused, and does not take ink, until the host's pause would have ended. It then ends at 39 s.
             vm.pauseNetworkRound()
             val elapsed = vm.state.value.elapsedMilliseconds
             advanceTimeBy(2_000)
-            vm.resumeNetworkRound(sharedDeadlineMs = 39_000)
+            vm.resumeNetworkRound(sharedStartMs = 9_000)
+            vm.begin(100f, 100f)
             advanceTimeBy(500)
             runCurrent()
+            assertTrue(vm.state.value.isPaused)
             assertEquals(elapsed, vm.state.value.elapsedMilliseconds)
-            advanceTimeBy(28_300)
+            advanceTimeBy(600)
+            runCurrent()
+            assertFalse(vm.state.value.isPaused)
+            // A stroke with half a second left stays in the replay: its clock and the round's never part.
+            advanceTimeBy(27_300)
+            runCurrent()
+            vm.begin(100f, 100f)
+            vm.point(150f, 150f)
+            vm.finish()
+            advanceTimeBy(400)
             runCurrent()
             assertEquals(GamePhase.Drawing, vm.state.value.phase)
             advanceTimeBy(100)
             runCurrent()
             assertEquals(GamePhase.TurnFailed, vm.state.value.phase)
-            // The drawing's replay still lasts the round, and its clock never ran backward.
-            assertEquals(30_000L, vm.document.recordedReplay()?.durationMs)
+            val replay = checkNotNull(vm.document.recordedReplay())
+            assertEquals(30_000L, replay.durationMs)
+            assertEquals(1, replay.events.count { it.type == DrawingReplayEventType.BEGIN })
+        } finally {
+            store.clear()
+            runCurrent()
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
+    fun resumeMovesPendingStart() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        Dispatchers.setMain(dispatcher)
+        val store = ViewModelStore()
+        try {
+            val vm = createNetworkGame(dispatcher) {}
+            store.put("game", vm)
+            runCurrent()
+            vm.setResumed(true)
+            prepareSharedRound(vm)
+            vm.startNetworkRound(3_000)
+            runCurrent()
+            assertTrue(vm.startNetworkRound(3_000))
+            advanceTimeBy(1_000)
+            runCurrent()
+            // A connection pause before the start: the host paused for 3 s and this device for 4 s.
+            vm.pauseNetworkRound()
+            advanceTimeBy(4_000)
+            vm.resumeNetworkRound(sharedStartMs = 6_000)
+            advanceTimeBy(900)
+            runCurrent()
+            assertEquals(GamePhase.WaitingToDraw, vm.state.value.phase)
+            advanceTimeBy(100)
+            runCurrent()
+            assertEquals(GamePhase.Drawing, vm.state.value.phase)
+            assertEquals(6_000L, vm.state.value.startedAtMillis)
         } finally {
             store.clear()
             runCurrent()

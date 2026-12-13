@@ -133,7 +133,7 @@ private fun MultiplayerViewModel.applyGuestPause(match: MultiplayerMatchState, i
             mutableState.value = state.value.copy(match = match.copy(pausedAtMs = sessionNowMs()))
         }
     } else if (!match.isPaused) {
-        game.resumeNetworkRound(sharedDeadlineMs = match.localDeadlineAtMs(state.value.clockOffsetMs))
+        game.resumeNetworkRound(sharedStartMs = match.localRoundStartAtMs(state.value.clockOffsetMs))
     }
 }
 

@@ -65,6 +65,8 @@ class RoundCountdownTest {
         assertEquals(3, firstTick(deadline, nowMs = deadline - 3_950, lastSecondsLeft = null)?.secondsLeft)
         assertEquals(4, firstTick(deadline, nowMs = deadline - 3_950, lastSecondsLeft = 5)?.secondsLeft)
         assertEquals(5, firstTick(deadline, nowMs = deadline - 7_000, lastSecondsLeft = null)?.secondsLeft)
+        // A round seen before its first tick saves "none played above five", so a restart just after five keeps it.
+        assertEquals(5, firstTick(deadline, nowMs = deadline - 4_990, lastSecondsLeft = TICK_SECONDS + 1)?.secondsLeft)
     }
 
     @Test

@@ -154,6 +154,14 @@ internal fun MultiplayerMatchState.activeElapsedMs(nowMs: Long): Long {
 internal fun MultiplayerRound.localStartAtMs(accumulatedPauseMs: Long, clockOffsetMs: Long): Long =
     checkNotNull(startsAtMs) + accumulatedPauseMs - clockOffsetMs
 
+/** The shared round's start on this device's clock after the host's pauses; null before the host schedules it. */
+internal fun MultiplayerMatchState.localRoundStartAtMs(clockOffsetMs: Long): Long? {
+    val current = round ?: return null
+    return current.startsAtMs?.let {
+        current.localStartAtMs(accumulatedPauseMs = accumulatedPauseMs, clockOffsetMs = clockOffsetMs)
+    }
+}
+
 /** The shared round's deadline on this device's clock while the match draws; a shared pause stops it. */
 internal fun MultiplayerMatchState.localDeadlineAtMs(clockOffsetMs: Long): Long? {
     val current = round ?: return null

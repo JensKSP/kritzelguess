@@ -82,19 +82,29 @@ internal fun CountdownTicksEffect(deadlineMs: Long?, roundKey: String, onTick: (
         if (deadlineMs != null) {
             lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 awaitFreshState()
-                var tick = firstTick(deadlineMs, SystemClock.elapsedRealtime(), played.secondsLeftIn(roundKey))
-                while (tick != null) {
-                    waitUntilElapsed(tick.atMs)
-                    // The tick waits for its frame: a pause, skip or recognition just before it is composed first and
-                    // ends this effect before the tick sounds or counts.
-                    withFrameNanos {}
+                val last = played.secondsLeftIn(roundKey)
+                val first = firstTick(deadlineMs, SystemClock.elapsedRealtime(), last)
+                // Seen before its first tick, the round keeps the tolerance for that tick if the countdown restarts.
+                if (last == null && first != null) played = roundKey to first.secondsLeft + 1
+                awaitTicks(first, deadlineMs) { tick ->
                     played = roundKey to tick.secondsLeft
                     // A tick that a stalled main thread delayed too long is skipped rather than played late.
                     if (tick.isDue(SystemClock.elapsedRealtime())) currentOnTick(tick)
-                    tick = nextTick(deadlineMs, SystemClock.elapsedRealtime(), tick.secondsLeft)
                 }
             }
         }
+    }
+}
+
+// Passes each tick from [first] on to [consume] at its time. A tick waits for its frame: a pause, skip or recognition
+// just before it is composed first and ends the countdown before the tick sounds or counts.
+private suspend fun awaitTicks(first: CountdownTick?, deadlineMs: Long, consume: (CountdownTick) -> Unit) {
+    var tick = first
+    while (tick != null) {
+        waitUntilElapsed(tick.atMs)
+        withFrameNanos {}
+        consume(tick)
+        tick = nextTick(deadlineMs, SystemClock.elapsedRealtime(), tick.secondsLeft)
     }
 }
 
