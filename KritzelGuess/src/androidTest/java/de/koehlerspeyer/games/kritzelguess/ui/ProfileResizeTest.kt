@@ -11,8 +11,10 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.FontScale
@@ -25,6 +27,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.then
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -88,8 +91,9 @@ class ProfileResizeTest {
         }
     }
 
-    // With very large text the tabs scroll sideways. Statistics, chosen in a wider window, stays in view when the
-    // window narrows, without scrolling to it again.
+    // With very large text the tabs scroll sideways, each as wide as its name, so the neighbours of a short one show
+    // beside it. Statistics, chosen in a wider window, stays in view when the window narrows, without scrolling to it
+    // again.
     @Test
     fun selectedTabStaysInView() {
         size = DpSize(width = 400.dp, height = 700.dp)
@@ -97,6 +101,15 @@ class ProfileResizeTest {
         showPage(locale = "de")
         compose.openProfileTab("statistics")
         assertTrue("the tabs do not scroll sideways", sidewaysRange() > 0f)
+        val padding = with(compose.density) { TAB_PADDING.toPx() } * 2
+        ProfileTab.entries.forEach { tab ->
+            val node = compose.onNodeWithTag("profile_tab_${tab.name.lowercase()}").fetchSemanticsNode()
+            val name = compose.onNodeWithTag(node.tag(), useUnmergedTree = true).fetchSemanticsNode().nameWidth()
+            assertTrue(
+                "${node.tag()} is ${node.size.width} px wide for a name of $name px",
+                node.size.width <= name + padding + TOLERANCE,
+            )
+        }
         size = DpSize(width = 220.dp, height = 700.dp)
         val tab = compose.onNodeWithTag("profile_tab_statistics").fetchSemanticsNode().span()
         val window = compose.onNodeWithTag("profile_page").fetchSemanticsNode().span()
@@ -136,11 +149,27 @@ class ProfileResizeTest {
         } ?: 0f
     }
 
+    // The widest of the texts in a node, in pixels.
+    private fun SemanticsNode.nameWidth(): Int {
+        val layouts = mutableListOf<TextLayoutResult>()
+        fun collect(node: SemanticsNode) {
+            node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts)
+            node.children.forEach(::collect)
+        }
+        collect(this)
+        return layouts.maxOf { it.size.width }
+    }
+
+    private fun SemanticsNode.tag(): String = config[SemanticsProperties.TestTag]
+
     // Left to right in the window, also where a scrolling parent hides part of the node.
     private fun SemanticsNode.span(): ClosedFloatingPointRange<Float> = positionInRoot.x..positionInRoot.x + size.width
 
     private companion object {
         const val TOLERANCE = 1f
+
+        // Material's padding on each side of a tab's name.
+        val TAB_PADDING = 16.dp
         val SHORT_TABLET = DpSize(width = 624.dp, height = 430.dp)
         val S25_SIDEWAYS =
             DpSize(width = PageSize.GALAXY_S25.viewport.height, height = PageSize.GALAXY_S25.viewport.width)

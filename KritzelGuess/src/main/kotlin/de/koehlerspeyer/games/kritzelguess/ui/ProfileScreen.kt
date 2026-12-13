@@ -265,18 +265,21 @@ private fun ProfileTabs(selected: ProfileTab, onSelect: (ProfileTab) -> Unit) {
             }
         val isScrolling = isCramped || smallestWord > labelWidth
         // A scrolling tab takes its name's width, yet no more than the window: a longer name shrinks or wraps there.
-        val window = maxWidth
+        // The name is capped, not the tab, which would fill all the width it is allowed.
+        val nameRoom = maxWidth - TAB_TEXT_PADDING * 2
         val tabs: @Composable () -> Unit = {
             ProfileTab.entries.forEach { tab ->
                 Tab(
                     selected = tab == selected,
                     onClick = { onSelect(tab) },
-                    modifier =
-                        Modifier.testTag("profile_tab_${tab.name.lowercase()}")
-                            .then(if (isScrolling) Modifier.widthIn(max = window) else Modifier),
+                    modifier = Modifier.testTag("profile_tab_${tab.name.lowercase()}"),
                     text = {
                         val label = labels[tab.ordinal]
-                        TabLabel(label, if (isScrolling) window - TAB_TEXT_PADDING * 2 else labelWidth)
+                        if (isScrolling) {
+                            TabLabel(label, nameRoom, Modifier.widthIn(max = nameRoom))
+                        } else {
+                            TabLabel(label, labelWidth)
+                        }
                     },
                 )
             }
@@ -308,7 +311,7 @@ private val TAB_TEXT_PADDING = 16.dp
 // A tab's name on one line, shrunk a little when long. Only a name that does not fit even then wraps, between its
 // words, so a single word never breaks.
 @Composable
-private fun TabLabel(label: String, width: Dp) {
+private fun TabLabel(label: String, width: Dp, modifier: Modifier = Modifier) {
     val style = MaterialTheme.typography.titleSmall
     val locale = LocalConfiguration.current.locales[0]
     val measurer = rememberTextMeasurer()
@@ -322,6 +325,7 @@ private fun TabLabel(label: String, width: Dp) {
     val isWrapping = smallest > width && label.unbreakablePieces(locale).size > 1
     Text(
         text = label,
+        modifier = modifier,
         style = style,
         maxLines = if (isWrapping) TAB_LABEL_MAX_LINES else 1,
         textAlign = TextAlign.Center,
