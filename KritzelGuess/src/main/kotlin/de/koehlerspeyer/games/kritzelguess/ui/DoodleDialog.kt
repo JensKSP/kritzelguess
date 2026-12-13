@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -78,7 +79,7 @@ internal data class DialogParts(
 )
 
 private val DialogWidth = 420.dp
-private val ShortDialogHeight = 360.dp
+internal val ShortDialogHeight = 360.dp
 
 // The room between the icon, title, body and buttons.
 private val SECTION_GAP = 12.dp
@@ -129,10 +130,11 @@ internal fun DoodleDialog(
  * Lays out the card for the window height. Usually the icon and title sit on top, the body scrolls between them and the
  * buttons stay pinned. On a short window the icon goes and title, body and buttons scroll together. Both layouts are
  * one tree in which only the modifiers change, so a text field keeps its focus and keyboard when the keyboard itself
- * makes the window short. The scroll positions outlast a switch between layouts and a window in which everything fits,
- * so the reader keeps their place; the short layout and the one that scrolls the heading with the body share theirs, as
- * both scroll the title and body. That layout is a tree of its own, so a button with a keyboard's focus takes it back
- * when the window switches to or from it.
+ * makes the window short. The scroll moves between the card and the body as the window changes, without leaving either
+ * shifted by the other's last position. The scroll positions outlast a switch between layouts and a window in which
+ * everything fits, so the reader keeps their place; the short layout and the one that scrolls the heading with the body
+ * share theirs, as both scroll the title and body. That layout is a tree of its own, so a button with a keyboard's
+ * focus takes it back when the window switches to or from it.
  */
 @Composable
 internal fun ColumnScope.DialogLayout(
@@ -165,13 +167,12 @@ internal fun ColumnScope.DialogLayout(
         return
     }
     val bodyModifier =
-        when {
-            isShort -> Modifier
-            parts.isScrollable -> Modifier.weight(1f, fill = false).verticalScroll(bodyScroll)
-            else -> Modifier.weight(1f, fill = false)
-        }
+        (if (isShort) Modifier else Modifier.weight(1f, fill = false)).verticalScrollWhile(
+            isActive = !isShort && parts.isScrollable,
+            state = bodyScroll,
+        )
     Column(
-        Modifier.weight(1f, fill = false).then(if (isShort) Modifier.verticalScroll(cardScroll) else Modifier),
+        Modifier.weight(1f, fill = false).verticalScrollWhile(isActive = isShort, state = cardScroll),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         if (!isShort) icon?.let { Box(Modifier.align(Alignment.CenterHorizontally)) { it() } }
@@ -202,6 +203,17 @@ private fun ColumnScope.ScrollingHeadingLayout(
         parts.buttons?.invoke()
     }
 }
+
+// Scrolls vertically with state while isActive. When a column gives up its scroll in the same frame as a column inside
+// it takes one up, or the other way round, Compose leaves the content of the column that gave it up where its scroll
+// last placed it, possibly far above the card. The layout in front of the scroll places that content at the top again
+// whenever the scroll comes or goes.
+private fun Modifier.verticalScrollWhile(isActive: Boolean, state: ScrollState): Modifier =
+    layout { measurable, constraints ->
+        val content = measurable.measure(constraints)
+        layout(width = content.width, height = content.height) { content.place(x = 0, y = 0) }
+    }
+    .then(if (isActive) Modifier.verticalScroll(state) else Modifier)
 
 // The title, with the optional dialect kicker above it in the aside color.
 @Composable
