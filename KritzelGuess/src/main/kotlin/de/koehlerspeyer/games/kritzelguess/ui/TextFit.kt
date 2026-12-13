@@ -18,7 +18,7 @@ import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
 import java.text.BreakIterator
 import java.util.Locale
-import kotlin.math.floor
+import kotlin.math.ceil
 
 /**
  * The width of the widest piece of [texts] that cannot wrap, set in [style]. Text given less room breaks a word in two.
@@ -45,19 +45,36 @@ internal fun wordWidths(texts: List<String>, style: TextStyle): List<Dp> {
 }
 
 /**
- * [style], shrunk to whole sp until the widest word of [text] fits [width], but never below [smallest], so that a long
- * word such as a German compound does not break in two. Text whose words all fit keeps [style].
+ * [style] at the largest size in whole sp, down to [smallest], at which every word of [text] fits [width], so that a
+ * long word such as a German compound does not break in two. Each size is measured, as large text does not grow evenly
+ * with the size. Text whose words all fit keeps [style]; where none fits even then, the text takes [smallest].
  */
 @Composable
 internal fun wordFittingStyle(text: String, style: TextStyle, width: Dp, smallest: TextUnit): TextStyle {
-    val word = widestWord(listOf(text), style)
-    if (word <= width) return style
-    val size = maxOf(a = floor(style.fontSize.value * ((width - ROUNDING) / word)), b = smallest.value)
-    val ratio = size / style.fontSize.value
-    return style.copy(
-        fontSize = size.sp,
-        lineHeight = if (style.lineHeight.isSpecified) style.lineHeight * ratio else style.lineHeight,
-    )
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val locale = LocalConfiguration.current.locales[0]
+    return remember(text, style, width, smallest, measurer, density, locale) {
+        val pieces = text.unbreakablePieces(locale)
+        val room = with(density) { width.roundToPx() }
+        val sizes = (style.fontSize.value.toInt() downTo ceil(smallest.value).toInt()).map { it.sp }
+        val size =
+            sizes.firstOrNull { size ->
+                val sized = style.copy(fontSize = size)
+                pieces.all { piece ->
+                    measurer.measure(text = piece, style = sized, softWrap = false).size.width <= room
+                }
+            } ?: smallest
+        val ratio = size.value / style.fontSize.value
+        if (size == style.fontSize) {
+            style
+        } else {
+            style.copy(
+                fontSize = size,
+                lineHeight = if (style.lineHeight.isSpecified) style.lineHeight * ratio else style.lineHeight,
+            )
+        }
+    }
 }
 
 /** The width of each of [texts] on one line, set in [style]. */

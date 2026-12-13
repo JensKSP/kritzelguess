@@ -7,6 +7,7 @@ package de.koehlerspeyer.games.kritzelguess.ui
 
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -40,18 +41,20 @@ class DialogHeadingTest {
     @get:Rule val compose = createComposeRule()
 
     // Badge names head their dialog in large type. On a narrow phone with large text the longest compounds, such as
-    // German "Sammelleidenschaft", no longer fit a line; the heading shrinks rather than break them. The dialog's
-    // layout is shown on its own, like DialogLayoutFocusTest does, because a dialog window takes the device's size.
+    // German "Sammelleidenschaft", no longer fit a line; the heading shrinks rather than break them, at every larger
+    // text size Android offers, which do not all grow evenly. The dialog's layout is shown on its own, like
+    // DialogLayoutFocusTest does, because a dialog window takes the device's size.
     @Test
     fun badgeNamesKeepTheirWords() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val locales = context.resources.getStringArray(R.array.supported_language_tags).toList()
         var locale by mutableStateOf(locales.first())
         var badge by mutableStateOf(Badge.entries.first())
+        var fontScale by mutableFloatStateOf(LARGE_TEXT.first())
         compose.setContent {
             DeviceConfigurationOverride(
                 DeviceConfigurationOverride.ForcedSize(NARROW_PHONE) then
-                    DeviceConfigurationOverride.FontScale(LARGE_TEXT) then
+                    DeviceConfigurationOverride.FontScale(fontScale) then
                     DeviceConfigurationOverride.Locales(LocaleList(locale)),
             ) {
                 KritzelGuessTheme {
@@ -66,13 +69,16 @@ class DialogHeadingTest {
                 }
             }
         }
-        val problems = locales.flatMap { tag ->
-            Badge.entries.mapNotNull { shown ->
-                compose.runOnIdle {
-                    locale = tag
-                    badge = shown
+        val problems = LARGE_TEXT.flatMap { scale ->
+            locales.flatMap { tag ->
+                Badge.entries.mapNotNull { shown ->
+                    compose.runOnIdle {
+                        fontScale = scale
+                        locale = tag
+                        badge = shown
+                    }
+                    brokenWord(Locale.forLanguageTag(tag))?.let { "$scale $tag ${shown.name}: $it" }
                 }
-                brokenWord(Locale.forLanguageTag(tag))?.let { "$tag ${shown.name}: $it" }
             }
         }
         assertTrue(problems.joinToString(separator = "\n", prefix = "\n"), problems.isEmpty())
@@ -92,7 +98,7 @@ class DialogHeadingTest {
 
     private companion object {
         val NARROW_PHONE = DpSize(width = 320.dp, height = 640.dp)
-        const val LARGE_TEXT = 1.3f
+        val LARGE_TEXT = listOf(1.15f, 1.3f, 1.5f, 1.8f, 2f)
 
         // Material dialogs are at least this wide, about what a 320 dp phone leaves a dialog.
         val DIALOG_WIDTH = 280.dp

@@ -187,7 +187,7 @@ private fun DialogHeading(title: String, kicker: String?, modifier: Modifier) {
             )
         }
         // A word too long for the card, such as a German compound in large text on a narrow phone, shrinks the title
-        // rather than break in two, down to the size of the cards' own titles.
+        // rather than break in two, down to the size of small print.
         BoxWithConstraints {
             Text(
                 text = title,
@@ -196,7 +196,7 @@ private fun DialogHeading(title: String, kicker: String?, modifier: Modifier) {
                         text = title,
                         style = MaterialTheme.typography.headlineSmall,
                         width = maxWidth,
-                        smallest = MaterialTheme.typography.titleSmall.fontSize,
+                        smallest = MaterialTheme.typography.bodySmall.fontSize,
                     ),
                 textAlign = TextAlign.Center,
                 modifier = Modifier.semantics { heading() },
