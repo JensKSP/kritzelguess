@@ -308,20 +308,21 @@ class ProfileLayoutTest {
                 )
                 .record(game(key = "streak", mode = PlayMode.SOLO, format = GameFormat.ALL_YOU_CAN_DRAW, rank = null))
 
-        // Years of play: counts of four and five digits leave each statistic's label the least room beside its number.
+        // Years of play: counts of up to five digits, which leave each statistic's label the least room beside its
+        // number.
         val LONG_HISTORY =
             PlayerStats(
                 rounds =
                     DrawingDifficulty.entries.associate { difficulty ->
                         RoundKey(mode = PlayMode.SOLO, format = GameFormat.POINTS_CHALLENGE, difficulty = difficulty) to
                             RoundTally(
-                                rounds = 4_444,
-                                recognized = 2_962,
-                                timedOut = 1_111,
-                                skipped = 333,
-                                writingDetected = 22,
-                                leftEarly = 148,
-                                recognitionTotalMs = 2_962L * 9_000,
+                                rounds = 33_333,
+                                recognized = 22_222,
+                                timedOut = 5_555,
+                                skipped = 3_333,
+                                writingDetected = 2_222,
+                                leftEarly = 1_111,
+                                recognitionTotalMs = 22_222L * 9_000,
                                 fastestMs = 1_200,
                                 slowestMs = 59_000,
                             )
@@ -329,11 +330,11 @@ class ProfileLayoutTest {
                 games =
                     mapOf(
                         GameKey(PlayMode.SOLO, GameFormat.POINTS_CHALLENGE, GameMode.INCREASING) to
-                            GameTally(finished = 1_000, endedEarly = 2_444, perfect = 444, scoreTotal = 4_444_000),
+                            GameTally(finished = 4_999, endedEarly = 9_999, perfect = 2_499, scoreTotal = 22_215_556),
                         GameKey(PlayMode.PASS_AND_PLAY, GameFormat.POINTS_CHALLENGE, GameMode.INCREASING) to
-                            GameTally(finished = 444, wins = 444, scoreTotal = 444_000, bestScore = 9_999),
+                            GameTally(finished = 4_999, wins = 4_999, scoreTotal = 22_215_556, bestScore = 99_999),
                         GameKey(PlayMode.SOLO, GameFormat.ALL_YOU_CAN_DRAW, GameMode.INCREASING) to
-                            GameTally(finished = 100, recognized = 1_000, bestStreak = 44, streakTotal = 1_000),
+                            GameTally(finished = 4_999, recognized = 44_991, bestStreak = 99, streakTotal = 44_991),
                     ),
             )
 

@@ -181,33 +181,6 @@ private fun BadgeGroupTitle(text: String) {
     )
 }
 
-/**
- * Rows of cells of equal width, each row as tall as its tallest cell as measured, so a cell whose text wraps is never
- * cut off. The last cell of a short row also takes the room of the cells it lacks, so its text wraps less. Uses up to
- * [columns] columns, and fewer where a cell would be narrower than [minCellWidth].
- */
-@Composable
-internal fun <T> EvenGrid(items: List<T>, columns: Int, minCellWidth: Dp, cell: @Composable (T, Modifier) -> Unit) {
-    BoxWithConstraints {
-        val fitting =
-            ((maxWidth + GRID_SPACING) / (minCellWidth + GRID_SPACING))
-                .toInt()
-                .coerceIn(minimumValue = 1, maximumValue = columns)
-        Column(verticalArrangement = Arrangement.spacedBy(GRID_SPACING)) {
-            items.chunked(fitting).forEach { row ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(GRID_SPACING)) {
-                    row.forEachIndexed { index, item ->
-                        val span = if (index == row.lastIndex) fitting - row.size + 1 else 1
-                        cell(item, Modifier.weight(span.toFloat()))
-                    }
-                }
-            }
-        }
-    }
-}
-
-private val GRID_SPACING = 10.dp
-
 @Composable
 private fun BadgeText(standing: BadgeStanding, modifier: Modifier) {
     val levelColor =

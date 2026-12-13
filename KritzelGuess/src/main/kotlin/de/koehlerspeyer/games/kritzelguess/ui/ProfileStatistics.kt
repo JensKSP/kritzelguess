@@ -245,18 +245,14 @@ private fun <T> FilterChips(
 @Composable
 private fun StatList(summary: StatsSummary, filter: StatsFilter, columns: Int, minCellWidth: Dp) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        EvenGrid(items = summary.tiles(filter), columns = columns, minCellWidth = minCellWidth) { tile, cell ->
-            StatLine(tile, cell)
-        }
+        StatGrid(items = summary.tiles(filter), columns = columns, minCellWidth = minCellWidth) { StatLine(it) }
         HorizontalDivider(Modifier.padding(top = 4.dp), color = MaterialTheme.colorScheme.outlineVariant)
         Text(
             text = stringResource(R.string.stats_not_recognized),
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.primary,
         )
-        EvenGrid(items = summary.missTiles(), columns = columns, minCellWidth = minCellWidth) { tile, cell ->
-            StatLine(tile, cell)
-        }
+        StatGrid(items = summary.missTiles(), columns = columns, minCellWidth = minCellWidth) { StatLine(it) }
         HorizontalDivider(Modifier.padding(top = 4.dp), color = MaterialTheme.colorScheme.outlineVariant)
     }
 }
@@ -363,11 +359,11 @@ private val STAT_ROUNDING = 1.dp
 private val STAT_TEXT_WIDTH = 72.dp
 
 @Composable
-private fun StatLine(tile: StatTile, modifier: Modifier) {
+private fun StatLine(tile: StatTile) {
     val formats = rememberStatFormats()
     val value = tile.value?.text(formats) ?: NO_VALUE
     Row(
-        modifier.semantics(mergeDescendants = true) {}.testTag("stat_${tile.tag}"),
+        Modifier.semantics(mergeDescendants = true) {}.testTag("stat_${tile.tag}"),
         horizontalArrangement = Arrangement.spacedBy(STAT_GAP),
     ) {
         Text(
