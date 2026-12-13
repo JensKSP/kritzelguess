@@ -136,7 +136,6 @@ private fun CeremonyHat(scene: CeremonyScene, flight: FlightPoints, width: Dp) {
         ProfileHat(
             standings = worn,
             modifier = Modifier.width(width).reportHat(flight),
-            isEmptyNoteShown = false,
             hatTag = "ceremony_hat",
         )
         Text(
