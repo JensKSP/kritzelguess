@@ -64,6 +64,8 @@ import de.koehlerspeyer.games.kritzelguess.data.PlayerStatsRepository
 import de.koehlerspeyer.games.kritzelguess.game.BadgeStanding
 import de.koehlerspeyer.games.kritzelguess.game.PlayerStats
 import de.koehlerspeyer.games.kritzelguess.game.badgeStandings
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 
 /**
  * Player 1's page: the profile with its edit action above three tabs, the badges on the felt hat and in a grid, the
@@ -174,19 +176,22 @@ private fun TabPage(scroll: ScrollState, content: @Composable () -> Unit) {
 
 // A new window or text size lays the page out anew, and a layout in which it fits resets its scroll position to the
 // top. So whenever the room to scroll changes, the scroll returns to the position Player 1 last scrolled to, as far as
-// the new layout allows. Positions that only a layout forced are not kept.
+// the new layout allows. Positions that only a layout forced are not kept. Player 1 scrolling at the same time wins:
+// that cancels only the return, and the new position is kept instead.
 @Composable
 private fun rememberKeptScroll(): ScrollState {
     val scroll = rememberScrollState()
     val kept = rememberSaveable { mutableIntStateOf(0) }
     LaunchedEffect(scroll, kept) {
         var room = -1
+        var restore: Job? = null
         snapshotFlow { scroll.value to scroll.maxValue }
             .collect { (offset, max) ->
                 val target = minOf(a = kept.intValue, b = max)
                 if (max != room) {
                     room = max
-                    if (offset != target) scroll.scrollTo(target)
+                    restore?.cancel()
+                    if (offset != target) restore = launch { scroll.scrollTo(target) }
                 } else if (offset != target) {
                     kept.intValue = offset
                 }

@@ -41,11 +41,15 @@ import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.data.PlayerProfile
 import de.koehlerspeyer.games.kritzelguess.game.Badge
 import de.koehlerspeyer.games.kritzelguess.game.GameFormat
+import de.koehlerspeyer.games.kritzelguess.game.GameKey
 import de.koehlerspeyer.games.kritzelguess.game.GameMode
+import de.koehlerspeyer.games.kritzelguess.game.GameTally
 import de.koehlerspeyer.games.kritzelguess.game.PlayMode
 import de.koehlerspeyer.games.kritzelguess.game.PlayedGame
 import de.koehlerspeyer.games.kritzelguess.game.PlayedRound
 import de.koehlerspeyer.games.kritzelguess.game.PlayerStats
+import de.koehlerspeyer.games.kritzelguess.game.RoundKey
+import de.koehlerspeyer.games.kritzelguess.game.RoundTally
 import de.koehlerspeyer.games.kritzelguess.game.StatsOutcome
 import de.koehlerspeyer.games.kritzelguess.game.record
 import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
@@ -82,13 +86,17 @@ class ProfileLayoutTest {
                     PageSize.entries
                         .filterNot { it == PageSize.TINY_LARGE_TEXT }
                         .flatMap { size ->
-                            listOf(STATS, PlayerStats()).map { ProfileCase(locale = locale, size = size, stats = it) }
+                            listOf(STATS, PlayerStats(), LONG_HISTORY).map {
+                                ProfileCase(locale = locale, size = size, stats = it)
+                            }
                         }
                 }
                 .flatMap { case ->
                     shown = case
                     compose.waitForIdle()
-                    ProfileTab.entries.flatMap { tab ->
+                    // The long history changes only the numbers.
+                    val tabs = if (case.stats == LONG_HISTORY) listOf(ProfileTab.STATISTICS) else ProfileTab.entries
+                    tabs.flatMap { tab ->
                         compose.openProfileTab(tab.name.lowercase())
                         compose.waitForIdle()
                         problems(case, tab)
@@ -174,7 +182,7 @@ class ProfileLayoutTest {
                     listOf("badge_regular", "profile_hat") + listOfNotNull("new_sticker".takeIf { case.stats == STATS })
                 ProfileTab.DRAWINGS -> listOf("collection_all")
                 ProfileTab.STATISTICS ->
-                    if (case.stats == STATS) listOf("stat_games", "stats_times") else listOf("stats_empty")
+                    if (case.stats.games.isEmpty()) listOf("stats_empty") else listOf("stat_games", "stats_times")
             }
         return expected.filterNot { tag ->
             compose.onAllNodes(hasTestTag(tag), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
@@ -299,6 +307,35 @@ class ProfileLayoutTest {
                     game(key = "party", mode = PlayMode.PASS_AND_PLAY, format = GameFormat.POINTS_CHALLENGE, rank = 1),
                 )
                 .record(game(key = "streak", mode = PlayMode.SOLO, format = GameFormat.ALL_YOU_CAN_DRAW, rank = null))
+
+        // Years of play: counts of four and five digits leave each statistic's label the least room beside its number.
+        val LONG_HISTORY =
+            PlayerStats(
+                rounds =
+                    DrawingDifficulty.entries.associate { difficulty ->
+                        RoundKey(mode = PlayMode.SOLO, format = GameFormat.POINTS_CHALLENGE, difficulty = difficulty) to
+                            RoundTally(
+                                rounds = 4_444,
+                                recognized = 2_962,
+                                timedOut = 1_111,
+                                skipped = 333,
+                                writingDetected = 22,
+                                leftEarly = 148,
+                                recognitionTotalMs = 2_962L * 9_000,
+                                fastestMs = 1_200,
+                                slowestMs = 59_000,
+                            )
+                    },
+                games =
+                    mapOf(
+                        GameKey(PlayMode.SOLO, GameFormat.POINTS_CHALLENGE, GameMode.INCREASING) to
+                            GameTally(finished = 1_000, endedEarly = 2_444, perfect = 444, scoreTotal = 4_444_000),
+                        GameKey(PlayMode.PASS_AND_PLAY, GameFormat.POINTS_CHALLENGE, GameMode.INCREASING) to
+                            GameTally(finished = 444, wins = 444, scoreTotal = 444_000, bestScore = 9_999),
+                        GameKey(PlayMode.SOLO, GameFormat.ALL_YOU_CAN_DRAW, GameMode.INCREASING) to
+                            GameTally(finished = 100, recognized = 1_000, bestStreak = 44, streakTotal = 1_000),
+                    ),
+            )
 
         // Recognized at once and late on all three difficulties, out of time and skipped, so every way a round ends
         // is counted and the times table has a column per difficulty.
