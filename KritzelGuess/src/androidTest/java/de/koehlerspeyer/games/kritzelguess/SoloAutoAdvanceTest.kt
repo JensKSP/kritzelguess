@@ -18,6 +18,7 @@ import de.koehlerspeyer.games.kritzelguess.game.GameFormat
 import de.koehlerspeyer.games.kritzelguess.game.GameMode
 import de.koehlerspeyer.games.kritzelguess.game.GamePhase
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
+import de.koehlerspeyer.games.kritzelguess.game.MAX_ROUND_DURATION_MS
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -66,8 +67,8 @@ class SoloAutoAdvanceTest {
         activity.scenario.onActivity { current ->
             check(!current.getSystemService(KeyguardManager::class.java).isDeviceLocked)
             current.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-            game = ViewModelProvider(current)[GameViewModel::class.java]
         }
+        showGameWithQuickPrompts()
         await("real model initialization") { !game.state.value.isLoading }
         assertFalse(game.state.value.isDemo)
         instrumentation.runOnMainSync {
@@ -96,9 +97,7 @@ class SoloAutoAdvanceTest {
     fun fiveSecondsCancelAndRecreate() {
         configureDelay(FIVE_SECONDS)
         activity.scenario.recreate()
-        activity.scenario.onActivity { current ->
-            game = ViewModelProvider(current)[GameViewModel::class.java]
-        }
+        showGameWithQuickPrompts()
         assertEquals(FIVE_SECONDS, preferences.getInt(DELAY_KEY, 0))
         startGame()
         val firstRecognition = recognizeCurrentObject()
@@ -112,6 +111,24 @@ class SoloAutoAdvanceTest {
         val secondRecognition = recognizeCurrentObject()
         awaitLabel(context.getString(R.string.auto_advance_countdown, FIVE_SECONDS))
         assertAutomaticAdvance(recognizedAtMs = secondRecognition, seconds = FIVE_SECONDS, nextRound = 3)
+    }
+
+    // Shows the real app, model and clock with only [PROMPTS] to draw. The model names one label per try, three seconds
+    // apart, so a random prompt can outlast the round: on a fast emulator with the CI phone screen, 8 of the 150 Easy
+    // references need more than 30 s and window, bottle and combination_lock are not named within 120 s; envelope,
+    // which timed out on CI, needs 25 s. The Activity's ViewModel store keeps this game through recreation.
+    private fun showGameWithQuickPrompts() {
+        lateinit var shown: MainActivity
+        activity.scenario.onActivity { current ->
+            shown = current
+            val stock = ViewModelProvider(current)[GameViewModel::class.java]
+            // Stop the stock game's model, so only this game runs inference.
+            stock.home()
+            val config = stock.config.copy(targetAllowlist = PROMPTS)
+            val factory = AppContainer(current.applicationContext, config).viewModelFactory
+            game = ViewModelProvider(current, factory)[QUICK_PROMPT_GAME, GameViewModel::class.java]
+        }
+        shown.useTestAgeChecker(game)
     }
 
     private fun configureDelay(seconds: Int) {
@@ -131,11 +148,17 @@ class SoloAutoAdvanceTest {
     private fun recognizeCurrentObject(): Long {
         val target = game.state.value.target
         assertTrue(LocalReferenceTrace.draw(game, target) {} > 0)
-        await("real ONNX recognition of $target", game.state.value.roundDurationMs + LOAD_MS) {
-            game.state.value.phase == GamePhase.Recognized
+        // Any result ends the wait: a timed-out round can never turn into a recognition.
+        await("real ONNX result for $target", game.state.value.roundDurationMs + LOAD_MS) {
+            game.state.value.isTerminal
         }
-        assertFalse(game.state.value.isDemo)
         val result = game.state.value.roundResults.last()
+        assertEquals(
+            "Guesses for $target: ${result.guessHistory.map { "${it.label}@${it.elapsedMilliseconds}" }}",
+            GamePhase.Recognized,
+            game.state.value.phase,
+        )
+        assertFalse(game.state.value.isDemo)
         assertEquals(target, result.target)
         assertTrue(game.state.value.guessHistory.isNotEmpty())
         return SystemClock.elapsedRealtime()
@@ -198,7 +221,13 @@ class SoloAutoAdvanceTest {
         const val THREE_SECONDS = 3
         const val FIVE_SECONDS = 5
         const val SECOND_MS = 1_000L
-        const val ROUND_MS = 30_000L
+        // A loaded runner draws and infers several times slower: Nightly 18 did not recognize plate, which a fast
+        // emulator names after 6 s, within a 30 s round. The countdown under test starts at recognition, so the longest
+        // round only lengthens a failing run.
+        const val ROUND_MS = MAX_ROUND_DURATION_MS
+        const val QUICK_PROMPT_GAME = "quick-prompts"
+        // Single-stroke references the model names on its second try, about 6 s into the round on a fast emulator.
+        val PROMPTS = setOf("cat", "apple", "heart")
         const val LOAD_MS = 15_000L
         const val POLL_MS = 25L
         const val EARLY_CHECK_MARGIN_MS = 750L
