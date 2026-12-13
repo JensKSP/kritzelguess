@@ -84,6 +84,8 @@ See LICENSE in the project root for the full license text.
     <string name="stats_game">Spiel</string>
     <string name="stats_difficulty">Schwierigkeit</string>
     <string name="stats_all">Alle</string>
+    <!-- The chip that opens the statistics filters, and the title of their dialog. -->
+    <string name="stats_filters">Filter</string>
     <string name="stats_solo">Solo</string>
     <string name="stats_multiplayer">Mehrspieler</string>
     <string name="stats_games_finished">Beendete Spiele</string>
@@ -108,6 +110,8 @@ See LICENSE in the project root for the full license text.
     <string name="stats_mixed_note">Spiele mit steigender oder zufälliger Schwierigkeit zählen nur unter „Alle“. Ihre Runden zählen bei der Schwierigkeit, auf der sie gezeichnet wurden.</string>
     <!-- The collection of all 950 drawings; never-drawn ones show as “?”. -->
     <string name="drawings_title">Bildersammlung</string>
+    <!-- The profile page tab with the drawings collection; keep it short. -->
+    <string name="profile_tab_drawings">Bilder</string>
     <string name="drawings_all">Alle Begriffe</string>
     <string name="drawings_show">Sammlung ansehen</string>
     <string name="drawings_not_drawn">Noch nicht gezeichnet</string>

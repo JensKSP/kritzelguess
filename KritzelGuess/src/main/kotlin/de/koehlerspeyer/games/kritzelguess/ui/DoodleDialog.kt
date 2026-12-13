@@ -5,6 +5,7 @@
  */
 package de.koehlerspeyer.games.kritzelguess.ui
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -15,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -23,10 +23,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -55,7 +61,9 @@ internal enum class Dismissal {
  * be dismissed, and how wide it gets. Content that scrolls by itself, such as a leaderboard, sets [isScrollable] to
  * false and fills the body with a weight. [alignment] centers short status content such as a pause notice. [kicker] is
  * a short Bavarian aside above the title, such as "Pfiat di already?" before leaving. [isPainted] hangs the icon in a
- * painted house window when the dialog is tall enough; only dialogs with a plain icon on the white pane set it.
+ * painted house window when the dialog is tall enough; only dialogs with a plain icon on the white pane set it. Short
+ * content under a title that may run long, such as a badge's details, sets [isHeadingScrolling]: then the icon and
+ * title scroll with the body, and only the buttons stay pinned.
  */
 internal data class DialogParts(
     val icon: (@Composable () -> Unit)? = null,
@@ -66,10 +74,14 @@ internal data class DialogParts(
     val alignment: Alignment.Horizontal = Alignment.Start,
     val kicker: String? = null,
     val isPainted: Boolean = false,
+    val isHeadingScrolling: Boolean = false,
 )
 
 private val DialogWidth = 420.dp
 private val ShortDialogHeight = 360.dp
+
+// The room between the icon, title, body and buttons.
+private val SECTION_GAP = 12.dp
 private val PaintedWindowMinHeight = 560.dp
 
 /**
@@ -117,7 +129,10 @@ internal fun DoodleDialog(
  * Lays out the card for the window height. Usually the icon and title sit on top, the body scrolls between them and the
  * buttons stay pinned. On a short window the icon goes and title, body and buttons scroll together. Both layouts are
  * one tree in which only the modifiers change, so a text field keeps its focus and keyboard when the keyboard itself
- * makes the window short.
+ * makes the window short. The scroll positions outlast a switch between layouts and a window in which everything fits,
+ * so the reader keeps their place; the short layout and the one that scrolls the heading with the body share theirs, as
+ * both scroll the title and body. That layout is a tree of its own, so a button with a keyboard's focus takes it back
+ * when the window switches to or from it.
  */
 @Composable
 internal fun ColumnScope.DialogLayout(
@@ -127,8 +142,28 @@ internal fun ColumnScope.DialogLayout(
     icon: (@Composable () -> Unit)?,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val cardScroll = rememberScrollState()
-    val bodyScroll = rememberScrollState()
+    // The icon's height where a layout scrolls it above the title, so the reader's place is kept by the title as the
+    // icon comes and goes with the window's height.
+    var iconHeight by remember { mutableIntStateOf(0) }
+    val gap = with(LocalDensity.current) { SECTION_GAP.roundToPx() }
+    val isIconScrolling = parts.isHeadingScrolling && !isShort && icon != null
+    val cardScroll = rememberKeptScroll(above = { if (isIconScrolling) iconHeight + gap else 0 })
+    val buttonFocus = remember { DialogButtonFocus() }
+    val buttons = remember(parts.buttons) { buttonFocus.keeping(parts.buttons) }
+    val bodyScroll = rememberKeptScroll()
+    if (parts.isHeadingScrolling && !isShort) {
+        val measured = icon?.let { draw ->
+            @Composable { Box(Modifier.onSizeChanged { iconHeight = it.height }) { draw() } }
+        }
+        ScrollingHeadingLayout(
+            title = title,
+            parts = parts.copy(buttons = buttons),
+            icon = measured,
+            scroll = cardScroll,
+            content = content,
+        )
+        return
+    }
     val bodyModifier =
         when {
             isShort -> Modifier
@@ -142,6 +177,28 @@ internal fun ColumnScope.DialogLayout(
         if (!isShort) icon?.let { Box(Modifier.align(Alignment.CenterHorizontally)) { it() } }
         DialogHeading(title, parts.kicker, Modifier.align(Alignment.CenterHorizontally))
         DialogBody(parts, bodyModifier, content)
+        buttons?.invoke()
+    }
+}
+
+// Icon, title and body scroll together above the pinned buttons, so a long title never squeezes the body out.
+@Composable
+private fun ColumnScope.ScrollingHeadingLayout(
+    title: String,
+    parts: DialogParts,
+    icon: (@Composable () -> Unit)?,
+    scroll: ScrollState,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(Modifier.weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(
+            Modifier.weight(1f, fill = false).verticalScroll(scroll),
+            verticalArrangement = Arrangement.spacedBy(SECTION_GAP),
+        ) {
+            icon?.let { Box(Modifier.align(Alignment.CenterHorizontally)) { it() } }
+            DialogHeading(title, parts.kicker, Modifier.align(Alignment.CenterHorizontally))
+            DialogBody(parts, Modifier, content)
+        }
         parts.buttons?.invoke()
     }
 }
@@ -159,12 +216,22 @@ private fun DialogHeading(title: String, kicker: String?, modifier: Modifier) {
                 textAlign = TextAlign.Center,
             )
         }
-        Text(
-            text = title,
-            style = MaterialTheme.typography.headlineSmall,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.semantics { heading() },
-        )
+        // A word too long for the card, such as a German compound in large text on a narrow phone, shrinks the title
+        // rather than break in two, down to the size of small print.
+        BoxWithConstraints {
+            Text(
+                text = title,
+                style =
+                    wordFittingStyle(
+                        text = title,
+                        style = MaterialTheme.typography.headlineSmall,
+                        width = maxWidth,
+                        smallest = MaterialTheme.typography.bodySmall.fontSize,
+                    ),
+                textAlign = TextAlign.Center,
+                modifier = Modifier.semantics { heading() },
+            )
+        }
     }
 }
 
@@ -188,7 +255,8 @@ internal fun DialogButtons(confirm: DialogAction, dismiss: DialogAction, isDestr
         OutlinedButton(
             onClick = dismiss.onClick,
             enabled = dismiss.isEnabled,
-            modifier = Modifier.weight(1f).heightIn(min = 48.dp).then(dismiss.tagModifier),
+            modifier =
+                Modifier.weight(1f).heightIn(min = 48.dp).then(dismiss.tagModifier).keptFocus(rememberButtonFocus(0)),
             border = inkBorder(),
         ) {
             Text(dismiss.text, textAlign = TextAlign.Center)
@@ -196,7 +264,8 @@ internal fun DialogButtons(confirm: DialogAction, dismiss: DialogAction, isDestr
         Button(
             onClick = confirm.onClick,
             enabled = confirm.isEnabled,
-            modifier = Modifier.weight(1f).heightIn(min = 48.dp).then(confirm.tagModifier),
+            modifier =
+                Modifier.weight(1f).heightIn(min = 48.dp).then(confirm.tagModifier).keptFocus(rememberButtonFocus(1)),
             colors =
                 if (isDestructive) {
                     ButtonDefaults.buttonColors(
@@ -215,7 +284,10 @@ internal fun DialogButtons(confirm: DialogAction, dismiss: DialogAction, isDestr
 /** The single full-width action of a dialog that only informs, such as Close or OK. */
 @Composable
 internal fun DialogCloseButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Button(onClick = onClick, modifier = modifier.padding(top = 4.dp).fillMaxWidth().heightIn(min = 48.dp)) {
+    Button(
+        onClick = onClick,
+        modifier = modifier.padding(top = 4.dp).fillMaxWidth().heightIn(min = 48.dp).keptFocus(rememberButtonFocus(0)),
+    ) {
         Text(text, textAlign = TextAlign.Center)
     }
 }
@@ -225,7 +297,11 @@ internal fun DialogCloseButton(text: String, onClick: () -> Unit, modifier: Modi
 internal fun DialogButtonColumn(vararg actions: DialogAction) {
     Column(Modifier.fillMaxWidth().padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         actions.forEachIndexed { index, action ->
-            val modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).then(action.tagModifier)
+            val modifier =
+                Modifier.fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .then(action.tagModifier)
+                    .keptFocus(rememberButtonFocus(index))
             if (index == 0) {
                 Button(onClick = action.onClick, modifier = modifier) {
                     Text(action.text, textAlign = TextAlign.Center)

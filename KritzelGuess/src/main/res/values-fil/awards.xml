@@ -84,6 +84,8 @@ See LICENSE in the project root for the full license text.
     <string name="stats_game">Laro</string>
     <string name="stats_difficulty">Antas</string>
     <string name="stats_all">Lahat</string>
+    <!-- The chip that opens the statistics filters, and the title of their dialog. -->
+    <string name="stats_filters">Mga filter</string>
     <string name="stats_solo">Solo</string>
     <string name="stats_multiplayer">Multiplayer</string>
     <string name="stats_games_finished">Mga natapos na laro</string>
@@ -108,6 +110,8 @@ See LICENSE in the project root for the full license text.
     <string name="stats_mixed_note">Sa Lahat lang binibilang ang mga larong Papahirap at Random na antas. Ang mga round nila ay binibilang sa antas kung saan iginuhit ang mga ito.</string>
     <!-- The collection of all 950 drawings; never-drawn ones show as “?”. -->
     <string name="drawings_title">Mga drowing</string>
+    <!-- The profile page tab with the drawings collection; keep it short. -->
+    <string name="profile_tab_drawings">Mga drowing</string>
     <string name="drawings_all">Lahat ng drowing</string>
     <string name="drawings_show">Tingnan ang koleksyon</string>
     <string name="drawings_not_drawn">Hindi pa naiguguhit</string>

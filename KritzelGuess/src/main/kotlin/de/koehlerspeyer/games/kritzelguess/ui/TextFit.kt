@@ -12,27 +12,84 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.isSpecified
+import androidx.compose.ui.unit.sp
 import java.text.BreakIterator
 import java.util.Locale
+import kotlin.math.ceil
 
 /**
  * The width of the widest piece of [texts] that cannot wrap, set in [style]. Text given less room breaks a word in two.
  * Pieces end where the app language allows a line break, so Chinese, Japanese and Korean count single characters.
  */
 @Composable
-internal fun widestWord(texts: List<String>, style: TextStyle): Dp {
+internal fun widestWord(texts: List<String>, style: TextStyle): Dp = wordWidths(texts, style).maxOrNull() ?: 0.dp
+
+/** The width of the widest piece that cannot wrap of each of [texts], set in [style], as [widestWord] measures it. */
+@Composable
+internal fun wordWidths(texts: List<String>, style: TextStyle): List<Dp> {
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     val locale = LocalConfiguration.current.locales[0]
     return remember(texts, style, density, locale, measurer) {
-        val widest =
-            texts
-                .flatMap { it.unbreakablePieces(locale) }
-                .maxOfOrNull { piece -> measurer.measure(text = piece, style = style, softWrap = false).size.width }
-        with(density) { (widest ?: 0).toDp() }
+        texts.map { text ->
+            val widest =
+                text.unbreakablePieces(locale).maxOfOrNull { piece ->
+                    measurer.measure(text = piece, style = style, softWrap = false).size.width
+                }
+            with(density) { (widest ?: 0).toDp() }
+        }
     }
 }
+
+/**
+ * [style] at the largest size in whole sp, down to [smallest], at which every word of [text] fits [width], so that a
+ * long word such as a German compound does not break in two. Each size is measured, as large text does not grow evenly
+ * with the size. Text whose words all fit keeps [style]; where none fits even then, the text takes [smallest].
+ */
+@Composable
+internal fun wordFittingStyle(text: String, style: TextStyle, width: Dp, smallest: TextUnit): TextStyle {
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val locale = LocalConfiguration.current.locales[0]
+    return remember(text, style, width, smallest, measurer, density, locale) {
+        val pieces = text.unbreakablePieces(locale)
+        val room = with(density) { width.roundToPx() }
+        val sizes = (style.fontSize.value.toInt() downTo ceil(smallest.value).toInt()).map { it.sp }
+        val size =
+            sizes.firstOrNull { size ->
+                val sized = style.copy(fontSize = size)
+                pieces.all { piece ->
+                    measurer.measure(text = piece, style = sized, softWrap = false).size.width <= room
+                }
+            } ?: smallest
+        val ratio = size.value / style.fontSize.value
+        if (size == style.fontSize) {
+            style
+        } else {
+            style.copy(
+                fontSize = size,
+                lineHeight = if (style.lineHeight.isSpecified) style.lineHeight * ratio else style.lineHeight,
+            )
+        }
+    }
+}
+
+/** The width of each of [texts] on one line, set in [style]. */
+@Composable
+internal fun lineWidths(texts: List<String>, style: TextStyle): List<Dp> {
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    return remember(texts, style, density, measurer) {
+        texts.map { with(density) { measurer.measure(text = it, style = style, softWrap = false).size.width.toDp() } }
+    }
+}
+
+/** The width of the widest of [texts] on one line, set in [style]. */
+@Composable
+internal fun widestLine(texts: List<String>, style: TextStyle): Dp = lineWidths(texts, style).maxOrNull() ?: 0.dp
 
 /**
  * The narrowest card whose text still reads well: [fixed] for pictures, padding and gaps, beside text [text] wide at

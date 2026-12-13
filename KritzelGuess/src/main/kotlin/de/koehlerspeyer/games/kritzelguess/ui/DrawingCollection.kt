@@ -76,7 +76,6 @@ import kotlinx.coroutines.withContext
 @Composable
 internal fun DrawingsPanel(stats: PlayerStats, onShow: () -> Unit, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        ProfileSectionTitle(stringResource(R.string.drawings_title))
         DrawingDifficulty.entries.forEach { difficulty ->
             CollectionLine(
                 label = stringResource(difficulty.label),

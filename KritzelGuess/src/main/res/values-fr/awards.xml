@@ -84,6 +84,8 @@ See LICENSE in the project root for the full license text.
     <string name="stats_game">Jeu</string>
     <string name="stats_difficulty">Difficulté</string>
     <string name="stats_all">Tout</string>
+    <!-- The chip that opens the statistics filters, and the title of their dialog. -->
+    <string name="stats_filters">Filtres</string>
     <string name="stats_solo">Solo</string>
     <string name="stats_multiplayer">Multijoueur</string>
     <string name="stats_games_finished">Parties terminées</string>
@@ -108,6 +110,8 @@ See LICENSE in the project root for the full license text.
     <string name="stats_mixed_note">Les parties en difficulté progressive ou aléatoire ne comptent que dans Tout. Leurs manches comptent dans la difficulté où elles ont été dessinées.</string>
     <!-- The collection of all 950 drawings; never-drawn ones show as “?”. -->
     <string name="drawings_title">Dessins</string>
+    <!-- The profile page tab with the drawings collection; keep it short. -->
+    <string name="profile_tab_drawings">Dessins</string>
     <string name="drawings_all">Tous les dessins</string>
     <string name="drawings_show">Voir la collection</string>
     <string name="drawings_not_drawn">Pas encore dessiné</string>

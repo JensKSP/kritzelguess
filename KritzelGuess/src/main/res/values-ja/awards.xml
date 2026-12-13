@@ -84,6 +84,8 @@ See LICENSE in the project root for the full license text.
     <string name="stats_game">ゲーム</string>
     <string name="stats_difficulty">難易度</string>
     <string name="stats_all">すべて</string>
+    <!-- The chip that opens the statistics filters, and the title of their dialog. -->
+    <string name="stats_filters">絞り込み</string>
     <string name="stats_solo">1人用</string>
     <string name="stats_multiplayer">マルチプレイ</string>
     <string name="stats_games_finished">最後まで遊んだゲーム</string>
@@ -108,6 +110,8 @@ See LICENSE in the project root for the full license text.
     <string name="stats_mixed_note">だんだん難しく・ランダムな難易度のゲームは「すべて」にだけ数えます。そのラウンドは、描いたときの難易度に数えます。</string>
     <!-- The collection of all 950 drawings; never-drawn ones show as “?”. -->
     <string name="drawings_title">お題</string>
+    <!-- The profile page tab with the drawings collection; keep it short. -->
+    <string name="profile_tab_drawings">お題</string>
     <string name="drawings_all">すべてのお題</string>
     <string name="drawings_show">コレクションを見る</string>
     <string name="drawings_not_drawn">まだ描いていません</string>
