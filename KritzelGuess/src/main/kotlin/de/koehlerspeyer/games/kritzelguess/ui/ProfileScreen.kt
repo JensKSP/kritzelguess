@@ -119,6 +119,7 @@ internal enum class ProfileTab(@param:StringRes val label: Int) {
 
 private val PAGE_MAX_WIDTH = 1040.dp
 private val TAB_LABEL_MIN_SIZE = 11.sp
+private const val TAB_LABEL_MAX_LINES = 2
 
 // The header stays put above the tab, which fills the rest of the window and scrolls by itself. When the header leaves
 // the tab too little room, in a very short window or with very large text, the whole page scrolls instead, so every
@@ -213,12 +214,25 @@ private fun ProfileTopBar(
 private fun ProfileTabs(selected: ProfileTab, onSelect: (ProfileTab) -> Unit) {
     val labels = ProfileTab.entries.map { stringResource(it.label) }
     val style = MaterialTheme.typography.titleSmall
-    val smallestWord = widestWord(labels, style.copy(fontSize = TAB_LABEL_MIN_SIZE))
+    val smallest = style.copy(fontSize = TAB_LABEL_MIN_SIZE)
+    val smallestWord = widestWord(labels, smallest)
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
     // Measured outside the row: a tab measures its name's intrinsic size, which a BoxWithConstraints cannot give.
     BoxWithConstraints {
         val labelWidth = maxWidth / labels.size - TAB_TEXT_PADDING * 2
-        // Very large text can leave a word no room even at the smallest size; then the tabs scroll sideways instead.
-        val isScrolling = smallestWord > labelWidth
+        // Very large text can leave a name no room even at the smallest size, as a word that does not fit or as more
+        // lines than a tab shows; then the tabs scroll sideways instead.
+        val isCramped =
+            remember(labels, smallest, labelWidth, density, measurer) {
+                val width = with(density) { labelWidth.roundToPx() }.coerceAtLeast(0)
+                labels.any { label ->
+                    measurer
+                        .measure(text = label, style = smallest, constraints = Constraints(maxWidth = width))
+                        .lineCount > TAB_LABEL_MAX_LINES
+                }
+            }
+        val isScrolling = isCramped || smallestWord > labelWidth
         val tabs: @Composable () -> Unit = {
             ProfileTab.entries.forEach { tab ->
                 Tab(
@@ -253,8 +267,7 @@ private fun ProfileTabs(selected: ProfileTab, onSelect: (ProfileTab) -> Unit) {
 private val TAB_TEXT_PADDING = 16.dp
 
 // A tab's name on one line, shrunk a little when long. Only a name that does not fit even then wraps, between its
-// words,
-// so a single word never breaks.
+// words, so a single word never breaks.
 @Composable
 private fun TabLabel(label: String, width: Dp) {
     val style = MaterialTheme.typography.titleSmall
@@ -271,7 +284,7 @@ private fun TabLabel(label: String, width: Dp) {
     Text(
         text = label,
         style = style,
-        maxLines = if (isWrapping) 2 else 1,
+        maxLines = if (isWrapping) TAB_LABEL_MAX_LINES else 1,
         textAlign = TextAlign.Center,
         autoSize = TextAutoSize.StepBased(minFontSize = TAB_LABEL_MIN_SIZE, maxFontSize = style.fontSize),
     )

@@ -61,8 +61,8 @@ import org.junit.Test
  * in both orientations and just above the wide breakpoint with normal and 200 % text, with a full and an empty history:
  * on the S25 and the tablets at normal text no tab scrolls, every pin, statistic and the times table stay inside the
  * page, keep their text inside and never break a word across lines, and the wide layout puts the hat beside the badges.
- * An active filter keeps its summary whole, a tiny window keeps every tab in reach, and switching layouts keeps the
- * chosen tab and its scroll position.
+ * An active filter keeps its summary whole, a tiny window keeps every tab and tab name whole and in reach, and
+ * switching layouts keeps the chosen tab and its scroll position.
  */
 @OptIn(ExperimentalTestApi::class)
 class ProfileLayoutTest {
@@ -212,28 +212,40 @@ class ProfileLayoutTest {
     }
 
     // A tiny split-screen window with 200 % text: the bar and tabs fill most of it, so the whole page scrolls and the
-    // content of every tab can still be brought into view.
+    // content of every tab can still be brought into view. Japanese tab names, wrapping between any two characters,
+    // would need more lines than a tab shows, so the tabs scroll sideways and keep them whole.
     @Test
     fun tabsStayReachableInTinyWindows() {
         showCases()
-        shown = ProfileCase(locale = "de", size = PageSize.TINY_LARGE_TEXT, stats = STATS)
-        compose.waitForIdle()
         val content =
             mapOf(
                 ProfileTab.BADGES to "badge_regular",
                 ProfileTab.DRAWINGS to "drawings_button",
                 ProfileTab.STATISTICS to "stats_times",
             )
-        val unreachable = content.filterNot { (tab, tag) ->
-            compose.openProfileTab(tab.name.lowercase())
-            // The page first, then the tab within it: a scroll to a node moves only the innermost list around it.
-            runCatching {
-                compose.onNodeWithTag("profile_content").performScrollTo()
-                compose.onNodeWithTag(tag).performScrollTo().assertIsDisplayed()
+        val problems =
+            listOf("de", "ja").flatMap { locale ->
+                shown = ProfileCase(locale = locale, size = PageSize.TINY_LARGE_TEXT, stats = STATS)
+                compose.waitForIdle()
+                val cut =
+                    compose
+                        .onAllNodes(tagStartsWith("profile_tab_"), useUnmergedTree = true)
+                        .fetchSemanticsNodes()
+                        .flatMap { tab ->
+                            tab.textLayouts().filter { it.isCut() }.map { "[$locale] the tab name ${it.text} is cut" }
+                        }
+                val unreachable = content.filterNot { (tab, tag) ->
+                    compose.openProfileTab(tab.name.lowercase())
+                    // The page first, then the tab: a scroll to a node moves only the innermost list around it.
+                    runCatching {
+                        compose.onNodeWithTag("profile_content").performScrollTo()
+                        compose.onNodeWithTag(tag).performScrollTo().assertIsDisplayed()
+                    }
+                        .isSuccess
+                }
+                cut + unreachable.map { (tab, tag) -> "[$locale] $tag on ${tab.name.lowercase()} is out of reach" }
             }
-                .isSuccess
-        }
-        assertTrue("Out of reach: $unreachable", unreachable.isEmpty())
+        assertTrue(problems.joinToString(separator = "\n", prefix = "\n"), problems.isEmpty())
     }
 
     // Scrolled to the end of the statistics on a phone with large text, widened to a tablet where they fit, and
@@ -418,5 +430,5 @@ private enum class PageSize(val viewport: DpSize, val fontScale: Float = 1f, val
     WIDE_LARGE_TEXT(DpSize(width = 848.dp, height = 752.dp), fontScale = 2f, isFitting = false),
 
     // Only for reaching each tab: words this large in so little room may break.
-    TINY_LARGE_TEXT(DpSize(width = 240.dp, height = 220.dp), fontScale = 2f, isFitting = false),
+    TINY_LARGE_TEXT(DpSize(width = 220.dp, height = 220.dp), fontScale = 2f, isFitting = false),
 }

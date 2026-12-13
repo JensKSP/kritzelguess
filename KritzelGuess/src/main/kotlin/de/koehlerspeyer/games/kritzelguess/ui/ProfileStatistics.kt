@@ -36,10 +36,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.EVERY_STATS_FILTER
@@ -87,8 +89,7 @@ internal fun StatisticsPanel(
 ) {
     var isFiltering by rememberSaveable { mutableStateOf(false) }
     val summary = remember(stats, filter) { stats.summary(filter) }
-    // The statistics under every filter, so the columns can stay put while the filters change.
-    val bounds = remember(stats) { EVERY_STATS_FILTER.map { stats.summary(it) } }
+    val minCellWidth = rememberStatCellWidth(stats)
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val columns = if (maxWidth >= LARGE_MIN_WIDTH) LARGE_STAT_COLUMNS else PHONE_STAT_COLUMNS
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -102,7 +103,7 @@ internal fun StatisticsPanel(
                     textAlign = TextAlign.Center,
                 )
             } else {
-                StatList(summary = summary, filter = filter, columns = columns, bounds = bounds)
+                StatList(summary = summary, filter = filter, columns = columns, minCellWidth = minCellWidth)
                 RecognitionTimesTable(summary.times)
             }
         }
@@ -227,16 +228,20 @@ private fun <T> FilterChips(
 
 // The numbers: what was played and recognized, then what was not recognized.
 @Composable
-private fun StatList(summary: StatsSummary, filter: StatsFilter, columns: Int, bounds: List<StatsSummary>) {
+private fun StatList(summary: StatsSummary, filter: StatsFilter, columns: Int, minCellWidth: Dp) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        StatGrid(summary.tiles(filter), columns, bounds)
+        EvenGrid(items = summary.tiles(filter), columns = columns, minCellWidth = minCellWidth) { tile, cell ->
+            StatLine(tile, cell)
+        }
         HorizontalDivider(Modifier.padding(top = 4.dp), color = MaterialTheme.colorScheme.outlineVariant)
         Text(
             text = stringResource(R.string.stats_not_recognized),
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.primary,
         )
-        StatGrid(summary.missTiles(), columns, bounds)
+        EvenGrid(items = summary.missTiles(), columns = columns, minCellWidth = minCellWidth) { tile, cell ->
+            StatLine(tile, cell)
+        }
         HorizontalDivider(Modifier.padding(top = 4.dp), color = MaterialTheme.colorScheme.outlineVariant)
     }
 }
@@ -317,30 +322,32 @@ private fun StatsSummary.missTiles(): List<StatTile> =
 // Fewer columns when a line would break a word of a label. Every statistic counts with its widest value under any
 // filter, also those the filter hides, so switching filters never changes the columns. Each needs room for that value
 // at its real size, at least that of a few digits, beside the longest word of its label, so neither a long history nor
-// large text squeezes the label.
+// large text squeezes the label. Worked out once per history, language and text size for both grids.
 @Composable
-private fun StatGrid(tiles: List<StatTile>, columns: Int, bounds: List<StatsSummary>) {
+private fun rememberStatCellWidth(stats: PlayerStats): Dp {
     val formats = rememberStatFormats()
-    val every = bounds.map { it.tiles(StatsFilter()) + it.missTiles() }
-    val words = wordWidths(every.first().map { stringResource(it.label) }, MaterialTheme.typography.bodySmall)
-    val texts = every.flatMap { all -> all.map { it.value?.text(formats) ?: NO_VALUE } }
-    val unique = texts.distinct()
-    val widths = unique.zip(lineWidths(unique, MaterialTheme.typography.titleMedium)).toMap()
-    val values = texts.map { widths.getValue(it) }.chunked(words.size)
-    val sample = widestLine(SAMPLES.map { it.text(formats) }, MaterialTheme.typography.titleMedium)
-    val minCellWidth =
-        words.indices.maxOf { index ->
-            val value = maxOf(a = values.maxOf { it[index] }, b = sample)
-            textCellWidth(fixed = value + STAT_GAP, text = STAT_TEXT_WIDTH, words = words[index])
+    val every =
+        remember(stats) {
+            EVERY_STATS_FILTER.map { stats.summary(it) }.map { it.tiles(StatsFilter()) + it.missTiles() }
         }
-    EvenGrid(items = tiles, columns = columns, minCellWidth = minCellWidth) { tile, cellModifier ->
-        StatLine(tile, cellModifier)
+    val values = remember(every, formats) { every.map { tiles -> tiles.map { it.value?.text(formats) ?: NO_VALUE } } }
+    val unique = remember(values) { values.flatten().distinct() }
+    val words = wordWidths(every.first().map { stringResource(it.label) }, MaterialTheme.typography.bodySmall)
+    val widths = lineWidths(unique, MaterialTheme.typography.titleMedium)
+    val sample = widestLine(SAMPLES.map { it.text(formats) }, MaterialTheme.typography.titleMedium)
+    val text = STAT_TEXT_WIDTH * LocalDensity.current.fontScale
+    return remember(values, widths, words, sample, text) {
+        val byText = unique.zip(widths).toMap()
+        words.indices.maxOf { index ->
+            val value = maxOf(a = values.maxOf { byText.getValue(it[index]) }, b = sample)
+            value + STAT_GAP + maxOf(a = text, b = words[index]) + STAT_ROUNDING
+        }
     }
 }
 
-// Room for a few words of a label beside its value, such as "1,234", "100 %" or "12.5".
 private val SAMPLES = listOf(StatValue.Count(9_999), StatValue.Share(1.0), StatValue.Decimal(99.9))
 private val STAT_GAP = 8.dp
+private val STAT_ROUNDING = 1.dp
 private val STAT_TEXT_WIDTH = 72.dp
 
 @Composable
