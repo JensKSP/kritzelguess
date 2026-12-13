@@ -12,12 +12,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.LinearProgressIndicator
@@ -27,12 +28,14 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -99,17 +102,20 @@ private const val PIN_COLUMNS_MAX = 8
 private val PIN_PADDING = 4.dp
 private val PIN_MAX_SIZE = 56.dp
 
+// One layout for all of a group's pins, so a pin stays the same as the rows reflow, as when the window narrows by a
+// column, and keeps a keyboard's focus. Each cell has the same width in whole pixels, so a row never runs over.
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PinGrid(standings: List<BadgeStanding>, columns: Int, pin: Dp, onShow: (Badge) -> Unit) {
-    Column {
-        standings.chunked(columns).forEach { row ->
-            Row(Modifier.fillMaxWidth()) {
-                row.forEach { standing ->
-                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val cell = with(LocalDensity.current) { (constraints.maxWidth / columns).toDp() }
+        FlowRow(maxItemsInEachRow = columns) {
+            standings.forEach { standing ->
+                key(standing.badge) {
+                    Box(Modifier.width(cell), contentAlignment = Alignment.Center) {
                         PinButton(standing = standing, size = pin, onClick = { onShow(standing.badge) })
                     }
                 }
-                repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
     }

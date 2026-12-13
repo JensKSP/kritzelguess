@@ -101,6 +101,21 @@ class ProfileResizeTest {
         }
     }
 
+    // A pin focused from a keyboard keeps the focus when the window narrows by a column and the pins move to other
+    // rows,
+    // so Enter still opens that badge: Easy expert, first in the second row of six, moves into a row of five.
+    @Test
+    fun badgeFocusSurvivesReflow() {
+        size = DpSize(width = 400.dp, height = 700.dp)
+        fontScale = 1f
+        showPage()
+        val badge = "badge_${Badge.EASY_EXPERT.name.lowercase()}"
+        compose.runOnIdle { inputModes?.requestInputMode(InputMode.Keyboard) }
+        compose.onNodeWithTag(badge).requestFocus().assertIsFocused()
+        size = DpSize(width = 340.dp, height = 700.dp)
+        compose.onNodeWithTag(badge).assertIsFocused()
+    }
+
     // With very large text the tabs scroll sideways, each as wide as its name, so the neighbours of a short one show
     // beside it, and a page opens with the tab of its badges in view, also from right to left. Statistics, chosen and
     // focused from a keyboard in a window wide enough for every tab, keeps the focus while the window narrows until the
