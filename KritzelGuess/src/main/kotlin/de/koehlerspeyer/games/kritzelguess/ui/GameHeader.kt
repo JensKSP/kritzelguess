@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.Icon
@@ -47,6 +48,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.GamePhase
 import de.koehlerspeyer.games.kritzelguess.game.GameState
@@ -59,6 +61,7 @@ private const val HIDDEN_PROMPT_WIDTH = .85f
 private const val QUESTION_TILT_DEGREES = -6f
 private const val SCRIBBLE_MARGIN = .06f
 private const val SCRIBBLE_STEP = .45f
+private val PROMPT_MIN_SIZE = 20.sp
 
 /**
  * The drawing screen's header: who draws, which round and how hard, the points at stake, then the prompt and the clock.
@@ -161,6 +164,9 @@ internal fun modelDifficultyName(model: DrawingDifficulty): String =
 
 @Composable
 private fun DrawingPrompt(state: GameState, promptMaxLines: Int) {
+    val voice = LocalPromptVoice.current
+    val word = doodleName(state.target)
+    val isWordShown = state.phase != GamePhase.WaitingToDraw
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(Modifier.weight(1f)) {
             Text(
@@ -174,17 +180,23 @@ private fun DrawingPrompt(state: GameState, promptMaxLines: Int) {
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.primary,
             )
-            if (state.phase == GamePhase.WaitingToDraw) {
+            if (!isWordShown) {
                 HiddenPrompt()
             } else {
+                // A long word shrinks before it is cut off, also where the speaker takes room from it.
+                val style = MaterialTheme.typography.headlineLarge.syllableBreaks()
                 Text(
-                    text = doodleName(state.target),
-                    style = MaterialTheme.typography.headlineLarge.syllableBreaks(),
+                    text = word,
+                    style = style,
                     maxLines = promptMaxLines,
                     overflow = TextOverflow.Ellipsis,
+                    autoSize = TextAutoSize.StepBased(minFontSize = PROMPT_MIN_SIZE, maxFontSize = style.fontSize),
                     modifier = Modifier.testTag("target"),
                 )
             }
+        }
+        if (isWordShown && voice.isAvailable) {
+            SpeakerButton(isSpeaking = voice.isSpeaking, onClick = { voice.repeat(word) })
         }
         RoundClock(state)
     }

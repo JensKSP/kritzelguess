@@ -6,6 +6,7 @@
 package de.koehlerspeyer.games.kritzelguess.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -78,7 +79,7 @@ class PhoneFitLayoutTest {
                 .mapNotNull { case ->
                     shown = case
                     compose.waitForIdle()
-                    if (case.screen == FitScreen.HOME_OPTIONS) {
+                    if (case.screen == FitScreen.HOME_OPTIONS || case.screen == FitScreen.HOME_OPTIONS_NO_VOICE) {
                         compose.onNodeWithTag("options_button").performClick()
                         compose.onNodeWithTag("close_options").assertIsDisplayed()
                     }
@@ -102,6 +103,12 @@ private data class FitCase(val locale: String, val screen: FitScreen) {
 
 private enum class FitScreen(val content: @Composable () -> Unit) {
     HOME_OPTIONS({ FitHome(GameState(isLoading = false, isDemo = false)) }),
+    // Reading aloud is on, but the language has no voice: the options also offer a download.
+    HOME_OPTIONS_NO_VOICE({
+        CompositionLocalProvider(LocalPromptVoice provides PromptVoice(FakePromptSpeaker(VoiceStatus.MISSING))) {
+            FitHome(GameState(isLoading = false, isDemo = false))
+        }
+    }),
     HOME_POINTS({ FitHome(GameState(isLoading = false, isDemo = false)) }),
     HOME_NEW_BADGES({ FitHome(GameState(isLoading = false, isDemo = false), stats = NEW_BADGES) }),
     HOME_STREAK_EASY({ FitHome(streak(GameMode.EASY)) }),

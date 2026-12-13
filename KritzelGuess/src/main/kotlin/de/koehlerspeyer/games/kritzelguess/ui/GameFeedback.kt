@@ -6,6 +6,7 @@
 package de.koehlerspeyer.games.kritzelguess.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -22,12 +23,23 @@ import kotlinx.coroutines.delay
 
 private const val PROMPT_FLASH_MS = 1400L
 
+/**
+ * Shows the round's prompt card once as the drawing starts, and has [LocalPromptVoice] read the word with it. The card
+ * and the voice do not come back when Android recreates the screen. The voice stops when the drawing ends or pauses.
+ */
 @Composable
 internal fun rememberPromptFlash(state: GameState): Boolean {
     var feedbackCount by rememberSaveable(state.sessionId) { mutableIntStateOf(0) }
     var isPromptShown by rememberSaveable(state.sessionId, state.roundId) { mutableStateOf(false) }
     var isShowPrompt by remember(key1 = state.sessionId, key2 = state.roundId) { mutableStateOf(false) }
     val haptics = LocalHapticFeedback.current
+    val voice = LocalPromptVoice.current
+    val word = doodleName(state.target)
+    val isDrawing = state.phase == GamePhase.Drawing && !state.isPaused
+    LaunchedEffect(keys = arrayOf<Any>(voice, state.sessionId, state.roundId, isDrawing)) {
+        if (!isDrawing) voice.stop()
+    }
+    DisposableEffect(voice) { onDispose { voice.stop() } }
     LaunchedEffect(state.roundResults.size) {
         if (
             state.roundResults.size > feedbackCount &&
@@ -41,6 +53,8 @@ internal fun rememberPromptFlash(state: GameState): Boolean {
         if (state.phase == GamePhase.Drawing && !isPromptShown) {
             isPromptShown = true
             isShowPrompt = true
+            // A drawing restored paused shows its card but waits silently; the speaker reads the word on request.
+            if (!state.isPaused) voice.announce(word)
             delay(PROMPT_FLASH_MS)
             isShowPrompt = false
         }

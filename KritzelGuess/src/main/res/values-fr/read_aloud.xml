@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <!-- Not shown: the BCP 47 tag of this file's language, so the speech engine reads the prompt in the language on screen. -->
+    <string name="speech_language">fr</string>
+    <string name="read_aloud_setting">Lire le mot à voix haute</string>
+    <string name="read_aloud_button">Écouter le mot</string>
+    <string name="read_aloud_no_voice">Aucune voix hors ligne pour cette langue sur cet appareil.</string>
+    <string name="read_aloud_install_voice">Installer une voix</string>
+</resources>

@@ -89,6 +89,8 @@ The app includes one complete example drawing per prompt and reveals it when tim
 
 Menus, instructions, prompts, guesses and privacy information are available in English, German, Spanish, French, Japanese, Simplified Chinese, Korean, Filipino, Swedish, Brazilian Portuguese and Indonesian. The app starts in the device language. Change it in **Options** or, on Android 13 and later, in Android's per-app language settings. All languages share the same model IDs and text vectors.
 
+As each round starts, the game reads the prompt aloud twice, slowly, in the app language, so children who cannot read yet can draw on their own. Tap the speaker next to the prompt to hear it again. The device's speech engine reads it with a voice installed on the device, never one that needs the internet. To turn reading off, tap the speaker next to the language in **Options**. If the language has no such voice, **Options** offers the engine's voice downloads.
+
 **About → Privacy policy** shows the dated website text included with the app, even offline. The online button opens the current [KritzelGuess privacy policy](https://koehler-speyer.de/fredsgames/kritzelguess/privacy/).
 
 ## Download and build

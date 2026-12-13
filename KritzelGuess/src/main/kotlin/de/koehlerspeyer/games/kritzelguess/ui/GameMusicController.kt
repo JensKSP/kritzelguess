@@ -6,7 +6,6 @@
 package de.koehlerspeyer.games.kritzelguess.ui
 
 import android.content.Context
-import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.MediaPlayer
 import android.media.ToneGenerator
@@ -22,7 +21,6 @@ import de.koehlerspeyer.games.kritzelguess.game.GameState
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerMatchPhase
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerMatchState
 
-private const val AMBIENT_VOLUME = .32f
 private const val EVENT_VOLUME = .58f
 private const val WRONG_GUESS_VOLUME = 80
 private const val WRONG_GUESS_DURATION_MS = 140
@@ -73,6 +71,7 @@ internal class GameMusicController(
     private var tickStarts = 0L
     private var beepEndsAtMs = 0L
     private var isRushed = false
+    private val loopVolume = LoopVolume()
 
     private val focus = focusFactory(::focusChanged)
     private var resumeAt: Pair<Int, Int>? = null
@@ -115,6 +114,9 @@ internal class GameMusicController(
 
     internal val isTickReady: Boolean
         get() = ticks.isReady
+
+    internal val currentLoopVolume: Float?
+        get() = loop?.let { loopVolume.level }
 
     internal val currentLoopSpeed: Float?
         get() = loop?.let { player -> runCatching { player.playbackParams.speed }.getOrNull() }
@@ -171,6 +173,9 @@ internal class GameMusicController(
             )
         apply(request = request, isReplay = false)
     }
+
+    /** The loop dips while the prompt is read aloud and rises again afterwards. */
+    fun duckLoop(ducked: Boolean) = loopVolume.duck(ducked)
 
     /** Near its round's deadline the gameplay loop plays faster, now and whenever it starts again, as after a pause. */
     fun setRushed(rushed: Boolean) {
@@ -357,7 +362,7 @@ internal class GameMusicController(
             create(resource).also { player ->
                 loopResource = resource
                 player.isLooping = true
-                player.setVolume(AMBIENT_VOLUME, AMBIENT_VOLUME)
+                loopVolume.attach(player)
                 if (position != null) player.seekTo(position)
                 player.start()
             }
@@ -419,6 +424,7 @@ internal class GameMusicController(
             }
 
     private fun stopLoop() {
+        loopVolume.detach()
         loop?.stopAndRelease()
         loop = null
         loopResource = null
@@ -476,16 +482,3 @@ internal class GameMusicController(
         private var activeController: GameMusicController? = null
     }
 }
-
-private fun MediaPlayer.stopAndRelease() {
-    setOnCompletionListener(null)
-    setOnErrorListener(null)
-    runCatching { if (isPlaying) stop() }
-    release()
-}
-
-private fun gameAudioAttributes(): AudioAttributes =
-    AudioAttributes.Builder()
-        .setUsage(AudioAttributes.USAGE_GAME)
-        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-        .build()

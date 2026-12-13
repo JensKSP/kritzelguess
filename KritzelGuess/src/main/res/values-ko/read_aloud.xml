@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <!-- Not shown: the BCP 47 tag of this file's language, so the speech engine reads the prompt in the language on screen. -->
+    <string name="speech_language">ko</string>
+    <string name="read_aloud_setting">제시어 읽어 주기</string>
+    <string name="read_aloud_button">제시어 듣기</string>
+    <string name="read_aloud_no_voice">이 기기에는 이 언어의 오프라인 음성이 없어요.</string>
+    <string name="read_aloud_install_voice">음성 설치</string>
+</resources>

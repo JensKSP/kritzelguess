@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <!-- Not shown: the BCP 47 tag of this file's language, so the speech engine reads the prompt in the language on screen. -->
+    <string name="speech_language">ja</string>
+    <string name="read_aloud_setting">お題を読み上げる</string>
+    <string name="read_aloud_button">お題を聞く</string>
+    <string name="read_aloud_no_voice">この端末には、この言語のオフライン音声がありません。</string>
+    <string name="read_aloud_install_voice">音声をインストール</string>
+</resources>

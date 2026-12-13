@@ -26,14 +26,14 @@ import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.data.AppLanguage
 
 @Composable
-internal fun LanguageSettings() {
+internal fun LanguageSettings(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val activity = LocalActivity.current ?: return
     val tags = listOf("") + stringArrayResource(R.array.supported_language_tags)
     val names = listOf(stringResource(R.string.language_system)) + stringArrayResource(R.array.supported_language_names)
     val selectedIndex = tags.indexOf(AppLanguage.selected(context)).coerceAtLeast(0)
     var isExpanded by remember { mutableStateOf(false) }
-    Column {
+    Column(modifier) {
         OutlinedButton(
             onClick = { isExpanded = true },
             modifier = Modifier.fillMaxWidth().testTag("language_setting"),

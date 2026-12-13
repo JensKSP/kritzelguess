@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <!-- Not shown: the BCP 47 tag of this file's language, so the speech engine reads the prompt in the language on screen. -->
+    <string name="speech_language">zh-Hans</string>
+    <string name="read_aloud_setting">朗读题目</string>
+    <string name="read_aloud_button">听题目</string>
+    <string name="read_aloud_no_voice">此设备没有该语言的离线语音。</string>
+    <string name="read_aloud_install_voice">安装语音</string>
+</resources>
