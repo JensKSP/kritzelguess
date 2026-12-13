@@ -44,14 +44,14 @@ internal fun ColumnScope.CeremonyCard(
     onClose: () -> Unit,
 ) {
     BoxWithConstraints(Modifier.weight(1f, fill = false).fillMaxWidth()) {
-        val isSideBySide = maxWidth > maxHeight && maxHeight < SIDE_BY_SIDE_HEIGHT
+        val isSideBySide = maxWidth > maxHeight && maxHeight < SIDE_BY_SIDE_HEIGHT && maxWidth >= SIDE_BY_SIDE_WIDTH
         val viewport = maxHeight
         val stage: @Composable () -> Unit = { CeremonyStage(scene, flight, Modifier.fillMaxWidth()) }
         val buttons: @Composable () -> Unit = { CeremonyButtons(scene.step.isFinished, onSkip, onClose) }
         if (isSideBySide) {
             val hatWidth =
                 minOf(a = maxWidth / 2, b = HAT_MAX_WIDTH, c = maxHeight * SIDE_HAT_HEIGHT_SHARE / HAT_ASPECT)
-            Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(COLUMN_GAP)) {
                 CeremonyStack(
                     viewport = viewport,
                     isStageGrowing = scene.step.isFinished,
@@ -161,5 +161,9 @@ private val STACK_GAP = 8.dp
 private val MIN_STAGE_HEIGHT = 96.dp
 private val HAT_MAX_WIDTH = 340.dp
 private val SIDE_BY_SIDE_HEIGHT = 520.dp
+private val COLUMN_GAP = 16.dp
+
+// Side by side only where the stage's column can hold the smallest pin.
+private val SIDE_BY_SIDE_WIDTH = MIN_STAGE_HEIGHT / STAGE_WIDTH_SHARE * 2 + COLUMN_GAP
 private const val HAT_HEIGHT_SHARE = .3f
 private const val SIDE_HAT_HEIGHT_SHARE = .6f

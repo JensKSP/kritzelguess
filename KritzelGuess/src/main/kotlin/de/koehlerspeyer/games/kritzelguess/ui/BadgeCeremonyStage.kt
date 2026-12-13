@@ -11,9 +11,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
@@ -21,11 +21,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -36,6 +38,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toSize
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.BadgeLevel
 import de.koehlerspeyer.games.kritzelguess.game.BadgeStanding
@@ -56,7 +59,7 @@ private fun BadgeLevel.standing(): BadgeStanding =
 internal fun CeremonyScene.hatStandings(landed: Int = step.landed): List<BadgeStanding> {
     if (step.isFinished && landed >= ceremony.pins.size) return standings
     val pending = ceremony.pins.drop(landed).map { it.level } + ceremony.more
-    val before = pending.associate { it.badge to it.level - 1 }
+    val before = pending.associate { it.badge to it.previous }
     return standings.map { standing -> before[standing.badge]?.let { standing.copy(level = it) } ?: standing }
 }
 
@@ -79,7 +82,10 @@ private fun PinOnStage(scene: CeremonyScene, flight: FlightPoints, size: Dp) {
     val cue = pin.cue
     val isReduced = scene.isMotionReduced
     Box(
-        Modifier.size(size).onGloballyPositioned { flight.stage = it.boundsInRoot() }.testTag("ceremony_pin"),
+        // The whole pin, also where the card's scroll clips it.
+        Modifier.size(size)
+            .onGloballyPositioned { flight.stage = Rect(offset = it.positionInRoot(), size = it.size.toSize()) }
+            .testTag("ceremony_pin"),
         contentAlignment = Alignment.Center,
     ) {
         PinBeforeColour(scene, pin, size)
@@ -104,7 +110,7 @@ private fun PinBeforeColour(scene: CeremonyScene, pin: CeremonyPin, size: Dp) {
     val isReduced = scene.isMotionReduced
     Box(Modifier.graphicsLayer { alpha = cue.sketchAlpha(scene.pinMs().toFloat(), isReduced) }) {
         if (pin.isUpgrade) {
-            BadgePin(pin.standing().copy(level = pin.level.level - 1), size)
+            BadgePin(pin.standing().copy(level = pin.level.previous), size)
         } else {
             PinSketch(
                 badge = pin.level.badge,
@@ -197,7 +203,7 @@ private fun Recap(scene: CeremonyScene, modifier: Modifier) {
 @Composable
 internal fun CeremonyEffects(scene: CeremonyScene, flight: FlightPoints, modifier: Modifier) {
     if (scene.step.isFinished || scene.isMotionReduced) return
-    val stage = flight.stage ?: return
+    val stage = flight.stage?.takeUnless { it.isEmpty } ?: return
     val pin = scene.ceremony.pins[scene.step.pin]
     val cue = pin.cue
     val burst = remember(pin) { ConfettiBurst(seed = pin.level.badge.ordinal) }
@@ -211,7 +217,9 @@ internal fun CeremonyEffects(scene: CeremonyScene, flight: FlightPoints, modifie
             standing = pin.standing(),
             size = size,
             modifier =
-                Modifier.offset {
+                // Measured from the screen's left edge, in either layout direction.
+                Modifier.align(AbsoluteAlignment.TopLeft)
+                    .absoluteOffset {
                         val share = scene.pinMs().toFloat().progressIn(cue.liftMs.toFloat()..cue.landMs.toFloat())
                         val at =
                             flightPosition(
@@ -237,5 +245,5 @@ internal fun CeremonyEffects(scene: CeremonyScene, flight: FlightPoints, modifie
 private val PIN_MAX_SIZE = 200.dp
 private val RECAP_PIN_SIZE = 40.dp
 private val HOP = 48.dp
-private const val STAGE_WIDTH_SHARE = .6f
+internal const val STAGE_WIDTH_SHARE = .6f
 private const val POP_SCALE = .25f

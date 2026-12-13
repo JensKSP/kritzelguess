@@ -40,10 +40,10 @@ internal enum class CeremonyCue(
     HIT(cueMs = 1_500, nameMs = 0, colorMs = 1_535, liftMs = 2_535, landMs = 3_545, endMs = 4_000),
 }
 
-/** One pin of a ceremony. A level above the first upgrades a pin the hat already wears. */
+/** One pin of a ceremony. It upgrades a pin the hat already wears, or brings a new one. */
 internal data class CeremonyPin(val level: BadgeLevel, val cue: CeremonyCue) {
     val isUpgrade: Boolean
-        get() = level.level > 1
+        get() = level.previous > 0
 }
 
 /**
@@ -69,11 +69,11 @@ internal data class CeremonyFrame(val pin: Int, val pinMs: Long, val landed: Int
 /** New pins come before upgrades, each in the order they were earned, so the whole cue goes to a new pin. */
 internal fun badgeCeremony(unseen: List<BadgeLevel>): BadgeCeremony? {
     if (unseen.isEmpty()) return null
-    val (upgrades, newPins) = unseen.partition { it.level > 1 }
+    val (upgrades, newPins) = unseen.partition { it.previous > 0 }
     val ordered = newPins + upgrades
     val pins =
         ordered.take(CEREMONY_SHOWN_PINS).mapIndexed { index, level ->
-            val isFirstNewPin = index == 0 && level.level == 1
+            val isFirstNewPin = index == 0 && level.previous == 0
             CeremonyPin(level = level, cue = if (isFirstNewPin) CeremonyCue.FULL else CeremonyCue.HIT)
         }
     return BadgeCeremony(pins = pins, more = ordered.drop(CEREMONY_SHOWN_PINS))
@@ -106,6 +106,13 @@ internal fun mayStartCeremony(
 ): Boolean = stage != CeremonyStage.NONE && isResumed && !isAudioBusy && !isCovered
 
 /**
+ * A running ceremony ends unseen when its stage or the foreground goes, and also when a call or a cue starts, so it
+ * never finishes without its sound.
+ */
+internal fun mustEndCeremony(stage: CeremonyStage, isResumed: Boolean, isAudioBusy: Boolean): Boolean =
+    stage == CeremonyStage.NONE || !isResumed || isAudioBusy
+
+/**
  * A local game shows its ceremony on its final results, never during a round. Demo games count nothing, so their
  * results show none either. Home replays ceremonies that a game ended early, Back or a closed app left unseen. Neither
  * shows one while a game is loading, as after Play Again, or while its loading error shows.
@@ -119,8 +126,18 @@ internal val GameState.ceremonyStage: CeremonyStage
             else -> CeremonyStage.NONE
         }
 
-/** Marks the levels a ceremony showed as seen. A badge that rose again since keeps its newer level unseen. */
+/**
+ * Marks the levels a ceremony showed as seen. A badge that rose again since keeps its newer level unseen, which now
+ * follows the level the ceremony showed.
+ */
 internal fun PlayerStats.seen(levels: Collection<BadgeLevel>): PlayerStats {
     val shown = levels.toSet()
-    return if (unseen.none { it in shown }) this else copy(unseen = unseen.filterNot { it in shown })
+    val shownLevels = levels.groupBy { it.badge }.mapValues { (_, badgeLevels) -> badgeLevels.maxOf { it.level } }
+    val remaining =
+        unseen
+            .filterNot { it in shown }
+            .map { level ->
+                shownLevels[level.badge]?.let { level.copy(previous = maxOf(a = level.previous, b = it)) } ?: level
+            }
+    return if (remaining == unseen) this else copy(unseen = remaining)
 }

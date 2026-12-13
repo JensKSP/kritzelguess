@@ -36,6 +36,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -74,9 +75,7 @@ internal fun BadgeCeremonyDialog(
     var isSkipped by remember(ceremony) { mutableStateOf(false) }
     val step by remember(ceremony) { derivedStateOf { ceremony.stepAt(elapsed.longValue) } }
     val isFinished = step.isFinished
-    val currentOnFinished by rememberUpdatedState(onFinished)
     CeremonyTimeline(ceremony = ceremony, elapsed = elapsed, isSkipped = isSkipped, sound = sound)
-    LaunchedEffect(isFinished) { if (isFinished) currentOnFinished() }
     val advance = {
         if (isFinished) onClose() else isSkipped = true
     }
@@ -89,6 +88,7 @@ internal fun BadgeCeremonyDialog(
                 decorFitsSystemWindows = false,
             ),
     ) {
+        CeremonyEndEffect(isFinished = isFinished, onFinished = onFinished, onCovered = onClose)
         CeremonyScreen(
             scene =
                 CeremonyScene(
@@ -102,6 +102,24 @@ internal fun BadgeCeremonyDialog(
             onSkip = { isSkipped = true },
             onClose = onClose,
         )
+    }
+}
+
+// The end marks the levels as seen. Another dialog that opens over the ceremony takes the focus from its window: then
+// it closes unseen and plays again once that dialog has gone. An end reached while covered counts once it shows again.
+@Composable
+private fun CeremonyEndEffect(isFinished: Boolean, onFinished: () -> Unit, onCovered: () -> Unit) {
+    val isFocused = LocalWindowInfo.current.isWindowFocused
+    var hasBeenFocused by remember { mutableStateOf(false) }
+    val isCovered = hasBeenFocused && !isFocused
+    val currentOnFinished by rememberUpdatedState(onFinished)
+    val currentOnCovered by rememberUpdatedState(onCovered)
+    LaunchedEffect(isFocused) { if (isFocused) hasBeenFocused = true }
+    LaunchedEffect(key1 = isFinished, key2 = isCovered) {
+        when {
+            isCovered && !isFinished -> currentOnCovered()
+            isFinished && !isCovered -> currentOnFinished()
+        }
     }
 }
 

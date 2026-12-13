@@ -34,8 +34,8 @@ import org.junit.Rule
 import org.junit.Test
 
 /**
- * The ceremony card on a small phone with 200 % text, the Galaxy S25, a phone held sideways and a tablet, in English
- * and German. The pin keeps its room, and the buttons and the recap stay reachable. Where nothing needs to scroll, the
+ * The ceremony card on a small phone with 200 % text, the Galaxy S25, phones held sideways and a tablet, in English and
+ * German. The pin keeps its room, and the buttons and the recap stay reachable. Where nothing needs to scroll, the
  * buttons show without scrolling.
  */
 @OptIn(ExperimentalTestApi::class)
@@ -118,6 +118,8 @@ private enum class CeremonySize(val viewport: DpSize, val fontScale: Float = 1f,
     GALAXY_S25(DpSize(width = 360.dp, height = 697.dp), isFitting = true),
     PHONE_SIDEWAYS(DpSize(width = 697.dp, height = 360.dp), isFitting = true),
     PHONE_SIDEWAYS_LARGE_TEXT(DpSize(width = 697.dp, height = 360.dp), fontScale = 2f),
+    // Short and wide, but too narrow for two columns.
+    SMALL_SIDEWAYS(DpSize(width = 360.dp, height = 320.dp)),
     TABLET_LANDSCAPE(DpSize(width = 1280.dp, height = 752.dp), isFitting = true),
 }
 

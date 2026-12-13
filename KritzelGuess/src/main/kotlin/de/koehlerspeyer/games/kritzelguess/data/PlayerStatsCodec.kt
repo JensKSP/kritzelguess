@@ -45,7 +45,7 @@ internal object PlayerStatsCodec {
             }
         stats.events.forEach { (event, count) -> add(line(EVENT, event, count)) }
         stats.badges.forEach { (badge, level) -> add(line(BADGE, badge, level)) }
-        stats.unseen.forEach { add(line(UNSEEN, it.badge, it.level)) }
+        stats.unseen.forEach { add(line(UNSEEN, it.badge, it.level, it.previous)) }
         stats.recordedKeys.filter { it.isSingleLine }.forEach { add(line(KEY, it)) }
     }
         .joinToString(separator = "\n")
@@ -168,10 +168,14 @@ private fun FieldReader.keepDrawing(drawings: MutableMap<String, DrawingTally>) 
 }
 
 // A level the badge does not have, as in a damaged file, is dropped: the ceremony looks up the goal of every level.
+// Lines from before the previous level was stored assume the level just below.
 private fun FieldReader.keepUnseen(unseen: MutableList<BadgeLevel>) {
     val badge = enum(Badge.entries)
     val level = int()
-    if (level in 1..badge.goals.size) keep(unseen, BadgeLevel(badge, level))
+    val previous = optionalInt() ?: level - 1
+    if (level in 1..badge.goals.size && previous in 0..<level) {
+        keep(unseen, BadgeLevel(badge = badge, level = level, previous = previous))
+    }
 }
 
 /** Collects decoded lines in place; building the maps by copying would make loading quadratic. */
@@ -207,6 +211,9 @@ internal class FieldReader(line: String) {
     fun int(): Int = take()?.toIntOrNull() ?: invalid(0)
 
     fun long(): Long = take()?.toLongOrNull() ?: invalid(0L)
+
+    /** A field that a later version added: missing gives null, while a malformed one marks the line invalid. */
+    fun optionalInt(): Int? = take()?.let { it.toIntOrNull() ?: invalid(null) }
 
     fun optionalLong(): Long? = take().let { if (it == NONE) null else it?.toLongOrNull() ?: invalid(null) }
 

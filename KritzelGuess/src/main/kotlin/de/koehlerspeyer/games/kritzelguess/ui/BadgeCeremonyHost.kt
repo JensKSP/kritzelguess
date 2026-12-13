@@ -32,6 +32,7 @@ import de.koehlerspeyer.games.kritzelguess.game.badgeStandings
 import de.koehlerspeyer.games.kritzelguess.game.ceremonyStage
 import de.koehlerspeyer.games.kritzelguess.game.mayStartCeremony
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.ceremonyStage
+import de.koehlerspeyer.games.kritzelguess.game.mustEndCeremony
 
 /**
  * Instrumentation tests that are not about the ceremony turn it off, so a badge from an earlier test covers nothing.
@@ -73,8 +74,8 @@ internal fun ceremonyStage(
 
 /**
  * Shows Player 1's unseen badge levels in one ceremony where [stage] allows it, once the game's sounds are free and
- * nothing covers the screen: neither what [isCovered] reports nor another dialog. Leaving the stage or the foreground
- * ends it unseen, so Home replays it later.
+ * nothing covers the screen: neither what [isCovered] reports nor another dialog. Leaving the stage or the foreground,
+ * a call or another dialog ends it unseen, so it plays again later.
  */
 @Composable
 internal fun BadgeCeremonyHost(
@@ -99,7 +100,8 @@ internal fun BadgeCeremonyHost(
                 isAudioBusy = isAudioBusy,
                 isCovered = isCovered || !isWindowFocused,
             )
-    val isEndDue = stage == CeremonyStage.NONE || !isResumed || !BadgeCeremonies.isEnabled
+    val isEndDue =
+        !BadgeCeremonies.isEnabled || mustEndCeremony(stage = stage, isResumed = isResumed, isAudioBusy = isAudioBusy)
     val isEndDueNow by rememberUpdatedState(isEndDue)
     val isIdle = state.current == null
     LaunchedEffect(key1 = isIdle && isStartAllowed, key2 = !isIdle && isEndDue, key3 = stats.unseen) {

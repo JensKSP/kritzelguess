@@ -53,6 +53,11 @@ class BadgeCeremonyTest {
             mayStartCeremony(stage = CeremonyStage.NONE, isResumed = true, isAudioBusy = false, isCovered = false),
         )
         assertTrue(mayStartCeremony(stage = stage, isResumed = true, isAudioBusy = false, isCovered = false))
+        // A call during the ceremony ends it unseen, like leaving the foreground.
+        assertTrue(mustEndCeremony(stage = stage, isResumed = true, isAudioBusy = true))
+        assertTrue(mustEndCeremony(stage = stage, isResumed = false, isAudioBusy = false))
+        assertTrue(mustEndCeremony(stage = CeremonyStage.NONE, isResumed = true, isAudioBusy = false))
+        assertFalse(mustEndCeremony(stage = stage, isResumed = true, isAudioBusy = false))
     }
 
     @Test
@@ -114,6 +119,19 @@ class BadgeCeremonyTest {
         assertTrue(store.stats.unseen.isEmpty())
         assertTrue(store.stats.badges.isNotEmpty())
         assertNull(badgeCeremony(store.stats.unseen))
+    }
+
+    @Test
+    fun skippedLevelsUpgradeShownPin() {
+        val gold = BadgeLevel(badge = Badge.ON_A_ROLL, level = 3, previous = 1)
+        val newSilver = BadgeLevel(badge = Badge.LIGHTNING, level = 2, previous = 0)
+
+        val ceremony = requireNotNull(badgeCeremony(listOf(gold, newSilver)))
+
+        // A first pin that starts at silver is still new and gets the whole cue; gold upgrades the bronze pin.
+        assertEquals(listOf(newSilver, gold), ceremony.pins.map { it.level })
+        assertEquals(listOf(false, true), ceremony.pins.map { it.isUpgrade })
+        assertEquals(CeremonyCue.FULL, ceremony.pins.first().cue)
     }
 
     @Test

@@ -43,6 +43,8 @@ internal class GameMusicController(
     private val appContext = context.applicationContext
     private val attributes = gameAudioAttributes()
     private val audio = appContext.getSystemService(AudioManager::class.java)
+    // Compose follows it, so a badge ceremony waits for the call to end. Some calls take no audio focus.
+    private var isInCall by mutableStateOf(audio.mode != AudioManager.MODE_NORMAL)
     private var isForeground = true
     private var isBound = false
     private var isClosed = false
@@ -90,9 +92,9 @@ internal class GameMusicController(
     internal val currentCueResource: Int?
         get() = cueResource
 
-    /** Another app has paused the game's sounds for a moment, as for a call or a navigation announcement. */
+    /** A call rings or runs, or another app has paused the game's sounds for a moment, as for an announcement. */
     internal val isInterrupted: Boolean
-        get() = focus.isPaused
+        get() = isInCall || focus.isPaused
 
     internal val cueStartCount: Long
         get() = cueStarts
@@ -112,6 +114,7 @@ internal class GameMusicController(
     }
 
     private fun audioModeChanged(mode: Int) {
+        isInCall = mode != AudioManager.MODE_NORMAL
         // Game sounds hold no focus of their own, so a call that starts while they play stops them here.
         if (mode == AudioManager.MODE_NORMAL) return
         stopCue()

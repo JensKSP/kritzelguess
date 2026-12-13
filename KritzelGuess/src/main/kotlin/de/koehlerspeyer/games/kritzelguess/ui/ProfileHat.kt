@@ -9,13 +9,14 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.offset
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -68,7 +69,9 @@ internal fun ProfileHat(
                     standing = standing,
                     size = pin,
                     modifier =
-                        Modifier.offset(x = unit * slot.x - pin / 2, y = unit * slot.y - pin / 2)
+                        // The artwork is the same in both layout directions, so its pin slots are too.
+                        Modifier.align(AbsoluteAlignment.TopLeft)
+                            .absoluteOffset(x = unit * slot.x - pin / 2, y = unit * slot.y - pin / 2)
                             .testTag("hat_pin_${standing.badge.name.lowercase()}"),
                 )
             }

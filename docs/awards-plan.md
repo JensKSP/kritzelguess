@@ -148,15 +148,18 @@ Rule details:
 
 Implementation details (phase 3):
 
-- New pins come before level-ups, so the full cue goes to a new pin. A level above bronze is
-  a level-up of a pin the hat already wears.
+- New pins come before level-ups, so the full cue goes to a new pin. Each unseen level keeps
+  the level the hat showed before it: a level-up starts from that pin, even when the badge
+  skipped a level (bronze straight to gold). A badge whose first pin the player never saw is
+  a new pin, at whatever level it reached.
 - A further pin is sketched and named first; the notes of `badge_hit.mp3` (the answering
   phrase) then colour, lift and land it.
 - A tap anywhere skips to the end after 1 s; a Skip button skips at once, and Back skips too.
   The end lists the pins, shows them all on the hat and offers Continue.
 - The ceremony marks its levels as seen when it reaches its end. Leaving the result screen or
-  the foreground before then ends it unseen, so Home replays it. Looking at the profile page
-  does not mark anything.
+  the foreground before then ends it unseen, so Home replays it. So do a call, a cue and
+  another dialog over the ceremony; it plays again once they are over. Looking at the profile
+  page does not mark anything.
 - While it runs on Home, the menu loop pauses and then continues where it stopped.
 - It starts only once nothing else holds the screen or the sound: no other dialog is open,
   no result cue plays, no other app has paused the game's sounds for a moment, and no game

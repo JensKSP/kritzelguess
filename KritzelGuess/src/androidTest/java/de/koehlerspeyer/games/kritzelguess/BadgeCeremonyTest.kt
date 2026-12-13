@@ -169,10 +169,7 @@ class BadgeCeremonyTest {
 
     @Test
     fun ceremonyWaitsForAnOpenDialog() {
-        // Every dialog of the game, like the guess history or the end-game question, opens a window of its own. This
-        // one does too, on phones and tablets alike.
-        val dialog = compose.runOnUiThread { Dialog(compose.activity).apply { setContentView(TextView(context)) } }
-        compose.runOnUiThread { dialog.show() }
+        val dialog = showCoveringDialog()
         compose.waitUntil(LOAD_TIMEOUT_MS) { compose.runOnUiThread { !compose.activity.hasWindowFocus() } }
         compose.runOnIdle {
             repository().save(unseen)
@@ -186,6 +183,41 @@ class BadgeCeremonyTest {
         compose.waitUntil(CEREMONY_TIMEOUT_MS) { exists("badge_ceremony") }
         finishAndContinue(listOf(Badge.FIRST_DOODLE, Badge.LIGHTNING))
         assertTrue(repository().load().unseen.isEmpty())
+    }
+
+    @Test
+    fun coveredCeremonyPlaysAgain() {
+        // Held at the sketch, so the ceremony is still running when the dialog opens over it.
+        compose.mainClock.autoAdvance = false
+        compose.runOnIdle {
+            repository().save(unseen)
+            BadgeCeremonies.isEnabled = true
+        }
+        compose.waitUntil(LOAD_TIMEOUT_MS) {
+            compose.mainClock.advanceTimeByFrame()
+            exists("ceremony_skip")
+        }
+        compose.mainClock.advanceTimeBy(SKETCH_MS)
+        val dialog = showCoveringDialog()
+        compose.waitUntil(LOAD_TIMEOUT_MS) {
+            compose.mainClock.advanceTimeByFrame()
+            !exists("badge_ceremony")
+        }
+        assertEquals(unseen.unseen, repository().load().unseen)
+        compose.mainClock.autoAdvance = true
+        compose.runOnUiThread { dialog.dismiss() }
+        compose.waitUntil(CEREMONY_TIMEOUT_MS) { exists("badge_ceremony") }
+        finishAndContinue(listOf(Badge.FIRST_DOODLE, Badge.LIGHTNING))
+        assertTrue(repository().load().unseen.isEmpty())
+    }
+
+    // Every dialog of the game, like the guess history or the end-game question, opens a window of its own. This one
+    // does too, on phones and tablets alike.
+    private fun showCoveringDialog(): Dialog = compose.runOnUiThread {
+        Dialog(compose.activity).apply {
+            setContentView(TextView(context))
+            show()
+        }
     }
 
     // The end shows every pin on the hat and names them for TalkBack; Continue closes the ceremony.

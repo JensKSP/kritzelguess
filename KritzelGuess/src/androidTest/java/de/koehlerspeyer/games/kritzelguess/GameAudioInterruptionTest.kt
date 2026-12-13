@@ -148,6 +148,8 @@ class GameAudioInterruptionTest {
             compose.waitUntil(5_000) { music?.currentCueResource == null }
             compose.runOnIdle {
                 val controller = requireNotNull(music)
+                // A badge ceremony waits for the call to end.
+                assertTrue(controller.isInterrupted)
                 controller.wrongGuess()
                 assertEquals(0L, controller.wrongGuessStartCount)
                 // A call app that takes no focus leaves the loop playing. The round's end then frees that focus.
@@ -158,6 +160,8 @@ class GameAudioInterruptionTest {
                 assertNull(controller.currentCueResource)
                 assertEquals(abandoned + 1, focus.abandoned)
             }
+            compose.runOnIdle { manager.mode = AudioManager.MODE_NORMAL }
+            compose.waitUntil(5_000) { music?.isInterrupted == false }
         } finally {
             compose.runOnIdle {
                 manager.mode = AudioManager.MODE_NORMAL
