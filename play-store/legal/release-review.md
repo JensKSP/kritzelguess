@@ -9,8 +9,9 @@ wants broad availability with justified country exclusions and keeps GitHub APKs
 public. No country is certified here as
 risk-free. Google Nearby remains included with diagnostics disclosed; child/privacy
 approval is still pending. The owner supplied a publication address through
-Impressumservice Dein-Impressum and the contact email anliegen.jk@koehler-speyer.de.
-The [German imprint draft](imprint-de.html) contains these details. The owner chose
+Impressumservice Dein-Impressum. The [German imprint draft](imprint-de.html)
+lists the official provider contact. Use the [app support address](../console-declarations.md#app-setup)
+for questions about KritzelGuess. The owner chose
 to omit the telephone number. Applicable provider and communication requirements
 remain subject to legal review before publication.
 

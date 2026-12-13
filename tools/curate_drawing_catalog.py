@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Screen known QuickDraw categories with separate selection and validation drawings.
 
-Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
 SPDX-License-Identifier: MIT
 """
 

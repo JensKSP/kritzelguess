@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Package reviewed, finished drawings and localized prompts; never fall back to partial sketches.
 
-Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
 SPDX-License-Identifier: MIT
 """
 

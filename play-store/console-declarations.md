@@ -14,7 +14,8 @@ Use the wording currently shown by Play Console; do not guess an age rating.
 | Suggested category | Casual |
 | Price | Free; owner confirmed 2026-12-09 |
 | Countries | Broad availability with reviewed exclusions; no final country selection; see `legal/release-review.md` |
-| Support email | anliegen.jk@koehler-speyer.de |
+| Public developer email for Fred's Games | fredsgames@koehler-speyer.de |
+| KritzelGuess support and tester feedback | kritzelguess@koehler-speyer.de |
 | Privacy policy URL | [Public KritzelGuess privacy policy](https://koehler-speyer.de/fredsgames/kritzelguess/privacy/) |
 | Advertising | No ads; no advertising SDK or advertising ID permission |
 | App access | All functionality available without credentials or membership |
@@ -130,8 +131,9 @@ status/contact disclosures requested for those countries. These are not inferred
 from the repository and have not been submitted.
 
 The owner supplied the public provider details: Koehler, Jens, c/o Impressumservice
-Dein-Impressum, Stettiner Str. 41, 35410 Hungen; email
-anliegen.jk@koehler-speyer.de. See the [German imprint draft](legal/imprint-de.html).
+Dein-Impressum, Stettiner Str. 41, 35410 Hungen. The official contact email
+is in the [German imprint draft](legal/imprint-de.html). Use the two addresses
+in App setup for the public developer profile and app support.
 Use accurate identity-verification details as required by Google; these public
 provider details have not been submitted to or verified by Google through this
 preparation.

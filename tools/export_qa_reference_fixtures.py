@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Export explicit QA drawing provenance for the current 950-answer catalog.
 
-Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
 SPDX-License-Identifier: MIT
 
 Uses the existing frozen Pillow renderer; run with the model tooling's Python environment.

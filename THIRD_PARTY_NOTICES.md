@@ -1,7 +1,7 @@
 # Third-party notices
 
 KritzelGuess's own source code is Copyright (c) 2026 Jens Köhler
-<anliegen.jk@koehler-speyer.de> and licensed under [MIT](LICENSE).
+<kritzelguess@koehler-speyer.de> and licensed under [MIT](LICENSE).
 The MIT license does not replace the terms of third-party libraries, models,
 datasets, fonts, or generated Gradle wrapper code.
 
