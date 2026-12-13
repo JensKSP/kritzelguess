@@ -7,172 +7,130 @@ package de.koehlerspeyer.games.kritzelguess.ui
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import de.koehlerspeyer.games.kritzelguess.R
+import de.koehlerspeyer.games.kritzelguess.game.EVERY_STATS_FILTER
 import de.koehlerspeyer.games.kritzelguess.game.GameFormat
 import de.koehlerspeyer.games.kritzelguess.game.ModeFilter
 import de.koehlerspeyer.games.kritzelguess.game.PlayerStats
 import de.koehlerspeyer.games.kritzelguess.game.StatsFilter
 import de.koehlerspeyer.games.kritzelguess.game.StatsSummary
 import de.koehlerspeyer.games.kritzelguess.game.summary
-import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
 import java.text.NumberFormat
 import java.util.Locale
 
 /**
- * The chosen filters. They live above the phone and tablet layouts, so turning a tablet or resizing a window across the
- * breakpoint keeps them.
- */
-@Composable
-internal fun rememberStatsFilter(): MutableState<StatsFilter> =
-    rememberSaveable(stateSaver = StatsFilterSaver) { mutableStateOf(StatsFilter()) }
-
-private val StatsFilterSaver =
-    listSaver<StatsFilter, String>(
-        save = { listOf(it.mode.name, it.format?.name.orEmpty(), it.difficulty?.name.orEmpty()) },
-        restore = { (mode, format, difficulty) ->
-            StatsFilter(
-                mode = ModeFilter.valueOf(mode),
-                format = GameFormat.entries.firstOrNull { it.name == format },
-                difficulty = DrawingDifficulty.entries.firstOrNull { it.name == difficulty },
-            )
-        },
-    )
-
-/**
  * Player 1's statistics, narrowed by who played, the game and the difficulty. Wins appear only where multiplayer games
- * count, perfect games only where solo Points challenge games count, scores and streaks only for their own game.
+ * count, perfect games only where solo Points challenge games count, scores and streaks only for their own game. The
+ * filters wait behind one chip that names the narrowed ones, so the numbers fit a phone.
  */
 @Composable
 internal fun StatisticsPanel(
     stats: PlayerStats,
-    columns: Int,
+    summaries: FilterSummaries,
     filter: StatsFilter,
     onFilter: (StatsFilter) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    var isFiltering by rememberSaveable { mutableStateOf(false) }
     val summary = remember(stats, filter) { stats.summary(filter) }
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        ProfileSectionTitle(stringResource(R.string.stats_title))
-        FilterChips(
-            label = R.string.stats_players,
-            options = ModeFilter.entries.map { it to it.label },
-            selected = filter.mode,
-            tag = "stats_mode",
-        ) {
-            onFilter(filter.copy(mode = it))
-        }
-        FilterChips(
-            label = R.string.stats_game,
-            options = listOf(null to R.string.stats_all) + GameFormat.entries.map { it to it.label },
-            selected = filter.format,
-            tag = "stats_format",
-        ) {
-            onFilter(filter.copy(format = it))
-        }
-        FilterChips(
-            label = R.string.stats_difficulty,
-            options = listOf(null to R.string.stats_all) + DrawingDifficulty.entries.map { it to it.label },
-            selected = filter.difficulty,
-            tag = "stats_difficulty",
-        ) {
-            onFilter(filter.copy(difficulty = it))
-        }
-        if (summary.isEmpty) {
-            Text(
-                text = stringResource(R.string.stats_empty),
-                modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).testTag("stats_empty"),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
-        } else {
-            StatGrid(summary.tiles(filter), columns, summary)
-            RecognitionTimesTable(summary.times)
-            Text(
-                text = stringResource(R.string.stats_not_recognized),
-                modifier = Modifier.padding(top = 4.dp),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary,
-            )
-            StatGrid(summary.missTiles(), columns, summary)
-        }
-        if (filter.difficulty == null) {
-            Text(
-                text = stringResource(R.string.stats_mixed_note),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-}
-
-@Composable
-private fun <T> FilterChips(
-    @StringRes label: Int,
-    options: List<Pair<T, Int>>,
-    selected: T,
-    tag: String,
-    onSelect: (T) -> Unit,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(stringResource(label), style = MaterialTheme.typography.labelLarge)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            options.forEach { (value, text) ->
-                FilterChip(
-                    selected = value == selected,
-                    onClick = { onSelect(value) },
-                    label = { Text(stringResource(text)) },
-                    modifier = Modifier.testTag("${tag}_${value?.run { toString().lowercase() } ?: "all"}"),
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val width = maxWidth
+        val most = if (width >= LARGE_MIN_WIDTH) LARGE_STAT_COLUMNS else PHONE_STAT_COLUMNS
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            FilterBar(filter, onOpen = { isFiltering = true })
+            if (summary.isEmpty) {
+                Text(
+                    text = stringResource(R.string.stats_empty),
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).testTag("stats_empty"),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
                 )
+            } else {
+                val widths = rememberStatWidths(summaries)
+                val columns = fittingColumns(most = most, width = width, lists = widths.lists)
+                StatList(summary = summary, filter = filter, columns = columns, width = width, cells = widths.cells)
+                RecognitionTimesTable(summary.times)
             }
         }
     }
+    if (isFiltering) FilterDialog(filter = filter, onFilter = onFilter, onDismiss = { isFiltering = false })
 }
 
-private val ModeFilter.label: Int
-    get() =
-        when (this) {
-            ModeFilter.ALL -> R.string.stats_all
-            ModeFilter.SOLO -> R.string.stats_solo
-            ModeFilter.MULTIPLAYER -> R.string.stats_multiplayer
-        }
+private val LARGE_MIN_WIDTH = 600.dp
 
-private val GameFormat.label: Int
-    get() =
-        when (this) {
-            GameFormat.POINTS_CHALLENGE -> R.string.points_challenge
-            GameFormat.ALL_YOU_CAN_DRAW -> R.string.all_you_can_draw
-        }
+/**
+ * The summaries of [stats] under every filter and the widths they give the statistics grid. Worked out only once the
+ * statistics show numbers, and kept while the profile is open, also while another tab or an empty filter shows, until
+ * the history changes.
+ */
+@Stable
+internal class FilterSummaries(private val stats: PlayerStats) {
+    val all: List<StatsSummary> by lazy { EVERY_STATS_FILTER.map { stats.summary(it) } }
+    private var measured: Pair<Any, StatWidths>? = null
 
-internal val DrawingDifficulty.label: Int
-    get() =
-        when (this) {
-            DrawingDifficulty.EASY -> R.string.mode_easy
-            DrawingDifficulty.MEDIUM -> R.string.mode_medium
-            DrawingDifficulty.HARD -> R.string.mode_difficult
+    /** The widths [measure] works out for [inputs], what it measures with, kept until those change. */
+    fun widths(inputs: Any, measure: () -> StatWidths): StatWidths =
+        measured?.takeIf { it.first == inputs }?.second ?: measure().also { measured = inputs to it }
+}
+
+private const val PHONE_STAT_COLUMNS = 2
+private const val LARGE_STAT_COLUMNS = 4
+
+// The numbers: what was played and recognized, then what was not recognized.
+@Composable
+private fun StatList(
+    summary: StatsSummary,
+    filter: StatsFilter,
+    columns: Int,
+    width: Dp,
+    cells: Map<String, CellWidths>,
+) {
+    val grid: @Composable (List<StatTile>) -> Unit = { tiles ->
+        StatGrid(items = tiles, columns = columns, width = width, widths = { cells.getValue(it.tag) }) { tile, stacked
+            ->
+            StatLine(tile, stacked)
         }
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        grid(summary.tiles(filter))
+        HorizontalDivider(Modifier.padding(top = 4.dp), color = MaterialTheme.colorScheme.outlineVariant)
+        Text(
+            text = stringResource(R.string.stats_not_recognized),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        grid(summary.missTiles())
+        HorizontalDivider(Modifier.padding(top = 4.dp), color = MaterialTheme.colorScheme.outlineVariant)
+    }
+}
 
 /** One number of the statistics; [value] is null while no game feeds it. */
 private data class StatTile(@param:StringRes val label: Int, val value: StatValue?, val tag: String)
@@ -183,6 +141,13 @@ private sealed interface StatValue {
     data class Share(val value: Double) : StatValue
 
     data class Decimal(val value: Double) : StatValue
+
+    fun text(formats: StatFormats): String =
+        when (this) {
+            is Count -> formats.count(value)
+            is Share -> formats.share(value)
+            is Decimal -> formats.decimal(value)
+        }
 }
 
 private fun StatsSummary.tiles(filter: StatsFilter): List<StatTile> {
@@ -217,48 +182,126 @@ private fun StatsSummary.missTiles(): List<StatTile> =
         StatTile(R.string.stats_left_early, StatValue.Count(leftEarly), "left_early"),
     )
 
-// Fewer columns when a card would break a word of a label. Every label counts, also those of tiles the filter hides,
-// so switching filters never changes the columns.
+// The least widths of every statistic by its tag, beside and under its value, and of each list of statistics a filter
+// shows, and the misses: the grids take as many columns as every such list fits, so switching filters never changes
+// the columns. Each statistic counts with its widest value under any filter, also those the filter hides, at its real
+// size and at least that of a few digits, and the longest word of its label, so no word breaks. Measured once per
+// history, language and text size, also across tab switches.
 @Composable
-private fun StatGrid(tiles: List<StatTile>, columns: Int, summary: StatsSummary) {
-    val labels = (summary.tiles(StatsFilter()) + summary.missTiles()).map { stringResource(it.label) }
-    val words = widestWord(labels, MaterialTheme.typography.bodySmall)
-    val minCellWidth = textCellWidth(fixed = STAT_FIXED_WIDTH, text = STAT_TEXT_WIDTH, words = words)
-    EvenGrid(items = tiles, columns = columns, minCellWidth = minCellWidth) { tile, cellModifier ->
-        StatTile(tile, cellModifier)
+private fun rememberStatWidths(summaries: FilterSummaries): StatWidths {
+    val formats = rememberStatFormats()
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val locale = LocalConfiguration.current.locales[0]
+    val tiles = remember(summaries) { summaries.all.first().let { it.tiles(StatsFilter()) + it.missTiles() } }
+    val labels = tiles.map { stringResource(it.label) }
+    val valueStyle = MaterialTheme.typography.titleMedium
+    val labelStyle = MaterialTheme.typography.bodySmall
+    return summaries.widths(inputs = listOf(density, locale, labels, valueStyle, labelStyle)) {
+        fun pixels(text: String, style: TextStyle): Int =
+            measurer.measure(text = text, style = style, softWrap = false).size.width
+        fun width(text: String, style: TextStyle): Dp = with(density) { pixels(text, style).toDp() }
+        val values =
+            summaries.all.map { summary ->
+                (summary.tiles(StatsFilter()) + summary.missTiles()).map { it.value?.text(formats) ?: NO_VALUE }
+            }
+        val valueWidths = values.flatten().distinct().associateWith { width(it, valueStyle) }
+        val sample = SAMPLES.maxOf { width(it.text(formats), valueStyle) }
+        val cells =
+            tiles.indices.associate { index ->
+                val value = maxOf(a = values.maxOf { valueWidths.getValue(it[index]) }, b = sample)
+                val pieces = labels[index].unbreakablePieces(locale)
+                val longest = pieces.maxOfOrNull { pixels(it, labelStyle) } ?: 0
+                val word = with(density) { longest.toDp() }
+                tiles[index].tag to
+                    CellWidths(
+                        side = value + STAT_GAP + word + STAT_ROUNDING,
+                        stacked = maxOf(a = value, b = word) + STAT_ROUNDING,
+                        lines =
+                            LabelLines(oneLine = pixels(labels[index], labelStyle), word = longest) { width ->
+                                val label = labels[index]
+                                measurer
+                                    .measure(label, labelStyle, constraints = Constraints(maxWidth = width))
+                                    .lineCount
+                            },
+                    )
+            }
+        val shown = EVERY_STATS_FILTER.zip(summaries.all) { filter, summary -> summary.tiles(filter) }
+        val lists = shown + listOf(summaries.all.first().missTiles())
+        StatWidths(cells = cells, lists = lists.map { list -> list.map { cells.getValue(it.tag) } }.distinct())
     }
 }
 
-// Padding, beside room for a few words of a label.
-private val STAT_FIXED_WIDTH = 24.dp
-private val STAT_TEXT_WIDTH = 96.dp
+/** The least widths of every statistic by its tag, and of every list of statistics in order. */
+internal data class StatWidths(val cells: Map<String, CellWidths>, val lists: List<List<CellWidths>>)
 
-@Composable
-private fun StatTile(tile: StatTile, modifier: Modifier) {
-    val formats = rememberStatFormats()
-    val value =
-        when (val stat = tile.value) {
-            null -> NO_VALUE
-            is StatValue.Count -> formats.count(stat.value)
-            is StatValue.Share -> formats.share(stat.value)
-            is StatValue.Decimal -> formats.decimal(stat.value)
+/**
+ * The least widths of a statistic: its value beside the longest word of its label, the wider of the two stacked, and
+ * the label's own for one line, two lines and so on.
+ */
+internal data class CellWidths(val side: Dp, val stacked: Dp, val lines: LabelLines)
+
+/**
+ * A label's least widths in pixels for one line, two lines and so on: one line as wide as the label, and no width less
+ * than its longest [word]. Each further width is searched with [lineCount], the lines the label takes at a width, only
+ * when a row first asks for it, and then kept, so a row that fits on one line measures no wrapping at all.
+ */
+internal class LabelLines(oneLine: Int, val word: Int, private val lineCount: (width: Int) -> Int) {
+    private val widths = mutableListOf(maxOf(a = oneLine, b = word))
+
+    /** The least width at which the label takes no more than [lines] lines. */
+    fun width(lines: Int): Int {
+        while (widths.size < lines) {
+            widths += search(lines = widths.size + 1)
         }
-    Surface(
-        modifier = modifier.semantics(mergeDescendants = true) {}.testTag("stat_${tile.tag}"),
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surface,
-        border = inkBorder(1.dp),
-    ) {
-        Column(
-            Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            Text(value, style = MaterialTheme.typography.titleLarge, modifier = Modifier.testTag("stat_value"))
-            Text(
-                text = stringResource(tile.label),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+        return widths[lines - 1]
+    }
+
+    // The least width from the longest word up to the last width kept at which the label takes no more than lines.
+    private fun search(lines: Int): Int {
+        var low = word
+        var high = widths.last()
+        while (low < high) {
+            val middle = (low + high) / 2
+            if (lineCount(middle) <= lines) high = middle else low = middle + 1
+        }
+        return low
+    }
+}
+
+private val SAMPLES = listOf(StatValue.Count(9_999), StatValue.Share(1.0), StatValue.Decimal(99.9))
+private val STAT_GAP = 8.dp
+private val STAT_ROUNDING = 1.dp
+
+// One statistic: its value with its label beside it, or under it where the row has no room for that.
+@Composable
+private fun StatLine(tile: StatTile, isStacked: Boolean) {
+    val formats = rememberStatFormats()
+    val modifier = Modifier.semantics(mergeDescendants = true) {}.testTag("stat_${tile.tag}")
+    val value: @Composable (Modifier) -> Unit = { placed ->
+        Text(
+            text = tile.value?.text(formats) ?: NO_VALUE,
+            modifier = placed.testTag("stat_value"),
+            style = MaterialTheme.typography.titleMedium,
+        )
+    }
+    val label: @Composable (Modifier) -> Unit = { placed ->
+        Text(
+            text = stringResource(tile.label),
+            modifier = placed,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    if (isStacked) {
+        Column(modifier) {
+            value(Modifier)
+            label(Modifier)
+        }
+    } else {
+        Row(modifier, horizontalArrangement = Arrangement.spacedBy(STAT_GAP)) {
+            value(Modifier.alignByBaseline())
+            label(Modifier.weight(1f).alignByBaseline())
         }
     }
 }
