@@ -13,6 +13,7 @@ import android.media.MediaPlayer
 import android.os.SystemClock
 import android.provider.Settings
 import android.view.Surface
+import androidx.activity.compose.setContent
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -174,6 +175,9 @@ class MusicTest {
     @Test
     fun loopDipsUnderTheVoice() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
+        // Dispose the app's audio owner first, so its controller cannot take the loop over during a fade.
+        compose.runOnIdle { compose.activity.setContent {} }
+        compose.waitForIdle()
         // The controller belongs to the main thread, so the finally block closes it there.
         @Suppress("MissingUseCall") val music = compose.runOnIdle { GameMusicController(context) }
         try {

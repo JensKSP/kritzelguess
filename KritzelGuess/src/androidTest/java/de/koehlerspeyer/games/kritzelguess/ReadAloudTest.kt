@@ -5,6 +5,7 @@
  */
 package de.koehlerspeyer.games.kritzelguess
 
+import android.content.Context
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -21,11 +22,12 @@ import de.koehlerspeyer.games.kritzelguess.data.DoodleNames
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
 import de.koehlerspeyer.games.kritzelguess.ui.FakePromptSpeaker
 import de.koehlerspeyer.games.kritzelguess.ui.VoiceStatus
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.ExternalResource
+import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
 
 private const val UI_TIMEOUT_MS = 10_000L
@@ -33,19 +35,13 @@ private const val UI_TIMEOUT_MS = 10_000L
 /** The prompt is read aloud as each round starts, through the silent fake speaker that the test runner installs. */
 @RunWith(AndroidJUnit4::class)
 class ReadAloudTest {
-    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+    private val compose = createAndroidComposeRule<MainActivity>()
+
+    // Reading aloud is on as the app starts, and the player's own setting comes back afterwards.
+    @get:Rule val rules: RuleChain = RuleChain.outerRule(ReadAloudPreference()).around(compose)
 
     private val vm
         get() = ViewModelProvider(compose.activity)[GameViewModel::class.java]
-
-    @After
-    fun turnReadingBackOn() {
-        InstrumentationRegistry.getInstrumentation().targetContext.getSharedPreferences("audio", 0).edit(
-            commit = true,
-        ) {
-            putBoolean("read_aloud", true)
-        }
-    }
 
     @Test
     fun roundStartReadsTwiceOnce() {
@@ -126,4 +122,27 @@ class ReadAloudTest {
     }
 
     private fun word(): String = DoodleNames(compose.activity).displayName(vm.state.value.target)
+}
+
+/** Turns reading aloud on before the app starts and restores the stored setting, or its absence, afterwards. */
+private class ReadAloudPreference : ExternalResource() {
+    private val preferences =
+        InstrumentationRegistry.getInstrumentation().targetContext.getSharedPreferences("audio", Context.MODE_PRIVATE)
+    private var isOnBefore: Boolean? = null
+
+    override fun before() {
+        isOnBefore = if (preferences.contains(KEY)) preferences.getBoolean(KEY, true) else null
+        preferences.edit(commit = true) { putBoolean(KEY, true) }
+    }
+
+    override fun after() {
+        preferences.edit(commit = true) {
+            val isOn = isOnBefore
+            if (isOn == null) remove(KEY) else putBoolean(KEY, isOn)
+        }
+    }
+
+    private companion object {
+        const val KEY = "read_aloud"
+    }
 }
