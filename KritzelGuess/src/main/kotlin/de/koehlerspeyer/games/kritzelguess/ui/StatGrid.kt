@@ -17,13 +17,15 @@ import androidx.compose.ui.unit.dp
 
 /**
  * Rows of [columns] statistics. The cells of a row share its width by need, as [shareRow] splits it, so a long number
- * takes the room its neighbour can spare and its label wraps less. Each row is as tall as its tallest cell as measured,
- * so wrapped text is never cut off.
+ * takes the room its neighbour can spare and its label wraps less. Each cell gets at least the width [least] gives its
+ * item, the widths [fittingColumns] also decides the columns by: a text's own minimum width counts the space after its
+ * longest word, so a row that fits by its words could look too narrow and split evenly, breaking a word. Each row is as
+ * tall as its tallest cell as measured, so wrapped text is never cut off.
  */
 @Composable
-internal fun <T> StatGrid(items: List<T>, columns: Int, cell: @Composable (T) -> Unit) {
+internal fun <T> StatGrid(items: List<T>, columns: Int, least: (T) -> Dp, cell: @Composable (T) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(GRID_SPACING)) {
-        items.chunked(columns).forEach { row -> SharedRow { row.forEach { cell(it) } } }
+        items.chunked(columns).forEach { row -> SharedRow(least = row.map(least)) { row.forEach { cell(it) } } }
     }
 }
 
@@ -40,16 +42,16 @@ internal fun fittingColumns(most: Int, width: Dp, lists: List<List<Dp>>): Int =
         }
     } ?: 1
 
-// Cells side by side, as wide as shareRow makes them from the width each needs for its longest word beside its
-// number and to show everything on one line.
+// Cells side by side, as wide as shareRow makes them from the width each needs at least and to show everything on one
+// line. Whole pixels are rounded down, so rows that fittingColumns lets fit still fit; the widths spare a dp for that.
 @Composable
-private fun SharedRow(content: @Composable () -> Unit) {
+private fun SharedRow(least: List<Dp>, content: @Composable () -> Unit) {
     Layout(content = content, modifier = Modifier.fillMaxWidth()) { cells, constraints ->
-        val gap = GRID_SPACING.roundToPx()
+        val gap = GRID_SPACING.toPx().toInt()
         val widths =
             shareRow(
                 room = (constraints.maxWidth - gap * (cells.size - 1)).coerceAtLeast(0),
-                least = cells.map { it.minIntrinsicWidth(Constraints.Infinity) },
+                least = least.map { it.toPx().toInt() },
                 needs = cells.map { it.maxIntrinsicWidth(Constraints.Infinity) },
             )
         val placed = cells.zip(widths) { cell, width -> cell.measure(Constraints(minWidth = width, maxWidth = width)) }

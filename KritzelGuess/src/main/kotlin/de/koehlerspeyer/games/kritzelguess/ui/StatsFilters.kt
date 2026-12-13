@@ -7,6 +7,7 @@ package de.koehlerspeyer.games.kritzelguess.ui
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.size
@@ -16,6 +17,7 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -168,8 +170,7 @@ private fun <T> FilterChips(
                 FilterChip(
                     selected = value == selected,
                     onClick = { onSelect(value) },
-                    // A long word such as German "Punktechallenge" shrinks its chip's name rather than break in two.
-                    label = { Text(stringResource(text), autoSize = rememberWordFittingSize()) },
+                    label = { ChipName(stringResource(text)) },
                     modifier = Modifier.testTag("${tag}_${value?.run { toString().lowercase() } ?: "all"}"),
                 )
             }
@@ -199,3 +200,21 @@ internal val DrawingDifficulty.label: Int
             DrawingDifficulty.MEDIUM -> R.string.mode_medium
             DrawingDifficulty.HARD -> R.string.mode_difficult
         }
+
+// A chip's name, which shrinks as far as small labels where a long word such as German "Punktechallenge" would not
+// fit the chip at larger text sizes, rather than break in two. A name longer than the chip still wraps between words.
+@Composable
+private fun ChipName(name: String) {
+    BoxWithConstraints {
+        Text(
+            text = name,
+            style =
+                wordFittingStyle(
+                    text = name,
+                    style = LocalTextStyle.current,
+                    width = maxWidth,
+                    smallest = MaterialTheme.typography.labelSmall.fontSize,
+                ),
+        )
+    }
+}

@@ -24,7 +24,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
@@ -71,8 +70,9 @@ internal fun StatisticsPanel(
                     textAlign = TextAlign.Center,
                 )
             } else {
-                val columns = fittingColumns(most = most, width = width, lists = rememberStatWidths(summaries))
-                StatList(summary = summary, filter = filter, columns = columns)
+                val widths = rememberStatWidths(summaries)
+                val columns = fittingColumns(most = most, width = width, lists = widths.lists)
+                StatList(summary = summary, filter = filter, columns = columns, least = widths.least)
                 RecognitionTimesTable(summary.times)
             }
         }
@@ -96,16 +96,16 @@ private const val LARGE_STAT_COLUMNS = 4
 
 // The numbers: what was played and recognized, then what was not recognized.
 @Composable
-private fun StatList(summary: StatsSummary, filter: StatsFilter, columns: Int) {
+private fun StatList(summary: StatsSummary, filter: StatsFilter, columns: Int, least: Map<String, Dp>) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        StatGrid(items = summary.tiles(filter), columns = columns) { StatLine(it) }
+        StatGrid(items = summary.tiles(filter), columns = columns, least = { least.getValue(it.tag) }) { StatLine(it) }
         HorizontalDivider(Modifier.padding(top = 4.dp), color = MaterialTheme.colorScheme.outlineVariant)
         Text(
             text = stringResource(R.string.stats_not_recognized),
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.primary,
         )
-        StatGrid(items = summary.missTiles(), columns = columns) { StatLine(it) }
+        StatGrid(items = summary.missTiles(), columns = columns, least = { least.getValue(it.tag) }) { StatLine(it) }
         HorizontalDivider(Modifier.padding(top = 4.dp), color = MaterialTheme.colorScheme.outlineVariant)
     }
 }
@@ -160,13 +160,14 @@ private fun StatsSummary.missTiles(): List<StatTile> =
         StatTile(R.string.stats_left_early, StatValue.Count(leftEarly), "left_early"),
     )
 
-// The width each statistic needs at least, for every filter the statistics it shows in order, and the misses: the
-// grids take as many columns as every such list fits side by side, so switching filters never changes the columns.
+// The width each statistic needs at least, by its tag, and for every filter the statistics it shows in order, and the
+// misses: the grids take as many columns as every such list fits side by side, so switching filters never changes the
+// columns.
 // Each statistic counts with its widest value under any filter, also those the filter hides, at its real size and at
-// least that of a few digits, beside the longest word of its label, so neither a long history nor large text squeezes
-// the label. Worked out once per history, language and text size.
+// least that of a few digits, beside the longest word of its label, so no word breaks. A row then shares what is left
+// by need, so a label narrows before the grid drops a column. Worked out once per history, language and text size.
 @Composable
-private fun rememberStatWidths(summaries: FilterSummaries): List<List<Dp>> {
+private fun rememberStatWidths(summaries: FilterSummaries): StatWidths {
     val formats = rememberStatFormats()
     val every = remember(summaries) { summaries.all.map { it.tiles(StatsFilter()) + it.missTiles() } }
     val values = remember(every, formats) { every.map { tiles -> tiles.map { it.value?.text(formats) ?: NO_VALUE } } }
@@ -174,28 +175,28 @@ private fun rememberStatWidths(summaries: FilterSummaries): List<List<Dp>> {
     val words = wordWidths(every.first().map { stringResource(it.label) }, MaterialTheme.typography.bodySmall)
     val widths = lineWidths(unique, MaterialTheme.typography.titleMedium)
     val sample = widestLine(SAMPLES.map { it.text(formats) }, MaterialTheme.typography.titleMedium)
-    val text = STAT_TEXT_WIDTH * LocalDensity.current.fontScale
-    return remember(values, widths, words, sample, text) {
+    return remember(values, widths, words, sample) {
         val byText = unique.zip(widths).toMap()
         val least =
             every
                 .first()
                 .mapIndexed { index, tile ->
                     val value = maxOf(a = values.maxOf { byText.getValue(it[index]) }, b = sample)
-                    tile.tag to value + STAT_GAP + maxOf(a = text, b = words[index]) + STAT_ROUNDING
+                    tile.tag to value + STAT_GAP + words[index] + STAT_ROUNDING
                 }
                 .toMap()
         val shown = EVERY_STATS_FILTER.zip(summaries.all) { filter, summary -> summary.tiles(filter) }
-        (shown + listOf(summaries.all.first().missTiles()))
-            .map { tiles -> tiles.map { least.getValue(it.tag) } }
-            .distinct()
+        val lists =
+            (shown + listOf(summaries.all.first().missTiles())).map { tiles -> tiles.map { least.getValue(it.tag) } }
+        StatWidths(least = least, lists = lists.distinct())
     }
 }
+
+private data class StatWidths(val least: Map<String, Dp>, val lists: List<List<Dp>>)
 
 private val SAMPLES = listOf(StatValue.Count(9_999), StatValue.Share(1.0), StatValue.Decimal(99.9))
 private val STAT_GAP = 8.dp
 private val STAT_ROUNDING = 1.dp
-private val STAT_TEXT_WIDTH = 72.dp
 
 @Composable
 private fun StatLine(tile: StatTile) {
