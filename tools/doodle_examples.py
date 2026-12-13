@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fetch candidate vectors, then pack the selections made by the Android curator.
 
-Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
 SPDX-License-Identifier: MIT
 """
 

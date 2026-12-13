@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Evaluate TinyCLIP offline and measure a vision-only deployment, without changing Android assets.
 
-Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
 SPDX-License-Identifier: MIT
 
 Dependencies: numpy, onnx, onnxruntime, Pillow, tokenizers.
