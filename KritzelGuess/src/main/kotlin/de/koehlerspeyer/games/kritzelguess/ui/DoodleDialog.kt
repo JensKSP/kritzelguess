@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -120,8 +119,9 @@ internal fun DoodleDialog(
  * Lays out the card for the window height. Usually the icon and title sit on top, the body scrolls between them and the
  * buttons stay pinned. On a short window the icon goes and title, body and buttons scroll together. Both layouts are
  * one tree in which only the modifiers change, so a text field keeps its focus and keyboard when the keyboard itself
- * makes the window short. The scroll positions outlast a switch between layouts, so the reader keeps their place; the
- * short layout and the one that scrolls the heading with the body share theirs, as both scroll the title and body.
+ * makes the window short. The scroll positions outlast a switch between layouts and a window in which everything fits,
+ * so the reader keeps their place; the short layout and the one that scrolls the heading with the body share theirs, as
+ * both scroll the title and body.
  */
 @Composable
 internal fun ColumnScope.DialogLayout(
@@ -131,8 +131,8 @@ internal fun ColumnScope.DialogLayout(
     icon: (@Composable () -> Unit)?,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val cardScroll = rememberScrollState()
-    val bodyScroll = rememberScrollState()
+    val cardScroll = rememberKeptScroll()
+    val bodyScroll = rememberKeptScroll()
     if (parts.isHeadingScrolling && !isShort) {
         ScrollingHeadingLayout(title = title, parts = parts, icon = icon, scroll = cardScroll, content = content)
         return

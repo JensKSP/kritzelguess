@@ -54,13 +54,15 @@ class DialogLayoutFocusTest {
     }
 
     // A reader scrolled down a badge's long details keeps their place when the window turns short and back, though the
-    // layouts differ: one scrolls the heading with the body above pinned buttons, the other scrolls everything.
+    // layouts differ: one scrolls the heading with the body above pinned buttons, the other scrolls everything. So too
+    // when the window grows until everything fits, which leaves nothing to scroll, and shrinks again.
     @Test
     fun switchesKeepTheReadersPlace() {
         var isShort by mutableStateOf(false)
+        var height by mutableStateOf(SHORT)
         compose.setContent {
             KritzelGuessTheme {
-                Column(Modifier.height(300.dp)) {
+                Column(Modifier.height(height)) {
                     DialogLayout(
                         isShort = isShort,
                         title = "Badge",
@@ -77,10 +79,15 @@ class DialogLayoutFocusTest {
         compose.onNodeWithTag(READ).assertIsDisplayed()
         compose.runOnIdle { isShort = false }
         compose.onNodeWithTag(READ).assertIsDisplayed()
+        compose.runOnIdle { height = TALL }
+        compose.runOnIdle { height = SHORT }
+        compose.onNodeWithTag(READ).assertIsDisplayed()
     }
 
     private companion object {
         const val LINES = 30
         const val READ = "line_20"
+        val SHORT = 300.dp
+        val TALL = 3000.dp
     }
 }
