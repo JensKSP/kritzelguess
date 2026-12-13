@@ -23,6 +23,7 @@ import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.FontScale
 import androidx.compose.ui.test.ForcedSize
+import androidx.compose.ui.test.LayoutDirection
 import androidx.compose.ui.test.Locales
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
@@ -36,6 +37,7 @@ import androidx.compose.ui.test.then
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import de.koehlerspeyer.games.kritzelguess.game.Badge
 import de.koehlerspeyer.games.kritzelguess.openProfileTab
@@ -55,6 +57,7 @@ class ProfileResizeTest {
     private var fontScale by mutableFloatStateOf(PageSize.S25_LARGE_TEXT.fontScale)
     private var page by mutableIntStateOf(0)
     private var inputModes: InputModeManager? = null
+    private var direction by mutableStateOf(LayoutDirection.Ltr)
 
     // Scrolled down on a phone with large text, in a short tablet window, on a phone held sideways and in a window too
     // short for the header above a tab, then resized until the tab or the page fits in another layout, and back: the
@@ -99,32 +102,52 @@ class ProfileResizeTest {
     }
 
     // With very large text the tabs scroll sideways, each as wide as its name, so the neighbours of a short one show
-    // beside it. Statistics, chosen in a wider window, stays in view when the window narrows, without scrolling to it
-    // again, and keeps a keyboard's focus.
+    // beside it, and a page opens with the tab of its badges in view, also from right to left. Statistics, chosen and
+    // focused from a keyboard in a window wide enough for every tab, keeps the focus while the window narrows until the
+    // tabs scroll and beyond, and stays in view without scrolling to it again.
     @Test
     fun selectedTabStaysInView() {
-        size = DpSize(width = 400.dp, height = 700.dp)
         fontScale = 2f
         showPage(locale = "de")
-        compose.openProfileTab("statistics")
-        assertTrue("the tabs do not scroll sideways", sidewaysRange() > 0f)
+        LayoutDirection.entries.forEach { layout ->
+            direction = layout
+            size = DpSize(width = 400.dp, height = 700.dp)
+            page++
+            compose.waitForIdle()
+            assertTrue("[$layout] the tabs do not scroll sideways", sidewaysRange() > 0f)
+            assertInView(tag = "profile_tab_badges", where = "[$layout]")
+            tabsFitTheirNames(where = "[$layout]")
+            size = DpSize(width = 960.dp, height = 700.dp)
+            assertTrue("[$layout] the tabs scroll sideways in a wide window", sidewaysRange() == 0f)
+            compose.openProfileTab("statistics")
+            compose.runOnIdle { inputModes?.requestInputMode(InputMode.Keyboard) }
+            compose.onNodeWithTag(STATISTICS_TAB).requestFocus().assertIsFocused()
+            listOf(400.dp, 220.dp).forEach { width ->
+                size = DpSize(width = width, height = 700.dp)
+                compose.onNodeWithTag(STATISTICS_TAB).assertIsFocused()
+                assertInView(tag = STATISTICS_TAB, where = "[$layout $width]")
+            }
+        }
+    }
+
+    // Each tab is no wider than its name and Material's padding.
+    private fun tabsFitTheirNames(where: String) {
         val padding = with(compose.density) { TAB_PADDING.toPx() } * 2
         ProfileTab.entries.forEach { tab ->
             val node = compose.onNodeWithTag("profile_tab_${tab.name.lowercase()}").fetchSemanticsNode()
             val name = compose.onNodeWithTag(node.tag(), useUnmergedTree = true).fetchSemanticsNode().nameWidth()
             assertTrue(
-                "${node.tag()} is ${node.size.width} px wide for a name of $name px",
+                "$where ${node.tag()} is ${node.size.width} px wide for a name of $name px",
                 node.size.width <= name + padding + TOLERANCE,
             )
         }
-        compose.runOnIdle { inputModes?.requestInputMode(InputMode.Keyboard) }
-        compose.onNodeWithTag("profile_tab_statistics").requestFocus().assertIsFocused()
-        size = DpSize(width = 220.dp, height = 700.dp)
-        compose.onNodeWithTag("profile_tab_statistics").assertIsFocused()
-        val tab = compose.onNodeWithTag("profile_tab_statistics").fetchSemanticsNode().span()
+    }
+
+    private fun assertInView(tag: String, where: String) {
+        val tab = compose.onNodeWithTag(tag).fetchSemanticsNode().span()
         val window = compose.onNodeWithTag("profile_page").fetchSemanticsNode().span()
         assertTrue(
-            "the tab spans $tab, the window $window",
+            "$where $tag spans $tab, the window $window",
             tab.start >= window.start - TOLERANCE && tab.endInclusive <= window.endInclusive + TOLERANCE,
         )
     }
@@ -134,9 +157,10 @@ class ProfileResizeTest {
         compose.setContent {
             val window =
                 DeviceConfigurationOverride.ForcedSize(size) then DeviceConfigurationOverride.FontScale(fontScale)
-            DeviceConfigurationOverride(
-                if (locale == null) window else window then DeviceConfigurationOverride.Locales(LocaleList(locale)),
-            ) {
+            val language =
+                if (locale == null) window else window then DeviceConfigurationOverride.Locales(LocaleList(locale))
+            // After the language, which sets the direction of its own script.
+            DeviceConfigurationOverride(language then DeviceConfigurationOverride.LayoutDirection(direction)) {
                 KritzelGuessTheme {
                     inputModes = LocalInputModeManager.current
                     key(page) { ProfileScreen(profile = PROFILE, stats = STATS, onSave = { false }, onBack = {}) }
@@ -181,6 +205,7 @@ class ProfileResizeTest {
 
         // Material's padding on each side of a tab's name.
         val TAB_PADDING = 16.dp
+        const val STATISTICS_TAB = "profile_tab_statistics"
         val SHORT_TABLET = DpSize(width = 624.dp, height = 430.dp)
         val S25_SIDEWAYS =
             DpSize(width = PageSize.GALAXY_S25.viewport.height, height = PageSize.GALAXY_S25.viewport.width)

@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.TextAutoSize
@@ -27,7 +28,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryScrollableTabRow
-import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -48,6 +48,7 @@ import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -57,6 +58,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import de.koehlerspeyer.games.kritzelguess.R
@@ -259,63 +261,44 @@ private fun ProfileTabs(selected: ProfileTab, onSelect: (ProfileTab) -> Unit) {
                 }
             }
         val isScrolling = isCramped || smallestWord > labelWidth
-        // A scrolling tab takes its name's width, yet no more than the window: a longer name shrinks or wraps there.
-        // The name is capped, not the tab, which would fill all the width it is allowed.
-        val nameRoom = maxWidth - TAB_TEXT_PADDING * 2
-        // Where each tab lies in the row, left to right in pixels, as last laid out.
-        val spans = remember { arrayOfNulls<IntRange>(ProfileTab.entries.size) }
-        val tabs: @Composable () -> Unit = {
-            ProfileTab.entries.forEach { tab ->
-                Tab(
-                    selected = tab == selected,
-                    onClick = { onSelect(tab) },
-                    modifier =
-                        Modifier.testTag("profile_tab_${tab.name.lowercase()}").onPlaced { tabPlace ->
-                            val left = tabPlace.positionInParent().x.roundToInt()
-                            spans[tab.ordinal] = left..left + tabPlace.size.width
-                        },
-                    text = {
-                        val label = labels[tab.ordinal]
-                        if (isScrolling) {
-                            TabLabel(label, nameRoom, Modifier.widthIn(max = nameRoom))
-                        } else {
-                            TabLabel(label, labelWidth)
-                        }
-                    },
-                )
+        // Tabs that fit share the width evenly, in whole pixels as above. A scrolling tab takes its name's width, yet
+        // no more than the window: a longer name shrinks or wraps there. The name is capped, not the tab, which would
+        // fill all the width it is allowed.
+        val sizes =
+            if (isScrolling) {
+                TabSizes(tab = null, name = maxWidth - TAB_TEXT_PADDING * 2)
+            } else {
+                TabSizes(tab = with(density) { (constraints.maxWidth / labels.size).toDp() }, name = labelWidth)
             }
-        }
-        if (isScrolling) {
-            ScrollingTabRow(
-                selected = selected,
-                spans = spans,
-                window = constraints.maxWidth,
-                labels = labels,
-                tabs = tabs,
-            )
-        } else {
-            PrimaryTabRow(
-                selectedTabIndex = selected.ordinal,
-                containerColor = MaterialTheme.colorScheme.background,
-                tabs = tabs,
-            )
-        }
+        ProfileTabRow(
+            selected = selected,
+            onSelect = onSelect,
+            labels = labels,
+            window = constraints.maxWidth,
+            sizes = sizes,
+        )
     }
 }
 
-// Material brings the selected tab into view only when the selection changes. So once a new window width, text size
-// or language is laid out, the row scrolls the selected tab into view itself, by where spans says each tab lies. The
-// row stays composed, so a tab focused from a keyboard keeps its focus.
+// The width of each tab, or null where each takes its name's width and the row scrolls sideways, and its name's room.
+private data class TabSizes(val tab: Dp?, val name: Dp)
+
+// One row whether the tabs fit or scroll sideways, so it stays composed as the window, text size and language change,
+// and a tab focused from a keyboard keeps its focus. Material brings the selected tab into view only when the selection
+// changes, so once a new window, text size or language is laid out, the row scrolls the selected tab into view itself.
 @Composable
-private fun ScrollingTabRow(
+private fun ProfileTabRow(
     selected: ProfileTab,
-    spans: Array<IntRange?>,
-    window: Int,
+    onSelect: (ProfileTab) -> Unit,
     labels: List<String>,
-    tabs: @Composable () -> Unit,
+    window: Int,
+    sizes: TabSizes,
 ) {
     val scroll = rememberScrollState()
     val density = LocalDensity.current
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    // Where each tab lies in the row, in pixels from the row's start as a scroll counts them, as last laid out.
+    val spans = remember { arrayOfNulls<IntRange>(ProfileTab.entries.size) }
     LaunchedEffect(key1 = window, key2 = density, key3 = labels) {
         withFrameNanos {}
         spans[selected.ordinal]?.let { span ->
@@ -330,8 +313,28 @@ private fun ScrollingTabRow(
         scrollState = scroll,
         containerColor = MaterialTheme.colorScheme.background,
         edgePadding = 0.dp,
-        tabs = tabs,
-    )
+        minTabWidth = 0.dp,
+    ) {
+        ProfileTab.entries.forEach { tab ->
+            Tab(
+                selected = tab == selected,
+                onClick = { onSelect(tab) },
+                modifier =
+                    Modifier.testTag("profile_tab_${tab.name.lowercase()}")
+                        .then(sizes.tab?.let { Modifier.width(it) } ?: Modifier)
+                        .onPlaced { place ->
+                            val left = place.positionInParent().x.roundToInt()
+                            val row = place.parentLayoutCoordinates?.run { size.width } ?: 0
+                            val start = if (isRtl) row - left - place.size.width else left
+                            spans[tab.ordinal] = start..start + place.size.width
+                        },
+                text = {
+                    val room = if (sizes.tab == null) Modifier.widthIn(max = sizes.name) else Modifier
+                    TabLabel(labels[tab.ordinal], sizes.name, room)
+                },
+            )
+        }
+    }
 }
 
 // Material's padding on each side of a tab's name.
