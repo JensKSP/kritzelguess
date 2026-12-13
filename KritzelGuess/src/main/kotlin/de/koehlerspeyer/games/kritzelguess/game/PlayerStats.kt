@@ -106,7 +106,11 @@ internal enum class StatsEvent {
     NEMESIS_DEFEATED,
 }
 
-internal data class BadgeLevel(val badge: Badge, val level: Int)
+/**
+ * A level of [badge]. [previous] is the level the hat showed before it, none (0) for a new pin; a badge can pass
+ * several levels at once, as when a streak goes from bronze straight to gold.
+ */
+internal data class BadgeLevel(val badge: Badge, val level: Int, val previous: Int = level - 1)
 
 /** Everything this device remembers about Player 1's games. Earned badge levels never decrease. */
 internal data class PlayerStats(
@@ -248,11 +252,19 @@ private fun GameTally.finished(game: PlayedGame): GameTally {
 private fun Map<StatsEvent, Int>.counted(event: StatsEvent, isHappened: Boolean): Map<StatsEvent, Int> =
     if (isHappened) this + (event to (this[event] ?: 0) + 1) else this
 
-// Raises every badge to the level the statistics now reach and queues each raise for the ceremony.
+// Raises every badge to the level the statistics now reach and queues each raise for the ceremony. A raise over a
+// level still unseen replaces it; the hat then last showed what came before that one.
 private fun PlayerStats.withEarnedBadges(): PlayerStats {
     val raised =
         Badge.entries.mapNotNull { badge ->
-            badge.levelFor(this).takeIf { it > badges.getOrDefault(badge, 0) }?.let { BadgeLevel(badge, it) }
+            val earned = badges.getOrDefault(badge, 0)
+            badge
+                .levelFor(this)
+                .takeIf { it > earned }
+                ?.let { level ->
+                    val previous = unseen.firstOrNull { it.badge == badge }?.previous ?: earned
+                    BadgeLevel(badge = badge, level = level, previous = previous)
+                }
         }
     if (raised.isEmpty()) return this
     val raisedBadges = raised.map { it.badge }.toSet()

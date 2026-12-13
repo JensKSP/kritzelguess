@@ -12,6 +12,9 @@ import android.media.MediaPlayer
 import android.media.ToneGenerator
 import android.os.SystemClock
 import androidx.annotation.RawRes
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.AppRoute
 import de.koehlerspeyer.games.kritzelguess.game.GamePhase
@@ -43,6 +46,8 @@ internal class GameMusicController(
     private val appContext = context.applicationContext
     private val attributes = gameAudioAttributes()
     private val audio = appContext.getSystemService(AudioManager::class.java)
+    // Compose follows it, so a badge ceremony waits for the call to end. Some calls take no audio focus.
+    private var isInCall by mutableStateOf(audio.mode != AudioManager.MODE_NORMAL)
     private var isForeground = true
     private var isBound = false
     private var isClosed = false
@@ -54,8 +59,10 @@ internal class GameMusicController(
     private var loop: MediaPlayer? = null
     private var loopResource: Int? = null
     private var cue: MediaPlayer? = null
-    private var cueResource: Int? = null
+    // Compose follows it, so a badge ceremony can wait until the result cue has ended.
+    private var cueResource: Int? by mutableStateOf(null)
     private var isDefeatCue = false
+    private var isLoopHeld = false
     private var observedResult = ""
     private var watchedSession: Long? = null
     private var backgroundMarker: String? = null
@@ -93,6 +100,10 @@ internal class GameMusicController(
     internal val currentCueResource: Int?
         get() = cueResource
 
+    /** A call rings or runs, or another app has paused the game's sounds for a moment, as for an announcement. */
+    internal val isInterrupted: Boolean
+        get() = isInCall || focus.isPaused
+
     internal val cueStartCount: Long
         get() = cueStarts
 
@@ -112,7 +123,10 @@ internal class GameMusicController(
         if (change == FocusChange.RESUMED && isForeground && !isClosed) {
             // Music may have been muted during the interruption; then nothing needs the returned focus.
             val resource = desiredLoop
-            if (resource == null) releaseIdleFocus() else playLoop(resource)
+            when {
+                resource == null -> releaseIdleFocus()
+                !isLoopHeld -> playLoop(resource)
+            }
         } else {
             loopPosition?.let { resumeAt = it }
             stopAll(releaseFocus = false)
@@ -120,6 +134,7 @@ internal class GameMusicController(
     }
 
     private fun audioModeChanged(mode: Int) {
+        isInCall = mode != AudioManager.MODE_NORMAL
         // Game sounds hold no focus of their own, so a call that starts while they play stops them here.
         if (mode == AudioManager.MODE_NORMAL) return
         stopCue()
@@ -171,7 +186,7 @@ internal class GameMusicController(
         val sharedRound = request.sharedRound
         // A tick belongs to this device's running drawing; a result, a pause or leaving the round ends it at once.
         if (state.route != AppRoute.Game || state.phase != GamePhase.Drawing) ticks.stop()
-        val isPaused = state.isPaused || sharedRound?.isPaused == true
+        val isPaused = request.isHeldBack()
         // A replay on return carries the state from before leaving, so a pending result waits for a fresh update.
         val hasNewResult = takeNewResult(request = request, isDeferred = isPaused || isReplay)
         // The defeat screen keeps its cue while the abandoned match behind it is paused.
@@ -194,12 +209,37 @@ internal class GameMusicController(
             return
         }
         // A shared loop can coexist with a local cue; changing shared phase must not truncate that cue.
-        if (requestedLoop == null) {
+        followLoop(requestedLoop)
+    }
+
+    private fun followLoop(@RawRes resource: Int?) {
+        if (resource == null) {
             stopLoop()
             releaseIdleFocus()
+        } else if (isLoopHeld) {
+            holdCurrentLoop()
         } else {
-            playLoop(requestedLoop)
+            playLoop(resource)
         }
+    }
+
+    /**
+     * A badge ceremony holds the loop: it stops but keeps the game's audio focus, so interruptions still reach the
+     * game, and continues where it stopped once released. Where no loop plays, nothing asks for focus.
+     */
+    fun holdLoop(isHeld: Boolean) {
+        if (isHeld == isLoopHeld) return
+        isLoopHeld = isHeld
+        // An old screen's ceremony can end after a recreated screen's controller has taken over; it leaves that music.
+        if (isClosed || !isActiveOwner()) return
+        lastRequest?.let { request -> apply(request = request, isReplay = true) }
+    }
+
+    private fun isActiveOwner(): Boolean = synchronized(ownershipLock) { activeController === this }
+
+    private fun holdCurrentLoop() {
+        loopPosition?.let { resumeAt = it }
+        stopLoop()
     }
 
     // A cue plays only for a result that arrived while this controller watched its session in the foreground, and
@@ -443,26 +483,6 @@ private fun MediaPlayer.stopAndRelease() {
     runCatching { if (isPlaying) stop() }
     release()
 }
-
-private data class MusicRequest(
-    val state: GameState,
-    val isEnabled: Boolean,
-    val isLoopAllowed: Boolean,
-    val sharedRound: MultiplayerMatchState?,
-    val isDefeated: Boolean,
-)
-
-private val MultiplayerMatchState.roundKey: Pair<String, Int>?
-    get() = round?.let { matchId to it.number }
-
-private fun GameState.isResultOfRound(sharedRound: MultiplayerMatchState?): Boolean {
-    // A local game and an unknown shared round always match.
-    val number = sharedRound?.round?.number ?: return true
-    return number == currentRound
-}
-
-private val GameState.resultMarker: String
-    get() = "$sessionId:${roundResults.size}"
 
 private fun gameAudioAttributes(): AudioAttributes =
     AudioAttributes.Builder()

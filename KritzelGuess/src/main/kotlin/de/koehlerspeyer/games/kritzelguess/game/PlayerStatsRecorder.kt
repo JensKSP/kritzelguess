@@ -23,6 +23,13 @@ internal class PlayerStatsRecorder(private val store: PlayerStatsStore) {
         return after.unseen.filterNot { it in previouslyUnseen }
     }
 
+    /** Marks the levels a ceremony has shown as seen; looking at the profile page does not. */
+    fun markSeen(levels: Collection<BadgeLevel>) {
+        val before = store.load()
+        val after = before.seen(levels)
+        if (after != before) store.save(after)
+    }
+
     /** Makes sure the game with [key] never counts, even when it continues after the app restarts. */
     fun exclude(key: String) {
         val before = store.load()

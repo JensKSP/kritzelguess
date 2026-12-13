@@ -1,0 +1,24 @@
+{
+ "source": "../masters/g_descending_1.wav (ACE-Step take g_descending_1, seed 261213041)",
+ "format": "MP3, 48 kHz, stereo, 192 kbps, like res/raw/round_success.mp3",
+ "badge_ceremony.mp3": {
+  "length_s": 11.75,
+  "bpm": 120,
+  "points": [
+   {"at_s": 0.0, "music": "snare drum roll, with a breath from 3.6 s", "ceremony": "screen dims, pencil sketches the badge outline"},
+   {"at_s": 4.03, "music": "first band hit with cymbal", "ceremony": "badge fills with its colour, crayon-shaving confetti, haptic tap"},
+   {"at_s": 5.035, "music": "descending trumpet melody on the beats (5.035, 5.535, 6.035) and its jump up (7.055)", "ceremony": "badge name and reason appear"},
+   {"at_s": 7.3, "music": "rest until the answering phrase at 9.035 s"},
+   {"at_s": 10.035, "music": "answering phrase, third note", "ceremony": "badge lifts off toward the hat"},
+   {"at_s": 11.045, "music": "final note, sounds until about 11.37 s", "ceremony": "pin lands on the hat, the count ticks up"}
+  ],
+  "chosen": "2026-12-13: ceremony cue for the first new badge"
+ },
+ "badge_hit.mp3": {
+  "length_s": 2.75,
+  "cut_at_s": 9.0,
+  "music": "the answering phrase: notes at 0.035, 0.53, 1.035 and the final note at 2.045 s",
+  "ceremony": "colour on the first note, lift-off on 1.035 s, landing on the final note",
+  "chosen": "2026-12-13: short cue for each further badge and for level-ups"
+ }
+}

@@ -38,8 +38,17 @@ import de.koehlerspeyer.games.kritzelguess.game.AppRoute
 import de.koehlerspeyer.games.kritzelguess.game.GameState
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
 
+/** The app. Its dialogs hold back its own badge ceremonies, not those of another activity's composition. */
 @Composable
 internal fun KritzelGuessApp(gameViewModel: GameViewModel) {
+    val openDialogs = remember { OpenDialogs() }
+    CompositionLocalProvider(LocalOpenDialogs provides openDialogs) { AppContent(gameViewModel) }
+}
+
+// The root wires the screens, dialogs and effects together; each of them lives in its own function.
+@Suppress("LongMethod")
+@Composable
+private fun AppContent(gameViewModel: GameViewModel) {
     val state by gameViewModel.state.collectAsStateWithLifecycle()
     val profile = rememberProfileState()
     val fallbackName = stringResource(R.string.player_number, 1)
@@ -50,6 +59,7 @@ internal fun KritzelGuessApp(gameViewModel: GameViewModel) {
     val multiplayerEntry = rememberMultiplayerEntry(profile.isConfirmed)
     val isShowMultiplayer = multiplayerEntry.isVisible
     val nav = rememberNavController()
+    val ceremony = rememberBadgeCeremonyState()
     val audio =
         rememberGameMusicEffect(
             gameViewModel = gameViewModel,
@@ -102,7 +112,24 @@ internal fun KritzelGuessApp(gameViewModel: GameViewModel) {
     HighScoresOverlay(scores = scores, state = state, isShown = isShowHighScores, isWide = isWideDialogs) {
         isShowHighScores = false
     }
+    BadgeCeremonyHost(
+        state = ceremony,
+        stage =
+            ceremonyStage(
+                gameViewModel = gameViewModel,
+                state = state,
+                isNearby = isShowMultiplayer,
+                isProfileSetup = isProfileSetup,
+            ),
+        audio = audio,
+        isCovered = isResultsCovered(isHighScores = isShowHighScores, isConfirm = isConfirm, localPlay = localPlay),
+        stats = preferences.stats,
+    )
 }
+
+// The dialogs over the results count from the moment they are asked for, before their windows take the focus.
+private fun isResultsCovered(isHighScores: Boolean, isConfirm: Boolean, localPlay: LocalPlay): Boolean =
+    isHighScores || isConfirm || localPlay.isGuestSetup
 
 @Composable
 private fun MultiplayerContent(
