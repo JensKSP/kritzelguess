@@ -6,18 +6,13 @@
 package de.koehlerspeyer.games.kritzelguess.ui
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.AbsoluteAlignment
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -26,8 +21,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.Badge
 import de.koehlerspeyer.games.kritzelguess.game.BadgeStanding
@@ -39,49 +32,31 @@ import kotlin.math.abs
  * from the middle outwards; later ones fill the crown row by row, so the hat looks dressed from the first badge on.
  */
 @Composable
-internal fun ProfileHat(
-    standings: List<BadgeStanding>,
-    modifier: Modifier = Modifier,
-    isEmptyNoteShown: Boolean = true,
-    hatTag: String = "profile_hat",
-) {
+internal fun ProfileHat(standings: List<BadgeStanding>, modifier: Modifier = Modifier, hatTag: String = "profile_hat") {
     val earned = standings.filter { it.isEarned }
     val description = stringResource(R.string.profile_hat_description, earned.size, standings.size)
-    Column(
-        modifier,
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+    BoxWithConstraints(
+        modifier
+            .fillMaxWidth()
+            .aspectRatio(HAT_WIDTH / HAT_HEIGHT)
+            .testTag(hatTag)
+            // One description for the whole hat; the pins only carry test tags.
+            .semantics(mergeDescendants = true) { contentDescription = description },
     ) {
-        BoxWithConstraints(
-            Modifier.fillMaxWidth()
-                .aspectRatio(HAT_WIDTH / HAT_HEIGHT)
-                .testTag(hatTag)
-                // One description for the whole hat; the pins only carry test tags.
-                .semantics(mergeDescendants = true) { contentDescription = description },
-        ) {
-            Canvas(Modifier.fillMaxSize()) {
-                scale(scale = size.width / HAT_WIDTH, pivot = Offset.Zero) { HAT.forEach { drawLayer(it) } }
-            }
-            val unit = maxWidth / HAT_WIDTH
-            val pin = unit * PIN_UNITS
-            earned.zip(PIN_SLOTS).forEach { (standing, slot) ->
-                BadgePin(
-                    standing = standing,
-                    size = pin,
-                    modifier =
-                        // The artwork is the same in both layout directions, so its pin slots are too.
-                        Modifier.align(AbsoluteAlignment.TopLeft)
-                            .absoluteOffset(x = unit * slot.x - pin / 2, y = unit * slot.y - pin / 2)
-                            .testTag("hat_pin_${standing.badge.name.lowercase()}"),
-                )
-            }
+        Canvas(Modifier.fillMaxSize()) {
+            scale(scale = size.width / HAT_WIDTH, pivot = Offset.Zero) { HAT.forEach { drawLayer(it) } }
         }
-        if (earned.isEmpty() && isEmptyNoteShown) {
-            Text(
-                text = stringResource(R.string.profile_hat_empty),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
+        val unit = maxWidth / HAT_WIDTH
+        val pin = unit * PIN_UNITS
+        earned.zip(PIN_SLOTS).forEach { (standing, slot) ->
+            BadgePin(
+                standing = standing,
+                size = pin,
+                modifier =
+                    // The artwork is the same in both layout directions, so its pin slots are too.
+                    Modifier.align(AbsoluteAlignment.TopLeft)
+                        .absoluteOffset(x = unit * slot.x - pin / 2, y = unit * slot.y - pin / 2)
+                        .testTag("hat_pin_${standing.badge.name.lowercase()}"),
             )
         }
     }
