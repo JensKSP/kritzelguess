@@ -62,12 +62,12 @@ import org.junit.Rule
 import org.junit.Test
 
 /**
- * Every tab of the profile page in every language on a small phone, the Galaxy S25 with normal and 200 % text, a tablet
- * in both orientations and just above the wide breakpoint with normal and 200 % text, with a full and an empty history:
- * on the S25 and the tablets at normal text no tab scrolls, every pin, statistic and the times table stay inside the
- * page, keep their text inside and never break a word across lines, and the wide layout puts the hat beside the badges.
- * An active filter keeps its summary whole, a tiny window keeps every tab and tab name whole and in reach, and
- * switching layouts keeps the chosen tab and its scroll position.
+ * Every tab of the profile page in every language on a small phone and the Galaxy S25, each with normal and 200 % text,
+ * a tablet in both orientations and just above the wide breakpoint with normal and 200 % text, with a full and an empty
+ * history: on the S25 and the tablets at normal text no tab scrolls, every pin, statistic and the times table stay
+ * inside the page, keep their text inside and never break a word across lines, and the wide layout puts the hat beside
+ * the badges. An active filter keeps its summary whole, a tiny window keeps every tab and tab name whole and in reach,
+ * and switching layouts keeps the chosen tab and its scroll position.
  */
 @OptIn(ExperimentalTestApi::class)
 class ProfileLayoutTest {
@@ -458,6 +458,7 @@ private data class ProfileCase(val locale: String, val size: PageSize, val stats
 // bars.
 internal enum class PageSize(val viewport: DpSize, val fontScale: Float = 1f, val isFitting: Boolean = true) {
     SMALL_PHONE(DpSize(width = 320.dp, height = 640.dp), isFitting = false),
+    SMALL_PHONE_LARGE_TEXT(DpSize(width = 320.dp, height = 640.dp), fontScale = 2f, isFitting = false),
     GALAXY_S25(DpSize(width = 360.dp, height = 697.dp)),
     S25_LARGE_TEXT(DpSize(width = 360.dp, height = 697.dp), fontScale = 2f, isFitting = false),
     TABLET_PORTRAIT(DpSize(width = 800.dp, height = 1232.dp)),

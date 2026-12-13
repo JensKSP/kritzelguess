@@ -110,6 +110,56 @@ class StatisticsRowsTest {
         assertTrue(problems.joinToString(separator = "\n", prefix = "\n"), problems.isEmpty())
     }
 
+    // Six-digit counts with larger text on a Galaxy S25: each statistic's width comes from its number as drawn, so a
+    // label beside or under a number this wide keeps every word whole and no statistic leaves the page.
+    @Test
+    fun sixDigitCountsKeepTheirWords() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val locales = context.resources.getStringArray(R.array.supported_language_tags).toList()
+        var locale by mutableStateOf(locales.first())
+        var fontScale by mutableFloatStateOf(FONT_SCALES.first())
+        compose.setContent {
+            DeviceConfigurationOverride(
+                DeviceConfigurationOverride.ForcedSize(GALAXY_S25) then
+                    DeviceConfigurationOverride.FontScale(fontScale) then
+                    DeviceConfigurationOverride.Locales(LocaleList(locale)),
+            ) {
+                KritzelGuessTheme {
+                    Box(Modifier.padding(horizontal = PAGE_PADDING)) {
+                        StatisticsPanel(
+                            stats = SIX_DIGITS,
+                            summaries = remember { FilterSummaries(SIX_DIGITS) },
+                            filter = StatsFilter(),
+                            onFilter = {},
+                            modifier = Modifier.testTag("panel"),
+                        )
+                    }
+                }
+            }
+        }
+        val problems =
+            FONT_SCALES.flatMap { scale -> locales.map { scale to it } }
+                .flatMap { (scale, tag) ->
+                    compose.runOnIdle {
+                        fontScale = scale
+                        locale = tag
+                    }
+                    val panel = node("panel")
+                    val right = panel.positionInRoot.x + panel.size.width + 1
+                    val outside =
+                        compose
+                            .onAllNodes(
+                                SemanticsMatcher("a statistic") { it.tag().startsWith("stat_") },
+                                useUnmergedTree = true,
+                            )
+                            .fetchSemanticsNodes()
+                            .filter { it.positionInRoot.x + it.size.width > right }
+                            .map { "[$tag $scale] ${it.tag()} leaves the page" }
+                    outside + compose.brokenWords(Locale.forLanguageTag(tag)).map { "[$tag $scale] $it breaks a word" }
+                }
+        assertTrue(problems.joinToString(separator = "\n", prefix = "\n"), problems.isEmpty())
+    }
+
     // A long history narrowed to one game and difficulty, with wide five-digit counts: the filters' summary wraps
     // under their chip and many labels wrap, yet the statistics fit a Galaxy S25 without scrolling, with no word
     // broken, in every language and at the screen densities such a phone may have, which round text differently.
@@ -168,6 +218,8 @@ class StatisticsRowsTest {
 
     private fun node(tag: String): SemanticsNode = compose.onNodeWithTag(tag).fetchSemanticsNode()
 
+    private fun SemanticsNode.tag(): String = config.getOrElse(SemanticsProperties.TestTag) { "" }
+
     private companion object {
         val GALAXY_S25 = DpSize(width = 360.dp, height = 697.dp)
         val PAGE_PADDING = 20.dp
@@ -175,6 +227,47 @@ class StatisticsRowsTest {
         // Pixels per dp: the Galaxy S25's own, 1,080 pixels for 360 dp, and those of 420, 380 and 320 dpi.
         val DENSITIES = listOf(3f, 2.625f, 2.375f, 2f)
         val SOLO_STREAKS = StatsFilter(mode = ModeFilter.SOLO, format = GameFormat.ALL_YOU_CAN_DRAW)
+
+        // Larger text as Android's settings offer it, up to 200 %.
+        val FONT_SCALES = listOf(1.3f, 1.5f, 2f)
+
+        // Hundreds of thousands of rounds and games: the counts, the best streak and its average have six digits.
+        val SIX_DIGITS =
+            PlayerStats(
+                rounds =
+                    mapOf(
+                        RoundKey(PlayMode.SOLO, GameFormat.POINTS_CHALLENGE, DrawingDifficulty.MEDIUM) to
+                            RoundTally(
+                                rounds = 944_444,
+                                recognized = 444_444,
+                                timedOut = 244_444,
+                                skipped = 144_444,
+                                writingDetected = 104_444,
+                                leftEarly = 100_000,
+                                recognitionTotalMs = 444_444L * 9_000,
+                                fastestMs = 1_200,
+                                slowestMs = 59_000,
+                            ),
+                    ),
+                games =
+                    mapOf(
+                        GameKey(PlayMode.SOLO, GameFormat.POINTS_CHALLENGE, GameMode.MEDIUM) to
+                            GameTally(
+                                finished = 444_444,
+                                endedEarly = 144_444,
+                                perfect = 244_444,
+                                scoreTotal = 4_444L * 444_444,
+                                bestScore = 444_444,
+                            ),
+                        GameKey(PlayMode.SOLO, GameFormat.ALL_YOU_CAN_DRAW, GameMode.MEDIUM) to
+                            GameTally(
+                                finished = 4_444,
+                                recognized = 444_444,
+                                bestStreak = 444_444,
+                                streakTotal = 444_444 * 4_444,
+                            ),
+                    ),
+            )
 
         private val challenge =
             GameTally(
