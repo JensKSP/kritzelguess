@@ -6,17 +6,22 @@
 package de.koehlerspeyer.games.kritzelguess.ui
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.unit.dp
 import de.koehlerspeyer.games.kritzelguess.ui.theme.KritzelGuessTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -46,5 +51,36 @@ class DialogLayoutFocusTest {
         compose.runOnIdle { isShort = false }
         compose.onNodeWithTag("name").assertIsFocused()
         compose.runOnIdle { assertEquals("Mia", name) }
+    }
+
+    // A reader scrolled down a badge's long details keeps their place when the window turns short and back, though the
+    // layouts differ: one scrolls the heading with the body above pinned buttons, the other scrolls everything.
+    @Test
+    fun switchesKeepTheReadersPlace() {
+        var isShort by mutableStateOf(false)
+        compose.setContent {
+            KritzelGuessTheme {
+                Column(Modifier.height(300.dp)) {
+                    DialogLayout(
+                        isShort = isShort,
+                        title = "Badge",
+                        parts = DialogParts(isHeadingScrolling = true),
+                        icon = null,
+                    ) {
+                        repeat(LINES) { Text("Line $it", Modifier.testTag("line_$it")) }
+                    }
+                }
+            }
+        }
+        compose.onNodeWithTag(READ).performScrollTo().assertIsDisplayed()
+        compose.runOnIdle { isShort = true }
+        compose.onNodeWithTag(READ).assertIsDisplayed()
+        compose.runOnIdle { isShort = false }
+        compose.onNodeWithTag(READ).assertIsDisplayed()
+    }
+
+    private companion object {
+        const val LINES = 30
+        const val READ = "line_20"
     }
 }

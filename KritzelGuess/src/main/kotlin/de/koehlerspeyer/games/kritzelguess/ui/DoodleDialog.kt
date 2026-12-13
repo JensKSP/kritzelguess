@@ -5,6 +5,7 @@
  */
 package de.koehlerspeyer.games.kritzelguess.ui
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -119,7 +120,8 @@ internal fun DoodleDialog(
  * Lays out the card for the window height. Usually the icon and title sit on top, the body scrolls between them and the
  * buttons stay pinned. On a short window the icon goes and title, body and buttons scroll together. Both layouts are
  * one tree in which only the modifiers change, so a text field keeps its focus and keyboard when the keyboard itself
- * makes the window short.
+ * makes the window short. The scroll positions outlast a switch between layouts, so the reader keeps their place; the
+ * short layout and the one that scrolls the heading with the body share theirs, as both scroll the title and body.
  */
 @Composable
 internal fun ColumnScope.DialogLayout(
@@ -129,12 +131,12 @@ internal fun ColumnScope.DialogLayout(
     icon: (@Composable () -> Unit)?,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    if (parts.isHeadingScrolling && !isShort) {
-        ScrollingHeadingLayout(title = title, parts = parts, icon = icon, content = content)
-        return
-    }
     val cardScroll = rememberScrollState()
     val bodyScroll = rememberScrollState()
+    if (parts.isHeadingScrolling && !isShort) {
+        ScrollingHeadingLayout(title = title, parts = parts, icon = icon, scroll = cardScroll, content = content)
+        return
+    }
     val bodyModifier =
         when {
             isShort -> Modifier
@@ -158,11 +160,12 @@ private fun ColumnScope.ScrollingHeadingLayout(
     title: String,
     parts: DialogParts,
     icon: (@Composable () -> Unit)?,
+    scroll: ScrollState,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(Modifier.weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(
-            Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+            Modifier.weight(1f, fill = false).verticalScroll(scroll),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             icon?.let { Box(Modifier.align(Alignment.CenterHorizontally)) { it() } }
