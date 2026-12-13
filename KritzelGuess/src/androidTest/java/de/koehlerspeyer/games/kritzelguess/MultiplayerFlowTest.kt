@@ -6,6 +6,7 @@
 package de.koehlerspeyer.games.kritzelguess
 
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertContentDescriptionEquals
@@ -118,8 +119,9 @@ class MultiplayerFlowTest {
             compose.onNodeWithTag("player_name_${index + 1}").performScrollTo().assertTextContains(name)
         }
         compose.onNodeWithTag("confirm_players").performClick()
+        compose.onNodeWithTag("confirm_players").assertDoesNotExist()
         repeat(12) { turn ->
-            compose.waitUntil(10_000) { viewModel().state.value.isRoundStartEnabled }
+            awaitRoundStart(turn)
             val name = names[turn % 4]
             compose.onNodeWithTag("player_handoff").assertTextEquals("Pass the device to $name")
             compose.onNodeWithTag("target").assertContentDescriptionEquals("Hidden until Start")
@@ -148,6 +150,20 @@ class MultiplayerFlowTest {
         compose.onNodeWithTag("confirm_players").performClick()
         compose.runOnIdle { assertEquals(listOf("Ada"), viewModel().state.value.players) }
         assertEquals(guests, PlayerRepository(compose.activity).load().guests)
+    }
+
+    // Start needs the game route, the waiting phase and a running clock. A timeout names the turn and what was missing.
+    private fun awaitRoundStart(turn: Int) {
+        try {
+            compose.waitUntil(10_000) { viewModel().state.value.isRoundStartEnabled }
+        } catch (timeout: ComposeTimeoutException) {
+            val state = viewModel().state.value
+            throw AssertionError(
+                "Turn $turn cannot start: route=${state.route} phase=${state.phase} paused=${state.isPaused} " +
+                    "held=${state.isResumeHeld} loading=${state.isLoading} error=${state.error.orEmpty()}",
+                timeout,
+            )
+        }
     }
 
     @Test
