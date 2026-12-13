@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -200,7 +201,9 @@ private fun rememberKeptScroll(): ScrollState {
     return scroll
 }
 
-// The way back, Player 1's symbol and name with the badge count, and the edit action in one row.
+// The way back, Player 1's symbol and name with the badge count, and the edit action in one row. Where the badge count
+// does not fit beside the symbol on one line, as in a narrow window with very large text, the name and count take a
+// row of their own under the others, so the name still shows.
 @Composable
 private fun ProfileTopBar(
     profile: PlayerProfile,
@@ -209,16 +212,13 @@ private fun ProfileTopBar(
     onEdit: () -> Unit,
 ) {
     val name = profile.displayName()
-    Row(
-        Modifier.fillMaxWidth().padding(start = 4.dp, top = 6.dp, end = 4.dp, bottom = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        IconButton(onClick = onBack, modifier = Modifier.testTag("page_back")) {
-            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back))
-        }
-        SymbolAvatar(name = name, seat = 0, symbol = profile.symbol, status = null, size = 44.dp)
-        Column(Modifier.weight(1f)) {
+    val count = stringResource(R.string.profile_badge_count, standings.count { it.isEarned }, standings.size)
+    val countStyle = MaterialTheme.typography.bodySmall
+    val measurer = rememberTextMeasurer()
+    val countLine =
+        remember(count, countStyle, measurer) { measurer.measure(count, countStyle, softWrap = false).size.width }
+    val identity: @Composable (Modifier) -> Unit = { modifier ->
+        Column(modifier) {
             Text(
                 text = name,
                 modifier = Modifier.semantics { heading() }.testTag("profile_page_name"),
@@ -227,17 +227,39 @@ private fun ProfileTopBar(
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = stringResource(R.string.profile_badge_count, standings.count { it.isEarned }, standings.size),
+                text = count,
                 modifier = Modifier.testTag("profile_badge_count"),
-                style = MaterialTheme.typography.bodySmall,
+                style = countStyle,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        IconButton(onClick = onEdit, modifier = Modifier.testTag("profile_edit")) {
-            Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.profile_edit))
+    }
+    BoxWithConstraints(Modifier.fillMaxWidth().padding(start = 4.dp, top = 6.dp, end = 4.dp, bottom = 4.dp)) {
+        val room = maxWidth - BAR_BUTTON_SIZE * 2 - BAR_AVATAR_SIZE - BAR_SPACING * 3
+        val isCompact = with(LocalDensity.current) { countLine.toDp() } > room
+        Column {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(BAR_SPACING),
+            ) {
+                IconButton(onClick = onBack, modifier = Modifier.testTag("page_back")) {
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back))
+                }
+                SymbolAvatar(name = name, seat = 0, symbol = profile.symbol, status = null, size = BAR_AVATAR_SIZE)
+                if (isCompact) Spacer(Modifier.weight(1f)) else identity(Modifier.weight(1f))
+                IconButton(onClick = onEdit, modifier = Modifier.testTag("profile_edit")) {
+                    Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.profile_edit))
+                }
+            }
+            if (isCompact) identity(Modifier.padding(horizontal = BAR_SPACING))
         }
     }
 }
+
+// An icon button's touch target, Player 1's symbol and the room between them in the bar.
+private val BAR_BUTTON_SIZE = 48.dp
+private val BAR_AVATAR_SIZE = 44.dp
+private val BAR_SPACING = 8.dp
 
 @Composable
 private fun ProfileTabs(selected: ProfileTab, onSelect: (ProfileTab) -> Unit) {

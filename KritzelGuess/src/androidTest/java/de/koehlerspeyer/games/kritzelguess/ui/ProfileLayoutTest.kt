@@ -230,17 +230,19 @@ class ProfileLayoutTest {
     }
 
     // A tiny split-screen window with 200 % text: the bar and tabs fill most of it, so the whole page scrolls and the
-    // content of every tab can still be brought into view. Japanese tab names, wrapping between any two characters,
-    // would need more lines than a tab shows, so the tabs scroll sideways and keep them whole. A scrolling tab is no
-    // wider than the window, so a long name such as the Filipino one for statistics shrinks or wraps to show whole.
+    // content of every tab can still be brought into view, starting from a tab other than the one the page opens on.
+    // Japanese tab names, wrapping between any two characters, would need more lines than a tab shows, so the tabs
+    // scroll sideways and keep them whole. A scrolling tab is no wider than the window, so a long name such as the
+    // Filipino one for statistics shrinks or wraps to show whole. The bar gives Player 1's name and badge count a row
+    // of their own, so the name shows whole and the count breaks no word.
     @Test
     fun tabsStayReachableInTinyWindows() {
         showCases()
         val content =
             mapOf(
-                ProfileTab.BADGES to "badge_regular",
-                ProfileTab.DRAWINGS to "drawings_button",
                 ProfileTab.STATISTICS to "stats_times",
+                ProfileTab.DRAWINGS to "drawings_button",
+                ProfileTab.BADGES to "badge_regular",
             )
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val locales = context.resources.getStringArray(R.array.supported_language_tags)
@@ -264,16 +266,29 @@ class ProfileLayoutTest {
                             "[$locale] text spills out of ${tab.tag}".takeIf { isSpilled },
                         ) + names.map { "[$locale] the tab name $it is cut" }
                     }
+            val header =
+                listOf("profile_page_name", "profile_badge_count").flatMap { tag ->
+                    compose
+                        .onNodeWithTag(tag, useUnmergedTree = true)
+                        .fetchSemanticsNode()
+                        .textLayouts()
+                        .filter { text ->
+                            text.isCut() ||
+                                text.breaksInsideWord() ||
+                                (0 until text.lineCount).any(text::isLineEllipsized)
+                        }
+                        .map { "[$locale] the bar cuts ${it.text}" }
+                }
             val unreachable = content.filterNot { (tab, tag) ->
-                compose.openProfileTab(tab.name.lowercase())
                 // The page first, then the tab: a scroll to a node moves only the innermost list around it.
                 runCatching {
+                    compose.openProfileTab(tab.name.lowercase())
                     compose.onNodeWithTag("profile_content").performScrollTo()
                     compose.onNodeWithTag(tag).performScrollTo().assertIsDisplayed()
                 }
                     .isSuccess
             }
-            cut + unreachable.map { (tab, tag) -> "[$locale] $tag on ${tab.name.lowercase()} is out of reach" }
+            cut + header + unreachable.map { (tab, tag) -> "[$locale] $tag on ${tab.name.lowercase()} is out of reach" }
         }
         assertTrue(problems.joinToString(separator = "\n", prefix = "\n"), problems.isEmpty())
     }

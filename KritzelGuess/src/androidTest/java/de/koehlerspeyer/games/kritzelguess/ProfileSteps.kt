@@ -6,7 +6,9 @@
 package de.koehlerspeyer.games.kritzelguess
 
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isEnabled
@@ -56,12 +58,15 @@ private const val PROFILE_READY_MS = 120_000L
 
 /**
  * Opens a tab of the profile page. Very large text moves the tabs into a row that scrolls sideways, and in a tiny
- * window the whole page scrolls, so the tab may first need to come into view.
+ * window the whole page scrolls, so the tab may first need to come into view. A scroll to a node moves only the
+ * innermost list around it, so a row that scrolls sideways within the scrolling page comes into view first.
  */
 internal fun ComposeTestRule.openProfileTab(name: String) {
     val tag = "profile_tab_$name"
+    val row = hasScrollAction() and hasAnyDescendant(hasTestTag(tag)) and hasAnyAncestor(hasScrollAction())
+    if (onAllNodes(row).fetchSemanticsNodes().isNotEmpty()) onNode(row).performScrollTo()
     val isScrolling =
         onAllNodes(hasTestTag(tag) and hasAnyAncestor(hasScrollAction())).fetchSemanticsNodes().isNotEmpty()
     if (isScrolling) onNodeWithTag(tag).performScrollTo()
-    onNodeWithTag(tag).performClick()
+    onNodeWithTag(tag).performClick().assertIsSelected()
 }
