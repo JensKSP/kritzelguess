@@ -103,6 +103,14 @@ class ResultCueTest {
                 assertNull(music.currentLoopResource)
                 assertEquals(R.raw.round_success, music.currentCueResource)
                 assertEquals(1L, music.cueStartCount)
+                // The finished match holds the local clock; the last result's cue still plays out.
+                music.update(
+                    state = recognized.copy(isPaused = true),
+                    enabled = true,
+                    sharedRound = shared.copy(phase = MultiplayerMatchPhase.COMPLETE),
+                )
+                assertEquals(R.raw.round_success, music.currentCueResource)
+                assertEquals(1L, music.cueStartCount)
             }
         }
     }

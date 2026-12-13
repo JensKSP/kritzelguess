@@ -57,7 +57,7 @@ internal fun KritzelGuessApp(gameViewModel: GameViewModel) {
         rememberGameMusicEffect(
             gameViewModel = gameViewModel,
             state = state,
-            isMusicEnabled = ceremony.allowsLoops(preferences.isMusicEnabled),
+            isMusicEnabled = preferences.isMusicEnabled,
             isMultiplayerVisible = isShowMultiplayer,
         )
     GameLifecycleEffect(gameViewModel)
@@ -114,11 +114,15 @@ internal fun KritzelGuessApp(gameViewModel: GameViewModel) {
                 isNearby = isShowMultiplayer,
                 isProfileSetup = isProfileSetup,
             ),
-        isAudioBusy = audio.isAudioBusy(),
-        isCovered = isShowHighScores,
+        audio = audio,
+        isCovered = isResultsCovered(isHighScores = isShowHighScores, isConfirm = isConfirm, localPlay = localPlay),
         stats = preferences.stats,
     )
 }
+
+// The dialogs over the results count from the moment they are asked for, before their windows take the focus.
+private fun isResultsCovered(isHighScores: Boolean, isConfirm: Boolean, localPlay: LocalPlay): Boolean =
+    isHighScores || isConfirm || localPlay.isGuestSetup
 
 @Composable
 private fun MultiplayerContent(

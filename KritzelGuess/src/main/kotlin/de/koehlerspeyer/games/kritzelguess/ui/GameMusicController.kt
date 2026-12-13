@@ -59,6 +59,7 @@ internal class GameMusicController(
     // Compose follows it, so a badge ceremony can wait until the result cue has ended.
     private var cueResource: Int? by mutableStateOf(null)
     private var isDefeatCue = false
+    private var isLoopHeld = false
     private var observedResult = ""
     private var watchedSession: Long? = null
     private var backgroundMarker: String? = null
@@ -106,7 +107,10 @@ internal class GameMusicController(
         if (change == FocusChange.RESUMED && isForeground && !isClosed) {
             // Music may have been muted during the interruption; then nothing needs the returned focus.
             val resource = desiredLoop
-            if (resource == null) releaseIdleFocus() else playLoop(resource)
+            when {
+                resource == null -> releaseIdleFocus()
+                !isLoopHeld -> playLoop(resource)
+            }
         } else {
             loopPosition?.let { resumeAt = it }
             stopAll(releaseFocus = false)
@@ -156,7 +160,7 @@ internal class GameMusicController(
         claimExclusiveOwnership()
         val state = request.state
         val sharedRound = request.sharedRound
-        val isPaused = state.isPaused || sharedRound?.isPaused == true
+        val isPaused = request.isHeldBack()
         // A replay on return carries the state from before leaving, so a pending result waits for a fresh update.
         val hasNewResult = takeNewResult(request = request, isDeferred = isPaused || isReplay)
         // The defeat screen keeps its cue while the abandoned match behind it is paused.
@@ -179,12 +183,33 @@ internal class GameMusicController(
             return
         }
         // A shared loop can coexist with a local cue; changing shared phase must not truncate that cue.
-        if (requestedLoop == null) {
+        followLoop(requestedLoop)
+    }
+
+    private fun followLoop(@RawRes resource: Int?) {
+        if (resource == null) {
             stopLoop()
             releaseIdleFocus()
+        } else if (isLoopHeld) {
+            holdCurrentLoop()
         } else {
-            playLoop(requestedLoop)
+            playLoop(resource)
         }
+    }
+
+    /**
+     * A badge ceremony holds the loop: it stops but keeps the game's audio focus, so interruptions still reach the
+     * game, and continues where it stopped once released. Where no loop plays, nothing asks for focus.
+     */
+    fun holdLoop(isHeld: Boolean) {
+        if (isHeld == isLoopHeld) return
+        isLoopHeld = isHeld
+        lastRequest?.let { request -> apply(request = request, isReplay = true) }
+    }
+
+    private fun holdCurrentLoop() {
+        loopPosition?.let { resumeAt = it }
+        stopLoop()
     }
 
     // A cue plays only for a result that arrived while this controller watched its session in the foreground, and
@@ -392,6 +417,12 @@ internal class GameMusicController(
         private val ownershipLock = Any()
         private var activeController: GameMusicController? = null
     }
+}
+
+// A finished match holds the local clock, but that is no interruption: the last result's cue plays out.
+private fun MusicRequest.isHeldBack(): Boolean {
+    val isMatchOver = sharedRound?.phase == MultiplayerMatchPhase.COMPLETE
+    return state.isPaused && !isMatchOver || sharedRound?.isPaused == true
 }
 
 private fun MediaPlayer.stopAndRelease() {

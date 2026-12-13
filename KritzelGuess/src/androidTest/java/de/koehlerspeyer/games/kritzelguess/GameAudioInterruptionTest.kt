@@ -100,6 +100,36 @@ class GameAudioInterruptionTest {
     }
 
     @Test
+    fun ceremonyHoldKeepsFocus() {
+        compose.runOnIdle {
+            val focus = TestFocus().apply { isGranted = true }
+            var change: (FocusChange) -> Unit = {}
+            GameMusicController(compose.activity) { callback ->
+                    change = callback
+                    focus
+                }
+                .use { music ->
+                    val menu = GameState(isPaused = false)
+                    music.update(menu, enabled = true)
+                    val abandoned = focus.abandoned
+                    music.holdLoop(true)
+                    // The loop stops, but the game keeps its focus, so an interruption still reaches it.
+                    assertNull(music.currentLoopResource)
+                    assertEquals(abandoned, focus.abandoned)
+                    focus.isPaused = true
+                    change(FocusChange.PAUSED)
+                    assertTrue(music.isInterrupted)
+                    focus.isPaused = false
+                    change(FocusChange.RESUMED)
+                    assertNull(music.currentLoopResource)
+                    music.holdLoop(false)
+                    assertEquals(R.raw.menu_music, music.currentLoopResource)
+                    assertEquals(abandoned, focus.abandoned)
+                }
+        }
+    }
+
+    @Test
     fun mutedPauseReleasesFocus() {
         compose.runOnIdle {
             val focus = TestFocus().apply { isGranted = true }

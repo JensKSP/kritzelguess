@@ -42,17 +42,11 @@ internal object BadgeCeremonies {
     var isEnabled by mutableStateOf(true)
 }
 
-/** The ceremony on screen, if any. While one runs the loops are silent, so its cue plays alone. */
+/** The ceremony on screen, if any. */
 @Stable
 internal class BadgeCeremonyState {
     var current by mutableStateOf<BadgeCeremony?>(null)
         internal set
-
-    val isRunning: Boolean
-        get() = current != null
-
-    /** The Music switch as the loops hear it: a ceremony pauses them, and they continue where they stopped. */
-    fun allowsLoops(isMusicEnabled: Boolean): Boolean = isMusicEnabled && !isRunning
 }
 
 @Composable internal fun rememberBadgeCeremonyState(): BadgeCeremonyState = remember { BadgeCeremonyState() }
@@ -82,10 +76,11 @@ internal fun ceremonyStage(
 internal fun BadgeCeremonyHost(
     state: BadgeCeremonyState,
     stage: CeremonyStage,
-    isAudioBusy: Boolean,
+    audio: GameAudioActions,
     isCovered: Boolean,
     stats: PlayerStats,
 ) {
+    val isAudioBusy = audio.isAudioBusy()
     val context = LocalContext.current
     val recorder = remember(context) { PlayerStatsRecorder(PlayerStatsRepository(context)) }
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -114,6 +109,12 @@ internal fun BadgeCeremonyHost(
     }
     // An interrupted ceremony leaves at once, before its last frame can mark its levels as seen.
     val current = state.current?.takeUnless { isEndDue } ?: return
+    // While it runs the loop is silent, so its cue plays alone; the loop then continues where it stopped.
+    val currentAudio by rememberUpdatedState(audio)
+    DisposableEffect(Unit) {
+        currentAudio.holdLoop(true)
+        onDispose { currentAudio.holdLoop(false) }
+    }
     // rememberCeremonySound closes the players when the ceremony leaves.
     @Suppress("MissingUseCall") val sound = rememberCeremonySound(state, current)
     BadgeCeremonyDialog(
