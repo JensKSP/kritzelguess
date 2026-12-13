@@ -23,10 +23,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -73,6 +79,9 @@ internal data class DialogParts(
 
 private val DialogWidth = 420.dp
 private val ShortDialogHeight = 360.dp
+
+// The room between the icon, title, body and buttons.
+private val SECTION_GAP = 12.dp
 private val PaintedWindowMinHeight = 560.dp
 
 /**
@@ -131,10 +140,18 @@ internal fun ColumnScope.DialogLayout(
     icon: (@Composable () -> Unit)?,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val cardScroll = rememberKeptScroll()
+    // The icon's height where a layout scrolls it above the title, so the reader's place is kept by the title as the
+    // icon comes and goes with the window's height.
+    var iconHeight by remember { mutableIntStateOf(0) }
+    val gap = with(LocalDensity.current) { SECTION_GAP.roundToPx() }
+    val isIconScrolling = parts.isHeadingScrolling && !isShort && icon != null
+    val cardScroll = rememberKeptScroll(above = { if (isIconScrolling) iconHeight + gap else 0 })
     val bodyScroll = rememberKeptScroll()
     if (parts.isHeadingScrolling && !isShort) {
-        ScrollingHeadingLayout(title = title, parts = parts, icon = icon, scroll = cardScroll, content = content)
+        val measured = icon?.let { draw ->
+            @Composable { Box(Modifier.onSizeChanged { iconHeight = it.height }) { draw() } }
+        }
+        ScrollingHeadingLayout(title = title, parts = parts, icon = measured, scroll = cardScroll, content = content)
         return
     }
     val bodyModifier =
@@ -166,7 +183,7 @@ private fun ColumnScope.ScrollingHeadingLayout(
     Column(Modifier.weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(
             Modifier.weight(1f, fill = false).verticalScroll(scroll),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(SECTION_GAP),
         ) {
             icon?.let { Box(Modifier.align(Alignment.CenterHorizontally)) { it() } }
             DialogHeading(title, parts.kicker, Modifier.align(Alignment.CenterHorizontally))

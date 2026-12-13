@@ -5,8 +5,10 @@
  */
 package de.koehlerspeyer.games.kritzelguess.ui
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
@@ -14,7 +16,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -54,11 +55,12 @@ class DialogLayoutFocusTest {
     }
 
     // A reader scrolled down a badge's long details keeps their place when the window turns short and back, though the
-    // layouts differ: one scrolls the heading with the body above pinned buttons, the other scrolls everything. So too
-    // when the window grows until everything fits, which leaves nothing to scroll, and shrinks again.
+    // layouts differ: one scrolls the icon and heading with the body above pinned buttons, the other leaves the icon
+    // out and scrolls the heading, body and buttons. The line at the top of their view stays where it was. So too when
+    // the window grows until everything fits, which leaves nothing to scroll, and shrinks again.
     @Test
     fun switchesKeepTheReadersPlace() {
-        var isShort by mutableStateOf(false)
+        var isShort by mutableStateOf(true)
         var height by mutableStateOf(SHORT)
         compose.setContent {
             KritzelGuessTheme {
@@ -66,27 +68,39 @@ class DialogLayoutFocusTest {
                     DialogLayout(
                         isShort = isShort,
                         title = "Badge",
-                        parts = DialogParts(isHeadingScrolling = true),
-                        icon = null,
+                        parts = DialogParts(isHeadingScrolling = true, buttons = { Box(Modifier.size(PIN)) }),
+                        icon = { Box(Modifier.size(PIN)) },
                     ) {
                         repeat(LINES) { Text("Line $it", Modifier.testTag("line_$it")) }
                     }
                 }
             }
         }
-        compose.onNodeWithTag(READ).performScrollTo().assertIsDisplayed()
-        compose.runOnIdle { isShort = true }
-        compose.onNodeWithTag(READ).assertIsDisplayed()
+        compose.onNodeWithTag(FURTHER).performScrollTo()
+        val place = top(READ)
         compose.runOnIdle { isShort = false }
-        compose.onNodeWithTag(READ).assertIsDisplayed()
-        compose.runOnIdle { height = TALL }
-        compose.runOnIdle { height = SHORT }
-        compose.onNodeWithTag(READ).assertIsDisplayed()
+        assertEquals("the place after the icon came", place, top(READ), TOLERANCE)
+        compose.runOnIdle { isShort = true }
+        assertEquals("the place after the icon went", place, top(READ), TOLERANCE)
+        compose.runOnIdle {
+            height = TALL
+            isShort = false
+        }
+        compose.runOnIdle {
+            height = SHORT
+            isShort = true
+        }
+        assertEquals("the place after everything fit", place, top(READ), TOLERANCE)
     }
+
+    private fun top(tag: String): Float = compose.onNodeWithTag(tag).fetchSemanticsNode().positionInRoot.y
 
     private companion object {
         const val LINES = 30
         const val READ = "line_20"
+        const val FURTHER = "line_24"
+        const val TOLERANCE = 1f
+        val PIN = 72.dp
         val SHORT = 300.dp
         val TALL = 3000.dp
     }
