@@ -19,7 +19,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 // Light: a drawing pad on a Bavarian picnic table. Dark: chalk on the school slate.
-private val LightColors =
+internal val LightColors =
     lightColorScheme(
         primary = Color(0xFF0B62AD),
         onPrimary = Color.White,
@@ -58,7 +58,7 @@ private val LightColors =
         scrim = Color(0xFF0E1525),
     )
 
-private val DarkColors =
+internal val DarkColors =
     darkColorScheme(
         primary = Color(0xFF9CCBF5),
         onPrimary = Color(0xFF00345C),

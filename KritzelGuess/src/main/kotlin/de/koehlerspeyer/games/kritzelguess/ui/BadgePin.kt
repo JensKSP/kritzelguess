@@ -58,13 +58,13 @@ private val LEVEL_FINISHES = listOf(PinFinish.BRONZE, PinFinish.SILVER, PinFinis
 
 /**
  * A round Bavarian hat pin with the badge's motif. A badge not earned yet is a dashed outline with a faint motif; a
- * secret one shows only a question mark. The pin is decoration: the text beside it or around it names the badge.
+ * secret one shows only a question mark. The pin draws no name: the button or text around it names the badge.
  */
 @Composable
 internal fun BadgePin(standing: BadgeStanding, size: Dp, modifier: Modifier = Modifier) {
     val finish = standing.finish
     val outline = LocalDoodlePalette.current.outline
-    val faint = outline.copy(alpha = FAINT_ALPHA)
+    val faint = unearnedPinColor(outline)
     Box(modifier.size(size), contentAlignment = Alignment.Center) {
         Canvas(Modifier.size(size)) {
             if (finish == null) {
@@ -93,6 +93,12 @@ internal fun BadgePin(standing: BadgeStanding, size: Dp, modifier: Modifier = Mo
         }
     }
 }
+
+/**
+ * The faint ink of a pin not earned yet. On the badge grid such a pin is the only sign of its button, so it keeps at
+ * least 3:1 contrast to the page in both themes.
+ */
+internal fun unearnedPinColor(outline: Color): Color = outline.copy(alpha = UNEARNED_ALPHA)
 
 private fun DrawScope.drawUnearned(color: Color) {
     val width = 1.5.dp.toPx()
@@ -139,7 +145,7 @@ private fun DrawScope.drawPin(finish: PinFinish, ink: Color) {
 }
 
 private const val MOTIF_SHARE = .5f
-private const val FAINT_ALPHA = .45f
+private const val UNEARNED_ALPHA = .6f
 private const val FACE_SHARE = .72f
 private const val LINE_SHARE = .08f
 private const val THIN_SHARE = .6f
