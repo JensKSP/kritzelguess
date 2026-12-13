@@ -8,4 +8,5 @@ SPDX-License-Identifier: MIT -->
     <string name="read_aloud_button">Wort anhören</string>
     <string name="read_aloud_no_voice">Für diese Sprache ist keine Offline-Stimme installiert.</string>
     <string name="read_aloud_install_voice">Stimme installieren</string>
+    <string name="read_aloud_no_installer">Dieses Gerät kann keine Stimmen-Downloads öffnen.</string>
 </resources>

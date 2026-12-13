@@ -5,6 +5,8 @@
  */
 package de.koehlerspeyer.games.kritzelguess.ui
 
+import android.content.ContextWrapper
+import android.content.Intent
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -15,8 +17,14 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.test.platform.app.InstrumentationRegistry
 import de.koehlerspeyer.games.kritzelguess.ui.theme.KritzelGuessTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -76,6 +84,39 @@ class ReadAloudUiTest {
         }
     }
 
+    @Test
+    fun aCoveredScreenStaysSilent() {
+        val owner = TestLifecycleOwner()
+        lateinit var voice: PromptVoice
+        compose.setContent {
+            CompositionLocalProvider(LocalLifecycleOwner provides owner) {
+                voice =
+                    rememberPromptVoice(
+                        isEnabled = true,
+                        audio = GameAudioActions(onConnectionDefeat = {}, onWrongGuess = {}),
+                    )
+            }
+        }
+        val speaker = compose.runOnIdle { FakePromptSpeaker.latest }
+        compose.runOnIdle {
+            // Started but not resumed: another window covers the game, as when a Nearby round starts behind it.
+            voice.announce("Katze")
+            assertEquals(emptyList<Pair<String, Int>>(), speaker.readings.toList())
+            owner.registry.currentState = Lifecycle.State.RESUMED
+            voice.announce("Katze")
+            assertEquals(listOf("Katze" to 2), speaker.readings.toList())
+        }
+    }
+
+    @Test
+    fun aBlockedInstallerFailsQuietly() {
+        val context =
+            object : ContextWrapper(InstrumentationRegistry.getInstrumentation().targetContext) {
+                override fun startActivity(intent: Intent?) = throw SecurityException("restricted")
+            }
+        assertFalse(PromptVoice(FakePromptSpeaker(VoiceStatus.MISSING)).openInstaller(context))
+    }
+
     private fun preferences(isOn: Boolean, onChange: (Boolean) -> Unit) =
         HomePreferences(
             onDuration = {},
@@ -88,4 +129,10 @@ class ReadAloudUiTest {
             isReadAloudEnabled = isOn,
             onReadAloud = onChange,
         )
+}
+
+private class TestLifecycleOwner : LifecycleOwner {
+    val registry = LifecycleRegistry.createUnsafe(this).apply { currentState = Lifecycle.State.STARTED }
+    override val lifecycle: Lifecycle
+        get() = registry
 }

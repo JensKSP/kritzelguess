@@ -60,23 +60,26 @@ internal class PromptVoice(
 
     /**
      * Opens the speech engine's page for downloading voices, or Android's speech settings where the engine has none.
-     * The player returns to the game with Back.
+     * The player returns to the game with Back. False if the device has neither or does not let the game open them.
      */
-    fun openInstaller(context: Context) {
+    fun openInstaller(context: Context): Boolean {
         val install = Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA)
         // With the engine named, Android opens its page at once instead of asking which installed engine to use.
         val engine = speaker?.enginePackage?.let { Intent(install).setPackage(it) }
-        listOfNotNull(engine, install, Intent(TTS_SETTINGS)).any { intent ->
+        return listOfNotNull(engine, install, Intent(TTS_SETTINGS)).any { intent ->
             try {
                 context.startActivity(intent)
                 true
             } catch (_: ActivityNotFoundException) {
                 false
+            } catch (_: SecurityException) {
+                false
             }
         }
     }
 
-    // Like the game's other sounds, the voice stays quiet during a call or while another app has paused them.
+    // Like the game's other sounds, the voice stays quiet during a call, while another app has paused them and while
+    // the game is not in front.
     private fun read(word: String, times: Int) {
         if (!isInterrupted()) speaker?.speak(word, times)
     }
@@ -113,5 +116,10 @@ internal fun rememberPromptVoice(isEnabled: Boolean, audio: GameAudioActions): P
     LaunchedEffect(isSpeaking) { currentAudio.duckLoop(isSpeaking) }
     val isInterrupted = audio.isInterrupted()
     LaunchedEffect(speaker, isInterrupted) { if (isInterrupted) speaker?.stop() }
-    return remember(speaker) { PromptVoice(speaker) { currentAudio.isInterrupted() } }
+    return remember(speaker, lifecycle) {
+        PromptVoice(speaker) {
+            // A Nearby round may start behind another window, as its shared clock keeps running.
+            currentAudio.isInterrupted() || !lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+        }
+    }
 }

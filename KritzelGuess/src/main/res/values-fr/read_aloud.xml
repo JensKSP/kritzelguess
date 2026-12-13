@@ -8,4 +8,5 @@ SPDX-License-Identifier: MIT -->
     <string name="read_aloud_button">Écouter le mot</string>
     <string name="read_aloud_no_voice">Aucune voix hors ligne pour cette langue sur cet appareil.</string>
     <string name="read_aloud_install_voice">Installer une voix</string>
+    <string name="read_aloud_no_installer">Cet appareil ne peut pas ouvrir les téléchargements de voix.</string>
 </resources>

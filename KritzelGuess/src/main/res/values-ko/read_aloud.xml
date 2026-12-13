@@ -8,4 +8,5 @@ SPDX-License-Identifier: MIT -->
     <string name="read_aloud_button">제시어 듣기</string>
     <string name="read_aloud_no_voice">이 기기에는 이 언어의 오프라인 음성이 없어요.</string>
     <string name="read_aloud_install_voice">음성 설치</string>
+    <string name="read_aloud_no_installer">이 기기에서는 음성 다운로드를 열 수 없습니다.</string>
 </resources>

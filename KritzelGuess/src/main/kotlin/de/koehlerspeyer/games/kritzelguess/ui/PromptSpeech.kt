@@ -63,9 +63,14 @@ internal object PromptSpeech {
 
 /**
  * The device's speech engine with a voice that is installed on the device: a voice that needs the network is never
- * chosen. Speech is a game sound, so the device volume controls it and the music setting does not.
+ * chosen. Speech is a game sound, so the device volume controls it and the music setting does not. [connect] starts an
+ * engine; tests pass one that fails.
  */
-internal class TextToSpeechSpeaker(context: Context) : PromptSpeaker {
+internal class TextToSpeechSpeaker(
+    context: Context,
+    private val connect: (Context, TextToSpeech.OnInitListener) -> TextToSpeech = ::TextToSpeech,
+) : PromptSpeaker {
+    private val context = context.applicationContext
     private val main = Handler(Looper.getMainLooper())
     override var status by mutableStateOf(VoiceStatus.STARTING)
         private set
@@ -95,17 +100,27 @@ internal class TextToSpeechSpeaker(context: Context) : PromptSpeaker {
             override fun onStop(utteranceId: String, interrupted: Boolean) = ended(utteranceId)
         }
 
-    private val engine: TextToSpeech
+    // Each engine started counts, so a late start report from a replaced engine changes nothing.
+    private var engines = 0
+    private var engine: TextToSpeech
+    // The default engine in Android's settings when this one started, to notice the player choosing another.
+    private var defaultEngine: String? = null
 
     init {
-        engine = TextToSpeech(context.applicationContext) { result -> main.post { started(result) } }
+        engine = start()
     }
 
     override val enginePackage: String?
         get() = if (isReady && !isClosed) runCatching { engine.defaultEngine }.getOrNull() else null
 
+    private fun start(): TextToSpeech {
+        val number = ++engines
+        return connect(context) { result -> main.post { if (number == engines) started(result) } }
+    }
+
     private fun started(result: Int) {
         if (isClosed) return
+        defaultEngine = runCatching { engine.defaultEngine }.getOrNull()
         if (result != TextToSpeech.SUCCESS) {
             status = VoiceStatus.MISSING
             return
@@ -132,7 +147,21 @@ internal class TextToSpeechSpeaker(context: Context) : PromptSpeaker {
     }
 
     override fun refreshVoices() {
-        if (isReady) chooseVoice()
+        val isEngineChanged = isReady && runCatching { engine.defaultEngine }.getOrNull() != defaultEngine
+        when {
+            isClosed -> Unit
+            // A speech engine installed or chosen in the meantime only reads after a new start.
+            isEngineChanged || !isReady && status == VoiceStatus.MISSING -> restart()
+            isReady -> chooseVoice()
+        }
+    }
+
+    private fun restart() {
+        stop()
+        isReady = false
+        status = VoiceStatus.STARTING
+        runCatching { engine.shutdown() }
+        engine = start()
     }
 
     private fun chooseVoice() {

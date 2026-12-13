@@ -8,4 +8,5 @@ SPDX-License-Identifier: MIT -->
     <string name="read_aloud_button">Lyssna på ordet</string>
     <string name="read_aloud_no_voice">Den här enheten har ingen offlineröst för det här språket.</string>
     <string name="read_aloud_install_voice">Installera röst</string>
+    <string name="read_aloud_no_installer">Den här enheten kan inte öppna röstnedladdningar.</string>
 </resources>

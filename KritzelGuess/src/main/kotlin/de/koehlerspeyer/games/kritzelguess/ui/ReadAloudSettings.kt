@@ -5,6 +5,7 @@
  */
 package de.koehlerspeyer.games.kritzelguess.ui
 
+import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -89,7 +90,11 @@ private fun NoVoiceNote() {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         TextButton(
-            onClick = { voice.openInstaller(context) },
+            onClick = {
+                if (!voice.openInstaller(context)) {
+                    Toast.makeText(context, R.string.read_aloud_no_installer, Toast.LENGTH_SHORT).show()
+                }
+            },
             modifier = Modifier.align(Alignment.End).testTag("install_voice"),
         ) {
             Text(stringResource(R.string.read_aloud_install_voice))

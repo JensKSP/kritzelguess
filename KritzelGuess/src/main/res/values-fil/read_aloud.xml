@@ -8,4 +8,5 @@ SPDX-License-Identifier: MIT -->
     <string name="read_aloud_button">Pakinggan ang salita</string>
     <string name="read_aloud_no_voice">Walang offline na boses para sa wikang ito sa device na ito.</string>
     <string name="read_aloud_install_voice">I-install ang boses</string>
+    <string name="read_aloud_no_installer">Hindi mabuksan ng device na ito ang mga download ng boses.</string>
 </resources>

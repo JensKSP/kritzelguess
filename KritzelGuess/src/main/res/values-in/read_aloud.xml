@@ -8,4 +8,5 @@ SPDX-License-Identifier: MIT -->
     <string name="read_aloud_button">Dengarkan kata</string>
     <string name="read_aloud_no_voice">Perangkat ini belum punya suara offline untuk bahasa ini.</string>
     <string name="read_aloud_install_voice">Pasang suara</string>
+    <string name="read_aloud_no_installer">Perangkat ini tidak dapat membuka unduhan suara.</string>
 </resources>

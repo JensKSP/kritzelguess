@@ -8,4 +8,5 @@ SPDX-License-Identifier: MIT -->
     <string name="read_aloud_button">听题目</string>
     <string name="read_aloud_no_voice">此设备没有该语言的离线语音。</string>
     <string name="read_aloud_install_voice">安装语音</string>
+    <string name="read_aloud_no_installer">此设备无法打开语音下载。</string>
 </resources>

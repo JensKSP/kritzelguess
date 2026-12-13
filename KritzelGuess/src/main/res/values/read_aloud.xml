@@ -8,4 +8,5 @@ SPDX-License-Identifier: MIT -->
     <string name="read_aloud_button">Hear the word</string>
     <string name="read_aloud_no_voice">This device has no offline voice for this language.</string>
     <string name="read_aloud_install_voice">Install voice</string>
+    <string name="read_aloud_no_installer">This device can’t open voice downloads.</string>
 </resources>
