@@ -10,7 +10,6 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -58,7 +57,9 @@ class DrawingFlowTest {
 
     @Test
     fun drawingPromptFlashesAfterStart() {
-        compose.waitUntil(10_000) { compose.onAllNodesWithText("Play").fetchSemanticsNodes().isNotEmpty() }
+        val vm = ViewModelProvider(compose.activity)[GameViewModel::class.java]
+        // Play shows while the game loads but stays disabled until it is ready, so a click before then opens nothing.
+        compose.waitUntil(10_000) { !vm.state.value.isLoading }
         compose.onNodeWithText("Play").performScrollTo().performClick()
         compose.onNodeWithTag("player_count_1").performClick()
         compose.onNodeWithTag("confirm_players").performClick()
