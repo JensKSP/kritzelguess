@@ -13,12 +13,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -185,8 +182,8 @@ private fun BadgeGroupTitle(text: String) {
 }
 
 /**
- * Rows of equal height, so cards beside each other line up even when one name wraps. Uses up to [columns] columns, and
- * fewer where a cell would be narrower than [minCellWidth].
+ * Rows of cells of equal width, each row as tall as its tallest cell as measured, so a cell whose text wraps is never
+ * cut off. Uses up to [columns] columns, and fewer where a cell would be narrower than [minCellWidth].
  */
 @Composable
 internal fun <T> EvenGrid(items: List<T>, columns: Int, minCellWidth: Dp, cell: @Composable (T, Modifier) -> Unit) {
@@ -197,11 +194,8 @@ internal fun <T> EvenGrid(items: List<T>, columns: Int, minCellWidth: Dp, cell: 
                 .coerceIn(minimumValue = 1, maximumValue = columns)
         Column(verticalArrangement = Arrangement.spacedBy(GRID_SPACING)) {
             items.chunked(fitting).forEach { row ->
-                Row(
-                    Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-                    horizontalArrangement = Arrangement.spacedBy(GRID_SPACING),
-                ) {
-                    row.forEach { item -> cell(item, Modifier.weight(1f).fillMaxHeight()) }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(GRID_SPACING)) {
+                    row.forEach { item -> cell(item, Modifier.weight(1f)) }
                     repeat(fitting - row.size) { Spacer(Modifier.weight(1f)) }
                 }
             }

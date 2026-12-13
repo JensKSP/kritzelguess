@@ -12,9 +12,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.semantics.ScrollAxisRange
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -129,12 +131,14 @@ class ProfileLayoutTest {
                 "$where: text in ${card.tag} spills out".takeUnless { bounds.inflate(TOLERANCE).contains(child) }
             }
         }
-        // A word split over lines means its text got too little width; so does a cut-off tab name.
+        // A word split over lines means its text got too little width; so does a cut-off tab name. A statistic whose
+        // lines need more height than its row gives them is cut off at the bottom.
         val broken = cards.flatMap { card ->
             val isTab = card.tag.startsWith("profile_tab_")
+            val isStat = card.tag.startsWith("stat_")
             card
                 .textLayouts()
-                .filter { it.breaksInsideWord() || isTab && it.isCut() }
+                .filter { it.breaksInsideWord() || isTab && it.isCut() || isStat && it.didOverflowHeight }
                 .map { "$where: ${card.tag} breaks or cuts ${it.text}" }
         }
         val besides =
@@ -145,14 +149,23 @@ class ProfileLayoutTest {
             } else {
                 emptyList()
             }
-        val overflow = scrollRange()
-        val scrolls = listOfNotNull("$where scrolls by $overflow px".takeIf { case.size.isFitting && overflow > 0f })
         return missing(case, tab).map { "$where: $it is missing" } +
             outside +
             spilled.distinct() +
             broken +
             besides +
-            scrolls
+            scrolling(case, where)
+    }
+
+    // A page that should fit scrolls neither down nor sideways, as the tabs would when their names lacked room.
+    private fun scrolling(case: ProfileCase, where: String): List<String> {
+        if (!case.size.isFitting) return emptyList()
+        val down = scrollRange(SemanticsProperties.VerticalScrollAxisRange)
+        val sideways = scrollRange(SemanticsProperties.HorizontalScrollAxisRange)
+        return listOfNotNull(
+            "$where scrolls by $down px".takeIf { down > 0f },
+            "$where: the tabs scroll sideways by $sideways px".takeIf { sideways > 0f },
+        )
     }
 
     // Without these the checks above would pass on a tab that never showed its pins, statistics or collection.
@@ -170,12 +183,10 @@ class ProfileLayoutTest {
         }
     }
 
-    private fun scrollRange(): Float {
-        val axis = SemanticsProperties.VerticalScrollAxisRange
-        return compose.onAllNodes(SemanticsMatcher.keyIsDefined(axis)).fetchSemanticsNodes().maxOfOrNull {
+    private fun scrollRange(axis: SemanticsPropertyKey<ScrollAxisRange>): Float =
+        compose.onAllNodes(SemanticsMatcher.keyIsDefined(axis)).fetchSemanticsNodes().maxOfOrNull {
             it.config[axis].maxValue()
         } ?: 0f
-    }
 
     // The longest choices in every filter: their summary beside the chip stays whole, also at 200 % text.
     @Test
