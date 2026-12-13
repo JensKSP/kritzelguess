@@ -7,7 +7,7 @@ package de.koehlerspeyer.games.kritzelguess.ui
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -16,6 +16,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsProperties.VerticalScrollAxisRange
+import androidx.compose.ui.test.SemanticsMatcher.Companion.keyIsDefined
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -57,14 +59,15 @@ class DialogLayoutFocusTest {
     // A reader scrolled down a badge's long details keeps their place when the window turns short and back, though the
     // layouts differ: one scrolls the icon and heading with the body above pinned buttons, the other leaves the icon
     // out and scrolls the heading, body and buttons. The line at the top of their view stays where it was. So too when
-    // the window grows until everything fits, which leaves nothing to scroll, and shrinks again.
+    // the window grows until everything fits, which leaves nothing to scroll, and shrinks again. The test sets its
+    // own height, which may be more than the device's window.
     @Test
     fun switchesKeepTheReadersPlace() {
         var isShort by mutableStateOf(true)
         var height by mutableStateOf(SHORT)
         compose.setContent {
             KritzelGuessTheme {
-                Column(Modifier.height(height)) {
+                Column(Modifier.requiredHeight(height)) {
                     DialogLayout(
                         isShort = isShort,
                         title = "Badge",
@@ -86,6 +89,8 @@ class DialogLayoutFocusTest {
             height = TALL
             isShort = false
         }
+        val range = compose.onNode(keyIsDefined(VerticalScrollAxisRange)).fetchSemanticsNode().config
+        assertEquals("the room to scroll where everything fits", 0f, range[VerticalScrollAxisRange].maxValue(), 0f)
         compose.runOnIdle {
             height = SHORT
             isShort = true
