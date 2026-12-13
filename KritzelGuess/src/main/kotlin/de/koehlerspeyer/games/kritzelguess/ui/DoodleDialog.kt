@@ -129,7 +129,7 @@ internal fun ColumnScope.DialogLayout(
     icon: (@Composable () -> Unit)?,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    if (parts.isHeadingScrolling) {
+    if (parts.isHeadingScrolling && !isShort) {
         ScrollingHeadingLayout(title = title, parts = parts, icon = icon, content = content)
         return
     }

@@ -22,6 +22,7 @@ import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.Locales
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -61,7 +62,7 @@ import org.junit.Test
  * on the S25 and the tablets at normal text no tab scrolls, every pin, statistic and the times table stay inside the
  * page, keep their text inside and never break a word across lines, and the wide layout puts the hat beside the badges.
  * An active filter keeps its summary whole, a tiny window keeps every tab in reach, and switching layouts keeps the
- * chosen tab.
+ * chosen tab and its scroll position.
  */
 @OptIn(ExperimentalTestApi::class)
 class ProfileLayoutTest {
@@ -235,21 +236,27 @@ class ProfileLayoutTest {
         assertTrue("Out of reach: $unreachable", unreachable.isEmpty())
     }
 
+    // Scrolled to the end of the statistics on a phone with large text, widened to a tablet where they fit, and
+    // narrowed again: the tab and the phone's scroll position both come back.
     @Test
-    fun tabSurvivesLayoutSwitch() {
-        var size by mutableStateOf(PageSize.TABLET_PORTRAIT.viewport)
+    fun scrollSurvivesLayoutSwitch() {
+        var size by mutableStateOf(PageSize.S25_LARGE_TEXT)
         compose.setContent {
-            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(size)) {
+            DeviceConfigurationOverride(
+                DeviceConfigurationOverride.ForcedSize(size.viewport) then
+                    DeviceConfigurationOverride.FontScale(size.fontScale),
+            ) {
                 KritzelGuessTheme { ProfileScreen(profile = PROFILE, stats = STATS, onSave = { false }, onBack = {}) }
             }
         }
         compose.openProfileTab("statistics")
-        compose.onNodeWithTag("stat_games").assertIsDisplayed()
-        size = PageSize.TABLET_LANDSCAPE.viewport
-        compose.onNodeWithTag("stat_games").assertIsDisplayed()
-        size = PageSize.TABLET_PORTRAIT.viewport
+        compose.onNodeWithTag("stats_times").assertIsNotDisplayed()
+        compose.onNodeWithTag("stats_times").performScrollTo().assertIsDisplayed()
+        size = PageSize.TABLET_LANDSCAPE
         compose.onNodeWithTag("stat_games").assertIsDisplayed()
         compose.onNodeWithTag("profile_hat").assertDoesNotExist()
+        size = PageSize.S25_LARGE_TEXT
+        compose.onNodeWithTag("stats_times").assertIsDisplayed()
     }
 
     private fun showCases() {

@@ -78,8 +78,10 @@ internal fun ProfileScreen(
     var tab by rememberSaveable { mutableStateOf(ProfileTab.BADGES) }
     var statsFilter by rememberStatsFilter()
     val standings = remember(stats) { stats.badgeStandings() }
-    // Each tab keeps its scroll position, which only large text or a short window ever needs.
-    val scrolls = ProfileTab.entries.associateWith { rememberScrollState() }
+    // Each tab keeps its scroll position, which only large text or a short window ever needs, once for phones and once
+    // for tablets: there the content may fit, which would reset the phone's position when the window narrows again.
+    val scrolls =
+        ProfileTab.entries.associateWith { TabScrolls(phone = rememberScrollState(), tablet = rememberScrollState()) }
     Box(Modifier.fillMaxSize().testTag("profile_page"), contentAlignment = Alignment.TopCenter) {
         PageLayout(
             header = {
@@ -148,18 +150,25 @@ private fun PageLayout(header: @Composable () -> Unit, modifier: Modifier, tab: 
 
 private val TAB_MIN_HEIGHT = 200.dp
 
+private data class TabScrolls(val phone: ScrollState, val tablet: ScrollState)
+
 @Composable
-private fun TabPage(scroll: ScrollState, content: @Composable () -> Unit) {
-    Box(
-        Modifier.fillMaxSize()
-            .testTag("profile_content")
-            .verticalScroll(scroll)
-            .padding(horizontal = 20.dp, vertical = 12.dp),
-        contentAlignment = Alignment.TopCenter,
-    ) {
-        content()
+private fun TabPage(scrolls: TabScrolls, content: @Composable () -> Unit) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val scroll = if (maxWidth >= TABLET_MIN_WIDTH) scrolls.tablet else scrolls.phone
+        Box(
+            Modifier.fillMaxSize()
+                .testTag("profile_content")
+                .verticalScroll(scroll)
+                .padding(horizontal = 20.dp, vertical = 12.dp),
+            contentAlignment = Alignment.TopCenter,
+        ) {
+            content()
+        }
     }
 }
+
+private val TABLET_MIN_WIDTH = 600.dp
 
 // The way back, Player 1's symbol and name with the badge count, and the edit action in one row.
 @Composable
