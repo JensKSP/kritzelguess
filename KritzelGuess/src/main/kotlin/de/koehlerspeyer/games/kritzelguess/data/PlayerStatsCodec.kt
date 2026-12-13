@@ -45,7 +45,7 @@ internal object PlayerStatsCodec {
             }
         stats.events.forEach { (event, count) -> add(line(EVENT, event, count)) }
         stats.badges.forEach { (badge, level) -> add(line(BADGE, badge, level)) }
-        stats.unseen.forEach { add(line(UNSEEN, it.badge, it.level)) }
+        stats.unseen.forEach { add(line(UNSEEN, it.badge, it.level, it.previous)) }
         stats.recordedKeys.filter { it.isSingleLine }.forEach { add(line(KEY, it)) }
     }
         .joinToString(separator = "\n")
@@ -66,7 +66,7 @@ internal object PlayerStatsCodec {
             DRAWING -> reader.keepDrawing(drawings)
             EVENT -> reader.keep(events, reader.enum(StatsEvent.entries), reader.int())
             BADGE -> reader.keep(badges, reader.enum(Badge.entries), reader.int())
-            UNSEEN -> reader.keep(unseen, BadgeLevel(reader.enum(Badge.entries), reader.int()))
+            UNSEEN -> reader.keepUnseen(unseen)
             KEY -> reader.keep(recordedKeys, reader.rest())
         }
     }
@@ -167,6 +167,17 @@ private fun FieldReader.keepDrawing(drawings: MutableMap<String, DrawingTally>) 
     keep(drawings, rest(), tally)
 }
 
+// A level the badge does not have, as in a damaged file, is dropped: the ceremony looks up the goal of every level.
+// Lines without the previous level come from versions without a ceremony, which never showed a pin: each is new.
+private fun FieldReader.keepUnseen(unseen: MutableList<BadgeLevel>) {
+    val badge = enum(Badge.entries)
+    val level = int()
+    val previous = optionalInt() ?: 0
+    if (level in 1..badge.goals.size && previous in 0..<level) {
+        keep(unseen, BadgeLevel(badge = badge, level = level, previous = previous))
+    }
+}
+
 /** Collects decoded lines in place; building the maps by copying would make loading quadratic. */
 private class DecodedStats {
     val rounds = mutableMapOf<RoundKey, RoundTally>()
@@ -200,6 +211,9 @@ internal class FieldReader(line: String) {
     fun int(): Int = take()?.toIntOrNull() ?: invalid(0)
 
     fun long(): Long = take()?.toLongOrNull() ?: invalid(0L)
+
+    /** A field that a later version added: missing gives null, while a malformed one marks the line invalid. */
+    fun optionalInt(): Int? = take()?.let { it.toIntOrNull() ?: invalid(null) }
 
     fun optionalLong(): Long? = take().let { if (it == NONE) null else it?.toLongOrNull() ?: invalid(null) }
 

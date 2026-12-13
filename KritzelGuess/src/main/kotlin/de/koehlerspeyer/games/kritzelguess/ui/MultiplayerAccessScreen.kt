@@ -32,6 +32,7 @@ import de.koehlerspeyer.games.kritzelguess.R
 @Composable
 internal fun MultiplayerAccessScreen(step: GateStep, onDismiss: () -> Unit, onRetry: () -> Unit) {
     val copy = step.accessCopy()
+    CountOpenDialog()
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),

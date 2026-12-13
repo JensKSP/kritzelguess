@@ -6,6 +6,7 @@
 package de.koehlerspeyer.games.kritzelguess.game.multiplayer
 
 import androidx.lifecycle.viewModelScope
+import de.koehlerspeyer.games.kritzelguess.game.CeremonyStage
 import de.koehlerspeyer.games.kritzelguess.game.GameFormat
 import de.koehlerspeyer.games.kritzelguess.game.GameMode
 import de.koehlerspeyer.games.kritzelguess.game.PlayMode
@@ -30,6 +31,10 @@ internal fun MultiplayerViewModel.recordPlayerStats(recorder: PlayerStatsRecorde
     // Clearing closes the session, so the match ends here even though no state without it follows.
     addCloseable { observer.observe(match = null, selfId = null) }
 }
+
+/** A nearby match shows its ceremony on the final standings once its outcome is committed, never mid-match. */
+internal val MultiplayerMatchState?.ceremonyStage: CeremonyStage
+    get() = if (this?.phase == MultiplayerMatchPhase.COMPLETE) CeremonyStage.RESULTS else CeremonyStage.NONE
 
 /** This device's player: a match restored after the app was closed keeps the ID it was cached with. */
 internal fun MultiplayerMatchState.statsPlayerId(lobbyId: String, cachedOwnerId: String?): String? =

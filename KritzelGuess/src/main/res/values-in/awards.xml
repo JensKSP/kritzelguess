@@ -71,6 +71,13 @@ See LICENSE in the project root for the full license text.
     <string name="badge_difficult_collection_rule">Buat semua 500 gambar di Sulit dikenali setidaknya sekali.</string>
     <string name="badge_master_collector">Kolektor ulung</string>
     <string name="badge_master_collector_rule">Buat semua 950 gambar dikenali setidaknya sekali.</string>
+    <string name="badge_ceremony_title">Upacara lencana</string>
+    <string name="badge_ceremony_new">Lencana baru!</string>
+    <string name="badge_ceremony_upgrade">Kini %1$s!</string>
+    <string name="badge_ceremony_goal">%1$s: %2$d</string>
+    <string name="badge_ceremony_more">dan %1$d lagi</string>
+    <string name="badge_ceremony_done">Baru di topimu</string>
+    <string name="badge_ceremony_continue">Lanjutkan</string>
     <!-- Statistics, narrowed by players, game and difficulty. -->
     <string name="stats_title">Statistik</string>
     <string name="stats_players">Cara main</string>

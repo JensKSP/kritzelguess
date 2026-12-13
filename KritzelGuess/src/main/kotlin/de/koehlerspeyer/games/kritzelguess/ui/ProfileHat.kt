@@ -9,13 +9,14 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.offset
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -28,6 +29,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import de.koehlerspeyer.games.kritzelguess.R
+import de.koehlerspeyer.games.kritzelguess.game.Badge
 import de.koehlerspeyer.games.kritzelguess.game.BadgeStanding
 import de.koehlerspeyer.games.kritzelguess.ui.theme.Butter
 import kotlin.math.abs
@@ -37,7 +39,12 @@ import kotlin.math.abs
  * from the middle outwards; later ones fill the crown row by row, so the hat looks dressed from the first badge on.
  */
 @Composable
-internal fun ProfileHat(standings: List<BadgeStanding>, modifier: Modifier = Modifier) {
+internal fun ProfileHat(
+    standings: List<BadgeStanding>,
+    modifier: Modifier = Modifier,
+    isEmptyNoteShown: Boolean = true,
+    hatTag: String = "profile_hat",
+) {
     val earned = standings.filter { it.isEarned }
     val description = stringResource(R.string.profile_hat_description, earned.size, standings.size)
     Column(
@@ -48,7 +55,7 @@ internal fun ProfileHat(standings: List<BadgeStanding>, modifier: Modifier = Mod
         BoxWithConstraints(
             Modifier.fillMaxWidth()
                 .aspectRatio(HAT_WIDTH / HAT_HEIGHT)
-                .testTag("profile_hat")
+                .testTag(hatTag)
                 // One description for the whole hat; the pins only carry test tags.
                 .semantics(mergeDescendants = true) { contentDescription = description },
         ) {
@@ -62,12 +69,14 @@ internal fun ProfileHat(standings: List<BadgeStanding>, modifier: Modifier = Mod
                     standing = standing,
                     size = pin,
                     modifier =
-                        Modifier.offset(x = unit * slot.x - pin / 2, y = unit * slot.y - pin / 2)
+                        // The artwork is the same in both layout directions, so its pin slots are too.
+                        Modifier.align(AbsoluteAlignment.TopLeft)
+                            .absoluteOffset(x = unit * slot.x - pin / 2, y = unit * slot.y - pin / 2)
                             .testTag("hat_pin_${standing.badge.name.lowercase()}"),
                 )
             }
         }
-        if (earned.isEmpty()) {
+        if (earned.isEmpty() && isEmptyNoteShown) {
             Text(
                 text = stringResource(R.string.profile_hat_empty),
                 style = MaterialTheme.typography.bodyMedium,
@@ -94,6 +103,21 @@ private val PIN_SLOTS: List<Offset> = PIN_ROWS.flatMap { y ->
     (0 until PINS_PER_ROW).sortedWith(compareBy<Int> { abs(it - middle) }.thenBy { it }).map {
         Offset(x = CENTER_X + (it - middle) * PIN_SPACING, y = y)
     }
+}
+
+/** Height of the hat for each unit of its width. */
+internal const val HAT_ASPECT = HAT_HEIGHT / HAT_WIDTH
+
+/** The width of one pin for each unit of the hat's width. */
+internal const val HAT_PIN_SHARE = PIN_UNITS / HAT_WIDTH
+
+/**
+ * Where [badge]'s pin sits on a hat [width] wide that wears [standings], from the hat's top left; null while the hat
+ * does not wear it.
+ */
+internal fun hatPinCenter(standings: List<BadgeStanding>, badge: Badge, width: Float): Offset? {
+    val index = standings.filter { it.isEarned }.indexOfFirst { it.badge == badge }
+    return PIN_SLOTS.getOrNull(index)?.times(width / HAT_WIDTH)
 }
 
 private val Brim = Color(0xFF3F5831)

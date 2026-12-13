@@ -62,6 +62,7 @@ private fun LicenseBrowser(dispatcher: CoroutineDispatcher = Dispatchers.IO, onC
             value = withContext(dispatcher) { loadOpenSourceNotices(context) }
         }
     var selected by remember { mutableStateOf<OpenSourceNotice?>(null) }
+    CountOpenDialog()
     Dialog(onDismissRequest = onClose) {
         Surface(
             shape = MaterialTheme.shapes.extraLarge,

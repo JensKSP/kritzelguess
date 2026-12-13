@@ -58,7 +58,22 @@ class BadgesTest {
 
         assertEquals(1, bronze.badges[Badge.LIGHTNING])
         assertEquals(2, silver.badges[Badge.LIGHTNING])
-        assertEquals(listOf(BadgeLevel(Badge.LIGHTNING, 2)), silver.unseen.filter { it.badge == Badge.LIGHTNING })
+        // Bronze was never shown, so the hat shows no Lightning pin before silver.
+        val unseenSilver = BadgeLevel(badge = Badge.LIGHTNING, level = 2, previous = 0)
+        assertEquals(listOf(unseenSilver), silver.unseen.filter { it.badge == Badge.LIGHTNING })
+    }
+
+    @Test
+    fun skippedLevelsKeepTheShownOne() {
+        val fast = { playedGame(listOf(playedRound(elapsedMs = 3_000)), isFinished = false) }
+        val bronze = PlayerStats().record(fast()).let { it.seen(it.unseen) }
+
+        val gold = bronze.recordAll(List(49) { fast() })
+
+        assertEquals(3, gold.badges[Badge.LIGHTNING])
+        // Straight from the bronze pin the ceremony showed to gold.
+        val unseenGold = BadgeLevel(badge = Badge.LIGHTNING, level = 3, previous = 1)
+        assertEquals(listOf(unseenGold), gold.unseen.filter { it.badge == Badge.LIGHTNING })
     }
 
     @Test

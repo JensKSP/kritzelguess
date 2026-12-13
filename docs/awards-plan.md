@@ -1,8 +1,8 @@
 # Awards and player statistics plan
 
-Status: phase 1 (statistics, badge rules, storage and recording) done; phase 2 (the profile
-page) in review, without the reset.
-Date: 2026-12-12.
+Status: phase 1 (statistics, badge rules, storage and recording) and phase 2 (the profile
+page, without the reset) done; phase 3 (the ceremony) in review.
+Date: 2026-12-13.
 
 KritzelGuess keeps local statistics and awards badges for the person who owns the
 device. Nothing leaves the device. This document records the agreed design; sections
@@ -136,35 +136,62 @@ Rule details:
   card. The ceremony runs after the game, once the final results and the result cue
   are done, on this device only. Missed ceremonies replay on Home.
 - Sequence, synced to the ceremony cue (120 BPM): the pencil sketches the badge during
-  the drum roll (0–3.1 s); colour, confetti and a haptic tap on the first brass hit
-  (3.08 s); name and reason during the staccato chords (4.06–6.0 s); the pin lifts off on
-  the closing hits (6.51 s, 6.995 s) and lands on the final note (7.495 s). Tapping skips
-  after 1 s.
+  the drum roll (0–4.0 s); colour, confetti and a haptic tap on the first band hit
+  (4.03 s); name and reason with the descending trumpet melody (from 5.035 s) and through
+  the rest that follows it; the pin lifts off on the answering phrase (10.035 s) and lands
+  on the final note (11.045 s). Tapping skips after 1 s.
 - Several badges share one ceremony: the first gets the full cue, each further badge and
   each level-up gets the short hit; more than three end with "and N more".
-- Music off plays the animation silently; reduced motion fades instead of flying;
-  TalkBack announces the badge.
+- Reduced motion fades instead of flying; TalkBack announces the badge.
+- Both cues are game sounds like the result cues (PR #46): the Music switch does not mute
+  them. This replaces the earlier "Music off plays the animation silently".
+
+Implementation details (phase 3):
+
+- New pins come before level-ups, so the full cue goes to a new pin. Each unseen level keeps
+  the level the hat showed before it: a level-up starts from that pin, even when the badge
+  skipped a level (bronze straight to gold). A badge whose first pin the player never saw is
+  a new pin, at whatever level it reached.
+- A further pin is sketched and named first; the notes of `badge_hit.mp3` (the answering
+  phrase) then colour, lift and land it.
+- A tap anywhere skips to the end after 1 s; a Skip button skips at once, and Back skips too.
+  The end lists the pins, shows them all on the hat and offers Continue.
+- The ceremony marks its levels as seen when it reaches its end. Leaving the result screen or
+  the foreground before then ends it unseen, so Home replays it. So do a call, a cue and
+  another dialog over the ceremony; it plays again once they are over. Looking at the profile
+  page does not mark anything.
+- While it runs on Home, the menu loop pauses and then continues where it stopped.
+- It starts only once nothing else holds the screen or the sound: no other dialog of the same
+  screen is open or asked for, the Play Together access check included, no result cue plays, no other app has paused the game's sounds for a moment, and no game
+  is loading or showing its loading error, as after Play Again.
+- The card keeps at least 96 dp for the pin, and room above it for the sketch pencil. Where
+  large text leaves less on a small window, the card scrolls instead of clipping the pin or
+  the buttons, and each pin starts scrolled to the top.
+- After a late frame the cue starts where the animation already is, so they stay together.
 
 ### Music
 
-Two cues, both from one ACE-Step 1.5 render, will be added in phase 3 as
-`res/raw/badge_ceremony.mp3` (8.78 s) and `res/raw/badge_hit.mp3` (2.30 s, the three
-closing hits cut at 6.485 s). Format: MP3, 48 kHz, stereo, 192 kbps, like the round cues.
-Processing: trimmed after the ring-out, 0.6 s fade, two-pass loudnorm to −13 LUFS with a
-−2 dBTP ceiling.
+The user asked for a melody on 2026-12-13 and chose take `g_descending_1` from eight
+melodic candidates; it replaces the melody-less sting chosen on 2026-12-12. Two cues, both
+from that one ACE-Step 1.5 render, are `res/raw/badge_ceremony.mp3` (11.75 s, the whole
+take) and `res/raw/badge_hit.mp3` (2.75 s, the answering phrase cut at 9.0 s). Format: MP3,
+48 kHz, stereo, 192 kbps, like the round cues. Processing: trimmed after the final note,
+0.6 s fade, two-pass loudnorm to −13 LUFS with a −2 dBTP ceiling; both measure about
+−13 LUFS. Captions, seeds and cue points are in `music-previews/2026-12-13/badge-ceremony-melody/`;
+see also [third-party notices](../THIRD_PARTY_NOTICES.md).
 
-Render settings: text2music, seed 261212021 (first of a batch of two), 12 s requested,
+Render settings: text2music, seed 261213041 (first of a batch of two), 14 s requested,
 F major, 120 BPM, 4/4, lyrics `[Instrumental]`, 50 steps, guidance 7.0, Think on.
 Caption:
 
-> A brief complete instrumental musical sting for a funny drawing game, played when a
-> player receives a small medal. A crisp snare drum roll builds for two seconds, then a
-> small Bavarian brass band plays a short jaunty three-note trumpet pickup into a bright
-> definitive final major chord with trombones and a bouncy round tuba, topped by a
-> shimmering cymbal crash that rings out naturally. Playful, proud and slightly comical,
-> cartoon charm, smaller and quicker than a victory fanfare. Warm acoustic instruments.
-> F major, 120 BPM, four-quarter time. No vocals, no singing, no cheering or crowd, no
-> speech.
+> A brief, jaunty musical sting for a funny drawing game, played when a player pins a
+> new medal on a Bavarian felt hat. It opens with a crisp snare drum roll that builds
+> for three seconds, then the band hits one bright major chord with a shimmering cymbal
+> crash, then a bright trumpet plays a playful, descending melody, three short steps
+> down and a jump up, over a bouncy oom-pah tuba bassline, ending on a definitive final
+> chord that rings out. Playful, proud and slightly comical, cartoon charm. Warm
+> acoustic instruments. F major, 120 BPM, four-quarter time. No vocals, no singing, no
+> humming, no cheering or crowd, no speech.
 
 ## 8. Implementation
 
@@ -176,6 +203,8 @@ Caption:
 | Nearby match conversion and observer | `game/multiplayer/MultiplayerPlayerStats.kt` |
 | Text codec | `data/PlayerStatsCodec.kt` |
 | SharedPreferences storage | `data/PlayerStatsRepository.kt` |
+| Ceremony order, cue timing, where it may run, marking seen | `game/BadgeCeremony.kt` |
+| Ceremony start and end, sound, screen and artwork | `ui/BadgeCeremonyHost.kt`, `ui/BadgeCeremonySound.kt`, `ui/BadgeCeremonyDialog.kt`, `ui/BadgeCeremonyStage.kt`, `ui/BadgeCeremonyArt.kt` |
 
 - Local games are observed through `GameViewModel.state`: a finished game is recorded
   when all turns are finished; a game that returns Home unfinished is recorded as ended
@@ -185,7 +214,7 @@ Caption:
 - Every record carries a key (`localSessionId` or `matchId`). The last 32 keys are kept,
   so a restored result never counts twice.
 - Storage is one versioned text value in the private `player_stats` preferences file.
-  Unknown or damaged lines are skipped.
+  Unknown or damaged lines are skipped, and so is an unseen level the badge does not have.
 
 ## 9. Phases
 
@@ -193,6 +222,7 @@ Caption:
 2. Awards screen: hat and badge grid, statistics filters, Drawings tab, reset with
    confirmation, Home entry with an unseen-badge dot. It became the profile page
    ([profile plan](profile-plan.md), part B); the reset is deferred.
-3. Ceremony on the result screens, cue playback after the result cue, badge artwork.
+3. Ceremony on the result screens, cue playback after the result cue, badge artwork. The
+   ceremony's text is translated into all 11 locales.
 4. Translations for all 11 locales, privacy policy wording ("statistics and badges") in
    every locale and the online version, screenshots.

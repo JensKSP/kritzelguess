@@ -6,6 +6,7 @@
 package de.koehlerspeyer.games.kritzelguess.data
 
 import de.koehlerspeyer.games.kritzelguess.game.Badge
+import de.koehlerspeyer.games.kritzelguess.game.BadgeLevel
 import de.koehlerspeyer.games.kritzelguess.game.GameFormat
 import de.koehlerspeyer.games.kritzelguess.game.PlayerStats
 import de.koehlerspeyer.games.kritzelguess.game.StatsOutcome
@@ -65,12 +66,27 @@ class PlayerStatsCodecTest {
                 "e LIGHTNING many",
                 "r SOLO POINTS_CHALLENGE EASY 1 1",
                 "d EASY 1 1 -",
+                "u LIGHTNING 0",
+                "u LIGHTNING 4",
+                "u FIRST_DOODLE 2",
+                "u ON_A_ROLL 2 2",
+                "u ON_A_ROLL 2 x",
                 "z future line",
                 "",
             )
         val text = (listOf(PlayerStatsCodec.encode(stats)) + damaged).joinToString(separator = "\n")
 
         assertEquals(stats, PlayerStatsCodec.decode(text))
+    }
+
+    @Test
+    fun unseenKeepsThePreviousLevel() {
+        val skipped = PlayerStats(unseen = listOf(BadgeLevel(badge = Badge.ON_A_ROLL, level = 3, previous = 1)))
+
+        assertEquals(skipped, PlayerStatsCodec.decode(PlayerStatsCodec.encode(skipped)))
+        // Versions without a ceremony stored no previous level and never showed a pin, so each one is new.
+        val older = PlayerStatsCodec.decode("kritzelguess-player-stats 1\nu ON_A_ROLL 2")
+        assertEquals(listOf(BadgeLevel(badge = Badge.ON_A_ROLL, level = 2, previous = 0)), older.unseen)
     }
 
     @Test

@@ -71,6 +71,13 @@ See LICENSE in the project root for the full license text.
     <string name="badge_difficult_collection_rule">Ipahula nang kahit isang beses ang lahat ng 500 drowing sa Mahirap.</string>
     <string name="badge_master_collector">Master na kolektor</string>
     <string name="badge_master_collector_rule">Ipahula nang kahit isang beses ang lahat ng 950 drowing.</string>
+    <string name="badge_ceremony_title">Seremonya ng badge</string>
+    <string name="badge_ceremony_new">Bagong badge!</string>
+    <string name="badge_ceremony_upgrade">%1$s na ngayon!</string>
+    <string name="badge_ceremony_goal">%1$s: %2$d</string>
+    <string name="badge_ceremony_more">at %1$d pa</string>
+    <string name="badge_ceremony_done">Bago sa sumbrero mo</string>
+    <string name="badge_ceremony_continue">Magpatuloy</string>
     <!-- Statistics, narrowed by players, game and difficulty. -->
     <string name="stats_title">Mga istatistika</string>
     <string name="stats_players">Paraan ng laro</string>

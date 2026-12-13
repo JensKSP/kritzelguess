@@ -100,6 +100,57 @@ class GameAudioInterruptionTest {
     }
 
     @Test
+    fun ceremonyHoldKeepsFocus() {
+        compose.runOnIdle {
+            val focus = TestFocus().apply { isGranted = true }
+            var change: (FocusChange) -> Unit = {}
+            GameMusicController(compose.activity) { callback ->
+                    change = callback
+                    focus
+                }
+                .use { music ->
+                    val menu = GameState(isPaused = false)
+                    music.update(menu, enabled = true)
+                    val abandoned = focus.abandoned
+                    music.holdLoop(true)
+                    // The loop stops, but the game keeps its focus, so an interruption still reaches it.
+                    assertNull(music.currentLoopResource)
+                    assertEquals(abandoned, focus.abandoned)
+                    focus.isPaused = true
+                    change(FocusChange.PAUSED)
+                    assertTrue(music.isInterrupted)
+                    focus.isPaused = false
+                    change(FocusChange.RESUMED)
+                    assertNull(music.currentLoopResource)
+                    music.holdLoop(false)
+                    assertEquals(R.raw.menu_music, music.currentLoopResource)
+                    assertEquals(abandoned, focus.abandoned)
+                }
+        }
+    }
+
+    @Test
+    fun oldHoldLeavesNewOwner() {
+        compose.runOnIdle {
+            val menu = GameState(isPaused = false)
+            GameMusicController(compose.activity) { TestFocus().apply { isGranted = true } }
+                .use { old ->
+                    old.update(menu, enabled = true)
+                    old.holdLoop(true)
+                    GameMusicController(compose.activity) { TestFocus().apply { isGranted = true } }
+                        .use { recreated ->
+                            recreated.update(menu, enabled = true)
+                            // The recreated screen's controller has taken over; the old ceremony's end leaves its
+                            // music.
+                            old.holdLoop(false)
+                            assertEquals(R.raw.menu_music, recreated.currentLoopResource)
+                            assertNull(old.currentLoopResource)
+                        }
+                }
+        }
+    }
+
+    @Test
     fun mutedPauseReleasesFocus() {
         compose.runOnIdle {
             val focus = TestFocus().apply { isGranted = true }
@@ -148,6 +199,8 @@ class GameAudioInterruptionTest {
             compose.waitUntil(5_000) { music?.currentCueResource == null }
             compose.runOnIdle {
                 val controller = requireNotNull(music)
+                // A badge ceremony waits for the call to end.
+                assertTrue(controller.isInterrupted)
                 controller.wrongGuess()
                 assertEquals(0L, controller.wrongGuessStartCount)
                 // A call app that takes no focus leaves the loop playing. The round's end then frees that focus.
@@ -158,6 +211,8 @@ class GameAudioInterruptionTest {
                 assertNull(controller.currentCueResource)
                 assertEquals(abandoned + 1, focus.abandoned)
             }
+            compose.runOnIdle { manager.mode = AudioManager.MODE_NORMAL }
+            compose.waitUntil(5_000) { music?.isInterrupted == false }
         } finally {
             compose.runOnIdle {
                 manager.mode = AudioManager.MODE_NORMAL

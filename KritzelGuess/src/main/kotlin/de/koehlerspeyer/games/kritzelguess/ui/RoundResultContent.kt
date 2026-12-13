@@ -126,6 +126,7 @@ private fun RoundResultDialog(
     var isShown by remember(result) { mutableStateOf(false) }
     LaunchedEffect(result) { isShown = true }
     val scale by animateFloatAsState(if (isShown) 1f else .85f, spring(), label = "success")
+    CountOpenDialog()
     Dialog(onDismissRequest = actions.onExit) {
         Surface(
             shape = RoundedCornerShape(28.dp),

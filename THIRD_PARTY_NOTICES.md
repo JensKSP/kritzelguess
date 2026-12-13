@@ -54,6 +54,23 @@ project's MIT license like the code. The script's docstring gives the exact
 encoding command. The app raises the last three ticks by a minor third by
 resampling the same sound.
 
+The two badge ceremony cues were generated locally with ACE-Step 1.5 and
+selected on 2026-12-13. Both come from one render, take `g_descending_1` (seed
+261213041, F major, 120 BPM):
+
+| App resource | Excerpt |
+| --- | --- |
+| `badge_ceremony.mp3` | The whole take, trimmed after its final note at 11.75 s |
+| `badge_hit.mp3` | The answering phrase, cut at 9.0 s with a 5 ms fade-in |
+
+Both have a 0.6-second fade-out and went through two-pass linear loudnorm aimed
+at −13 LUFS with a −2 dBTP ceiling; both measure about −13 LUFS integrated.
+They are MP3, 48 kHz, stereo, 192 kbps, like the result cues, and are used
+unchanged. Captions, seeds, render settings and the cue points that the
+ceremony's animation follows are in `music-previews/2026-12-13/badge-ceremony-melody/`.
+The WAV renders, masters and the other candidates are not part of the
+repository.
+
 ## Fonts and build tooling
 
 Quicksand is Copyright 2011 The Quicksand Project Authors; Noto Sans is credited
