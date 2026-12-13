@@ -103,7 +103,8 @@ class ProfileResizeTest {
 
     // A pin focused from a keyboard keeps the focus when the window narrows by a column and the pins move to other
     // rows,
-    // so Enter still opens that badge: Easy expert, first in the second row of six, moves into a row of five.
+    // so Enter still opens that badge: Easy expert, first in the second row of six, moves into a row of five. So too
+    // when the window widens until the hat stands beside the pins, and narrows again until it stands above them.
     @Test
     fun badgeFocusSurvivesReflow() {
         size = DpSize(width = 400.dp, height = 700.dp)
@@ -112,8 +113,17 @@ class ProfileResizeTest {
         val badge = "badge_${Badge.EASY_EXPERT.name.lowercase()}"
         compose.runOnIdle { inputModes?.requestInputMode(InputMode.Keyboard) }
         compose.onNodeWithTag(badge).requestFocus().assertIsFocused()
-        size = DpSize(width = 340.dp, height = 700.dp)
-        compose.onNodeWithTag(badge).assertIsFocused()
+        listOf(340.dp to false, 960.dp to true, 400.dp to false).forEach { (width, isBeside) ->
+            size = DpSize(width = width, height = 700.dp)
+            compose.onNodeWithTag(badge).assertIsFocused()
+            val hat = compose.onNodeWithTag("profile_hat").fetchSemanticsNode().boundsInRoot
+            val pin = compose.onNodeWithTag(badge).fetchSemanticsNode().boundsInRoot
+            val where = if (isBeside) "beside" else "above"
+            assertTrue(
+                "at $width the hat stands $where the pins",
+                if (isBeside) hat.right <= pin.left else hat.bottom <= pin.top,
+            )
+        }
     }
 
     // With very large text the tabs scroll sideways, each as wide as its name, so the neighbours of a short one show

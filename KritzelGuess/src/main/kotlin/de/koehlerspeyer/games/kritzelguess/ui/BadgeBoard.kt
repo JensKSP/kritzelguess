@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -57,29 +56,10 @@ import de.koehlerspeyer.games.kritzelguess.game.BadgeStanding
 internal fun BadgesTab(standings: List<BadgeStanding>) {
     var shown by rememberSaveable { mutableStateOf<Badge?>(null) }
     val onShow = { badge: Badge -> shown = badge }
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        if (maxWidth >= WIDE_BADGES_MIN_WIDTH) {
-            Row(horizontalArrangement = Arrangement.spacedBy(32.dp), verticalAlignment = Alignment.CenterVertically) {
-                ProfileHat(standings, Modifier.weight(HAT_SHARE))
-                BadgeGroups(standings, onShow, Modifier.weight(1f - HAT_SHARE))
-            }
-        } else {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                ProfileHat(standings, Modifier.widthIn(max = HAT_MAX_WIDTH).fillMaxWidth())
-                BadgeGroups(standings, onShow, Modifier.fillMaxWidth())
-            }
-        }
-    }
+    HatAndPins(hat = { ProfileHat(standings) }, pins = { BadgeGroups(standings, onShow, Modifier) })
     val details = standings.firstOrNull { it.badge == shown }
     if (details != null) BadgeDialog(details, onDismiss = { shown = null })
 }
-
-private val WIDE_BADGES_MIN_WIDTH = 720.dp
-private val HAT_MAX_WIDTH = 240.dp
-private const val HAT_SHARE = .4f
 
 @Composable
 private fun BadgeGroups(standings: List<BadgeStanding>, onShow: (Badge) -> Unit, modifier: Modifier) {
