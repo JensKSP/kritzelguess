@@ -11,10 +11,14 @@ import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.input.InputModeManager
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsProperties.VerticalScrollAxisRange
 import androidx.compose.ui.test.SemanticsMatcher.Companion.keyIsDefined
@@ -24,6 +28,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.unit.dp
 import de.koehlerspeyer.games.kritzelguess.ui.theme.KritzelGuessTheme
 import org.junit.Assert.assertEquals
@@ -98,6 +103,46 @@ class DialogLayoutFocusTest {
         assertEquals("the place after everything fit", place, top(READ), TOLERANCE)
     }
 
+    // A keyboard's focus on a dialog's second button stays there as the window turns short, which lets the buttons
+    // scroll with the rest, and tall again, which pins them below it. A link in the body could take the focus where
+    // the button loses it, and so could the first button.
+    @Test
+    fun buttonKeepsFocusAcrossLayouts() {
+        var isShort by mutableStateOf(false)
+        var inputModes: InputModeManager? = null
+        compose.setContent {
+            KritzelGuessTheme {
+                inputModes = LocalInputModeManager.current
+                Column(Modifier.requiredHeight(SHORT)) {
+                    DialogLayout(
+                        isShort = isShort,
+                        title = "Badge",
+                        parts =
+                            DialogParts(
+                                isHeadingScrolling = true,
+                                buttons = {
+                                    DialogButtons(
+                                        confirm = DialogAction("OK", onClick = {}, tag = CONFIRM),
+                                        dismiss = DialogAction("Cancel", onClick = {}),
+                                    )
+                                },
+                            ),
+                        icon = { Box(Modifier.size(PIN)) },
+                    ) {
+                        TextButton(onClick = {}) { Text("Rules") }
+                        repeat(LINES) { Text("Line $it") }
+                    }
+                }
+            }
+        }
+        compose.runOnIdle { inputModes?.requestInputMode(InputMode.Keyboard) }
+        compose.onNodeWithTag(CONFIRM).requestFocus().assertIsFocused()
+        compose.runOnIdle { isShort = true }
+        compose.onNodeWithTag(CONFIRM).assertIsFocused()
+        compose.runOnIdle { isShort = false }
+        compose.onNodeWithTag(CONFIRM).assertIsFocused()
+    }
+
     private fun top(tag: String): Float = compose.onNodeWithTag(tag).fetchSemanticsNode().positionInRoot.y
 
     private companion object {
@@ -105,6 +150,7 @@ class DialogLayoutFocusTest {
         const val READ = "line_20"
         const val FURTHER = "line_24"
         const val TOLERANCE = 1f
+        const val CONFIRM = "confirm"
         val PIN = 72.dp
         val SHORT = 300.dp
         val TALL = 3000.dp

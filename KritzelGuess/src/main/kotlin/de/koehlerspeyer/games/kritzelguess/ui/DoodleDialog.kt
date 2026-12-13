@@ -130,7 +130,8 @@ internal fun DoodleDialog(
  * one tree in which only the modifiers change, so a text field keeps its focus and keyboard when the keyboard itself
  * makes the window short. The scroll positions outlast a switch between layouts and a window in which everything fits,
  * so the reader keeps their place; the short layout and the one that scrolls the heading with the body share theirs, as
- * both scroll the title and body.
+ * both scroll the title and body. That layout is a tree of its own, so a button with a keyboard's focus takes it back
+ * when the window switches to or from it.
  */
 @Composable
 internal fun ColumnScope.DialogLayout(
@@ -146,12 +147,20 @@ internal fun ColumnScope.DialogLayout(
     val gap = with(LocalDensity.current) { SECTION_GAP.roundToPx() }
     val isIconScrolling = parts.isHeadingScrolling && !isShort && icon != null
     val cardScroll = rememberKeptScroll(above = { if (isIconScrolling) iconHeight + gap else 0 })
+    val buttonFocus = remember { DialogButtonFocus() }
+    val buttons = remember(parts.buttons) { buttonFocus.keeping(parts.buttons) }
     val bodyScroll = rememberKeptScroll()
     if (parts.isHeadingScrolling && !isShort) {
         val measured = icon?.let { draw ->
             @Composable { Box(Modifier.onSizeChanged { iconHeight = it.height }) { draw() } }
         }
-        ScrollingHeadingLayout(title = title, parts = parts, icon = measured, scroll = cardScroll, content = content)
+        ScrollingHeadingLayout(
+            title = title,
+            parts = parts.copy(buttons = buttons),
+            icon = measured,
+            scroll = cardScroll,
+            content = content,
+        )
         return
     }
     val bodyModifier =
@@ -167,7 +176,7 @@ internal fun ColumnScope.DialogLayout(
         if (!isShort) icon?.let { Box(Modifier.align(Alignment.CenterHorizontally)) { it() } }
         DialogHeading(title, parts.kicker, Modifier.align(Alignment.CenterHorizontally))
         DialogBody(parts, bodyModifier, content)
-        parts.buttons?.invoke()
+        buttons?.invoke()
     }
 }
 
@@ -245,7 +254,8 @@ internal fun DialogButtons(confirm: DialogAction, dismiss: DialogAction, isDestr
         OutlinedButton(
             onClick = dismiss.onClick,
             enabled = dismiss.isEnabled,
-            modifier = Modifier.weight(1f).heightIn(min = 48.dp).then(dismiss.tagModifier),
+            modifier =
+                Modifier.weight(1f).heightIn(min = 48.dp).then(dismiss.tagModifier).keptFocus(rememberButtonFocus(0)),
             border = inkBorder(),
         ) {
             Text(dismiss.text, textAlign = TextAlign.Center)
@@ -253,7 +263,8 @@ internal fun DialogButtons(confirm: DialogAction, dismiss: DialogAction, isDestr
         Button(
             onClick = confirm.onClick,
             enabled = confirm.isEnabled,
-            modifier = Modifier.weight(1f).heightIn(min = 48.dp).then(confirm.tagModifier),
+            modifier =
+                Modifier.weight(1f).heightIn(min = 48.dp).then(confirm.tagModifier).keptFocus(rememberButtonFocus(1)),
             colors =
                 if (isDestructive) {
                     ButtonDefaults.buttonColors(
@@ -272,7 +283,10 @@ internal fun DialogButtons(confirm: DialogAction, dismiss: DialogAction, isDestr
 /** The single full-width action of a dialog that only informs, such as Close or OK. */
 @Composable
 internal fun DialogCloseButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Button(onClick = onClick, modifier = modifier.padding(top = 4.dp).fillMaxWidth().heightIn(min = 48.dp)) {
+    Button(
+        onClick = onClick,
+        modifier = modifier.padding(top = 4.dp).fillMaxWidth().heightIn(min = 48.dp).keptFocus(rememberButtonFocus(0)),
+    ) {
         Text(text, textAlign = TextAlign.Center)
     }
 }
@@ -282,7 +296,11 @@ internal fun DialogCloseButton(text: String, onClick: () -> Unit, modifier: Modi
 internal fun DialogButtonColumn(vararg actions: DialogAction) {
     Column(Modifier.fillMaxWidth().padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         actions.forEachIndexed { index, action ->
-            val modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).then(action.tagModifier)
+            val modifier =
+                Modifier.fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .then(action.tagModifier)
+                    .keptFocus(rememberButtonFocus(index))
             if (index == 0) {
                 Button(onClick = action.onClick, modifier = modifier) {
                     Text(action.text, textAlign = TextAlign.Center)
