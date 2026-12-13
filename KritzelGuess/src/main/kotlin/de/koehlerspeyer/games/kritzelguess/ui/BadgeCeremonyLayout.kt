@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+ * Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
  * SPDX-License-Identifier: MIT
  * See LICENSE in the project root for the full license text.
  */
@@ -136,7 +136,6 @@ private fun CeremonyHat(scene: CeremonyScene, flight: FlightPoints, width: Dp) {
         ProfileHat(
             standings = worn,
             modifier = Modifier.width(width).reportHat(flight),
-            isEmptyNoteShown = false,
             hatTag = "ceremony_hat",
         )
         Text(

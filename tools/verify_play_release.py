@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+# Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
 # SPDX-License-Identifier: MIT
 # See LICENSE in the project root for the full license text.
 """Verify the signed AAB, model bytes, 64-bit ELF alignment and Play listing assets."""

@@ -28,7 +28,9 @@ About shows this snapshot offline and offers a button for the current website. A
 whose page returns HTTP 404 keeps its last bundled translation and links to the default page.
 Debug builds and Gradle builds with `--offline` use the snapshots checked into the app.
 
-Edit the policy in the Fred's Games website project. To refresh the checked-in snapshots,
+Edit the policy in the Fred's Games website project. Publish contact changes in
+all eleven languages before building an online release, which imports the live
+pages even if the checked-in snapshots are newer. To refresh the snapshots,
 run `python3 tools/sync_privacy_policy.py` after publication. Review and commit the generated
 `privacy_snapshot.xml` files together.
 The [privacy review](privacy/review.md) records the release review history.
@@ -95,7 +97,9 @@ the final protobuf manifest and bundle configuration, rather than only source XM
 2. Complete the privacy, liability and country reviews; confirm the explicit country selection and identity/trader disclosures.
 3. Verify the [public policy](https://koehler-speyer.de/fredsgames/kritzelguess/privacy/) and its legal links in a browser and enter the policy URL in Play Console.
 4. Create KritzelGuess as a game, default language English, package `de.koehlerspeyer.games.kritzelguess`.
-5. Add the listing text, icon, feature graphic, screenshots and support email.
+5. Add the listing text, icon, feature graphic and screenshots. Use the
+   [separate developer and support contacts](console-declarations.md#app-setup)
+   for the Fred's Games profile and KritzelGuess listing.
 6. Complete the app-content forms using `console-declarations.md`, reviewing each answer.
 7. Enroll in Play App Signing and upload **KritzelGuess-release.aab**, not the ZIP or APK.
 8. Start internal testing, inspect the pre-launch report and check Play-delivered installs.

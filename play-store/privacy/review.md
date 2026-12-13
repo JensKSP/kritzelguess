@@ -30,9 +30,12 @@ The owner supplied these public provider details on 2026-12-09:
 - Provider: Koehler, Jens.
 - Publication address: c/o Impressumservice Dein-Impressum, Stettiner Str. 41,
   35410 Hungen.
-- Email for privacy, support and provider enquiries: anliegen.jk@koehler-speyer.de.
+- The [German imprint draft](../legal/imprint-de.html) lists the official provider email.
 
-The [German imprint draft](../legal/imprint-de.html) contains the supplied details.
+As of 2026-12-13, direct game feedback, support and privacy questions about
+KritzelGuess to kritzelguess@koehler-speyer.de. The public Fred's Games developer
+contact is fredsgames@koehler-speyer.de.
+
 Hosting/domain selection remains open; the address has not been used for any
 account registration or independently certified as satisfying provider obligations.
 

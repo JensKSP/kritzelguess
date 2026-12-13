@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Probe rasterization choices separately from each model's required input processor.
 
-Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
 SPDX-License-Identifier: MIT
 """
 

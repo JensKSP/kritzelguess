@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+ * Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
  * SPDX-License-Identifier: MIT
  * See LICENSE in the project root for the full license text.
  */
@@ -56,9 +56,24 @@ import de.koehlerspeyer.games.kritzelguess.game.BadgeStanding
 internal fun BadgesTab(standings: List<BadgeStanding>) {
     var shown by rememberSaveable { mutableStateOf<Badge?>(null) }
     val onShow = { badge: Badge -> shown = badge }
-    HatAndPins(hat = { ProfileHat(standings) }, pins = { BadgeGroups(standings, onShow, Modifier) })
+    HatAndPins(
+        hat = { ProfileHat(standings) },
+        note = { if (standings.none { it.isEarned }) BareHatNote() },
+        pins = { BadgeGroups(standings, onShow, Modifier) },
+    )
     val details = standings.firstOrNull { it.badge == shown }
     if (details != null) BadgeDialog(details, onDismiss = { shown = null })
+}
+
+// Under a hat without pins: how it gets them.
+@Composable
+private fun BareHatNote() {
+    Text(
+        text = stringResource(R.string.profile_hat_empty),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+    )
 }
 
 @Composable
