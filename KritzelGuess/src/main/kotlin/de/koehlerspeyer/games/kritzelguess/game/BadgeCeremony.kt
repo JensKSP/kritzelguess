@@ -106,11 +106,15 @@ internal fun mayStartCeremony(
 ): Boolean = stage != CeremonyStage.NONE && isResumed && !isAudioBusy && !isCovered
 
 /**
- * A running ceremony ends unseen when its stage or the foreground goes, and also when a call or a cue starts, so it
- * never finishes without its sound.
+ * A running ceremony ends unseen when its stage or the foreground goes, when a call or a cue starts, so it never
+ * finishes without its sound, and when an overlay such as the high scores opens, even as the ceremony is about to show.
  */
-internal fun mustEndCeremony(stage: CeremonyStage, isResumed: Boolean, isAudioBusy: Boolean): Boolean =
-    stage == CeremonyStage.NONE || !isResumed || isAudioBusy
+internal fun mustEndCeremony(
+    stage: CeremonyStage,
+    isResumed: Boolean,
+    isAudioBusy: Boolean,
+    isCovered: Boolean,
+): Boolean = stage == CeremonyStage.NONE || !isResumed || isAudioBusy || isCovered
 
 /**
  * A local game shows its ceremony on its final results, never during a round. Demo games count nothing, so their

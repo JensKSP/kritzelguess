@@ -84,9 +84,9 @@ class PlayerStatsCodecTest {
         val skipped = PlayerStats(unseen = listOf(BadgeLevel(badge = Badge.ON_A_ROLL, level = 3, previous = 1)))
 
         assertEquals(skipped, PlayerStatsCodec.decode(PlayerStatsCodec.encode(skipped)))
-        // Lines written before the previous level was stored assume the level just below.
+        // Versions without a ceremony stored no previous level and never showed a pin, so each one is new.
         val older = PlayerStatsCodec.decode("kritzelguess-player-stats 1\nu ON_A_ROLL 2")
-        assertEquals(listOf(BadgeLevel(badge = Badge.ON_A_ROLL, level = 2, previous = 1)), older.unseen)
+        assertEquals(listOf(BadgeLevel(badge = Badge.ON_A_ROLL, level = 2, previous = 0)), older.unseen)
     }
 
     @Test

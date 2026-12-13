@@ -54,10 +54,14 @@ class BadgeCeremonyTest {
         )
         assertTrue(mayStartCeremony(stage = stage, isResumed = true, isAudioBusy = false, isCovered = false))
         // A call during the ceremony ends it unseen, like leaving the foreground.
-        assertTrue(mustEndCeremony(stage = stage, isResumed = true, isAudioBusy = true))
-        assertTrue(mustEndCeremony(stage = stage, isResumed = false, isAudioBusy = false))
-        assertTrue(mustEndCeremony(stage = CeremonyStage.NONE, isResumed = true, isAudioBusy = false))
-        assertFalse(mustEndCeremony(stage = stage, isResumed = true, isAudioBusy = false))
+        assertTrue(mustEndCeremony(stage = stage, isResumed = true, isAudioBusy = true, isCovered = false))
+        assertTrue(mustEndCeremony(stage = stage, isResumed = false, isAudioBusy = false, isCovered = false))
+        assertTrue(
+            mustEndCeremony(stage = CeremonyStage.NONE, isResumed = true, isAudioBusy = false, isCovered = false),
+        )
+        // The high scores, opened as the ceremony was about to show.
+        assertTrue(mustEndCeremony(stage = stage, isResumed = true, isAudioBusy = false, isCovered = true))
+        assertFalse(mustEndCeremony(stage = stage, isResumed = true, isAudioBusy = false, isCovered = false))
     }
 
     @Test

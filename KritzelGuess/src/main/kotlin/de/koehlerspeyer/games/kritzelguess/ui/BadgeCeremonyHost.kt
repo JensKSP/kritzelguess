@@ -17,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.currentStateAsState
@@ -101,7 +102,8 @@ internal fun BadgeCeremonyHost(
                 isCovered = isCovered || !isWindowFocused,
             )
     val isEndDue =
-        !BadgeCeremonies.isEnabled || mustEndCeremony(stage = stage, isResumed = isResumed, isAudioBusy = isAudioBusy)
+        !BadgeCeremonies.isEnabled ||
+            mustEndCeremony(stage = stage, isResumed = isResumed, isAudioBusy = isAudioBusy, isCovered = isCovered)
     val isEndDueNow by rememberUpdatedState(isEndDue)
     val isIdle = state.current == null
     LaunchedEffect(key1 = isIdle && isStartAllowed, key2 = !isIdle && isEndDue, key3 = stats.unseen) {
@@ -112,18 +114,41 @@ internal fun BadgeCeremonyHost(
     }
     // An interrupted ceremony leaves at once, before its last frame can mark its levels as seen.
     val current = state.current?.takeUnless { isEndDue } ?: return
-    // The DisposableEffect below closes each ceremony's players.
-    @Suppress("MissingUseCall") val sound = remember(current) { BadgeCeremonySound(context) }
-    DisposableEffect(sound) { onDispose { sound.close() } }
+    // rememberCeremonySound closes the players when the ceremony leaves.
+    @Suppress("MissingUseCall") val sound = rememberCeremonySound(state, current)
     BadgeCeremonyDialog(
         ceremony = current,
         standings = remember(stats) { stats.badgeStandings() },
         sound = sound,
         onFinished = {
             // An interruption that has not reached the composition yet keeps the levels unseen as well.
-            val isInterrupted = isEndDueNow || !lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
-            if (!isInterrupted) recorder.markSeen(current.levels)
+            val isResumedNow = lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+            if (state.current === current && !isEndDueNow && isResumedNow) recorder.markSeen(current.levels)
         },
         onClose = { state.current = null },
     )
+}
+
+// The ceremony's players. A pause stops them at once and ends the ceremony unseen, rather than with the next frame,
+// which could let them play on in the background.
+@Composable
+private fun rememberCeremonySound(state: BadgeCeremonyState, ceremony: BadgeCeremony): BadgeCeremonySound {
+    val context = LocalContext.current
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    // The DisposableEffect below closes them.
+    @Suppress("MissingUseCall") val sound = remember(ceremony) { BadgeCeremonySound(context) }
+    DisposableEffect(sound, lifecycle) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_PAUSE) {
+                sound.stop()
+                if (state.current === ceremony) state.current = null
+            }
+        }
+        lifecycle.addObserver(observer)
+        onDispose {
+            lifecycle.removeObserver(observer)
+            sound.close()
+        }
+    }
+    return sound
 }

@@ -168,11 +168,11 @@ private fun FieldReader.keepDrawing(drawings: MutableMap<String, DrawingTally>) 
 }
 
 // A level the badge does not have, as in a damaged file, is dropped: the ceremony looks up the goal of every level.
-// Lines from before the previous level was stored assume the level just below.
+// Lines without the previous level come from versions without a ceremony, which never showed a pin: each is new.
 private fun FieldReader.keepUnseen(unseen: MutableList<BadgeLevel>) {
     val badge = enum(Badge.entries)
     val level = int()
-    val previous = optionalInt() ?: level - 1
+    val previous = optionalInt() ?: 0
     if (level in 1..badge.goals.size && previous in 0..<level) {
         keep(unseen, BadgeLevel(badge = badge, level = level, previous = previous))
     }
