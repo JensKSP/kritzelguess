@@ -248,27 +248,43 @@ class ProfileLayoutTest {
         assertTrue(problems.joinToString(separator = "\n", prefix = "\n"), problems.isEmpty())
     }
 
-    // Scrolled to the end of the statistics on a phone with large text, widened to a tablet where they fit, and
-    // narrowed again: the tab and the phone's scroll position both come back.
+    // Scrolled down on a phone with large text and in a short tablet window, widened until the tab fits, and narrowed
+    // again: the tab and its scroll position come back, also when the badges move beside the hat on the way.
     @Test
     fun scrollSurvivesLayoutSwitch() {
-        var size by mutableStateOf(PageSize.S25_LARGE_TEXT)
+        var size by mutableStateOf(PageSize.S25_LARGE_TEXT.viewport)
+        var fontScale by mutableStateOf(PageSize.S25_LARGE_TEXT.fontScale)
         compose.setContent {
             DeviceConfigurationOverride(
-                DeviceConfigurationOverride.ForcedSize(size.viewport) then
-                    DeviceConfigurationOverride.FontScale(size.fontScale),
+                DeviceConfigurationOverride.ForcedSize(size) then DeviceConfigurationOverride.FontScale(fontScale),
             ) {
                 KritzelGuessTheme { ProfileScreen(profile = PROFILE, stats = STATS, onSave = { false }, onBack = {}) }
             }
         }
         compose.openProfileTab("statistics")
-        compose.onNodeWithTag("stats_times").assertIsNotDisplayed()
-        compose.onNodeWithTag("stats_times").performScrollTo().assertIsDisplayed()
-        size = PageSize.TABLET_LANDSCAPE
-        compose.onNodeWithTag("stat_games").assertIsDisplayed()
-        compose.onNodeWithTag("profile_hat").assertDoesNotExist()
-        size = PageSize.S25_LARGE_TEXT
-        compose.onNodeWithTag("stats_times").assertIsDisplayed()
+        keepsScroll("stats_times") {
+            size = PageSize.TABLET_LANDSCAPE.viewport
+            fontScale = 1f
+            compose.onNodeWithTag("profile_hat").assertDoesNotExist()
+            size = PageSize.S25_LARGE_TEXT.viewport
+            fontScale = PageSize.S25_LARGE_TEXT.fontScale
+        }
+        size = SHORT_TABLET
+        fontScale = 1f
+        compose.openProfileTab("badges")
+        keepsScroll("badge_${Badge.entries.last { !it.isLevelled }.name.lowercase()}") {
+            size = DpSize(width = 960.dp, height = 700.dp)
+            compose.onNodeWithTag("profile_hat").assertIsDisplayed()
+            size = SHORT_TABLET
+        }
+    }
+
+    // The node starts out of view; scrolled into view, it is still in view after the window changes in resize.
+    private fun keepsScroll(tag: String, resize: () -> Unit) {
+        compose.onNodeWithTag(tag).assertIsNotDisplayed()
+        compose.onNodeWithTag(tag).performScrollTo().assertIsDisplayed()
+        resize()
+        compose.onNodeWithTag(tag).assertIsDisplayed()
     }
 
     private fun showCases() {
@@ -296,6 +312,7 @@ class ProfileLayoutTest {
 
     private companion object {
         const val TOLERANCE = 1f
+        val SHORT_TABLET = DpSize(width = 624.dp, height = 430.dp)
         val WIDE_MIN_WIDTH = 840.dp
         val PROFILE = PlayerProfile("Maximilian", PlayerSymbol.STAG)
 

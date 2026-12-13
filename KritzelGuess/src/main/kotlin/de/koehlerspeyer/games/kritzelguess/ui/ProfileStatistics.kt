@@ -91,7 +91,7 @@ internal fun StatisticsPanel(
     val summary = remember(stats, filter) { stats.summary(filter) }
     val minCellWidth = rememberStatCellWidth(stats)
     BoxWithConstraints(modifier.fillMaxWidth()) {
-        val columns = if (maxWidth >= LARGE_MIN_WIDTH) LARGE_STAT_COLUMNS else PHONE_STAT_COLUMNS
+        val columns = if (maxWidth >= LARGE_STATS_MIN_WIDTH) LARGE_STAT_COLUMNS else PHONE_STAT_COLUMNS
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             FilterBar(filter, onOpen = { isFiltering = true })
             if (summary.isEmpty) {
@@ -111,7 +111,7 @@ internal fun StatisticsPanel(
     if (isFiltering) FilterDialog(filter = filter, onFilter = onFilter, onDismiss = { isFiltering = false })
 }
 
-private val LARGE_MIN_WIDTH = 600.dp
+internal val LARGE_STATS_MIN_WIDTH = 600.dp
 private const val PHONE_STAT_COLUMNS = 2
 private const val LARGE_STAT_COLUMNS = 4
 

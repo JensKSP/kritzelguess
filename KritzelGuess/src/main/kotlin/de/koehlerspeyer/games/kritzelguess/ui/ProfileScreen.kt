@@ -78,10 +78,10 @@ internal fun ProfileScreen(
     var tab by rememberSaveable { mutableStateOf(ProfileTab.BADGES) }
     var statsFilter by rememberStatsFilter()
     val standings = remember(stats) { stats.badgeStandings() }
-    // Each tab keeps its scroll position, which only large text or a short window ever needs, once for phones and once
-    // for tablets: there the content may fit, which would reset the phone's position when the window narrows again.
+    // Each tab keeps its scroll position, which only large text or a short window ever needs, once for each of its
+    // layouts: the other layout may fit, which would reset the position when the window changes back.
     val scrolls =
-        ProfileTab.entries.associateWith { TabScrolls(phone = rememberScrollState(), tablet = rememberScrollState()) }
+        ProfileTab.entries.associateWith { TabScrolls(narrow = rememberScrollState(), wide = rememberScrollState()) }
     Box(Modifier.fillMaxSize().testTag("profile_page"), contentAlignment = Alignment.TopCenter) {
         PageLayout(
             header = {
@@ -90,7 +90,7 @@ internal fun ProfileScreen(
             },
             modifier = Modifier.widthIn(max = PAGE_MAX_WIDTH).fillMaxSize(),
         ) {
-            TabPage(scrolls.getValue(tab)) {
+            TabPage(tab, scrolls.getValue(tab)) {
                 when (tab) {
                     ProfileTab.BADGES -> BadgesTab(standings)
                     ProfileTab.DRAWINGS -> DrawingsPanel(stats, onShow = { isCollectionOpen = true })
@@ -110,11 +110,11 @@ internal fun ProfileScreen(
     if (isCollectionOpen) DrawingCollectionDialog(stats, onDismiss = { isCollectionOpen = false })
 }
 
-/** The parts of the profile page, one tab each. */
-internal enum class ProfileTab(@param:StringRes val label: Int) {
-    BADGES(R.string.badges_title),
-    DRAWINGS(R.string.profile_tab_drawings),
-    STATISTICS(R.string.stats_title),
+/** The parts of the profile page, one tab each, and the content width from which a tab lays itself out wider. */
+internal enum class ProfileTab(@param:StringRes val label: Int, val wideFrom: Dp?) {
+    BADGES(R.string.badges_title, wideFrom = WIDE_BADGES_MIN_WIDTH),
+    DRAWINGS(R.string.profile_tab_drawings, wideFrom = null),
+    STATISTICS(R.string.stats_title, wideFrom = LARGE_STATS_MIN_WIDTH),
 }
 
 private val PAGE_MAX_WIDTH = 1040.dp
@@ -151,17 +151,18 @@ private fun PageLayout(header: @Composable () -> Unit, modifier: Modifier, tab: 
 
 private val TAB_MIN_HEIGHT = 200.dp
 
-private data class TabScrolls(val phone: ScrollState, val tablet: ScrollState)
+private data class TabScrolls(val narrow: ScrollState, val wide: ScrollState)
 
 @Composable
-private fun TabPage(scrolls: TabScrolls, content: @Composable () -> Unit) {
+private fun TabPage(tab: ProfileTab, scrolls: TabScrolls, content: @Composable () -> Unit) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val scroll = if (maxWidth >= TABLET_MIN_WIDTH) scrolls.tablet else scrolls.phone
+        val wideFrom = tab.wideFrom
+        val isWide = wideFrom != null && maxWidth - PAGE_PADDING * 2 >= wideFrom
         Box(
             Modifier.fillMaxSize()
                 .testTag("profile_content")
-                .verticalScroll(scroll)
-                .padding(horizontal = 20.dp, vertical = 12.dp),
+                .verticalScroll(if (isWide) scrolls.wide else scrolls.narrow)
+                .padding(horizontal = PAGE_PADDING, vertical = 12.dp),
             contentAlignment = Alignment.TopCenter,
         ) {
             content()
@@ -169,7 +170,7 @@ private fun TabPage(scrolls: TabScrolls, content: @Composable () -> Unit) {
     }
 }
 
-private val TABLET_MIN_WIDTH = 600.dp
+private val PAGE_PADDING = 20.dp
 
 // The way back, Player 1's symbol and name with the badge count, and the edit action in one row.
 @Composable

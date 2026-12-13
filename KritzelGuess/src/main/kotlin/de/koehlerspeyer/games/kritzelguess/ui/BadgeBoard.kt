@@ -77,7 +77,7 @@ internal fun BadgesTab(standings: List<BadgeStanding>) {
     if (details != null) BadgeDialog(details, onDismiss = { shown = null })
 }
 
-private val WIDE_BADGES_MIN_WIDTH = 720.dp
+internal val WIDE_BADGES_MIN_WIDTH = 720.dp
 private val HAT_MAX_WIDTH = 240.dp
 private const val HAT_SHARE = .4f
 
