@@ -7,7 +7,6 @@ package de.koehlerspeyer.games.kritzelguess.ui
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Rect
@@ -25,7 +24,6 @@ import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.Locales
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -260,57 +258,6 @@ class ProfileLayoutTest {
         assertTrue(problems.joinToString(separator = "\n", prefix = "\n"), problems.isEmpty())
     }
 
-    // Scrolled down on a phone with large text, in a short tablet window and on a phone held sideways, then resized
-    // until the tab fits in another layout, and back: the tab and its scroll position come back, also when the badges
-    // move beside the hat or into fewer columns on the way.
-    @Test
-    fun scrollSurvivesLayoutSwitch() {
-        var size by mutableStateOf(PageSize.S25_LARGE_TEXT.viewport)
-        var fontScale by mutableStateOf(PageSize.S25_LARGE_TEXT.fontScale)
-        var page by mutableIntStateOf(0)
-        compose.setContent {
-            DeviceConfigurationOverride(
-                DeviceConfigurationOverride.ForcedSize(size) then DeviceConfigurationOverride.FontScale(fontScale),
-            ) {
-                KritzelGuessTheme {
-                    key(page) { ProfileScreen(profile = PROFILE, stats = STATS, onSave = { false }, onBack = {}) }
-                }
-            }
-        }
-        compose.openProfileTab("statistics")
-        keepsScroll("stats_times") {
-            size = PageSize.TABLET_LANDSCAPE.viewport
-            fontScale = 1f
-            compose.onNodeWithTag("profile_hat").assertDoesNotExist()
-            size = PageSize.S25_LARGE_TEXT.viewport
-            fontScale = PageSize.S25_LARGE_TEXT.fontScale
-        }
-        size = SHORT_TABLET
-        fontScale = 1f
-        compose.openProfileTab("badges")
-        keepsScroll(LAST_BADGE) {
-            size = DpSize(width = 960.dp, height = 700.dp)
-            compose.onNodeWithTag("profile_hat").assertIsDisplayed()
-            size = SHORT_TABLET
-        }
-        // A fresh page, which opens on the badges.
-        page++
-        size = DpSize(width = PageSize.GALAXY_S25.viewport.height, height = PageSize.GALAXY_S25.viewport.width)
-        keepsScroll(LAST_BADGE) {
-            size = PageSize.GALAXY_S25.viewport
-            compose.onNodeWithTag(LAST_BADGE).assertIsDisplayed()
-            size = DpSize(width = PageSize.GALAXY_S25.viewport.height, height = PageSize.GALAXY_S25.viewport.width)
-        }
-    }
-
-    // The node starts out of view; scrolled into view, it is still in view after the window changes in resize.
-    private fun keepsScroll(tag: String, resize: () -> Unit) {
-        compose.onNodeWithTag(tag).assertIsNotDisplayed()
-        compose.onNodeWithTag(tag).performScrollTo().assertIsDisplayed()
-        resize()
-        compose.onNodeWithTag(tag).assertIsDisplayed()
-    }
-
     private fun showCases() {
         compose.setContent {
             shown?.let { case ->
@@ -334,10 +281,8 @@ class ProfileLayoutTest {
             it.config.getOrNull(SemanticsProperties.TestTag)?.startsWith(prefix) == true
         }
 
-    private companion object {
+    internal companion object {
         const val TOLERANCE = 1f
-        val SHORT_TABLET = DpSize(width = 624.dp, height = 430.dp)
-        val LAST_BADGE = "badge_${Badge.entries.last { !it.isLevelled }.name.lowercase()}"
         val WIDE_MIN_WIDTH = 840.dp
         val PROFILE = PlayerProfile("Maximilian", PlayerSymbol.STAG)
 
@@ -460,7 +405,7 @@ private data class ProfileCase(val locale: String, val size: PageSize, val stats
 
 // [isFitting]: no tab may scroll. The Galaxy S25 leaves 360 × 697 dp between the status and three-button navigation
 // bars.
-private enum class PageSize(val viewport: DpSize, val fontScale: Float = 1f, val isFitting: Boolean = true) {
+internal enum class PageSize(val viewport: DpSize, val fontScale: Float = 1f, val isFitting: Boolean = true) {
     SMALL_PHONE(DpSize(width = 320.dp, height = 640.dp), isFitting = false),
     GALAXY_S25(DpSize(width = 360.dp, height = 697.dp)),
     S25_LARGE_TEXT(DpSize(width = 360.dp, height = 697.dp), fontScale = 2f, isFitting = false),

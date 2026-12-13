@@ -32,9 +32,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.MutableIntState
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -84,10 +84,7 @@ internal fun ProfileScreen(
     val standings = remember(stats) { stats.badgeStandings() }
     val summaries = remember(stats) { FilterSummaries(stats) }
     // Each tab keeps its scroll position, which only large text or a short window ever needs.
-    val scrolls =
-        ProfileTab.entries.associateWith {
-            TabScroll(state = rememberScrollState(), kept = rememberSaveable { mutableIntStateOf(0) })
-        }
+    val scrolls = ProfileTab.entries.associateWith { rememberKeptScroll() }
     Box(Modifier.fillMaxSize().testTag("profile_page"), contentAlignment = Alignment.TopCenter) {
         PageLayout(
             header = {
@@ -137,7 +134,7 @@ private const val TAB_LABEL_MAX_LINES = 2
 // tab stays in reach.
 @Composable
 private fun PageLayout(header: @Composable () -> Unit, modifier: Modifier, tab: @Composable () -> Unit) {
-    val pageScroll = rememberScrollState()
+    val pageScroll = rememberKeptScroll()
     BoxWithConstraints(modifier) {
         val window = constraints.maxHeight
         val least = with(LocalDensity.current) { TAB_MIN_HEIGHT.roundToPx() }
@@ -162,16 +159,12 @@ private fun PageLayout(header: @Composable () -> Unit, modifier: Modifier, tab: 
 
 private val TAB_MIN_HEIGHT = 200.dp
 
-// A tab's scroll position, and in kept the position Player 1 last scrolled it to.
-private data class TabScroll(val state: ScrollState, val kept: MutableIntState)
-
 @Composable
-private fun TabPage(scroll: TabScroll, content: @Composable () -> Unit) {
-    KeepScroll(scroll)
+private fun TabPage(scroll: ScrollState, content: @Composable () -> Unit) {
     Box(
         Modifier.fillMaxSize()
             .testTag("profile_content")
-            .verticalScroll(scroll.state)
+            .verticalScroll(scroll)
             .padding(horizontal = 20.dp, vertical = 12.dp),
         contentAlignment = Alignment.TopCenter,
     ) {
@@ -179,24 +172,27 @@ private fun TabPage(scroll: TabScroll, content: @Composable () -> Unit) {
     }
 }
 
-// A new window or text size lays the tab out anew, and a layout in which it fits resets its scroll position to the
-// top. So whenever the room to scroll changes, the tab returns to the position Player 1 last scrolled to, as far as the
-// new layout allows. Positions that only a layout forced are not kept.
+// A new window or text size lays the page out anew, and a layout in which it fits resets its scroll position to the
+// top. So whenever the room to scroll changes, the scroll returns to the position Player 1 last scrolled to, as far as
+// the new layout allows. Positions that only a layout forced are not kept.
 @Composable
-private fun KeepScroll(scroll: TabScroll) {
-    LaunchedEffect(scroll.state, scroll.kept) {
+private fun rememberKeptScroll(): ScrollState {
+    val scroll = rememberScrollState()
+    val kept = rememberSaveable { mutableIntStateOf(0) }
+    LaunchedEffect(scroll, kept) {
         var room = -1
-        snapshotFlow { scroll.state.value to scroll.state.maxValue }
+        snapshotFlow { scroll.value to scroll.maxValue }
             .collect { (offset, max) ->
-                val target = minOf(a = scroll.kept.intValue, b = max)
+                val target = minOf(a = kept.intValue, b = max)
                 if (max != room) {
                     room = max
-                    if (offset != target) scroll.state.scrollTo(target)
+                    if (offset != target) scroll.scrollTo(target)
                 } else if (offset != target) {
-                    scroll.kept.intValue = offset
+                    kept.intValue = offset
                 }
             }
     }
+    return scroll
 }
 
 // The way back, Player 1's symbol and name with the badge count, and the edit action in one row.
@@ -277,12 +273,16 @@ private fun ProfileTabs(selected: ProfileTab, onSelect: (ProfileTab) -> Unit) {
             }
         }
         if (isScrolling) {
-            PrimaryScrollableTabRow(
-                selectedTabIndex = selected.ordinal,
-                containerColor = MaterialTheme.colorScheme.background,
-                edgePadding = 0.dp,
-                tabs = tabs,
-            )
+            // Material brings the selected tab into view only when the selection changes. A new row for each width,
+            // text size and language does that too, so a narrower window never leaves the selected tab out of view.
+            key(constraints.maxWidth, density, labels) {
+                PrimaryScrollableTabRow(
+                    selectedTabIndex = selected.ordinal,
+                    containerColor = MaterialTheme.colorScheme.background,
+                    edgePadding = 0.dp,
+                    tabs = tabs,
+                )
+            }
         } else {
             PrimaryTabRow(
                 selectedTabIndex = selected.ordinal,
