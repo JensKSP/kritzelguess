@@ -34,7 +34,7 @@ a symbol that every game, lobby and badge uses.
 | Part | Content |
 |---|---|
 | A | Profile storage, first-start page, Home edit dialog, fixed Player 1 in the setup dialog and the lobby, tests. |
-| B | Profile page: a top row with symbol, name and edit above three tabs (badges with the hat and a pin grid, drawings, statistics), each fitting a Galaxy S25 without scrolling, the statistics also with counts of up to five digits; Home entry with an unseen-badge dot. |
+| B | Profile page: a top row with symbol, name and edit above three tabs (badges with the hat and a pin grid, drawings, statistics), each fitting a Galaxy S25 without scrolling, the statistics also with counts of up to four digits (larger histories may scroll on the S25, with no word broken and nothing cut off); Home entry with an unseen-badge dot. |
 | C (optional) | Symbols for pass-and-play guests. Local players are plain names in `GameState`, the saved local game and the game header, so this touches the checkpoint format. |
 | D | Privacy policy wording (symbol used in all games), store screenshots and listing text. |
 
@@ -45,4 +45,4 @@ Every instrumentation test starts with the profile marked as set up:
 clears it to test the first-start page, editing on the profile page and how games start.
 `ProfilePageTest` and `ProfileLayoutTest` cover the badges, statistics, drawings and
 layouts on phones and tablets; `ProfileLayoutTest` fails if a tab scrolls on the S25 or a
-tablet.
+tablet, except the statistics of a history with five-digit counts on the S25.

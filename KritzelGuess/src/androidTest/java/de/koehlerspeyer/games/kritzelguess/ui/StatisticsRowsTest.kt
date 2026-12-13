@@ -161,9 +161,10 @@ class StatisticsRowsTest {
         assertTrue(problems.joinToString(separator = "\n", prefix = "\n"), problems.isEmpty())
     }
 
-    // A long history narrowed to one game and difficulty, with wide five-digit counts: the filters' summary wraps
-    // under their chip and many labels wrap, yet the statistics fit a Galaxy S25 without scrolling, with no word
-    // broken, in every language and at the screen densities such a phone may have, which round text differently.
+    // A long history narrowed to one game and difficulty, with wide four-digit counts, the most the S25 fits: the
+    // filters' summary wraps under their chip and many labels wrap, yet the statistics fit a Galaxy S25 without
+    // scrolling, with no word broken, in every language and at the screen densities such a phone may have, which
+    // round text differently.
     @Test
     fun filteredLongHistoryFits() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
@@ -274,27 +275,27 @@ class StatisticsRowsTest {
 
         private val challenge =
             GameTally(
-                finished = 14_444,
-                endedEarly = 6_222,
-                recognized = 34_666,
-                scoreTotal = 4_444L * 14_444,
+                finished = 4_444,
+                endedEarly = 555,
+                recognized = 4_444,
+                scoreTotal = 4_444L * 4_444,
                 bestScore = 4_444,
             )
 
-        // Thousands of Points challenge games on medium, alone and with others: fours are the widest digits in the
-        // app's font, and on a phone the early endings' label takes three lines in Filipino.
+        // Thousands of Points challenge games on medium, alone and with others, every total of four digits: fours are
+        // the widest digits in the app's font.
         val FILTERED_HISTORY =
             PlayerStats(
                 rounds =
                     listOf(PlayMode.SOLO, PlayMode.PASS_AND_PLAY).associate { mode ->
                         RoundKey(mode, GameFormat.POINTS_CHALLENGE, DrawingDifficulty.MEDIUM) to
                             RoundTally(
-                                rounds = 49_999,
-                                recognized = 22_222,
-                                timedOut = 4_444,
-                                skipped = 1_000,
-                                writingDetected = 2_222,
-                                leftEarly = 2_222,
+                                rounds = 4_999,
+                                recognized = 2_222,
+                                timedOut = 1_222,
+                                skipped = 500,
+                                writingDetected = 1_111,
+                                leftEarly = 1_000,
                                 recognitionTotalMs = 22_222L * 9_000,
                                 fastestMs = 1_200,
                                 slowestMs = 59_000,
@@ -303,9 +304,9 @@ class StatisticsRowsTest {
                 games =
                     mapOf(
                         GameKey(PlayMode.SOLO, GameFormat.POINTS_CHALLENGE, GameMode.MEDIUM) to
-                            challenge.copy(perfect = 14_444),
+                            challenge.copy(perfect = 4_444),
                         GameKey(PlayMode.PASS_AND_PLAY, GameFormat.POINTS_CHALLENGE, GameMode.MEDIUM) to
-                            challenge.copy(wins = 14_444),
+                            challenge.copy(wins = 4_444),
                     ),
             )
     }

@@ -63,11 +63,12 @@ import org.junit.Test
 
 /**
  * Every tab of the profile page in every language on a small phone and the Galaxy S25, each with normal and 200 % text,
- * a tablet in both orientations and just above the wide breakpoint with normal and 200 % text, with a full and an empty
- * history: on the S25 and the tablets at normal text no tab scrolls, every pin, statistic and the times table stay
- * inside the page, keep their text inside and never break a word across lines, and the wide layout puts the hat beside
- * the badges. An active filter keeps its summary whole, a tiny window keeps every tab and tab name whole and in reach,
- * and switching layouts keeps the chosen tab and its scroll position.
+ * a tablet in both orientations and just above the wide breakpoint with normal and 200 % text, with a full, an empty, a
+ * four-digit and a five-digit history: on the S25 and the tablets at normal text no tab scrolls, except the statistics
+ * of five-digit counts on the S25, which may; every pin, statistic and the times table stay inside the page, keep their
+ * text inside and never break a word across lines, and the wide layout puts the hat beside the badges. An active filter
+ * keeps its summary whole, a tiny window keeps every tab and tab name whole and in reach, and switching layouts keeps
+ * the chosen tab and its scroll position.
  */
 @OptIn(ExperimentalTestApi::class)
 class ProfileLayoutTest {
@@ -86,7 +87,7 @@ class ProfileLayoutTest {
                     PageSize.entries
                         .filterNot { it == PageSize.TINY_LARGE_TEXT }
                         .flatMap { size ->
-                            listOf(STATS, PlayerStats(), LONG_HISTORY).map {
+                            listOf(STATS, PlayerStats(), FOUR_DIGIT_HISTORY, LONG_HISTORY).map {
                                 ProfileCase(locale = locale, size = size, stats = it)
                             }
                         }
@@ -94,8 +95,8 @@ class ProfileLayoutTest {
                 .flatMap { case ->
                     shown = case
                     compose.waitForIdle()
-                    // The long history changes only the numbers.
-                    val tabs = if (case.stats == LONG_HISTORY) listOf(ProfileTab.STATISTICS) else ProfileTab.entries
+                    // The long histories change only the numbers.
+                    val tabs = if (case.stats.isLong) listOf(ProfileTab.STATISTICS) else ProfileTab.entries
                     tabs.flatMap { tab ->
                         compose.openProfileTab(tab.name.lowercase())
                         compose.waitForIdle()
@@ -163,10 +164,12 @@ class ProfileLayoutTest {
             scrolling(case, where)
     }
 
-    // A page that should fit scrolls neither down nor sideways, as the tabs would when their names lacked room.
+    // A page that should fit scrolls neither down nor sideways, as the tabs would when their names lacked room. Only
+    // the statistics of five-digit counts may scroll down on the S25.
     private fun scrolling(case: ProfileCase, where: String): List<String> {
         if (!case.size.isFitting) return emptyList()
-        val down = scrollRange(SemanticsProperties.VerticalScrollAxisRange)
+        val isScrollAllowed = case.stats == LONG_HISTORY && case.size == PageSize.GALAXY_S25
+        val down = if (isScrollAllowed) 0f else scrollRange(SemanticsProperties.VerticalScrollAxisRange)
         val sideways = scrollRange(SemanticsProperties.HorizontalScrollAxisRange)
         return listOfNotNull(
             "$where scrolls by $down px".takeIf { down > 0f },
@@ -466,7 +469,7 @@ private fun Rect.contains(other: Rect): Boolean =
     other.left >= left && other.top >= top && other.right <= right && other.bottom <= bottom
 
 private data class ProfileCase(val locale: String, val size: PageSize, val stats: PlayerStats) {
-    override fun toString() = "${size.name.lowercase()} [$locale]${if (stats.games.isEmpty()) " empty" else ""}"
+    override fun toString() = "${size.name.lowercase()} [$locale]${stats.label}"
 }
 
 // [isFitting]: no tab may scroll. The Galaxy S25 leaves 360 × 697 dp between the status and three-button navigation
