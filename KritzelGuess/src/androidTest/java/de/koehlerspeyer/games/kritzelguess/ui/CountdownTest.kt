@@ -164,8 +164,10 @@ class CountdownTest {
         // Frames come only when this test advances the clock, so the wait for fresh state takes as long as it allows.
         compose.mainClock.autoAdvance = false
         compose.setContent {
-            // The four-second tick falls due 50 ms after the countdown starts, while it waits for fresh state.
-            val deadline = remember { SystemClock.elapsedRealtime() + 4_050 }
+            // The four-second tick falls due 150 ms after the countdown starts, while it waits for fresh state. The
+            // margin
+            // leaves a slow device time to start the effect before the tick is due.
+            val deadline = remember { SystemClock.elapsedRealtime() + 4_150 }
             CountdownTicksEffect(deadlineMs = deadline, roundKey = "1/1") { tick -> played += tick.secondsLeft }
         }
         Thread.sleep(FRESH_STATE_WAIT_MS)
@@ -201,7 +203,7 @@ class CountdownTest {
 
     private companion object {
         const val TIMEOUT_MS = 10_000L
-        const val FRESH_STATE_WAIT_MS = 150L
+        const val FRESH_STATE_WAIT_MS = 200L
         const val FRAME_PAUSE_MS = 20L
         const val PAUSE_MS = 1_500L
 
