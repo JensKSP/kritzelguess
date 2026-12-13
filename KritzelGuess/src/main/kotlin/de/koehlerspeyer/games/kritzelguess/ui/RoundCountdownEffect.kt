@@ -118,18 +118,23 @@ private fun Pair<String, Int>?.secondsLeftIn(roundKey: String): Int? =
 /**
  * Whether the gameplay loop should play faster for its round ending at [deadlineMs]. The answer comes from the clock
  * whenever the caller recomposes, and this wakes the caller once when the time comes, so the loop returns to its normal
- * tempo in the same frame that the deadline goes away.
+ * tempo in the same frame that the deadline goes away. The wait starts again each time the app returns to the front:
+ * its timer stands still while the device sleeps, but the deadline's clock does not.
  */
 @Composable
 internal fun rememberMusicRush(deadlineMs: Long?): Boolean {
     var wakeups by remember { mutableIntStateOf(0) }
-    LaunchedEffect(deadlineMs) {
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(key1 = deadlineMs, key2 = lifecycle) {
         if (deadlineMs != null) {
-            while (rushDelayMs(deadlineMs, SystemClock.elapsedRealtime()) > 0) {
-                waitUntilElapsed(deadlineMs - MUSIC_RUSH_MS)
+            lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                while (rushDelayMs(deadlineMs, SystemClock.elapsedRealtime()) > 0) {
+                    waitUntilElapsed(deadlineMs - MUSIC_RUSH_MS)
+                }
+                // This also wakes the caller when the time came between its composition and this effect, or while the
+                // app was away.
+                wakeups++
             }
-            // This also wakes the caller when the time came between its composition and this effect.
-            wakeups++
         }
     }
     // Reading the counter makes the wakeup recompose the caller.

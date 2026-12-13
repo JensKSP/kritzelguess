@@ -313,9 +313,9 @@ internal class GameViewModel(
 
     fun startNetworkRound(localStartAtMs: Long): Boolean = networkRound.start(localStartAtMs)
 
-    fun pauseNetworkRound() = networkRound.pause()
+    fun pauseNetworkRound(isCountingDown: Boolean = false) = networkRound.pause(isCountingDown)
 
-    fun resumeNetworkRound(sharedStart: SharedStart? = null) = networkRound.resume(sharedStart)
+    fun resumeNetworkRound(sharedStartMs: Long? = null) = networkRound.resume(sharedStartMs)
 
     fun leaveNetworkRound() {
         if (state.value.isNetworkGame) home()

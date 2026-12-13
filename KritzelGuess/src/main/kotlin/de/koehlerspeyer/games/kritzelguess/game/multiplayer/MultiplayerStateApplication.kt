@@ -16,17 +16,22 @@ internal fun MultiplayerViewModel.applyMatch(incoming: MultiplayerMatchState) {
     cacheMatch(match)
     val isTerminal = match.phase in setOf(MultiplayerMatchPhase.COMPLETE, MultiplayerMatchPhase.INTERRUPTED)
     if (isTerminal) {
-        game.pauseNetworkRound()
+        pauseSharedRound()
     } else {
         match.round?.let { round -> applyRoundSnapshot(match, round) }
         if (match.isPaused || requiresConnectionPause(match)) {
-            game.pauseNetworkRound()
+            pauseSharedRound()
         } else {
-            game.resumeNetworkRound(match.localRoundStart(state.value.clockOffsetMs))
+            game.resumeNetworkRound(sharedStartMs = match.localRoundStartAtMs(state.value.clockOffsetMs))
         }
         acknowledgeSchedule(match)
     }
 }
+
+// Pauses this device's round. While the match still counts down, a round that already started here by its own clock is
+// hidden behind the countdown, and the round remembers that until it resumes.
+internal fun MultiplayerViewModel.pauseSharedRound() =
+    game.pauseNetworkRound(isCountingDown = state.value.match?.phase == MultiplayerMatchPhase.COUNTDOWN)
 
 private fun MultiplayerViewModel.preserveLocalCompletion(incoming: MultiplayerMatchState): MultiplayerMatchState {
     val isLocallyComplete = state.value.match?.phase == MultiplayerMatchPhase.COMPLETE

@@ -7,7 +7,6 @@ package de.koehlerspeyer.games.kritzelguess.game.multiplayer
 
 import de.koehlerspeyer.games.kritzelguess.game.GameFormat
 import de.koehlerspeyer.games.kritzelguess.game.GameMode
-import de.koehlerspeyer.games.kritzelguess.game.SharedStart
 import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
 import de.koehlerspeyer.games.kritzelguess.multiplayer.PlayerSymbol
 
@@ -156,14 +155,10 @@ internal fun MultiplayerRound.localStartAtMs(accumulatedPauseMs: Long, clockOffs
     checkNotNull(startsAtMs) + accumulatedPauseMs - clockOffsetMs
 
 /** The shared round's start on this device's clock after the host's pauses; null before the host schedules it. */
-internal fun MultiplayerMatchState.localRoundStart(clockOffsetMs: Long): SharedStart? {
+internal fun MultiplayerMatchState.localRoundStartAtMs(clockOffsetMs: Long): Long? {
     val current = round ?: return null
     return current.startsAtMs?.let {
-        SharedStart(
-            atMs = current.localStartAtMs(accumulatedPauseMs = accumulatedPauseMs, clockOffsetMs = clockOffsetMs),
-            // The host stays in its countdown, paused or not, until its round begins.
-            isPending = phase == MultiplayerMatchPhase.COUNTDOWN,
-        )
+        current.localStartAtMs(accumulatedPauseMs = accumulatedPauseMs, clockOffsetMs = clockOffsetMs)
     }
 }
 

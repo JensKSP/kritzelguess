@@ -41,12 +41,17 @@ internal class NetworkRoundBridge(
 
     // The signed shift that the waiting resume moves the round's clock and recording by.
     private var pendingShiftMs = 0L
+
+    // Whether this device's round had started by its own clock while the match still counted down, its canvas hidden,
+    // when it paused. Remembered across the pause: the match may have moved on by the time the resume arrives.
+    private var isStartHidden = false
     private var recordingPauseMs = 0L
     private var recordingStartedAtMs: Long? = null
 
     fun prepare(round: LocalMultiplayerRound) {
         scheduledStart = null
         isPaused = false
+        isStartHidden = false
         pausedAtMs = null
         pendingResumeAtMs.value = null
         recordingPauseMs = 0
@@ -103,14 +108,20 @@ internal class NetworkRoundBridge(
         isPreparing = false
         isWarmupQueued = false
         isPaused = false
+        isStartHidden = false
         pausedAtMs = null
         pendingResumeAtMs.value = null
         recordingStartedAtMs = null
         recordingPauseMs = 0
     }
 
-    fun pause() {
+    /**
+     * Pauses the round. [isCountingDown] tells whether the match still counts down to the shared start, so that a round
+     * already started here by its own clock is hidden behind the countdown.
+     */
+    fun pause(isCountingDown: Boolean = false) {
         pendingResumeAtMs.value = null
+        if (isCountingDown && state.value.phase == GamePhase.Drawing) isStartHidden = true
         if (!isPaused && state.value.isNetworkGame) {
             val now = clock.nowMs()
             pausedAtMs = now
@@ -124,23 +135,22 @@ internal class NetworkRoundBridge(
     }
 
     /**
-     * Ends a pause. With [sharedStart], the shared round's start on this device's clock after the host's pauses, the
+     * Ends a pause. With [sharedStartMs], the shared round's start on this device's clock after the host's pauses, the
      * round follows the shared schedule that every device counts down to, rather than the pause measured here, which
      * ends when the resume message arrives:
      * - A pending start takes no ink, so it continues at once and moves to the shared start, earlier or later.
-     * - A round that started here while the host's round had yet to begin, because the host paused in its countdown and
-     *   the pause reached this device after its own start, drew while the countdown still hid the canvas. It waits for
-     *   the shared start again, with no time used.
+     * - A round that started here by its own clock while the match still counted down, as when the host paused in its
+     *   countdown and the pause reached this device after its own start, ran while the countdown hid the canvas. It
+     *   waits for the shared start again, with no time used.
      * - A drawing round moves by the signed shift to the shared schedule: its time left, last seconds and end follow
      *   it. The shift may be shorter than the pause measured here, or even negative after a clock-offset correction.
      *   When it is longer, as after a late pause message, the round stays paused until the host's pause would have
      *   ended, so it never draws while its clock stands still.
      */
-    fun resume(sharedStart: SharedStart? = null) {
+    fun resume(sharedStartMs: Long? = null) {
         val pausedAt = pausedAtMs ?: return
         val now = clock.nowMs()
-        val sharedStartMs = sharedStart?.atMs
-        if (sharedStart?.isPending == true && state.value.phase == GamePhase.Drawing) {
+        if (isStartHidden && sharedStartMs != null && state.value.phase == GamePhase.Drawing) {
             callbacks.resetPending()
             document.reset()
             recordingStartedAtMs = null
@@ -171,6 +181,7 @@ internal class NetworkRoundBridge(
         pausedAtMs = null
         pendingResumeAtMs.value = null
         isPaused = false
+        isStartHidden = false
         // The budget is checked at once: a resume that arrives after the shared deadline ends the round rather than
         // opening the drawing again until the next tick.
         callbacks.accept(reducer.tick(reducer.resume(state.value, resumeAt), clock.nowMs()))
@@ -200,12 +211,6 @@ internal class NetworkRoundBridge(
         }
     }
 }
-
-/**
- * The shared round's start on this device's clock after the host's pauses, and whether the host's round has yet to
- * begin.
- */
-internal data class SharedStart(val atMs: Long, val isPending: Boolean = false)
 
 internal data class NetworkRoundCallbacks(
     val worker: () -> InferenceCoordinator?,

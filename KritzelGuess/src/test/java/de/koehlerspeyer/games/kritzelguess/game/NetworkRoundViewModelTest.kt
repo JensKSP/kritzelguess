@@ -116,7 +116,7 @@ class NetworkRoundViewModelTest {
             // to 6 s, so the round resumes a second back and ends at 36 s on this device's clock, not a second later.
             vm.pauseNetworkRound()
             advanceTimeBy(4_000)
-            vm.resumeNetworkRound(SharedStart(atMs = 6_000))
+            vm.resumeNetworkRound(sharedStartMs = 6_000)
             assertFalse(vm.state.value.isPaused)
             assertEquals(6_100L, vm.state.value.startedAtMillis)
             advanceTimeBy(1_000)
@@ -126,7 +126,7 @@ class NetworkRoundViewModelTest {
             vm.pauseNetworkRound()
             val elapsed = vm.state.value.elapsedMilliseconds
             advanceTimeBy(2_000)
-            vm.resumeNetworkRound(SharedStart(atMs = 9_000))
+            vm.resumeNetworkRound(sharedStartMs = 9_000)
             assertEquals(11_100L, vm.networkResumeAtMs.value)
             vm.begin(100f, 100f)
             advanceTimeBy(500)
@@ -178,7 +178,7 @@ class NetworkRoundViewModelTest {
             // The host's pause ended in time for a deadline at 36 s, but its resume reaches this device after it.
             vm.pauseNetworkRound()
             advanceTimeBy(33_210)
-            vm.resumeNetworkRound(SharedStart(atMs = 6_000))
+            vm.resumeNetworkRound(sharedStartMs = 6_000)
             assertEquals(GamePhase.TurnFailed, vm.state.value.phase)
             assertFalse(vm.state.value.isDrawingEnabled)
         } finally {
@@ -208,7 +208,7 @@ class NetworkRoundViewModelTest {
             // 7.5 s, and the round takes no ink before it, so the countdown to it shows at once.
             vm.pauseNetworkRound()
             advanceTimeBy(1_100)
-            vm.resumeNetworkRound(SharedStart(atMs = 7_500))
+            vm.resumeNetworkRound(sharedStartMs = 7_500)
             assertFalse(vm.state.value.isPaused)
             assertNull(vm.networkResumeAtMs.value)
             advanceTimeBy(2_950)
@@ -243,14 +243,15 @@ class NetworkRoundViewModelTest {
             runCurrent()
             assertEquals(GamePhase.Drawing, vm.state.value.phase)
             // The host paused during the countdown and moved the start to 5 s, but the pause reached this device a
-            // second after its own start, while the countdown still hid the canvas. That second does not count.
-            vm.pauseNetworkRound()
-            advanceTimeBy(500)
-            vm.resumeNetworkRound(SharedStart(atMs = 5_000, isPending = true))
+            // second after its own start, while the countdown still hid the canvas. That second does not count, even
+            // though the resume reaches this device only after the shared start, when the match already draws.
+            vm.pauseNetworkRound(isCountingDown = true)
+            advanceTimeBy(1_100)
+            vm.resumeNetworkRound(sharedStartMs = 5_000)
             assertEquals(GamePhase.WaitingToDraw, vm.state.value.phase)
             assertFalse(vm.state.value.isPaused)
             assertNull(vm.networkResumeAtMs.value)
-            advanceTimeBy(500)
+            advanceTimeBy(50)
             runCurrent()
             assertEquals(GamePhase.Drawing, vm.state.value.phase)
             assertEquals(5_000L, vm.state.value.startedAtMillis)
@@ -258,7 +259,7 @@ class NetworkRoundViewModelTest {
             vm.begin(100f, 100f)
             vm.point(150f, 150f)
             vm.finish()
-            advanceTimeBy(29_950)
+            advanceTimeBy(29_800)
             runCurrent()
             assertEquals(GamePhase.Drawing, vm.state.value.phase)
             advanceTimeBy(50)
@@ -294,7 +295,7 @@ class NetworkRoundViewModelTest {
             // round was scheduled, so the shared start is now at 2.9 s on this device's clock: earlier than planned.
             vm.pauseNetworkRound()
             advanceTimeBy(100)
-            vm.resumeNetworkRound(SharedStart(atMs = 2_900))
+            vm.resumeNetworkRound(sharedStartMs = 2_900)
             assertNull(vm.networkResumeAtMs.value)
             advanceTimeBy(1_750)
             runCurrent()
@@ -329,7 +330,7 @@ class NetworkRoundViewModelTest {
             // A connection pause before the start: the host paused for 3 s and this device for 4 s.
             vm.pauseNetworkRound()
             advanceTimeBy(4_000)
-            vm.resumeNetworkRound(SharedStart(atMs = 6_000))
+            vm.resumeNetworkRound(sharedStartMs = 6_000)
             advanceTimeBy(900)
             runCurrent()
             assertEquals(GamePhase.WaitingToDraw, vm.state.value.phase)

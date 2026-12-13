@@ -31,7 +31,7 @@ private fun MultiplayerViewModel.holdDisconnectedSession(value: MultiplayerLobby
     val isCommitted = match?.isFinalOutcomeCommitted == true
     return when {
         value.isDefeated && !isCommitted -> {
-            game.pauseNetworkRound()
+            pauseSharedRound()
             mutableState.value = state.value.copy(isConnectionDefeat = true)
             true
         }
@@ -48,7 +48,7 @@ private fun MultiplayerViewModel.holdDisconnectedSession(value: MultiplayerLobby
 }
 
 private fun MultiplayerViewModel.holdIsolatedMatch(match: MultiplayerMatchState) {
-    game.pauseNetworkRound()
+    pauseSharedRound()
     val paused = engine?.pause(sessionNowMs()) ?: match.copy(pausedAtMs = match.pausedAtMs ?: sessionNowMs())
     mutableState.value = state.value.copy(match = paused)
 }
@@ -74,7 +74,7 @@ private fun MultiplayerViewModel.applyMembershipRole(value: MultiplayerLobbyStat
         }
         value.role in setOf(LobbyRole.ALONE, LobbyRole.CLOSED) && !value.isMigrating -> {
             if (state.value.match?.isFinalOutcomeCommitted == false) {
-                game.pauseNetworkRound()
+                pauseSharedRound()
                 mutableState.value = state.value.copy(isConnectionDefeat = true)
             }
         }
