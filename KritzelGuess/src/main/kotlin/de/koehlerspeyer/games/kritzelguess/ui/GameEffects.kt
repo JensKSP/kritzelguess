@@ -136,18 +136,21 @@ internal fun rememberGameMusicEffect(
         )
     }
     return GameAudioActions(onConnectionDefeat = music::announceConnectionDefeat, onWrongGuess = music::wrongGuess) {
-        music.currentCueResource != null
+        music.currentCueResource != null || music.isInterrupted
     }
 }
 
 private fun MultiplayerViewModel.currentDefeatKey(): String? =
     multiplayerDefeatCueKey(state.value.match, state.value.isConnectionDefeat, lobby.value.selfId)
 
-/** [isCuePlaying] reads as Compose state while a round-result or defeat cue plays. */
+/**
+ * [isAudioBusy] reads as Compose state while a round-result or defeat cue plays or another app has paused the game's
+ * sounds for a moment.
+ */
 internal data class GameAudioActions(
     val onConnectionDefeat: (String) -> Unit,
     val onWrongGuess: () -> Unit,
-    val isCuePlaying: () -> Boolean = { false },
+    val isAudioBusy: () -> Boolean = { false },
 )
 
 internal val LocalWrongGuessSound = staticCompositionLocalOf<() -> Unit> { {} }

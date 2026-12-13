@@ -66,7 +66,7 @@ internal object PlayerStatsCodec {
             DRAWING -> reader.keepDrawing(drawings)
             EVENT -> reader.keep(events, reader.enum(StatsEvent.entries), reader.int())
             BADGE -> reader.keep(badges, reader.enum(Badge.entries), reader.int())
-            UNSEEN -> reader.keep(unseen, BadgeLevel(reader.enum(Badge.entries), reader.int()))
+            UNSEEN -> reader.keepUnseen(unseen)
             KEY -> reader.keep(recordedKeys, reader.rest())
         }
     }
@@ -165,6 +165,13 @@ private fun FieldReader.difficulty(): DrawingDifficulty = enum(DrawingDifficulty
 private fun FieldReader.keepDrawing(drawings: MutableMap<String, DrawingTally>) {
     val tally = drawingTally()
     keep(drawings, rest(), tally)
+}
+
+// A level the badge does not have, as in a damaged file, is dropped: the ceremony looks up the goal of every level.
+private fun FieldReader.keepUnseen(unseen: MutableList<BadgeLevel>) {
+    val badge = enum(Badge.entries)
+    val level = int()
+    if (level in 1..badge.goals.size) keep(unseen, BadgeLevel(badge, level))
 }
 
 /** Collects decoded lines in place; building the maps by copying would make loading quadratic. */

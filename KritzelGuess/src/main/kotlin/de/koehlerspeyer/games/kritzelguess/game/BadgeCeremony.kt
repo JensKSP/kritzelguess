@@ -94,26 +94,27 @@ internal fun BadgeCeremony.frameAt(elapsedMs: Long): CeremonyFrame {
 }
 
 /**
- * A ceremony starts only where [stage] allows one: in the foreground, once the result cue has ended and nothing else
- * covers the screen. It plays on this device only, so another player's screen never shows it.
+ * A ceremony starts only where [stage] allows one: in the foreground, once the game's sounds are free and nothing else
+ * covers the screen. [isAudioBusy] holds while a result cue plays or another app has paused the game's sounds. It plays
+ * on this device only, so another player's screen never shows it.
  */
 internal fun mayStartCeremony(
     stage: CeremonyStage,
     isResumed: Boolean,
-    isCuePlaying: Boolean,
+    isAudioBusy: Boolean,
     isCovered: Boolean,
-): Boolean = stage != CeremonyStage.NONE && isResumed && !isCuePlaying && !isCovered
+): Boolean = stage != CeremonyStage.NONE && isResumed && !isAudioBusy && !isCovered
 
 /**
  * A local game shows its ceremony on its final results, never during a round. Demo games count nothing, so their
- * results show none either. Home replays ceremonies that a game ended early, Back or a closed app left unseen, but not
- * while a game is starting.
+ * results show none either. Home replays ceremonies that a game ended early, Back or a closed app left unseen. Neither
+ * shows one while a game is loading, as after Play Again, or while its loading error shows.
  */
 internal val GameState.ceremonyStage: CeremonyStage
     get() =
         when {
-            isNetworkGame -> CeremonyStage.NONE
-            route == AppRoute.Home -> if (isLoading || error != null) CeremonyStage.NONE else CeremonyStage.HOME
+            isNetworkGame || isLoading || error != null -> CeremonyStage.NONE
+            route == AppRoute.Home -> CeremonyStage.HOME
             route == AppRoute.Game && phase == GamePhase.GameComplete && !isDemo -> CeremonyStage.RESULTS
             else -> CeremonyStage.NONE
         }

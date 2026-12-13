@@ -90,6 +90,10 @@ internal class GameMusicController(
     internal val currentCueResource: Int?
         get() = cueResource
 
+    /** Another app has paused the game's sounds for a moment, as for a call or a navigation announcement. */
+    internal val isInterrupted: Boolean
+        get() = focus.isPaused
+
     internal val cueStartCount: Long
         get() = cueStarts
 

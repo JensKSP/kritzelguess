@@ -11,6 +11,9 @@ import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.os.Handler
 import android.os.Looper
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 
 internal interface AudioFocusOwner {
     val isPaused: Boolean
@@ -38,8 +41,11 @@ internal class GameAudioFocus(context: Context, attributes: AudioAttributes, onC
     private var isHeld = false
     private var isYielded = false
 
-    /** A call or another short focus request has paused the loop; it continues when focus returns. */
-    override var isPaused = false
+    /**
+     * A call or another short focus request has paused the loop; it continues when focus returns. Compose follows it,
+     * so a badge ceremony waits for the interruption to end.
+     */
+    override var isPaused by mutableStateOf(false)
         private set
 
     private val audio = context.getSystemService(AudioManager::class.java)

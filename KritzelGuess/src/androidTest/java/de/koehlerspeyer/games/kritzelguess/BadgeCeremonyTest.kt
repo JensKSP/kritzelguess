@@ -5,8 +5,10 @@
  */
 package de.koehlerspeyer.games.kritzelguess
 
+import android.app.Dialog
 import android.media.MediaPlayer
 import android.os.SystemClock
+import android.widget.TextView
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertIsDisplayed
@@ -165,6 +167,27 @@ class BadgeCeremonyTest {
         compose.onNodeWithTag(testTag = "new_badges_dot", useUnmergedTree = true).assertDoesNotExist()
     }
 
+    @Test
+    fun ceremonyWaitsForAnOpenDialog() {
+        // Every dialog of the game, like the guess history or the end-game question, opens a window of its own. This
+        // one does too, on phones and tablets alike.
+        val dialog = compose.runOnUiThread { Dialog(compose.activity).apply { setContentView(TextView(context)) } }
+        compose.runOnUiThread { dialog.show() }
+        compose.waitUntil(LOAD_TIMEOUT_MS) { compose.runOnUiThread { !compose.activity.hasWindowFocus() } }
+        compose.runOnIdle {
+            repository().save(unseen)
+            BadgeCeremonies.isEnabled = true
+        }
+        // Time enough for the saved badges to reach Home, where nothing else holds the ceremony back.
+        SystemClock.sleep(COVERED_WAIT_MS)
+        compose.waitForIdle()
+        assertFalse(exists("badge_ceremony"))
+        compose.runOnUiThread { dialog.dismiss() }
+        compose.waitUntil(CEREMONY_TIMEOUT_MS) { exists("badge_ceremony") }
+        finishAndContinue(listOf(Badge.FIRST_DOODLE, Badge.LIGHTNING))
+        assertTrue(repository().load().unseen.isEmpty())
+    }
+
     // The end shows every pin on the hat and names them for TalkBack; Continue closes the ceremony.
     private fun finishAndContinue(badges: List<Badge>) {
         compose.waitUntil(CEREMONY_TIMEOUT_MS) { exists("ceremony_continue") }
@@ -193,6 +216,7 @@ class BadgeCeremonyTest {
         // round_failure.mp3 is 15 s long; the ceremony waits for its end.
         const val FAILURE_CUE_MIN_MS = 10_000L
         const val LENGTH_TOLERANCE_MS = 60f
+        const val COVERED_WAIT_MS = 2_000L
         // Inside the first pin's sketch, before its colour.
         const val SKETCH_MS = 1_000L
     }

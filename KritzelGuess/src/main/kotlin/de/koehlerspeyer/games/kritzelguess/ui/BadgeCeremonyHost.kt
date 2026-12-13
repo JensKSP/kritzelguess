@@ -12,8 +12,10 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -70,25 +72,35 @@ internal fun ceremonyStage(
 }
 
 /**
- * Shows Player 1's unseen badge levels in one ceremony where [stage] allows it, once the result cue has ended and
- * nothing [isCovered] the screen. Leaving the stage or the foreground ends it unseen, so Home replays it later.
+ * Shows Player 1's unseen badge levels in one ceremony where [stage] allows it, once the game's sounds are free and
+ * nothing covers the screen: neither what [isCovered] reports nor another dialog. Leaving the stage or the foreground
+ * ends it unseen, so Home replays it later.
  */
 @Composable
 internal fun BadgeCeremonyHost(
     state: BadgeCeremonyState,
     stage: CeremonyStage,
-    isCuePlaying: Boolean,
+    isAudioBusy: Boolean,
     isCovered: Boolean,
     stats: PlayerStats,
 ) {
     val context = LocalContext.current
     val recorder = remember(context) { PlayerStatsRecorder(PlayerStatsRepository(context)) }
-    val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val lifecycle by lifecycleOwner.lifecycle.currentStateAsState()
     val isResumed = lifecycle.isAtLeast(Lifecycle.State.RESUMED)
+    // Every dialog has a window of its own and takes the focus from the game's, so this also waits for them.
+    val isWindowFocused = LocalWindowInfo.current.isWindowFocused
     val isStartAllowed =
         BadgeCeremonies.isEnabled &&
-            mayStartCeremony(stage = stage, isResumed = isResumed, isCuePlaying = isCuePlaying, isCovered = isCovered)
+            mayStartCeremony(
+                stage = stage,
+                isResumed = isResumed,
+                isAudioBusy = isAudioBusy,
+                isCovered = isCovered || !isWindowFocused,
+            )
     val isEndDue = stage == CeremonyStage.NONE || !isResumed || !BadgeCeremonies.isEnabled
+    val isEndDueNow by rememberUpdatedState(isEndDue)
     val isIdle = state.current == null
     LaunchedEffect(key1 = isIdle && isStartAllowed, key2 = !isIdle && isEndDue, key3 = stats.unseen) {
         when {
@@ -96,7 +108,8 @@ internal fun BadgeCeremonyHost(
             !isIdle && isEndDue -> state.current = null
         }
     }
-    val current = state.current ?: return
+    // An interrupted ceremony leaves at once, before its last frame can mark its levels as seen.
+    val current = state.current?.takeUnless { isEndDue } ?: return
     // The DisposableEffect below closes each ceremony's players.
     @Suppress("MissingUseCall") val sound = remember(current) { BadgeCeremonySound(context) }
     DisposableEffect(sound) { onDispose { sound.close() } }
@@ -104,7 +117,11 @@ internal fun BadgeCeremonyHost(
         ceremony = current,
         standings = remember(stats) { stats.badgeStandings() },
         sound = sound,
-        onFinished = { recorder.markSeen(current.levels) },
+        onFinished = {
+            // An interruption that has not reached the composition yet keeps the levels unseen as well.
+            val isInterrupted = isEndDueNow || !lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+            if (!isInterrupted) recorder.markSeen(current.levels)
+        },
         onClose = { state.current = null },
     )
 }

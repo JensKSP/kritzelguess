@@ -65,6 +65,9 @@ class PlayerStatsCodecTest {
                 "e LIGHTNING many",
                 "r SOLO POINTS_CHALLENGE EASY 1 1",
                 "d EASY 1 1 -",
+                "u LIGHTNING 0",
+                "u LIGHTNING 4",
+                "u FIRST_DOODLE 2",
                 "z future line",
                 "",
             )

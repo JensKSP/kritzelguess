@@ -114,7 +114,7 @@ internal fun KritzelGuessApp(gameViewModel: GameViewModel) {
                 isNearby = isShowMultiplayer,
                 isProfileSetup = isProfileSetup,
             ),
-        isCuePlaying = audio.isCuePlaying(),
+        isAudioBusy = audio.isAudioBusy(),
         isCovered = isShowHighScores,
         stats = preferences.stats,
     )

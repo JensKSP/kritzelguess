@@ -37,17 +37,22 @@ class BadgeCeremonyTest {
         assertEquals(CeremonyStage.RESULTS, summary.ceremonyStage)
         assertEquals(CeremonyStage.NONE, summary.copy(route = AppRoute.Profile).ceremonyStage)
         assertEquals(CeremonyStage.NONE, summary.copy(isNetworkGame = true).ceremonyStage)
+        // Play Again keeps the results while the next game loads, and a failed load shows its error over them.
+        assertEquals(CeremonyStage.NONE, summary.copy(isLoading = true).ceremonyStage)
+        assertEquals(CeremonyStage.NONE, summary.copy(error = "Model unavailable").ceremonyStage)
     }
 
     @Test
-    fun ceremonyWaitsForCue() {
+    fun ceremonyWaitsForAFreeScreen() {
         val stage = CeremonyStage.RESULTS
 
-        assertFalse(mayStartCeremony(stage, isResumed = true, isCuePlaying = true, isCovered = false))
-        assertFalse(mayStartCeremony(stage, isResumed = false, isCuePlaying = false, isCovered = false))
-        assertFalse(mayStartCeremony(stage, isResumed = true, isCuePlaying = false, isCovered = true))
-        assertFalse(mayStartCeremony(CeremonyStage.NONE, isResumed = true, isCuePlaying = false, isCovered = false))
-        assertTrue(mayStartCeremony(stage, isResumed = true, isCuePlaying = false, isCovered = false))
+        assertFalse(mayStartCeremony(stage = stage, isResumed = true, isAudioBusy = true, isCovered = false))
+        assertFalse(mayStartCeremony(stage = stage, isResumed = false, isAudioBusy = false, isCovered = false))
+        assertFalse(mayStartCeremony(stage = stage, isResumed = true, isAudioBusy = false, isCovered = true))
+        assertFalse(
+            mayStartCeremony(stage = CeremonyStage.NONE, isResumed = true, isAudioBusy = false, isCovered = false),
+        )
+        assertTrue(mayStartCeremony(stage = stage, isResumed = true, isAudioBusy = false, isCovered = false))
     }
 
     @Test
@@ -172,9 +177,9 @@ class BadgeCeremonyTest {
             totalRounds = 3,
             players = listOf("Ana"),
             roundResults =
-                List(results) {
+                List(results) { index ->
                     RoundResult(
-                        target = "drawing_$it",
+                        target = "drawing_$index",
                         elapsedMilliseconds = 9_000,
                         points = 700,
                         outcome = RoundOutcome.RECOGNIZED,

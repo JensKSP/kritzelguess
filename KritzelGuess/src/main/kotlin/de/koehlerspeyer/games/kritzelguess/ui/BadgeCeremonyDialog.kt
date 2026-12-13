@@ -8,24 +8,15 @@ package de.koehlerspeyer.games.kritzelguess.ui
 import android.provider.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.LongState
@@ -55,7 +46,6 @@ import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -183,7 +173,7 @@ private suspend fun BadgeCeremony.runClock(
 }
 
 @Composable
-private fun CeremonyScreen(scene: CeremonyScene, onTap: () -> Unit, onSkip: () -> Unit, onClose: () -> Unit) {
+internal fun CeremonyScreen(scene: CeremonyScene, onTap: () -> Unit, onSkip: () -> Unit, onClose: () -> Unit) {
     val title = stringResource(R.string.badge_ceremony_title)
     val currentOnTap by rememberUpdatedState(onTap)
     val flight = remember { FlightPoints() }
@@ -203,59 +193,9 @@ private fun CeremonyScreen(scene: CeremonyScene, onTap: () -> Unit, onSkip: () -
     }
 }
 
-// Side by side on short, wide windows such as a phone held sideways; otherwise stacked.
-@Composable
-private fun ColumnScope.CeremonyCard(
-    scene: CeremonyScene,
-    flight: FlightPoints,
-    onSkip: () -> Unit,
-    onClose: () -> Unit,
-) {
-    BoxWithConstraints(Modifier.weight(1f, fill = false).fillMaxWidth()) {
-        val isSideBySide = maxWidth > maxHeight && maxHeight < SIDE_BY_SIDE_HEIGHT
-        val buttons: @Composable () -> Unit = { CeremonyButtons(scene.step.isFinished, onSkip, onClose) }
-        if (isSideBySide) {
-            val hatWidth =
-                minOf(a = maxWidth / 2, b = HAT_MAX_WIDTH, c = maxHeight * SIDE_HAT_HEIGHT_SHARE / HAT_ASPECT)
-            Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                Column(
-                    Modifier.weight(1f).fillMaxHeight(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    CeremonyHeadline(scene)
-                    CeremonyStage(scene, flight, Modifier.weight(1f).fillMaxWidth())
-                    PinText(scene)
-                }
-                Column(
-                    Modifier.weight(1f).fillMaxHeight(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
-                ) {
-                    CeremonyHat(scene, flight, hatWidth)
-                    buttons()
-                }
-            }
-        } else {
-            val hatWidth = minOf(a = maxWidth, b = HAT_MAX_WIDTH, c = maxHeight * HAT_HEIGHT_SHARE / HAT_ASPECT)
-            Column(
-                Modifier.fillMaxSize(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                CeremonyHeadline(scene)
-                CeremonyStage(scene, flight, Modifier.weight(1f).fillMaxWidth())
-                PinText(scene)
-                CeremonyHat(scene, flight, hatWidth)
-                buttons()
-            }
-        }
-    }
-}
-
 // The headline is the ceremony's live region: TalkBack announces each pin, and at the end the whole ceremony.
 @Composable
-private fun CeremonyHeadline(scene: CeremonyScene) {
+internal fun CeremonyHeadline(scene: CeremonyScene) {
     val pin = scene.ceremony.pins[scene.step.pin]
     val text =
         when {
@@ -299,37 +239,6 @@ private fun CeremonyScene.announcedPins(): List<String> {
     return pins + listOfNotNull(more?.let { stringResource(R.string.badge_ceremony_more, it) })
 }
 
-@Composable
-private fun CeremonyHat(scene: CeremonyScene, flight: FlightPoints, width: Dp) {
-    val worn = scene.hatStandings()
-    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        ProfileHat(
-            standings = worn,
-            modifier = Modifier.width(width).reportHat(flight),
-            isEmptyNoteShown = false,
-            hatTag = "ceremony_hat",
-        )
-        Text(
-            text = stringResource(R.string.profile_badge_count, worn.count { it.isEarned }, worn.size),
-            modifier = Modifier.testTag("ceremony_badge_count"),
-            style = MaterialTheme.typography.labelLarge,
-        )
-    }
-}
-
-@Composable
-private fun CeremonyButtons(isFinished: Boolean, onSkip: () -> Unit, onClose: () -> Unit) {
-    if (isFinished) {
-        Button(onClick = onClose, modifier = Modifier.heightIn(min = 48.dp).testTag("ceremony_continue")) {
-            Text(stringResource(R.string.badge_ceremony_continue))
-        }
-    } else {
-        TextButton(onClick = onSkip, modifier = Modifier.heightIn(min = 48.dp).testTag("ceremony_skip")) {
-            Text(stringResource(R.string.skip))
-        }
-    }
-}
-
 // System setting "Remove animations": pins fade onto the hat instead of flying, and nothing is thrown around.
 @Composable
 private fun rememberMotionReduced(): Boolean {
@@ -342,7 +251,3 @@ private fun rememberMotionReduced(): Boolean {
 private val Scrim = Ink.copy(alpha = .6f)
 private val CARD_MAX_WIDTH = 560.dp
 private val CARD_MAX_HEIGHT = 780.dp
-private val HAT_MAX_WIDTH = 340.dp
-private val SIDE_BY_SIDE_HEIGHT = 520.dp
-private const val HAT_HEIGHT_SHARE = .3f
-private const val SIDE_HAT_HEIGHT_SHARE = .6f

@@ -158,6 +158,11 @@ Implementation details (phase 3):
   the foreground before then ends it unseen, so Home replays it. Looking at the profile page
   does not mark anything.
 - While it runs on Home, the menu loop pauses and then continues where it stopped.
+- It starts only once nothing else holds the screen or the sound: no other dialog is open,
+  no result cue plays, no other app has paused the game's sounds for a moment, and no game
+  is loading or showing its loading error, as after Play Again.
+- The card keeps at least 96 dp for the pin. Where large text leaves less on a small
+  window, the card scrolls instead of clipping the pin or the buttons.
 
 ### Music
 
@@ -204,7 +209,7 @@ Caption:
 - Every record carries a key (`localSessionId` or `matchId`). The last 32 keys are kept,
   so a restored result never counts twice.
 - Storage is one versioned text value in the private `player_stats` preferences file.
-  Unknown or damaged lines are skipped.
+  Unknown or damaged lines are skipped, and so is an unseen level the badge does not have.
 
 ## 9. Phases
 
