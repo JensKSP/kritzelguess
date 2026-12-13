@@ -192,17 +192,24 @@ class RoundCountdownTest {
         // The host started the round at 50 s on its clock and paused it for 2 s since.
         val shared = sharedMatch()
         val hostDeadline = 50_000L + 2_000 + 60_000
-        // Each guest's clock is offset from the host's; a guest resumed 80 ms late on its own clock.
+        // Each guest's clock is offset from the host's. After 30 s of drawing, its round resumed on the host's
+        // schedule: at the shared start on its own clock plus the time already drawn.
         val devices = listOf(0L, 7_000L, -3_000L)
         val hostTickTimes = devices.map { offset ->
-            val localResume = 40_000 - offset + 80
-            val own = runningRound(startedAtMillis = localResume, accumulatedMs = 30_000)
+            val resumedAt = 52_000 - offset + 30_000
+            val own = runningRound(startedAtMillis = resumedAt, accumulatedMs = 30_000)
             val drawing = checkNotNull(roundDeadlines(own, shared, clockOffsetMs = offset).drawing)
             assertEquals(hostDeadline, drawing + offset)
             ticksFrom(drawing, nowMs = drawing - 12_000).map { it.atMs + offset }
         }
         assertEquals(1, hostTickTimes.distinct().size)
         assertEquals((5 downTo 1).map { hostDeadline - it * 1_000L }, hostTickTimes.first())
+        // A later 200 ms correction of the clock offset moves the host's loop but not a guest's ticks, which stay
+        // with the timer that guest sees and the end of its drawing.
+        val guest = runningRound(startedAtMillis = 52_000 - 7_000 + 30_000, accumulatedMs = 30_000)
+        val corrected = roundDeadlines(guest, shared, clockOffsetMs = 7_200)
+        assertEquals(ownDeadlineMs(guest), corrected.drawing)
+        assertEquals(hostDeadline - 7_200, corrected.loop)
     }
 
     @Test

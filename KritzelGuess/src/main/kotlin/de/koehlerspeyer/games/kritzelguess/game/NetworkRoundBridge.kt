@@ -117,8 +117,8 @@ internal class NetworkRoundBridge(
      * Ends a pause. With [sharedStartMs], the shared round's start on this device's clock after the host's pauses, the
      * round counts the host's pause rather than the pause measured here, which ends when the resume message arrives. A
      * pending start then moves to the shared start, and a drawing round's time left, last seconds and end follow the
-     * shared deadline that every device ticks to. When the host paused longer, as after a late pause message, the round
-     * stays paused until the host's pause would have ended, so it never draws while its clock stands still.
+     * shared schedule that every device counts down to. When the host paused longer, as after a late pause message, the
+     * round stays paused until the host's pause would have ended, so it never draws while its clock stands still.
      */
     fun resume(sharedStartMs: Long? = null) {
         val pausedAt = pausedAtMs ?: return
@@ -145,7 +145,9 @@ internal class NetworkRoundBridge(
         pausedAtMs = null
         resumeAtMs = null
         isPaused = false
-        callbacks.accept(reducer.resume(state.value, resumeAt))
+        // The budget is checked at once: a resume that arrives after the shared deadline ends the round rather than
+        // opening the drawing again until the next tick.
+        callbacks.accept(reducer.tick(reducer.resume(state.value, resumeAt), clock.nowMs()))
         callbacks.synchronize()
     }
 

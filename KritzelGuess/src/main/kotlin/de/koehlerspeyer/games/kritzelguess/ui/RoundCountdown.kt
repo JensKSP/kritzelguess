@@ -47,9 +47,11 @@ internal data class RoundDeadlines(
 )
 
 /**
- * A nearby round counts down to the deadline the host set for everyone, converted with this device's clock offset, so
- * that all devices tick together even when a resume reached them at slightly different times. A player whose own
- * drawing has finished stops ticking. The host's loop plays for the whole room until the shared round ends.
+ * Ticks follow this device's own drawing clock, so they always agree with the timer the player sees and with the end of
+ * their drawing. In a nearby round that clock starts at the host's shared start and takes on the host's pauses when it
+ * resumes, so all devices tick together. A later clock-offset correction does not move it in the middle of a round. A
+ * player whose own drawing has finished stops ticking. The host's loop plays for the whole room until the shared round
+ * ends.
  */
 internal fun roundDeadlines(
     state: GameState,
@@ -61,10 +63,7 @@ internal fun roundDeadlines(
     return when {
         isDefeated -> RoundDeadlines(drawing = null, loop = null)
         sharedRound == null -> RoundDeadlines(drawing = own, loop = own)
-        else ->
-            sharedDeadlineMs(sharedRound, clockOffsetMs).let { shared ->
-                RoundDeadlines(drawing = shared?.takeIf { own != null }, loop = shared)
-            }
+        else -> RoundDeadlines(drawing = own, loop = sharedDeadlineMs(sharedRound, clockOffsetMs))
     }
 }
 

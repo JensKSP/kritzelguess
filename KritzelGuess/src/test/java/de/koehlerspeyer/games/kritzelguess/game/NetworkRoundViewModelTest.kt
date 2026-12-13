@@ -157,6 +157,35 @@ class NetworkRoundViewModelTest {
     }
 
     @Test
+    fun lateResumeEndsExpiredRound() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        Dispatchers.setMain(dispatcher)
+        val store = ViewModelStore()
+        try {
+            val vm = createNetworkGame(dispatcher) {}
+            store.put("game", vm)
+            runCurrent()
+            vm.setResumed(true)
+            prepareSharedRound(vm)
+            vm.startNetworkRound(3_000)
+            runCurrent()
+            assertTrue(vm.startNetworkRound(3_000))
+            advanceTimeBy(3_100)
+            runCurrent()
+            // The host's pause ended in time for a deadline at 36 s, but its resume reaches this device after it.
+            vm.pauseNetworkRound()
+            advanceTimeBy(33_210)
+            vm.resumeNetworkRound(sharedStartMs = 6_000)
+            assertEquals(GamePhase.TurnFailed, vm.state.value.phase)
+            assertFalse(vm.state.value.isDrawingEnabled)
+        } finally {
+            store.clear()
+            runCurrent()
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
     fun resumeMovesPendingStart() = runTest {
         val dispatcher = StandardTestDispatcher(testScheduler)
         Dispatchers.setMain(dispatcher)
