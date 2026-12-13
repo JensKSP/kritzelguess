@@ -220,15 +220,17 @@ private fun ProfileTabs(selected: ProfileTab, onSelect: (ProfileTab) -> Unit) {
     val density = LocalDensity.current
     // Measured outside the row: a tab measures its name's intrinsic size, which a BoxWithConstraints cannot give.
     BoxWithConstraints {
-        val labelWidth = maxWidth / labels.size - TAB_TEXT_PADDING * 2
+        // In whole pixels, as the tab row splits its width, so a name never gets a pixel more here than in its tab.
+        val labelPixels =
+            (constraints.maxWidth / labels.size - with(density) { TAB_TEXT_PADDING.roundToPx() } * 2).coerceAtLeast(0)
+        val labelWidth = with(density) { labelPixels.toDp() }
         // Very large text can leave a name no room even at the smallest size, as a word that does not fit or as more
         // lines than a tab shows; then the tabs scroll sideways instead.
         val isCramped =
-            remember(labels, smallest, labelWidth, density, measurer) {
-                val width = with(density) { labelWidth.roundToPx() }.coerceAtLeast(0)
+            remember(labels, smallest, labelPixels, measurer) {
                 labels.any { label ->
                     measurer
-                        .measure(text = label, style = smallest, constraints = Constraints(maxWidth = width))
+                        .measure(text = label, style = smallest, constraints = Constraints(maxWidth = labelPixels))
                         .lineCount > TAB_LABEL_MAX_LINES
                 }
             }
