@@ -17,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.DeviceConfigurationOverride
@@ -32,6 +33,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.then
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.Density
@@ -50,7 +52,6 @@ import de.koehlerspeyer.games.kritzelguess.game.RoundKey
 import de.koehlerspeyer.games.kritzelguess.game.RoundTally
 import de.koehlerspeyer.games.kritzelguess.game.StatsFilter
 import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
-import de.koehlerspeyer.games.kritzelguess.openProfileTab
 import de.koehlerspeyer.games.kritzelguess.tapDialogButton
 import de.koehlerspeyer.games.kritzelguess.ui.ProfileLayoutTest.Companion.LONG_HISTORY
 import de.koehlerspeyer.games.kritzelguess.ui.ProfileLayoutTest.Companion.PROFILE
@@ -186,9 +187,11 @@ class StatisticsRowsTest {
                 }
             }
         }
+        // The page may reach past a small device's window at these densities, so the steps on it act without touch.
         // The dialog takes the device's own window, which may be short, so its controls may need scrolling to.
-        compose.openProfileTab("statistics")
-        compose.onNodeWithTag("stats_filters").performClick()
+        compose.onNodeWithTag("profile_tab_statistics").performSemanticsAction(SemanticsActions.OnClick)
+        compose.onNodeWithTag("profile_tab_statistics").assertIsSelected()
+        compose.onNodeWithTag("stats_filters").performSemanticsAction(SemanticsActions.OnClick)
         listOf("stats_format_points_challenge", "stats_difficulty_medium").forEach {
             compose.onNodeWithTag(it).performScrollTo().performClick().assertIsSelected()
         }
