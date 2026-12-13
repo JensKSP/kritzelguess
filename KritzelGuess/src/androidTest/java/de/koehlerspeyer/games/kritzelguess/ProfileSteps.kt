@@ -6,6 +6,7 @@
 package de.koehlerspeyer.games.kritzelguess
 
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasAnyDescendant
@@ -55,6 +56,15 @@ internal fun ComposeTestRule.tapDialogButton(matcher: SemanticsMatcher) {
 internal fun ComposeTestRule.tapPageBack() = tapDialogButton(hasTestTag("page_back"))
 
 private const val PROFILE_READY_MS = 120_000L
+
+/**
+ * Brings a node on the open profile tab into view. In a short window the whole page scrolls as well as the tab, and a
+ * scroll to a node moves only the innermost list around it, so the tab comes into view on the page first.
+ */
+internal fun ComposeTestRule.scrollToOnTab(tag: String): SemanticsNodeInteraction {
+    onNodeWithTag("profile_content").performScrollTo()
+    return onNodeWithTag(tag).performScrollTo()
+}
 
 /**
  * Opens a tab of the profile page. Very large text moves the tabs into a row that scrolls sideways, and in a tiny

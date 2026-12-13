@@ -118,10 +118,10 @@ class ProfilePageTest {
     fun statisticsFollowTheFilters() {
         compose.onNodeWithTag("profile_button").performScrollTo().performClick()
         compose.openProfileTab("statistics")
-        compose.onNodeWithTag("stat_games").performScrollTo().assertTextContains("1")
+        compose.scrollToOnTab("stat_games").assertTextContains("1")
         compose.onNodeWithTag("stat_rounds").assertTextContains("2")
-        compose.onNodeWithTag("stat_timed_out").performScrollTo().assertTextContains("1")
-        compose.onNodeWithTag("stats_times").performScrollTo()
+        compose.scrollToOnTab("stat_timed_out").assertTextContains("1")
+        compose.scrollToOnTab("stats_times")
         compose.onNodeWithTag("stat_wins").assertExists()
         chooseFilter(filter = "stats_mode", choice = "solo")
         compose.onNodeWithTag("stats_filter_summary").assertTextContains(text(R.string.stats_solo))
@@ -137,7 +137,7 @@ class ProfilePageTest {
 
     // The filters wait in a dialog behind one chip; a choice applies at once.
     private fun chooseFilter(filter: String, choice: String) {
-        compose.onNodeWithTag("stats_filters").performScrollTo().performClick()
+        compose.scrollToOnTab("stats_filters").performClick()
         compose.onNodeWithTag("${filter}_$choice").performScrollTo().performClick()
         compose.tapDialogButton(hasTestTag("stats_filters_close"))
         compose.waitForIdle()
@@ -145,7 +145,7 @@ class ProfilePageTest {
 
     // Opens a badge's details from its pin, checks the texts and closes them again.
     private fun showBadge(badge: String, vararg texts: String) {
-        compose.onNodeWithTag("badge_$badge").performScrollTo().performClick()
+        compose.scrollToOnTab("badge_$badge").performClick()
         texts.forEach { compose.onNode(hasText(it) and isDialogText()).assertExists() }
         compose.tapDialogButton(hasText(text(R.string.close)))
         compose.onNodeWithTag("badge_detail").assertDoesNotExist()
@@ -158,11 +158,8 @@ class ProfilePageTest {
         val names = DoodleNames(compose.activity)
         compose.onNodeWithTag("profile_button").performScrollTo().performClick()
         compose.openProfileTab("drawings")
-        compose
-            .onNodeWithTag("collection_easy")
-            .performScrollTo()
-            .assertTextContains(text(R.string.badge_progress, 1, 150))
-        compose.onNodeWithTag("drawings_button").performScrollTo().performClick()
+        compose.scrollToOnTab("collection_easy").assertTextContains(text(R.string.badge_progress, 1, 150))
+        compose.scrollToOnTab("drawings_button").performClick()
         compose.waitUntil(LOAD_TIMEOUT_MS) { exists("drawing_apple") }
         compose
             .onNodeWithTag("drawing_apple")
@@ -186,7 +183,7 @@ class ProfilePageTest {
         val easy = catalog(DrawingDifficulty.EASY)
         compose.onNodeWithTag("profile_button").performScrollTo().performClick()
         compose.openProfileTab("drawings")
-        compose.onNodeWithTag("drawings_button").performScrollTo().performClick()
+        compose.scrollToOnTab("drawings_button").performClick()
         compose.waitUntil(LOAD_TIMEOUT_MS) { exists("drawing_${easy.first()}") }
         // The filters are the grid's first item.
         compose.onNodeWithTag("collection_grid").performScrollToIndex(SCROLLED_TILE + 1)
