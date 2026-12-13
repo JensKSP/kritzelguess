@@ -42,7 +42,6 @@ import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.Badge
 import de.koehlerspeyer.games.kritzelguess.game.StatsFilter
 import de.koehlerspeyer.games.kritzelguess.ui.theme.KritzelGuessTheme
-import java.text.BreakIterator
 import java.util.Locale
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -77,7 +76,7 @@ class DialogTextFitTest {
         val problems = inEveryTextSize {
             Badge.entries.flatMap { shown ->
                 compose.runOnIdle { badge = shown }
-                brokenWords().map { "${shown.name}: $it" }
+                compose.brokenWords(Locale.forLanguageTag(locale)).map { "${shown.name}: $it" }
             }
         }
         assertTrue(problems.joinToString(separator = "\n", prefix = "\n"), problems.isEmpty())
@@ -98,7 +97,7 @@ class DialogTextFitTest {
                 FilterChoices(StatsFilter(), onFilter = {})
             }
         }
-        val problems = inEveryTextSize { brokenWords() + chipNameProblems() }
+        val problems = inEveryTextSize { compose.brokenWords(Locale.forLanguageTag(locale)) + chipNameProblems() }
         assertTrue(problems.joinToString(separator = "\n", prefix = "\n"), problems.isEmpty())
     }
 
@@ -177,26 +176,6 @@ class DialogTextFitTest {
                 locale = tag
             }
             check().map { "$scale $tag $it" }
-        }
-    }
-
-    // Each text up to the end of a line that breaks inside a word.
-    private fun brokenWords(): List<String> {
-        val breaks = BreakIterator.getLineInstance(Locale.forLanguageTag(locale))
-        val action = SemanticsActions.GetTextLayoutResult
-        val layouts = mutableListOf<TextLayoutResult>()
-        compose
-            .onAllNodes(SemanticsMatcher.keyIsDefined(action), useUnmergedTree = true)
-            .fetchSemanticsNodes()
-            .forEach {
-                it.config[action].action?.invoke(layouts)
-            }
-        return layouts.mapNotNull { layout ->
-            val text = layout.layoutInput.text.text
-            breaks.setText(text)
-            val end =
-                (0 until layout.lineCount - 1).map { layout.getLineEnd(it) }.firstOrNull { !breaks.isBoundary(it) }
-            end?.let { text.substring(startIndex = 0, endIndex = it) }
         }
     }
 

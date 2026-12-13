@@ -309,8 +309,8 @@ class ProfileLayoutTest {
                 .record(game(key = "streak", mode = PlayMode.SOLO, format = GameFormat.ALL_YOU_CAN_DRAW, rank = null))
 
         // Years of play: counts of up to five digits, which leave each statistic's label the least room beside its
-        // number, and three All you can draw games whose best streak and average, side by side for solo games of
-        // that format, both have five digits.
+        // number, and an All you can draw game whose best streak and average, side by side for solo games of that
+        // format, both have five digits. Fours are the widest digits in the app's font.
         val LONG_HISTORY =
             PlayerStats(
                 rounds =
@@ -335,7 +335,7 @@ class ProfileLayoutTest {
                         GameKey(PlayMode.PASS_AND_PLAY, GameFormat.POINTS_CHALLENGE, GameMode.INCREASING) to
                             GameTally(finished = 4_999, wins = 4_999, scoreTotal = 22_215_556, bestScore = 99_999),
                         GameKey(PlayMode.SOLO, GameFormat.ALL_YOU_CAN_DRAW, GameMode.INCREASING) to
-                            GameTally(finished = 3, recognized = 43_332, bestStreak = 14_444, streakTotal = 43_332),
+                            GameTally(finished = 1, recognized = 44_444, bestStreak = 44_444, streakTotal = 44_444),
                     ),
             )
 
