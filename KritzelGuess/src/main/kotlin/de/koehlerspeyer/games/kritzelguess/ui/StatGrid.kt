@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.dp
  * which keeps the columns. Each cell gets at least the width [widths] gives its item, the widths [fittingColumns] also
  * decides the columns by: a text's own minimum width counts the space after its longest word, so a row that fits by its
  * words could look too narrow and split evenly, breaking a word. Each row is as tall as its tallest cell as measured,
- * so wrapped text is never cut off.
+ * so wrapped text is never cut off, and rows lie closer than columns, so long histories fit a phone without scrolling.
  */
 @Composable
 internal fun <T> StatGrid(
@@ -32,7 +32,7 @@ internal fun <T> StatGrid(
     widths: (T) -> CellWidths,
     cell: @Composable (item: T, isStacked: Boolean) -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(GRID_SPACING)) {
+    Column(verticalArrangement = Arrangement.spacedBy(ROW_SPACING)) {
         items.chunked(columns).forEach { row ->
             val cells = row.map(widths)
             val isStacked = !cells.fit(width) { it.side }
@@ -117,3 +117,4 @@ private fun spread(left: Int, widths: List<Int>): List<Int> = widths.mapIndexed 
 }
 
 private val GRID_SPACING = 10.dp
+private val ROW_SPACING = 6.dp

@@ -14,12 +14,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.Locales
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.then
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.DpSize
@@ -27,9 +30,18 @@ import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.GameFormat
+import de.koehlerspeyer.games.kritzelguess.game.GameKey
+import de.koehlerspeyer.games.kritzelguess.game.GameMode
+import de.koehlerspeyer.games.kritzelguess.game.GameTally
 import de.koehlerspeyer.games.kritzelguess.game.ModeFilter
+import de.koehlerspeyer.games.kritzelguess.game.PlayMode
+import de.koehlerspeyer.games.kritzelguess.game.PlayerStats
+import de.koehlerspeyer.games.kritzelguess.game.RoundKey
+import de.koehlerspeyer.games.kritzelguess.game.RoundTally
 import de.koehlerspeyer.games.kritzelguess.game.StatsFilter
+import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
 import de.koehlerspeyer.games.kritzelguess.ui.ProfileLayoutTest.Companion.LONG_HISTORY
+import de.koehlerspeyer.games.kritzelguess.ui.ProfileLayoutTest.Companion.PROFILE
 import de.koehlerspeyer.games.kritzelguess.ui.theme.KritzelGuessTheme
 import java.util.Locale
 import org.junit.Assert.assertTrue
@@ -85,11 +97,82 @@ class StatisticsRowsTest {
         assertTrue(problems.joinToString(separator = "\n", prefix = "\n"), problems.isEmpty())
     }
 
+    // A long history narrowed to one game and difficulty, with wide five-digit counts: the filters' summary wraps
+    // under their chip and many labels wrap, yet the statistics fit a Galaxy S25 without scrolling, with no word
+    // broken, in every language.
+    @Test
+    fun filteredLongHistoryFits() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val locales = context.resources.getStringArray(R.array.supported_language_tags).toList()
+        var locale by mutableStateOf(locales.first())
+        compose.setContent {
+            DeviceConfigurationOverride(
+                DeviceConfigurationOverride.ForcedSize(GALAXY_S25) then
+                    DeviceConfigurationOverride.Locales(LocaleList(locale)),
+            ) {
+                KritzelGuessTheme {
+                    ProfileScreen(profile = PROFILE, stats = FILTERED_HISTORY, onSave = { false }, onBack = {})
+                }
+            }
+        }
+        listOf("profile_tab_statistics", "stats_filters", "stats_format_points_challenge", "stats_difficulty_medium")
+            .plus("stats_filters_close")
+            .forEach { compose.onNodeWithTag(it).performClick() }
+        val scrolling = SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)
+        val problems = locales.flatMap { tag ->
+            compose.runOnIdle { locale = tag }
+            val ranges =
+                compose.onAllNodes(scrolling, useUnmergedTree = true).fetchSemanticsNodes().map {
+                    it.config[SemanticsProperties.VerticalScrollAxisRange].maxValue()
+                }
+            listOfNotNull("[$tag] the page scrolls by ${ranges.max()} px".takeIf { ranges.max() > 0f }) +
+                compose.brokenWords(Locale.forLanguageTag(tag)).map { "[$tag] $it breaks a word" }
+        }
+        assertTrue(problems.joinToString(separator = "\n", prefix = "\n"), problems.isEmpty())
+    }
+
     private fun node(tag: String): SemanticsNode = compose.onNodeWithTag(tag).fetchSemanticsNode()
 
     private companion object {
         val GALAXY_S25 = DpSize(width = 360.dp, height = 697.dp)
         val PAGE_PADDING = 20.dp
         val SOLO_STREAKS = StatsFilter(mode = ModeFilter.SOLO, format = GameFormat.ALL_YOU_CAN_DRAW)
+
+        private val challenge =
+            GameTally(
+                finished = 14_444,
+                endedEarly = 6_222,
+                recognized = 34_666,
+                scoreTotal = 4_444L * 14_444,
+                bestScore = 4_444,
+            )
+
+        // Thousands of Points challenge games on medium, alone and with others: fours are the widest digits in the
+        // app's font, and on a phone the early endings' label takes three lines in Filipino.
+        val FILTERED_HISTORY =
+            PlayerStats(
+                rounds =
+                    listOf(PlayMode.SOLO, PlayMode.PASS_AND_PLAY).associate { mode ->
+                        RoundKey(mode, GameFormat.POINTS_CHALLENGE, DrawingDifficulty.MEDIUM) to
+                            RoundTally(
+                                rounds = 44_444,
+                                recognized = 34_666,
+                                timedOut = 4_444,
+                                skipped = 1_000,
+                                writingDetected = 2_222,
+                                leftEarly = 2_222,
+                                recognitionTotalMs = 34_666L * 9_000,
+                                fastestMs = 1_200,
+                                slowestMs = 59_000,
+                            )
+                    },
+                games =
+                    mapOf(
+                        GameKey(PlayMode.SOLO, GameFormat.POINTS_CHALLENGE, GameMode.MEDIUM) to
+                            challenge.copy(perfect = 14_444),
+                        GameKey(PlayMode.PASS_AND_PLAY, GameFormat.POINTS_CHALLENGE, GameMode.MEDIUM) to
+                            challenge.copy(wins = 14_444),
+                    ),
+            )
     }
 }
