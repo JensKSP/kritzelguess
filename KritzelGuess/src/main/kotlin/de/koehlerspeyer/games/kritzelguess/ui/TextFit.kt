@@ -5,12 +5,17 @@
  */
 package de.koehlerspeyer.games.kritzelguess.ui
 
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.text.modifiers.TextAutoSizeLayoutScope
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -18,6 +23,7 @@ import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
 import java.text.BreakIterator
 import java.util.Locale
+import java.util.Objects
 import kotlin.math.ceil
 
 /**
@@ -76,6 +82,35 @@ internal fun wordFittingStyle(text: String, style: TextStyle, width: Dp, smalles
         }
     }
 }
+
+/**
+ * Sizes text at the largest size in whole sp, from [largest] down to 10 sp, at which every word fits the width the text
+ * gets, so a long word such as a German compound does not break in two. Words end where [locale] allows a line break.
+ */
+internal class WordFittingSize(private val largest: TextUnit, private val locale: Locale) : TextAutoSize {
+    override fun TextAutoSizeLayoutScope.getFontSize(constraints: Constraints, text: AnnotatedString): TextUnit {
+        val pieces = text.text.unbreakablePieces(locale).map { AnnotatedString(it) }
+        val sizes = (largest.value.toInt() downTo CHIP_LABEL_MIN_SIZE.value.toInt()).map { it.sp }
+        return sizes.firstOrNull { size ->
+            pieces.all { performLayout(Constraints(), it, size).size.width <= constraints.maxWidth }
+        } ?: CHIP_LABEL_MIN_SIZE
+    }
+
+    override fun equals(other: Any?): Boolean =
+        other is WordFittingSize && other.largest == largest && other.locale == locale
+
+    override fun hashCode(): Int = Objects.hash(largest, locale)
+}
+
+/** A [WordFittingSize] for a chip's name, in the app language. */
+@Composable
+internal fun rememberWordFittingSize(): TextAutoSize {
+    val largest = MaterialTheme.typography.labelLarge.fontSize
+    val locale = LocalConfiguration.current.locales[0]
+    return remember(largest, locale) { WordFittingSize(largest, locale) }
+}
+
+private val CHIP_LABEL_MIN_SIZE = 10.sp
 
 /** The width of each of [texts] on one line, set in [style]. */
 @Composable

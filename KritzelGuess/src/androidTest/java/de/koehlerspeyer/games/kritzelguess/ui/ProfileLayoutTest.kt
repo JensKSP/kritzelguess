@@ -334,7 +334,7 @@ class ProfileLayoutTest {
                         GameKey(PlayMode.PASS_AND_PLAY, GameFormat.POINTS_CHALLENGE, GameMode.INCREASING) to
                             GameTally(finished = 4_999, wins = 4_999, scoreTotal = 22_215_556, bestScore = 99_999),
                         GameKey(PlayMode.SOLO, GameFormat.ALL_YOU_CAN_DRAW, GameMode.INCREASING) to
-                            GameTally(finished = 4_999, recognized = 44_991, bestStreak = 99, streakTotal = 44_991),
+                            GameTally(finished = 4_999, recognized = 44_991, bestStreak = 99_999, streakTotal = 44_991),
                     ),
             )
 
