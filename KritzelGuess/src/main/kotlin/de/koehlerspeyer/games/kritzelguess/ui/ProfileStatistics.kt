@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import de.koehlerspeyer.games.kritzelguess.R
@@ -197,8 +198,25 @@ private fun rememberStatWidths(summaries: FilterSummaries): StatWidths {
     val valueStyle = MaterialTheme.typography.titleMedium
     val labelStyle = MaterialTheme.typography.bodySmall
     return summaries.widths(inputs = listOf(density, locale, labels, valueStyle, labelStyle)) {
-        fun width(text: String, style: TextStyle): Dp =
-            with(density) { measurer.measure(text = text, style = style, softWrap = false).size.width.toDp() }
+        fun pixels(text: String, style: TextStyle): Int =
+            measurer.measure(text = text, style = style, softWrap = false).size.width
+        fun width(text: String, style: TextStyle): Dp = with(density) { pixels(text, style).toDp() }
+        // The least widths at which the label takes one line, two lines and so on, down to its longest word.
+        fun lines(label: String, word: Int): List<Dp> {
+            val widths = mutableListOf(maxOf(a = pixels(label, labelStyle), b = word))
+            while (widths.last() > word) {
+                val count = widths.size + 1
+                var low = word
+                var high = widths.last()
+                while (low < high) {
+                    val middle = (low + high) / 2
+                    val layout = measurer.measure(label, labelStyle, constraints = Constraints(maxWidth = middle))
+                    if (layout.lineCount <= count) high = middle else low = middle + 1
+                }
+                widths += low
+            }
+            return widths.map { with(density) { it.toDp() } }
+        }
         val values =
             summaries.all.map { summary ->
                 (summary.tiles(StatsFilter()) + summary.missTiles()).map { it.value?.text(formats) ?: NO_VALUE }
@@ -208,11 +226,14 @@ private fun rememberStatWidths(summaries: FilterSummaries): StatWidths {
         val cells =
             tiles.indices.associate { index ->
                 val value = maxOf(a = values.maxOf { valueWidths.getValue(it[index]) }, b = sample)
-                val word = labels[index].unbreakablePieces(locale).maxOfOrNull { width(it, labelStyle) } ?: 0.dp
+                val pieces = labels[index].unbreakablePieces(locale)
+                val longest = pieces.maxOfOrNull { pixels(it, labelStyle) } ?: 0
+                val word = with(density) { longest.toDp() }
                 tiles[index].tag to
                     CellWidths(
                         side = value + STAT_GAP + word + STAT_ROUNDING,
                         stacked = maxOf(a = value, b = word) + STAT_ROUNDING,
+                        lines = lines(labels[index], longest),
                     )
             }
         val shown = EVERY_STATS_FILTER.zip(summaries.all) { filter, summary -> summary.tiles(filter) }
@@ -225,9 +246,10 @@ private fun rememberStatWidths(summaries: FilterSummaries): StatWidths {
 internal data class StatWidths(val cells: Map<String, CellWidths>, val lists: List<List<CellWidths>>)
 
 /**
- * The least widths of a statistic: its value beside the longest word of its label, and the wider of the two stacked.
+ * The least widths of a statistic: its value beside the longest word of its label, the wider of the two stacked, and
+ * the label's own for one line, two lines and so on, down to its longest word.
  */
-internal data class CellWidths(val side: Dp, val stacked: Dp)
+internal data class CellWidths(val side: Dp, val stacked: Dp, val lines: List<Dp>)
 
 private val SAMPLES = listOf(StatValue.Count(9_999), StatValue.Share(1.0), StatValue.Decimal(99.9))
 private val STAT_GAP = 8.dp

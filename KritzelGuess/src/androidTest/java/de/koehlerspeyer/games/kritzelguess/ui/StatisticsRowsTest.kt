@@ -7,11 +7,15 @@ package de.koehlerspeyer.games.kritzelguess.ui
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -30,6 +34,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.then
 import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
@@ -107,20 +112,27 @@ class StatisticsRowsTest {
 
     // A long history narrowed to one game and difficulty, with wide five-digit counts: the filters' summary wraps
     // under their chip and many labels wrap, yet the statistics fit a Galaxy S25 without scrolling, with no word
-    // broken, in every language.
+    // broken, in every language and at the screen densities such a phone may have, which round text differently.
     @Test
     fun filteredLongHistoryFits() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val locales = context.resources.getStringArray(R.array.supported_language_tags).toList()
         var locale by mutableStateOf(locales.first())
+        var density by mutableFloatStateOf(DENSITIES.first())
         compose.setContent {
             DeviceConfigurationOverride(
                 DeviceConfigurationOverride.ForcedSize(GALAXY_S25) then
                     DeviceConfigurationOverride.FontScale(1f) then
                     DeviceConfigurationOverride.Locales(LocaleList(locale)),
             ) {
-                KritzelGuessTheme {
-                    ProfileScreen(profile = PROFILE, stats = FILTERED_HISTORY, onSave = { false }, onBack = {})
+                // The test device may lack the pixels for a dense S25, so the screen keeps its size in dp and may
+                // reach past the window.
+                CompositionLocalProvider(LocalDensity provides Density(density = density, fontScale = 1f)) {
+                    KritzelGuessTheme {
+                        Box(Modifier.requiredSize(GALAXY_S25)) {
+                            ProfileScreen(profile = PROFILE, stats = FILTERED_HISTORY, onSave = { false }, onBack = {})
+                        }
+                    }
                 }
             }
         }
@@ -133,18 +145,24 @@ class StatisticsRowsTest {
         compose.tapDialogButton(hasTestTag("stats_filters_close"))
         compose.onNodeWithTag("stats_filters_close").assertDoesNotExist()
         val scrolling = SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)
-        val problems = locales.flatMap { tag ->
-            compose.runOnIdle { locale = tag }
-            val ranges =
-                compose.onAllNodes(scrolling, useUnmergedTree = true).fetchSemanticsNodes().map {
-                    it.config[SemanticsProperties.VerticalScrollAxisRange].maxValue()
+        val problems =
+            DENSITIES.flatMap { dpi -> locales.map { dpi to it } }
+                .flatMap { (dpi, tag) ->
+                    compose.runOnIdle {
+                        density = dpi
+                        locale = tag
+                    }
+                    val ranges =
+                        compose.onAllNodes(scrolling, useUnmergedTree = true).fetchSemanticsNodes().map {
+                            it.config[SemanticsProperties.VerticalScrollAxisRange].maxValue()
+                        }
+                    val isFiltered =
+                        compose.onAllNodesWithTag("stats_filter_summary").fetchSemanticsNodes().isNotEmpty()
+                    listOfNotNull(
+                        "[$tag] the filters are not applied".takeUnless { isFiltered },
+                        "[$tag $dpi] the page scrolls by ${ranges.max()} px".takeIf { ranges.max() > 0f },
+                    ) + compose.brokenWords(Locale.forLanguageTag(tag)).map { "[$tag $dpi] $it breaks a word" }
                 }
-            val isFiltered = compose.onAllNodesWithTag("stats_filter_summary").fetchSemanticsNodes().isNotEmpty()
-            listOfNotNull(
-                "[$tag] the filters are not applied".takeUnless { isFiltered },
-                "[$tag] the page scrolls by ${ranges.max()} px".takeIf { ranges.max() > 0f },
-            ) + compose.brokenWords(Locale.forLanguageTag(tag)).map { "[$tag] $it breaks a word" }
-        }
         assertTrue(problems.joinToString(separator = "\n", prefix = "\n"), problems.isEmpty())
     }
 
@@ -153,6 +171,9 @@ class StatisticsRowsTest {
     private companion object {
         val GALAXY_S25 = DpSize(width = 360.dp, height = 697.dp)
         val PAGE_PADDING = 20.dp
+
+        // Pixels per dp: the Galaxy S25's own, 1,080 pixels for 360 dp, and those of 420, 380 and 320 dpi.
+        val DENSITIES = listOf(3f, 2.625f, 2.375f, 2f)
         val SOLO_STREAKS = StatsFilter(mode = ModeFilter.SOLO, format = GameFormat.ALL_YOU_CAN_DRAW)
 
         private val challenge =
@@ -172,13 +193,13 @@ class StatisticsRowsTest {
                     listOf(PlayMode.SOLO, PlayMode.PASS_AND_PLAY).associate { mode ->
                         RoundKey(mode, GameFormat.POINTS_CHALLENGE, DrawingDifficulty.MEDIUM) to
                             RoundTally(
-                                rounds = 44_444,
-                                recognized = 34_666,
+                                rounds = 49_999,
+                                recognized = 22_222,
                                 timedOut = 4_444,
                                 skipped = 1_000,
                                 writingDetected = 2_222,
                                 leftEarly = 2_222,
-                                recognitionTotalMs = 34_666L * 9_000,
+                                recognitionTotalMs = 22_222L * 9_000,
                                 fastestMs = 1_200,
                                 slowestMs = 59_000,
                             )
