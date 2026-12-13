@@ -63,14 +63,18 @@ private fun List<CellWidths>.fit(width: Dp, least: (CellWidths) -> Dp): Boolean 
 private fun SharedRow(cells: List<CellWidths>, isStacked: Boolean, content: @Composable () -> Unit) {
     Layout(content = content, modifier = Modifier.fillMaxWidth()) { measurables, constraints ->
         val gap = GRID_SPACING.toPx().toInt()
-        val needs =
-            measurables.zip(cells) { measurable, cell ->
-                val least = (if (isStacked) cell.stacked else cell.side).toPx().toInt()
-                val lines = cell.lines.map { it.roundToPx() }
-                val beside = if (isStacked) 0 else measurable.maxIntrinsicWidth(Constraints.Infinity) - lines.first()
-                lines.dropLast(1).map { maxOf(a = least, b = beside + it + 1) } + least
+        val least = cells.map { (if (isStacked) it.stacked else it.side).toPx().toInt() }
+        val needs = measurables.mapIndexed { index, measurable ->
+            val label = cells[index].lines
+            val beside = if (isStacked) 0 else measurable.maxIntrinsicWidth(Constraints.Infinity) - label.width(1)
+            val need = { lines: Int ->
+                val width = label.width(lines)
+                if (width <= label.word) least[index] else maxOf(a = least[index], b = beside + width + 1)
             }
-        val widths = shareRow(room = (constraints.maxWidth - gap * (cells.size - 1)).coerceAtLeast(0), needs = needs)
+            need
+        }
+        val room = (constraints.maxWidth - gap * (cells.size - 1)).coerceAtLeast(0)
+        val widths = shareRow(room = room, least = least, needs = needs)
         val placed =
             measurables.zip(widths) { cell, width -> cell.measure(Constraints(minWidth = width, maxWidth = width)) }
         layout(width = constraints.maxWidth, height = placed.maxOfOrNull { it.height } ?: 0) {
@@ -83,21 +87,24 @@ private fun SharedRow(cells: List<CellWidths>, isStacked: Boolean, content: @Com
 }
 
 /**
- * Splits [room] pixels between cells that need, each, the widths in [needs] for its label to take one line, two lines
- * and so on; the last is the least width at which no word breaks. When every cell fits an even share on one line, the
- * cells are even, so columns line up from row to row. Otherwise the cells take as few lines as the row allows for the
- * label that takes the most, then the room left saves lines where that costs least, and what is left after that goes to
- * every cell evenly. Only when the least widths do not fit together are the cells even after all.
+ * Splits [room] pixels between cells that need, each, the width its function in [needs] gives for its label to take no
+ * more than so many lines, never less than its [least] width, at which no word breaks, and reaching it as the lines
+ * grow. When every cell fits an even share on one line, the cells are even, so columns line up from row to row.
+ * Otherwise the cells take as few lines as the row allows for the label that takes the most, then the room left saves
+ * lines where that costs least, and what is left after that goes to every cell evenly. Only when the least widths do
+ * not fit together are the cells even after all. No cell is asked for more lines than the row then takes.
  */
-internal fun shareRow(room: Int, needs: List<List<Int>>): List<Int> {
+internal fun shareRow(room: Int, least: List<Int>, needs: List<(lines: Int) -> Int>): List<Int> {
     val even = room / needs.size
-    if (needs.all { it.first() <= even } || needs.sumOf { it.last() } > room) {
+    if (needs.all { it(1) <= even } || least.sum() > room) {
         return spread(left = room, widths = List(needs.size) { 0 })
     }
-    val most =
-        (1..needs.maxOf { it.size }).first { lines -> needs.sumOf { it[minOf(a = lines, b = it.size) - 1] } <= room }
-    val lines = needs.map { minOf(a = most, b = it.size) }.toMutableList()
-    fun width(index: Int, count: Int = lines[index]) = needs[index][count - 1]
+    var most = 1
+    while (needs.sumOf { it(most) } > room) {
+        most++
+    }
+    val lines = MutableList(needs.size) { most }
+    fun width(index: Int, count: Int = lines[index]) = needs[index](count)
     fun saving(index: Int) = width(index, lines[index] - 1) - width(index)
     while (true) {
         val left = room - needs.indices.sumOf { width(it) }

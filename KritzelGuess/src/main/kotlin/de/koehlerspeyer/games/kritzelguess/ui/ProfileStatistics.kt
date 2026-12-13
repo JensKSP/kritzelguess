@@ -201,22 +201,6 @@ private fun rememberStatWidths(summaries: FilterSummaries): StatWidths {
         fun pixels(text: String, style: TextStyle): Int =
             measurer.measure(text = text, style = style, softWrap = false).size.width
         fun width(text: String, style: TextStyle): Dp = with(density) { pixels(text, style).toDp() }
-        // The least widths at which the label takes one line, two lines and so on, down to its longest word.
-        fun lines(label: String, word: Int): List<Dp> {
-            val widths = mutableListOf(maxOf(a = pixels(label, labelStyle), b = word))
-            while (widths.last() > word) {
-                val count = widths.size + 1
-                var low = word
-                var high = widths.last()
-                while (low < high) {
-                    val middle = (low + high) / 2
-                    val layout = measurer.measure(label, labelStyle, constraints = Constraints(maxWidth = middle))
-                    if (layout.lineCount <= count) high = middle else low = middle + 1
-                }
-                widths += low
-            }
-            return widths.map { with(density) { it.toDp() } }
-        }
         val values =
             summaries.all.map { summary ->
                 (summary.tiles(StatsFilter()) + summary.missTiles()).map { it.value?.text(formats) ?: NO_VALUE }
@@ -233,7 +217,13 @@ private fun rememberStatWidths(summaries: FilterSummaries): StatWidths {
                     CellWidths(
                         side = value + STAT_GAP + word + STAT_ROUNDING,
                         stacked = maxOf(a = value, b = word) + STAT_ROUNDING,
-                        lines = lines(labels[index], longest),
+                        lines =
+                            LabelLines(oneLine = pixels(labels[index], labelStyle), word = longest) { width ->
+                                val label = labels[index]
+                                measurer
+                                    .measure(label, labelStyle, constraints = Constraints(maxWidth = width))
+                                    .lineCount
+                            },
                     )
             }
         val shown = EVERY_STATS_FILTER.zip(summaries.all) { filter, summary -> summary.tiles(filter) }
@@ -247,9 +237,37 @@ internal data class StatWidths(val cells: Map<String, CellWidths>, val lists: Li
 
 /**
  * The least widths of a statistic: its value beside the longest word of its label, the wider of the two stacked, and
- * the label's own for one line, two lines and so on, down to its longest word.
+ * the label's own for one line, two lines and so on.
  */
-internal data class CellWidths(val side: Dp, val stacked: Dp, val lines: List<Dp>)
+internal data class CellWidths(val side: Dp, val stacked: Dp, val lines: LabelLines)
+
+/**
+ * A label's least widths in pixels for one line, two lines and so on: one line as wide as the label, and no width less
+ * than its longest [word]. Each further width is searched with [lineCount], the lines the label takes at a width, only
+ * when a row first asks for it, and then kept, so a row that fits on one line measures no wrapping at all.
+ */
+internal class LabelLines(oneLine: Int, val word: Int, private val lineCount: (width: Int) -> Int) {
+    private val widths = mutableListOf(maxOf(a = oneLine, b = word))
+
+    /** The least width at which the label takes no more than [lines] lines. */
+    fun width(lines: Int): Int {
+        while (widths.size < lines) {
+            widths += search(lines = widths.size + 1)
+        }
+        return widths[lines - 1]
+    }
+
+    // The least width from the longest word up to the last width kept at which the label takes no more than lines.
+    private fun search(lines: Int): Int {
+        var low = word
+        var high = widths.last()
+        while (low < high) {
+            val middle = (low + high) / 2
+            if (lineCount(middle) <= lines) high = middle else low = middle + 1
+        }
+        return low
+    }
+}
 
 private val SAMPLES = listOf(StatValue.Count(9_999), StatValue.Share(1.0), StatValue.Decimal(99.9))
 private val STAT_GAP = 8.dp
