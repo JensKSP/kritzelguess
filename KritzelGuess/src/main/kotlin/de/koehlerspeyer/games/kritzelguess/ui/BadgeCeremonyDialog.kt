@@ -75,7 +75,15 @@ internal fun BadgeCeremonyDialog(
     var isSkipped by remember(ceremony) { mutableStateOf(false) }
     val step by remember(ceremony) { derivedStateOf { ceremony.stepAt(elapsed.longValue) } }
     val isFinished = step.isFinished
-    CeremonyTimeline(ceremony = ceremony, elapsed = elapsed, isSkipped = isSkipped, sound = sound)
+    // It plays once its window has the focus, so a window that opens over it at the start holds it back.
+    var hasBeenFocused by remember(ceremony) { mutableStateOf(false) }
+    CeremonyTimeline(
+        ceremony = ceremony,
+        elapsed = elapsed,
+        isStarted = hasBeenFocused,
+        isSkipped = isSkipped,
+        sound = sound,
+    )
     val advance = {
         if (isFinished) onClose() else isSkipped = true
     }
@@ -88,7 +96,16 @@ internal fun BadgeCeremonyDialog(
                 decorFitsSystemWindows = false,
             ),
     ) {
-        CeremonyEndEffect(isFinished = isFinished, onFinished = onFinished, onCovered = onClose)
+        val isFocused = LocalWindowInfo.current.isWindowFocused
+        LaunchedEffect(isFocused) { if (isFocused) hasBeenFocused = true }
+        CeremonyEndEffect(
+            isFinished = isFinished,
+            isCovered = hasBeenFocused && !isFocused,
+            onFinished = onFinished,
+            onCovered = onClose,
+        )
+        // A replay on Home can outlast a short screen timeout; the recap may let the screen go dark.
+        KeepScreenOnEffect(isOn = !isFinished)
         CeremonyScreen(
             scene =
                 CeremonyScene(
@@ -108,13 +125,9 @@ internal fun BadgeCeremonyDialog(
 // The end marks the levels as seen. Another dialog that opens over the ceremony takes the focus from its window: then
 // it closes unseen and plays again once that dialog has gone. An end reached while covered counts once it shows again.
 @Composable
-private fun CeremonyEndEffect(isFinished: Boolean, onFinished: () -> Unit, onCovered: () -> Unit) {
-    val isFocused = LocalWindowInfo.current.isWindowFocused
-    var hasBeenFocused by remember { mutableStateOf(false) }
-    val isCovered = hasBeenFocused && !isFocused
+private fun CeremonyEndEffect(isFinished: Boolean, isCovered: Boolean, onFinished: () -> Unit, onCovered: () -> Unit) {
     val currentOnFinished by rememberUpdatedState(onFinished)
     val currentOnCovered by rememberUpdatedState(onCovered)
-    LaunchedEffect(isFocused) { if (isFocused) hasBeenFocused = true }
     LaunchedEffect(key1 = isFinished, key2 = isCovered) {
         when {
             isCovered && !isFinished -> currentOnCovered()
@@ -147,20 +160,22 @@ internal class CeremonyScene(
     fun pinMs(): Long = elapsed.longValue - starts[step.pin]
 }
 
-// Runs the clock from frame to frame and starts each pin's cue and its haptic tap on time. Skipping stops the sound.
+// Once started, runs the clock from frame to frame and starts each pin's cue and its haptic tap on time. Skipping
+// stops the sound.
 @Composable
 private fun CeremonyTimeline(
     ceremony: BadgeCeremony,
     elapsed: MutableLongState,
+    isStarted: Boolean,
     isSkipped: Boolean,
     sound: BadgeCeremonySound,
 ) {
     val haptics = LocalHapticFeedback.current
-    LaunchedEffect(ceremony, isSkipped) {
+    LaunchedEffect(key1 = ceremony, key2 = isStarted, key3 = isSkipped) {
         if (isSkipped) {
             sound.stop()
             elapsed.longValue = ceremony.durationMs
-        } else {
+        } else if (isStarted) {
             sound.prepare(ceremony.pins.map { it.cue }.toSet())
             ceremony.runClock(elapsed, sound, haptics)
         }

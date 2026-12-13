@@ -8,12 +8,13 @@ package de.koehlerspeyer.games.kritzelguess.ui
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -74,9 +75,10 @@ private fun BoxScope.SketchPencil(size: Dp, outline: Color, progress: () -> Floa
         contentDescription = null,
         tint = outline,
         modifier =
-            Modifier.align(Alignment.TopStart)
+            // The sketch is drawn from the left edge in either layout direction, and so is the pencil's path.
+            Modifier.align(AbsoluteAlignment.TopLeft)
                 .size(pencil)
-                .offset {
+                .absoluteOffset {
                     val tip = pencilTip(progress = progress(), radius = (size / 2).toPx())
                     // The pencil's tip is at its lower left corner.
                     IntOffset(x = tip.x.roundToInt(), y = (tip.y - pencil.toPx()).roundToInt())

@@ -71,7 +71,9 @@ internal fun CeremonyStage(scene: CeremonyScene, flight: FlightPoints, modifier:
         return
     }
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
-        val size = minOf(a = maxHeight, b = maxWidth * STAGE_WIDTH_SHARE, c = PIN_MAX_SIZE)
+        // At least the smallest pin where the width allows, so a narrow window does not shrink it further.
+        val byWidth = (maxWidth * STAGE_WIDTH_SHARE).coerceAtLeast(minOf(a = MIN_PIN_SIZE, b = maxWidth))
+        val size = minOf(a = maxHeight, b = byWidth, c = PIN_MAX_SIZE)
         key(scene.step.pin) { PinOnStage(scene, flight, size) }
     }
 }
@@ -243,6 +245,7 @@ internal fun CeremonyEffects(scene: CeremonyScene, flight: FlightPoints, modifie
 }
 
 private val PIN_MAX_SIZE = 200.dp
+internal val MIN_PIN_SIZE = 96.dp
 private val RECAP_PIN_SIZE = 40.dp
 private val HOP = 48.dp
 internal const val STAGE_WIDTH_SHARE = .6f

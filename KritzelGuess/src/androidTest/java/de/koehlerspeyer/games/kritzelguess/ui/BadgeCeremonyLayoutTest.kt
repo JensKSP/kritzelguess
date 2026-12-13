@@ -118,6 +118,8 @@ private enum class CeremonySize(val viewport: DpSize, val fontScale: Float = 1f,
     GALAXY_S25(DpSize(width = 360.dp, height = 697.dp), isFitting = true),
     PHONE_SIDEWAYS(DpSize(width = 697.dp, height = 360.dp), isFitting = true),
     PHONE_SIDEWAYS_LARGE_TEXT(DpSize(width = 697.dp, height = 360.dp), fontScale = 2f),
+    // A narrow window, as in split screen.
+    NARROW(DpSize(width = 220.dp, height = 480.dp)),
     // Short and wide, but too narrow for two columns.
     SMALL_SIDEWAYS(DpSize(width = 360.dp, height = 320.dp)),
     TABLET_LANDSCAPE(DpSize(width = 1280.dp, height = 752.dp), isFitting = true),

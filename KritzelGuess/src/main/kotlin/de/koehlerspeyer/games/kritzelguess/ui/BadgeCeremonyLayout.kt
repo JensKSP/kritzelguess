@@ -106,7 +106,7 @@ private fun CeremonyStack(viewport: Dp, isStageGrowing: Boolean, modifier: Modif
         val gaps = gap * (above.size + stages.size + below.size - 1).coerceAtLeast(0)
         val share =
             (viewport.roundToPx() - gaps - (tops + bottoms).sumOf { it.height }).coerceAtLeast(
-                MIN_STAGE_HEIGHT.roundToPx(),
+                MIN_PIN_SIZE.roundToPx(),
             )
         val stageConstraints =
             Constraints(
@@ -158,12 +158,11 @@ private fun CeremonyButtons(isFinished: Boolean, onSkip: () -> Unit, onClose: ()
 }
 
 private val STACK_GAP = 8.dp
-private val MIN_STAGE_HEIGHT = 96.dp
 private val HAT_MAX_WIDTH = 340.dp
 private val SIDE_BY_SIDE_HEIGHT = 520.dp
 private val COLUMN_GAP = 16.dp
 
 // Side by side only where the stage's column can hold the smallest pin.
-private val SIDE_BY_SIDE_WIDTH = MIN_STAGE_HEIGHT / STAGE_WIDTH_SHARE * 2 + COLUMN_GAP
+private val SIDE_BY_SIDE_WIDTH = MIN_PIN_SIZE / STAGE_WIDTH_SHARE * 2 + COLUMN_GAP
 private const val HAT_HEIGHT_SHARE = .3f
 private const val SIDE_HAT_HEIGHT_SHARE = .6f

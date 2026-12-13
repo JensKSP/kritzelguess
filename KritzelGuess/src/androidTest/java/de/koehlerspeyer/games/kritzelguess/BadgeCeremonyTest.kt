@@ -193,9 +193,10 @@ class BadgeCeremonyTest {
             repository().save(unseen)
             BadgeCeremonies.isEnabled = true
         }
+        // The ceremony's window takes the focus from the game's; only then does it play.
         compose.waitUntil(LOAD_TIMEOUT_MS) {
             compose.mainClock.advanceTimeByFrame()
-            exists("ceremony_skip")
+            exists("ceremony_skip") && compose.runOnUiThread { !compose.activity.hasWindowFocus() }
         }
         compose.mainClock.advanceTimeBy(SKETCH_MS)
         val dialog = showCoveringDialog()
