@@ -77,6 +77,8 @@ See LICENSE in the project root for the full license text.
     <string name="stats_game">游戏</string>
     <string name="stats_difficulty">难度</string>
     <string name="stats_all">全部</string>
+    <!-- The chip that opens the statistics filters, and the title of their dialog. -->
+    <string name="stats_filters">筛选</string>
     <string name="stats_solo">单人</string>
     <string name="stats_multiplayer">多人</string>
     <string name="stats_games_finished">完成的游戏</string>
@@ -101,6 +103,8 @@ See LICENSE in the project root for the full license text.
     <string name="stats_mixed_note">难度递增和随机难度的游戏只计入“全部”。它们的每一轮按该轮的难度计入。</string>
     <!-- The collection of all 950 drawings; never-drawn ones show as “?”. -->
     <string name="drawings_title">题目</string>
+    <!-- The profile page tab with the drawings collection; keep it short. -->
+    <string name="profile_tab_drawings">题目</string>
     <string name="drawings_all">全部题目</string>
     <string name="drawings_show">查看收藏</string>
     <string name="drawings_not_drawn">还没画过</string>

@@ -25,6 +25,14 @@ internal data class StatsFilter(
     val difficulty: DrawingDifficulty? = null,
 )
 
+/** Every combination of filters the statistics offer, starting with no filter. */
+internal val EVERY_STATS_FILTER: List<StatsFilter> =
+    ModeFilter.entries.flatMap { mode ->
+        (listOf(null) + GameFormat.entries).flatMap { format ->
+            (listOf(null) + DrawingDifficulty.entries).map { difficulty -> StatsFilter(mode, format, difficulty) }
+        }
+    }
+
 /** Recognition times on one difficulty. Round limits differ by difficulty, so times are never combined across them. */
 internal data class RecognitionTimes(
     val difficulty: DrawingDifficulty,
