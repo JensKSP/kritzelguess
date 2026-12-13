@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -132,6 +133,7 @@ internal fun WrongGuessFlash(isVisible: Boolean, label: String, modifier: Modifi
 
 @Composable
 internal fun PromptFlash(isVisible: Boolean, target: String, modifier: Modifier = Modifier) {
+    val voice = LocalPromptVoice.current
     AnimatedVisibility(
         visible = isVisible,
         modifier = modifier.padding(24.dp).passThroughPointerInput(),
@@ -156,11 +158,20 @@ internal fun PromptFlash(isVisible: Boolean, target: String, modifier: Modifier 
                     Modifier.padding(horizontal = 40.dp, vertical = 24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Text(
-                        stringResource(R.string.draw_label),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = Senf,
-                    )
+                    // The card's own loudspeaker: its waves move while the word is read aloud.
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        if (voice.isAvailable) {
+                            SpeakerGlyph(isSpeaking = voice.isSpeaking, color = Senf, modifier = Modifier.size(20.dp))
+                        }
+                        Text(
+                            stringResource(R.string.draw_label),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = Senf,
+                        )
+                    }
                     Text(
                         text = humanizePrompt(target),
                         style = MaterialTheme.typography.displayLarge.syllableBreaks(),

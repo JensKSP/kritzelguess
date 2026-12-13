@@ -11,9 +11,6 @@ These are development priorities. Release dates are still open.
 - **Practice mode.** Let players choose a prompt and draw without a timer.
   The game keeps guessing, and players can retry the same prompt as often as
   they like.
-- **Read prompts aloud.** Offer an option to hear the drawing prompt in the
-  game's language as soon as it appears. Children who are still learning to
-  read can start drawing on their own.
 
 ## Human vs. AI — pending a feasibility study
 

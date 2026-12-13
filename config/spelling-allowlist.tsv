@@ -310,3 +310,7 @@ pt-BR	MORFOLOGIK_RULE_PT_BR	Pfiat	dialog_leave_kicker
 sv	HUNSPELL_RULE	can	badge_on_a_roll_rule
 sv	HUNSPELL_RULE	draw	badge_on_a_roll_rule
 sv	HUNSPELL_RULE	you	badge_on_a_roll_rule
+# The language tag the speech engine reads in; players never see it.
+fr	FR_SPELLING_RULE	fr	speech_language
+pt-BR	MORFOLOGIK_RULE_PT_BR	pt	speech_language
+sv	HUNSPELL_RULE	sv	speech_language

@@ -67,6 +67,7 @@ private fun AppContent(gameViewModel: GameViewModel) {
             isMusicEnabled = preferences.isMusicEnabled,
             isMultiplayerVisible = isShowMultiplayer,
         )
+    val promptVoice = rememberPromptVoice(isEnabled = preferences.isReadAloudEnabled, audio = audio)
     GameLifecycleEffect(gameViewModel)
     // The first start asks for the profile on Home; a game restored after an update finishes first.
     val isProfileSetup = !profile.isConfirmed && !isShowMultiplayer && state.route == AppRoute.Home
@@ -78,7 +79,7 @@ private fun AppContent(gameViewModel: GameViewModel) {
     // route effect above run before the navigation graph exists.
     var rootSize by remember { mutableStateOf(IntSize.Zero) }
     val isWideDialogs = useWideDialogs(rootSize)
-    CompositionLocalProvider(LocalWrongGuessSound provides audio.onWrongGuess) {
+    CompositionLocalProvider(LocalWrongGuessSound provides audio.onWrongGuess, LocalPromptVoice provides promptVoice) {
         Surface(Modifier.fillMaxSize().onSizeChanged { rootSize = it }, color = MaterialTheme.colorScheme.background) {
             if (isShowMultiplayer) {
                 MultiplayerContent(gameViewModel, audio.onConnectionDefeat, multiplayerEntry.leave)

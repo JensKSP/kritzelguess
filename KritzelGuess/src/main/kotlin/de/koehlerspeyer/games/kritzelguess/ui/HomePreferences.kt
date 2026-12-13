@@ -28,6 +28,9 @@ internal data class HomePreferences(
     val onMusicEnabled: (Boolean) -> Unit,
     val autoAdvanceSeconds: Int,
     val onAutoAdvance: (Int) -> Unit,
+    /** The prompt is read aloud as each round starts, and the header offers to read it again. */
+    val isReadAloudEnabled: Boolean = true,
+    val onReadAloud: (Boolean) -> Unit = {},
     val profile: PlayerProfile = PlayerProfile(name = "", symbol = PlayerSymbol.HAT),
     /** Player 1's statistics and badges, for the profile page and the new-badge dot on Home. */
     val stats: PlayerStats = PlayerStats(),

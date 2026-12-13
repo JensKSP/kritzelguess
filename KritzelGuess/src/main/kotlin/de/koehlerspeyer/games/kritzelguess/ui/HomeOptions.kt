@@ -64,16 +64,20 @@ internal fun OptionsButton(open: Boolean, onToggle: () -> Unit, modifier: Modifi
     }
 }
 
-/** Phones show the options as a dialog, so opening them never pushes the home screen past one page. */
+/**
+ * Phones show the options as a dialog, so opening them never pushes the home screen past one page. A note such as the
+ * missing voice takes the room of the icon, so the dialog still fits [isCrowded].
+ */
 @Composable
-internal fun OptionsDialog(onClose: () -> Unit, content: @Composable () -> Unit) {
+internal fun OptionsDialog(onClose: () -> Unit, isCrowded: Boolean = false, content: @Composable () -> Unit) {
     // Scrolling is only a fallback for very small screens or large font sizes.
+    val icon: @Composable () -> Unit = { DialogIcon(Icons.Rounded.Tune) }
     DoodleDialog(
         title = stringResource(R.string.options),
         onDismiss = onClose,
         parts =
             DialogParts(
-                icon = { DialogIcon(Icons.Rounded.Tune) },
+                icon = icon.takeUnless { isCrowded },
                 buttons = {
                     DialogCloseButton(stringResource(R.string.close), onClose, Modifier.testTag("close_options"))
                 },
@@ -123,7 +127,7 @@ internal fun OptionsContent(state: GameState, twoColumns: Boolean, preferences: 
     if (twoColumns) {
         Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                ModeSettings(state, preferences.onMode)
+                ModeSettings(state, preferences, isNarrow = true)
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 TimingSettings(state, preferences)
@@ -131,16 +135,16 @@ internal fun OptionsContent(state: GameState, twoColumns: Boolean, preferences: 
         }
     } else {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            ModeSettings(state, preferences.onMode)
+            ModeSettings(state, preferences)
             TimingSettings(state, preferences)
         }
     }
 }
 
 @Composable
-private fun ModeSettings(state: GameState, onMode: (GameMode) -> Unit) {
-    LanguageSettings()
-    if (!state.isAllYouCanDraw) DifficultySelector(state, onMode)
+private fun ModeSettings(state: GameState, preferences: HomePreferences, isNarrow: Boolean = false) {
+    LanguageAndVoiceSettings(preferences, isStacked = isNarrow)
+    if (!state.isAllYouCanDraw) DifficultySelector(state, preferences.onMode)
 }
 
 @Composable

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <!-- Not shown: the BCP 47 tag of this file's language, so the speech engine reads the prompt in the language on screen. -->
+    <string name="speech_language">sv</string>
+    <string name="read_aloud_setting">Läs upp ordet</string>
+    <string name="read_aloud_button">Lyssna på ordet</string>
+    <string name="read_aloud_no_voice">Den här enheten har ingen offlineröst för det här språket.</string>
+    <string name="read_aloud_install_voice">Installera röst</string>
+    <string name="read_aloud_no_installer">Den här enheten kan inte öppna röstnedladdningar.</string>
+</resources>

@@ -111,7 +111,7 @@ internal fun HomeScreen(
             )
         }
         if (isOptionsOpen && !isExpanded) {
-            OptionsDialog(onClose = toggleOptions) { options(false) }
+            OptionsDialog(onClose = toggleOptions, isCrowded = isVoiceMissing(preferences)) { options(false) }
         }
     }
 }

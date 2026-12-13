@@ -13,6 +13,7 @@ import android.media.MediaPlayer
 import android.os.SystemClock
 import android.provider.Settings
 import android.view.Surface
+import androidx.activity.compose.setContent
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -166,6 +167,37 @@ class MusicTest {
                 music.countdownTick(isHigh = true)
                 assertEquals(2L, music.tickStartCount)
             }
+        } finally {
+            compose.runOnIdle { music.close() }
+        }
+    }
+
+    @Test
+    fun loopDipsUnderTheVoice() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        // Dispose the app's audio owner first, so its controller cannot take the loop over during a fade.
+        compose.runOnIdle { compose.activity.setContent {} }
+        compose.waitForIdle()
+        // The controller belongs to the main thread, so the finally block closes it there.
+        @Suppress("MissingUseCall") val music = compose.runOnIdle { GameMusicController(context) }
+        try {
+            val drawing = GameState(route = AppRoute.Game, phase = GamePhase.Drawing, isPaused = false)
+            val full = compose.runOnIdle {
+                music.update(state = drawing, enabled = true)
+                checkNotNull(music.currentLoopVolume)
+            }
+            compose.runOnIdle { music.duckLoop(true) }
+            compose.waitUntil(LOAD_TIMEOUT_MS) {
+                compose.runOnIdle { checkNotNull(music.currentLoopVolume) < full / 2 }
+            }
+            compose.runOnIdle {
+                // A loop that starts during the dip starts low.
+                music.update(state = drawing.copy(phase = GamePhase.WaitingToDraw), enabled = true)
+                assertEquals(R.raw.menu_music, music.currentLoopResource)
+                assertTrue(checkNotNull(music.currentLoopVolume) < full / 2)
+                music.duckLoop(false)
+            }
+            compose.waitUntil(LOAD_TIMEOUT_MS) { compose.runOnIdle { music.currentLoopVolume == full } }
         } finally {
             compose.runOnIdle { music.close() }
         }
