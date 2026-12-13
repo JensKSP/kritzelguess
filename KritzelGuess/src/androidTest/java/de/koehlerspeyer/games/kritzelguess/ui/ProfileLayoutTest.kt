@@ -231,7 +231,8 @@ class ProfileLayoutTest {
 
     // A tiny split-screen window with 200 % text: the bar and tabs fill most of it, so the whole page scrolls and the
     // content of every tab can still be brought into view. Japanese tab names, wrapping between any two characters,
-    // would need more lines than a tab shows, so the tabs scroll sideways and keep them whole.
+    // would need more lines than a tab shows, so the tabs scroll sideways and keep them whole. A scrolling tab is no
+    // wider than the window, so a long name such as the Filipino one for statistics shrinks or wraps to show whole.
     @Test
     fun tabsStayReachableInTinyWindows() {
         showCases()
@@ -241,28 +242,39 @@ class ProfileLayoutTest {
                 ProfileTab.DRAWINGS to "drawings_button",
                 ProfileTab.STATISTICS to "stats_times",
             )
-        val problems =
-            listOf("de", "ja").flatMap { locale ->
-                shown = ProfileCase(locale = locale, size = PageSize.TINY_LARGE_TEXT, stats = STATS)
-                compose.waitForIdle()
-                val cut =
-                    compose
-                        .onAllNodes(tagStartsWith("profile_tab_"), useUnmergedTree = true)
-                        .fetchSemanticsNodes()
-                        .flatMap { tab ->
-                            tab.textLayouts().filter { it.isCut() }.map { "[$locale] the tab name ${it.text} is cut" }
-                        }
-                val unreachable = content.filterNot { (tab, tag) ->
-                    compose.openProfileTab(tab.name.lowercase())
-                    // The page first, then the tab: a scroll to a node moves only the innermost list around it.
-                    runCatching {
-                        compose.onNodeWithTag("profile_content").performScrollTo()
-                        compose.onNodeWithTag(tag).performScrollTo().assertIsDisplayed()
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val locales = context.resources.getStringArray(R.array.supported_language_tags)
+        val problems = locales.flatMap { locale ->
+            shown = ProfileCase(locale = locale, size = PageSize.TINY_LARGE_TEXT, stats = STATS)
+            compose.waitForIdle()
+            val window = compose.onNodeWithTag("profile_page").fetchSemanticsNode().layoutBounds().width
+            val cut =
+                compose
+                    .onAllNodes(tagStartsWith("profile_tab_"), useUnmergedTree = true)
+                    .fetchSemanticsNodes()
+                    .flatMap { tab ->
+                        val bounds = tab.layoutBounds()
+                        val names = tab.textLayouts().filter { it.isCut() }.map { it.text }
+                        val isSpilled = tab.descendants().any { !bounds.inflate(TOLERANCE).contains(it) }
+                        listOfNotNull(
+                            "[$locale] ${tab.tag} is wider than the window"
+                                .takeIf {
+                                    bounds.width > window + TOLERANCE
+                                },
+                            "[$locale] text spills out of ${tab.tag}".takeIf { isSpilled },
+                        ) + names.map { "[$locale] the tab name $it is cut" }
                     }
-                        .isSuccess
+            val unreachable = content.filterNot { (tab, tag) ->
+                compose.openProfileTab(tab.name.lowercase())
+                // The page first, then the tab: a scroll to a node moves only the innermost list around it.
+                runCatching {
+                    compose.onNodeWithTag("profile_content").performScrollTo()
+                    compose.onNodeWithTag(tag).performScrollTo().assertIsDisplayed()
                 }
-                cut + unreachable.map { (tab, tag) -> "[$locale] $tag on ${tab.name.lowercase()} is out of reach" }
+                    .isSuccess
             }
+            cut + unreachable.map { (tab, tag) -> "[$locale] $tag on ${tab.name.lowercase()} is out of reach" }
+        }
         assertTrue(problems.joinToString(separator = "\n", prefix = "\n"), problems.isEmpty())
     }
 

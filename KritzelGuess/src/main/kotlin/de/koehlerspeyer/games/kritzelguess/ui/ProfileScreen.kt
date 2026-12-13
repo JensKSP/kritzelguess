@@ -264,15 +264,19 @@ private fun ProfileTabs(selected: ProfileTab, onSelect: (ProfileTab) -> Unit) {
                 }
             }
         val isScrolling = isCramped || smallestWord > labelWidth
+        // A scrolling tab takes its name's width, yet no more than the window: a longer name shrinks or wraps there.
+        val window = maxWidth
         val tabs: @Composable () -> Unit = {
             ProfileTab.entries.forEach { tab ->
                 Tab(
                     selected = tab == selected,
                     onClick = { onSelect(tab) },
-                    modifier = Modifier.testTag("profile_tab_${tab.name.lowercase()}"),
+                    modifier =
+                        Modifier.testTag("profile_tab_${tab.name.lowercase()}")
+                            .then(if (isScrolling) Modifier.widthIn(max = window) else Modifier),
                     text = {
                         val label = labels[tab.ordinal]
-                        if (isScrolling) Text(label, style = style, maxLines = 1) else TabLabel(label, labelWidth)
+                        TabLabel(label, if (isScrolling) window - TAB_TEXT_PADDING * 2 else labelWidth)
                     },
                 )
             }
