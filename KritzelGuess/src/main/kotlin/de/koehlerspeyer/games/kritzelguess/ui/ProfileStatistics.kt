@@ -83,15 +83,15 @@ private val StatsFilterSaver =
 @Composable
 internal fun StatisticsPanel(
     stats: PlayerStats,
+    summaries: FilterSummaries,
     filter: StatsFilter,
     onFilter: (StatsFilter) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var isFiltering by rememberSaveable { mutableStateOf(false) }
     val summary = remember(stats, filter) { stats.summary(filter) }
-    val minCellWidth = rememberStatCellWidth(stats)
     BoxWithConstraints(modifier.fillMaxWidth()) {
-        val columns = if (maxWidth >= LARGE_STATS_MIN_WIDTH) LARGE_STAT_COLUMNS else PHONE_STAT_COLUMNS
+        val columns = if (maxWidth >= LARGE_MIN_WIDTH) LARGE_STAT_COLUMNS else PHONE_STAT_COLUMNS
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             FilterBar(filter, onOpen = { isFiltering = true })
             if (summary.isEmpty) {
@@ -103,7 +103,12 @@ internal fun StatisticsPanel(
                     textAlign = TextAlign.Center,
                 )
             } else {
-                StatList(summary = summary, filter = filter, columns = columns, minCellWidth = minCellWidth)
+                StatList(
+                    summary = summary,
+                    filter = filter,
+                    columns = columns,
+                    minCellWidth = rememberStatCellWidth(summaries),
+                )
                 RecognitionTimesTable(summary.times)
             }
         }
@@ -111,7 +116,17 @@ internal fun StatisticsPanel(
     if (isFiltering) FilterDialog(filter = filter, onFilter = onFilter, onDismiss = { isFiltering = false })
 }
 
-internal val LARGE_STATS_MIN_WIDTH = 600.dp
+private val LARGE_MIN_WIDTH = 600.dp
+
+/**
+ * The summaries of [stats] under every filter, which size the statistics grid. Worked out only once the statistics show
+ * numbers, and kept while the profile is open, also while another tab shows, until the history changes.
+ */
+@Stable
+internal class FilterSummaries(private val stats: PlayerStats) {
+    val all: List<StatsSummary> by lazy { EVERY_STATS_FILTER.map { stats.summary(it) } }
+}
+
 private const val PHONE_STAT_COLUMNS = 2
 private const val LARGE_STAT_COLUMNS = 4
 
@@ -324,12 +339,9 @@ private fun StatsSummary.missTiles(): List<StatTile> =
 // at its real size, at least that of a few digits, beside the longest word of its label, so neither a long history nor
 // large text squeezes the label. Worked out once per history, language and text size for both grids.
 @Composable
-private fun rememberStatCellWidth(stats: PlayerStats): Dp {
+private fun rememberStatCellWidth(summaries: FilterSummaries): Dp {
     val formats = rememberStatFormats()
-    val every =
-        remember(stats) {
-            EVERY_STATS_FILTER.map { stats.summary(it) }.map { it.tiles(StatsFilter()) + it.missTiles() }
-        }
+    val every = remember(summaries) { summaries.all.map { it.tiles(StatsFilter()) + it.missTiles() } }
     val values = remember(every, formats) { every.map { tiles -> tiles.map { it.value?.text(formats) ?: NO_VALUE } } }
     val unique = remember(values) { values.flatten().distinct() }
     val words = wordWidths(every.first().map { stringResource(it.label) }, MaterialTheme.typography.bodySmall)

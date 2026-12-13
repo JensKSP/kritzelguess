@@ -186,12 +186,22 @@ private fun DialogHeading(title: String, kicker: String?, modifier: Modifier) {
                 textAlign = TextAlign.Center,
             )
         }
-        Text(
-            text = title,
-            style = MaterialTheme.typography.headlineSmall,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.semantics { heading() },
-        )
+        // A word too long for the card, such as a German compound in large text on a narrow phone, shrinks the title
+        // rather than break in two, down to the size of the cards' own titles.
+        BoxWithConstraints {
+            Text(
+                text = title,
+                style =
+                    wordFittingStyle(
+                        text = title,
+                        style = MaterialTheme.typography.headlineSmall,
+                        width = maxWidth,
+                        smallest = MaterialTheme.typography.titleSmall.fontSize,
+                    ),
+                textAlign = TextAlign.Center,
+                modifier = Modifier.semantics { heading() },
+            )
+        }
     }
 }
 

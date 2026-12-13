@@ -31,12 +31,16 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableIntState
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
@@ -78,10 +82,12 @@ internal fun ProfileScreen(
     var tab by rememberSaveable { mutableStateOf(ProfileTab.BADGES) }
     var statsFilter by rememberStatsFilter()
     val standings = remember(stats) { stats.badgeStandings() }
-    // Each tab keeps its scroll position, which only large text or a short window ever needs, once for each of its
-    // layouts: the other layout may fit, which would reset the position when the window changes back.
+    val summaries = remember(stats) { FilterSummaries(stats) }
+    // Each tab keeps its scroll position, which only large text or a short window ever needs.
     val scrolls =
-        ProfileTab.entries.associateWith { TabScrolls(narrow = rememberScrollState(), wide = rememberScrollState()) }
+        ProfileTab.entries.associateWith {
+            TabScroll(state = rememberScrollState(), kept = rememberSaveable { mutableIntStateOf(0) })
+        }
     Box(Modifier.fillMaxSize().testTag("profile_page"), contentAlignment = Alignment.TopCenter) {
         PageLayout(
             header = {
@@ -90,12 +96,17 @@ internal fun ProfileScreen(
             },
             modifier = Modifier.widthIn(max = PAGE_MAX_WIDTH).fillMaxSize(),
         ) {
-            TabPage(tab, scrolls.getValue(tab)) {
+            TabPage(scrolls.getValue(tab)) {
                 when (tab) {
                     ProfileTab.BADGES -> BadgesTab(standings)
                     ProfileTab.DRAWINGS -> DrawingsPanel(stats, onShow = { isCollectionOpen = true })
                     ProfileTab.STATISTICS ->
-                        StatisticsPanel(stats = stats, filter = statsFilter, onFilter = { statsFilter = it })
+                        StatisticsPanel(
+                            stats = stats,
+                            summaries = summaries,
+                            filter = statsFilter,
+                            onFilter = { statsFilter = it },
+                        )
                 }
             }
         }
@@ -110,11 +121,11 @@ internal fun ProfileScreen(
     if (isCollectionOpen) DrawingCollectionDialog(stats, onDismiss = { isCollectionOpen = false })
 }
 
-/** The parts of the profile page, one tab each, and the content width from which a tab lays itself out wider. */
-internal enum class ProfileTab(@param:StringRes val label: Int, val wideFrom: Dp?) {
-    BADGES(R.string.badges_title, wideFrom = WIDE_BADGES_MIN_WIDTH),
-    DRAWINGS(R.string.profile_tab_drawings, wideFrom = null),
-    STATISTICS(R.string.stats_title, wideFrom = LARGE_STATS_MIN_WIDTH),
+/** The parts of the profile page, one tab each. */
+internal enum class ProfileTab(@param:StringRes val label: Int) {
+    BADGES(R.string.badges_title),
+    DRAWINGS(R.string.profile_tab_drawings),
+    STATISTICS(R.string.stats_title),
 }
 
 private val PAGE_MAX_WIDTH = 1040.dp
@@ -151,26 +162,42 @@ private fun PageLayout(header: @Composable () -> Unit, modifier: Modifier, tab: 
 
 private val TAB_MIN_HEIGHT = 200.dp
 
-private data class TabScrolls(val narrow: ScrollState, val wide: ScrollState)
+// A tab's scroll position, and in kept the position Player 1 last scrolled it to.
+private data class TabScroll(val state: ScrollState, val kept: MutableIntState)
 
 @Composable
-private fun TabPage(tab: ProfileTab, scrolls: TabScrolls, content: @Composable () -> Unit) {
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        val wideFrom = tab.wideFrom
-        val isWide = wideFrom != null && maxWidth - PAGE_PADDING * 2 >= wideFrom
-        Box(
-            Modifier.fillMaxSize()
-                .testTag("profile_content")
-                .verticalScroll(if (isWide) scrolls.wide else scrolls.narrow)
-                .padding(horizontal = PAGE_PADDING, vertical = 12.dp),
-            contentAlignment = Alignment.TopCenter,
-        ) {
-            content()
-        }
+private fun TabPage(scroll: TabScroll, content: @Composable () -> Unit) {
+    KeepScroll(scroll)
+    Box(
+        Modifier.fillMaxSize()
+            .testTag("profile_content")
+            .verticalScroll(scroll.state)
+            .padding(horizontal = 20.dp, vertical = 12.dp),
+        contentAlignment = Alignment.TopCenter,
+    ) {
+        content()
     }
 }
 
-private val PAGE_PADDING = 20.dp
+// A new window or text size lays the tab out anew, and a layout in which it fits resets its scroll position to the
+// top. So whenever the room to scroll changes, the tab returns to the position Player 1 last scrolled to, as far as the
+// new layout allows. Positions that only a layout forced are not kept.
+@Composable
+private fun KeepScroll(scroll: TabScroll) {
+    LaunchedEffect(scroll.state, scroll.kept) {
+        var room = -1
+        snapshotFlow { scroll.state.value to scroll.state.maxValue }
+            .collect { (offset, max) ->
+                val target = minOf(a = scroll.kept.intValue, b = max)
+                if (max != room) {
+                    room = max
+                    if (offset != target) scroll.state.scrollTo(target)
+                } else if (offset != target) {
+                    scroll.kept.intValue = offset
+                }
+            }
+    }
+}
 
 // The way back, Player 1's symbol and name with the badge count, and the edit action in one row.
 @Composable

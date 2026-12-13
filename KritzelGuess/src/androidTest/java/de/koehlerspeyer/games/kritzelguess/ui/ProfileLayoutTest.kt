@@ -7,6 +7,7 @@ package de.koehlerspeyer.games.kritzelguess.ui
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Rect
@@ -248,17 +249,21 @@ class ProfileLayoutTest {
         assertTrue(problems.joinToString(separator = "\n", prefix = "\n"), problems.isEmpty())
     }
 
-    // Scrolled down on a phone with large text and in a short tablet window, widened until the tab fits, and narrowed
-    // again: the tab and its scroll position come back, also when the badges move beside the hat on the way.
+    // Scrolled down on a phone with large text, in a short tablet window and on a phone held sideways, then resized
+    // until the tab fits in another layout, and back: the tab and its scroll position come back, also when the badges
+    // move beside the hat or into fewer columns on the way.
     @Test
     fun scrollSurvivesLayoutSwitch() {
         var size by mutableStateOf(PageSize.S25_LARGE_TEXT.viewport)
         var fontScale by mutableStateOf(PageSize.S25_LARGE_TEXT.fontScale)
+        var page by mutableIntStateOf(0)
         compose.setContent {
             DeviceConfigurationOverride(
                 DeviceConfigurationOverride.ForcedSize(size) then DeviceConfigurationOverride.FontScale(fontScale),
             ) {
-                KritzelGuessTheme { ProfileScreen(profile = PROFILE, stats = STATS, onSave = { false }, onBack = {}) }
+                KritzelGuessTheme {
+                    key(page) { ProfileScreen(profile = PROFILE, stats = STATS, onSave = { false }, onBack = {}) }
+                }
             }
         }
         compose.openProfileTab("statistics")
@@ -272,10 +277,18 @@ class ProfileLayoutTest {
         size = SHORT_TABLET
         fontScale = 1f
         compose.openProfileTab("badges")
-        keepsScroll("badge_${Badge.entries.last { !it.isLevelled }.name.lowercase()}") {
+        keepsScroll(LAST_BADGE) {
             size = DpSize(width = 960.dp, height = 700.dp)
             compose.onNodeWithTag("profile_hat").assertIsDisplayed()
             size = SHORT_TABLET
+        }
+        // A fresh page, which opens on the badges.
+        page++
+        size = DpSize(width = PageSize.GALAXY_S25.viewport.height, height = PageSize.GALAXY_S25.viewport.width)
+        keepsScroll(LAST_BADGE) {
+            size = PageSize.GALAXY_S25.viewport
+            compose.onNodeWithTag(LAST_BADGE).assertIsDisplayed()
+            size = DpSize(width = PageSize.GALAXY_S25.viewport.height, height = PageSize.GALAXY_S25.viewport.width)
         }
     }
 
@@ -313,6 +326,7 @@ class ProfileLayoutTest {
     private companion object {
         const val TOLERANCE = 1f
         val SHORT_TABLET = DpSize(width = 624.dp, height = 430.dp)
+        val LAST_BADGE = "badge_${Badge.entries.last { !it.isLevelled }.name.lowercase()}"
         val WIDE_MIN_WIDTH = 840.dp
         val PROFILE = PlayerProfile("Maximilian", PlayerSymbol.STAG)
 

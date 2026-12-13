@@ -12,9 +12,13 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.isSpecified
+import androidx.compose.ui.unit.sp
 import java.text.BreakIterator
 import java.util.Locale
+import kotlin.math.floor
 
 /**
  * The width of the widest piece of [texts] that cannot wrap, set in [style]. Text given less room breaks a word in two.
@@ -38,6 +42,22 @@ internal fun wordWidths(texts: List<String>, style: TextStyle): List<Dp> {
             with(density) { (widest ?: 0).toDp() }
         }
     }
+}
+
+/**
+ * [style], shrunk to whole sp until the widest word of [text] fits [width], but never below [smallest], so that a long
+ * word such as a German compound does not break in two. Text whose words all fit keeps [style].
+ */
+@Composable
+internal fun wordFittingStyle(text: String, style: TextStyle, width: Dp, smallest: TextUnit): TextStyle {
+    val word = widestWord(listOf(text), style)
+    if (word <= width) return style
+    val size = maxOf(a = floor(style.fontSize.value * ((width - ROUNDING) / word)), b = smallest.value)
+    val ratio = size / style.fontSize.value
+    return style.copy(
+        fontSize = size.sp,
+        lineHeight = if (style.lineHeight.isSpecified) style.lineHeight * ratio else style.lineHeight,
+    )
 }
 
 /** The width of each of [texts] on one line, set in [style]. */
