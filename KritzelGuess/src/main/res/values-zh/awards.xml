@@ -71,6 +71,13 @@ See LICENSE in the project root for the full license text.
     <string name="badge_difficult_collection_rule">让困难难度的500道题目每道至少被猜中一次。</string>
     <string name="badge_master_collector">收藏大师</string>
     <string name="badge_master_collector_rule">让全部950道题目每道至少被猜中一次。</string>
+    <string name="badge_ceremony_title">徽章颁发仪式</string>
+    <string name="badge_ceremony_new">新徽章！</string>
+    <string name="badge_ceremony_upgrade">升级为%1$s！</string>
+    <string name="badge_ceremony_goal">%1$s：%2$d</string>
+    <string name="badge_ceremony_more">还有 %1$d 枚</string>
+    <string name="badge_ceremony_done">帽子上的新别针</string>
+    <string name="badge_ceremony_continue">继续</string>
     <!-- Statistics, narrowed by players, game and difficulty. -->
     <string name="stats_title">统计</string>
     <string name="stats_players">玩法</string>

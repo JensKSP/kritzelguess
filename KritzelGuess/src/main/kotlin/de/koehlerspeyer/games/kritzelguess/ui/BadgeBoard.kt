@@ -206,7 +206,7 @@ private val BadgeStanding.nameText: Int
 private val BadgeStanding.ruleText: Int
     get() = if (isHidden) R.string.badge_secret_rule else badge.rule
 
-private val BadgeStanding.levelLabel: Int
+internal val BadgeStanding.levelLabel: Int
     get() =
         when {
             !isEarned -> R.string.badge_not_earned

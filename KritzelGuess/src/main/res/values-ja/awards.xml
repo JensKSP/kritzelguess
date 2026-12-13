@@ -71,6 +71,13 @@ See LICENSE in the project root for the full license text.
     <string name="badge_difficult_collection_rule">むずかしいの500のお題をすべて1回以上当ててもらおう。</string>
     <string name="badge_master_collector">完全制覇</string>
     <string name="badge_master_collector_rule">950のお題をすべて1回以上当ててもらおう。</string>
+    <string name="badge_ceremony_title">バッジ授与式</string>
+    <string name="badge_ceremony_new">新しいバッジ！</string>
+    <string name="badge_ceremony_upgrade">%1$sにランクアップ！</string>
+    <string name="badge_ceremony_goal">%1$s：%2$d</string>
+    <string name="badge_ceremony_more">ほか%1$d個</string>
+    <string name="badge_ceremony_done">帽子に新しいピン</string>
+    <string name="badge_ceremony_continue">続ける</string>
     <!-- Statistics, narrowed by players, game and difficulty. -->
     <string name="stats_title">記録</string>
     <string name="stats_players">遊び方</string>

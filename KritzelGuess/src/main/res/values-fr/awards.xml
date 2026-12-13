@@ -71,6 +71,13 @@ See LICENSE in the project root for the full license text.
     <string name="badge_difficult_collection_rule">Fais reconnaître au moins une fois les 500 dessins du niveau Difficile.</string>
     <string name="badge_master_collector">Grande collection</string>
     <string name="badge_master_collector_rule">Fais reconnaître au moins une fois les 950 dessins.</string>
+    <string name="badge_ceremony_title">Remise de badges</string>
+    <string name="badge_ceremony_new">Nouveau badge !</string>
+    <string name="badge_ceremony_upgrade">Passé en %1$s !</string>
+    <string name="badge_ceremony_goal">%1$s : %2$d</string>
+    <string name="badge_ceremony_more">et %1$d de plus</string>
+    <string name="badge_ceremony_done">Nouveau sur ton chapeau</string>
+    <string name="badge_ceremony_continue">Continuer</string>
     <!-- Statistics, narrowed by players, game and difficulty. -->
     <string name="stats_title">Statistiques</string>
     <string name="stats_players">Mode</string>
