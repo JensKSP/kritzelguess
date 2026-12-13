@@ -90,8 +90,7 @@ class MultiplayerLeaveUiTest {
                         ui = MultiplayerUiState(match = match),
                         lobby = guest,
                         hostNowMs = 0L,
-                        onRemove = {},
-                        onLeave = requestLeave,
+                        actions = PauseActions(remove = {}, leave = requestLeave),
                     )
                 }
             }
@@ -103,5 +102,27 @@ class MultiplayerLeaveUiTest {
         compose.onNodeWithTag("multiplayer_leave_cancel").performClick()
         compose.onNodeWithTag("multiplayer_leave_dialog").assertDoesNotExist()
         compose.onNodeWithTag("multiplayer_paused").assertIsDisplayed()
+    }
+
+    @Test
+    fun pausePopupWaitsForLocalResume() {
+        val guest = MultiplayerLobbyState(selfId = "guest", role = LobbyRole.GUEST)
+        // The host has resumed, so the match is no longer paused, but this device still waits out the host's pause.
+        val match = MultiplayerMatchState(matchId = "match", settings = MultiplayerSettings(), players = emptyList())
+        val resuming = mutableStateOf(true)
+        compose.activity.setContent {
+            KritzelGuessTheme {
+                MultiplayerPauseDialog(
+                    ui = MultiplayerUiState(match = match),
+                    lobby = guest,
+                    hostNowMs = 0L,
+                    actions = PauseActions(remove = {}, leave = {}),
+                    isResuming = resuming.value,
+                )
+            }
+        }
+        compose.onNodeWithTag("multiplayer_paused").assertIsDisplayed()
+        compose.runOnIdle { resuming.value = false }
+        compose.onNodeWithTag("multiplayer_paused").assertDoesNotExist()
     }
 }

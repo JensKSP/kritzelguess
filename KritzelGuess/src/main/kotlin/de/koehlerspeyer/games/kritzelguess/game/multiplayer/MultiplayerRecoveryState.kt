@@ -25,7 +25,7 @@ internal fun MultiplayerViewModel.beginRecovery() {
         val paused = match.copy(pausedAtMs = match.pausedAtMs ?: sessionNowMs())
         mutableState.value = state.value.copy(match = paused)
         recovery.checkpoints[lobby.value.selfId] = paused
-        game.pauseNetworkRound()
+        pauseSharedRound()
     }
 }
 

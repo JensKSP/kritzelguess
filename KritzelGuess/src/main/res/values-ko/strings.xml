@@ -57,6 +57,7 @@ See LICENSE in the project root for the full license text.
     <string name="draw_label">이걸 그려요</string>
     <string name="points_label">%1$d점</string>
     <string name="time_value">%1$.1f초</string>
+    <string name="timer_running_out">시간이 거의 끝나 가요</string>
     <string name="total_points">총점</string>
     <string name="undo">실행 취소</string>
     <string name="clear">지우기</string>

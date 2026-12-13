@@ -57,6 +57,7 @@ See LICENSE in the project root for the full license text.
     <string name="draw_label">画出这个</string>
     <string name="points_label">%1$d分</string>
     <string name="time_value">%1$.1f秒</string>
+    <string name="timer_running_out">时间快到了</string>
     <string name="total_points">总分</string>
     <string name="undo">撤销</string>
     <string name="clear">清空</string>

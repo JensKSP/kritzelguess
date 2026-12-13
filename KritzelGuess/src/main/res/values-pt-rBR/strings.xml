@@ -56,6 +56,7 @@ See LICENSE in the project root for the full license text.
     <string name="draw_label">DESENHE ISTO</string>
     <string name="points_label">%1$d pts</string>
     <string name="time_value">%1$.1f s</string>
+    <string name="timer_running_out">O tempo está quase acabando</string>
     <string name="total_points">TOTAL DE PONTOS</string>
     <string name="undo">Desfazer</string>
     <string name="clear">Limpar</string>

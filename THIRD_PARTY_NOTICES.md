@@ -46,6 +46,14 @@ their exact duration. Two-pass MP3 previews are for listening, not app playback.
 The result cues use the approved MP3 files unchanged. All music is bundled and
 played locally; ACE-Step is used only to create the audio assets.
 
+`countdown_tick.ogg`, the soft tick in a round's last five seconds, contains no
+recorded or third-party material. It was synthesized on 2026-12-12 by
+[`tools/synthesize_countdown_tick.py`](tools/synthesize_countdown_tick.py) from
+three decaying sine partials and a filtered noise click, and is covered by the
+project's MIT license like the code. The script's docstring gives the exact
+encoding command. The app raises the last three ticks by a minor third by
+resampling the same sound.
+
 ## Fonts and build tooling
 
 Quicksand is Copyright 2011 The Quicksand Project Authors; Noto Sans is credited
