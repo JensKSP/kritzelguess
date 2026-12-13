@@ -26,6 +26,7 @@ and [track setup](https://support.google.com/googleplay/android-developer/answer
 > Try a few sessions across the test period, including solo play, different
 > difficulties and passing the device between players. Report any crashes,
 > awkward screens, missing audio or drawings that are difficult to recognize.
+> Send your feedback to kritzelguess@koehler-speyer.de.
 > You do not need a developer account. Please use a nickname in the game.
 
 No invitations have been sent. Replace the missing link only with the real closed-track URL.

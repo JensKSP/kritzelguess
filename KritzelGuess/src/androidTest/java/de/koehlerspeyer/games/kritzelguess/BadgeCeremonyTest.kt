@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+ * Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
  * SPDX-License-Identifier: MIT
  * See LICENSE in the project root for the full license text.
  */
@@ -8,8 +8,13 @@ package de.koehlerspeyer.games.kritzelguess
 import android.app.Dialog
 import android.media.MediaPlayer
 import android.os.SystemClock
+import android.view.View
+import android.view.ViewGroup
+import android.view.inspector.WindowInspector
 import android.widget.TextView
+import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getAllSemanticsNodes
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -194,10 +199,11 @@ class BadgeCeremonyTest {
             repository().save(unseen)
             BadgeCeremonies.isEnabled = true
         }
-        // The ceremony's window takes the focus from the game's; only then does it play.
+        // The ceremony plays once its own window has the focus; only then can a dialog cover it. The game's window can
+        // lose the focus earlier, as on a tablet, and a dialog opened then rightly holds the ceremony back unplayed.
         compose.waitUntil(LOAD_TIMEOUT_MS) {
             compose.mainClock.advanceTimeByFrame()
-            exists("ceremony_skip") && compose.runOnUiThread { !compose.activity.hasWindowFocus() }
+            isWindowFocused("badge_ceremony")
         }
         compose.mainClock.advanceTimeBy(SKETCH_MS)
         val dialog = showCoveringDialog()
@@ -220,6 +226,11 @@ class BadgeCeremonyTest {
             setContentView(TextView(context))
             show()
         }
+    }
+
+    // Whether the window that shows [tag] has the focus. Each dialog has a window of its own.
+    private fun isWindowFocused(tag: String): Boolean = compose.runOnUiThread {
+        WindowInspector.getGlobalWindowViews().any { it.hasWindowFocus() && it.shows(tag) }
     }
 
     // The end shows every pin on the hat and names them for TalkBack; Continue closes the ceremony.
@@ -255,3 +266,14 @@ class BadgeCeremonyTest {
         const val SKETCH_MS = 1_000L
     }
 }
+
+// Whether a Compose root in this view's window holds a node tagged [tag].
+private fun View.shows(tag: String): Boolean =
+    when (this) {
+        is ViewRootForTest ->
+            semanticsOwner.getAllSemanticsNodes(mergingEnabled = false).any {
+                it.config.getOrNull(SemanticsProperties.TestTag) == tag
+            }
+        is ViewGroup -> (0 until childCount).any { getChildAt(it).shows(tag) }
+        else -> false
+    }

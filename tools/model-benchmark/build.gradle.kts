@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+ * Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
  * SPDX-License-Identifier: MIT
  */
 plugins {

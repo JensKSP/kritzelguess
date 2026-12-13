@@ -72,7 +72,7 @@ published APKs and Play bundles use the existing protected release version recor
   processing while Nearby diagnostics remain possible.
 
 - Contact update (2026-12-09): incorporated the owner-supplied service-provider
-  address and `anliegen.jk@koehler-speyer.de`. Updated About, all nine privacy
+  address and the contact email used at the time. Updated About, all nine privacy
   notices, support/security contacts
   and the own license notices displayed by the app, without changing license terms.
   Existing source copyright-header metadata is preserved. Full local

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Audit the experimental TinyCLIP pipeline against its independent upstream implementation.
 
-Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
 SPDX-License-Identifier: MIT
 
 Run with the evaluate_tinyclip dependencies plus CPU torch/torchvision, timm, ftfy,

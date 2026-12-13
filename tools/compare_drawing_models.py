@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compare local reference models with identical doodles and 500 candidate labels.
 
-Copyright (c) 2026 Jens Köhler <jens+kritzelguess@koehler-speyer.de>
+Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
 SPDX-License-Identifier: MIT
 
 Model snapshots and pinned upstream sources are expected under build/model-comparison.
