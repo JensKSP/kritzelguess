@@ -31,7 +31,9 @@ import de.koehlerspeyer.games.kritzelguess.data.HighScoreRepository
 import de.koehlerspeyer.games.kritzelguess.game.AppRoute
 import de.koehlerspeyer.games.kritzelguess.game.GameState
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
+import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerUiState
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerViewModel
+import de.koehlerspeyer.games.kritzelguess.multiplayer.MultiplayerLobbyState
 
 @Composable
 internal fun rememberHomePreferences(gameViewModel: GameViewModel): HomePreferences {
@@ -71,15 +73,7 @@ internal fun rememberGameMusicEffect(
     createMusic: (Context) -> GameMusicController = ::GameMusicController,
 ): GameAudioActions {
     val context = LocalContext.current
-    val networkState =
-        if (isMultiplayerVisible || state.isNetworkGame) {
-            val controller = rememberMultiplayerController(gameViewModel)
-            val lobby by controller.lobby.collectAsStateWithLifecycle()
-            val shared by controller.state.collectAsStateWithLifecycle()
-            Triple(first = lobby, second = shared, third = controller)
-        } else {
-            null
-        }
+    val networkState = rememberNetworkAudioState(gameViewModel, isMultiplayerVisible || state.isNetworkGame)
     val multiplayer by rememberUpdatedState(networkState?.third)
     val isLoopAllowed = networkState?.run { isSessionMusicAllowed(first) } ?: true
     val sharedRound = networkState?.run { second.match }
@@ -112,6 +106,13 @@ internal fun rememberGameMusicEffect(
             music.close()
         }
     }
+    RoundCountdownEffect(
+        state = state,
+        sharedRound = sharedRound,
+        clockOffsetMs = networkState?.run { second.clockOffsetMs } ?: 0,
+        isDefeated = isDefeated,
+        music = music,
+    )
     LaunchedEffect(
         state.route,
         state.phase,
@@ -136,6 +137,19 @@ internal fun rememberGameMusicEffect(
         )
     }
     return GameAudioActions(music)
+}
+
+// The lobby, the shared match and their controller while multiplayer shows or a network round runs.
+@Composable
+private fun rememberNetworkAudioState(
+    gameViewModel: GameViewModel,
+    isNetwork: Boolean,
+): Triple<MultiplayerLobbyState, MultiplayerUiState, MultiplayerViewModel>? {
+    if (!isNetwork) return null
+    val controller = rememberMultiplayerController(gameViewModel)
+    val lobby by controller.lobby.collectAsStateWithLifecycle()
+    val shared by controller.state.collectAsStateWithLifecycle()
+    return Triple(first = lobby, second = shared, third = controller)
 }
 
 private fun MultiplayerViewModel.currentDefeatKey(): String? =

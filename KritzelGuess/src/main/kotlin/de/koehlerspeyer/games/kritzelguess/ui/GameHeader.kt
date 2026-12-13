@@ -44,7 +44,6 @@ import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -56,7 +55,6 @@ import de.koehlerspeyer.games.kritzelguess.ui.theme.Himmelblau
 import de.koehlerspeyer.games.kritzelguess.ui.theme.Ink
 import de.koehlerspeyer.games.kritzelguess.ui.theme.Senf
 
-private const val TIMER_TILT_DEGREES = 2f
 private const val HIDDEN_PROMPT_WIDTH = .85f
 private const val QUESTION_TILT_DEGREES = -6f
 private const val SCRIBBLE_MARGIN = .06f
@@ -188,22 +186,7 @@ private fun DrawingPrompt(state: GameState, promptMaxLines: Int) {
                 )
             }
         }
-        // A mustard sticker in both themes: the clock is the one thing to find at a glance.
-        Surface(
-            modifier = Modifier.rotate(TIMER_TILT_DEGREES).testTag("fullscreen_time"),
-            color = Senf,
-            contentColor = Ink,
-            shape = RoundedCornerShape(14.dp),
-            border = BorderStroke(2.dp, Ink),
-        ) {
-            // A fixed minimum width keeps the prompt from shifting as the digits count down.
-            Text(
-                text = timeText(state.roundTimeLeftMs),
-                modifier = Modifier.widthIn(min = 96.dp).padding(12.dp).testTag("timer"),
-                style = MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum"),
-                textAlign = TextAlign.Center,
-            )
-        }
+        RoundClock(state)
     }
 }
 

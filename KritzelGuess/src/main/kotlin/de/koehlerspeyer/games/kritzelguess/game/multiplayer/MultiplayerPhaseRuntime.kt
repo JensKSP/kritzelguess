@@ -68,7 +68,7 @@ private fun MultiplayerViewModel.expirePreparation(current: MultiplayerMatchEngi
     if (!hasSessionCompanion(remainingMembers)) {
         removedPeers.forEach(session::kick)
         publish(current.pause(sessionNowMs()))
-        game.pauseNetworkRound()
+        pauseSharedRound()
         return
     }
     missing.forEach { id ->
@@ -98,7 +98,7 @@ private fun MultiplayerViewModel.expirePreparation(current: MultiplayerMatchEngi
 internal fun MultiplayerViewModel.synchronizePause() {
     val match = state.value.match ?: return
     if (lobby.value.isDefeated) {
-        game.pauseNetworkRound()
+        pauseSharedRound()
         return
     }
     val isPauseRequired = requiresConnectionPause(match)
@@ -128,12 +128,12 @@ internal fun MultiplayerViewModel.connectedMemberIds(): Set<String> {
 
 private fun MultiplayerViewModel.applyGuestPause(match: MultiplayerMatchState, isPauseRequired: Boolean) {
     if (isPauseRequired && !match.isMatchFinished) {
-        game.pauseNetworkRound()
+        pauseSharedRound()
         if (!match.isPaused) {
             mutableState.value = state.value.copy(match = match.copy(pausedAtMs = sessionNowMs()))
         }
     } else if (!match.isPaused) {
-        game.resumeNetworkRound()
+        game.resumeNetworkRound(sharedStartMs = match.localRoundStartAtMs(state.value.clockOffsetMs))
     }
 }
 

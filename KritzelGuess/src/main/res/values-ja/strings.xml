@@ -57,6 +57,7 @@ See LICENSE in the project root for the full license text.
     <string name="draw_label">これを描こう</string>
     <string name="points_label">%1$d点</string>
     <string name="time_value">%1$.1f秒</string>
+    <string name="timer_running_out">残り時間わずか</string>
     <string name="total_points">合計得点</string>
     <string name="undo">元に戻す</string>
     <string name="clear">消す</string>

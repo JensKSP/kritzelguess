@@ -46,6 +46,14 @@ their exact duration. Two-pass MP3 previews are for listening, not app playback.
 The result cues use the approved MP3 files unchanged. All music is bundled and
 played locally; ACE-Step is used only to create the audio assets.
 
+`countdown_tick.ogg`, the soft tick in a round's last five seconds, contains no
+recorded or third-party material. It was synthesized on 2026-12-12 by
+[`tools/synthesize_countdown_tick.py`](tools/synthesize_countdown_tick.py) from
+three decaying sine partials and a filtered noise click, and is covered by the
+project's MIT license like the code. The script's docstring gives the exact
+encoding command. The app raises the last three ticks by a minor third by
+resampling the same sound.
+
 The two badge ceremony cues were generated locally with ACE-Step 1.5 and
 selected on 2026-12-13. Both come from one render, take `g_descending_1` (seed
 261213041, F major, 120 BPM):

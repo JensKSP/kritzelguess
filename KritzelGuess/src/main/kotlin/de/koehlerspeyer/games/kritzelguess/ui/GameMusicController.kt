@@ -10,14 +10,15 @@ import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.MediaPlayer
 import android.media.ToneGenerator
+import android.os.SystemClock
 import androidx.annotation.RawRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.AppRoute
+import de.koehlerspeyer.games.kritzelguess.game.GamePhase
 import de.koehlerspeyer.games.kritzelguess.game.GameState
-import de.koehlerspeyer.games.kritzelguess.game.RoundOutcome
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerMatchPhase
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerMatchState
 
@@ -27,11 +28,13 @@ private const val WRONG_GUESS_VOLUME = 80
 private const val WRONG_GUESS_DURATION_MS = 140
 
 /**
- * Owns one background loop, one round-result cue and the wrong-guess beep. All calls are made on main.
+ * Owns one background loop, one round-result cue, the wrong-guess beep and the countdown tick. All calls are made on
+ * main.
  *
- * The music setting mutes only the loops. Cues and the beep are game sounds that the device volume controls. They use
- * the audio focus a loop already holds but never request it, so other apps' music keeps playing. They stay quiet in the
- * background, during calls and while a transient interruption has paused the game's music.
+ * The music setting mutes only the loops, so the gameplay loop's faster tempo near the deadline needs music on. Cues,
+ * the beep and the ticks are game sounds that the device volume controls. They use the audio focus a loop already holds
+ * but never request it, so other apps' music keeps playing. They stay quiet in the background, during calls and while a
+ * transient interruption has paused the game's music.
  */
 @Suppress("TooManyFunctions") // Playback, focus and lifecycle share one audio owner.
 internal class GameMusicController(
@@ -66,6 +69,10 @@ internal class GameMusicController(
     private var observedDefeat = ""
     private var cueStarts = 0L
     private var wrongGuessStarts = 0L
+    private val ticks = CountdownTickPlayer(appContext)
+    private var tickStarts = 0L
+    private var beepEndsAtMs = 0L
+    private var isRushed = false
 
     private val focus = focusFactory(::focusChanged)
     private var resumeAt: Pair<Int, Int>? = null
@@ -103,6 +110,15 @@ internal class GameMusicController(
     internal val wrongGuessStartCount: Long
         get() = wrongGuessStarts
 
+    internal val tickStartCount: Long
+        get() = tickStarts
+
+    internal val isTickReady: Boolean
+        get() = ticks.isReady
+
+    internal val currentLoopSpeed: Float?
+        get() = loop?.let { player -> runCatching { player.playbackParams.speed }.getOrNull() }
+
     private fun focusChanged(change: FocusChange) {
         if (change == FocusChange.RESUMED && isForeground && !isClosed) {
             // Music may have been muted during the interruption; then nothing needs the returned focus.
@@ -123,6 +139,7 @@ internal class GameMusicController(
         if (mode == AudioManager.MODE_NORMAL) return
         stopCue()
         tone?.stopTone()
+        ticks.stop()
         releaseIdleFocus()
     }
 
@@ -155,11 +172,20 @@ internal class GameMusicController(
         apply(request = request, isReplay = false)
     }
 
+    /** Near its round's deadline the gameplay loop plays faster, now and whenever it starts again, as after a pause. */
+    fun setRushed(rushed: Boolean) {
+        if (isRushed == rushed) return
+        isRushed = rushed
+        syncLoopSpeed()
+    }
+
     private fun apply(request: MusicRequest, isReplay: Boolean) {
         lastRequest = request
         claimExclusiveOwnership()
         val state = request.state
         val sharedRound = request.sharedRound
+        // A tick belongs to this device's running drawing; a result, a pause or leaving the round ends it at once.
+        if (state.route != AppRoute.Game || state.phase != GamePhase.Drawing) ticks.stop()
         val isPaused = request.isHeldBack()
         // A replay on return carries the state from before leaving, so a pending result waits for a fresh update.
         val hasNewResult = takeNewResult(request = request, isDeferred = isPaused || isReplay)
@@ -292,8 +318,19 @@ internal class GameMusicController(
 
     fun wrongGuess() {
         if (!canPlayGameSound()) return
+        ticks.stop()
         val player = tone ?: ToneGenerator(AudioManager.STREAM_MUSIC, WRONG_GUESS_VOLUME).also { tone = it }
-        if (player.startTone(ToneGenerator.TONE_PROP_BEEP, WRONG_GUESS_DURATION_MS)) wrongGuessStarts++
+        if (player.startTone(ToneGenerator.TONE_PROP_BEEP, WRONG_GUESS_DURATION_MS)) {
+            wrongGuessStarts++
+            beepEndsAtMs = SystemClock.uptimeMillis() + WRONG_GUESS_DURATION_MS
+        }
+    }
+
+    /** A countdown tick is a game sound that yields: it never plays over a result or defeat cue or the beep. */
+    fun countdownTick(isHigh: Boolean) {
+        val isBeeping = SystemClock.uptimeMillis() < beepEndsAtMs
+        if (!canPlayGameSound() || cue != null || isBeeping) return
+        if (ticks.play(isHigh)) tickStarts++
     }
 
     private fun canPlayGameSound(): Boolean {
@@ -308,7 +345,10 @@ internal class GameMusicController(
 
     private fun playLoop(@RawRes resource: Int) {
         if (!acquirePlaybackFocus()) return
-        if (loopResource == resource && loop != null) return
+        if (loopResource == resource && loop != null) {
+            syncLoopSpeed()
+            return
+        }
         val position = resumeAt?.takeIf { it.first == resource }?.second
         resumeAt = null
         stopCue()
@@ -321,9 +361,21 @@ internal class GameMusicController(
                 if (position != null) player.seekTo(position)
                 player.start()
             }
+        syncLoopSpeed()
+    }
+
+    // Only the gameplay loop hurries. Changing the tempo of a started player keeps it playing; the pitch stays.
+    private fun syncLoopSpeed() {
+        val player = loop ?: return
+        val speed = if (isRushed && loopResource == GameMusicTrack.GAMEPLAY.resourceId) MUSIC_RUSH_SPEED else 1f
+        runCatching {
+            val params = player.playbackParams
+            if (params.speed != speed) player.playbackParams = params.setSpeed(speed)
+        }
     }
 
     private fun playCue(@RawRes resource: Int) {
+        ticks.stop()
         if (!canPlayGameSound()) {
             // A stopped loop may have left its focus for this cue.
             releaseIdleFocus()
@@ -387,6 +439,7 @@ internal class GameMusicController(
     private fun stopAll(releaseFocus: Boolean = true) {
         stopLoop()
         stopCue()
+        ticks.stop()
         tone?.release()
         tone = null
         if (releaseFocus) focus.end()
@@ -415,6 +468,7 @@ internal class GameMusicController(
             } else {
                 stopAll()
             }
+            ticks.close()
         }
 
     companion object {
@@ -423,48 +477,12 @@ internal class GameMusicController(
     }
 }
 
-// A finished match holds the local clock, but that is no interruption: the last result's cue plays out.
-private fun MusicRequest.isHeldBack(): Boolean {
-    val isMatchOver = sharedRound?.phase == MultiplayerMatchPhase.COMPLETE
-    return state.isPaused && !isMatchOver || sharedRound?.isPaused == true
-}
-
 private fun MediaPlayer.stopAndRelease() {
     setOnCompletionListener(null)
     setOnErrorListener(null)
     runCatching { if (isPlaying) stop() }
     release()
 }
-
-private val GameMusicTrack.resourceId: Int
-    get() =
-        when (this) {
-            GameMusicTrack.MENU -> R.raw.menu_music
-            GameMusicTrack.GAMEPLAY -> R.raw.gameplay_music
-        }
-
-private val RoundOutcome.cueResource: Int
-    get() = if (this == RoundOutcome.RECOGNIZED) R.raw.round_success else R.raw.round_failure
-
-private data class MusicRequest(
-    val state: GameState,
-    val isEnabled: Boolean,
-    val isLoopAllowed: Boolean,
-    val sharedRound: MultiplayerMatchState?,
-    val isDefeated: Boolean,
-)
-
-private val MultiplayerMatchState.roundKey: Pair<String, Int>?
-    get() = round?.let { matchId to it.number }
-
-private fun GameState.isResultOfRound(sharedRound: MultiplayerMatchState?): Boolean {
-    // A local game and an unknown shared round always match.
-    val number = sharedRound?.round?.number ?: return true
-    return number == currentRound
-}
-
-private val GameState.resultMarker: String
-    get() = "$sessionId:${roundResults.size}"
 
 private fun gameAudioAttributes(): AudioAttributes =
     AudioAttributes.Builder()

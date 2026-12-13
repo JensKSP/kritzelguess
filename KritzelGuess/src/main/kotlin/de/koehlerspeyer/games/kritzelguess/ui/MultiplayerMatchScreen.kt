@@ -115,14 +115,26 @@ internal fun MultiplayerMatchScreen(
     }
     // The leave confirmation wins over the pause popup; cancelling it brings the pause popup back.
     if (!isLeaveConfirming) {
-        MultiplayerPauseDialog(
-            ui = ui,
-            lobby = lobby,
-            hostNowMs = hostNowMs,
-            onRemove = controller.session::kick,
-            onLeave = onLeave,
-        )
+        MatchPauseDialog(controller = controller, ui = ui, lobby = lobby, hostNowMs = hostNowMs, onLeave = onLeave)
     }
+}
+
+@Composable
+private fun MatchPauseDialog(
+    controller: MultiplayerViewModel,
+    ui: MultiplayerUiState,
+    lobby: MultiplayerLobbyState,
+    hostNowMs: Long,
+    onLeave: () -> Unit,
+) {
+    val resumeAtMs by controller.game.networkResumeAtMs.collectAsStateWithLifecycle()
+    MultiplayerPauseDialog(
+        ui = ui,
+        lobby = lobby,
+        hostNowMs = hostNowMs,
+        actions = PauseActions(remove = controller.session::kick, leave = onLeave),
+        isResuming = resumeAtMs != null,
+    )
 }
 
 // Shown outside a pause, e.g. when an eliminated guest drops out: the match goes on, but everyone sees who is gone.

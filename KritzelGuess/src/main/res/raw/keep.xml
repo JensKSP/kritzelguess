@@ -5,4 +5,4 @@ SPDX-License-Identifier: MIT
 See LICENSE in the project root for the full license text.
 -->
 <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@raw/menu_music,@raw/gameplay_music,@raw/round_success,@raw/round_failure,@raw/badge_ceremony,@raw/badge_hit" />
+    tools:keep="@raw/menu_music,@raw/gameplay_music,@raw/round_success,@raw/round_failure,@raw/countdown_tick,@raw/badge_ceremony,@raw/badge_hit" />
