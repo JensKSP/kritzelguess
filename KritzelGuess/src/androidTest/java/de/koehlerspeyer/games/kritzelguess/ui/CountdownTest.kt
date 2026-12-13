@@ -10,6 +10,7 @@ import android.os.SystemClock
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -157,6 +158,27 @@ class CountdownTest {
         compose.waitUntil(TIMEOUT_MS) { compose.runOnIdle { "1/2" to 5 in played } }
     }
 
+    @Test
+    fun tickDueWhileStartingSounds() {
+        val played = mutableListOf<Int>()
+        // Frames come only when this test advances the clock, so the wait for fresh state takes as long as it allows.
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            // The four-second tick falls due 50 ms after the countdown starts, while it waits for fresh state.
+            val deadline = remember { SystemClock.elapsedRealtime() + 4_050 }
+            CountdownTicksEffect(deadlineMs = deadline, roundKey = "1/1") { tick -> played += tick.secondsLeft }
+        }
+        Thread.sleep(FRESH_STATE_WAIT_MS)
+        val giveUpAt = SystemClock.elapsedRealtime() + TIMEOUT_MS
+        while (compose.runOnIdle { played.isEmpty() } && SystemClock.elapsedRealtime() < giveUpAt) {
+            compose.mainClock.advanceTimeByFrame()
+            Thread.sleep(FRAME_PAUSE_MS)
+        }
+        // It was still to come when the countdown started, and only about 0.1 s late, so it sounds rather than counting
+        // as played.
+        compose.runOnIdle { assertEquals(4, played.firstOrNull()) }
+    }
+
     private fun drawing(startedAt: Long, accumulated: Long) =
         GameState(
             route = AppRoute.Game,
@@ -179,6 +201,8 @@ class CountdownTest {
 
     private companion object {
         const val TIMEOUT_MS = 10_000L
+        const val FRESH_STATE_WAIT_MS = 150L
+        const val FRAME_PAUSE_MS = 20L
         const val PAUSE_MS = 1_500L
 
         /** Longer than the rest of the countdown would have taken. */

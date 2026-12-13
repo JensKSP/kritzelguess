@@ -81,9 +81,12 @@ internal fun CountdownTicksEffect(deadlineMs: Long?, roundKey: String, onTick: (
     LaunchedEffect(key1 = deadlineMs, key2 = roundKey, key3 = lifecycle) {
         if (deadlineMs != null) {
             lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                // Ticks still to come when the countdown starts count from here, not from after the wait for fresh
+                // state, so a tick due during that wait still sounds, if not too late.
+                val startedAt = SystemClock.elapsedRealtime()
                 awaitFreshState()
                 val last = played.secondsLeftIn(roundKey)
-                val first = firstTick(deadlineMs, SystemClock.elapsedRealtime(), last)
+                val first = firstTick(deadlineMs, startedAt, last)
                 // Seen before its first tick, the round keeps the tolerance for that tick if the countdown restarts.
                 if (last == null && first != null) played = roundKey to first.secondsLeft + 1
                 awaitTicks(first, deadlineMs) { tick ->
