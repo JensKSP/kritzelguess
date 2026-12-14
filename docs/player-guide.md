@@ -94,7 +94,8 @@ left and you earn 250 points. Shorter rounds give no bonus.
 
 Each player's three-round total competes for the same local top ten across all
 levels. Find qualifying nicknames and scores under **High Scores**.
-Select **Previous scores** to see entries from the earlier scoring rules.
+**Previous scores** appears only if this device has scores saved under the
+earlier rules.
 
 ## All you can draw
 
@@ -132,7 +133,7 @@ results let players watch time-lapses of each other's drawings.
 
 The local match needs no router, internet connection or manual Bluetooth
 pairing. Google Play may need internet to check access first. If prompted,
-follow the instructions under **For grown-ups**, then tap **Retry**.
+follow the instructions under **For grown-ups**, then tap **Try again**.
 [Google Play age and approval checks](../play-store/age-check.md)
 
 ## Your profile
