@@ -5,6 +5,10 @@
  */
 package de.koehlerspeyer.games.kritzelguess
 
+import android.content.res.Configuration
+import android.provider.Settings
+import android.view.WindowInsets
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -15,11 +19,13 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.core.content.edit
 import androidx.lifecycle.ViewModelProvider
+import androidx.test.espresso.Espresso.closeSoftKeyboard
 import de.koehlerspeyer.games.kritzelguess.data.PlayerProfile
 import de.koehlerspeyer.games.kritzelguess.data.PlayerRepository
 import de.koehlerspeyer.games.kritzelguess.game.AppRoute
@@ -30,6 +36,7 @@ import de.koehlerspeyer.games.kritzelguess.ui.symbolLabel
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -63,6 +70,59 @@ class ProfileSetupTest {
         compose.activity.getSharedPreferences(PlayerRepository.PREFERENCES_NAME, 0).edit(commit = true) { clear() }
         compose.activity.getSharedPreferences(PlayerRepository.PROFILE_PREFERENCES_NAME, 0).edit(commit = true) {
             clear()
+        }
+    }
+
+    @Test
+    fun profileUsesSafeArea() {
+        val root = compose.onRoot().fetchSemanticsNode().boundsInWindow
+        val profile = compose.onNodeWithTag("profile_setup").fetchSemanticsNode().boundsInWindow
+        compose.runOnIdle {
+            val decor = compose.activity.window.decorView
+            val types = WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout() or WindowInsets.Type.ime()
+            val insets = decor.rootWindowInsets.getInsets(types)
+            val width = decor.width.toFloat()
+            val height = decor.height.toFloat()
+            assertEquals(Rect(left = 0f, top = 0f, right = width, bottom = height), root)
+            assertEquals(
+                Rect(
+                    left = insets.left.toFloat(),
+                    top = insets.top.toFloat(),
+                    right = width - insets.right,
+                    bottom = height - insets.bottom,
+                ),
+                profile,
+            )
+        }
+    }
+
+    @Test
+    fun profileResizesForKeyboard() {
+        val activity = compose.activity
+        assumeTrue(
+            "Requires an on-screen keyboard",
+            activity.resources.configuration.keyboard == Configuration.KEYBOARD_NOKEYS ||
+                Settings.Secure.getInt(activity.contentResolver, "show_ime_with_hard_keyboard", 0) == 1,
+        )
+        val profile = compose.onNodeWithTag("profile_setup")
+        val initialBottom = profile.fetchSemanticsNode().boundsInWindow.bottom
+        compose.onNodeWithTag("profile_name").performScrollTo().performClick()
+        try {
+            val ime = WindowInsets.Type.ime()
+            val decor = compose.runOnIdle { activity.window.decorView }
+            compose.waitUntil(10_000) {
+                compose.runOnUiThread { decor.rootWindowInsets.isVisible(ime) }
+            }
+            // A floating keyboard can leave the bottom safe area unchanged.
+            val expectedBottom = compose.runOnIdle {
+                val imeTop = decor.height.toFloat() - decor.rootWindowInsets.getInsets(ime).bottom
+                minOf(a = initialBottom, b = imeTop)
+            }
+            compose.waitUntil(10_000) {
+                profile.fetchSemanticsNode().boundsInWindow.bottom == expectedBottom
+            }
+        } finally {
+            closeSoftKeyboard()
         }
     }
 

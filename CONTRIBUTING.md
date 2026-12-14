@@ -2,6 +2,12 @@
 
 KritzelGuess is an offline Android drawing game written in Kotlin and Jetpack Compose. To report a bug, include the game mode, difficulty, app version and Android version. Use a nickname in screenshots and remove notifications and personal information. For questions about the drawing model, see the [model contract](KritzelGuess/src/main/assets/ml/README.md).
 
+## Where to start
+
+- [App source](KritzelGuess/src/main/kotlin/de/koehlerspeyer/games/kritzelguess/) contains the Compose UI in `ui/`, stroke input in `drawing/`, game rules in `game/`, recognition in `ml/` and nearby connections in `multiplayer/`.
+- [Local unit tests](KritzelGuess/src/test/) cover logic that runs without a device. [Android tests](KritzelGuess/src/androidTest/) exercise the installed app and its bundled model.
+- [Player guide](docs/player-guide.md) describes the user-facing rules. Use the [game acceptance matrix](docs/game-acceptance-matrix.md) for whole-game tests across modes and player counts.
+
 ## Build and test
 
 Install JDK 25, Android SDK Platform 37.1 and Android Build Tools 37.0.0. Set `ANDROID_HOME` to the SDK location or set `sdk.dir` in a local `local.properties`. From the project root run:
@@ -17,6 +23,16 @@ For changes to drawing input, device behavior or inference, connect an Android 1
 ```
 
 The test app has a separate application ID. Keep player-facing text in resources for every supported language. Include the source, author and license with new artwork. Keep hand-maintained files under 500 lines and 64 KiB.
+
+## Formatting and static analysis
+
+Run `bash gradlew spotlessCheck` to check formatting or `bash gradlew spotlessApply` to apply ktfmt and the MIT headers to Kotlin sources, tests and Gradle Kotlin scripts. The Kotlin style uses four spaces and a 120-character line limit. Formatting checks also run during `check`, `assembleDebug` and `assembleRelease`.
+
+Detekt enables all built-in rules and fails on findings and configuration warnings. Its type-resolved checks cover the app and tests. Debug and release builds check their respective main variants. Compose functions may use PascalCase. Local suppressions document lifecycle resources, inference-worker error handling and explicit ViewModel UI events. There is no Detekt baseline.
+
+## Release builds
+
+For signed APKs, nightly schedules and checksums, see [GitHub Android releases](play-store/github-releases.md). The [Google Play release kit](play-store/README.md) covers store materials, privacy information, testing and upload signing. With local signing configured, `bash tools/prepare_play_release.sh` builds and verifies the signed upload package. Keep local keystores and `keystore.properties` out of Git.
 
 ## Language and security checks
 

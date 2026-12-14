@@ -13,8 +13,8 @@ import android.os.Bundle
 import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import de.koehlerspeyer.games.kritzelguess.data.AppLanguage
 import de.koehlerspeyer.games.kritzelguess.ui.KeyShortcuts
@@ -36,7 +36,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         updateOrientation(resources.configuration)
-        enableEdgeToEdge()
+        // Let Compose apply safeDrawingPadding once. The theme handles transparent bars before Android 15.
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         val container = AppContainer(applicationContext)
         setContent {
             CompositionLocalProvider(LocalKeyShortcuts provides shortcuts) {
