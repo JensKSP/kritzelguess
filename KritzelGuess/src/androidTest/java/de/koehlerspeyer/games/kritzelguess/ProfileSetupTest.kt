@@ -108,17 +108,18 @@ class ProfileSetupTest {
         val initialBottom = profile.fetchSemanticsNode().boundsInWindow.bottom
         compose.onNodeWithTag("profile_name").performScrollTo().performClick()
         try {
-            // Android reports the final IME insets before Compose finishes animating the padding.
+            val ime = WindowInsets.Type.ime()
+            val decor = compose.runOnIdle { activity.window.decorView }
             compose.waitUntil(10_000) {
-                val bottom = profile.fetchSemanticsNode().boundsInWindow.bottom
-                compose.runOnUiThread {
-                    val decor = compose.activity.window.decorView
-                    val insets = decor.rootWindowInsets
-                    val ime = WindowInsets.Type.ime()
-                    insets.isVisible(ime) &&
-                        bottom < initialBottom &&
-                        bottom == decor.height.toFloat() - insets.getInsets(ime).bottom
-                }
+                compose.runOnUiThread { decor.rootWindowInsets.isVisible(ime) }
+            }
+            // A floating keyboard can leave the bottom safe area unchanged.
+            val expectedBottom = compose.runOnIdle {
+                val imeTop = decor.height.toFloat() - decor.rootWindowInsets.getInsets(ime).bottom
+                minOf(a = initialBottom, b = imeTop)
+            }
+            compose.waitUntil(10_000) {
+                profile.fetchSemanticsNode().boundsInWindow.bottom == expectedBottom
             }
         } finally {
             closeSoftKeyboard()
