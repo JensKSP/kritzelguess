@@ -262,13 +262,13 @@ tasks.withType<dev.detekt.gradle.Detekt>().configureEach {
     if (name in setOf("detektDebug", "detektRelease")) {
         val variantName = name.removePrefix("detekt")
         val javaCompile = tasks.named<JavaCompile>("compile${variantName}JavaWithJavac")
-        classpath.setFrom(javaCompile.map { it.classpath }, javaCompile.flatMap { it.destinationDirectory })
+        libraries.setFrom(javaCompile.map { it.classpath }, javaCompile.flatMap { it.destinationDirectory })
     }
 }
 
 android {
     sourceSets.named("androidTest") {
-        assets.srcDir(rootProject.file("datasets/family-catalog/device-fixtures"))
+        assets.directories.add(rootProject.file("datasets/family-catalog/device-fixtures").absolutePath)
     }
     namespace = "de.koehlerspeyer.games.kritzelguess"
     compileSdk { version = release(37) { minorApiLevel = 1 } }
