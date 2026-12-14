@@ -5,6 +5,8 @@
  */
 package de.koehlerspeyer.games.kritzelguess
 
+import android.content.res.Configuration
+import android.provider.Settings
 import android.view.WindowInsets
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.test.assert
@@ -23,6 +25,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.core.content.edit
 import androidx.lifecycle.ViewModelProvider
+import androidx.test.espresso.Espresso.closeSoftKeyboard
 import de.koehlerspeyer.games.kritzelguess.data.PlayerProfile
 import de.koehlerspeyer.games.kritzelguess.data.PlayerRepository
 import de.koehlerspeyer.games.kritzelguess.game.AppRoute
@@ -33,6 +36,7 @@ import de.koehlerspeyer.games.kritzelguess.ui.symbolLabel
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -89,6 +93,35 @@ class ProfileSetupTest {
                 ),
                 profile,
             )
+        }
+    }
+
+    @Test
+    fun profileResizesForKeyboard() {
+        val activity = compose.activity
+        assumeTrue(
+            "Requires an on-screen keyboard",
+            activity.resources.configuration.keyboard == Configuration.KEYBOARD_NOKEYS ||
+                Settings.Secure.getInt(activity.contentResolver, "show_ime_with_hard_keyboard", 0) == 1,
+        )
+        val profile = compose.onNodeWithTag("profile_setup")
+        val initialBottom = profile.fetchSemanticsNode().boundsInWindow.bottom
+        compose.onNodeWithTag("profile_name").performScrollTo().performClick()
+        try {
+            // Android reports the final IME insets before Compose finishes animating the padding.
+            compose.waitUntil(10_000) {
+                val bottom = profile.fetchSemanticsNode().boundsInWindow.bottom
+                compose.runOnUiThread {
+                    val decor = compose.activity.window.decorView
+                    val insets = decor.rootWindowInsets
+                    val ime = WindowInsets.Type.ime()
+                    insets.isVisible(ime) &&
+                        bottom < initialBottom &&
+                        bottom == decor.height.toFloat() - insets.getInsets(ime).bottom
+                }
+            }
+        } finally {
+            closeSoftKeyboard()
         }
     }
 
