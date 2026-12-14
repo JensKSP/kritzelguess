@@ -78,7 +78,7 @@ jobs:
             echo "ea7428e390070dfd575d0fafa5af751c9109deb3917cce191554b2119ffbb23c  $bundle" | sha256sum --check
             echo "tools=$bundle" >> "$GITHUB_OUTPUT"
           fi
-      - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+      - uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
           tools: ${{ steps.kotlin-scanner.outputs.tools }}
           languages: ${{ matrix.language }}
@@ -86,7 +86,7 @@ jobs:
           queries: security-extended
       - if: matrix.language == 'java-kotlin'
         run: ./gradlew --no-daemon --no-build-cache :KritzelGuess:compileDebugKotlin
-      - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+      - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
           ref: ${{ inputs.source_ref }}
           sha: ${{ inputs.source_sha }}
