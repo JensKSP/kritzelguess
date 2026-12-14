@@ -1,7 +1,4 @@
-Die erste Version von KritzelGuess!
-• Zeichne gegen die Zeit mit lokaler KI-Erkennung.
-• Spiele solo, reiche ein Gerät herum oder tritt auf 2–4 Geräten in der Nähe an.
-• Sammle Punkte in der Punktechallenge oder überlebe in All you can draw.
-• 950 Zeichenbegriffe auf drei Schwierigkeitsstufen und lokale Bestenlisten.
-• Zeichnungs-Zeitraffer und Beispiele nach Ablauf der Zeit.
-• Keine Werbung, Käufe oder Online-Konten.
+KritzelGuess 1.2.1
+• Verbesserte Vollbildanzeige ab Android 15, auch auf Geräten mit Kameraaussparung.
+• Beim Einrichten deines Profils passt sich die Ansicht an die Bildschirmtastatur an.
+• Eine Android-Bibliothek wurde für bessere Kompatibilität aktualisiert.

@@ -1,7 +1,4 @@
-First release of KritzelGuess!
-• Draw against the clock with offline AI recognition.
-• Play solo, pass one device around, or compete nearby on 2–4 devices.
-• Compare scores in Points challenge or survive in All you can draw.
-• Draw from 950 prompts across three difficulties and compete for local high scores.
-• Watch shared drawing replays and see examples after a timeout.
-• No ads, purchases or online accounts.
+KritzelGuess 1.2.1
+• Improved full-screen layout on Android 15 and later, including phones with a camera cutout.
+• Profile setup now adjusts to the on-screen keyboard.
+• Updated an Android library for compatibility.

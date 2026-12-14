@@ -477,6 +477,11 @@ dependencies {
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.32.0")
     implementation("com.google.android.gms:play-services-nearby:19.5.1")
     implementation("com.google.android.play:age-signals:0.0.6")
+    constraints {
+        implementation("androidx.fragment:fragment:1.9.1") {
+            because("Play services requests Fragment 1.1.0, which is deprecated in Google Play.")
+        }
+    }
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
