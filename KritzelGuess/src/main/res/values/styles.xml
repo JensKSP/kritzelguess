@@ -5,15 +5,20 @@ SPDX-License-Identifier: MIT
 See LICENSE in the project root for the full license text.
 -->
 <resources>
-    <style name="Theme.KritzelGuess" parent="android:style/Theme.Material.Light.NoActionBar">
+    <style name="Base.Theme.KritzelGuess" parent="android:style/Theme.Material.Light.NoActionBar">
         <item name="android:fontFamily">@font/noto_sans_regular</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
-        <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">always</item>
         <item name="android:windowBackground">@color/launch_background</item>
         <item name="android:windowSplashScreenBackground">@color/launch_background</item>
         <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
         <item name="android:windowSplashScreenIconBackgroundColor">@color/icon_background</item>
+    </style>
+
+    <!-- Only Android 12–14 need explicit transparent bars. -->
+    <style name="Theme.KritzelGuess" parent="Base.Theme.KritzelGuess">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
 </resources>
