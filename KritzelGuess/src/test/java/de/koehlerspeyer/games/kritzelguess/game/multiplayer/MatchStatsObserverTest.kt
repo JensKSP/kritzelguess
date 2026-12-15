@@ -5,6 +5,7 @@
  */
 package de.koehlerspeyer.games.kritzelguess.game.multiplayer
 
+import de.koehlerspeyer.games.kritzelguess.drawing.DrawingSnapshot
 import de.koehlerspeyer.games.kritzelguess.game.GameFormat
 import de.koehlerspeyer.games.kritzelguess.game.GameKey
 import de.koehlerspeyer.games.kritzelguess.game.GameMode
@@ -32,6 +33,39 @@ class MatchStatsObserverTest {
     private val store = MemoryMatchRoundsStore()
     private val observer = MatchStatsObserver(store) { recorded += it }
     private val nearbyKey = GameKey(PlayMode.NEARBY, GameFormat.POINTS_CHALLENGE, GameMode.MEDIUM)
+
+    @Test
+    fun onlyConfirmedInkCounts() {
+        val drawing =
+            MatchDrawing(
+                matchId = "m1",
+                playerId = "me",
+                number = 2,
+                target = "drawing_2",
+                snapshot = DrawingSnapshot(strokes = emptyList(), revision = 1, editEpoch = 0),
+            )
+        val confirmed = mutableListOf<Int>()
+        val watch =
+            MatchStatsObserver(
+                store,
+                onProgress = { rounds, selfId ->
+                    if (drawing.isConfirmedBy(rounds, selfId)) confirmed += drawing.number
+                    assertFalse(drawing.copy(matchId = "old").isConfirmedBy(rounds, selfId))
+                    assertFalse(drawing.copy(target = "other").isConfirmedBy(rounds, selfId))
+                    assertFalse(drawing.copy(playerId = "rival").isConfirmedBy(rounds, selfId))
+                    assertFalse(drawing.copy(number = 1, target = "drawing_1").isConfirmedBy(rounds, selfId))
+                },
+            ) {
+                recorded += it
+            }
+        val revealed = match(rounds = 2, phase = MultiplayerMatchPhase.REVEAL)
+        val pending = revealed.history.last().copy(isFinalized = false)
+        watch.observe(revealed.copy(history = listOf(revealed.history.first(), pending)), selfId = "me")
+        assertTrue(confirmed.isEmpty())
+        watch.observe(revealed, selfId = "me")
+        watch.observe(revealed.copy(revision = 8), selfId = "me")
+        assertEquals(listOf(2), confirmed)
+    }
 
     @Test
     fun committedMatchCountsOnce() {

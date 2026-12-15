@@ -10,6 +10,7 @@ import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import de.koehlerspeyer.games.kritzelguess.data.DrawingCollectionRepository
 import de.koehlerspeyer.games.kritzelguess.data.LocalGameSessionRepository
 import de.koehlerspeyer.games.kritzelguess.data.PlayerStatsRepository
 import de.koehlerspeyer.games.kritzelguess.game.GameConfig
@@ -32,6 +33,7 @@ internal class AppContainer(context: Context, val config: GameConfig = GameConfi
                         clock = MonotonicClock { SystemClock.elapsedRealtime() },
                         createEngine = engine::create,
                         sessionStore = LocalGameSessionRepository(context.applicationContext),
+                        collectDrawing = DrawingCollectionRepository(context.applicationContext)::record,
                     )
                     .also(::recordPlayerStats) as T
         }

@@ -6,18 +6,16 @@
 package de.koehlerspeyer.games.kritzelguess.ui
 
 import android.content.res.AssetManager
-import android.graphics.BitmapFactory
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -25,10 +23,10 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.GridView
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -36,20 +34,21 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -62,12 +61,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.data.DoodleNames
+import de.koehlerspeyer.games.kritzelguess.data.DrawingCollectionRepository
 import de.koehlerspeyer.games.kritzelguess.data.LabelCatalog
 import de.koehlerspeyer.games.kritzelguess.game.DrawingTally
 import de.koehlerspeyer.games.kritzelguess.game.PlayerStats
 import de.koehlerspeyer.games.kritzelguess.game.collected
 import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
-import java.io.FileNotFoundException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -119,18 +118,13 @@ private fun CollectionLine(label: String, count: Int, total: Int, tag: String) {
     }
 }
 
-/**
- * Every drawing of one difficulty: recognized ones with their reference picture and how often, missed ones faded, and
- * never-drawn ones as "?", so the collection keeps its surprises.
- */
+/** Player 1's collection, with a hint behind each unanswered question mark. */
 @Composable
 internal fun DrawingCollectionDialog(
     stats: PlayerStats,
     onDismiss: () -> Unit,
     ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) {
-    var difficulty by rememberSaveable { mutableStateOf(DrawingDifficulty.EASY) }
-    val names = rememberDoodleNames()
     DoodleDialog(
         title = stringResource(R.string.drawings_title),
         onDismiss = onDismiss,
@@ -141,69 +135,106 @@ internal fun DrawingCollectionDialog(
                 isScrollable = false,
             ),
     ) {
-        // Each difficulty gets its own catalog and scroll position, so a switch never shows the previous drawings.
-        key(difficulty) {
-            CollectionGrid(stats = stats, difficulty = difficulty, names = names, ioDispatcher = ioDispatcher) {
-                difficulty = it
+        CollectionGrid(stats, ioDispatcher)
+    }
+}
+
+@Composable
+private fun ColumnScope.CollectionGrid(stats: PlayerStats, ioDispatcher: CoroutineDispatcher) {
+    val names = rememberDoodleNames()
+    val focus = LocalFocusManager.current
+    var filter by rememberCollectionFilter()
+    val context = LocalContext.current
+    val assets = context.assets
+    val pictures = remember(context, ioDispatcher) { DrawingCollectionRepository(context, ioDispatcher) }
+    var selected by rememberSaveable { mutableStateOf<String?>(null) }
+    val catalogs by
+        produceState<Map<DrawingDifficulty, List<String>>?>(initialValue = null, assets) {
+            value = withContext(ioDispatcher) { DrawingDifficulty.entries.associateWith { catalog(assets, it) } }
+        }
+    // The grid waits for its catalog: measured with the filters alone, it would clamp a scroll position restored after
+    // a rotation or after Android ended the process.
+    catalogs?.let { loaded ->
+        val results =
+            remember(loaded, filter, stats.drawings, names) {
+                filter.results(loaded, stats.drawings, names::displayName)
             }
+        CollectionResults(
+            results = results,
+            filter = filter,
+            stats = stats,
+            onFilter = { filter = it },
+        ) { id ->
+            DrawingTile(id = id, tally = stats.drawings[id], names = names, pictures = pictures) {
+                focus.clearFocus()
+                selected = id
+            }
+        }
+    }
+    selected?.let { id ->
+        val recognized = stats.drawings[id]?.recognized ?: 0
+        CollectionPictureDialog(
+            id = id,
+            name = names.displayName(id),
+            pictures = pictures,
+            recognized = recognized,
+        ) {
+            selected = null
         }
     }
 }
 
-// The filters and the count scroll with the drawings, so even a short window keeps room for the grid.
 @Composable
-private fun ColumnScope.CollectionGrid(
+private fun ColumnScope.CollectionResults(
+    results: List<String>,
+    filter: CollectionFilter,
     stats: PlayerStats,
-    difficulty: DrawingDifficulty,
-    names: DoodleNames,
-    ioDispatcher: CoroutineDispatcher,
-    onSelect: (DrawingDifficulty) -> Unit,
+    onFilter: (CollectionFilter) -> Unit,
+    tile: @Composable (String) -> Unit,
 ) {
-    val assets = LocalContext.current.assets
-    val ids by
-        produceState<List<String>?>(initialValue = null, assets) {
-            value = withContext(ioDispatcher) { catalog(assets, difficulty) }
-        }
     val gridState = rememberLazyGridState()
     // Large text widens the tiles, so the status labels keep their words.
     val statuses = listOf(stringResource(R.string.drawings_not_drawn), stringResource(R.string.drawings_missed))
     val words = widestWord(statuses, MaterialTheme.typography.labelSmall)
     val tileWidth = textCellWidth(fixed = TILE_PADDING * 2, text = TILE_TEXT_WIDTH, words = words)
-    // The grid waits for its catalog: measured with the filters alone, it would clamp a scroll position restored after
-    // a rotation or after Android ended the process.
-    ids?.let { catalog ->
-        LazyVerticalGrid(
-            columns = GridCells.Adaptive(tileWidth),
-            modifier = Modifier.weight(1f, fill = false).testTag("collection_grid"),
-            state = gridState,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            item(span = { GridItemSpan(maxLineSpan) }) { CollectionFilter(stats, difficulty, onSelect) }
-            items(catalog, key = { it }) { id ->
-                DrawingTile(id = id, tally = stats.drawings[id], names = names, ioDispatcher = ioDispatcher)
+    var filterHeight by remember { mutableIntStateOf(0) }
+    BoxWithConstraints(Modifier.weight(1f)) {
+        // The controls stay above the tiles. On a short screen the whole panel can scroll to make room for the grid.
+        val controlsHeight = with(LocalDensity.current) { filterHeight.toDp() }
+        val gridHeight = (maxHeight - controlsHeight).coerceAtLeast(maxHeight / 2)
+        Column(Modifier.verticalScroll(rememberKeptScroll())) {
+            CollectionControls(
+                filter = filter,
+                stats = stats,
+                modifier = Modifier.onSizeChanged { filterHeight = it.height }.padding(bottom = 8.dp),
+            ) { updated ->
+                onFilter(updated)
+                gridState.requestScrollToItem(0)
+            }
+            // Measuring a taller provisional grid can move a restored last row offscreen.
+            if (filterHeight > 0) {
+                LazyVerticalGrid(
+                    columns = GridCells.Adaptive(tileWidth),
+                    modifier = Modifier.height(gridHeight).testTag("collection_grid"),
+                    state = gridState,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    if (results.isEmpty()) {
+                        item(span = { GridItemSpan(maxLineSpan) }) {
+                            Text(
+                                text = stringResource(R.string.drawings_no_matches),
+                                modifier =
+                                    Modifier.fillMaxWidth().padding(vertical = 12.dp).testTag("collection_empty"),
+                                textAlign = TextAlign.Center,
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                        }
+                    }
+                    items(results, key = { it }) { id -> tile(id) }
+                }
             }
         }
-    } ?: CollectionFilter(stats, difficulty, onSelect)
-}
-
-@Composable
-private fun CollectionFilter(stats: PlayerStats, difficulty: DrawingDifficulty, onSelect: (DrawingDifficulty) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            DrawingDifficulty.entries.forEach { option ->
-                FilterChip(
-                    selected = option == difficulty,
-                    onClick = { onSelect(option) },
-                    label = { Text(stringResource(option.label)) },
-                    modifier = Modifier.testTag("collection_tab_${option.name.lowercase()}"),
-                )
-            }
-        }
-        Text(
-            text = stringResource(R.string.badge_progress, stats.collected(difficulty), difficulty.classCount),
-            style = MaterialTheme.typography.labelLarge,
-        )
     }
 }
 
@@ -215,10 +246,24 @@ private fun catalog(assets: AssetManager, difficulty: DrawingDifficulty): List<S
     assets.open("ml/${difficulty.name.lowercase()}.txt").bufferedReader().use { LabelCatalog.parse(it.readText()).ids }
 
 @Composable
-private fun DrawingTile(id: String, tally: DrawingTally?, names: DoodleNames, ioDispatcher: CoroutineDispatcher) {
+private fun DrawingTile(
+    id: String,
+    tally: DrawingTally?,
+    names: DoodleNames,
+    pictures: DrawingCollectionRepository,
+    onOpen: () -> Unit,
+) {
     val drawn = tally?.takeIf { it.drawn > 0 }
     Surface(
-        modifier = Modifier.semantics(mergeDescendants = true) {}.testTag("drawing_$id"),
+        modifier =
+            Modifier.testTag("drawing_$id")
+                .then(
+                    if (drawn != null) {
+                        Modifier.clickable(onClick = onOpen)
+                    } else {
+                        Modifier.semantics(mergeDescendants = true) {}
+                    },
+                ),
         shape = MaterialTheme.shapes.medium,
         color = if (drawn != null) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.surfaceContainer,
         border = inkBorder(1.dp),
@@ -229,17 +274,18 @@ private fun DrawingTile(id: String, tally: DrawingTally?, names: DoodleNames, io
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             if (drawn == null) {
-                UnknownDrawing()
+                UnknownDrawing(id, pictures)
             } else {
-                DrawnDrawing(id = id, tally = drawn, name = names.displayName(id), ioDispatcher = ioDispatcher)
+                DrawnDrawing(id = id, tally = drawn, name = names.displayName(id), pictures = pictures)
             }
         }
     }
 }
 
 @Composable
-private fun UnknownDrawing() {
+private fun UnknownDrawing(id: String, pictures: DrawingCollectionRepository) {
     Box(Modifier.fillMaxWidth().aspectRatio(1f), contentAlignment = Alignment.Center) {
+        CollectionThumbnail(id = id, pictures = pictures, recognized = 0, modifier = Modifier.alpha(HINT_ALPHA))
         // The label below already says the drawing is unknown.
         Text(
             text = "?",
@@ -254,9 +300,14 @@ private fun UnknownDrawing() {
 
 // Missed drawings stay faded until they are recognized once.
 @Composable
-private fun DrawnDrawing(id: String, tally: DrawingTally, name: String, ioDispatcher: CoroutineDispatcher) {
+private fun DrawnDrawing(id: String, tally: DrawingTally, name: String, pictures: DrawingCollectionRepository) {
     val isRecognized = tally.recognized > 0
-    ReferenceThumbnail(id, ioDispatcher, Modifier.alpha(if (isRecognized) 1f else MISSED_ALPHA))
+    CollectionThumbnail(
+        id = id,
+        pictures = pictures,
+        recognized = tally.recognized,
+        modifier = Modifier.alpha(if (isRecognized) 1f else MISSED_ALPHA),
+    )
     TileLabel(name, maxLines = NAME_LINES)
     if (isRecognized) {
         val description = stringResource(R.string.drawings_recognized_description, tally.recognized)
@@ -295,35 +346,7 @@ private fun TileLabel(text: String, color: Color = Color.Unspecified, maxLines: 
     )
 }
 
+private const val HINT_ALPHA = .16f
 private const val MISSED_ALPHA = .4f
 private const val NAME_LINES = 2
 private val UNKNOWN_SIZE = 32.sp
-
-// Reference pictures are 224 px; half of that is plenty for a tile and keeps a long scroll light.
-@Composable
-private fun ReferenceThumbnail(id: String, ioDispatcher: CoroutineDispatcher, modifier: Modifier) {
-    val assets = LocalContext.current.assets
-    val bitmap by
-        produceState<ImageBitmap?>(initialValue = null, id, assets) {
-            value =
-                withContext(ioDispatcher) {
-                    try {
-                        assets.open("references/$id.png").use { stream ->
-                            val options = BitmapFactory.Options().apply { inSampleSize = THUMBNAIL_SAMPLE }
-                            BitmapFactory.decodeStream(stream, null, options)?.asImageBitmap()
-                        }
-                    } catch (_: FileNotFoundException) {
-                        null
-                    }
-                }
-        }
-    // The pictures are black lines on white, like the drawing paper, also in the dark theme. The paper keeps its place
-    // while the picture loads, so the tiles never jump.
-    Box(modifier.fillMaxWidth().aspectRatio(1f).clip(MaterialTheme.shapes.small).background(Color.White)) {
-        bitmap?.let { picture ->
-            Image(bitmap = picture, contentDescription = null, modifier = Modifier.fillMaxSize())
-        }
-    }
-}
-
-private const val THUMBNAIL_SAMPLE = 2

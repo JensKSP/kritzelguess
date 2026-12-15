@@ -114,6 +114,12 @@ See LICENSE in the project root for the full license text.
     <string name="profile_tab_drawings">제시어</string>
     <string name="drawings_all">모든 제시어</string>
     <string name="drawings_show">컬렉션 보기</string>
+    <string name="drawings_search">그림 검색</string>
+    <string name="drawings_won_only">맞힌 그림만</string>
+    <string name="drawings_no_matches">조건에 맞는 그림이 없어요.</string>
+    <string name="drawings_mine">내 그림</string>
+    <string name="drawings_example">예시</string>
+    <string name="drawings_storage">이 기기의 모음집에는 낱말마다 게임이 마지막으로 알아본 그림이 저장돼요. 이 기기에서 앱을 쓰는 사람은 누구나 그림을 볼 수 있어요. 앱 데이터를 지우거나 앱을 삭제하면 그림도 지워져요.</string>
     <string name="drawings_not_drawn">아직 그리지 않음</string>
     <string name="drawings_recognized_times">%1$d회</string>
     <string name="drawings_recognized_description">AI가 알아본 횟수: %1$d</string>

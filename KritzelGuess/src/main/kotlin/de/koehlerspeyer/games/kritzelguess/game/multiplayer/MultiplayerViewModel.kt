@@ -68,6 +68,7 @@ internal class MultiplayerViewModel(
     internal val knownPlayerNames = mutableMapOf<String, String>()
     private var lastPing = 0L
     internal var lastResult = 0L
+    internal var pendingDrawing: MatchDrawing? = null
     internal var lastReplay = 0L
     internal var lastReplayVersion = -1L
     internal var isLastReplayFinished = false
@@ -386,6 +387,7 @@ internal class MultiplayerViewModel(
     }
 
     private fun resetRoundTracking() {
+        pendingDrawing = null
         replayTransfer.reset(id = "", number = 0)
         preparedKey = ""
         reportedReadyKey = ""

@@ -6,6 +6,7 @@
 package de.koehlerspeyer.games.kritzelguess.game.multiplayer
 
 import androidx.lifecycle.viewModelScope
+import de.koehlerspeyer.games.kritzelguess.drawing.DrawingSnapshot
 import de.koehlerspeyer.games.kritzelguess.game.CeremonyStage
 import de.koehlerspeyer.games.kritzelguess.game.GameFormat
 import de.koehlerspeyer.games.kritzelguess.game.GameMode
@@ -21,7 +22,7 @@ import kotlinx.coroutines.launch
  * `NetworkRoundBridge.start` never starts a nearby round with the demo classifier.
  */
 internal fun MultiplayerViewModel.recordPlayerStats(recorder: PlayerStatsRecorder, progress: MatchRoundsStore) {
-    val observer = MatchStatsObserver(progress) { recorder.record(it) }
+    val observer = MatchStatsObserver(progress, onProgress = ::confirmDrawing) { recorder.record(it) }
     viewModelScope.launch {
         state.collect { ui ->
             val selfId = ui.match?.statsPlayerId(lobbyId = lobby.value.selfId, cachedOwnerId = resultCache.ownerId)
@@ -30,6 +31,30 @@ internal fun MultiplayerViewModel.recordPlayerStats(recorder: PlayerStatsRecorde
     }
     // Clearing closes the session, so the match ends here even though no state without it follows.
     addCloseable { observer.observe(match = null, selfId = null) }
+}
+
+/** Only this device's own pending ink, never another player's replay. */
+internal data class MatchDrawing(
+    val matchId: String,
+    val playerId: String,
+    val number: Int,
+    val target: String,
+    val snapshot: DrawingSnapshot,
+)
+
+internal fun MatchDrawing.isConfirmedBy(rounds: MatchRounds, selfId: String): Boolean {
+    val result = rounds.played[number] ?: return false
+    val isSamePlayer = matchId == rounds.matchId && playerId == selfId
+    return isSamePlayer && result.targetId == target && result.outcome == StatsOutcome.RECOGNIZED
+}
+
+private fun MultiplayerViewModel.confirmDrawing(rounds: MatchRounds, selfId: String) {
+    val drawing = pendingDrawing ?: return
+    if (drawing.matchId != rounds.matchId || drawing.number > rounds.finishedRounds) return
+    pendingDrawing = null
+    if (drawing.isConfirmedBy(rounds, selfId)) {
+        viewModelScope.launch { game.collectDrawing(drawing.target, drawing.snapshot) }
+    }
 }
 
 /** A nearby match shows its ceremony on the final standings once its outcome is committed, never mid-match. */
@@ -82,7 +107,11 @@ internal fun recordPendingMatch(store: MatchRoundsStore, recorder: PlayerStatsRe
  * Watches nearby matches. Each match counts once: as finished when its final outcome is committed, or as ended early
  * when it disappears or another match replaces it before that.
  */
-internal class MatchStatsObserver(private val store: MatchRoundsStore, private val record: (PlayedGame) -> Unit) {
+internal class MatchStatsObserver(
+    private val store: MatchRoundsStore,
+    private val onProgress: (MatchRounds, String) -> Unit = { _, _ -> },
+    private val record: (PlayedGame) -> Unit,
+) {
     private var current: ObservedMatch? = null
 
     fun observe(match: MultiplayerMatchState?, selfId: String?) {
@@ -96,7 +125,10 @@ internal class MatchStatsObserver(private val store: MatchRoundsStore, private v
         val isFinished = match.isFinalOutcomeCommitted
         val collected = before.with(match, selfId).let { if (isFinished) it.finishedAs(match, selfId) else it }
         // Saved before recording: a crash in between leaves the final outcome for the startup recovery.
-        if (collected != before && match.matchId != store.recordedMatchId) store.save(collected)
+        if (collected != before && match.matchId != store.recordedMatchId) {
+            store.save(collected)
+            onProgress(collected, selfId)
+        }
         val observed = ObservedMatch(match, collected).also { current = it }
         if (isFinished) recordOnce(observed)
     }

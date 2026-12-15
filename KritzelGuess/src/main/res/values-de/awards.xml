@@ -114,6 +114,12 @@ See LICENSE in the project root for the full license text.
     <string name="profile_tab_drawings">Bilder</string>
     <string name="drawings_all">Alle Begriffe</string>
     <string name="drawings_show">Sammlung ansehen</string>
+    <string name="drawings_search">Zeichnungen suchen</string>
+    <string name="drawings_won_only">Nur gewonnene</string>
+    <string name="drawings_no_matches">Keine Zeichnungen für diese Auswahl.</string>
+    <string name="drawings_mine">Meine Zeichnung</string>
+    <string name="drawings_example">Vorlage</string>
+    <string name="drawings_storage">Die Sammlung speichert für jeden Begriff die letzte Zeichnung, die das Spiel erkannt hat, auf diesem Gerät. Alle, die hier die App nutzen, können die Zeichnungen sehen. Wenn du die App-Daten löschst oder die App deinstallierst, werden die Zeichnungen gelöscht.</string>
     <string name="drawings_not_drawn">Noch nicht gezeichnet</string>
     <string name="drawings_recognized_times">%1$d×</string>
     <string name="drawings_recognized_description">So oft erkannt: %1$d</string>

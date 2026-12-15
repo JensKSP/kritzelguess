@@ -114,6 +114,12 @@ See LICENSE in the project root for the full license text.
     <string name="profile_tab_drawings">Mga drowing</string>
     <string name="drawings_all">Lahat ng drowing</string>
     <string name="drawings_show">Tingnan ang koleksyon</string>
+    <string name="drawings_search">Maghanap ng guhit</string>
+    <string name="drawings_won_only">Mga nahulaan lang</string>
+    <string name="drawings_no_matches">Walang guhit na tumutugma sa mga filter na ito.</string>
+    <string name="drawings_mine">Guhit ko</string>
+    <string name="drawings_example">Halimbawa</string>
+    <string name="drawings_storage">Para sa bawat salita, itinatago ng koleksyon sa device na ito ang huling guhit na nakilala ng laro. Makikita ang mga guhit ng sinumang gagamit ng app dito. Mawawala ang mga guhit kapag binura mo ang data ng app o inalis ang app.</string>
     <string name="drawings_not_drawn">Hindi pa naiguguhit</string>
     <string name="drawings_recognized_times">%1$d×</string>
     <string name="drawings_recognized_description">Ilang beses nahulaan: %1$d</string>

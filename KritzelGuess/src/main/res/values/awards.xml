@@ -119,6 +119,12 @@ See LICENSE in the project root for the full license text.
     <string name="profile_tab_drawings">Drawings</string>
     <string name="drawings_all">All drawings</string>
     <string name="drawings_show">Show collection</string>
+    <string name="drawings_search">Search drawings</string>
+    <string name="drawings_won_only">Won only</string>
+    <string name="drawings_no_matches">No drawings match these filters.</string>
+    <string name="drawings_mine">My drawing</string>
+    <string name="drawings_example">Example</string>
+    <string name="drawings_storage">Your collection keeps the last drawing the game recognized for each word on this device. Anyone using the app here can see it. Clearing app storage or uninstalling the app removes the drawings.</string>
     <string name="drawings_not_drawn">Not drawn yet</string>
     <string name="drawings_recognized_times">%1$d×</string>
     <string name="drawings_recognized_description">Times recognized: %1$d</string>

@@ -114,6 +114,12 @@ See LICENSE in the project root for the full license text.
     <string name="profile_tab_drawings">Dibujos</string>
     <string name="drawings_all">Todos los dibujos</string>
     <string name="drawings_show">Ver colección</string>
+    <string name="drawings_search">Buscar dibujos</string>
+    <string name="drawings_won_only">Solo aciertos</string>
+    <string name="drawings_no_matches">No hay dibujos que coincidan con estos filtros.</string>
+    <string name="drawings_mine">Mi dibujo</string>
+    <string name="drawings_example">Ejemplo</string>
+    <string name="drawings_storage">La colección guarda en este dispositivo el último dibujo que el juego reconoció para cada palabra. Quienes usen la aplicación aquí podrán verlos. Los dibujos se eliminan al borrar los datos de la aplicación o desinstalarla.</string>
     <string name="drawings_not_drawn">Todavía sin dibujar</string>
     <string name="drawings_recognized_times">%1$d×</string>
     <string name="drawings_recognized_description">Veces reconocido: %1$d</string>

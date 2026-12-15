@@ -114,6 +114,12 @@ See LICENSE in the project root for the full license text.
     <string name="profile_tab_drawings">题目</string>
     <string name="drawings_all">全部题目</string>
     <string name="drawings_show">查看收藏</string>
+    <string name="drawings_search">搜索画作</string>
+    <string name="drawings_won_only">只看猜对的</string>
+    <string name="drawings_no_matches">没有符合条件的画作。</string>
+    <string name="drawings_mine">我的画</string>
+    <string name="drawings_example">示例</string>
+    <string name="drawings_storage">画册会在这台设备上为每个题目保存游戏最近一次猜对的画。在这台设备上使用应用的人都能看到这些画。清除应用数据或卸载应用后，这些画也会被删除。</string>
     <string name="drawings_not_drawn">还没画过</string>
     <string name="drawings_recognized_times">%1$d次</string>
     <string name="drawings_recognized_description">被猜中次数：%1$d</string>
