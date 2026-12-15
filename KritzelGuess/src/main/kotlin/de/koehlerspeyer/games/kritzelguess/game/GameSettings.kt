@@ -9,6 +9,13 @@ import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
 import de.koehlerspeyer.games.kritzelguess.ml.ModelTiming
 import kotlinx.coroutines.flow.MutableStateFlow
 
+/** Keep the lineup and the shuffled round order separate from the last game until its replacement is ready. */
+internal data class LocalGameStart(
+    val players: List<String>,
+    val mode: GameMode,
+    val models: List<DrawingDifficulty> = mode.roundModels(),
+)
+
 /** Home-only configuration; active round state remains owned by the game. */
 internal class GameSettings(
     private val state: MutableStateFlow<GameState>,
@@ -31,24 +38,31 @@ internal class GameSettings(
     }
 
     fun setTimePercent(percent: Int) {
-        if (state.value.route == AppRoute.Home) applyTimePercent(percent)
-    }
-
-    private fun applyTimePercent(percent: Int) {
         val current = state.value
-        timingProfiles.replaceAll { model, timing -> timing.copy(durationMs = model.drawingTimeMs(percent)) }
-        isRestoredGame = false
-        timePercent.value = percent
+        if (current.route != AppRoute.Home) return
+        applyTimePercent(percent)
         state.value = current.withDifficulty(current.selectedModel, timingProfiles.getValue(current.selectedModel))
     }
 
-    fun prepareGame(players: List<String>, mode: GameMode) {
+    private fun applyTimePercent(percent: Int) {
+        timingProfiles.replaceAll { model, timing -> timing.copy(durationMs = model.drawingTimeMs(percent)) }
+        isRestoredGame = false
+        timePercent.value = percent
+    }
+
+    fun prepareGame(players: List<String>, mode: GameMode): LocalGameStart {
         require(players.size in 1..MAX_PLAYERS)
         val isSolo = state.value.isAllYouCanDraw
         require(!isSolo || mode.fixedModel != null)
+        return LocalGameStart(if (isSolo) players.take(1) else players.toList(), mode)
+    }
+
+    fun startState(start: LocalGameStart): GameState {
         if (isRestoredGame) applyTimePercent(timePercent.value)
-        val activePlayers = if (isSolo) players.take(1) else players.toList()
-        state.value = state.value.copy(players = activePlayers, gameMode = mode)
+        val model = start.models.first()
+        return state.value
+            .copy(players = start.players, gameMode = start.mode)
+            .withDifficulty(model, timingProfiles.getValue(model))
     }
 
     fun setRoundDuration(durationMs: Long) {

@@ -21,11 +21,20 @@ import de.koehlerspeyer.games.kritzelguess.data.PlayPreferences
 import de.koehlerspeyer.games.kritzelguess.data.PlayerRepository
 import de.koehlerspeyer.games.kritzelguess.game.GameFormat
 import de.koehlerspeyer.games.kritzelguess.game.GameMode
+import de.koehlerspeyer.games.kritzelguess.game.GameState
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
 import de.koehlerspeyer.games.kritzelguess.game.PlayerSetup
 import de.koehlerspeyer.games.kritzelguess.game.lineup
 
-internal data class LocalGameChoice(val format: GameFormat, val mode: GameMode, val timePercent: Int)
+internal data class LocalGameChoice(
+    val format: GameFormat,
+    val mode: GameMode,
+    val timePercent: Int,
+    val isReady: Boolean,
+)
+
+internal fun GameState.localGameChoice(timePercent: Int) =
+    LocalGameChoice(format = format, mode = gameMode, timePercent = timePercent, isReady = !isLoading && error == null)
 
 /** Both local formats ask for difficulty before starting, including on Play Again. */
 @Stable
@@ -69,7 +78,7 @@ internal fun LocalPlayDialogs(
     PlayerSetupDialog(
         initial = saved,
         playerOne = profile.profile,
-        game = LocalGameChoice(state.format, state.gameMode, timePercent),
+        game = state.localGameChoice(timePercent),
         onConfirm = { setup, mode ->
             if (!state.isAllYouCanDraw) repository.save(setup)
             PlayPreferences(context).saveMode(state.format, mode)

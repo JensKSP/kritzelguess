@@ -180,7 +180,8 @@ def run_case(args, all_devices, case):
         artifact_errors = paired.collect_attempt_artifacts(args, devices, prefix, directory, processes, logs, states)
         if failure is None and artifact_errors:
             failure = "Artifact collection failed: " + json.dumps(artifact_errors)
-    report = {"case": case, "runId": run_id, "mode": args.mode, "admittedPlayers": 4 if case == "capacity" else args.players, "passed": failure is None, "failure": failure,
+    mode = "easy" if case == "settings" else args.mode
+    report = {"case": case, "runId": run_id, "mode": mode, "admittedPlayers": 4 if case == "capacity" else args.players, "passed": failure is None, "failure": failure,
               "setupCompleted": is_setup_complete, "artifactErrors": artifact_errors,
               "devices": devices, "barriersReleased": sorted(released), "states": states,
               "internetDisabledByRunner": False,

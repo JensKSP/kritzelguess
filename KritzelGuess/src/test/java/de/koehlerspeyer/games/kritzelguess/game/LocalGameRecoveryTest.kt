@@ -110,6 +110,106 @@ class LocalGameRecoveryTest {
     }
 
     @Test
+    fun replayPreservesSavedStreak() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        Dispatchers.setMain(dispatcher)
+        val owner = ViewModelStore()
+        val disk = MemoryCheckpoint()
+        val streak = GameFormat.ALL_YOU_CAN_DRAW
+        val defaults = PlayDefaults(streak, mapOf(streak to GameMode.DIFFICULT), 25)
+        val workers = mutableListOf<DrawingDifficulty>()
+        var starts = 0
+        @Suppress("MissingUseCall")
+        fun game() =
+            GameViewModel(
+                    config = GameConfig(initialDefaults = defaults),
+                    clock = MonotonicClock { testScheduler.currentTime },
+                    createEngine = { _, model ->
+                        workers += model
+                        RecoveryEngine(if (model == DrawingDifficulty.EASY) "cat" else "dog")
+                    },
+                    workerDispatcherFactory = {
+                        starts++
+                        dispatcher
+                    },
+                    sessionStore = disk,
+                )
+                .also { owner.put("game", it) }
+        try {
+            saveCompletedStreak(disk)
+            val previous = game()
+            runCurrent()
+            assertEquals(listOf(DrawingDifficulty.EASY), workers)
+            previous.setResumed(true)
+            previous.playAgain(listOf("New player"), GameMode.DIFFICULT)
+            assertTrue(previous.state.value.isLoading)
+            previous.setResumed(false)
+            val saved = requireNotNull(disk.load())
+            assertEquals(GameMode.EASY, saved.state.gameMode)
+            assertEquals(DrawingDifficulty.EASY, saved.state.selectedModel)
+            assertEquals(listOf("Ada"), saved.state.players)
+            assertEquals(GameMode.EASY.roundModels(), saved.roundModels)
+            assertEquals(60_000L, saved.timings.getValue(DrawingDifficulty.EASY).durationMs)
+            owner.clear()
+            runCurrent()
+            val recovered = game()
+            runCurrent()
+            assertNull(recovered.state.value.error)
+            assertEquals("cat", recovered.state.value.target)
+            recovered.playAgain(listOf("Lin"), GameMode.DIFFICULT)
+            runCurrent()
+            assertEquals(DrawingDifficulty.HARD, recovered.state.value.selectedModel)
+            assertEquals("dog", recovered.state.value.target)
+            assertEquals(7_500L, recovered.state.value.roundDurationMs)
+            assertEquals(listOf("Lin"), recovered.state.value.players)
+            assertTrue(recovered.state.value.roundResults.isEmpty())
+            owner.clear()
+            disk.clear()
+            starts = 0
+            val fresh = game()
+            runCurrent()
+            assertEquals(1, starts)
+            assertEquals(DrawingDifficulty.HARD, fresh.state.value.selectedModel)
+        } finally {
+            owner.clear()
+            runCurrent()
+            Dispatchers.resetMain()
+        }
+    }
+
+    private fun saveCompletedStreak(disk: MemoryCheckpoint) {
+        disk.save(
+            state =
+                GameState(
+                    route = AppRoute.Game,
+                    phase = GamePhase.GameComplete,
+                    format = GameFormat.ALL_YOU_CAN_DRAW,
+                    gameMode = GameMode.EASY,
+                    players = listOf("Ada"),
+                    target = "cat",
+                    roundResults =
+                        listOf(
+                            RoundResult(
+                                target = "bird",
+                                elapsedMilliseconds = 4_000,
+                                points = 1,
+                                outcome = RoundOutcome.RECOGNIZED,
+                            ),
+                            RoundResult(
+                                target = "cat",
+                                elapsedMilliseconds = 0,
+                                points = 0,
+                                outcome = RoundOutcome.SKIPPED,
+                            ),
+                        ),
+                ),
+            drawing = DrawingSnapshot(strokes = emptyList(), revision = 0, editEpoch = 0),
+            models = GameMode.EASY.roundModels(),
+            timings = gameTimingProfiles(GameConfig()),
+        )
+    }
+
+    @Test
     fun rejectsInvalidCheckpoints() {
         assertThrows(IllegalArgumentException::class.java) {
             DataInputStream(byteArrayOf(0, 0, 0, 99).inputStream()).use(LocalGameCheckpointCodec::read)
@@ -203,8 +303,8 @@ private class MemoryCheckpoint : LocalGameSessionStore {
     }
 }
 
-private class RecoveryEngine : AnalysisEngine {
-    override val info = ClassifierInfo(LabelCatalog.parse("cat\ndog"), false)
+private class RecoveryEngine(ids: String = "cat\ndog") : AnalysisEngine {
+    override val info = ClassifierInfo(LabelCatalog.parse(ids), false)
 
     override suspend fun analyze(request: AnalysisRequest) =
         AnalysisResult(listOf(Prediction("dog", .9f)), WritingDetection.Unavailable)

@@ -5,6 +5,7 @@
  */
 package de.koehlerspeyer.games.kritzelguess.game
 
+import de.koehlerspeyer.games.kritzelguess.data.LabelCatalog
 import de.koehlerspeyer.games.kritzelguess.data.TargetRepository
 import de.koehlerspeyer.games.kritzelguess.data.labelKey
 import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
@@ -45,6 +46,12 @@ internal fun GameState.withDifficulty(model: DrawingDifficulty, timing: ModelTim
                 roundMs = timing.durationMs,
             ),
     )
+
+internal fun GameConfig.targetsIn(catalog: LabelCatalog): List<String> {
+    val ids = targetAllowlist?.let { allowed -> catalog.ids.filter { it in allowed } } ?: catalog.ids
+    require(ids.isNotEmpty()) { "The configured drawing catalogue has no classes supported by the loaded model" }
+    return ids
+}
 
 internal fun nextGameTarget(ids: List<String>, used: MutableSet<String>, previous: String): String {
     val unused = ids.filter { labelKey(it) !in used }

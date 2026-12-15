@@ -18,6 +18,8 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import de.koehlerspeyer.games.kritzelguess.game.GameMode
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerSettings
+import de.koehlerspeyer.games.kritzelguess.partyMode
+import de.koehlerspeyer.games.kritzelguess.selectLobbyMode
 import de.koehlerspeyer.games.kritzelguess.ui.theme.KritzelGuessTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -25,6 +27,20 @@ import org.junit.Test
 
 class LobbyTimeTest {
     @get:Rule val compose = createComposeRule()
+
+    @Test
+    fun nearbySelectsDifficultyChips() {
+        var settings by mutableStateOf(MultiplayerSettings(timePercent = 200))
+        compose.setContent {
+            KritzelGuessTheme { SettingsDialog(settings, onSettings = { settings = it }, onDone = {}) }
+        }
+        for (requested in GameMode.entries) {
+            compose.selectLobbyMode(partyMode("normal-points", requested))
+            compose.runOnIdle { assertEquals(requested, settings.mode) }
+            compose.selectLobbyMode(partyMode("settings", requested))
+            compose.runOnIdle { assertEquals(GameMode.EASY, settings.mode) }
+        }
+    }
 
     @Test
     fun changingLevelsKeepsTheScale() {

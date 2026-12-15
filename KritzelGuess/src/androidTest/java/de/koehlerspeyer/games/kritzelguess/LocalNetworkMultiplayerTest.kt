@@ -152,7 +152,7 @@ class LocalNetworkMultiplayerTest {
             val format = if (config.isSurvival) R.string.all_you_can_draw else R.string.points_challenge
             compose.onNodeWithTag("multiplayer_settings_edit").performScrollTo().performClick()
             clickText(compose.activity.getString(format))
-            clickText(compose.activity.getString(R.string.mode_easy))
+            compose.selectLobbyMode(GameMode.EASY)
             compose.onNodeWithTag("round_duration").performScrollTo().performSemanticsAction(
                 SemanticsActions.SetProgress,
             ) {

@@ -55,7 +55,7 @@ internal class GameViewModel(
     private val sampler = InferenceSampler(config.sampleIntervalMs)
     private var retirement: Job? = null
     private var workerGeneration = 0L
-    private var isPendingStart = false
+    private var pendingStart: LocalGameStart? = null
     private var isPendingAdvance = false
     private val settings = GameSettings(mutableState, timingProfiles, ::activateModel)
     val timePercent = settings.timePercent.asStateFlow()
@@ -77,7 +77,7 @@ internal class GameViewModel(
                     worker = { coordinator },
                     activate = ::activateModel,
                     resetPending = {
-                        isPendingStart = false
+                        pendingStart = null
                         isPendingAdvance = false
                         sampler.reset()
                     },
@@ -96,7 +96,9 @@ internal class GameViewModel(
 
     init {
         restoredSession?.let { document.restore(it.drawing) }
-        startWorker()
+        config.initialDefaults?.let(settings::restore)
+        // Restoring a different difficulty already activated its worker.
+        if (coordinator == null) startWorker()
         tickerJob = viewModelScope.gameTicker {
             networkRound.tick()
             acceptState(reducer.tick(state.value, clock.nowMs()))
@@ -109,7 +111,7 @@ internal class GameViewModel(
         val generation = workerGeneration
         val previousWorker = retirement
         val mode = selectedMode
-        val model = state.value.selectedModel
+        val model = pendingStart?.run { models.first() } ?: state.value.selectedModel
         mutableState.value = state.value.copy(isLoading = true, error = null, isDemoAllowed = false)
         syncResumedState()
         val dispatcher = workerDispatcherFactory()
@@ -144,19 +146,11 @@ internal class GameViewModel(
 
     private fun workerReady(info: ClassifierInfo) {
         catalog = info.catalog
-        val targetIds =
-            config.targetAllowlist?.let { allowlist ->
-                info.catalog.ids.filter { it in allowlist }
-            } ?: info.catalog.ids
-        require(targetIds.isNotEmpty()) {
-            "The configured drawing catalogue has no classes supported by the loaded model"
-        }
-        availableTargetIds = targetIds
+        availableTargetIds = config.targetsIn(info.catalog)
         mutableState.value = state.value.copy(isLoading = networkRound.isPreparing, isDemo = info.isDemo)
         networkRound.workerReady()
         syncResumedState()
-        if (isPendingStart) {
-            isPendingStart = false
+        if (pendingStart != null) {
             newSession()
         } else if (isPendingAdvance) {
             isPendingAdvance = false
@@ -184,7 +178,7 @@ internal class GameViewModel(
             failed.copy(
                 isLoading = false,
                 error = error.message ?: error.javaClass.simpleName,
-                isDemoAllowed = state.value.route == AppRoute.Home || isPendingStart || isPendingAdvance,
+                isDemoAllowed = state.value.route == AppRoute.Home || pendingStart != null || isPendingAdvance,
             )
         syncDocument()
         coordinator?.stop()
@@ -210,25 +204,27 @@ internal class GameViewModel(
         ) {
             return
         }
-        settings.prepareGame(players, mode)
-        roundModels = mode.roundModels()
-        val first = roundModels.first()
-        if (coordinator == null || state.value.error != null || state.value.selectedModel != first) {
-            isPendingStart = true
-            activateModel(first)
+        val start = settings.prepareGame(players, mode)
+        pendingStart = start
+        if (coordinator == null || state.value.error != null || state.value.selectedModel != start.models.first()) {
+            selectedMode = config.inferenceMode
+            startWorker()
         } else {
             newSession()
         }
     }
 
     private fun newSession() {
+        val start = checkNotNull(pendingStart)
+        pendingStart = null
+        roundModels = start.models
         document.reset()
         sampler.reset()
         usedTargets.clear()
         val target = nextTarget()
         mutableState.value =
             reducer
-                .newLocalSession(state.value, target, holds.isActivityResumed)
+                .newLocalSession(settings.startState(start), target, holds.isActivityResumed)
                 .copy(localSessionId = UUID.randomUUID().toString())
         syncDocument()
     }
@@ -432,7 +428,7 @@ internal class GameViewModel(
         sessionStore?.clear()
         networkRound.reset()
         stopWorker()
-        isPendingStart = false
+        pendingStart = null
         isPendingAdvance = false
         document.reset()
         mutableState.value = reducer.endGame(state.value).copy(isPaused = !holds.isActivityResumed)

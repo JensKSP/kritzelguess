@@ -9,6 +9,7 @@ import android.app.KeyguardManager
 import android.os.SystemClock
 import android.view.WindowManager
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -191,21 +192,14 @@ class LocalPartyMultiplayerTest {
     }
 
     private fun configureAndStart() {
+        val mode = partyMode(config.scenario, config.mode)
         val expected = if (config.isSurvival) GameFormat.ALL_YOU_CAN_DRAW else GameFormat.POINTS_CHALLENGE
         if (config.isHost) {
             val label =
                 if (expected == GameFormat.ALL_YOU_CAN_DRAW) R.string.all_you_can_draw else R.string.points_challenge
             compose.onNodeWithTag("multiplayer_settings_edit").performScrollTo().performClick()
             clickText(compose.activity.getString(label))
-            val modeLabel =
-                when (config.mode) {
-                    GameMode.EASY -> R.string.mode_easy
-                    GameMode.MEDIUM -> R.string.mode_medium
-                    GameMode.DIFFICULT -> R.string.mode_difficult
-                    GameMode.RANDOM -> R.string.mode_random
-                    GameMode.INCREASING -> R.string.mode_increasing
-                }
-            clickText(compose.activity.getString(modeLabel))
+            compose.selectLobbyMode(mode)
             compose.onNodeWithTag("round_duration").performScrollTo().performSemanticsAction(
                 SemanticsActions.SetProgress,
             ) {
@@ -215,7 +209,7 @@ class LocalPartyMultiplayerTest {
         }
         scenario.await("shared settings") {
             val settings = model().state.value.settings
-            settings.format == expected && settings.mode == config.mode && settings.timePercent == ROUND_PERCENT
+            settings.format == expected && settings.mode == mode && settings.timePercent == ROUND_PERCENT
         }
         if (config.scenario == "settings") configureSettingsEndpoints()
         if (config.isHost) {
@@ -252,7 +246,7 @@ class LocalPartyMultiplayerTest {
         fun shared(roundCount: Int, percent: Int, stage: String) {
             scenario.await("shared settings $roundCount rounds / $percent%") {
                 val settings = model().state.value.settings
-                settings.rounds == roundCount && settings.timePercent == percent
+                settings.mode == GameMode.EASY && settings.rounds == roundCount && settings.timePercent == percent
             }
             journal.publish(
                 stage,
@@ -300,4 +294,13 @@ class LocalPartyMultiplayerTest {
         const val ACTIVITY_WAIT_MS = 30_000L
         const val CAPACITY_WAIT_MS = 15_000L
     }
+}
+
+// The settings scenario measures the full 120-second timeout at 200% on every peer.
+internal fun partyMode(scenario: String, requested: GameMode): GameMode =
+    if (scenario == "settings") GameMode.EASY else requested
+
+// The timer preview repeats the same level names as the difficulty chips.
+internal fun ComposeTestRule.selectLobbyMode(mode: GameMode) {
+    onNodeWithTag("mode_${mode.name.lowercase()}").performScrollTo().performClick()
 }

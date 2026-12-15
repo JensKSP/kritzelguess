@@ -70,8 +70,9 @@ class DrawingTimeTest {
         settings.restore(PlayDefaults(points, mapOf(points to GameMode.MEDIUM), 25))
         assertEquals(90_000L, state.value.roundDurationMs)
         state.value = state.value.copy(phase = GamePhase.GameComplete)
-        settings.prepareGame(listOf("Ada"), GameMode.EASY)
-        assertEquals(15_000L, state.value.roundDurationMs)
+        val start = settings.prepareGame(listOf("Ada"), GameMode.EASY)
+        assertEquals(90_000L, state.value.roundDurationMs)
+        assertEquals(15_000L, settings.startState(start).roundDurationMs)
     }
 
     @Test

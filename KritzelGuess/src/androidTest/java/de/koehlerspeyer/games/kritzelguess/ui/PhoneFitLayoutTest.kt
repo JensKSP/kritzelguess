@@ -25,6 +25,9 @@ import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.Locales
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -96,6 +99,21 @@ class PhoneFitLayoutTest {
                     "$case scrolls by $overflow".takeIf { overflow > 0.dp }
                 }
         assertTrue(overflows.joinToString(separator = "\n", prefix = "\n"), overflows.isEmpty())
+    }
+
+    @Test
+    fun restoredSetupWaitsForModel() {
+        var isLoading by mutableStateOf(true)
+        compose.setContent {
+            KritzelGuessTheme {
+                FitSetup(GameFormat.ALL_YOU_CAN_DRAW, GameMode.EASY, isLoading = isLoading)
+            }
+        }
+        compose.onNodeWithTag("mode_difficult").performClick()
+        compose.onNodeWithTag("confirm_difficulty").assertIsNotEnabled()
+        compose.runOnIdle { isLoading = false }
+        compose.onNodeWithTag("confirm_difficulty").assertIsEnabled()
+        compose.onNodeWithTag("mode_difficult").assertIsSelected()
     }
 
     @Test
@@ -185,11 +203,11 @@ private enum class FitScreen(val content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun FitSetup(format: GameFormat, mode: GameMode, count: Int = 1) {
+private fun FitSetup(format: GameFormat, mode: GameMode, count: Int = 1, isLoading: Boolean = false) {
     PlayerSetupDialog(
         initial = PlayerSetup(count),
         playerOne = PlayerProfile(name = "Maximilian", symbol = PlayerSymbol.STAG),
-        game = LocalGameChoice(format, mode, timePercent = 25),
+        game = GameState(format = format, gameMode = mode, isLoading = isLoading).localGameChoice(timePercent = 25),
         onConfirm = { _, _ -> },
         onDismiss = {},
     )

@@ -79,7 +79,7 @@ internal fun PlayerSetupDialog(
                                 text = stringResource(R.string.help_next),
                                 onClick = { onConfirm(PlayerSetup(count, guests.map { it.value.text.trim() }), mode) },
                                 tag = if (isSolo) "confirm_difficulty" else "confirm_players",
-                                isEnabled = isComplete,
+                                isEnabled = game.isReady && isComplete,
                             ),
                         dismiss =
                             DialogAction(text = stringResource(R.string.cancel_player_setup), onClick = onDismiss),

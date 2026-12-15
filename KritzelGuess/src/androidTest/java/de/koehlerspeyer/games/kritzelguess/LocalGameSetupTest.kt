@@ -21,8 +21,11 @@ import de.koehlerspeyer.games.kritzelguess.game.GameFormat
 import de.koehlerspeyer.games.kritzelguess.game.GameMode
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerSettings
+import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 
@@ -100,6 +103,10 @@ class LocalGameSetupTest {
             ViewModelProvider(compose.activity, AppContainer(compose.activity).viewModelFactory)[
                 "fresh", GameViewModel::class.java]
         }
+        compose.waitUntil(15_000) { !fresh.state.value.isLoading }
+        assertFalse(fresh.state.value.isDemo)
+        assertNull(fresh.state.value.error)
+        assertEquals(DrawingDifficulty.HARD, fresh.state.value.selectedModel)
         assertEquals(GameFormat.ALL_YOU_CAN_DRAW, fresh.state.value.format)
         assertEquals(GameMode.DIFFICULT, fresh.state.value.gameMode)
     }

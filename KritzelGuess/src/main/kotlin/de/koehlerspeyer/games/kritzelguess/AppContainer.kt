@@ -30,13 +30,12 @@ internal class AppContainer(context: Context, val config: GameConfig = GameConfi
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T =
                 GameViewModel(
-                        config = config,
+                        config = config.copy(initialDefaults = PlayPreferences(context).load()),
                         clock = MonotonicClock { SystemClock.elapsedRealtime() },
                         createEngine = engine::create,
                         sessionStore = LocalGameSessionRepository(context.applicationContext),
                         collectDrawing = DrawingCollectionRepository(context.applicationContext)::record,
                     )
-                    .apply { restorePlayDefaults(PlayPreferences(context).load()) }
                     .also(::recordPlayerStats) as T
         }
 

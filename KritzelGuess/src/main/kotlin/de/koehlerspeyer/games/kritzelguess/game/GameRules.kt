@@ -30,6 +30,7 @@ internal data class GameConfig(
     val maximumScore: Int = 1000,
     val targetAllowlist: Set<String>? = null,
     val inferenceMode: InferenceMode = InferenceMode.AUTO,
+    val initialDefaults: PlayDefaults? = null,
 ) {
     init {
         require(firstGuessDelayMs >= 0 && guessIntervalMs > 0)
