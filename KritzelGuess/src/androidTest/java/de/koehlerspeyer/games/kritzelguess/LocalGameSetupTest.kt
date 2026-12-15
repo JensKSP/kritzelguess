@@ -1,0 +1,119 @@
+/*
+ * Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+ * SPDX-License-Identifier: MIT
+ * See LICENSE in the project root for the full license text.
+ */
+package de.koehlerspeyer.games.kritzelguess
+
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.core.content.edit
+import androidx.lifecycle.ViewModelProvider
+import de.koehlerspeyer.games.kritzelguess.data.PlayPreferences
+import de.koehlerspeyer.games.kritzelguess.game.GameFormat
+import de.koehlerspeyer.games.kritzelguess.game.GameMode
+import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
+import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerSettings
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+
+class LocalGameSetupTest {
+    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+
+    private fun game() = ViewModelProvider(compose.activity)[GameViewModel::class.java]
+
+    @After
+    fun finishGame() {
+        compose.runOnIdle { game().home() }
+        compose.activity.getSharedPreferences(PlayPreferences.PREFERENCES_NAME, 0).edit(commit = true) { clear() }
+    }
+
+    @Test
+    fun mixedTimesAndReplay() {
+        compose.waitUntil(10_000) { !game().state.value.isLoading }
+        tap("options_button")
+        compose.onNodeWithTag("mode_increasing").assertDoesNotExist()
+        compose.onNodeWithTag("round_duration").performScrollTo().performSemanticsAction(SemanticsActions.SetProgress) {
+            it(25f)
+        }
+        compose.onNodeWithText("11.25 s").assertExists()
+        if (compose.onAllNodesWithTag("close_options").fetchSemanticsNodes().isNotEmpty()) tap("close_options")
+        tap("play")
+        tap("mode_increasing")
+        tap("player_count_1")
+        tap("confirm_players")
+        compose.waitUntil(10_000) { game().state.value.isRoundStartEnabled }
+        tap("start_round")
+        listOf(15_000L, 11_250L, 7_500L).forEachIndexed { index, duration ->
+            compose.waitUntil(10_000) { game().state.value.isDrawingEnabled }
+            assertEquals(duration, game().state.value.roundDurationMs)
+            compose.onNodeWithText("Skip").performClick()
+            compose.onNodeWithText(if (index == 2) "View Summary" else "Next Round").performClick()
+        }
+        compose.onNodeWithText("Play Again").performScrollTo().performClick()
+        compose.onNodeWithTag("mode_increasing").assertIsSelected()
+        tap("mode_medium")
+        tap("confirm_players")
+        compose.waitUntil(10_000) { game().state.value.isRoundStartEnabled }
+        assertEquals(11_250L, game().state.value.roundDurationMs)
+        assertEquals(GameMode.MEDIUM, game().state.value.gameMode)
+    }
+
+    @Test
+    fun separateModesSurviveRestart() {
+        compose.waitUntil(10_000) { !game().state.value.isLoading }
+        tap("play")
+        tap("mode_random")
+        tap("confirm_players")
+        compose.waitUntil(10_000) { game().state.value.isRoundStartEnabled }
+        compose.runOnIdle { game().home() }
+        compose.onNodeWithText("All you can draw").performScrollTo().performClick()
+        compose.waitUntil(10_000) { !game().state.value.isLoading }
+        tap("play")
+        tap("mode_difficult")
+        compose.activityRule.scenario.recreate()
+        compose.onNodeWithTag("mode_difficult").assertIsSelected()
+        tap("confirm_difficulty")
+        compose.waitUntil(10_000) { game().state.value.isRoundStartEnabled }
+        compose.runOnIdle { game().home() }
+        tap("high_scores")
+        tap("mode_easy")
+        compose.onNodeWithTag("mode_easy").assertIsSelected()
+        compose.onNodeWithText("Close").performClick()
+        tap("play")
+        compose.onNodeWithTag("mode_difficult").assertIsSelected()
+        tap("mode_medium")
+        compose.onNodeWithText("Cancel").performClick()
+        val saved = PlayPreferences(compose.activity).load()
+        assertEquals(GameMode.RANDOM, saved.modes[GameFormat.POINTS_CHALLENGE])
+        assertEquals(GameMode.DIFFICULT, saved.modes[GameFormat.ALL_YOU_CAN_DRAW])
+        val fresh = compose.runOnIdle {
+            ViewModelProvider(compose.activity, AppContainer(compose.activity).viewModelFactory)[
+                "fresh", GameViewModel::class.java]
+        }
+        assertEquals(GameFormat.ALL_YOU_CAN_DRAW, fresh.state.value.format)
+        assertEquals(GameMode.DIFFICULT, fresh.state.value.gameMode)
+    }
+
+    @Test
+    fun hostSettingsSeedNextGame() {
+        val settings = MultiplayerSettings(mode = GameMode.RANDOM, timePercent = 150, rounds = 6)
+        PlayPreferences(compose.activity).saveLobby(settings)
+        val fresh = PlayPreferences(compose.activity)
+        assertEquals(settings, fresh.lobbySettings())
+        assertEquals(150, fresh.load().timePercent)
+    }
+
+    private fun tap(tag: String) {
+        compose.onNodeWithTag(tag).performClick()
+    }
+}

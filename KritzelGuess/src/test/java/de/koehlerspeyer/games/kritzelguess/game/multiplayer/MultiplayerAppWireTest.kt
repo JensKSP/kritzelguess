@@ -15,6 +15,16 @@ import org.junit.Test
 
 class MultiplayerAppWireTest {
     @Test
+    fun olderLobbyCanShowUpdateNotice() {
+        val lobby = MultiplayerLobbyConfiguration(MultiplayerSettings(), emptySet(), "older")
+        val bytes = MultiplayerAppWire.encodeLobby(lobby)
+        val versionOffset = 2 + lobby.fingerprint.length + Int.SIZE_BYTES
+        bytes[versionOffset] = 3
+        assertNull(MultiplayerAppWire.decodeLobby(bytes))
+        assertEquals("older", MultiplayerAppWire.lobbyFingerprint(bytes))
+    }
+
+    @Test
     fun roundTripPacketKinds() {
         MultiplayerPacketType.entries.forEach { type ->
             val packet =

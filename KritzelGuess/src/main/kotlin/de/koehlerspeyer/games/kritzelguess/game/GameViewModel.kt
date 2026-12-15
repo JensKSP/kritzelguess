@@ -58,6 +58,7 @@ internal class GameViewModel(
     private var isPendingStart = false
     private var isPendingAdvance = false
     private val settings = GameSettings(mutableState, timingProfiles, ::activateModel)
+    val timePercent = settings.timePercent.asStateFlow()
     private var roundModels = restoredSession?.roundModels.orEmpty()
     private val usedTargets =
         restoredSession?.run { with(state) { (roundResults.map { it.target } + target).toMutableSet() } }
@@ -203,16 +204,14 @@ internal class GameViewModel(
         retry()
     }
 
-    fun playAgain(players: List<String> = state.value.players) {
+    fun playAgain(players: List<String> = state.value.players, mode: GameMode = state.value.gameMode) {
         if (
             state.value.isLoading || state.value.route == AppRoute.Game && state.value.phase != GamePhase.GameComplete
         ) {
             return
         }
-        require(players.size in 1..MAX_PLAYERS)
-        val activePlayers = if (state.value.isAllYouCanDraw) players.take(1) else players.toList()
-        mutableState.value = state.value.copy(players = activePlayers)
-        roundModels = state.value.gameMode.roundModels()
+        settings.prepareGame(players, mode)
+        roundModels = mode.roundModels()
         val first = roundModels.first()
         if (coordinator == null || state.value.error != null || state.value.selectedModel != first) {
             isPendingStart = true
@@ -439,6 +438,10 @@ internal class GameViewModel(
         mutableState.value = reducer.endGame(state.value).copy(isPaused = !holds.isActivityResumed)
         syncDocument()
     }
+
+    fun restorePlayDefaults(defaults: PlayDefaults) = settings.restore(defaults)
+
+    fun setTimePercent(percent: Int) = settings.setTimePercent(percent)
 
     fun setRoundDuration(durationMs: Long) = settings.setRoundDuration(durationMs)
 

@@ -141,7 +141,7 @@ internal class LocalPartyJournal(
             .put("isPaused", match?.isPaused)
             .put("isLocalPaused", game.isPaused)
             .put("configuredRounds", ui.settings.rounds)
-            .put("configuredDurationMs", ui.settings.durationMs)
+            .put("configuredTimePercent", ui.settings.timePercent)
             .put("localElapsedMs", game.elapsedMilliseconds)
             .put("localPhase", game.phase.name)
             .put("guessAttempts", game.guessAttempts)

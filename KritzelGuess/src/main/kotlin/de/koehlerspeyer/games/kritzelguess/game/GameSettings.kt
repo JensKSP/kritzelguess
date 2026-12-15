@@ -15,7 +15,41 @@ internal class GameSettings(
     private val timingProfiles: MutableMap<DrawingDifficulty, ModelTiming>,
     private val activate: (DrawingDifficulty) -> Unit,
 ) {
+    val timePercent = MutableStateFlow(DEFAULT_TIME_PERCENT)
+    private var isRestoredGame = false
     private val difficulties = mutableMapOf<GameFormat, GameMode>()
+
+    fun restore(defaults: PlayDefaults) {
+        timePercent.value = defaults.timePercent
+        difficulties.putAll(defaults.modes)
+        // A checkpoint can predate percentage timing. Keep its original limits until the next game.
+        isRestoredGame = state.value.route == AppRoute.Game
+        if (isRestoredGame) return
+        setTimePercent(defaults.timePercent)
+        state.value = state.value.copy(format = defaults.format)
+        setGameMode(difficulties.getValue(defaults.format))
+    }
+
+    fun setTimePercent(percent: Int) {
+        if (state.value.route == AppRoute.Home) applyTimePercent(percent)
+    }
+
+    private fun applyTimePercent(percent: Int) {
+        val current = state.value
+        timingProfiles.replaceAll { model, timing -> timing.copy(durationMs = model.drawingTimeMs(percent)) }
+        isRestoredGame = false
+        timePercent.value = percent
+        state.value = current.withDifficulty(current.selectedModel, timingProfiles.getValue(current.selectedModel))
+    }
+
+    fun prepareGame(players: List<String>, mode: GameMode) {
+        require(players.size in 1..MAX_PLAYERS)
+        val isSolo = state.value.isAllYouCanDraw
+        require(!isSolo || mode.fixedModel != null)
+        if (isRestoredGame) applyTimePercent(timePercent.value)
+        val activePlayers = if (isSolo) players.take(1) else players.toList()
+        state.value = state.value.copy(players = activePlayers, gameMode = mode)
+    }
 
     fun setRoundDuration(durationMs: Long) {
         if (state.value.route != AppRoute.Home) return
@@ -42,7 +76,7 @@ internal class GameSettings(
 
     fun setGameMode(mode: GameMode) {
         val current = state.value
-        if (current.route != AppRoute.Home || current.gameMode == mode) return
+        if (current.route != AppRoute.Home) return
         if (current.isAllYouCanDraw && mode.fixedModel == null) return
         state.value = current.copy(gameMode = mode)
         val preview =

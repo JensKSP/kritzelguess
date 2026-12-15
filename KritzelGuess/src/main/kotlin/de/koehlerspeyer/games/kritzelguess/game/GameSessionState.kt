@@ -79,7 +79,7 @@ internal data class LocalMultiplayerRound(
 ) {
     init {
         require(targetId.isNotBlank() && number > 0 && totalRounds > 0)
-        require(durationMs in MIN_ROUND_DURATION_MS..MAX_ROUND_DURATION_MS)
+        require(durationMs in MIN_DRAWING_TIME_MS..MAX_ROUND_DURATION_MS)
     }
 }
 

@@ -41,6 +41,7 @@ import de.koehlerspeyer.games.kritzelguess.game.BadgeLevel
 import de.koehlerspeyer.games.kritzelguess.game.GameFormat
 import de.koehlerspeyer.games.kritzelguess.game.GameMode
 import de.koehlerspeyer.games.kritzelguess.game.GameState
+import de.koehlerspeyer.games.kritzelguess.game.PlayerSetup
 import de.koehlerspeyer.games.kritzelguess.game.PlayerStats
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerSettings
 import de.koehlerspeyer.games.kritzelguess.multiplayer.MultiplayerLobbyState
@@ -120,6 +121,10 @@ private enum class FitScreen(val content: @Composable () -> Unit) {
             FitHome(GameState(isLoading = false, isDemo = false))
         }
     }),
+    SETUP_POINTS({ FitSetup(GameFormat.POINTS_CHALLENGE, GameMode.INCREASING) }),
+    SETUP_STREAK({ FitSetup(GameFormat.ALL_YOU_CAN_DRAW, GameMode.DIFFICULT) }),
+    SETUP_GUESTS({ FitSetup(GameFormat.POINTS_CHALLENGE, GameMode.RANDOM, count = 2) }),
+    LOBBY_SETTINGS({ SettingsDialog(MultiplayerSettings(), onSettings = {}, onDone = {}) }),
     HOME_POINTS({ FitHome(GameState(isLoading = false, isDemo = false)) }),
     HOME_NEW_BADGES({ FitHome(GameState(isLoading = false, isDemo = false), stats = NEW_BADGES) }),
     HOME_STREAK_EASY({ FitHome(streak(GameMode.EASY)) }),
@@ -129,6 +134,17 @@ private enum class FitScreen(val content: @Composable () -> Unit) {
     HELP_STREAK({ HowToPlayScreen(isDemo = false, isAllYouCanDraw = true, onBack = {}) }),
     ABOUT({ AboutScreen(onBack = {}) }),
     LOBBY({ FitLobby() }),
+}
+
+@Composable
+private fun FitSetup(format: GameFormat, mode: GameMode, count: Int = 1) {
+    PlayerSetupDialog(
+        initial = PlayerSetup(count),
+        playerOne = PlayerProfile(name = "Maximilian", symbol = PlayerSymbol.STAG),
+        game = LocalGameChoice(format, mode, timePercent = 25),
+        onConfirm = { _, _ -> },
+        onDismiss = {},
+    )
 }
 
 private fun streak(mode: GameMode) =
@@ -150,11 +166,11 @@ private fun FitHome(state: GameState, stats: PlayerStats = PlayerStats()) {
         preferences =
             HomePreferences(
                 onFormat = {},
-                onMode = {},
-                onDuration = {},
+                timePercent = 100,
+                onTimePercent = {},
                 isMusicEnabled = true,
                 onMusicEnabled = {},
-                autoAdvanceSeconds = 0,
+                autoAdvanceSeconds = DEFAULT_AUTO_ADVANCE_SECONDS,
                 onAutoAdvance = {},
                 profile = PlayerProfile(name = "Maximilian", symbol = PlayerSymbol.STAG),
                 stats = stats,

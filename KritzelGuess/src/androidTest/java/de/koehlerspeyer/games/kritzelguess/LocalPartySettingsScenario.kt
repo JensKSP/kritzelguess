@@ -31,7 +31,7 @@ private fun LocalPartyScenario.awaitSettingsMinimum(): Long {
     assertEquals(SETTINGS_DURATION_MS, controller.game.state.value.roundDurationMs)
     assertFalse(controller.game.state.value.isDemo)
     val localStart = checkNotNull(initialRound.startsAtMs) - controller.state.value.clockOffsetMs
-    await("real clock beyond the 30-second minimum", BEYOND_MINIMUM_MS + LocalPartyScenario.WAIT_MS) {
+    await("real clock beyond a half-length Easy round", BEYOND_MINIMUM_MS + LocalPartyScenario.WAIT_MS) {
         SystemClock.elapsedRealtime() - localStart >= BEYOND_MINIMUM_MS
     }
     val running = checkNotNull(controller.state.value.match)

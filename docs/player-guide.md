@@ -26,14 +26,14 @@ player, see [Play together](#play-together).
 ## Your first round
 
 1. On Home, choose **Points challenge** and tap **Play**.
-2. Pick **1** player and tap **Confirm players**. Wait until you're ready to draw.
+2. Choose a difficulty, pick **1** player and tap **Next**.
 3. Tap **Start** to reveal the word and start the clock. Draw a picture with
    your finger. Leave out letters and words.
 4. Keep sketching as the guesses appear. If the word is “apron,” start with
    the outline, then add a neck loop and ties. Wrong guesses cost no extra points.
 5. After a correct guess, the next round starts in three seconds by default.
    Tap **Next Round** to continue sooner. After three rounds, choose **View Summary**
-   to see your total. **Play Again** starts another game.
+   to see your total. **Play Again** brings back your choices.
 
 <p align="center">
   <img src="images/drawing-round.png" width="38%" alt="The first guess for an apron is Triangle instrument. The timer shows 56.7 seconds left.">
@@ -69,13 +69,14 @@ time and scores. **End Game** discards the unfinished game.
 ## Points challenge
 
 Play alone or pass a single device between up to four people. Your profile is
-Player 1. After tapping **Play**, choose the player count, enter any guest
-nicknames and tap **Confirm players**. After a turn, tap **Next Player** and pass
+Player 1. After tapping **Play**, choose the difficulty and player count, enter
+any guest nicknames and tap **Next**. After a turn, tap **Next Player** and pass
 the device to the person shown. Their clock waits until they tap **Start**.
 
 Each player draws three objects. By default, **Increasing** takes each player
-through Easy, Medium and Difficult. Under **Options**, choose one level for all
-three rounds or **Random difficulty** for all three levels in shuffled order.
+through Easy, Medium and Difficult. You can also pick one level for all three
+rounds or **Random** for all three levels in shuffled order. The game remembers
+the last difficulty you confirmed for each format.
 
 | Level | Possible prompts | Default time | Earliest guess | Starting points |
 | --- | ---: | ---: | ---: | ---: |
@@ -87,8 +88,12 @@ Your points drop steadily as the clock runs. You earn the fraction of the starti
 points equal to the fraction of time left, rounded to the nearest whole point.
 Skipping or running out of time earns zero.
 
-**Want more time?** In **Options**, adjust **Drawing budget** from 30 to
-120 seconds. For a longer round, multiply the starting points by the default
+In **Options**, set **Drawing time** from 25% to 200% in steps of 25 percentage
+points. At 100% you get the default times above. At 150%, Easy lasts 90 seconds,
+Medium 67.5 and Difficult 45. The setting applies to every timed drawing,
+including mixed rounds. Practice stays untimed.
+
+For a longer round, multiply the starting points by the default
 time divided by the new time. Doubling Easy from 60 to 120 seconds changes
 the starting score from 1,000 to 500. Get the right guess with half the time
 left and you earn 250 points. Shorter rounds give no bonus.
@@ -100,11 +105,11 @@ earlier rules.
 
 ## All you can draw
 
-On Home, select **All you can draw**, choose a level and tap **Play**.
+On Home, select **All you can draw** and tap **Play**. Choose a level and tap **Next**.
 Tap **Start** for your first prompt. Each correct guess adds one point to
 your streak. Keep playing at the same level until you skip or time runs out.
-Each level has its own local top ten. Choose **How to Play** on Home for tips
-on the selected game.
+Open **High Scores** to browse the top ten for each level. Switching lists
+leaves the difficulty of your next game unchanged.
 
 ## Play together
 
@@ -124,7 +129,9 @@ children. You can hide another player's drawings, and the host can remove a play
 2. One player keeps their lobby open as host. The others select it under
    **Nearby lobbies** and tap **Join**. The host checks each nickname with the
    person in the room before tapping **Let in**.
-3. The host picks a format, difficulty and round settings. Guests tap **I’m ready**.
+3. The host picks the format, difficulty and drawing time in the lobby. The
+   host’s percentage sets the same time limit for everyone at each level.
+   All players need a version with percentage timing. Guests tap **I’m ready**.
    The host taps **Start**. Keep the host device unlocked and the app open.
 
 In **Points challenge**, the highest total after the chosen rounds wins. In

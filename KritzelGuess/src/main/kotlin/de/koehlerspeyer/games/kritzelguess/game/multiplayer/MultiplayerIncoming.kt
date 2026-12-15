@@ -54,7 +54,16 @@ internal fun MultiplayerViewModel.receiveReplay(sender: String, packet: Multipla
 }
 
 private suspend fun MultiplayerViewModel.receiveLobby(packet: MultiplayerPacket) {
-    val configuration = MultiplayerAppWire.decodeLobby(packet.payload) ?: return
+    val configuration = MultiplayerAppWire.decodeLobby(packet.payload)
+    if (configuration == null) {
+        // The fingerprint precedes the versioned settings, so even an older host can show the update notice.
+        val remote = MultiplayerAppWire.lobbyFingerprint(packet.payload)
+        if (remote != null && remote != fingerprint.await()) {
+            hostFingerprint = remote
+            mutableState.value = state.value.copy(notice = R.string.mp_incompatible)
+        }
+        return
+    }
     val current = state.value.match
     val currentStart = current?.round?.startsAtMs ?: 0
     val isSameAttempt = current == null || packet.matches(current) && packet.value == currentStart

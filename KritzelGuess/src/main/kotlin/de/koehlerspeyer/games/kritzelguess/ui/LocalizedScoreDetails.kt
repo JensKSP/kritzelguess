@@ -9,7 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import de.koehlerspeyer.games.kritzelguess.R
 
-private val SCORE_DETAILS = Regex("^(.*?) · ([0-9 /]+) s · ([0-9]+) game pts$")
+private val SCORE_DETAILS = Regex("^(.*?) · ([0-9. /]+) s · ([0-9]+) game pts$")
 
 /** Saved records stay language-neutral; render their known structured fields in the current locale. */
 @Composable
@@ -23,5 +23,7 @@ internal fun localizedScoreDetails(details: String): String {
             "Difficult" to stringResource(R.string.mode_difficult),
         )
     val models = savedModels.split(" / ").joinToString(" / ") { names[it] ?: it }
-    return stringResource(R.string.score_details, models, times, points.toInt())
+    val format = secondsFormat()
+    val localizedTimes = times.split(" / ").joinToString(" / ") { it.toDoubleOrNull()?.let(format::format) ?: it }
+    return stringResource(R.string.score_details, models, localizedTimes, points.toInt())
 }

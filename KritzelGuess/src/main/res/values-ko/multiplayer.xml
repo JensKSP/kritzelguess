@@ -35,8 +35,7 @@
     <string name="mp_round_count">라운드 수: %1$d</string>
     <string name="mp_fewer_rounds">라운드 줄이기</string>
     <string name="mp_more_rounds">라운드 늘리기</string>
-    <string name="mp_time">그림당 제한 시간</string>
-    <string name="mp_default_time">기본</string>
+    <string name="drawing_percent">%1$d%%</string>
     <string name="mp_join_request">%1$s 님이 참가하려고 해요</string>
     <string name="mp_let_in">들여보내기</string>
     <string name="mp_decline">거절</string>

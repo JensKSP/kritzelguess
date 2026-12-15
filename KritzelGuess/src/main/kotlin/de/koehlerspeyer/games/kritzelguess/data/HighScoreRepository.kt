@@ -18,6 +18,7 @@ import de.koehlerspeyer.games.kritzelguess.game.ScoreCalculator
 import de.koehlerspeyer.games.kritzelguess.game.limitPlayerName
 import de.koehlerspeyer.games.kritzelguess.game.resultsForPlayer
 import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
+import java.math.BigDecimal
 
 internal data class HighScoreEntry(val name: String, val score: Int, val details: String = "")
 
@@ -157,7 +158,13 @@ internal object HighScoreTable {
                         DrawingDifficulty.HARD -> "Difficult"
                     }
                 }
-        val times = rounds.map { it.timeLimitMs / 1000 }.distinct().joinToString(" / ")
+        val times =
+            rounds
+                .map { it.timeLimitMs }
+                .distinct()
+                .joinToString(" / ") {
+                    BigDecimal.valueOf(it, 3).stripTrailingZeros().toPlainString()
+                }
         return "$models · $times s · ${rounds.sumOf { it.points }} game pts"
     }
 }

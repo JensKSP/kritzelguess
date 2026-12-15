@@ -15,36 +15,38 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.koehlerspeyer.games.kritzelguess.R
+import de.koehlerspeyer.games.kritzelguess.data.PlayPreferences
 import de.koehlerspeyer.games.kritzelguess.data.PlayerRepository
+import de.koehlerspeyer.games.kritzelguess.game.GameFormat
+import de.koehlerspeyer.games.kritzelguess.game.GameMode
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
+import de.koehlerspeyer.games.kritzelguess.game.PlayerSetup
 import de.koehlerspeyer.games.kritzelguess.game.lineup
 
-/**
- * Starts local games for Player 1. All you can draw is solo and starts at once; Points challenge first asks who joins.
- * The guest dialog survives rotation.
- */
-@Stable
-internal class LocalPlay(isGuestSetup: Boolean = false) {
-    var isGuestSetup by mutableStateOf(isGuestSetup)
+internal data class LocalGameChoice(val format: GameFormat, val mode: GameMode, val timePercent: Int)
 
-    fun start(gameViewModel: GameViewModel, profile: ProfileState, fallbackName: String) {
+/** Both local formats ask for difficulty before starting, including on Play Again. */
+@Stable
+internal class LocalPlay(isSettingUp: Boolean = false) {
+    var isSettingUp by mutableStateOf(isSettingUp)
+
+    fun start(gameViewModel: GameViewModel, profile: ProfileState) {
         if (!profile.isConfirmed) {
             // After an update restored a game, its Play Again leads Home, where the profile page asks first; the
             // restored game itself always finishes.
             gameViewModel.home()
-        } else if (gameViewModel.state.value.isAllYouCanDraw) {
-            gameViewModel.playAgain(listOf(profile.currentName(fallbackName)))
         } else {
-            isGuestSetup = true
+            isSettingUp = true
         }
     }
 
     companion object {
         val Saver =
             listSaver<LocalPlay, Boolean>(
-                save = { listOf(it.isGuestSetup) },
-                restore = { LocalPlay(isGuestSetup = it[0]) },
+                save = { listOf(it.isSettingUp) },
+                restore = { LocalPlay(isSettingUp = it[0]) },
             )
     }
 }
@@ -52,29 +54,28 @@ internal class LocalPlay(isGuestSetup: Boolean = false) {
 @Composable internal fun rememberLocalPlay(): LocalPlay = rememberSaveable(saver = LocalPlay.Saver) { LocalPlay() }
 
 @Composable
-internal fun LocalPlayDialogs(localPlay: LocalPlay, profile: ProfileState, gameViewModel: GameViewModel) {
-    if (localPlay.isGuestSetup) {
-        GuestSetup(profile) { players ->
-            localPlay.isGuestSetup = false
-            if (players != null) gameViewModel.playAgain(players)
-        }
-    }
-}
-
-// Reports the confirmed lineup, or null when the player cancels.
-@Composable
-private fun GuestSetup(profile: ProfileState, onDone: (List<String>?) -> Unit) {
+internal fun LocalPlayDialogs(
+    localPlay: LocalPlay,
+    profile: ProfileState,
+    gameViewModel: GameViewModel,
+    timePercent: Int,
+) {
+    if (!localPlay.isSettingUp) return
     val context = LocalContext.current
     val repository = remember(context) { PlayerRepository(context) }
-    val saved = remember(repository) { repository.load() }
+    val state by gameViewModel.state.collectAsStateWithLifecycle()
+    val saved = remember(repository) { if (state.isAllYouCanDraw) PlayerSetup() else repository.load() }
     val fallbackName = stringResource(R.string.player_number, 1)
     PlayerSetupDialog(
         initial = saved,
         playerOne = profile.profile,
-        onConfirm = { setup ->
-            repository.save(setup)
-            onDone(setup.lineup(profile.currentName(fallbackName)))
+        game = LocalGameChoice(state.format, state.gameMode, timePercent),
+        onConfirm = { setup, mode ->
+            if (!state.isAllYouCanDraw) repository.save(setup)
+            PlayPreferences(context).saveMode(state.format, mode)
+            localPlay.isSettingUp = false
+            gameViewModel.playAgain(setup.lineup(profile.currentName(fallbackName)), mode)
         },
-        onDismiss = { onDone(null) },
+        onDismiss = { localPlay.isSettingUp = false },
     )
 }

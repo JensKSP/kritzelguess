@@ -26,6 +26,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.text.TextRange
 import androidx.lifecycle.ViewModelProvider
 import de.koehlerspeyer.games.kritzelguess.data.HighScoreRepository
+import de.koehlerspeyer.games.kritzelguess.data.PlayPreferences
 import de.koehlerspeyer.games.kritzelguess.data.PlayerProfile
 import de.koehlerspeyer.games.kritzelguess.data.PlayerRepository
 import de.koehlerspeyer.games.kritzelguess.game.AppRoute
@@ -61,6 +62,7 @@ class MultiplayerFlowTest {
 
     @After
     fun clearPreferences() {
+        clearPreferences(PlayPreferences.PREFERENCES_NAME)
         clearPreferences("players")
         clearPreferences(HighScoreRepository.PREFERENCES_NAME)
     }

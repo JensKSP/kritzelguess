@@ -18,7 +18,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 
 private const val POINTS_ROUNDS = 3
-private const val ROUND_MS = 30_000L
 private const val DEADLINE_MARGIN_MS = 300L
 
 internal fun LocalPartyScenario.fullMatch() {
@@ -99,9 +98,12 @@ private fun LocalPartyScenario.checkNormalRound(number: Int) {
     assertEquals(round.participantIds.toSet(), round.results.map { it.playerId }.toSet())
     val elapsed = match.activeElapsedMs(SystemClock.elapsedRealtime() + controller.state.value.clockOffsetMs)
     if (!config.isSurvival && number == 2) {
-        assertTrue("Every participant recognized must end the round early", elapsed < ROUND_MS)
+        assertTrue("Every participant recognized must end the round early", elapsed < round.durationMs)
     } else {
-        assertTrue("A blank participant keeps the round open until timeout", elapsed >= ROUND_MS - DEADLINE_MARGIN_MS)
+        assertTrue(
+            "A blank participant keeps the round open until timeout",
+            elapsed >= round.durationMs - DEADLINE_MARGIN_MS,
+        )
     }
     if (recognizedIds.isEmpty()) {
         assertTrue(round.isExampleShown)

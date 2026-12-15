@@ -51,7 +51,6 @@ internal fun KritzelGuessApp(gameViewModel: GameViewModel) {
 private fun AppContent(gameViewModel: GameViewModel) {
     val state by gameViewModel.state.collectAsStateWithLifecycle()
     val profile = rememberProfileState()
-    val fallbackName = stringResource(R.string.player_number, 1)
     val preferences = rememberHomePreferences(gameViewModel).copy(profile = profile.profile)
     val localPlay = rememberLocalPlay()
     val scores = rememberGameScores(state)
@@ -93,7 +92,7 @@ private fun AppContent(gameViewModel: GameViewModel) {
                     preferences = preferences,
                     actions =
                         AppActions(
-                            onPlay = { localPlay.start(gameViewModel, profile, fallbackName) },
+                            onPlay = { localPlay.start(gameViewModel, profile) },
                             onHighScores = { isShowHighScores = true },
                             onExit = { isConfirm = true },
                             onTogether = multiplayerEntry.request,
@@ -107,7 +106,12 @@ private fun AppContent(gameViewModel: GameViewModel) {
     if (!isShowMultiplayer) GameBackHandler(state, gameViewModel) { isConfirm = true }
     PauseDialogs(state = state, viewModel = gameViewModel, isMenuOpen = isConfirm) { isConfirm = it }
     if (state.error != null && !isShowMultiplayer) ModelErrorDialog(state, gameViewModel)
-    LocalPlayDialogs(localPlay, profile, gameViewModel)
+    LocalPlayDialogs(
+        localPlay = localPlay,
+        profile = profile,
+        gameViewModel = gameViewModel,
+        timePercent = preferences.timePercent,
+    )
     HighScoresOverlay(scores = scores, state = state, isShown = isShowHighScores, isWide = isWideDialogs) {
         isShowHighScores = false
     }
@@ -128,7 +132,7 @@ private fun AppContent(gameViewModel: GameViewModel) {
 
 // The dialogs over the results count from the moment they are asked for, before their windows take the focus.
 private fun isResultsCovered(isHighScores: Boolean, isConfirm: Boolean, localPlay: LocalPlay): Boolean =
-    isHighScores || isConfirm || localPlay.isGuestSetup
+    isHighScores || isConfirm || localPlay.isSettingUp
 
 @Composable
 private fun MultiplayerContent(
@@ -154,7 +158,7 @@ private fun HighScoresOverlay(
             entries = scores.current,
             legacyEntries = scores.legacy,
             twoColumns = isWide,
-            explanation = leaderboardExplanation(state),
+            streakMode = state.gameMode.takeIf { state.isAllYouCanDraw },
         ) {
             onDismiss()
         }

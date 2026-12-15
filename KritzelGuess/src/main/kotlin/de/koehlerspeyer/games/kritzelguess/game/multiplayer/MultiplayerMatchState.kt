@@ -5,8 +5,11 @@
  */
 package de.koehlerspeyer.games.kritzelguess.game.multiplayer
 
+import de.koehlerspeyer.games.kritzelguess.game.DEFAULT_TIME_PERCENT
+import de.koehlerspeyer.games.kritzelguess.game.DRAWING_TIME_PERCENT
 import de.koehlerspeyer.games.kritzelguess.game.GameFormat
 import de.koehlerspeyer.games.kritzelguess.game.GameMode
+import de.koehlerspeyer.games.kritzelguess.game.drawingTimeMs
 import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
 import de.koehlerspeyer.games.kritzelguess.multiplayer.PlayerSymbol
 
@@ -17,15 +20,11 @@ internal data class MultiplayerSettings(
     val format: GameFormat = GameFormat.POINTS_CHALLENGE,
     val mode: GameMode = GameMode.INCREASING,
     val rounds: Int = 3,
-    val durationMs: Long = 0,
+    val timePercent: Int = DEFAULT_TIME_PERCENT,
 ) {
     init {
         require(rounds in 1..MultiplayerLimits.MAX_ROUNDS)
-        require(
-            durationMs == 0L ||
-                durationMs in MultiplayerLimits.MIN_DURATION_MS..MultiplayerLimits.MAX_DURATION_MS &&
-                    durationMs % MultiplayerLimits.TIMER_STEP_MS == 0L,
-        )
+        require(timePercent in DRAWING_TIME_PERCENT)
         require(format != GameFormat.ALL_YOU_CAN_DRAW || mode.fixedModel != null)
     }
 }
@@ -142,7 +141,7 @@ internal data class MultiplayerMatchState(
 internal data class MultiplayerStanding(val playerId: String, val rank: Int?, val points: Int, val completedRounds: Int)
 
 internal fun MultiplayerSettings.durationFor(difficulty: DrawingDifficulty): Long =
-    durationMs.takeIf { it > 0 } ?: difficulty.defaultRoundDurationMs
+    difficulty.drawingTimeMs(timePercent)
 
 internal fun MultiplayerMatchState.activeElapsedMs(nowMs: Long): Long {
     val start = round?.startsAtMs ?: return 0

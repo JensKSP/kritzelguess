@@ -132,8 +132,8 @@ Store the scene separately in `files/scene.json`. Its four ordered `players`
 each have a unique `name` and a unique `symbol` from the game's `PlayerSymbol`
 enum. The setup shows the full roster. For each new game the test moves
 `artist` to the first seat and uses the first `playerCount` seats. The same
-artist's saved symbol is checked in the Nearby picker. `roundSeconds` follows
-the app slider (30 to 120 in steps of 15). `drawAtMs` is the earliest time in
+artist's saved symbol is checked in the Nearby picker. The capture fixture sets
+`roundSeconds` directly (30 to 120 in steps of 15). `drawAtMs` is the earliest time in
 the round to start drawing, always after the prompt disappears. The test
 records the scene, actual playing order and difficulty in `capture.json`.
 

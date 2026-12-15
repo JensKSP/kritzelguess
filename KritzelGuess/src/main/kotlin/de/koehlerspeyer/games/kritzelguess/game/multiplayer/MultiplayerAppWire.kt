@@ -92,6 +92,16 @@ internal object MultiplayerAppWire {
         configuration.ready.forEach { writeUTF(it) }
     }
 
+    fun lobbyFingerprint(bytes: ByteArray): String? =
+        read(bytes) {
+            val fingerprint = readUTF().also { require(it.length in 1..MAX_ID_LENGTH) }
+            val length = readInt()
+            require(length in 1..MAX_SETTINGS_BYTES && length < available())
+            require(readUnsignedByte() != MultiplayerGameCodec.VERSION)
+            skipBytes(available())
+            fingerprint
+        }
+
     fun decodeLobby(bytes: ByteArray): MultiplayerLobbyConfiguration? =
         read(bytes) {
             val fingerprint = readUTF().also { require(it.length in 1..MAX_ID_LENGTH) }

@@ -12,6 +12,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import de.koehlerspeyer.games.kritzelguess.data.DrawingCollectionRepository
 import de.koehlerspeyer.games.kritzelguess.data.LocalGameSessionRepository
+import de.koehlerspeyer.games.kritzelguess.data.PlayPreferences
 import de.koehlerspeyer.games.kritzelguess.data.PlayerStatsRepository
 import de.koehlerspeyer.games.kritzelguess.game.GameConfig
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
@@ -35,6 +36,7 @@ internal class AppContainer(context: Context, val config: GameConfig = GameConfi
                         sessionStore = LocalGameSessionRepository(context.applicationContext),
                         collectDrawing = DrawingCollectionRepository(context.applicationContext)::record,
                     )
+                    .apply { restorePlayDefaults(PlayPreferences(context).load()) }
                     .also(::recordPlayerStats) as T
         }
 

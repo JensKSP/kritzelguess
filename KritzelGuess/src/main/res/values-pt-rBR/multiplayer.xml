@@ -35,8 +35,7 @@
     <string name="mp_round_count">Rodadas: %1$d</string>
     <string name="mp_fewer_rounds">Menos rodadas</string>
     <string name="mp_more_rounds">Mais rodadas</string>
-    <string name="mp_time">Tempo por desenho</string>
-    <string name="mp_default_time">Padrão</string>
+    <string name="drawing_percent">%1$d%%</string>
     <string name="mp_join_request">%1$s quer entrar</string>
     <string name="mp_let_in">Aceitar</string>
     <string name="mp_decline">Recusar</string>

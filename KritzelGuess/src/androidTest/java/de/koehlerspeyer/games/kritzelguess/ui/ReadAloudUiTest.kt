@@ -167,9 +167,9 @@ class ReadAloudUiTest {
 
     private fun preferences(isOn: Boolean, onChange: (Boolean) -> Unit) =
         HomePreferences(
-            onDuration = {},
+            onTimePercent = {},
             onFormat = {},
-            onMode = {},
+            timePercent = 100,
             isMusicEnabled = true,
             onMusicEnabled = {},
             autoAdvanceSeconds = 0,

@@ -7,18 +7,21 @@ package de.koehlerspeyer.games.kritzelguess.ui
 
 import androidx.activity.compose.setContent
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.core.content.edit
 import androidx.lifecycle.ViewModelStore
 import de.koehlerspeyer.games.kritzelguess.MainActivity
 import de.koehlerspeyer.games.kritzelguess.data.HighScoreEntry
 import de.koehlerspeyer.games.kritzelguess.data.HighScoreRepository
 import de.koehlerspeyer.games.kritzelguess.data.HighScoreTable
 import de.koehlerspeyer.games.kritzelguess.data.LabelCatalog
+import de.koehlerspeyer.games.kritzelguess.data.PlayPreferences
 import de.koehlerspeyer.games.kritzelguess.game.GameConfig
 import de.koehlerspeyer.games.kritzelguess.game.GameMode
 import de.koehlerspeyer.games.kritzelguess.game.GamePhase
@@ -47,6 +50,7 @@ class TimeScoringFlowTest {
     @After
     fun release() {
         compose.runOnIdle { store.clear() }
+        compose.activity.getSharedPreferences(PlayPreferences.PREFERENCES_NAME, 0).edit(commit = true) { clear() }
         val preferences = compose.activity.getSharedPreferences(HighScoreRepository.PREFERENCES_NAME, 0)
         preferences.edit().clear().commit()
     }
@@ -118,12 +122,14 @@ class TimeScoringFlowTest {
         val streakScores = HighScoreRepository(compose.activity, medium)
         val before = streakScores.load()
         compose.onNodeWithText("All you can draw").performScrollTo().performClick()
+        compose.onNodeWithTag("mode_medium").assertDoesNotExist()
+        compose.waitUntil(10_000) { !vm.state.value.isLoading }
+        compose.onNodeWithTag("play").performScrollTo().performClick()
         compose.onNodeWithTag("mode_increasing").assertDoesNotExist()
         compose.onNodeWithTag("mode_medium").performScrollTo().performClick()
-        compose.waitUntil(10_000) { !vm.state.value.isLoading }
-        // All you can draw is solo: Play starts at once, without asking who plays.
-        compose.onNodeWithTag("play").performScrollTo().performClick()
-        compose.onNodeWithTag("confirm_players").assertDoesNotExist()
+        compose.onNodeWithTag("player_count_1").assertDoesNotExist()
+        compose.onNodeWithTag("confirm_difficulty").performClick()
+        compose.waitUntil(10_000) { vm.state.value.isRoundStartEnabled }
         compose.onNodeWithTag("start_round").performClick()
         val targets = mutableListOf<String>()
         repeat(4) { index ->
@@ -162,6 +168,8 @@ class TimeScoringFlowTest {
             assertEquals(pointsScores, HighScoreRepository(compose.activity).load())
         }
         compose.onNodeWithText("Play Again").performScrollTo().performClick()
+        compose.onNodeWithTag("mode_medium").assertIsSelected()
+        compose.onNodeWithTag("confirm_difficulty").performClick()
         compose.onNodeWithTag("fullscreen_points").assertTextEquals("Drawings recognized: 0")
     }
 

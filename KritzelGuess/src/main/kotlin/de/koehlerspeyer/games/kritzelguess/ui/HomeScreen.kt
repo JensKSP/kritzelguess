@@ -50,6 +50,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -67,7 +68,7 @@ internal fun HomeScreen(
     var isOptionsOpen by rememberSaveable { mutableStateOf(false) }
     val toggleOptions = { isOptionsOpen = !isOptionsOpen }
     val options: @Composable (Boolean) -> Unit = { twoColumns ->
-        OptionsContent(state = state, twoColumns = twoColumns, preferences = preferences)
+        OptionsContent(twoColumns = twoColumns, preferences = preferences)
     }
     val selector: @Composable () -> Unit = { FormatSelector(state, preferences) }
     val buttons: @Composable () -> Unit = {
@@ -104,8 +105,7 @@ internal fun HomeScreen(
             }
         } else {
             PortraitHome(
-                largeHero = maxWidth >= 600.dp,
-                compact = state.isAllYouCanDraw && maxWidth < 600.dp && maxHeight < 840.dp,
+                hero = portraitHero(width = maxWidth, height = maxHeight, state = state),
                 selector = selector,
                 buttons = buttons,
             )
@@ -131,27 +131,26 @@ private fun HomeHeroOrOptions(
     }
 }
 
+private fun portraitHero(width: Dp, height: Dp, state: GameState) =
+    when {
+        width >= 600.dp -> HeroSize.Large
+        height < 680.dp || state.isDemo && !state.isLoading -> HeroSize.Compact
+        else -> HeroSize.Small
+    }
+
 @Composable
 private fun PortraitHome(
-    largeHero: Boolean,
-    compact: Boolean,
+    hero: HeroSize,
     selector: @Composable () -> Unit,
     buttons: @Composable () -> Unit,
 ) {
     FillingScrollColumn(
         Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = if (compact) 12.dp else 24.dp, vertical = 12.dp),
+        contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.SpaceEvenly,
     ) {
-        if (compact) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Bunting(Modifier.widthIn(max = 400.dp))
-                CompactHomeTitle()
-            }
-        } else {
-            HomeHero(size = if (largeHero) HeroSize.Large else HeroSize.Small)
-        }
-        HomeControls(selector, buttons, compact)
+        HomeHero(size = hero)
+        HomeControls(selector, buttons)
     }
 }
 
@@ -159,7 +158,7 @@ private val HOME_MAX_WIDTH = 1440.dp
 private val HOME_CONTROLS_MAX_WIDTH = 480.dp
 
 @Composable
-private fun HomeControls(selector: @Composable () -> Unit, buttons: @Composable () -> Unit, compact: Boolean = false) {
+private fun HomeControls(selector: @Composable () -> Unit, buttons: @Composable () -> Unit) {
     Surface(
         modifier =
             Modifier.widthIn(max = HOME_CONTROLS_MAX_WIDTH)
@@ -172,9 +171,9 @@ private fun HomeControls(selector: @Composable () -> Unit, buttons: @Composable 
         Column {
             RautenBand()
             Column(
-                Modifier.padding(horizontal = if (compact) 12.dp else 20.dp, vertical = if (compact) 12.dp else 16.dp),
+                Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 10.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 selector()
                 buttons()
@@ -283,10 +282,6 @@ private fun FormatSelector(state: GameState, preferences: HomePreferences) {
                 labels.keys.forEach { chip(it, Modifier) }
             }
         }
-    }
-    if (state.isAllYouCanDraw) {
-        DifficultySelector(state, preferences.onMode)
-        Text(stringResource(R.string.streak_rules), style = MaterialTheme.typography.bodySmall)
     }
 }
 

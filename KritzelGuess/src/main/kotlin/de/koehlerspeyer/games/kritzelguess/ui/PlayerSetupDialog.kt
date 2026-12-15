@@ -6,10 +6,9 @@
 package de.koehlerspeyer.games.kritzelguess.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -30,10 +29,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.data.PlayerProfile
+import de.koehlerspeyer.games.kritzelguess.game.GameFormat
+import de.koehlerspeyer.games.kritzelguess.game.GameMode
 import de.koehlerspeyer.games.kritzelguess.game.MAX_GUESTS
 import de.koehlerspeyer.games.kritzelguess.game.MAX_PLAYERS
 import de.koehlerspeyer.games.kritzelguess.game.PlayerSetup
@@ -44,9 +46,12 @@ import de.koehlerspeyer.games.kritzelguess.game.limitPlayerName
 internal fun PlayerSetupDialog(
     initial: PlayerSetup,
     playerOne: PlayerProfile,
-    onConfirm: (PlayerSetup) -> Unit,
+    game: LocalGameChoice,
+    onConfirm: (PlayerSetup, GameMode) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val isSolo = game.format == GameFormat.ALL_YOU_CAN_DRAW
+    var mode by rememberSaveable { mutableStateOf(game.mode) }
     // Guests are players 2–4.
     val defaults = List(MAX_GUESTS) { stringResource(R.string.player_number, it + 2) }
     var count by rememberSaveable { mutableIntStateOf(initial.count) }
@@ -58,18 +63,17 @@ internal fun PlayerSetupDialog(
         }
     val isComplete = guests.take(count - 1).all { it.value.text.isNotBlank() }
     DoodleDialog(
-        title = stringResource(R.string.player_setup_title),
+        title = stringResource(formatName(game.format)),
         onDismiss = onDismiss,
         parts =
             DialogParts(
-                icon = { DialogIcon(Icons.Rounded.Groups) },
                 buttons = {
                     DialogButtons(
                         confirm =
                             DialogAction(
-                                text = stringResource(R.string.confirm_players),
-                                onClick = { onConfirm(PlayerSetup(count, guests.map { it.value.text.trim() })) },
-                                tag = "confirm_players",
+                                text = stringResource(R.string.help_next),
+                                onClick = { onConfirm(PlayerSetup(count, guests.map { it.value.text.trim() }), mode) },
+                                tag = if (isSolo) "confirm_difficulty" else "confirm_players",
                                 isEnabled = isComplete,
                             ),
                         dismiss =
@@ -78,29 +82,40 @@ internal fun PlayerSetupDialog(
                 },
             ),
     ) {
-        Text(
-            stringResource(R.string.player_setup_hint),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        DifficultySelector(game.format, mode) { mode = it }
+        ModeDescription(mode, game.timePercent)
+        if (isSolo) {
+            Text(stringResource(R.string.streak_rules), style = MaterialTheme.typography.bodyMedium)
+        } else {
+            PlayerCount(count) { count = it }
+            PlayerOneRow(playerOne)
+            if (count > 1) {
+                Text(stringResource(R.string.player_setup_hint), style = MaterialTheme.typography.bodySmall)
+            }
+            repeat(count - 1) { guest ->
+                PlayerNameField(
+                    value = guests[guest].value,
+                    index = guest + 1,
+                    onValueChange = { guests[guest].value = it },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PlayerCount(count: Int, onCount: (Int) -> Unit) {
+    Column {
         Text(stringResource(R.string.player_count), style = MaterialTheme.typography.titleSmall)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             for (number in 1..MAX_PLAYERS) {
                 FilterChip(
                     selected = count == number,
-                    onClick = { count = number },
-                    label = { Text(number.toString()) },
+                    onClick = { onCount(number) },
+                    label = { Text(number.toString(), Modifier.fillMaxWidth(), textAlign = TextAlign.Center) },
                     modifier = Modifier.weight(1f).testTag("player_count_$number"),
                 )
             }
-        }
-        PlayerOneRow(playerOne)
-        repeat(count - 1) { guest ->
-            PlayerNameField(
-                value = guests[guest].value,
-                index = guest + 1,
-                onValueChange = { guests[guest].value = it },
-            )
         }
     }
 }

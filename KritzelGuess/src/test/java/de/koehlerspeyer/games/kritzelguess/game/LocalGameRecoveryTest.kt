@@ -120,6 +120,26 @@ class LocalGameRecoveryTest {
     }
 
     @Test
+    fun restoresShortRounds() {
+        val timings =
+            gameTimingProfiles(GameConfig()).mapValues { (level, timing) ->
+                timing.copy(durationMs = level.drawingTimeMs(25))
+            }
+        val model = DrawingDifficulty.HARD
+        val current = GameState(route = AppRoute.Game, target = "cat").withDifficulty(model, timings.getValue(model))
+        val disk = MemoryCheckpoint()
+        disk.save(
+            state = current,
+            drawing = DrawingSnapshot(strokes = emptyList(), revision = 0, editEpoch = 0),
+            models = GameMode.INCREASING.roundModels(),
+            timings = timings,
+        )
+        val restored = requireNotNull(disk.load())
+        assertEquals(7_500L, restored.state.roundDurationMs)
+        assertEquals(timings, restored.timings)
+    }
+
+    @Test
     fun restoresFinalPlayerAwards() {
         val result =
             RoundResult(

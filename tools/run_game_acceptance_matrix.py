@@ -22,7 +22,7 @@ PHASES = {1: "solo", 2: "two", 3: "three", 4: "four"}
 UNCOVERED = [
     "Writing detection and intentional cheating inputs",
     "Process kill/relaunch and Android permission revocation during a live game",
-    "A complete 120-second wall-clock timeout (solo checks the 30/120 settings endpoints)",
+    "A complete 120-second wall-clock timeout (solo checks the 25% and 200% settings endpoints)",
     "Large fonts, display scaling, every supported language and accessibility services",
     "Every model target, every drawing/undo/clear ordering and every network failure timing",
     "Solo automatic advance enabled and cancellation across lifecycle transitions",
