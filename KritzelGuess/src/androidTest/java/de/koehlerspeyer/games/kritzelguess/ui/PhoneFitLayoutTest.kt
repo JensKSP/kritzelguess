@@ -5,12 +5,17 @@
  */
 package de.koehlerspeyer.games.kritzelguess.ui
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.DeviceConfigurationOverride
@@ -102,6 +107,12 @@ private data class FitCase(val locale: String, val screen: FitScreen) {
 }
 
 private enum class FitScreen(val content: @Composable () -> Unit) {
+    PROFILE_SETUP({
+        // The viewport already excludes the system bars.
+        Box(Modifier.consumeWindowInsets(WindowInsets.safeDrawing)) {
+            ProfileSetupScreen(PlayerProfile(name = "", symbol = PlayerSymbol.HAT)) {}
+        }
+    }),
     HOME_OPTIONS({ FitHome(GameState(isLoading = false, isDemo = false)) }),
     // Reading aloud is on, but the language has no voice: the options also offer a download.
     HOME_OPTIONS_NO_VOICE({
