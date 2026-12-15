@@ -191,8 +191,7 @@ private fun MultiplayerRouteContent(
     } else if (state.match == null) {
         MultiplayerLobbyScreen(
             lobby = lobby,
-            settings = state.settings,
-            ready = state.ready,
+            state = state,
             actions =
                 MultiplayerLobbyActions(
                     join = controller.session::join,
@@ -203,7 +202,6 @@ private fun MultiplayerRouteContent(
                     settings = controller::settings,
                     leave = onLeave,
                 ),
-            notice = state.notice,
         )
     } else {
         MultiplayerMatchScreen(

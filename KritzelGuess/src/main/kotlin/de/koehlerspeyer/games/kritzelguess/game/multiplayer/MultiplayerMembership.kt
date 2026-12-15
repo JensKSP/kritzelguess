@@ -5,8 +5,10 @@
  */
 package de.koehlerspeyer.games.kritzelguess.game.multiplayer
 
+import androidx.lifecycle.viewModelScope
 import de.koehlerspeyer.games.kritzelguess.multiplayer.LobbyRole
 import de.koehlerspeyer.games.kritzelguess.multiplayer.MultiplayerLobbyState
+import kotlinx.coroutines.launch
 
 internal fun MultiplayerViewModel.membershipChanged(value: MultiplayerLobbyState) {
     value.players.forEach { knownPlayerNames[it.id] = it.name }
@@ -20,6 +22,7 @@ internal fun MultiplayerViewModel.membershipChanged(value: MultiplayerLobbyState
         synchronizePause()
         return
     }
+    mutableState.value = state.value.retainLobbyMembers(value)
     applyMembershipRole(value)
     synchronizePause()
     knownHostId = value.hostId
@@ -70,7 +73,7 @@ private fun MultiplayerViewModel.applyMembershipRole(value: MultiplayerLobbyStat
         value.role == LobbyRole.GUEST -> {
             engine = null
             reportedReadyKey = ""
-            session.sendToHost(MultiplayerAppWire.encode(MultiplayerPacket(type = MultiplayerPacketType.STATE_REQUEST)))
+            requestHostState(value)
         }
         value.role in setOf(LobbyRole.ALONE, LobbyRole.CLOSED) && !value.isMigrating -> {
             if (state.value.match?.isFinalOutcomeCommitted == false) {
@@ -81,10 +84,24 @@ private fun MultiplayerViewModel.applyMembershipRole(value: MultiplayerLobbyStat
     }
 }
 
+private fun MultiplayerViewModel.requestHostState(source: MultiplayerLobbyState) {
+    viewModelScope.launch {
+        // Previous hosts ignore this optional payload. During a match, request the checkpoint immediately.
+        val payload =
+            if (source.isInMatch || state.value.match != null) byteArrayOf() else fingerprint.await().toByteArray()
+        if (lobby.value.stillReceivingFrom(source)) {
+            session.sendToHost(
+                MultiplayerAppWire.encode(
+                    MultiplayerPacket(type = MultiplayerPacketType.STATE_REQUEST, payload = payload),
+                ),
+            )
+        }
+    }
+}
+
 private fun MultiplayerViewModel.reconcileHostedMembers(value: MultiplayerLobbyState) {
     val current = engine
     if (current == null) {
-        mutableState.value = state.value.copy(ready = emptySet())
         broadcastLobby()
     } else {
         current.state.players.forEach { player ->

@@ -6,7 +6,6 @@
 package de.koehlerspeyer.games.kritzelguess.game.multiplayer
 
 import android.os.SystemClock
-import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.multiplayer.LobbyRole
 import de.koehlerspeyer.games.kritzelguess.multiplayer.MultiplayerLobbyState
 
@@ -27,6 +26,7 @@ internal suspend fun MultiplayerViewModel.receivePacket(sender: String, bytes: B
 private suspend fun MultiplayerViewModel.receiveHostPacket(sender: String, packet: MultiplayerPacket) {
     when (packet.type) {
         MultiplayerPacketType.LOBBY -> receiveLobby(packet)
+        MultiplayerPacketType.LOBBY_MISMATCHES -> receiveMismatches(packet)
         MultiplayerPacketType.MATCH -> receiveMatch(packet)
         MultiplayerPacketType.PONG -> receivePong(packet)
         MultiplayerPacketType.RETURN_LOBBY -> resetMatch()
@@ -64,14 +64,13 @@ internal fun MultiplayerLobbyState.stillReceivingFrom(source: MultiplayerLobbySt
 private suspend fun MultiplayerViewModel.receiveLobby(packet: MultiplayerPacket) {
     val source = lobby.value
     val configuration = MultiplayerAppWire.decodeLobby(packet.payload)
-    // The fingerprint precedes the versioned settings, so even an older host can show the update notice.
+    // The fingerprint precedes the versioned settings, so guests can also detect an older host.
     val remote = configuration?.fingerprint ?: MultiplayerAppWire.lobbyFingerprint(packet.payload) ?: return
     val local = fingerprint.await()
     if (!lobby.value.stillReceivingFrom(source)) return
     if (configuration == null) {
-        if (remote != local) {
-            hostFingerprint = remote
-            mutableState.value = state.value.copy(notice = R.string.mp_incompatible)
+        if (remote != local && state.value.match == null) {
+            mutableState.value = state.value.guestStatus(id = source.selfId, isCompatible = false, isReady = null)
         }
     } else {
         applyLobbySettings(packet, configuration, isCompatible = remote == local)
@@ -90,13 +89,26 @@ private fun MultiplayerViewModel.applyLobbySettings(
     val memberIds = lobby.value.players.map { it.id }.toSet()
     val isReadyMembers = memberIds.containsAll(configuration.ready)
     if (isSameAttempt && isSameSettings && isReadyMembers) {
-        hostFingerprint = configuration.fingerprint
+        val updated = state.value.copy(settings = configuration.settings, ready = configuration.ready)
         mutableState.value =
-            state.value.copy(
-                settings = configuration.settings,
-                ready = configuration.ready,
-                notice = if (isCompatible) null else R.string.mp_incompatible,
-            )
+            if (current == null) {
+                updated.guestStatus(id = lobby.value.selfId, isCompatible = isCompatible, isReady = null)
+            } else {
+                updated
+            }
+    }
+}
+
+private fun MultiplayerViewModel.receiveMismatches(packet: MultiplayerPacket) {
+    if (state.value.match != null) return
+    val ids = MultiplayerAppWire.decodeMismatches(packet.payload) ?: return
+    val current = lobby.value
+    val guests = current.players.filter { it.isConnected && it.id != current.hostId }.map { it.id }.toSet()
+    // Only the local fingerprint check can confirm or clear this device's own mismatch.
+    if (guests.containsAll(ids)) {
+        val own = state.value.incompatible.intersect(setOf(current.selfId))
+        val incompatible = ids - current.selfId + own
+        mutableState.value = state.value.copy(incompatible = incompatible, ready = state.value.ready - incompatible)
     }
 }
 

@@ -70,6 +70,7 @@
     <string name="mp_recognized_of">Dikenali: %1$d/%2$d</string>
     <string name="mp_outcome_recognized">Dikenali</string>
     <string name="mp_outcome_timeout">Waktu habis</string>
+    <string name="mp_version_mismatch">Versi tidak kompatibel</string>
     <string name="mp_incompatible">Perbarui aplikasi di semua perangkat.</string>
     <string name="mp_interrupted">Permainan berakhir</string>
     <string name="mp_drawing">Menggambar</string>

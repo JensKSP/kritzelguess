@@ -70,6 +70,7 @@
     <string name="mp_recognized_of">已识别：%1$d/%2$d</string>
     <string name="mp_outcome_recognized">已识别</string>
     <string name="mp_outcome_timeout">时间到</string>
+    <string name="mp_version_mismatch">版本不兼容</string>
     <string name="mp_incompatible">请在所有设备上更新应用。</string>
     <string name="mp_interrupted">游戏已结束</string>
     <string name="mp_drawing">正在画</string>

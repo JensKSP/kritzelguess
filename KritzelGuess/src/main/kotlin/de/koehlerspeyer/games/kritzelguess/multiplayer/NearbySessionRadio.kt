@@ -19,26 +19,31 @@ import kotlinx.coroutines.launch
 internal class NearbySessionRadio(private val owner: NearbyMultiplayerSession) {
     private val radioCheck = NearbyRadioCheck()
     private var isAdvertising = false
-    private var isDiscovering = false
+    private var discovery: Search? = null
     var generation = 0
         private set
 
     private val serviceId
         get() = owner.context.packageName + ".local_multiplayer.v1"
 
-    private val discovery =
-        object : EndpointDiscoveryCallback() {
-            override fun onEndpointFound(endpointId: String, info: DiscoveredEndpointInfo) {
-                owner.scope.launch { if (isDiscovering) found(endpointId, info) }
-            }
+    // Nearby can deliver callbacks after stopDiscovery, including during the next search.
+    private inner class Search : EndpointDiscoveryCallback() {
+        private val isCurrent
+            get() = discovery === this
 
-            override fun onEndpointLost(endpointId: String) {
-                owner.scope.launch {
-                    owner.found.entries.removeAll { it.value.endpointId == endpointId }
+        override fun onEndpointFound(endpointId: String, info: DiscoveredEndpointInfo) {
+            owner.scope.launch { if (isCurrent) found(endpointId, info) }
+        }
+
+        override fun onEndpointLost(endpointId: String) {
+            owner.scope.launch {
+                if (isCurrent) {
+                    owner.found.lost(endpointId)
                     publishFound()
                 }
             }
         }
+    }
 
     fun start() {
         val value = owner.state.value
@@ -66,7 +71,7 @@ internal class NearbySessionRadio(private val owner: NearbyMultiplayerSession) {
             )
         if (issue != previous) {
             if (issue != null) {
-                if (isAdvertising || isDiscovering) stop()
+                if (isAdvertising || discovery != null) stop()
                 owner.handshake.cancelNewAdmissions()
                 owner.found.clear()
             }
@@ -76,8 +81,16 @@ internal class NearbySessionRadio(private val owner: NearbyMultiplayerSession) {
     }
 
     fun stopDiscovery() {
-        isDiscovering = false
+        discovery = null
         owner.client.stopDiscovery()
+        clearResults()
+    }
+
+    private fun clearResults() {
+        // Only a guest needs its last known host endpoint for immediate reconnect.
+        val state = owner.state.value
+        owner.found.clear(owner.hostSessionId.takeIf { state.role == LobbyRole.GUEST })
+        if (state.lobbies.isNotEmpty()) owner.publishState(state.copy(lobbies = emptyList()))
     }
 
     fun stopAdvertising() {
@@ -122,19 +135,20 @@ internal class NearbySessionRadio(private val owner: NearbyMultiplayerSession) {
 
     private fun discover() {
         val isDiscoveryNeeded = owner.state.value.role == LobbyRole.ALONE || owner.reconnectStartedAt != null
-        if (isDiscovering || !isDiscoveryNeeded) return
-        isDiscovering = true
-        val expected = generation
+        if (discovery != null || !isDiscoveryNeeded) return
+        val search = Search()
+        discovery = search
         owner.client
             .startDiscovery(
                 serviceId,
-                discovery,
+                search,
                 DiscoveryOptions.Builder().setStrategy(Strategy.P2P_STAR).build(),
             )
             .addOnFailureListener { failure ->
                 logNearbyFailure("discover", failure)
-                if (expected == generation) {
-                    isDiscovering = false
+                if (discovery === search) {
+                    discovery = null
+                    clearResults()
                     owner.notice(R.string.mp_connection_failed)
                 }
             }
@@ -151,7 +165,7 @@ internal class NearbySessionRadio(private val owner: NearbyMultiplayerSession) {
                 hostId = identity.playerId,
                 symbol = identity.symbol,
             )
-        owner.found[identity.sessionId] = endpoint
+        owner.found.record(endpoint)
         if (owner.reconnectStartedAt != null && identity.sessionId == owner.hostSessionId) {
             owner.request(endpoint, true)
         }
@@ -159,11 +173,9 @@ internal class NearbySessionRadio(private val owner: NearbyMultiplayerSession) {
     }
 
     private fun publishFound() {
-        owner.publishState(
-            owner.state.value.copy(
-                lobbies =
-                    owner.found.values.map { DiscoveredLobby(id = it.sessionId, name = it.name, symbol = it.symbol) },
-            ),
-        )
+        val state = owner.state.value
+        if (state.role == LobbyRole.ALONE || state.role == LobbyRole.JOINING) {
+            owner.publishState(state.copy(lobbies = owner.found.lobbies()))
+        }
     }
 }

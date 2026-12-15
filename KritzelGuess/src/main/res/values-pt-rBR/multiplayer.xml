@@ -70,6 +70,7 @@
     <string name="mp_recognized_of">Reconhecidos: %1$d/%2$d</string>
     <string name="mp_outcome_recognized">Reconhecido</string>
     <string name="mp_outcome_timeout">Tempo esgotado</string>
+    <string name="mp_version_mismatch">Versão incompatível</string>
     <string name="mp_incompatible">Atualize o aplicativo em todos os aparelhos.</string>
     <string name="mp_interrupted">Partida encerrada</string>
     <string name="mp_drawing">Desenhando</string>

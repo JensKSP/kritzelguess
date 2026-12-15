@@ -70,6 +70,7 @@
     <string name="mp_recognized_of">正解：%1$d/%2$d</string>
     <string name="mp_outcome_recognized">正解</string>
     <string name="mp_outcome_timeout">時間切れ</string>
+    <string name="mp_version_mismatch">バージョンが非対応です</string>
     <string name="mp_incompatible">すべての端末でアプリを更新してください。</string>
     <string name="mp_interrupted">ゲーム終了</string>
     <string name="mp_drawing">お絵かき中</string>

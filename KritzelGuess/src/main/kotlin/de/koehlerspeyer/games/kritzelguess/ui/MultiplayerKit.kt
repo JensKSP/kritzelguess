@@ -92,6 +92,7 @@ internal fun statusColors(status: SeatStatus): Pair<Color, Color> {
     return when (status) {
         SeatStatus.READY,
         SeatStatus.RECOGNIZED -> SuccessGreen to Color.White
+        SeatStatus.INCOMPATIBLE,
         SeatStatus.OFFLINE,
         SeatStatus.NO_RESULT,
         SeatStatus.OUT,

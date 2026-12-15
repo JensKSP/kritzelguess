@@ -70,6 +70,7 @@
     <string name="mp_recognized_of">Nahulaan: %1$d/%2$d</string>
     <string name="mp_outcome_recognized">Nahulaan</string>
     <string name="mp_outcome_timeout">Ubos ang oras</string>
+    <string name="mp_version_mismatch">Hindi tugmang bersyon</string>
     <string name="mp_incompatible">I-update ang app sa lahat ng device.</string>
     <string name="mp_interrupted">Tapos na ang laro</string>
     <string name="mp_drawing">Gumuguhit</string>

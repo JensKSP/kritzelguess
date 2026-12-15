@@ -26,6 +26,8 @@ internal enum class MultiplayerPacketType {
     REPLAY_ACK,
     STATE_REQUEST,
     CHECKPOINT,
+    // Appended so older clients can ignore this message without losing the standard lobby settings.
+    LOBBY_MISMATCHES,
 }
 
 internal data class MultiplayerPacket(
@@ -47,9 +49,7 @@ internal object MultiplayerAppWire {
     private const val MAGIC = 0x4B474D50
     private const val MAX_PAYLOAD_BYTES = 30 * 1024
     private const val MAX_PACKET_BYTES = 32 * 1024
-    private const val MAX_ID_LENGTH = 128
     private const val MAX_SETTINGS_BYTES = 128
-    private const val MAX_PLAYERS = 4
 
     fun encode(packet: MultiplayerPacket): ByteArray = write {
         require(packet.matchId.length <= MAX_ID_LENGTH && packet.round >= 0 && packet.payload.size <= MAX_PAYLOAD_BYTES)
@@ -82,14 +82,11 @@ internal object MultiplayerAppWire {
 
     fun encodeLobby(configuration: MultiplayerLobbyConfiguration): ByteArray = write {
         require(configuration.fingerprint.length in 1..MAX_ID_LENGTH)
-        require(configuration.ready.all { it.isNotBlank() && it.length <= MAX_ID_LENGTH })
         writeUTF(configuration.fingerprint)
         val settings = MultiplayerGameCodec.encodeSettings(configuration.settings)
         writeInt(settings.size)
         write(settings)
-        require(configuration.ready.size <= MAX_PLAYERS)
-        writeByte(configuration.ready.size)
-        configuration.ready.forEach { writeUTF(it) }
+        writePlayerIds(configuration.ready)
     }
 
     fun lobbyFingerprint(bytes: ByteArray): String? =
@@ -108,12 +105,12 @@ internal object MultiplayerAppWire {
             val length = readInt().also { require(it in 1..MAX_SETTINGS_BYTES && it <= available()) }
             val settings = MultiplayerGameCodec.decodeSettings(ByteArray(length).also { readFully(it) })
             requireNotNull(settings)
-            val count = readUnsignedByte().also { require(it <= MAX_PLAYERS) }
-            val ids = List(count) { readUTF().also { id -> require(id.isNotBlank() && id.length <= MAX_ID_LENGTH) } }
-            require(ids.distinct().size == ids.size)
-            val ready = ids.toSet()
-            MultiplayerLobbyConfiguration(settings, ready, fingerprint)
+            MultiplayerLobbyConfiguration(settings, readPlayerIds(), fingerprint)
         }
+
+    fun encodeMismatches(ids: Set<String>): ByteArray = write { writePlayerIds(ids) }
+
+    fun decodeMismatches(bytes: ByteArray): Set<String>? = read(bytes) { readPlayerIds() }
 
     fun longBytes(value: Long): ByteArray = write { writeLong(value) }
 
@@ -142,4 +139,20 @@ internal object MultiplayerAppWire {
             null
         }
     }
+}
+
+private const val MAX_PLAYERS = 4
+private const val MAX_ID_LENGTH = 128
+
+private fun DataOutputStream.writePlayerIds(ids: Set<String>) {
+    require(ids.size <= MAX_PLAYERS && ids.all { it.isNotBlank() && it.length <= MAX_ID_LENGTH })
+    writeByte(ids.size)
+    ids.forEach { writeUTF(it) }
+}
+
+private fun DataInputStream.readPlayerIds(): Set<String> {
+    val count = readUnsignedByte().also { require(it <= MAX_PLAYERS) }
+    val ids = List(count) { readUTF().also { id -> require(id.isNotBlank() && id.length <= MAX_ID_LENGTH) } }
+    require(ids.distinct().size == ids.size)
+    return ids.toSet()
 }

@@ -42,7 +42,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerLimits
-import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerSettings
+import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerUiState
+import de.koehlerspeyer.games.kritzelguess.game.multiplayer.canStart
 import de.koehlerspeyer.games.kritzelguess.multiplayer.LobbyRole
 import de.koehlerspeyer.games.kritzelguess.multiplayer.MultiplayerLobbyState
 
@@ -53,10 +54,8 @@ import de.koehlerspeyer.games.kritzelguess.multiplayer.MultiplayerLobbyState
 @Composable
 internal fun MultiplayerLobbyScreen(
     lobby: MultiplayerLobbyState,
-    settings: MultiplayerSettings,
-    ready: Set<String>,
+    state: MultiplayerUiState,
     actions: MultiplayerLobbyActions,
-    notice: Int? = null,
 ) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val isWide = maxWidth >= 840.dp && maxWidth > maxHeight
@@ -74,14 +73,14 @@ internal fun MultiplayerLobbyScreen(
                     MultiplayerTopBar(stringResource(R.string.mp_play_together), actions.leave) { LocalPlayHint() }
                 }
                 MultiplayerConnectionHelp()
-                notice?.let { resource ->
+                state.notice?.let { resource ->
                     StatusPill(
                         Icons.Rounded.Warning,
                         stringResource(resource),
                         color = MaterialTheme.colorScheme.errorContainer,
                     )
                 }
-                LobbyContent(lobby = lobby, settings = settings, ready = ready, actions = actions, isWide = isWide)
+                LobbyContent(lobby = lobby, state = state, actions = actions, isWide = isWide)
             }
         }
     }
@@ -90,8 +89,7 @@ internal fun MultiplayerLobbyScreen(
 @Composable
 private fun LobbyContent(
     lobby: MultiplayerLobbyState,
-    settings: MultiplayerSettings,
-    ready: Set<String>,
+    state: MultiplayerUiState,
     actions: MultiplayerLobbyActions,
     isWide: Boolean,
 ) {
@@ -102,13 +100,13 @@ private fun LobbyContent(
         LobbyRole.JOINING -> JoiningCard(actions.cancelJoin)
         LobbyRole.HOST,
         LobbyRole.GUEST ->
-            TwoPanes(isWide, { SeatsCard(lobby, ready, actions) }) {
-                RulesSummary(settings, onEdit = { isSettingsShown = true }.takeIf { lobby.isHost })
-                LobbyMainAction(lobby, ready, actions)
+            TwoPanes(isWide, { SeatsCard(lobby, state, actions) }) {
+                RulesSummary(state.settings, onEdit = { isSettingsShown = true }.takeIf { lobby.isHost })
+                LobbyMainAction(lobby, state, actions)
             }
     }
     if (isSettingsShown && lobby.isHost) {
-        SettingsDialog(settings = settings, onSettings = actions.settings) { isSettingsShown = false }
+        SettingsDialog(settings = state.settings, onSettings = actions.settings) { isSettingsShown = false }
     }
 }
 
@@ -177,32 +175,39 @@ private fun JoiningCard(onCancel: () -> Unit) {
 
 /** Start for the host once everyone is ready; a Ready toggle for guests. The reason for waiting sits above. */
 @Composable
-internal fun LobbyMainAction(lobby: MultiplayerLobbyState, ready: Set<String>, actions: MultiplayerLobbyActions) {
+internal fun LobbyMainAction(
+    lobby: MultiplayerLobbyState,
+    state: MultiplayerUiState,
+    actions: MultiplayerLobbyActions,
+) {
     Column(
         Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         if (lobby.isHost) {
-            HostStart(lobby, ready, actions.start)
+            HostStart(lobby, state, actions.start)
         } else {
-            GuestReady(isReady = lobby.selfId in ready, onReady = actions.ready)
+            GuestReady(
+                isReady = lobby.selfId in state.ready,
+                isCompatible = lobby.selfId !in state.incompatible,
+                onReady = actions.ready,
+            )
         }
     }
 }
 
 @Composable
-private fun HostStart(lobby: MultiplayerLobbyState, ready: Set<String>, onStart: () -> Unit) {
+private fun HostStart(lobby: MultiplayerLobbyState, state: MultiplayerUiState, onStart: () -> Unit) {
     val hasPlayers = lobby.players.size >= MultiplayerLimits.MIN_PLAYERS
-    val others = lobby.players.filter { it.id != lobby.selfId }
-    val isStartAllowed = hasPlayers && others.all { it.isConnected && it.id in ready }
+    val isStartAllowed = state.canStart(lobby)
     if (isStartAllowed) {
         StatusPill(
             Icons.Rounded.CheckCircle,
             stringResource(R.string.mp_everyone_ready),
             color = MaterialTheme.colorScheme.primaryContainer,
         )
-    } else {
+    } else if (state.incompatible.isEmpty()) {
         StatusPill(
             Icons.Rounded.HourglassEmpty,
             stringResource(if (hasPlayers) R.string.mp_wait_ready else R.string.mp_wait_players),
@@ -223,8 +228,8 @@ private fun HostStart(lobby: MultiplayerLobbyState, ready: Set<String>, onStart:
 }
 
 @Composable
-private fun GuestReady(isReady: Boolean, onReady: () -> Unit) {
-    if (isReady) {
+private fun GuestReady(isReady: Boolean, isCompatible: Boolean, onReady: () -> Unit) {
+    if (isReady && isCompatible) {
         StatusPill(
             Icons.Rounded.Check,
             stringResource(R.string.mp_wait_start),
@@ -239,6 +244,7 @@ private fun GuestReady(isReady: Boolean, onReady: () -> Unit) {
         }
     } else {
         Button(
+            enabled = isCompatible,
             onClick = onReady,
             modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("multiplayer_ready"),
         ) {

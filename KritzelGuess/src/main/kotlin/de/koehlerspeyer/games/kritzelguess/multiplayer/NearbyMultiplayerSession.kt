@@ -42,7 +42,7 @@ internal class NearbyMultiplayerSession private constructor(internal val context
     internal val protocol = LobbyProtocol(this)
     internal val outbox = NearbyOutbox(this)
     internal val radio = NearbySessionRadio(this)
-    internal val found = mutableMapOf<String, FoundEndpoint>()
+    internal val found = NearbyDiscoveryResults()
     internal val peerEndpoints = mutableMapOf<String, String>()
     internal val endpointPlayers = mutableMapOf<String, String>()
     internal val lastSeen = mutableMapOf<String, Long>()
@@ -319,6 +319,6 @@ internal data class FoundEndpoint(
     val endpointId: String,
     val sessionId: String,
     val name: String,
-    val hostId: String = "",
+    val hostId: String,
     val symbol: PlayerSymbol = PlayerSymbol.HAT,
 )

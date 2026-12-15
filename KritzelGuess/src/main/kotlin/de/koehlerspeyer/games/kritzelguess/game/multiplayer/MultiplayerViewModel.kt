@@ -9,7 +9,6 @@ import android.content.Context
 import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.data.PlayPreferences
 import de.koehlerspeyer.games.kritzelguess.data.TargetRepository
 import de.koehlerspeyer.games.kritzelguess.drawing.DrawingReplay
@@ -32,6 +31,7 @@ import kotlinx.coroutines.launch
 internal data class MultiplayerUiState(
     val settings: MultiplayerSettings = MultiplayerSettings(),
     val ready: Set<String> = emptySet(),
+    val incompatible: Set<String> = emptySet(),
     val match: MultiplayerMatchState? = null,
     val replays: Map<String, DrawingReplay> = emptyMap(),
     val notice: Int? = null,
@@ -77,7 +77,6 @@ internal class MultiplayerViewModel(
     internal var lastPreparedReport = 0L
     internal var lastScheduleAck = 0L
     internal val resultCache = MultiplayerResultCache(appContext)
-    internal var hostFingerprint = ""
     internal var isReplayEncoding = false
     private val targets = mutableMapOf<DrawingDifficulty, TargetRepository>()
     private var randomDifficulties: List<DrawingDifficulty> = emptyList()
@@ -131,14 +130,12 @@ internal class MultiplayerViewModel(
         recovery.isActive = false
         recovery.checkpoints.clear()
         rosterKey = ""
-        hostFingerprint = ""
     }
 
     fun backToLobbyAfterDefeat() {
         resetMatch()
         session.close()
         rosterKey = ""
-        hostFingerprint = ""
         knownPlayerNames.clear()
         recovery.isActive = false
         session.open()
@@ -159,24 +156,18 @@ internal class MultiplayerViewModel(
     }
 
     fun ready() {
-        viewModelScope.launch { updateReady(fingerprint.await()) }
-    }
-
-    private fun updateReady(ownFingerprint: String) {
-        if (!isOpened) return
-        if (hostFingerprint.isNotEmpty() && hostFingerprint != ownFingerprint) {
-            mutableState.value = state.value.copy(notice = R.string.mp_incompatible)
-        } else {
-            val isNextReady = lobby.value.selfId !in state.value.ready
-            if (lobby.value.isHost) {
-                markReady(lobby.value.selfId, isNextReady)
-            } else {
+        val source = lobby.value
+        viewModelScope.launch {
+            val local = fingerprint.await()
+            val current = lobby.value
+            val isCurrent = isOpened && current.stillReceivingFrom(source)
+            if (isCurrent && state.value.match == null && current.selfId !in state.value.incompatible) {
                 session.sendToHost(
                     MultiplayerAppWire.encode(
                         MultiplayerPacket(
                             type = MultiplayerPacketType.READY,
-                            value = if (isNextReady) 1 else 0,
-                            payload = ownFingerprint.toByteArray(),
+                            value = if (current.selfId in state.value.ready) 0 else 1,
+                            payload = local.toByteArray(),
                         ),
                     ),
                 )
@@ -185,13 +176,8 @@ internal class MultiplayerViewModel(
     }
 
     fun start() {
+        if (!fingerprint.isCompleted || !state.value.canStart(lobby.value)) return
         val members = lobby.value.players
-        val isHosting = state.value.match == null && fingerprint.isCompleted && lobby.value.isHost
-        val isSufficient = members.size >= MultiplayerLimits.MIN_PLAYERS
-        val isPeersReady = members.all { it.isConnected && (it.id == lobby.value.selfId || it.id in state.value.ready) }
-        if (!isHosting || !isSufficient || !isPeersReady) {
-            return
-        }
         targets.clear()
         randomDifficulties = emptyList()
         engine =
@@ -219,7 +205,7 @@ internal class MultiplayerViewModel(
             return
         }
         if (lobby.value.isHost) {
-            markReady(lobby.value.selfId, true)
+            markNextReady(lobby.value.selfId)
             maybeAdvance()
         } else {
             session.sendToHost(
@@ -283,8 +269,8 @@ internal class MultiplayerViewModel(
         }
     }
 
-    internal fun markReady(id: String, ready: Boolean) {
-        mutableState.value = state.value.copy(ready = if (ready) state.value.ready + id else state.value.ready - id)
+    internal fun markNextReady(id: String) {
+        mutableState.value = state.value.copy(ready = state.value.ready + id)
         broadcastLobby()
     }
 

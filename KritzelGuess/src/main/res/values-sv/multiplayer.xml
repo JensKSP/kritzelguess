@@ -70,6 +70,7 @@
     <string name="mp_recognized_of">Igenkända: %1$d/%2$d</string>
     <string name="mp_outcome_recognized">Igenkänd</string>
     <string name="mp_outcome_timeout">Tiden är ute</string>
+    <string name="mp_version_mismatch">Inkompatibel version</string>
     <string name="mp_incompatible">Uppdatera appen på alla enheter.</string>
     <string name="mp_interrupted">Spelet avslutades</string>
     <string name="mp_drawing">Ritar</string>
