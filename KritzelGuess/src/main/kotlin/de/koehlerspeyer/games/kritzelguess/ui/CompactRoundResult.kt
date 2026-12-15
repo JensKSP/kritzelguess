@@ -33,7 +33,6 @@ import androidx.compose.ui.unit.sp
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.GameState
 import de.koehlerspeyer.games.kritzelguess.game.RoundResult
-import kotlin.math.ceil
 
 /** The drawing is the reward: celebrate in the tools' existing footprint instead of covering it. */
 @Composable
@@ -146,7 +145,7 @@ private fun CompactResultHeader(state: GameState, result: RoundResult, secondsLe
     }
 }
 
-// Two tight lines, so the remark needs no more room than the tools did. Larger text gets more lines; the panel grows.
+// Keep the default height within the drawing tools. At larger font sizes the panel scrolls, so allow wrapping.
 @Composable
 private fun CompactRemark(text: String) {
     val style = MaterialTheme.typography.bodyMedium
@@ -154,7 +153,7 @@ private fun CompactRemark(text: String) {
         text = text,
         modifier = Modifier.testTag("robot_remark"),
         style = style.copy(lineHeight = 16.sp),
-        maxLines = ceil(2 * LocalDensity.current.fontScale).toInt().coerceAtLeast(2),
+        maxLines = if (LocalDensity.current.fontScale > 1f) Int.MAX_VALUE else 2,
         overflow = TextOverflow.Ellipsis,
         autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = style.fontSize),
     )

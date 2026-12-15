@@ -88,16 +88,18 @@ class RobotRemarkFitTest {
                         locale = tag
                         fontScale = scale
                     }
-                    MANY_MISSES.indices.mapNotNull { index ->
-                        compose.runOnIdle { state = recognized(MANY_MISSES.take(index + 1)) }
-                        val remark = layout("robot_remark")
-                        "$tag $scale: ${remark.layoutInput.text}"
-                            .takeIf { remark.isLineEllipsized(remark.lineCount - 1) }
-                    }
+                    clippedRemarks(MANY_MISSES) + clippedRemarks(LONG_NAMES)
                 }
             }
         assertEquals(emptyList<String>(), cutOff)
     }
+
+    private fun clippedRemarks(rounds: List<RoundResult>): List<String> =
+        rounds.indices.mapNotNull { index ->
+            compose.runOnIdle { state = recognized(rounds.take(index + 1)) }
+            val remark = layout("robot_remark")
+            "$locale $fontScale: ${remark.layoutInput.text}".takeIf { remark.hasVisualOverflow }
+        }
 
     private fun problems(shown: GameState, panel: String, room: Int): List<String> {
         compose.runOnIdle { state = shown }
@@ -170,6 +172,9 @@ private val DRAWING = GameState(target = "cat", phase = GamePhase.Drawing, isDem
 
 // A line only returns after all others, so each of these games tells every line that fits its rounds.
 private val MANY_MISSES = List(11) { round("potato_masher", "watering_can", "bobblehead_dachshund") }
+// Long translated names can push a remark past four lines at 200% text size.
+private val LONG_NAMES =
+    List(11) { round("bobblehead_dachshund", "lederhosen", "white_sausages_in_tureen", target = "jack_in_the_box") }
 private val GAMES =
     listOf(List(5) { round(elapsedMs = 59_000) }, MANY_MISSES) + WORD_LINES.keys.map { listOf(round(target = it)) }
 
