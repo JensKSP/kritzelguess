@@ -35,7 +35,7 @@ See LICENSE in the project root for the full license text.
     <string-array name="robot_wrong">
         <item>그림은 %1$s, 제 답은 %2$s. 우리 정말 환상의 팀이네요!</item>
         <item>“%2$s”, 그건 그냥 몸풀기였어요.</item>
-        <item>처음엔 “%2$s” 같았어요. 이 얘기는 이제 그만해요.</item>
+        <item>잠깐 “%2$s” 같았어요. 이 얘기는 이제 그만해요.</item>
     </string-array>
     <string-array name="robot_missed">
         <item>%1$s! 혀끝에서 맴돌았는데. “%2$s” 바로 옆에서요.</item>

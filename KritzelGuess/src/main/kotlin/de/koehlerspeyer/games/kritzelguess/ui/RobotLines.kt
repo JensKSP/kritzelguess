@@ -26,16 +26,28 @@ private const val MANY_GUESSES = 3
 private const val NOON = 12
 private const val WHITE_SAUSAGES = "white_sausages_in_tureen"
 
-/** What fits two lines beside the robot under a recognized drawing. Long doodle names make a line skip its turn. */
-internal const val MAX_REMARK_LENGTH = 75
+// About what one line beside the robot holds in the narrow side panel, in letters of the smallest size.
+private const val REMARK_LINE_LENGTH = 40
 
-// From here on, Unicode holds Chinese, Japanese and Korean characters, each as wide as two letters.
-private const val FIRST_WIDE_CHAR = '\u2E80'
+// From here on, Unicode holds Chinese, Japanese and Korean characters, each as wide as two letters. A line may break
+// after each of them, in other scripts only after a space.
+private val WORD = Regex("""[\u2E80-\uFFFF]\s*|[^\s\u2E80-\uFFFF]+\s*""")
 
-internal fun remarkLength(text: String): Int = text.length + text.count { it >= FIRST_WIDE_CHAR }
+/** Whether [text] fits the two lines under a recognized drawing. Long doodle names make a line skip its turn there. */
+internal fun isShortRemark(text: String): Boolean {
+    var lines = 1
+    var used = 0
+    WORD.findAll(text).forEach { word ->
+        if (used + length(word.value.trimEnd()) > REMARK_LINE_LENGTH) {
+            lines++
+            used = 0
+        }
+        used += length(word.value)
+    }
+    return lines <= 2
+}
 
-// The lines come in another order each time the app starts.
-private val shuffle = Random.nextLong()
+private fun length(text: String): Int = text.length + text.count { it >= '\u2E80' }
 
 /** What a round gives the robot to joke about. robot_lines.xml explains what the lines of a mood may mention. */
 internal enum class RobotMood(@get:ArrayRes val lines: Int) {
@@ -59,11 +71,13 @@ internal fun roundRemark(state: GameState): String {
     val resources = LocalResources.current
     val names = rememberDoodleNames()
     return remember(resources, names, state.roundResults) {
+        val lines = RobotMood.entries.associateWith { resources.getStringArray(it.lines).asList() }
         RobotRemarks(
-                lines = { resources.getStringArray(it.lines).asList() },
+                lines = lines::getValue,
                 word = { round -> wordLine(round, LocalTime.now().hour)?.let(resources::getString) },
                 name = names::displayName,
-                seed = shuffle + state.sessionId,
+                // Saved with the game, so a restored one still knows which lines it has told.
+                seed = state.localSessionId.hashCode().toLong(),
             )
             .onLastOf(state.roundResults)
     }
@@ -89,25 +103,31 @@ internal class RobotRemarks(
 
     /** Works out the earlier remarks again, so that a line only returns once every other one has had its turn. */
     fun onLastOf(rounds: List<RoundResult>): String {
-        val told = mutableListOf<String>()
+        val toldInRound = mutableMapOf<String, Int>()
+        val earlierLabels = mutableSetOf<String>()
         var latest = ""
         rounds.forEachIndexed { index, round ->
-            val remarks = remarks(round, earlier = rounds.take(index), random = Random(seed + index))
+            val wrong = round.wrongGuesses()
+            val repeated = wrong.lastOrNull { it.label in earlierLabels }
+            val remarks = remarks(round = round, wrong = wrong, repeated = repeated, random = Random(seed + index))
             // Only a recognized drawing leaves the robot this little room; the other results wrap freely.
             val isShort = round.outcome == RoundOutcome.RECOGNIZED
-            val fitting = remarks.filter { !isShort || remarkLength(it.text) <= MAX_REMARK_LENGTH }
-            val remark = fitting.ifEmpty { remarks }.minBy { told.lastIndexOf(it.line) }
-            told += remark.line
+            val fitting = remarks.filter { !isShort || isShortRemark(it.text) }
+            val remark = fitting.ifEmpty { remarks }.minBy { toldInRound[it.line] ?: -1 }
+            toldInRound[remark.line] = index
+            wrong.mapTo(earlierLabels) { it.label }
             latest = remark.text
         }
         return latest
     }
 
     // The most telling ones first.
-    private fun remarks(round: RoundResult, earlier: List<RoundResult>, random: Random): List<Remark> {
-        val wrong = round.wrongGuesses()
-        val earlierLabels = earlier.flatMap { it.wrongGuesses() }.map { it.label }.toSet()
-        val repeated = wrong.lastOrNull { it.label in earlierLabels }
+    private fun remarks(
+        round: RoundResult,
+        wrong: List<GuessAttempt>,
+        repeated: GuessAttempt?,
+        random: Random,
+    ): List<Remark> {
         val own = listOfNotNull(word(round)).map { Remark(line = it, text = it) }
         return own +
             robotMoods(round, isRepeating = repeated != null).flatMap { moods ->

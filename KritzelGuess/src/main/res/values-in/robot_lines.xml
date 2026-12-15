@@ -35,7 +35,7 @@ See LICENSE in the project root for the full license text.
     <string-array name="robot_wrong">
         <item>Kamu menggambar %1$s, aku bilang %2$s. Tim yang hebat!</item>
         <item>“%2$s” tadi cuma pemanasan.</item>
-        <item>Awalnya kupikir: %2$s. Sudahlah, jangan dibahas lagi.</item>
+        <item>Sempat kupikir: %2$s. Sudahlah, jangan dibahas lagi.</item>
     </string-array>
     <string-array name="robot_missed">
         <item>%1$s! Sudah di ujung lidahku. Tepat di sebelah “%2$s”.</item>

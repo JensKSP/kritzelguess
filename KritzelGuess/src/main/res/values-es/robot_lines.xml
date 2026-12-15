@@ -35,7 +35,7 @@ See LICENSE in the project root for the full license text.
     <string-array name="robot_wrong">
         <item>Tú dibujas %1$s, yo digo %2$s. ¡Menudo equipo!</item>
         <item>«%2$s» era solo para calentar.</item>
-        <item>Al principio pensé: %2$s. No hablemos más del tema.</item>
+        <item>Por un momento pensé: %2$s. No hablemos más del tema.</item>
     </string-array>
     <string-array name="robot_missed">
         <item>¡%1$s! Lo tenía en la punta de la lengua. Justo al lado de «%2$s».</item>

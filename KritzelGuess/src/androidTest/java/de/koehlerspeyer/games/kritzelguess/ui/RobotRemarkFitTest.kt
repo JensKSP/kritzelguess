@@ -28,6 +28,7 @@ import de.koehlerspeyer.games.kritzelguess.AppContainer
 import de.koehlerspeyer.games.kritzelguess.MainActivity
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.drawing.DrawingSnapshot
+import de.koehlerspeyer.games.kritzelguess.game.GameFormat
 import de.koehlerspeyer.games.kritzelguess.game.GamePhase
 import de.koehlerspeyer.games.kritzelguess.game.GameState
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
@@ -61,9 +62,11 @@ class RobotRemarkFitTest {
                         state = DRAWING
                     }
                     val room = height(panel)
-                    GAMES.flatMap { rounds ->
-                        rounds.indices.flatMap { problems(recognized(rounds.take(it + 1)), panel, room) }
-                    }
+                    val streak = recognized(GAMES.first()).copy(format = GameFormat.ALL_YOU_CAN_DRAW)
+                    problems(streak, panel, room) +
+                        GAMES.flatMap { rounds ->
+                            rounds.indices.flatMap { problems(recognized(rounds.take(it + 1)), panel, room) }
+                        }
                 }
             }
         assertTrue(problems.distinct().joinToString(separator = "\n", prefix = "\n"), problems.isEmpty())
@@ -71,16 +74,22 @@ class RobotRemarkFitTest {
 
     private fun problems(shown: GameState, panel: String, room: Int): List<String> {
         compose.runOnIdle { state = shown }
-        val layouts = mutableListOf<TextLayoutResult>()
-        val node = compose.onNodeWithTag("robot_remark").fetchSemanticsNode()
-        node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
-        val layout = layouts.single()
+        val remark = layout("robot_remark")
+        val countdown = layout("auto_advance_countdown")
         val growth = height(panel) - room
         return listOfNotNull(
-                "cut off".takeIf { layout.isLineEllipsized(layout.lineCount - 1) },
+                "cut off".takeIf { remark.isLineEllipsized(remark.lineCount - 1) },
+                "countdown cut off".takeIf { countdown.hasVisualOverflow },
                 "panel grows by $growth px".takeIf { growth > 0 },
             )
-            .map { "$locale $panel: $it: ${layout.layoutInput.text}" }
+            .map { "$locale $panel: $it: ${remark.layoutInput.text}" }
+    }
+
+    private fun layout(tag: String): TextLayoutResult {
+        val layouts = mutableListOf<TextLayoutResult>()
+        val node = compose.onNodeWithTag(tag).fetchSemanticsNode()
+        node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+        return layouts.single()
     }
 
     private fun height(tag: String): Int = compose.onNodeWithTag(tag).fetchSemanticsNode().size.height

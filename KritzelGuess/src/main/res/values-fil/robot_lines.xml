@@ -25,7 +25,7 @@ See LICENSE in the project root for the full license text.
     <string-array name="robot_many_wrong">
         <item>%4$s, %5$s, %6$s… %1$s! Dahan-dahan lang.</item>
         <item>%4$s, %5$s, %6$s: sinadya ko ’yon. Para may kaba.</item>
-        <item>Una %4$s, tapos %5$s, tapos %6$s. Parang GPS ko!</item>
+        <item>%4$s, tapos %5$s, tapos %6$s. Parang GPS ko!</item>
     </string-array>
     <string-array name="robot_sure_wrong">
         <item>%3$d%% sigurado: %2$s. Huwag kang magtatanong sa akin ng daan.</item>
@@ -35,7 +35,7 @@ See LICENSE in the project root for the full license text.
     <string-array name="robot_wrong">
         <item>Drowing mo: %1$s. Sagot ko: %2$s. Galing ng team natin!</item>
         <item>Pampainit lang ’yong “%2$s”.</item>
-        <item>Akala ko noong una: %2$s. Huwag na nating pag-usapan.</item>
+        <item>Saglit kong inakala: %2$s. Huwag na nating pag-usapan.</item>
     </string-array>
     <string-array name="robot_missed">
         <item>%1$s! Nasa dulo na ng dila ko. Katabi ng “%2$s”.</item>

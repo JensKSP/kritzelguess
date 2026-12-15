@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -47,7 +48,7 @@ internal fun CompactRoundResult(
     ) {
         // The robot stays where it guessed from, and now has its say.
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            GuesserAvatar(size = 44.dp)
+            GuesserAvatar(size = 44.dp, modifier = if (countdown == null) Modifier else Modifier.announce(result))
             Column(Modifier.weight(1f)) {
                 CompactResultHeader(state, result, countdown?.secondsLeft)
                 CompactRemark(roundRemark(state))
@@ -89,40 +90,58 @@ internal fun CompactRoundResult(
     }
 }
 
+// The countdown takes the place of the outcome, so screen readers hear the outcome from the robot.
+@Composable
+private fun Modifier.announce(result: RoundResult): Modifier {
+    val outcome = outcomeText(result.outcome)
+    return testTag("result_title").semantics {
+        contentDescription = outcome
+        liveRegion = LiveRegionMode.Polite
+    }
+}
+
+// Beside the robot there is room for one line: the countdown while it runs, otherwise the streak or the outcome. The
+// streak also stays on the gingerbread heart above the drawing.
 @Composable
 private fun CompactResultHeader(state: GameState, result: RoundResult, secondsLeft: Int?) {
     val style = MaterialTheme.typography.titleSmall
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            text = outcomeText(result.outcome),
-            style = style,
-            modifier =
-                Modifier.weight(1f, fill = secondsLeft == null).testTag("result_title").semantics {
-                    liveRegion = LiveRegionMode.Polite
-                },
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        secondsLeft?.let { seconds ->
+        if (secondsLeft != null) {
             Text(
-                text = stringResource(R.string.auto_advance_countdown, seconds),
+                text = stringResource(R.string.auto_advance_countdown, secondsLeft),
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.weight(1f).testTag("auto_advance_countdown"),
                 maxLines = 1,
                 autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = 12.sp),
             )
+        } else {
+            Text(
+                text =
+                    if (state.isAllYouCanDraw) {
+                        stringResource(R.string.streak_score, state.totalScore)
+                    } else {
+                        outcomeText(result.outcome)
+                    },
+                style = style,
+                modifier =
+                    Modifier.weight(1f)
+                        .testTag(if (state.isAllYouCanDraw) "streak_score" else "result_title")
+                        .semantics {
+                            liveRegion = LiveRegionMode.Polite
+                        },
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
-        Text(
-            text =
-                stringResource(
-                    if (state.isAllYouCanDraw) R.string.streak_score else R.string.floating_points,
-                    if (state.isAllYouCanDraw) state.totalScore else result.points,
-                ),
-            style = style,
-            color = MaterialTheme.colorScheme.primary,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.testTag(if (state.isAllYouCanDraw) "streak_score" else "round_points_awarded"),
-        )
+        if (!state.isAllYouCanDraw) {
+            Text(
+                text = stringResource(R.string.floating_points, result.points),
+                style = style,
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.testTag("round_points_awarded"),
+            )
+        }
     }
 }
 
@@ -136,7 +155,7 @@ private fun CompactRemark(text: String) {
         style = style.copy(lineHeight = 16.sp),
         maxLines = 2,
         overflow = TextOverflow.Ellipsis,
-        autoSize = TextAutoSize.StepBased(minFontSize = 11.sp, maxFontSize = style.fontSize),
+        autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = style.fontSize),
     )
 }
 

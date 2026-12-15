@@ -25,7 +25,7 @@ See LICENSE in the project root for the full license text.
     <string-array name="robot_many_wrong">
         <item>%4$s, %5$s, %6$s … %1$s! I like to sneak up.</item>
         <item>%4$s, %5$s, %6$s: all on purpose. I wanted some suspense.</item>
-        <item>First %4$s, then %5$s, then %6$s. Just like my GPS!</item>
+        <item>%4$s, then %5$s, then %6$s. Just like my GPS!</item>
     </string-array>
     <string-array name="robot_sure_wrong">
         <item>%3$d%% sure: %2$s. Never ask me for directions.</item>
@@ -35,7 +35,7 @@ See LICENSE in the project root for the full license text.
     <string-array name="robot_wrong">
         <item>You draw %1$s, I say %2$s. What a team!</item>
         <item>“%2$s” was just my warm-up.</item>
-        <item>At first I thought: %2$s. Let’s never speak of it again.</item>
+        <item>For a moment I thought: %2$s. Let’s never speak of it again.</item>
     </string-array>
     <string-array name="robot_missed">
         <item>%1$s! It was on the tip of my tongue. Right next to “%2$s”.</item>

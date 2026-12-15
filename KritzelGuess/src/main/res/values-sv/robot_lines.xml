@@ -35,7 +35,7 @@ See LICENSE in the project root for the full license text.
     <string-array name="robot_wrong">
         <item>Du ritar %1$s, jag säger %2$s. Vilket team!</item>
         <item>”%2$s” var bara uppvärmning.</item>
-        <item>Först trodde jag: %2$s. Vi pratar inte mer om det.</item>
+        <item>Ett tag trodde jag: %2$s. Vi pratar inte mer om det.</item>
     </string-array>
     <string-array name="robot_missed">
         <item>%1$s! Jag hade det på tungan. Precis bredvid ”%2$s”.</item>

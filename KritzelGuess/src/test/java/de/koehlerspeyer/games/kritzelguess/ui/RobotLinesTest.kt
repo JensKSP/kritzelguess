@@ -113,10 +113,13 @@ class RobotLinesTest {
     }
 
     @Test
-    fun wideCharactersCountTwice() {
-        assertEquals(6, remarkLength("“Cat”…"))
-        assertEquals(5, remarkLength("ネコ!"))
-        assertEquals(6, remarkLength("고양이"))
+    fun shortRemarksFitTwoLines() {
+        assertTrue(isShortRemark("a ".repeat(40)))
+        assertFalse(isShortRemark("a ".repeat(41)))
+        // Short enough in all, but it cannot break inside the long name.
+        assertFalse(isShortRemark("Du malst Flugzeug, ich sag Doppeldeckerflugzeug. Wir sind ein super Team!"))
+        assertTrue(isShortRemark("猫".repeat(40)))
+        assertFalse(isShortRemark("猫".repeat(41)))
     }
 
     // Every line in every language, with a real round behind it: no placeholder stays empty.
@@ -152,7 +155,7 @@ class RobotLinesTest {
                         assertFalse("${folder.name} $mood: $text", "null" in text)
                         assertTrue(
                             "${folder.name} $mood: $text",
-                            outcome != RoundOutcome.RECOGNIZED || remarkLength(text) <= MAX_REMARK_LENGTH,
+                            outcome != RoundOutcome.RECOGNIZED || isShortRemark(text),
                         )
                     }
                 }

@@ -35,7 +35,7 @@ See LICENSE in the project root for the full license text.
     <string-array name="robot_wrong">
         <item>きみが描くのは%1$s、ぼくが言うのは%2$s。最高のチームだね！</item>
         <item>「%2$s」は準備運動だよ。</item>
-        <item>最初は「%2$s」だと思ったんだ。この話はもうやめよう。</item>
+        <item>一瞬「%2$s」だと思ったんだ。この話はもうやめよう。</item>
     </string-array>
     <string-array name="robot_missed">
         <item>%1$s！のどまで出かかってたのに。「%2$s」のすぐ隣にね。</item>
