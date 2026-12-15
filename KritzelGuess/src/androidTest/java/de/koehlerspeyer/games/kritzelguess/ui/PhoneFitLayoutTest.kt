@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import de.koehlerspeyer.games.kritzelguess.R
+import de.koehlerspeyer.games.kritzelguess.data.HighScoreTable
 import de.koehlerspeyer.games.kritzelguess.data.PlayerProfile
 import de.koehlerspeyer.games.kritzelguess.game.Badge
 import de.koehlerspeyer.games.kritzelguess.game.BadgeLevel
@@ -44,9 +45,11 @@ import de.koehlerspeyer.games.kritzelguess.game.GameState
 import de.koehlerspeyer.games.kritzelguess.game.PlayerSetup
 import de.koehlerspeyer.games.kritzelguess.game.PlayerStats
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerSettings
+import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
 import de.koehlerspeyer.games.kritzelguess.multiplayer.MultiplayerLobbyState
 import de.koehlerspeyer.games.kritzelguess.multiplayer.PlayerSymbol
 import de.koehlerspeyer.games.kritzelguess.ui.theme.KritzelGuessTheme
+import java.util.Locale
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -55,7 +58,7 @@ import org.junit.Test
 // and three-button navigation bar (48 dp) leave 697.7 dp.
 private val S25_VIEWPORT = DpSize(width = 360.dp, height = 697.dp)
 
-/** Checks that the title screens fit an S25 without scrolling, in every language. */
+/** Checks the S25 title screens and tablet options in every language. */
 @OptIn(ExperimentalTestApi::class)
 class PhoneFitLayoutTest {
     @get:Rule val compose = createComposeRule()
@@ -95,6 +98,41 @@ class PhoneFitLayoutTest {
         assertTrue(overflows.joinToString(separator = "\n", prefix = "\n"), overflows.isEmpty())
     }
 
+    @Test
+    fun tabletOptionsKeepWordsTogether() {
+        var width by mutableStateOf(848.dp)
+        var language by mutableStateOf("de")
+        var delay by mutableStateOf(DEFAULT_AUTO_ADVANCE_SECONDS)
+        compose.setContent {
+            DeviceConfigurationOverride(
+                DeviceConfigurationOverride.ForcedSize(DpSize(width, 620.dp)) then
+                    DeviceConfigurationOverride.FontScale(1f) then
+                    DeviceConfigurationOverride.Locales(LocaleList(language)),
+            ) {
+                KritzelGuessTheme { FitHome(GameState(isLoading = false), timePercent = 175, delay = delay) }
+            }
+        }
+        compose.onNodeWithTag("options_button").performClick()
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val problems =
+            context.resources.getStringArray(R.array.supported_language_tags).flatMap { tag ->
+                listOf(848.dp, 1115.dp, 1280.dp).flatMap { size ->
+                    compose.runOnIdle {
+                        width = size
+                        language = tag
+                    }
+                    compose.onNodeWithTag("auto_advance_0").assertIsDisplayed()
+                    listOf(0, DEFAULT_AUTO_ADVANCE_SECONDS).flatMap { seconds ->
+                        compose.runOnIdle { delay = seconds }
+                        compose.brokenWords(Locale.forLanguageTag(tag)).map {
+                            "[$tag $size $seconds] $it breaks a word"
+                        }
+                    }
+                }
+            }
+        assertTrue(problems.joinToString(separator = "\n", prefix = "\n"), problems.isEmpty())
+    }
+
     private fun scrollRange(): Float {
         val axis = SemanticsProperties.VerticalScrollAxisRange
         return compose.onAllNodes(SemanticsMatcher.keyIsDefined(axis)).fetchSemanticsNodes().maxOfOrNull {
@@ -124,6 +162,16 @@ private enum class FitScreen(val content: @Composable () -> Unit) {
     SETUP_POINTS({ FitSetup(GameFormat.POINTS_CHALLENGE, GameMode.INCREASING) }),
     SETUP_STREAK({ FitSetup(GameFormat.ALL_YOU_CAN_DRAW, GameMode.DIFFICULT) }),
     SETUP_GUESTS({ FitSetup(GameFormat.POINTS_CHALLENGE, GameMode.RANDOM, count = 2) }),
+    SETUP_FOUR({ FitSetup(GameFormat.POINTS_CHALLENGE, GameMode.INCREASING, count = 4) }),
+    STREAK_SCORES({
+        HighScoresDialog(
+            entries =
+                HighScoreTable.streakStarterEntries(List(HighScoreTable.MAX_ENTRIES) { "Mia" }, DrawingDifficulty.EASY),
+            legacyEntries = emptyList(),
+            streakMode = GameMode.EASY,
+            onClose = {},
+        )
+    }),
     LOBBY_SETTINGS({ SettingsDialog(MultiplayerSettings(), onSettings = {}, onDone = {}) }),
     HOME_POINTS({ FitHome(GameState(isLoading = false, isDemo = false)) }),
     HOME_NEW_BADGES({ FitHome(GameState(isLoading = false, isDemo = false), stats = NEW_BADGES) }),
@@ -159,18 +207,23 @@ private val NEW_BADGES =
     )
 
 @Composable
-private fun FitHome(state: GameState, stats: PlayerStats = PlayerStats()) {
+private fun FitHome(
+    state: GameState,
+    stats: PlayerStats = PlayerStats(),
+    timePercent: Int = 100,
+    delay: Int = DEFAULT_AUTO_ADVANCE_SECONDS,
+) {
     HomeScreen(
         state = state,
         actions = HomeActions(onPlay = {}, onHelp = {}, onAbout = {}, onHighScores = {}),
         preferences =
             HomePreferences(
                 onFormat = {},
-                timePercent = 100,
+                timePercent = timePercent,
                 onTimePercent = {},
                 isMusicEnabled = true,
                 onMusicEnabled = {},
-                autoAdvanceSeconds = DEFAULT_AUTO_ADVANCE_SECONDS,
+                autoAdvanceSeconds = delay,
                 onAutoAdvance = {},
                 profile = PlayerProfile(name = "Maximilian", symbol = PlayerSymbol.STAG),
                 stats = stats,

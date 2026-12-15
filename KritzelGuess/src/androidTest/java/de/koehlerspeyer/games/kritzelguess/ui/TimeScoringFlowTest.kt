@@ -215,7 +215,6 @@ class TimeScoringFlowTest {
                     HighScoresDialog(
                         entries = listOf(HighScoreEntry("New champion", 2500)),
                         legacyEntries = listOf(HighScoreEntry("Old champion", 4300)),
-                        twoColumns = false,
                         onClose = {},
                     )
                 }

@@ -15,6 +15,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -24,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
@@ -51,6 +53,8 @@ internal fun PlayerSetupDialog(
     onDismiss: () -> Unit,
 ) {
     val isSolo = game.format == GameFormat.ALL_YOU_CAN_DRAW
+    val window = LocalWindowInfo.current.containerDpSize
+    val isWide = !isSolo && window.isWideDialogWindow
     var mode by rememberSaveable { mutableStateOf(game.mode) }
     // Guests are players 2–4.
     val defaults = List(MAX_GUESTS) { stringResource(R.string.player_number, it + 2) }
@@ -67,6 +71,7 @@ internal fun PlayerSetupDialog(
         onDismiss = onDismiss,
         parts =
             DialogParts(
+                maxWidth = if (isWide) 760.dp else DialogWidth,
                 buttons = {
                     DialogButtons(
                         confirm =
@@ -82,23 +87,52 @@ internal fun PlayerSetupDialog(
                 },
             ),
     ) {
-        DifficultySelector(game.format, mode) { mode = it }
-        ModeDescription(mode, game.timePercent)
-        if (isSolo) {
-            Text(stringResource(R.string.streak_rules), style = MaterialTheme.typography.bodyMedium)
-        } else {
-            PlayerCount(count) { count = it }
-            PlayerOneRow(playerOne)
-            if (count > 1) {
-                Text(stringResource(R.string.player_setup_hint), style = MaterialTheme.typography.bodySmall)
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            AdaptiveSetupGroup(isWide) { item ->
+                Column(item, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    DifficultySelector(game.format, mode) { mode = it }
+                    ModeDescription(mode, game.timePercent)
+                }
+                if (!isSolo) {
+                    Column(item, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        PlayerCount(count) { count = it }
+                        PlayerOneRow(playerOne)
+                    }
+                }
             }
-            repeat(count - 1) { guest ->
-                PlayerNameField(
-                    value = guests[guest].value,
-                    index = guest + 1,
-                    onValueChange = { guests[guest].value = it },
-                )
+            if (isSolo) {
+                Text(stringResource(R.string.streak_rules), style = MaterialTheme.typography.bodyMedium)
+            } else if (count > 1) {
+                GuestNames(count = count, guests = guests, isWide = isWide)
             }
+        }
+    }
+}
+
+@Composable
+private fun GuestNames(count: Int, guests: List<MutableState<TextFieldValue>>, isWide: Boolean) {
+    Text(stringResource(R.string.player_setup_hint), style = MaterialTheme.typography.bodySmall)
+    AdaptiveSetupGroup(isWide) { item ->
+        repeat(count - 1) { guest ->
+            PlayerNameField(
+                value = guests[guest].value,
+                index = guest + 1,
+                onValueChange = { guests[guest].value = it },
+                modifier = item,
+            )
+        }
+    }
+}
+
+@Composable
+private fun AdaptiveSetupGroup(isWide: Boolean, content: @Composable (Modifier) -> Unit) {
+    if (isWide) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+            content(Modifier.weight(1f))
+        }
+    } else {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            content(Modifier.fillMaxWidth())
         }
     }
 }
@@ -142,7 +176,12 @@ private fun PlayerOneRow(profile: PlayerProfile) {
 }
 
 @Composable
-private fun PlayerNameField(value: TextFieldValue, index: Int, onValueChange: (TextFieldValue) -> Unit) {
+private fun PlayerNameField(
+    value: TextFieldValue,
+    index: Int,
+    onValueChange: (TextFieldValue) -> Unit,
+    modifier: Modifier,
+) {
     var isFocused by remember { mutableStateOf(false) }
     LaunchedEffect(isFocused) {
         if (isFocused) onValueChange(value.copy(selection = TextRange(start = 0, end = value.text.length)))
@@ -155,6 +194,6 @@ private fun PlayerNameField(value: TextFieldValue, index: Int, onValueChange: (T
         label = { Text(stringResource(R.string.player_number, index + 1)) },
         singleLine = true,
         isError = value.text.isBlank(),
-        modifier = Modifier.fillMaxWidth().testTag("player_name_$index").onFocusChanged { isFocused = it.isFocused },
+        modifier = modifier.testTag("player_name_$index").onFocusChanged { isFocused = it.isFocused },
     )
 }

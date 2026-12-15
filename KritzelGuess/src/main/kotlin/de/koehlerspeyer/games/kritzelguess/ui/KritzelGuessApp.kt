@@ -8,9 +8,7 @@ package de.koehlerspeyer.games.kritzelguess.ui
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material3.MaterialTheme
@@ -24,12 +22,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.rememberNavController
 import de.koehlerspeyer.games.kritzelguess.BuildConfig
@@ -74,12 +68,8 @@ private fun AppContent(gameViewModel: GameViewModel) {
     var isConfirm by rememberSaveable { mutableStateOf(false) }
     PauseMenuEffect(gameViewModel, isConfirm)
     KeepScreenOnEffect(!isShowMultiplayer && state.isCanvasOpen && !state.isResumeHeld)
-    // Measured here rather than with BoxWithConstraints: subcomposing the NavHost would let the
-    // route effect above run before the navigation graph exists.
-    var rootSize by remember { mutableStateOf(IntSize.Zero) }
-    val isWideDialogs = useWideDialogs(rootSize)
     CompositionLocalProvider(LocalWrongGuessSound provides audio.onWrongGuess, LocalPromptVoice provides promptVoice) {
-        Surface(Modifier.fillMaxSize().onSizeChanged { rootSize = it }, color = MaterialTheme.colorScheme.background) {
+        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             if (isShowMultiplayer) {
                 MultiplayerContent(gameViewModel, audio.onConnectionDefeat, multiplayerEntry.leave)
             } else if (isProfileSetup) {
@@ -112,7 +102,7 @@ private fun AppContent(gameViewModel: GameViewModel) {
         gameViewModel = gameViewModel,
         timePercent = preferences.timePercent,
     )
-    HighScoresOverlay(scores = scores, state = state, isShown = isShowHighScores, isWide = isWideDialogs) {
+    HighScoresOverlay(scores = scores, state = state, isShown = isShowHighScores) {
         isShowHighScores = false
     }
     BadgeCeremonyHost(
@@ -150,14 +140,12 @@ private fun HighScoresOverlay(
     scores: GameScores,
     state: GameState,
     isShown: Boolean,
-    isWide: Boolean,
     onDismiss: () -> Unit,
 ) {
     if (isShown) {
         HighScoresDialog(
             entries = scores.current,
             legacyEntries = scores.legacy,
-            twoColumns = isWide,
             streakMode = state.gameMode.takeIf { state.isAllYouCanDraw },
         ) {
             onDismiss()
@@ -215,15 +203,6 @@ internal fun DemoNotice(isDemo: Boolean, centered: Boolean = false) {
             color = MaterialTheme.colorScheme.primary,
             textAlign = if (centered) TextAlign.Center else TextAlign.Start,
         )
-    }
-}
-
-@Composable
-private fun useWideDialogs(rootSize: IntSize): Boolean {
-    return with(LocalDensity.current) {
-        val width = rootSize.width.toDp()
-        val height = rootSize.height.toDp()
-        width >= 900.dp && height >= 560.dp && width > height
     }
 }
 

@@ -6,7 +6,7 @@
 package de.koehlerspeyer.games.kritzelguess.ui
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -30,8 +30,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.ui.theme.LocalDoodlePalette
@@ -81,7 +83,7 @@ internal fun OptionsDialog(onClose: () -> Unit, isCrowded: Boolean = false, cont
 internal fun OptionsPanel(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
-    content: @Composable () -> Unit,
+    content: @Composable (Boolean) -> Unit,
 ) {
     FillingScrollColumn(modifier, contentPadding = PaddingValues(vertical = 28.dp)) {
         val shape = RoundedCornerShape(26.dp)
@@ -105,20 +107,25 @@ internal fun OptionsPanel(
                         Icon(Icons.Rounded.Close, stringResource(R.string.close))
                     }
                 }
-                Box(Modifier.padding(end = 12.dp)) { content() }
+                BoxWithConstraints(Modifier.padding(end = 12.dp)) {
+                    // Leave room for three durations and the segmented buttons in the timing column.
+                    content(maxWidth >= 448.dp * LocalDensity.current.fontScale.coerceAtLeast(1f))
+                }
             }
         }
     }
 }
 
+private const val TIMING_COLUMN_WEIGHT = 0.55f
+
 @Composable
 internal fun OptionsContent(twoColumns: Boolean, preferences: HomePreferences) {
     if (twoColumns) {
         Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.weight(1f - TIMING_COLUMN_WEIGHT), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 LanguageAndVoiceSettings(preferences, isStacked = true)
             }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.weight(TIMING_COLUMN_WEIGHT), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 TimingSettings(preferences)
             }
         }
@@ -143,17 +150,23 @@ private fun AutoAdvanceSettings(preferences: HomePreferences) {
         modifier = Modifier.padding(top = 8.dp),
         style = MaterialTheme.typography.titleSmall,
     )
+    val measurer = rememberTextMeasurer()
+    val style = MaterialTheme.typography.labelLarge
+    val insets = with(LocalDensity.current) { 36.dp.toPx() }
     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
         AUTO_ADVANCE_DELAYS.forEachIndexed { index, seconds ->
+            val label =
+                if (seconds == 0) stringResource(R.string.off) else stringResource(R.string.seconds_short, seconds)
+            // Reserve room for the check mark even before the player selects this option.
+            val width = measurer.measure(label, style, maxLines = 1).size.width + insets
             SegmentedButton(
                 selected = preferences.autoAdvanceSeconds == seconds,
                 onClick = { preferences.onAutoAdvance(seconds) },
                 shape = SegmentedButtonDefaults.itemShape(index = index, count = AUTO_ADVANCE_DELAYS.size),
-                modifier = Modifier.testTag("auto_advance_$seconds"),
+                contentPadding = PaddingValues(horizontal = 6.dp),
+                modifier = Modifier.weight(width).testTag("auto_advance_$seconds"),
             ) {
-                Text(
-                    if (seconds == 0) stringResource(R.string.off) else stringResource(R.string.seconds_short, seconds),
-                )
+                Text(label, style = style)
             }
         }
     }

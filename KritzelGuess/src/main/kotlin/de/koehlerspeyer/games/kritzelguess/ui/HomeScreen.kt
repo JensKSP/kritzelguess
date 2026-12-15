@@ -125,7 +125,7 @@ private fun HomeHeroOrOptions(
     options: @Composable (Boolean) -> Unit,
 ) {
     if (isOptionsOpen) {
-        OptionsPanel(onClose = onClose, modifier = modifier) { options(true) }
+        OptionsPanel(onClose = onClose, modifier = modifier, content = options)
     } else {
         HomeHero(size = heroSize, modifier = modifier)
     }
