@@ -91,6 +91,9 @@ See LICENSE in the project root for the full license text.
     <string name="summary_title">Das war’s, sauber!</string>
     <string name="average_label">MITTLERE ERKENNUNGSZEIT</string>
     <string name="play_again">Noch mal spielen</string>
+    <string name="practice">Üben</string>
+    <string name="practice_title">Üben · Ohne Zeitdruck</string>
+    <string name="practice_again">Noch mal zeichnen</string>
     <string name="round_outcome">%1$s • %2$s</string>
     <string name="result_time_points">%1$s • %2$d Pkt.</string>
     <string name="loading">Deine Zeichenfläche wird vorbereitet…</string>

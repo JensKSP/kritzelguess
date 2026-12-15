@@ -124,7 +124,4 @@ See LICENSE in the project root for the full license text.
     <string name="drawings_recognized_times">%1$d회</string>
     <string name="drawings_recognized_description">AI가 알아본 횟수: %1$d</string>
     <string name="drawings_missed">아직 알아보지 못함</string>
-    <string name="practice">연습하기</string>
-    <string name="practice_title">연습 · 시간 제한 없음</string>
-    <string name="practice_again">다시 그리기</string>
 </resources>

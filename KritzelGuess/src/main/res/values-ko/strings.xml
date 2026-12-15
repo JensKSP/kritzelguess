@@ -91,6 +91,9 @@ See LICENSE in the project root for the full license text.
     <string name="summary_title">수고했어요!</string>
     <string name="average_label">평균 인식 시간</string>
     <string name="play_again">다시 플레이</string>
+    <string name="practice">연습하기</string>
+    <string name="practice_title">연습 · 시간 제한 없음</string>
+    <string name="practice_again">다시 그리기</string>
     <string name="round_outcome">%1$s • %2$s</string>
     <string name="result_time_points">%1$s • %2$d점</string>
     <string name="loading">그림판을 준비하는 중…</string>

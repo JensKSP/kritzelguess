@@ -124,7 +124,4 @@ See LICENSE in the project root for the full license text.
     <string name="drawings_recognized_times">%1$d×</string>
     <string name="drawings_recognized_description">So oft erkannt: %1$d</string>
     <string name="drawings_missed">Noch nicht erkannt</string>
-    <string name="practice">Üben</string>
-    <string name="practice_title">Üben · Ohne Zeitdruck</string>
-    <string name="practice_again">Noch mal zeichnen</string>
 </resources>

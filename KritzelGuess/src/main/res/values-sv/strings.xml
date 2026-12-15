@@ -91,6 +91,9 @@ See LICENSE in the project root for the full license text.
     <string name="summary_title">Färdigritat!</string>
     <string name="average_label">MEDELTID TILL IGENKÄNNING</string>
     <string name="play_again">Spela igen</string>
+    <string name="practice">Öva</string>
+    <string name="practice_title">Öva · Utan tidspress</string>
+    <string name="practice_again">Rita igen</string>
     <string name="round_outcome">%1$s • %2$s</string>
     <string name="result_time_points">%1$s • %2$d p</string>
     <string name="loading">Förbereder din rityta…</string>

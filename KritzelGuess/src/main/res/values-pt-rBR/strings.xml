@@ -90,6 +90,9 @@ See LICENSE in the project root for the full license text.
     <string name="summary_title">Fim de jogo!</string>
     <string name="average_label">TEMPO MÉDIO DE RECONHECIMENTO</string>
     <string name="play_again">Jogar de novo</string>
+    <string name="practice">Praticar</string>
+    <string name="practice_title">Prática · Sem limite de tempo</string>
+    <string name="practice_again">Desenhar de novo</string>
     <string name="round_outcome">%1$s • %2$s</string>
     <string name="result_time_points">%1$s • %2$d pts</string>
     <string name="loading">Preparando a tela de desenho…</string>

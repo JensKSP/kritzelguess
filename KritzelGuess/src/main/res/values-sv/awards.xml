@@ -124,7 +124,4 @@ See LICENSE in the project root for the full license text.
     <string name="drawings_recognized_times">%1$d×</string>
     <string name="drawings_recognized_description">Antal gånger igenkänd: %1$d</string>
     <string name="drawings_missed">Inte igenkänt än</string>
-    <string name="practice">Öva</string>
-    <string name="practice_title">Öva · Utan tidspress</string>
-    <string name="practice_again">Rita igen</string>
 </resources>

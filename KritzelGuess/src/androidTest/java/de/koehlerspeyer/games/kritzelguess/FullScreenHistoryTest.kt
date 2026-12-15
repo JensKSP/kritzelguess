@@ -25,7 +25,6 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.koehlerspeyer.games.kritzelguess.data.DoodleNames
 import de.koehlerspeyer.games.kritzelguess.data.PlayPreferences
-import de.koehlerspeyer.games.kritzelguess.game.GameMode
 import de.koehlerspeyer.games.kritzelguess.game.GamePhase
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
 import de.koehlerspeyer.games.kritzelguess.game.GuessAttempt
@@ -45,11 +44,11 @@ class FullScreenHistoryTest {
     fun fullScreenHistory() {
         val vm = ViewModelProvider(compose.activity)[GameViewModel::class.java]
         compose.waitUntil(10_000) { !vm.state.value.isLoading }
-        compose.runOnIdle { vm.setGameMode(GameMode.DIFFICULT) }
-        compose.waitUntil(10_000) { !vm.state.value.isLoading }
         compose.onNodeWithTag("play").performScrollTo().performClick()
+        compose.onNodeWithTag("mode_difficult").performScrollTo().performClick()
         compose.onNodeWithTag("player_count_1").performClick()
         compose.onNodeWithTag("confirm_players").performClick()
+        compose.waitUntil(10_000) { vm.state.value.isRoundStartEnabled }
         compose.onNodeWithTag("start_round").performClick()
         compose.onNodeWithTag("fullscreen_time").assertIsDisplayed()
         compose.onNodeWithTag("fullscreen_points").assertIsDisplayed()

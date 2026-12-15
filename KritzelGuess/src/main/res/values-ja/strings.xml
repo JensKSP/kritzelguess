@@ -91,6 +91,9 @@ See LICENSE in the project root for the full license text.
     <string name="summary_title">おつかれさま！</string>
     <string name="average_label">正解までの平均時間</string>
     <string name="play_again">もう一度あそぶ</string>
+    <string name="practice">練習する</string>
+    <string name="practice_title">練習 · 時間制限なし</string>
+    <string name="practice_again">もう一度描く</string>
     <string name="round_outcome">%1$s • %2$s</string>
     <string name="result_time_points">%1$s • %2$d点</string>
     <string name="loading">お絵かきの準備中…</string>

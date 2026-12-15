@@ -30,7 +30,6 @@ import de.koehlerspeyer.games.kritzelguess.data.PlayPreferences
 import de.koehlerspeyer.games.kritzelguess.data.PlayerProfile
 import de.koehlerspeyer.games.kritzelguess.data.PlayerRepository
 import de.koehlerspeyer.games.kritzelguess.game.AppRoute
-import de.koehlerspeyer.games.kritzelguess.game.GameMode
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
 import de.koehlerspeyer.games.kritzelguess.game.PlayerSetup
 import de.koehlerspeyer.games.kritzelguess.multiplayer.PlayerSymbol
@@ -101,11 +100,11 @@ class MultiplayerFlowTest {
     fun fourPlayersAndReplay() {
         compose.runOnIdle {
             PlayerRepository(compose.activity).saveProfile(PlayerProfile("Ada", PlayerSymbol.HAT))
-            viewModel().setGameMode(GameMode.EASY)
         }
         compose.activityRule.scenario.recreate()
         compose.waitUntil(10_000) { !viewModel().state.value.isLoading }
         compose.onNodeWithTag("play").performScrollTo().performClick()
+        compose.onNodeWithTag("mode_easy").performScrollTo().performClick()
         compose.onNodeWithTag("player_count_4").performClick()
         val names = listOf("Ada", "Ben", "Cleo", "Dan")
         val guests = names.drop(1)
@@ -144,12 +143,14 @@ class MultiplayerFlowTest {
             assertEquals(names, HighScoreRepository(compose.activity).load().map { it.name })
         }
         compose.onNodeWithText("Play Again").performScrollTo().performClick()
+        compose.onNodeWithTag("mode_easy").assertIsSelected()
         compose.onNodeWithTag("player_count_4").assertIsSelected()
         guests.forEachIndexed { index, name ->
             compose.onNodeWithTag("player_name_${index + 1}").performScrollTo().assertTextContains(name)
         }
         compose.onNodeWithTag("player_count_1").performScrollTo().performClick()
         compose.onNodeWithTag("confirm_players").performClick()
+        compose.waitUntil(10_000) { viewModel().state.value.isRoundStartEnabled }
         compose.runOnIdle { assertEquals(listOf("Ada"), viewModel().state.value.players) }
         assertEquals(guests, PlayerRepository(compose.activity).load().guests)
     }

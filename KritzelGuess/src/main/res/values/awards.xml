@@ -129,7 +129,4 @@ See LICENSE in the project root for the full license text.
     <string name="drawings_recognized_times">%1$d×</string>
     <string name="drawings_recognized_description">Times recognized: %1$d</string>
     <string name="drawings_missed">Not recognized yet</string>
-    <string name="practice">Practice</string>
-    <string name="practice_title">Practice · No timer</string>
-    <string name="practice_again">Draw again</string>
 </resources>

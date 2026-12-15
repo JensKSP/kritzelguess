@@ -90,6 +90,9 @@ See LICENSE in the project root for the full license text.
     <string name="summary_title">Permainan selesai!</string>
     <string name="average_label">RATA-RATA WAKTU PENGENALAN</string>
     <string name="play_again">Main lagi</string>
+    <string name="practice">Berlatih</string>
+    <string name="practice_title">Latihan · Tanpa batas waktu</string>
+    <string name="practice_again">Gambar lagi</string>
     <string name="round_outcome">%1$s • %2$s</string>
     <string name="result_time_points">%1$s • %2$d poin</string>
     <string name="loading">Menyiapkan kanvas…</string>

@@ -91,6 +91,9 @@ See LICENSE in the project root for the full license text.
     <string name="summary_title">Et voilà !</string>
     <string name="average_label">TEMPS MOYEN DE RECONNAISSANCE</string>
     <string name="play_again">Rejouer</string>
+    <string name="practice">S’entraîner</string>
+    <string name="practice_title">Entraînement · Sans chrono</string>
+    <string name="practice_again">Redessiner</string>
     <string name="round_outcome">%1$s • %2$s</string>
     <string name="result_time_points">%1$s • %2$d pts</string>
     <string name="loading">Préparation du dessin…</string>

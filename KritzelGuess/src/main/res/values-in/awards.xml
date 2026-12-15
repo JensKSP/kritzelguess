@@ -124,7 +124,4 @@ See LICENSE in the project root for the full license text.
     <string name="drawings_recognized_times">%1$d×</string>
     <string name="drawings_recognized_description">Jumlah dikenali: %1$d</string>
     <string name="drawings_missed">Belum dikenali</string>
-    <string name="practice">Berlatih</string>
-    <string name="practice_title">Latihan · Tanpa batas waktu</string>
-    <string name="practice_again">Gambar lagi</string>
 </resources>

@@ -91,6 +91,9 @@ See LICENSE in the project root for the full license text.
     <string name="summary_title">Ayan, tapos na!</string>
     <string name="average_label">AVERAGE NA ORAS NG PAGHULA</string>
     <string name="play_again">Maglaro Ulit</string>
+    <string name="practice">Magsanay</string>
+    <string name="practice_title">Pagsasanay · Walang limitasyon sa oras</string>
+    <string name="practice_again">Gumuhit muli</string>
     <string name="round_outcome">%1$s • %2$s</string>
     <string name="result_time_points">%1$s • %2$d pts</string>
     <string name="loading">Inihahanda ang canvas mo…</string>

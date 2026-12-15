@@ -124,7 +124,4 @@ See LICENSE in the project root for the full license text.
     <string name="drawings_recognized_times">%1$d回</string>
     <string name="drawings_recognized_description">当ててもらえた回数：%1$d</string>
     <string name="drawings_missed">まだ当ててもらえていません</string>
-    <string name="practice">練習する</string>
-    <string name="practice_title">練習 · 時間制限なし</string>
-    <string name="practice_again">もう一度描く</string>
 </resources>
