@@ -5,15 +5,37 @@
  */
 package de.koehlerspeyer.games.kritzelguess.game.multiplayer
 
+import de.koehlerspeyer.games.kritzelguess.multiplayer.LobbyPlayer
+import de.koehlerspeyer.games.kritzelguess.multiplayer.LobbyRole
+import de.koehlerspeyer.games.kritzelguess.multiplayer.MultiplayerLobbyState
 import java.io.ByteArrayOutputStream
 import java.io.DataOutputStream
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MultiplayerAppWireTest {
+    @Test
+    fun rejectStaleLobbyChecks() {
+        val host = LobbyPlayer(id = "host", name = "Ada")
+        val source =
+            MultiplayerLobbyState(
+                selfId = "guest",
+                role = LobbyRole.GUEST,
+                hostId = host.id,
+                players = listOf(host),
+            )
+        assertTrue(source.copy(nickname = "Ada2").stillReceivingFrom(source))
+        assertFalse(MultiplayerLobbyState(source.selfId).stillReceivingFrom(source))
+        assertFalse(source.copy(selfId = "rejoined").stillReceivingFrom(source))
+        assertFalse(source.copy(role = LobbyRole.HOST).stillReceivingFrom(source))
+        assertFalse(source.copy(hostId = "replacement").stillReceivingFrom(source))
+        assertFalse(source.copy(players = listOf(host.copy(isConnected = false))).stillReceivingFrom(source))
+    }
+
     @Test
     fun olderLobbyCanShowUpdateNotice() {
         val lobby = MultiplayerLobbyConfiguration(MultiplayerSettings(), emptySet(), "older")

@@ -192,7 +192,7 @@ class LocalPartyMultiplayerTest {
     }
 
     private fun configureAndStart() {
-        val mode = partyMode(config.scenario, config.mode)
+        val mode = config.mode
         val expected = if (config.isSurvival) GameFormat.ALL_YOU_CAN_DRAW else GameFormat.POINTS_CHALLENGE
         if (config.isHost) {
             val label =
@@ -295,10 +295,6 @@ class LocalPartyMultiplayerTest {
         const val CAPACITY_WAIT_MS = 15_000L
     }
 }
-
-// The settings scenario measures the full 120-second timeout at 200% on every peer.
-internal fun partyMode(scenario: String, requested: GameMode): GameMode =
-    if (scenario == "settings") GameMode.EASY else requested
 
 // The timer preview repeats the same level names as the difficulty chips.
 internal fun ComposeTestRule.selectLobbyMode(mode: GameMode) {
