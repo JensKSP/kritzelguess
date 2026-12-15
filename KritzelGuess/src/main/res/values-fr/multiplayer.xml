@@ -35,8 +35,7 @@
     <string name="mp_round_count">Manches : %1$d</string>
     <string name="mp_fewer_rounds">Moins de manches</string>
     <string name="mp_more_rounds">Plus de manches</string>
-    <string name="mp_time">Temps par dessin</string>
-    <string name="mp_default_time">Standard</string>
+    <string name="drawing_percent">%1$d %%</string>
     <string name="mp_join_request">%1$s veut rejoindre la partie</string>
     <string name="mp_let_in">Accepter</string>
     <string name="mp_decline">Refuser</string>

@@ -202,13 +202,15 @@ class ProfileSetupTest {
         val guest = compose.activity.getString(R.string.player_number, 2)
         compose.onNodeWithTag("player_name_1").performScrollTo().assertTextContains(guest)
         compose.tapDialogButton(hasTestTag("confirm_players"))
+        compose.waitUntil(10_000) { viewModel().state.value.isRoundStartEnabled }
         compose.runOnIdle { assertEquals(listOf("Mia", guest), viewModel().state.value.players) }
         compose.runOnIdle { viewModel().home() }
-        // All you can draw is solo and starts at once.
+        // All you can draw asks only for the difficulty.
         compose.runOnIdle { viewModel().setFormat(GameFormat.ALL_YOU_CAN_DRAW) }
         compose.waitUntil(10_000) { !viewModel().state.value.isLoading }
         compose.onNodeWithTag("play").performScrollTo().performClick()
         compose.onNodeWithTag("confirm_players").assertDoesNotExist()
+        compose.onNodeWithTag("confirm_difficulty").performClick()
         compose.waitUntil(10_000) { viewModel().state.value.route == AppRoute.Game }
         compose.runOnIdle { assertEquals(listOf("Mia"), viewModel().state.value.players) }
     }

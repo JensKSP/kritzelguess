@@ -8,12 +8,14 @@ package de.koehlerspeyer.games.kritzelguess
 import android.app.KeyguardManager
 import android.os.SystemClock
 import android.view.WindowManager
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import de.koehlerspeyer.games.kritzelguess.drawing.DrawingReplayEventType
@@ -150,14 +152,18 @@ class LocalNetworkMultiplayerTest {
             val format = if (config.isSurvival) R.string.all_you_can_draw else R.string.points_challenge
             compose.onNodeWithTag("multiplayer_settings_edit").performScrollTo().performClick()
             clickText(compose.activity.getString(format))
-            clickText(compose.activity.getString(R.string.mode_easy))
-            clickText(compose.activity.getString(R.string.seconds_short, ROUND_SECONDS))
+            compose.selectLobbyMode(GameMode.EASY)
+            compose.onNodeWithTag("round_duration").performScrollTo().performSemanticsAction(
+                SemanticsActions.SetProgress,
+            ) {
+                it(ROUND_PERCENT.toFloat())
+            }
             compose.onNodeWithTag("multiplayer_settings_done").performScrollTo().performClick()
         }
         await("settings synchronization", LOBBY_TIMEOUT_MS) {
             val settings = model().state.value.settings
             settings.mode == GameMode.EASY &&
-                settings.durationMs == ROUND_MS &&
+                settings.timePercent == ROUND_PERCENT &&
                 settings.format == if (config.isSurvival) GameFormat.ALL_YOU_CAN_DRAW else GameFormat.POINTS_CHALLENGE
         }
         assertEquals(POINTS_ROUNDS, model().state.value.settings.rounds)
@@ -371,7 +377,7 @@ class LocalNetworkMultiplayerTest {
         const val FIRST_ROUND = 1
         const val BOTH_DRAW_ROUND = 2
         const val POINTS_ROUNDS = 3
-        const val ROUND_SECONDS = 30
+        const val ROUND_PERCENT = 50
         const val ROUND_MS = 30_000L
         const val ACTIVITY_TIMEOUT_MS = 30_000L
         const val LOBBY_TIMEOUT_MS = 60_000L

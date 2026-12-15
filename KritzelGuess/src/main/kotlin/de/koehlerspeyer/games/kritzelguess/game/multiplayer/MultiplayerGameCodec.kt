@@ -19,7 +19,7 @@ import java.io.IOException
 @Suppress("TooManyFunctions") // One versioned wire schema keeps paired readers and writers together.
 internal object MultiplayerGameCodec {
     private const val STATE_FRAME = 3
-    private const val VERSION = 3
+    internal const val VERSION = 4
     private const val MAX_BYTES = 30 * 1024
     private const val MAX_STRING_BYTES = 512
 
@@ -96,8 +96,8 @@ internal object MultiplayerGameCodec {
                     )
                 }
             require(players.map { it.id }.distinct().size == players.size)
-            val round = if (readBoolean()) round() else null
-            val history = List(count(3)) { round() }
+            val round = if (readBoolean()) round(settings) else null
+            val history = List(count(3)) { round(settings) }
             val ids = players.map { it.id }.toSet()
             require((history + listOfNotNull(round)).all { ids.containsAll(it.participantIds) })
             MultiplayerMatchState(
@@ -121,7 +121,7 @@ internal object MultiplayerGameCodec {
         writeByte(value.format.ordinal)
         writeByte(value.mode.ordinal)
         writeByte(value.rounds)
-        writeLong(value.durationMs)
+        writeByte(value.timePercent)
     }
 
     private fun DataInputStream.settings() =
@@ -129,7 +129,7 @@ internal object MultiplayerGameCodec {
             format = enumValue<GameFormat>(),
             mode = enumValue<GameMode>(),
             rounds = readUnsignedByte(),
-            durationMs = readLong(),
+            timePercent = readUnsignedByte(),
         )
 
     private fun DataOutputStream.result(value: MultiplayerRoundResult) {
@@ -161,11 +161,11 @@ internal object MultiplayerGameCodec {
         value.results.forEach { result(it) }
     }
 
-    private fun DataInputStream.round(): MultiplayerRound {
+    private fun DataInputStream.round(settings: MultiplayerSettings): MultiplayerRound {
         val number = readInt().also { require(it > 0) }
         val target = string()
         val difficulty = enumValue<DrawingDifficulty>()
-        val duration = readLong().also { require(it in 30_000L..120_000L) }
+        val duration = readLong().also { require(it == settings.durationFor(difficulty)) }
         val start = readLong().also { require(it >= -1 && it <= Long.MAX_VALUE - 122_250L) }
         val isFinalized = readBoolean()
         val participants =

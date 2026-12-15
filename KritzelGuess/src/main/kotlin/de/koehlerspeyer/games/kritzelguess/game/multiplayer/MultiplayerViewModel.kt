@@ -10,6 +10,7 @@ import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import de.koehlerspeyer.games.kritzelguess.R
+import de.koehlerspeyer.games.kritzelguess.data.PlayPreferences
 import de.koehlerspeyer.games.kritzelguess.data.TargetRepository
 import de.koehlerspeyer.games.kritzelguess.drawing.DrawingReplay
 import de.koehlerspeyer.games.kritzelguess.drawing.ReplayMemoryBudget
@@ -50,6 +51,7 @@ internal class MultiplayerViewModel(
     internal val replayDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : ViewModel() {
     private val appContext = context.applicationContext
+    private val preferences = PlayPreferences(appContext)
     val session = NearbyMultiplayerSession.get(appContext)
     val lobby = session.state
     internal val mutableState = MutableStateFlow(MultiplayerUiState())
@@ -99,6 +101,7 @@ internal class MultiplayerViewModel(
     fun open() {
         if (isOpened) return
         isOpened = true
+        if (state.value.match == null) mutableState.value = MultiplayerUiState(settings = preferences.lobbySettings())
         if (resultCache.hasAbandonedMatch && state.value.match == null) {
             val checkpoint = resultCache.load()
             mutableState.value =
@@ -122,6 +125,7 @@ internal class MultiplayerViewModel(
         engine = null
         session.close()
         game.leaveNetworkRound()
+        game.restorePlayDefaults(preferences.load())
         mutableState.value = MultiplayerUiState()
         resetRoundTracking()
         recovery.isActive = false
@@ -142,7 +146,15 @@ internal class MultiplayerViewModel(
 
     fun settings(value: MultiplayerSettings) {
         if (!(lobby.value.isHost || lobby.value.isJoinAllowed) || state.value.match != null) return
-        mutableState.value = state.value.copy(settings = value, ready = emptySet())
+        val selected =
+            if (state.value.settings.format == value.format) {
+                value
+            } else {
+                value.copy(mode = preferences.load().modes.getValue(value.format))
+            }
+        if (selected == state.value.settings) return
+        preferences.saveLobby(selected)
+        mutableState.value = state.value.copy(settings = selected, ready = emptySet())
         broadcastLobby()
     }
 

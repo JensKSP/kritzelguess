@@ -39,6 +39,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -123,8 +124,11 @@ private fun CollectionLine(label: String, count: Int, total: Int, tag: String) {
 internal fun DrawingCollectionDialog(
     stats: PlayerStats,
     onDismiss: () -> Unit,
+    onPractice: (String) -> Unit,
     ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) {
+    // A dialog has its own saved state registry. Keep the grid with the profile while practice replaces the dialog.
+    val content = rememberSaveableStateHolder()
     DoodleDialog(
         title = stringResource(R.string.drawings_title),
         onDismiss = onDismiss,
@@ -135,12 +139,16 @@ internal fun DrawingCollectionDialog(
                 isScrollable = false,
             ),
     ) {
-        CollectionGrid(stats, ioDispatcher)
+        content.SaveableStateProvider("collection") { CollectionGrid(stats, ioDispatcher, onPractice) }
     }
 }
 
 @Composable
-private fun ColumnScope.CollectionGrid(stats: PlayerStats, ioDispatcher: CoroutineDispatcher) {
+private fun ColumnScope.CollectionGrid(
+    stats: PlayerStats,
+    ioDispatcher: CoroutineDispatcher,
+    onPractice: (String) -> Unit,
+) {
     val names = rememberDoodleNames()
     val focus = LocalFocusManager.current
     var filter by rememberCollectionFilter()
@@ -175,9 +183,9 @@ private fun ColumnScope.CollectionGrid(stats: PlayerStats, ioDispatcher: Corouti
         val recognized = stats.drawings[id]?.recognized ?: 0
         CollectionPictureDialog(
             id = id,
-            name = names.displayName(id),
             pictures = pictures,
             recognized = recognized,
+            onPractice = { onPractice(id) },
         ) {
             selected = null
         }
@@ -255,15 +263,7 @@ private fun DrawingTile(
 ) {
     val drawn = tally?.takeIf { it.drawn > 0 }
     Surface(
-        modifier =
-            Modifier.testTag("drawing_$id")
-                .then(
-                    if (drawn != null) {
-                        Modifier.clickable(onClick = onOpen)
-                    } else {
-                        Modifier.semantics(mergeDescendants = true) {}
-                    },
-                ),
+        modifier = Modifier.testTag("drawing_$id").clickable(onClick = onOpen),
         shape = MaterialTheme.shapes.medium,
         color = if (drawn != null) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.surfaceContainer,
         border = inkBorder(1.dp),
@@ -274,7 +274,7 @@ private fun DrawingTile(
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             if (drawn == null) {
-                UnknownDrawing(id, pictures)
+                UnknownDrawing(id = id, name = names.displayName(id), pictures = pictures)
             } else {
                 DrawnDrawing(id = id, tally = drawn, name = names.displayName(id), pictures = pictures)
             }
@@ -283,13 +283,13 @@ private fun DrawingTile(
 }
 
 @Composable
-private fun UnknownDrawing(id: String, pictures: DrawingCollectionRepository) {
+private fun UnknownDrawing(id: String, name: String, pictures: DrawingCollectionRepository) {
     Box(Modifier.fillMaxWidth().aspectRatio(1f), contentAlignment = Alignment.Center) {
         CollectionThumbnail(id = id, pictures = pictures, recognized = 0, modifier = Modifier.alpha(HINT_ALPHA))
-        // The label below already says the drawing is unknown.
+        // Announce the practice target in place of the question mark. The tile label supplies its status.
         Text(
             text = "?",
-            modifier = Modifier.clearAndSetSemantics {},
+            modifier = Modifier.clearAndSetSemantics { contentDescription = name },
             fontSize = UNKNOWN_SIZE,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

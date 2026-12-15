@@ -222,5 +222,5 @@ internal object LocalGameCheckpointCodec {
     private fun DataInputStream.count(max: Int) = readInt().also { require(it in 0..max) }
 
     private fun DataInputStream.duration() =
-        readLong().also { require(it in MIN_ROUND_DURATION_MS..MAX_ROUND_DURATION_MS) }
+        readLong().also { require(it in MIN_DRAWING_TIME_MS..MAX_ROUND_DURATION_MS) }
 }

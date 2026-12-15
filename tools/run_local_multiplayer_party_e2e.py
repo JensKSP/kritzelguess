@@ -215,6 +215,8 @@ def main():
         raise SystemExit("Not enough physical devices for the admitted player count")
     if args.case == "settings" and args.players != 2:
         raise SystemExit("The settings endpoint case requires exactly two admitted players")
+    if args.case == "settings" and args.mode != "easy":
+        raise SystemExit("The 120-second settings case requires --mode easy")
     if args.case == "capacity" and len(args.devices) != 5:
         raise SystemExit("The fifth-player capacity case requires five physical devices")
     if args.case in ("active-loss", "spectator") and args.players < 3:
@@ -234,7 +236,7 @@ def main():
     cases = [args.case]
     if args.case == "all":
         cases = ["normal-points", "host-loss"]
-        if args.players == 2:
+        if args.players == 2 and args.mode == "easy":
             cases.append("settings")
         if args.players >= 3:
             cases.append("active-loss")

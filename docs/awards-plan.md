@@ -45,7 +45,7 @@ Kept per play mode × format × round difficulty:
 
 Success rate and average time are derived. Recognition is checked only at fixed
 moments (first after 3 / 4 / 5 s on Easy / Medium / Difficult, then every 3 s), and the
-round limit can be 30–120 s, so time statistics are shown per difficulty.
+round limit can be 7.5–120 s, so time statistics are shown per difficulty.
 
 ## 4. Game statistics
 

@@ -12,6 +12,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import de.koehlerspeyer.games.kritzelguess.data.DrawingCollectionRepository
 import de.koehlerspeyer.games.kritzelguess.data.LocalGameSessionRepository
+import de.koehlerspeyer.games.kritzelguess.data.PlayPreferences
 import de.koehlerspeyer.games.kritzelguess.data.PlayerStatsRepository
 import de.koehlerspeyer.games.kritzelguess.game.GameConfig
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
@@ -29,7 +30,7 @@ internal class AppContainer(context: Context, val config: GameConfig = GameConfi
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T =
                 GameViewModel(
-                        config = config,
+                        config = config.copy(initialDefaults = PlayPreferences(context).load()),
                         clock = MonotonicClock { SystemClock.elapsedRealtime() },
                         createEngine = engine::create,
                         sessionStore = LocalGameSessionRepository(context.applicationContext),

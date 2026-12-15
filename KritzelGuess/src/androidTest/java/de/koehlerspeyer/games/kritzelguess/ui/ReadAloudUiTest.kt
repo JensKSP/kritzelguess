@@ -36,7 +36,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
-// The settings column of the wide options panel at its narrowest, an 840 dp window.
+// Stress the stacked voice controls even below the usual panel width.
 private val NARROW_COLUMN = 144.dp
 
 class ReadAloudUiTest {
@@ -167,9 +167,9 @@ class ReadAloudUiTest {
 
     private fun preferences(isOn: Boolean, onChange: (Boolean) -> Unit) =
         HomePreferences(
-            onDuration = {},
+            onTimePercent = {},
             onFormat = {},
-            onMode = {},
+            timePercent = 100,
             isMusicEnabled = true,
             onMusicEnabled = {},
             autoAdvanceSeconds = 0,

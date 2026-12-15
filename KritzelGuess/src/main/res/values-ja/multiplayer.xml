@@ -35,8 +35,7 @@
     <string name="mp_round_count">ラウンド数：%1$d</string>
     <string name="mp_fewer_rounds">ラウンドを減らす</string>
     <string name="mp_more_rounds">ラウンドを増やす</string>
-    <string name="mp_time">1枚の制限時間</string>
-    <string name="mp_default_time">標準</string>
+    <string name="drawing_percent">%1$d%%</string>
     <string name="mp_join_request">%1$sが参加したがっています</string>
     <string name="mp_let_in">参加OK</string>
     <string name="mp_decline">断る</string>

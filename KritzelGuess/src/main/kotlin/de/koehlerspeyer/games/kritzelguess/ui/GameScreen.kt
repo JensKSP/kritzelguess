@@ -113,13 +113,13 @@ private fun recognizedExtras(
     )
 
 @Composable
-private fun RoundHistory(state: GameState, onClose: () -> Unit) {
+internal fun RoundHistory(state: GameState, onClose: () -> Unit) {
     val names = rememberDoodleNames()
     GuessHistoryDialog(
         history = state.guessHistory,
         isDemo = state.isDemo,
         onClose = onClose,
         displayName = names::displayName,
-        state = state,
+        state = state.takeUnless { it.isPractice },
     )
 }

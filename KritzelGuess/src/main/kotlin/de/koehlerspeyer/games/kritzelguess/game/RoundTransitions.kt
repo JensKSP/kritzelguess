@@ -61,7 +61,7 @@ internal object RoundTransitions {
         state.guessHistory.any { LabelComparator.equivalent(first = it.label, second = label) }
 
     fun updateBudget(state: GameState, now: Long): GameState {
-        if (!state.isDrawingEnabled || state.phase != GamePhase.Drawing) return state
+        if (state.isPractice || !state.isDrawingEnabled || state.phase != GamePhase.Drawing) return state
         val elapsed = elapsed(state, now)
         val timeLeft = (state.roundDurationMs - elapsed).coerceAtLeast(0)
         val updated =
@@ -75,6 +75,15 @@ internal object RoundTransitions {
 
     fun finish(state: GameState, outcome: RoundOutcome, now: Long): GameState {
         val elapsed = elapsed(state, now)
+        // Practice ends with feedback only. It never produces a scored turn or advances a match.
+        if (state.isPractice) {
+            return state.copy(
+                phase = if (outcome == RoundOutcome.RECOGNIZED) GamePhase.Recognized else GamePhase.TurnFailed,
+                startedAtMillis = null,
+                pendingGuesses = emptyList(),
+                pendingToken = null,
+            )
+        }
         val result =
             RoundResult(
                 target = state.target,

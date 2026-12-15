@@ -35,8 +35,7 @@
     <string name="mp_round_count">轮数：%1$d</string>
     <string name="mp_fewer_rounds">减少轮数</string>
     <string name="mp_more_rounds">增加轮数</string>
-    <string name="mp_time">每幅画限时</string>
-    <string name="mp_default_time">标准</string>
+    <string name="drawing_percent">%1$d%%</string>
     <string name="mp_join_request">%1$s 想加入</string>
     <string name="mp_let_in">同意</string>
     <string name="mp_decline">拒绝</string>

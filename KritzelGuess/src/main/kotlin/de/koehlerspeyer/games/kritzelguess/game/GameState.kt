@@ -108,6 +108,7 @@ internal data class GameState(
     val error: String? = null,
     val isDemoAllowed: Boolean = false,
     val isNetworkGame: Boolean = false,
+    val isPractice: Boolean = false,
 ) {
 
     val isAllYouCanDraw
@@ -146,8 +147,19 @@ internal data class GameState(
     val isRoundStartEnabled
         get() = route == AppRoute.Game && phase == GamePhase.WaitingToDraw && !isPaused && !isLoading && error == null
 
+    val isLocalCollectionWin
+        get() =
+            route == AppRoute.Game &&
+                phase == GamePhase.Recognized &&
+                !isNetworkGame &&
+                !isDemo &&
+                currentPlayerIndex == 0
+
+    val isCanvasOpen
+        get() = route == AppRoute.Game || isPractice
+
     val isDrawingEnabled
-        get() = route == AppRoute.Game && !isPaused && !isLoading && error == null && phase == GamePhase.Drawing
+        get() = isCanvasOpen && !isPaused && !isLoading && error == null && phase == GamePhase.Drawing
 
     val token
         get() =

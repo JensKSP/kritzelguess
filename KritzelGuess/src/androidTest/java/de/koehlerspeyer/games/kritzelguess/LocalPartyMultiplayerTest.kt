@@ -8,6 +8,8 @@ package de.koehlerspeyer.games.kritzelguess
 import android.app.KeyguardManager
 import android.os.SystemClock
 import android.view.WindowManager
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -15,6 +17,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import de.koehlerspeyer.games.kritzelguess.game.GameFormat
@@ -189,27 +192,24 @@ class LocalPartyMultiplayerTest {
     }
 
     private fun configureAndStart() {
+        val mode = config.mode
         val expected = if (config.isSurvival) GameFormat.ALL_YOU_CAN_DRAW else GameFormat.POINTS_CHALLENGE
         if (config.isHost) {
             val label =
                 if (expected == GameFormat.ALL_YOU_CAN_DRAW) R.string.all_you_can_draw else R.string.points_challenge
             compose.onNodeWithTag("multiplayer_settings_edit").performScrollTo().performClick()
             clickText(compose.activity.getString(label))
-            val modeLabel =
-                when (config.mode) {
-                    GameMode.EASY -> R.string.mode_easy
-                    GameMode.MEDIUM -> R.string.mode_medium
-                    GameMode.DIFFICULT -> R.string.mode_difficult
-                    GameMode.RANDOM -> R.string.mode_random
-                    GameMode.INCREASING -> R.string.mode_increasing
-                }
-            clickText(compose.activity.getString(modeLabel))
-            clickText(compose.activity.getString(R.string.seconds_short, ROUND_SECONDS))
+            compose.selectLobbyMode(mode)
+            compose.onNodeWithTag("round_duration").performScrollTo().performSemanticsAction(
+                SemanticsActions.SetProgress,
+            ) {
+                it(ROUND_PERCENT.toFloat())
+            }
             compose.onNodeWithTag("multiplayer_settings_done").performScrollTo().performClick()
         }
         scenario.await("shared settings") {
             val settings = model().state.value.settings
-            settings.format == expected && settings.mode == config.mode && settings.durationMs == ROUND_MS
+            settings.format == expected && settings.mode == mode && settings.timePercent == ROUND_PERCENT
         }
         if (config.scenario == "settings") configureSettingsEndpoints()
         if (config.isHost) {
@@ -225,7 +225,7 @@ class LocalPartyMultiplayerTest {
 
     private fun configureSettingsEndpoints() {
         // The host edits the game in the settings popup: the rounds stepper, then optionally the time.
-        fun hostSettings(roundCount: Int, seconds: Int? = null) {
+        fun hostSettings(roundCount: Int, percent: Int? = null) {
             if (!config.isHost) return
             compose.onNodeWithTag("multiplayer_settings_edit").performScrollTo().performClick()
             val current = model().state.value.settings.rounds
@@ -234,27 +234,33 @@ class LocalPartyMultiplayerTest {
                 compose.onNodeWithContentDescription(compose.activity.getString(step)).performScrollTo().performClick()
                 compose.waitForIdle()
             }
-            seconds?.let { clickText(compose.activity.getString(R.string.seconds_short, it)) }
+            if (percent != null) {
+                compose.onNodeWithTag("round_duration").performScrollTo().performSemanticsAction(
+                    SemanticsActions.SetProgress,
+                ) {
+                    it(percent.toFloat())
+                }
+            }
             compose.onNodeWithTag("multiplayer_settings_done").performScrollTo().performClick()
         }
-        fun shared(roundCount: Int, duration: Long, stage: String) {
-            scenario.await("shared settings $roundCount rounds / $duration ms") {
+        fun shared(roundCount: Int, percent: Int, stage: String) {
+            scenario.await("shared settings $roundCount rounds / $percent%") {
                 val settings = model().state.value.settings
-                settings.rounds == roundCount && settings.durationMs == duration
+                settings.mode == GameMode.EASY && settings.rounds == roundCount && settings.timePercent == percent
             }
             journal.publish(
                 stage,
-                JSONObject().put("configuredRounds", roundCount).put("configuredDurationMs", duration),
+                JSONObject().put("configuredRounds", roundCount).put("configuredTimePercent", percent),
             )
             journal.screenshot(stage)
             scenario.barrier(stage = stage)
         }
+        hostSettings(1, percent = 25)
+        shared(roundCount = 1, percent = 25, stage = "settings_minimum")
+        hostSettings(MultiplayerLimits.MAX_ROUNDS, percent = 200)
+        shared(roundCount = MultiplayerLimits.MAX_ROUNDS, percent = 200, stage = "settings_maximum")
         hostSettings(1)
-        shared(1, ROUND_MS, "settings_minimum")
-        hostSettings(MultiplayerLimits.MAX_ROUNDS, seconds = 120)
-        shared(MultiplayerLimits.MAX_ROUNDS, 120_000L, "settings_maximum")
-        hostSettings(1)
-        shared(1, 120_000L, "settings_final")
+        shared(roundCount = 1, percent = 200, stage = "settings_final")
     }
 
     private fun model(): MultiplayerViewModel = checkNotNull(controller)
@@ -284,9 +290,13 @@ class LocalPartyMultiplayerTest {
     }
 
     private companion object {
-        const val ROUND_SECONDS = 30
-        const val ROUND_MS = 30_000L
+        const val ROUND_PERCENT = 50
         const val ACTIVITY_WAIT_MS = 30_000L
         const val CAPACITY_WAIT_MS = 15_000L
     }
+}
+
+// The timer preview repeats the same level names as the difficulty chips.
+internal fun ComposeTestRule.selectLobbyMode(mode: GameMode) {
+    onNodeWithTag("mode_${mode.name.lowercase()}").performScrollTo().performClick()
 }

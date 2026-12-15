@@ -86,7 +86,7 @@ class SoloDurationBoundaryTest {
         instrumentation.runOnMainSync {
             game.setFormat(GameFormat.POINTS_CHALLENGE)
             game.setGameMode(GameMode.EASY)
-            game.setRoundDuration(MAX_DURATION_MS)
+            game.setTimePercent(200)
             game.playAgain(listOf("Duration bound"))
         }
         await("single-player start enabled") { game.state.value.isRoundStartEnabled }
@@ -117,7 +117,7 @@ class SoloDurationBoundaryTest {
         assertTrue(game.state.value.roundTimeLeftMs > 0)
         assertTrue(game.state.value.roundResults.isEmpty())
         assertBlank(captureInk("at_35_seconds"))
-        Log.i(LOG_TAG, "Still drawing beyond the 30-second minimum; activeMs=${game.state.value.elapsedMilliseconds}")
+        Log.i(LOG_TAG, "Still drawing after 30 seconds; activeMs=${game.state.value.elapsedMilliseconds}")
         val remainingWait = startedAt + MAX_DURATION_MS + READY_MS - SystemClock.elapsedRealtime()
         await("120-second timeout", remainingWait) { game.state.value.phase == GamePhase.TurnFailed }
         val elapsedWall = SystemClock.elapsedRealtime() - startedAt

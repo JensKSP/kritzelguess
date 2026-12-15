@@ -38,8 +38,11 @@ is rejected explicitly rather than silently substituted.
 
 Supported cases:
 
-- `settings`: exactly two verified devices. In the settings popup the host taps the
-  rounds stepper from 1 to 12 and back to 1, and the timer from 30 to 120 seconds. Both devices
+- `settings` requires exactly two admitted players and `--mode easy` for the
+  120-second timeout. The runner rejects other modes before contacting any
+  devices. The `all` suite includes this case only with two players on Easy.
+  In the settings popup the host taps the
+  rounds stepper from 1 to 12 and back to 1, and drawing time from 25% to 200%. Both devices
   acknowledge each endpoint before the next change. One blank Points round then
   stays active beyond 35 seconds, times out at 120 seconds of actual active time,
   produces exactly one timeout result per player and ends after the configured

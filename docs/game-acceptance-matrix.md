@@ -21,8 +21,8 @@ not selected, failed, or blocked. A fresh report starts with no inferred passes.
 Solo Points completes three rounds: a real recognition, Skip, and a real timeout.
 Solo Survival recognizes two distinct prompts and then times out. Both verify
 undo/clear, committed guess history, result input locking, summary, seeded
-leaderboard qualification, and Play Again. Solo checks the 30/120-second settings
-endpoints; this does not prove a full 120-second wall-clock timeout.
+leaderboard qualification, and Play Again. Solo checks the 25% and 200% settings, then
+plays at 100%. The 120-second timeout has a separate test.
 
 The party runner completes the selected Points or Survival game on every admitted
 device and checks the shared result before returning to the lobby. Its source

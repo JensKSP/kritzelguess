@@ -35,8 +35,7 @@
     <string name="mp_round_count">Runden: %1$d</string>
     <string name="mp_fewer_rounds">Weniger Runden</string>
     <string name="mp_more_rounds">Mehr Runden</string>
-    <string name="mp_time">Zeit pro Bild</string>
-    <string name="mp_default_time">Standard</string>
+    <string name="drawing_percent">%1$d %%</string>
     <string name="mp_join_request">%1$s möchte mitspielen</string>
     <string name="mp_let_in">Reinlassen</string>
     <string name="mp_decline">Ablehnen</string>

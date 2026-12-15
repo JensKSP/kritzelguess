@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.GameFormat
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerSettings
+import de.koehlerspeyer.games.kritzelguess.game.multiplayer.durationFor
 
 /** The chosen game as one short card; the host also gets a Change button that opens the editor. */
 @Composable
@@ -48,7 +49,7 @@ internal fun RulesSummary(settings: MultiplayerSettings, onEdit: (() -> Unit)? =
             stringResource(R.string.mp_round_count, settings.rounds).takeIf {
                 settings.format == GameFormat.POINTS_CHALLENGE
             },
-            timerLabel(shownDuration(settings)),
+            timerLabel(settings),
         )
     StickerCard(Modifier.fillMaxWidth().testTag("multiplayer_rules")) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -91,10 +92,17 @@ private fun RulesSummaryContent(settings: MultiplayerSettings) {
         if (settings.format == GameFormat.POINTS_CHALLENGE) {
             StatusPill(Icons.Rounded.Repeat, settings.rounds.toString())
         }
-        StatusPill(Icons.Rounded.Timer, timerLabel(shownDuration(settings)))
+        StatusPill(Icons.Rounded.Timer, timerLabel(settings))
     }
 }
 
-// "Standard" only where the time really varies; fixed difficulties show their own default time.
-private fun shownDuration(settings: MultiplayerSettings): Long =
-    settings.durationMs.takeIf { it > 0 } ?: settings.mode.fixedModel?.defaultRoundDurationMs ?: 0L
+@Composable
+private fun timerLabel(settings: MultiplayerSettings): String {
+    val fixed = settings.mode.fixedModel
+    return if (fixed == null) {
+        stringResource(R.string.drawing_percent, settings.timePercent)
+    } else {
+        val seconds = settings.durationFor(fixed) / MILLIS_PER_SECOND.toDouble()
+        stringResource(R.string.drawing_seconds, secondsFormat().format(seconds))
+    }
+}

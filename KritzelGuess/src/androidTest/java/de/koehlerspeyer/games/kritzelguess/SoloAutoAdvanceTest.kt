@@ -50,6 +50,7 @@ class SoloAutoAdvanceTest {
                 )
                 hasOriginalDelay = preferences.contains(DELAY_KEY)
                 originalDelay = preferences.getInt(DELAY_KEY, 0)
+                preferences.edit(commit = true) { remove(DELAY_KEY) }
             }
 
             override fun after() {
@@ -86,11 +87,25 @@ class SoloAutoAdvanceTest {
 
     @Test
     fun threeSecondsUsesRealClock() {
-        configureDelay(THREE_SECONDS)
+        // With no saved choice, the very first recognition should start the three-second countdown.
+        assertFalse(preferences.contains(DELAY_KEY))
         startGame()
         val recognizedAt = recognizeCurrentObject()
         awaitLabel(context.getString(R.string.auto_advance_countdown, THREE_SECONDS))
         assertAutomaticAdvance(recognizedAtMs = recognizedAt, seconds = THREE_SECONDS, nextRound = 2)
+    }
+
+    @Test
+    fun savedOffStaysManual() {
+        configureDelay(0)
+        activity.scenario.recreate()
+        showGameWithQuickPrompts()
+        startGame()
+        val recognizedAt = recognizeCurrentObject()
+        waitPastDelay(recognizedAt, THREE_SECONDS)
+        assertEquals(GamePhase.Recognized, game.state.value.phase)
+        assertEquals(1, game.state.value.currentRound)
+        awaitLabel(context.getString(R.string.next_round))
     }
 
     @Test
@@ -133,8 +148,10 @@ class SoloAutoAdvanceTest {
 
     private fun configureDelay(seconds: Int) {
         clickLabel(context.getString(R.string.options))
-        clickLabel(context.getString(R.string.seconds_short, seconds))
-        assertEquals(seconds, preferences.getInt(DELAY_KEY, 0))
+        clickLabel(
+            if (seconds == 0) context.getString(R.string.off) else context.getString(R.string.seconds_short, seconds),
+        )
+        assertEquals(seconds, preferences.getInt(DELAY_KEY, -1))
         clickLabel(context.getString(R.string.close))
     }
 

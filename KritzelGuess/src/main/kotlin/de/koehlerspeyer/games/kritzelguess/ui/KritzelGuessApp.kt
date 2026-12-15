@@ -8,9 +8,7 @@ package de.koehlerspeyer.games.kritzelguess.ui
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material3.MaterialTheme
@@ -24,12 +22,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.rememberNavController
 import de.koehlerspeyer.games.kritzelguess.BuildConfig
@@ -51,7 +45,6 @@ internal fun KritzelGuessApp(gameViewModel: GameViewModel) {
 private fun AppContent(gameViewModel: GameViewModel) {
     val state by gameViewModel.state.collectAsStateWithLifecycle()
     val profile = rememberProfileState()
-    val fallbackName = stringResource(R.string.player_number, 1)
     val preferences = rememberHomePreferences(gameViewModel).copy(profile = profile.profile)
     val localPlay = rememberLocalPlay()
     val scores = rememberGameScores(state)
@@ -74,13 +67,9 @@ private fun AppContent(gameViewModel: GameViewModel) {
     if (!isShowMultiplayer && !isProfileSetup) GameNavigationEffect(state.route, nav, gameViewModel::openPage)
     var isConfirm by rememberSaveable { mutableStateOf(false) }
     PauseMenuEffect(gameViewModel, isConfirm)
-    KeepScreenOnEffect(!isShowMultiplayer && state.route == AppRoute.Game && !state.isResumeHeld)
-    // Measured here rather than with BoxWithConstraints: subcomposing the NavHost would let the
-    // route effect above run before the navigation graph exists.
-    var rootSize by remember { mutableStateOf(IntSize.Zero) }
-    val isWideDialogs = useWideDialogs(rootSize)
+    KeepScreenOnEffect(!isShowMultiplayer && state.isCanvasOpen && !state.isResumeHeld)
     CompositionLocalProvider(LocalWrongGuessSound provides audio.onWrongGuess, LocalPromptVoice provides promptVoice) {
-        Surface(Modifier.fillMaxSize().onSizeChanged { rootSize = it }, color = MaterialTheme.colorScheme.background) {
+        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             if (isShowMultiplayer) {
                 MultiplayerContent(gameViewModel, audio.onConnectionDefeat, multiplayerEntry.leave)
             } else if (isProfileSetup) {
@@ -93,7 +82,7 @@ private fun AppContent(gameViewModel: GameViewModel) {
                     preferences = preferences,
                     actions =
                         AppActions(
-                            onPlay = { localPlay.start(gameViewModel, profile, fallbackName) },
+                            onPlay = { localPlay.start(gameViewModel, profile) },
                             onHighScores = { isShowHighScores = true },
                             onExit = { isConfirm = true },
                             onTogether = multiplayerEntry.request,
@@ -104,13 +93,16 @@ private fun AppContent(gameViewModel: GameViewModel) {
         }
     }
     // Register after NavHost so Back always follows the session's explicit policy.
-    BackHandler(!isShowMultiplayer && state.route != AppRoute.Home) {
-        if (state.route == AppRoute.Game) isConfirm = true else gameViewModel.home()
-    }
+    if (!isShowMultiplayer) GameBackHandler(state, gameViewModel) { isConfirm = true }
     PauseDialogs(state = state, viewModel = gameViewModel, isMenuOpen = isConfirm) { isConfirm = it }
     if (state.error != null && !isShowMultiplayer) ModelErrorDialog(state, gameViewModel)
-    LocalPlayDialogs(localPlay, profile, gameViewModel)
-    HighScoresOverlay(scores = scores, state = state, isShown = isShowHighScores, isWide = isWideDialogs) {
+    LocalPlayDialogs(
+        localPlay = localPlay,
+        profile = profile,
+        gameViewModel = gameViewModel,
+        timePercent = preferences.timePercent,
+    )
+    HighScoresOverlay(scores = scores, state = state, isShown = isShowHighScores) {
         isShowHighScores = false
     }
     BadgeCeremonyHost(
@@ -130,7 +122,7 @@ private fun AppContent(gameViewModel: GameViewModel) {
 
 // The dialogs over the results count from the moment they are asked for, before their windows take the focus.
 private fun isResultsCovered(isHighScores: Boolean, isConfirm: Boolean, localPlay: LocalPlay): Boolean =
-    isHighScores || isConfirm || localPlay.isGuestSetup
+    isHighScores || isConfirm || localPlay.isSettingUp
 
 @Composable
 private fun MultiplayerContent(
@@ -148,15 +140,13 @@ private fun HighScoresOverlay(
     scores: GameScores,
     state: GameState,
     isShown: Boolean,
-    isWide: Boolean,
     onDismiss: () -> Unit,
 ) {
     if (isShown) {
         HighScoresDialog(
             entries = scores.current,
             legacyEntries = scores.legacy,
-            twoColumns = isWide,
-            explanation = leaderboardExplanation(state),
+            streakMode = state.gameMode.takeIf { state.isAllYouCanDraw },
         ) {
             onDismiss()
         }
@@ -217,10 +207,12 @@ internal fun DemoNotice(isDemo: Boolean, centered: Boolean = false) {
 }
 
 @Composable
-private fun useWideDialogs(rootSize: IntSize): Boolean {
-    return with(LocalDensity.current) {
-        val width = rootSize.width.toDp()
-        val height = rootSize.height.toDp()
-        width >= 900.dp && height >= 560.dp && width > height
+private fun GameBackHandler(state: GameState, gameViewModel: GameViewModel, onExit: () -> Unit) {
+    BackHandler(state.route != AppRoute.Home) {
+        when {
+            state.isPractice -> gameViewModel.practice(null)
+            state.route == AppRoute.Game -> onExit()
+            else -> gameViewModel.home()
+        }
     }
 }

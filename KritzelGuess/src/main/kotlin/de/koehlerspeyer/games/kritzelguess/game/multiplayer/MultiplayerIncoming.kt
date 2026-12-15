@@ -8,6 +8,7 @@ package de.koehlerspeyer.games.kritzelguess.game.multiplayer
 import android.os.SystemClock
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.multiplayer.LobbyRole
+import de.koehlerspeyer.games.kritzelguess.multiplayer.MultiplayerLobbyState
 
 /** Sender validation precedes every mutation of authoritative game or readiness state. */
 internal suspend fun MultiplayerViewModel.receivePacket(sender: String, bytes: ByteArray) {
@@ -53,8 +54,35 @@ internal fun MultiplayerViewModel.receiveReplay(sender: String, packet: Multipla
     )
 }
 
+// Nearby assigns a fresh selfId on every open, even when rejoining the same host.
+internal fun MultiplayerLobbyState.stillReceivingFrom(source: MultiplayerLobbyState): Boolean =
+    role == LobbyRole.GUEST &&
+        selfId == source.selfId &&
+        hostId == source.hostId &&
+        players.any { it.id == hostId && it.isConnected }
+
 private suspend fun MultiplayerViewModel.receiveLobby(packet: MultiplayerPacket) {
-    val configuration = MultiplayerAppWire.decodeLobby(packet.payload) ?: return
+    val source = lobby.value
+    val configuration = MultiplayerAppWire.decodeLobby(packet.payload)
+    // The fingerprint precedes the versioned settings, so even an older host can show the update notice.
+    val remote = configuration?.fingerprint ?: MultiplayerAppWire.lobbyFingerprint(packet.payload) ?: return
+    val local = fingerprint.await()
+    if (!lobby.value.stillReceivingFrom(source)) return
+    if (configuration == null) {
+        if (remote != local) {
+            hostFingerprint = remote
+            mutableState.value = state.value.copy(notice = R.string.mp_incompatible)
+        }
+    } else {
+        applyLobbySettings(packet, configuration, isCompatible = remote == local)
+    }
+}
+
+private fun MultiplayerViewModel.applyLobbySettings(
+    packet: MultiplayerPacket,
+    configuration: MultiplayerLobbyConfiguration,
+    isCompatible: Boolean,
+) {
     val current = state.value.match
     val currentStart = current?.round?.startsAtMs ?: 0
     val isSameAttempt = current == null || packet.matches(current) && packet.value == currentStart
@@ -63,7 +91,6 @@ private suspend fun MultiplayerViewModel.receiveLobby(packet: MultiplayerPacket)
     val isReadyMembers = memberIds.containsAll(configuration.ready)
     if (isSameAttempt && isSameSettings && isReadyMembers) {
         hostFingerprint = configuration.fingerprint
-        val isCompatible = configuration.fingerprint == fingerprint.await()
         mutableState.value =
             state.value.copy(
                 settings = configuration.settings,

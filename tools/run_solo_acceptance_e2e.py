@@ -66,7 +66,7 @@ def run_case(args, device, game_format, mode):
         "device": device, "passed": False, "failure": None,
         "scope": "Real app UI, local ONNX, drawing document and unmodified wall clock; QA data only.",
         "covered": ["complete_game", "real_recognition", "undo_clear", "guess_history", "result_lock",
-                    "real_timeout", "summary", "leaderboard_qualification", "play_again", "timer_30_120_settings",
+                    "real_timeout", "summary", "leaderboard_qualification", "play_again", "timer_25_200_percent",
                     "english_home_help_options_screenshots"],
         "notCovered": ["writing_detection", "every_possible_target", "120_second_wall_clock_timeout",
                        "process_death", "multiplayer", "auto_advance_enabled"],

@@ -35,8 +35,7 @@
     <string name="mp_round_count">Rundor: %1$d</string>
     <string name="mp_fewer_rounds">Färre rundor</string>
     <string name="mp_more_rounds">Fler rundor</string>
-    <string name="mp_time">Tid per teckning</string>
-    <string name="mp_default_time">Standard</string>
+    <string name="drawing_percent">%1$d %%</string>
     <string name="mp_join_request">%1$s vill vara med</string>
     <string name="mp_let_in">Släpp in</string>
     <string name="mp_decline">Avböj</string>

@@ -35,8 +35,7 @@
     <string name="mp_round_count">Rounds: %1$d</string>
     <string name="mp_fewer_rounds">Fewer rounds</string>
     <string name="mp_more_rounds">More rounds</string>
-    <string name="mp_time">Time per drawing</string>
-    <string name="mp_default_time">Standard</string>
+    <string name="drawing_percent">%1$d%%</string>
     <string name="mp_join_request">%1$s wants to join</string>
     <string name="mp_let_in">Let in</string>
     <string name="mp_decline">Decline</string>

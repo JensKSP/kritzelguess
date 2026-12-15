@@ -7,7 +7,6 @@ package de.koehlerspeyer.games.kritzelguess.ui
 
 import de.koehlerspeyer.games.kritzelguess.data.PlayerProfile
 import de.koehlerspeyer.games.kritzelguess.game.GameFormat
-import de.koehlerspeyer.games.kritzelguess.game.GameMode
 import de.koehlerspeyer.games.kritzelguess.game.PlayerStats
 import de.koehlerspeyer.games.kritzelguess.multiplayer.PlayerSymbol
 
@@ -21,9 +20,9 @@ internal data class HomeActions(
 )
 
 internal data class HomePreferences(
-    val onDuration: (Long) -> Unit,
+    val timePercent: Int,
+    val onTimePercent: (Int) -> Unit,
     val onFormat: (GameFormat) -> Unit,
-    val onMode: (GameMode) -> Unit,
     val isMusicEnabled: Boolean,
     val onMusicEnabled: (Boolean) -> Unit,
     val autoAdvanceSeconds: Int,

@@ -6,9 +6,8 @@
 package de.koehlerspeyer.games.kritzelguess.ui
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,33 +18,25 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import de.koehlerspeyer.games.kritzelguess.R
-import de.koehlerspeyer.games.kritzelguess.game.GameMode
-import de.koehlerspeyer.games.kritzelguess.game.GameState
 import de.koehlerspeyer.games.kritzelguess.ui.theme.LocalDoodlePalette
-import kotlin.math.round
-
-private const val DURATION_STEP_SECONDS = 15
-private const val DURATION_STEP_MS = 15_000L
 
 /** The Options button; it shares a row with the music switch, so it is as tall. */
 @Composable
@@ -92,7 +83,7 @@ internal fun OptionsDialog(onClose: () -> Unit, isCrowded: Boolean = false, cont
 internal fun OptionsPanel(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
-    content: @Composable () -> Unit,
+    content: @Composable (Boolean) -> Unit,
 ) {
     FillingScrollColumn(modifier, contentPadding = PaddingValues(vertical = 28.dp)) {
         val shape = RoundedCornerShape(26.dp)
@@ -116,88 +107,39 @@ internal fun OptionsPanel(
                         Icon(Icons.Rounded.Close, stringResource(R.string.close))
                     }
                 }
-                Box(Modifier.padding(end = 12.dp)) { content() }
+                BoxWithConstraints(Modifier.padding(end = 12.dp)) {
+                    // Leave room for three durations and the segmented buttons in the timing column.
+                    content(maxWidth >= 448.dp * LocalDensity.current.fontScale.coerceAtLeast(1f))
+                }
             }
         }
     }
 }
 
+private const val TIMING_COLUMN_WEIGHT = 0.55f
+
 @Composable
-internal fun OptionsContent(state: GameState, twoColumns: Boolean, preferences: HomePreferences) {
+internal fun OptionsContent(twoColumns: Boolean, preferences: HomePreferences) {
     if (twoColumns) {
         Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                ModeSettings(state, preferences, isNarrow = true)
+            Column(Modifier.weight(1f - TIMING_COLUMN_WEIGHT), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                LanguageAndVoiceSettings(preferences, isStacked = true)
             }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                TimingSettings(state, preferences)
+            Column(Modifier.weight(TIMING_COLUMN_WEIGHT), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                TimingSettings(preferences)
             }
         }
     } else {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            ModeSettings(state, preferences)
-            TimingSettings(state, preferences)
+            LanguageAndVoiceSettings(preferences)
+            TimingSettings(preferences)
         }
     }
 }
 
 @Composable
-private fun ModeSettings(state: GameState, preferences: HomePreferences, isNarrow: Boolean = false) {
-    LanguageAndVoiceSettings(preferences, isStacked = isNarrow)
-    if (!state.isAllYouCanDraw) DifficultySelector(state, preferences.onMode)
-}
-
-@Composable
-internal fun DifficultySelector(state: GameState, onMode: (GameMode) -> Unit) {
-    Text(stringResource(R.string.game_mode_setting), style = MaterialTheme.typography.titleSmall)
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        GameMode.entries
-            .filter { !state.isAllYouCanDraw || it.fixedModel != null }
-            .forEach { mode ->
-                FilterChip(
-                    selected = state.gameMode == mode,
-                    onClick = { onMode(mode) },
-                    label = { Text(modeName(mode)) },
-                    enabled = !state.isLoading,
-                    modifier = Modifier.testTag("mode_${mode.name.lowercase()}"),
-                )
-            }
-    }
-    Text(
-        modeDescription(state.gameMode),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-}
-
-@Composable
-private fun TimingSettings(state: GameState, preferences: HomePreferences) {
-    Text(
-        stringResource(R.string.round_duration_setting, (state.roundDurationMs / MILLIS_PER_SECOND).toInt()),
-        modifier = Modifier.padding(top = 8.dp),
-        style = MaterialTheme.typography.titleSmall,
-    )
-    val seconds = state.roundDurationMs / MILLIS_PER_SECOND.toFloat()
-    val sliderState = rememberSliderState(value = seconds, steps = 5, trackRange = 30f..120f)
-    SideEffect { sliderState.value = seconds }
-    Slider(
-        state = sliderState,
-        onValueChange = { preferences.onDuration(round(it / DURATION_STEP_SECONDS).toLong() * DURATION_STEP_MS) },
-        modifier = Modifier.testTag("round_duration"),
-    )
-    Text(
-        listOfNotNull(
-                if (state.isAllYouCanDraw) {
-                    null
-                } else {
-                    stringResource(R.string.starting_points_setting, state.roundMaximumScore)
-                },
-                stringResource(R.string.first_guess_setting, (state.firstGuessDelayMs / MILLIS_PER_SECOND).toInt()),
-                stringResource(R.string.guess_interval_setting, (state.guessIntervalMs / MILLIS_PER_SECOND).toInt()),
-            )
-            .joinToString(" · "),
-        style = MaterialTheme.typography.bodySmall,
-    )
+private fun TimingSettings(preferences: HomePreferences) {
+    DrawingTimeControl(preferences.timePercent, preferences.onTimePercent)
     AutoAdvanceSettings(preferences)
 }
 
@@ -208,42 +150,24 @@ private fun AutoAdvanceSettings(preferences: HomePreferences) {
         modifier = Modifier.padding(top = 8.dp),
         style = MaterialTheme.typography.titleSmall,
     )
+    val measurer = rememberTextMeasurer()
+    val style = MaterialTheme.typography.labelLarge
+    val insets = with(LocalDensity.current) { 36.dp.toPx() }
     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
         AUTO_ADVANCE_DELAYS.forEachIndexed { index, seconds ->
+            val label =
+                if (seconds == 0) stringResource(R.string.off) else stringResource(R.string.seconds_short, seconds)
+            // Reserve room for the check mark even before the player selects this option.
+            val width = measurer.measure(label, style, maxLines = 1).size.width + insets
             SegmentedButton(
                 selected = preferences.autoAdvanceSeconds == seconds,
                 onClick = { preferences.onAutoAdvance(seconds) },
                 shape = SegmentedButtonDefaults.itemShape(index = index, count = AUTO_ADVANCE_DELAYS.size),
-                modifier = Modifier.testTag("auto_advance_$seconds"),
+                contentPadding = PaddingValues(horizontal = 6.dp),
+                modifier = Modifier.weight(width).testTag("auto_advance_$seconds"),
             ) {
-                Text(
-                    if (seconds == 0) stringResource(R.string.off) else stringResource(R.string.seconds_short, seconds),
-                )
+                Text(label, style = style)
             }
         }
     }
 }
-
-@Composable
-private fun modeName(mode: GameMode) =
-    stringResource(
-        when (mode) {
-            GameMode.EASY -> R.string.mode_easy
-            GameMode.MEDIUM -> R.string.mode_medium
-            GameMode.DIFFICULT -> R.string.mode_difficult
-            GameMode.INCREASING -> R.string.mode_increasing
-            GameMode.RANDOM -> R.string.mode_random
-        },
-    )
-
-@Composable
-private fun modeDescription(mode: GameMode) =
-    stringResource(
-        when (mode) {
-            GameMode.EASY -> R.string.mode_easy_description
-            GameMode.MEDIUM -> R.string.mode_medium_description
-            GameMode.DIFFICULT -> R.string.mode_difficult_description
-            GameMode.INCREASING -> R.string.mode_increasing_description
-            GameMode.RANDOM -> R.string.mode_random_description
-        },
-    )

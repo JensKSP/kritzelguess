@@ -28,6 +28,7 @@ import de.koehlerspeyer.games.kritzelguess.data.HighScoreTable
 import de.koehlerspeyer.games.kritzelguess.game.GamePhase
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
 import de.koehlerspeyer.games.kritzelguess.game.RoundOutcome
+import de.koehlerspeyer.games.kritzelguess.game.drawingTimeMs
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -105,31 +106,24 @@ class LocalSoloAcceptanceTest {
 
     private fun configureOptions() {
         text(R.string.options, scroll = true)
-        val modeTag = "mode_${config.mode.name.lowercase()}"
-        awaitEnabled(modeTag)
-        click(modeTag, scroll = true)
-        await("selected model ready") {
-            !model().state.value.isLoading && model().state.value.gameMode == config.mode
-        }
-        if (config.isSurvival) {
-            compose.onNodeWithTag("mode_random").assertDoesNotExist()
-            compose.onNodeWithTag("mode_increasing").assertDoesNotExist()
-        }
-        duration(MAX_DURATION_SECONDS)
-        assertEquals(MAX_DURATION_MS, model().state.value.roundDurationMs)
-        journal.screenshot("settings_120s")
-        duration(MIN_DURATION_SECONDS)
-        assertEquals(MIN_DURATION_MS, model().state.value.roundDurationMs)
+        compose.onNodeWithTag("mode_easy").assertDoesNotExist()
+        val level = model().state.value.selectedModel
+        duration(200f)
+        assertEquals(level.drawingTimeMs(200), model().state.value.roundDurationMs)
+        journal.screenshot("settings_200_percent")
+        duration(25f)
+        assertEquals(level.drawingTimeMs(25), model().state.value.roundDurationMs)
         click("auto_advance_0", scroll = true)
-        journal.screenshot("settings_30s")
+        journal.screenshot("settings_25_percent")
+        duration(100f)
         val close = compose.onAllNodesWithTag("close_options").fetchSemanticsNodes()
         if (close.isNotEmpty()) click("close_options") else text(R.string.options, scroll = true)
         journal.publish("options_boundaries")
     }
 
-    private fun duration(seconds: Float) {
+    private fun duration(percent: Float) {
         compose.onNodeWithTag("round_duration").performScrollTo().performSemanticsAction(SemanticsActions.SetProgress) {
-            it(seconds)
+            it(percent)
         }
         compose.waitForIdle()
     }
@@ -139,15 +133,18 @@ class LocalSoloAcceptanceTest {
         compose.editProfile(config.playerName)
         awaitEnabled("play")
         click("play", scroll = true)
-        // All you can draw is solo and starts at once; Points challenge asks who else plays.
-        if (!config.isSurvival) {
-            await("player setup dialog") {
-                compose.onAllNodesWithTag("confirm_players").fetchSemanticsNodes().isNotEmpty()
-            }
+        val modeTag = "mode_${config.mode.name.lowercase()}"
+        awaitEnabled(modeTag)
+        if (config.isSurvival) {
+            compose.onNodeWithTag("mode_random").assertDoesNotExist()
+            compose.onNodeWithTag("mode_increasing").assertDoesNotExist()
+        } else {
             click("player_count_1", scroll = true)
-            click("confirm_players")
         }
+        click(modeTag, scroll = true)
+        click(if (config.isSurvival) "confirm_difficulty" else "confirm_players")
         await("ready to start") { model().state.value.isRoundStartEnabled }
+        assertEquals(config.mode, model().state.value.gameMode)
         assertEquals(1, model().state.value.players.size)
         scoresBefore = scoreRepository().load()
         journal.screenshot("start")
@@ -226,7 +223,7 @@ class LocalSoloAcceptanceTest {
 
     private fun timeoutRound() {
         val limit = model().state.value.roundDurationMs
-        assertTrue(limit in MIN_DURATION_MS..MAX_DURATION_MS)
+        assertEquals(model().state.value.selectedModel.defaultRoundDurationMs, limit)
         val beganAt = SystemClock.elapsedRealtime()
         await("real wall-clock timeout", limit + LOAD_TIMEOUT_MS) {
             model().state.value.phase == GamePhase.TurnFailed
@@ -251,7 +248,7 @@ class LocalSoloAcceptanceTest {
         journal.publish("summary")
         checkHighScore()
         text(R.string.play_again, scroll = true)
-        if (!config.isSurvival) click("confirm_players")
+        click(if (config.isSurvival) "confirm_difficulty" else "confirm_players")
         await("play again ready") { model().state.value.isRoundStartEnabled }
         assertTrue(model().state.value.roundResults.isEmpty())
         assertEquals(1, model().state.value.currentRound)
@@ -322,9 +319,5 @@ class LocalSoloAcceptanceTest {
     private companion object {
         const val LOAD_TIMEOUT_MS = 15_000L
         const val POLL_MS = 100L
-        const val MIN_DURATION_SECONDS = 30f
-        const val MAX_DURATION_SECONDS = 120f
-        const val MIN_DURATION_MS = 30_000L
-        const val MAX_DURATION_MS = 120_000L
     }
 }

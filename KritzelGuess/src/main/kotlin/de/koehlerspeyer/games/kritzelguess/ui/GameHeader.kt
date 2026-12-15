@@ -69,6 +69,15 @@ private val PROMPT_MIN_SIZE = 20.sp
  */
 @Composable
 internal fun GameHeader(state: GameState, onExit: () -> Unit, promptMaxLines: Int) {
+    if (state.isPractice) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            IconButton(onClick = onExit, modifier = Modifier.testTag("practice_back")) {
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back))
+            }
+            DrawingPrompt(state, promptMaxLines)
+        }
+        return
+    }
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             IconButton(onClick = onExit, modifier = Modifier.size(48.dp)) {
@@ -171,10 +180,10 @@ private fun DrawingPrompt(state: GameState, promptMaxLines: Int) {
         Column(Modifier.weight(1f)) {
             Text(
                 stringResource(
-                    if (state.phase == GamePhase.WaitingToDraw) {
-                        R.string.prompt_hidden_label
-                    } else {
-                        R.string.draw_label
+                    when {
+                        state.isPractice -> R.string.practice_title
+                        state.phase == GamePhase.WaitingToDraw -> R.string.prompt_hidden_label
+                        else -> R.string.draw_label
                     },
                 ),
                 style = MaterialTheme.typography.labelSmall,
@@ -198,7 +207,7 @@ private fun DrawingPrompt(state: GameState, promptMaxLines: Int) {
         if (isWordShown && voice.isAvailable) {
             SpeakerButton(isSpeaking = voice.isSpeaking, onClick = { voice.repeat(word) })
         }
-        RoundClock(state)
+        if (!state.isPractice) RoundClock(state)
     }
 }
 

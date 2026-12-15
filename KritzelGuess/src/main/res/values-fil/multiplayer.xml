@@ -35,8 +35,7 @@
     <string name="mp_round_count">Mga round: %1$d</string>
     <string name="mp_fewer_rounds">Bawasan ang round</string>
     <string name="mp_more_rounds">Dagdagan ang round</string>
-    <string name="mp_time">Oras bawat drowing</string>
-    <string name="mp_default_time">Standard</string>
+    <string name="drawing_percent">%1$d%%</string>
     <string name="mp_join_request">Gustong sumali ni %1$s</string>
     <string name="mp_let_in">Papasukin</string>
     <string name="mp_decline">Tanggihan</string>

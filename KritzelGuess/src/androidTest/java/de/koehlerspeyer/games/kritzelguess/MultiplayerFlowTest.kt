@@ -29,7 +29,6 @@ import de.koehlerspeyer.games.kritzelguess.data.HighScoreRepository
 import de.koehlerspeyer.games.kritzelguess.data.PlayerProfile
 import de.koehlerspeyer.games.kritzelguess.data.PlayerRepository
 import de.koehlerspeyer.games.kritzelguess.game.AppRoute
-import de.koehlerspeyer.games.kritzelguess.game.GameMode
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
 import de.koehlerspeyer.games.kritzelguess.game.PlayerSetup
 import de.koehlerspeyer.games.kritzelguess.multiplayer.PlayerSymbol
@@ -39,9 +38,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.RuleChain
 
 class MultiplayerFlowTest {
-    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+    private val compose = createAndroidComposeRule<MainActivity>()
+    @get:Rule val rules: RuleChain = RuleChain.outerRule(DefaultPlaySettingsRule()).around(compose)
 
     private fun viewModel() = ViewModelProvider(compose.activity)[GameViewModel::class.java]
 
@@ -86,12 +87,16 @@ class MultiplayerFlowTest {
                 assertEquals(durations[round], viewModel().state.value.roundDurationMs)
                 assertEquals(classes[round], viewModel().catalog?.run { ids.size })
             }
-            compose.onNodeWithText("Skip").performClick()
-            compose.onNodeWithText(if (round == 2) "View Summary" else "Next Round").performClick()
+            compose.onNodeWithText(compose.activity.getString(R.string.skip)).performClick()
+            val next = if (round == 2) R.string.view_summary else R.string.next_round
+            compose.onNodeWithText(compose.activity.getString(next)).performClick()
         }
-        compose.onNodeWithText("Play Again").assertExists()
+        compose.onNodeWithText(compose.activity.getString(R.string.play_again)).assertExists()
         compose.runOnIdle {
-            assertEquals("Player 1", HighScoreRepository(compose.activity).load().single().name)
+            assertEquals(
+                compose.activity.getString(R.string.player_number, 1),
+                HighScoreRepository(compose.activity).load().single().name,
+            )
         }
     }
 
@@ -99,11 +104,11 @@ class MultiplayerFlowTest {
     fun fourPlayersAndReplay() {
         compose.runOnIdle {
             PlayerRepository(compose.activity).saveProfile(PlayerProfile("Ada", PlayerSymbol.HAT))
-            viewModel().setGameMode(GameMode.EASY)
         }
         compose.activityRule.scenario.recreate()
         compose.waitUntil(10_000) { !viewModel().state.value.isLoading }
         compose.onNodeWithTag("play").performScrollTo().performClick()
+        compose.onNodeWithTag("mode_easy").performScrollTo().performClick()
         compose.onNodeWithTag("player_count_4").performClick()
         val names = listOf("Ada", "Ben", "Cleo", "Dan")
         val guests = names.drop(1)
@@ -123,16 +128,21 @@ class MultiplayerFlowTest {
         repeat(12) { turn ->
             awaitRoundStart(turn)
             val name = names[turn % 4]
-            compose.onNodeWithTag("player_handoff").assertTextEquals("Pass the device to $name")
-            compose.onNodeWithTag("target").assertContentDescriptionEquals("Hidden until Start")
+            compose
+                .onNodeWithTag("player_handoff")
+                .assertTextEquals(compose.activity.getString(R.string.pass_to_player, name))
+            compose
+                .onNodeWithTag("target")
+                .assertContentDescriptionEquals(compose.activity.getString(R.string.prompt_hidden))
             compose.runOnIdle {
                 assertEquals(turn / 4 + 1, viewModel().state.value.currentRound)
                 assertEquals(0L, viewModel().state.value.elapsedMilliseconds)
                 assertTrue(viewModel().document.isEmpty)
             }
             compose.onNodeWithTag("start_round").performClick()
-            compose.onNodeWithText("Skip").performClick()
-            compose.onNodeWithText(if (turn == 11) "View Summary" else "Next Player").performClick()
+            compose.onNodeWithText(compose.activity.getString(R.string.skip)).performClick()
+            val next = if (turn == 11) R.string.view_summary else R.string.next_player
+            compose.onNodeWithText(compose.activity.getString(next)).performClick()
         }
         names.indices.forEach { index ->
             compose.onNodeWithTag("player_score_$index").performScrollTo().assertExists()
@@ -141,13 +151,15 @@ class MultiplayerFlowTest {
             assertEquals(12, viewModel().state.value.roundResults.size)
             assertEquals(names, HighScoreRepository(compose.activity).load().map { it.name })
         }
-        compose.onNodeWithText("Play Again").performScrollTo().performClick()
+        compose.onNodeWithText(compose.activity.getString(R.string.play_again)).performScrollTo().performClick()
+        compose.onNodeWithTag("mode_easy").assertIsSelected()
         compose.onNodeWithTag("player_count_4").assertIsSelected()
         guests.forEachIndexed { index, name ->
             compose.onNodeWithTag("player_name_${index + 1}").performScrollTo().assertTextContains(name)
         }
         compose.onNodeWithTag("player_count_1").performScrollTo().performClick()
         compose.onNodeWithTag("confirm_players").performClick()
+        compose.waitUntil(10_000) { viewModel().state.value.isRoundStartEnabled }
         compose.runOnIdle { assertEquals(listOf("Ada"), viewModel().state.value.players) }
         assertEquals(guests, PlayerRepository(compose.activity).load().guests)
     }
@@ -188,6 +200,7 @@ class MultiplayerFlowTest {
         firstGuest.performTextInput("Cleo")
         firstGuest.performTextInput("!")
         compose.onNodeWithTag("confirm_players").performClick()
+        compose.waitUntil(10_000) { viewModel().state.value.isRoundStartEnabled }
         compose.runOnIdle {
             val playerOne = compose.activity.getString(R.string.player_number, 1)
             assertEquals(listOf(playerOne, "Cleo!", "Ben"), viewModel().state.value.players)
@@ -203,7 +216,7 @@ class MultiplayerFlowTest {
         compose.onNodeWithTag("confirm_players").assertIsNotEnabled()
         compose.onNodeWithTag("player_name_1").performTextReplacement("abcdefghijklmnopqrst")
         compose.onNodeWithTag("player_name_1").assertTextContains("abcdefghijklmnop")
-        compose.onNodeWithText("Cancel").performClick()
+        compose.onNodeWithText(compose.activity.getString(R.string.cancel_player_setup)).performClick()
         compose.runOnIdle {
             assertEquals(AppRoute.Home, viewModel().state.value.route)
             assertEquals(PlayerSetup(), PlayerRepository(compose.activity).load())

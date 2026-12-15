@@ -28,6 +28,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import de.koehlerspeyer.games.kritzelguess.data.HighScoreEntry
 import de.koehlerspeyer.games.kritzelguess.data.HighScoreRepository
+import de.koehlerspeyer.games.kritzelguess.data.PlayPreferences
 import de.koehlerspeyer.games.kritzelguess.game.AppRoute
 import de.koehlerspeyer.games.kritzelguess.game.GameState
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
@@ -40,17 +41,27 @@ internal fun rememberHomePreferences(gameViewModel: GameViewModel): HomePreferen
     val context = LocalContext.current
     val musicPreferences = remember { context.getSharedPreferences("audio", 0) }
     val experiencePreferences = remember { context.getSharedPreferences("experience", 0) }
+    val playPreferences = remember(context) { PlayPreferences(context) }
+    val timePercent by gameViewModel.timePercent.collectAsStateWithLifecycle()
     var isMusicEnabled by remember { mutableStateOf(musicPreferences.getBoolean("music_enabled", true)) }
     var isReadAloudEnabled by remember { mutableStateOf(musicPreferences.getBoolean("read_aloud", true)) }
     var autoAdvanceSeconds by remember {
         mutableIntStateOf(
-            experiencePreferences.getInt("auto_advance_seconds", 0).takeIf { it in AUTO_ADVANCE_DELAYS } ?: 0,
+            experiencePreferences.getInt("auto_advance_seconds", DEFAULT_AUTO_ADVANCE_SECONDS).takeIf {
+                it in AUTO_ADVANCE_DELAYS
+            } ?: DEFAULT_AUTO_ADVANCE_SECONDS,
         )
     }
     return HomePreferences(
-        onDuration = gameViewModel::setRoundDuration,
-        onFormat = gameViewModel::setFormat,
-        onMode = gameViewModel::setGameMode,
+        timePercent = timePercent,
+        onTimePercent = { percent ->
+            gameViewModel.setTimePercent(percent)
+            playPreferences.timePercent = percent
+        },
+        onFormat = { format ->
+            gameViewModel.setFormat(format)
+            playPreferences.format = format
+        },
         isMusicEnabled = isMusicEnabled,
         onMusicEnabled = { enabled ->
             isMusicEnabled = enabled

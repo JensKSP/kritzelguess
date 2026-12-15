@@ -39,6 +39,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -76,7 +77,10 @@ internal data class DialogParts(
     val isHeadingScrolling: Boolean = false,
 )
 
-private val DialogWidth = 420.dp
+internal val DpSize.isWideDialogWindow: Boolean
+    get() = width >= 840.dp && width > height
+
+internal val DialogWidth = 420.dp
 internal val ShortDialogHeight = 360.dp
 
 // The room between the icon, title, body and buttons.

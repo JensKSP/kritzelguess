@@ -53,8 +53,8 @@ class StreakHomeLayoutTest {
                         preferences =
                             HomePreferences(
                                 onFormat = { state = state.copy(format = it, gameMode = GameMode.EASY) },
-                                onMode = { state = state.copy(gameMode = it) },
-                                onDuration = {},
+                                timePercent = 100,
+                                onTimePercent = {},
                                 isMusicEnabled = true,
                                 onMusicEnabled = {},
                                 autoAdvanceSeconds = 0,
@@ -65,12 +65,11 @@ class StreakHomeLayoutTest {
             }
         }
         compose.onNodeWithText("All you can draw").performClick()
-        compose.onNodeWithTag("mode_difficult").performClick()
-        compose.onNodeWithText("Alle 500 Begriffe · 30 Sekunden").assertIsDisplayed()
+        compose.onNodeWithTag("mode_difficult").assertDoesNotExist()
         val axis = SemanticsProperties.VerticalScrollAxisRange
         val scroll = compose.onNode(SemanticsMatcher.keyIsDefined(axis)).fetchSemanticsNode().config[axis]
         compose.runOnIdle { assertEquals("Home menu scroll range", 0f, scroll.maxValue(), 0f) }
-        listOf("mode_easy", "mode_medium", "mode_difficult", "play", "high_scores", "music_toggle", "about").forEach {
+        listOf("play", "high_scores", "music_toggle", "about").forEach {
             compose.onNodeWithTag(it).assertIsDisplayed()
         }
         compose.onNodeWithText("Optionen").assertIsDisplayed()

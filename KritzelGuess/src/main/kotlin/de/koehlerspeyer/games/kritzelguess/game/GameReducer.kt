@@ -10,9 +10,12 @@ import de.koehlerspeyer.games.kritzelguess.game.RoundTransitions.attempt
 import de.koehlerspeyer.games.kritzelguess.game.RoundTransitions.elapsed
 import de.koehlerspeyer.games.kritzelguess.game.RoundTransitions.finish
 import de.koehlerspeyer.games.kritzelguess.game.RoundTransitions.updateBudget
+import de.koehlerspeyer.games.kritzelguess.ml.AnalysisRequest
+import de.koehlerspeyer.games.kritzelguess.ml.AnalysisResult
 import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
 import de.koehlerspeyer.games.kritzelguess.ml.ModelTiming
 import de.koehlerspeyer.games.kritzelguess.ml.Prediction
+import de.koehlerspeyer.games.kritzelguess.ml.WritingDetection
 
 /** Session and lifecycle transitions; round inference is handled by [RoundTransitions]. */
 /** Pure transitions. The caller serializes events and injects monotonic acceptance time. */
@@ -89,10 +92,10 @@ internal class GameReducer(private val config: GameConfig = GameConfig()) {
     }
 
     fun tick(state: GameState, now: Long): GameState =
-        if (state.phase == GamePhase.Drawing && !state.isPaused) {
-            attempt(updateBudget(state.copy(elapsedMilliseconds = elapsed(state, now)), now), now)
-        } else {
-            state
+        when {
+            state.phase != GamePhase.Drawing || state.isPaused -> state
+            state.isPractice -> attempt(state, now)
+            else -> attempt(updateBudget(state.copy(elapsedMilliseconds = elapsed(state, now)), now), now)
         }
 
     fun pause(state: GameState, now: Long): GameState {
@@ -218,4 +221,37 @@ internal class GameReducer(private val config: GameConfig = GameConfig()) {
             gameMode = state.gameMode,
             players = state.players,
         )
+}
+
+internal fun GameReducer.applyAnalysis(
+    state: GameState,
+    request: AnalysisRequest,
+    result: AnalysisResult,
+    now: Long,
+): GameState {
+    val updated =
+        analysis(
+            state = state,
+            token = request.token,
+            predictions = result.predictions,
+            writingDetected = result.writing == WritingDetection.Detected,
+            now = now,
+        )
+    if (updated == state) return state
+    return updated.copy(isWritingUnavailable = result.writing == WritingDetection.Unavailable)
+}
+
+// A practice attempt lives inside the profile. The clock only spaces guesses and never sets a deadline.
+internal fun GameReducer.practice(state: GameState, target: String?, now: Long): GameState {
+    val profile = endGame(state).copy(route = AppRoute.Profile, isLoading = state.isLoading)
+    if (target == null) return profile
+    return profile.copy(
+        isPractice = true,
+        target = target,
+        roundId = state.roundId + 1,
+        phase = GamePhase.Drawing,
+        startedAtMillis = now.takeUnless { state.isPaused },
+        nextGuessAtMs = 0,
+        remainingScore = 0,
+    )
 }

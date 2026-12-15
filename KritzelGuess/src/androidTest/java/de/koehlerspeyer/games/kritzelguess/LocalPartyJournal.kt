@@ -50,6 +50,7 @@ internal class LocalPartyConfig(args: Bundle) {
         require(role in memberRoles || isOverflow && scenario == "capacity")
         require(scenario in cases)
         require(scenario != "settings" || participantCount == MIN_PLAYERS)
+        require(scenario != "settings" || mode == GameMode.EASY) { "The 120-second settings case requires Easy" }
         require(runId.matches(Regex("[a-zA-Z0-9_-]{1,16}")))
         require(!isSurvival || mode.fixedModel != null)
         require(scenario !in setOf("active-loss", "spectator") || participantCount >= THREE_PLAYERS)
@@ -141,7 +142,7 @@ internal class LocalPartyJournal(
             .put("isPaused", match?.isPaused)
             .put("isLocalPaused", game.isPaused)
             .put("configuredRounds", ui.settings.rounds)
-            .put("configuredDurationMs", ui.settings.durationMs)
+            .put("configuredTimePercent", ui.settings.timePercent)
             .put("localElapsedMs", game.elapsedMilliseconds)
             .put("localPhase", game.phase.name)
             .put("guessAttempts", game.guessAttempts)

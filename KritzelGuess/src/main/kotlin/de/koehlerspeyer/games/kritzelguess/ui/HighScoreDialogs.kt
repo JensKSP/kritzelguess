@@ -9,10 +9,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material3.FilterChip
@@ -21,16 +18,23 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.data.HighScoreEntry
+import de.koehlerspeyer.games.kritzelguess.data.HighScoreRepository
+import de.koehlerspeyer.games.kritzelguess.game.GameFormat
+import de.koehlerspeyer.games.kritzelguess.game.GameMode
 import de.koehlerspeyer.games.kritzelguess.game.GameState
 
 @Composable
@@ -41,45 +45,62 @@ internal fun leaderboardExplanation(state: GameState): String =
         stringResource(R.string.high_score_explanation)
     }
 
-/** Shows the leaderboard; [twoColumns] splits it into ranks 1–5 and 6–10 so wide screens need no scrolling. */
+/** Wide windows show ranks 1–5 and 6–10 side by side. */
 @Composable
 internal fun HighScoresDialog(
     entries: List<HighScoreEntry>,
     legacyEntries: List<HighScoreEntry>,
-    twoColumns: Boolean,
-    explanation: String = stringResource(R.string.high_score_explanation),
+    streakMode: GameMode? = null,
     onClose: () -> Unit,
 ) {
     var isShowLegacy by rememberSaveable { mutableStateOf(false) }
-    val displayedExplanation = if (isShowLegacy) stringResource(R.string.legacy_score_explanation) else explanation
-    val displayedEntries = if (isShowLegacy) legacyEntries else entries
+    var selected by rememberSaveable(streakMode) { mutableStateOf(streakMode) }
+    val context = LocalContext.current
+    val displayedEntries =
+        when {
+            isShowLegacy -> legacyEntries
+            selected == streakMode -> entries
+            else -> remember(selected) { HighScoreRepository(context, selected?.fixedModel).load() }
+        }
+    val trophy: @Composable () -> Unit = { DialogIcon(Icons.Rounded.EmojiEvents) }
+    val window = LocalWindowInfo.current.containerDpSize
+    val isWide = window.isWideDialogWindow
+    val isShort = !isWide && window.height < 840.dp
     DoodleDialog(
         title = stringResource(R.string.high_scores),
         onDismiss = onClose,
-        modifier = Modifier.heightIn(max = 640.dp),
         parts =
             DialogParts(
-                icon = { DialogIcon(Icons.Rounded.EmojiEvents) },
+                icon = trophy.takeUnless { isShort },
                 buttons = { DialogCloseButton(stringResource(R.string.close), onClose) },
-                maxWidth = if (twoColumns) 800.dp else 420.dp,
+                maxWidth = if (isWide) 800.dp else DialogWidth,
             ),
     ) {
         if (legacyEntries.isNotEmpty()) {
             ScoreTableSelector(isShowLegacy) { isShowLegacy = it }
         }
-        Text(displayedExplanation, style = MaterialTheme.typography.bodySmall)
-        // The whole body scrolls as one, so the selector and explanation never squeeze the scores out of a short
-        // window.
-        if (twoColumns && displayedEntries.isNotEmpty()) {
-            WideHighScoreList(displayedEntries, Modifier.fillMaxWidth())
+        val mode = selected
+        if (mode != null) {
+            DifficultySelector(GameFormat.ALL_YOU_CAN_DRAW, mode) { selected = it }
         } else {
-            HighScoreList(
-                entries = displayedEntries,
-                compact = false,
-                modifier = Modifier.fillMaxWidth(),
-                isScrolling = false,
-            )
+            val text = if (isShowLegacy) R.string.legacy_score_explanation else R.string.high_score_explanation
+            Text(stringResource(text), style = MaterialTheme.typography.bodySmall)
         }
+        ScoreRows(displayedEntries, isWide, isShort)
+    }
+}
+
+@Composable
+private fun ScoreRows(displayedEntries: List<HighScoreEntry>, isWide: Boolean, isShort: Boolean) {
+    if (isWide && displayedEntries.isNotEmpty()) {
+        WideHighScoreList(displayedEntries, Modifier.fillMaxWidth())
+    } else {
+        HighScoreList(
+            entries = displayedEntries,
+            compact = false,
+            modifier = Modifier.fillMaxWidth(),
+            gap = if (isShort) 4.dp else 7.dp,
+        )
     }
 }
 
@@ -96,7 +117,6 @@ private fun WideHighScoreList(entries: List<HighScoreEntry>, modifier: Modifier)
                 compact = false,
                 firstRank = column * half + 1,
                 modifier = Modifier.weight(1f),
-                isScrolling = false,
             )
         }
     }
@@ -108,12 +128,11 @@ internal fun HighScoreList(
     compact: Boolean,
     modifier: Modifier = Modifier,
     firstRank: Int = 1,
-    isScrolling: Boolean = true,
+    gap: Dp = if (compact) 5.dp else 7.dp,
 ) {
     Column(
-        modifier.then(if (isScrolling) Modifier.verticalScroll(rememberScrollState()) else Modifier),
-        // Ten entries with details fit a phone dialog without scrolling; the scroll is a fallback.
-        verticalArrangement = Arrangement.spacedBy(if (compact) 5.dp else 7.dp),
+        modifier,
+        verticalArrangement = Arrangement.spacedBy(gap),
     ) {
         if (entries.isEmpty()) Text(stringResource(R.string.no_scores_yet))
         entries.forEachIndexed { index, entry ->

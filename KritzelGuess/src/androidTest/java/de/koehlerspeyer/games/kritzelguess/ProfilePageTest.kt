@@ -6,7 +6,6 @@
 package de.koehlerspeyer.games.kritzelguess
 
 import androidx.compose.ui.test.assert
-import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotSelected
@@ -161,7 +160,7 @@ class ProfilePageTest {
     private fun isDialogText() = hasAnyAncestor(isDialog())
 
     @Test
-    fun collectionShowsOnlyDrawings() {
+    fun collectionPreviewsEveryPrompt() {
         val names = DoodleNames(compose.activity)
         compose.onNodeWithTag("profile_button").performScrollTo().performClick()
         compose.openProfileTab("drawings")
@@ -182,8 +181,12 @@ class ProfilePageTest {
         compose.waitUntil(LOAD_TIMEOUT_MS) { exists("example_sun") }
         compose
             .onNodeWithTag("drawing_sun")
+            .assert(hasContentDescription(names.displayName("sun")))
             .assertTextContains(text(R.string.drawings_not_drawn))
-            .assertHasNoClickAction()
+            .performClick()
+        compose.waitUntil(LOAD_TIMEOUT_MS) { exists("preview_sample_picture") }
+        compose.onNodeWithTag("practice_start").assertExists()
+        compose.tapDialogButton(hasTestTag("preview_close"))
         // The filters scroll away on short screens. A new difficulty starts at the top.
         compose.onNodeWithTag("collection_tab_hard").performScrollTo().performClick()
         val firstHard = catalog(DrawingDifficulty.HARD).first()

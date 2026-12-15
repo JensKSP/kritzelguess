@@ -151,10 +151,10 @@ Only the host changes shared settings:
 | --- | --- | --- |
 | Round count | Configurable 1-12; default 3 | Continues until the match ends |
 | Difficulty | Existing fixed, increasing and random choices | One fixed difficulty |
-| Time budget | Existing default or shared custom value | Same |
+| Drawing time | Host percentage of each difficulty’s standard time | Same |
 | Recognition cadence | Shared difficulty profile | Shared difficulty profile |
 
-Proposed custom timer range follows the existing 30-120 seconds in 15-second steps.
+The host selects 25% to 200% in steps of 25 percentage points, with 100% as the default.
 Default difficulty budgets remain Easy 60 s, Medium 45 s and Difficult 30 s.
 For more than three Points Challenge rounds, increasing difficulty cycles through
 Easy, Medium and Difficult; random difficulty uses host-generated shuffled blocks

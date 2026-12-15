@@ -35,8 +35,7 @@
     <string name="mp_round_count">Ronde: %1$d</string>
     <string name="mp_fewer_rounds">Kurangi ronde</string>
     <string name="mp_more_rounds">Tambah ronde</string>
-    <string name="mp_time">Waktu per gambar</string>
-    <string name="mp_default_time">Standar</string>
+    <string name="drawing_percent">%1$d%%</string>
     <string name="mp_join_request">%1$s ingin bergabung</string>
     <string name="mp_let_in">Izinkan masuk</string>
     <string name="mp_decline">Tolak</string>
