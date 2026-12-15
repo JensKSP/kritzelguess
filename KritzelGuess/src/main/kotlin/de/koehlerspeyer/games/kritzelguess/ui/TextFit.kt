@@ -99,17 +99,18 @@ internal fun widestLine(texts: List<String>, style: TextStyle): Dp = lineWidths(
 
 /**
  * A heading that shrinks to one line to save height. It wraps instead of getting cut off or hard to read: with enlarged
- * system text, and in windows too narrow for one line at the smallest size.
+ * system text, and in windows too narrow for one line at the smallest size. There it shrinks only to keep words whole.
  */
 @Composable
 internal fun ShrinkingHeading(text: String, style: TextStyle, modifier: Modifier = Modifier) {
     val smallest = widestLine(listOf(text), style.copy(fontSize = HEADING_MIN_SIZE)) + ROUNDING
     BoxWithConstraints(modifier) {
         val isOneLine = LocalDensity.current.fontScale <= 1f && smallest <= maxWidth
+        val wrapping = wordFittingStyle(text = text, style = style, width = maxWidth, smallest = HEADING_MIN_SIZE)
         Text(
             text = text,
             modifier = Modifier.semantics { heading() },
-            style = style,
+            style = if (isOneLine) style else wrapping,
             maxLines = if (isOneLine) 1 else Int.MAX_VALUE,
             autoSize =
                 TextAutoSize.StepBased(minFontSize = HEADING_MIN_SIZE, maxFontSize = style.fontSize).takeIf {

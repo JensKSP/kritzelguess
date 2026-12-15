@@ -133,7 +133,10 @@ class PhoneFitLayoutTest {
             // Position and size ignore the scroll viewport, which can hide the whole card.
             val isBeside = edit.positionInRoot.y < name.positionInRoot.y + name.size.height
             val isSqueezed = isBeside && name.size.height > line * 1.5f
+            val broken =
+                layouts.mapNotNull { it.brokenWord(Locale.forLanguageTag(next.locale)) }.takeIf { next.hasRoomForWords }
             layouts.filter { it.isCut() }.map { "$next ${it.layoutInput.text} is cut off" } +
+                broken.orEmpty().map { "$next A heading breaks a word after $it" } +
                 listOfNotNull("$next The button squeezes the game name".takeIf { isSqueezed })
         }
         assertTrue(problems.joinToString(separator = "\n", prefix = "\n"), problems.isEmpty())
@@ -199,7 +202,11 @@ class PhoneFitLayoutTest {
 
 private val NAME_LINE_HEIGHT = 24.sp
 
-private data class HeadingCase(val locale: String, val width: Dp, val fontScale: Float)
+private data class HeadingCase(val locale: String, val width: Dp, val fontScale: Float) {
+    // Doubled text leaves no readable size at which a long word still fits a very narrow window.
+    val hasRoomForWords
+        get() = width >= S25_VIEWPORT.width || fontScale <= 1f
+}
 
 private data class FitCase(val locale: String, val screen: FitScreen) {
     override fun toString() = "${screen.name.lowercase()} [$locale]"

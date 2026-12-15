@@ -13,14 +13,15 @@ import java.text.BreakIterator
 import java.util.Locale
 
 /** Each text shown, up to the end of a line that breaks inside a word where [locale] allows no line break. */
-internal fun SemanticsNodeInteractionsProvider.brokenWords(locale: Locale): List<String> {
-    val breaks = BreakIterator.getLineInstance(locale)
-    return textLayouts().mapNotNull { layout ->
-        val text = layout.layoutInput.text.text
-        breaks.setText(text)
-        val end = (0 until layout.lineCount - 1).map { layout.getLineEnd(it) }.firstOrNull { !breaks.isBoundary(it) }
-        end?.let { text.substring(startIndex = 0, endIndex = it) }
-    }
+internal fun SemanticsNodeInteractionsProvider.brokenWords(locale: Locale): List<String> =
+    textLayouts().mapNotNull { it.brokenWord(locale) }
+
+/** This text up to the end of a line that breaks inside a word where [locale] allows no line break. */
+internal fun TextLayoutResult.brokenWord(locale: Locale): String? {
+    val text = layoutInput.text.text
+    val breaks = BreakIterator.getLineInstance(locale).apply { setText(text) }
+    val end = (0 until lineCount - 1).map { getLineEnd(it) }.firstOrNull { !breaks.isBoundary(it) }
+    return end?.let { text.substring(startIndex = 0, endIndex = it) }
 }
 
 /** The layout of each text shown whose own node matches [matcher]. */
