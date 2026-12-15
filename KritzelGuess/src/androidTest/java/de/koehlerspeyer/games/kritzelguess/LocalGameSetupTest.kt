@@ -112,6 +112,25 @@ class LocalGameSetupTest {
     }
 
     @Test
+    fun interruptedPlayKeepsChoice() {
+        compose.waitUntil(10_000) { !game().state.value.isLoading }
+        val streak = GameFormat.ALL_YOU_CAN_DRAW
+        compose.runOnIdle {
+            game().setFormat(streak)
+            game().setGameMode(GameMode.EASY)
+        }
+        compose.waitUntil(10_000) { !game().state.value.isLoading }
+        compose.runOnIdle {
+            PlayPreferences(compose.activity).saveMode(streak, GameMode.DIFFICULT)
+            game().playAgain(listOf("Ada"), GameMode.DIFFICULT)
+            game().home()
+            assertEquals(GameMode.EASY, game().state.value.gameMode)
+        }
+        tap("play")
+        compose.onNodeWithTag("mode_difficult").assertIsSelected()
+    }
+
+    @Test
     fun hostSettingsSeedNextGame() {
         val settings = MultiplayerSettings(mode = GameMode.RANDOM, timePercent = 150, rounds = 6)
         PlayPreferences(compose.activity).saveLobby(settings)

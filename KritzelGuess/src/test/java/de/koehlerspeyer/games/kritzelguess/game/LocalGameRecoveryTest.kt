@@ -210,6 +210,50 @@ class LocalGameRecoveryTest {
     }
 
     @Test
+    fun nearbyReplacesPendingWorker() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        Dispatchers.setMain(dispatcher)
+        val owner = ViewModelStore()
+        try {
+            @Suppress("MissingUseCall")
+            val game =
+                GameViewModel(
+                    config = GameConfig(),
+                    clock = MonotonicClock { testScheduler.currentTime },
+                    createEngine = { _, model ->
+                        RecoveryEngine(if (model == DrawingDifficulty.EASY) "cat" else "dog")
+                    },
+                    workerDispatcherFactory = { dispatcher },
+                )
+            owner.put("game", game)
+            runCurrent()
+            game.setResumed(true)
+            game.playAgain(listOf("Ada"), GameMode.DIFFICULT)
+            assertTrue(game.state.value.isLoading)
+            game.prepareNetworkRound(
+                LocalMultiplayerRound(
+                    targetId = "cat",
+                    difficulty = DrawingDifficulty.EASY,
+                    durationMs = 60_000,
+                    number = 1,
+                    totalRounds = 3,
+                    format = GameFormat.POINTS_CHALLENGE,
+                ),
+            )
+            advanceTimeBy(100)
+            runCurrent()
+            assertNull(game.state.value.error)
+            assertTrue(game.state.value.isNetworkGame)
+            assertEquals(listOf("cat"), game.catalog?.ids)
+            assertTrue(game.startNetworkRound(1_000))
+        } finally {
+            owner.clear()
+            runCurrent()
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test
     fun rejectsInvalidCheckpoints() {
         assertThrows(IllegalArgumentException::class.java) {
             DataInputStream(byteArrayOf(0, 0, 0, 99).inputStream()).use(LocalGameCheckpointCodec::read)

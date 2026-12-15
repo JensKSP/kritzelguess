@@ -33,6 +33,13 @@ internal class PlayPreferences(context: Context) {
             GameFormat.entries.find { it.name == preferences.getString(FORMAT, null) } ?: GameFormat.POINTS_CHALLENGE
         set(value) = preferences.edit { putString(FORMAT, value.name) }
 
+    fun savedMode(format: GameFormat): GameMode? {
+        val saved = preferences.getString("mode_$format", null)
+        return GameMode.entries.find {
+            it.name == saved && (format != GameFormat.ALL_YOU_CAN_DRAW || it.fixedModel != null)
+        }
+    }
+
     fun saveMode(format: GameFormat, mode: GameMode) {
         preferences.edit { putString("mode_$format", mode.name) }
     }
@@ -60,10 +67,7 @@ internal class PlayPreferences(context: Context) {
     fun load(): PlayDefaults {
         val modes =
             GameFormat.entries.associateWith { format ->
-                val saved = preferences.getString("mode_$format", null)
-                val isSolo = format == GameFormat.ALL_YOU_CAN_DRAW
-                GameMode.entries.find { it.name == saved && (!isSolo || it.fixedModel != null) }
-                    ?: if (isSolo) GameMode.EASY else GameMode.INCREASING
+                savedMode(format) ?: if (format == GameFormat.ALL_YOU_CAN_DRAW) GameMode.EASY else GameMode.INCREASING
             }
         return PlayDefaults(format, modes, timePercent)
     }

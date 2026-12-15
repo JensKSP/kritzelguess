@@ -77,6 +77,8 @@ internal class GameViewModel(
                     worker = { coordinator },
                     activate = ::activateModel,
                     resetPending = {
+                        // A pending local worker can differ from the last published difficulty.
+                        if (pendingStart != null) stopWorker()
                         pendingStart = null
                         isPendingAdvance = false
                         sampler.reset()

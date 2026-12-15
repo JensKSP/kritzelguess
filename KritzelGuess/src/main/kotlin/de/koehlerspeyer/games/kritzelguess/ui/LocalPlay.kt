@@ -33,8 +33,8 @@ internal data class LocalGameChoice(
     val isReady: Boolean,
 )
 
-internal fun GameState.localGameChoice(timePercent: Int) =
-    LocalGameChoice(format = format, mode = gameMode, timePercent = timePercent, isReady = !isLoading && error == null)
+internal fun GameState.localGameChoice(timePercent: Int, mode: GameMode = gameMode) =
+    LocalGameChoice(format = format, mode = mode, timePercent = timePercent, isReady = !isLoading && error == null)
 
 /** Both local formats ask for difficulty before starting, including on Play Again. */
 @Stable
@@ -73,17 +73,20 @@ internal fun LocalPlayDialogs(
     val context = LocalContext.current
     val repository = remember(context) { PlayerRepository(context) }
     val state by gameViewModel.state.collectAsStateWithLifecycle()
+    val preferences = remember(context) { PlayPreferences(context) }
+    // A previous game's checkpoint can predate the most recently confirmed replay.
+    val mode = remember(preferences, state.format) { preferences.savedMode(state.format) } ?: state.gameMode
     val saved = remember(repository) { if (state.isAllYouCanDraw) PlayerSetup() else repository.load() }
     val fallbackName = stringResource(R.string.player_number, 1)
     PlayerSetupDialog(
         initial = saved,
         playerOne = profile.profile,
-        game = state.localGameChoice(timePercent),
-        onConfirm = { setup, mode ->
+        game = state.localGameChoice(timePercent, mode),
+        onConfirm = { setup, selected ->
             if (!state.isAllYouCanDraw) repository.save(setup)
-            PlayPreferences(context).saveMode(state.format, mode)
+            preferences.saveMode(state.format, selected)
             localPlay.isSettingUp = false
-            gameViewModel.playAgain(setup.lineup(profile.currentName(fallbackName)), mode)
+            gameViewModel.playAgain(setup.lineup(profile.currentName(fallbackName)), selected)
         },
         onDismiss = { localPlay.isSettingUp = false },
     )
