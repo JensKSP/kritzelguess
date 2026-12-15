@@ -274,7 +274,7 @@ private fun DrawingTile(
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             if (drawn == null) {
-                UnknownDrawing(id, pictures)
+                UnknownDrawing(id = id, name = names.displayName(id), pictures = pictures)
             } else {
                 DrawnDrawing(id = id, tally = drawn, name = names.displayName(id), pictures = pictures)
             }
@@ -283,13 +283,13 @@ private fun DrawingTile(
 }
 
 @Composable
-private fun UnknownDrawing(id: String, pictures: DrawingCollectionRepository) {
+private fun UnknownDrawing(id: String, name: String, pictures: DrawingCollectionRepository) {
     Box(Modifier.fillMaxWidth().aspectRatio(1f), contentAlignment = Alignment.Center) {
         CollectionThumbnail(id = id, pictures = pictures, recognized = 0, modifier = Modifier.alpha(HINT_ALPHA))
-        // The label below already says the drawing is unknown.
+        // Announce the practice target in place of the question mark. The tile label supplies its status.
         Text(
             text = "?",
-            modifier = Modifier.clearAndSetSemantics {},
+            modifier = Modifier.clearAndSetSemantics { contentDescription = name },
             fontSize = UNKNOWN_SIZE,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

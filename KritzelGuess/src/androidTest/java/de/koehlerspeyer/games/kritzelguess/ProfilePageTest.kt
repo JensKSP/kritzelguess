@@ -179,7 +179,11 @@ class ProfilePageTest {
         compose.tapDialogButton(hasTestTag("preview_close"))
         compose.onNodeWithTag("collection_grid").performScrollToNode(hasTestTag("drawing_sun"))
         compose.waitUntil(LOAD_TIMEOUT_MS) { exists("example_sun") }
-        compose.onNodeWithTag("drawing_sun").assertTextContains(text(R.string.drawings_not_drawn)).performClick()
+        compose
+            .onNodeWithTag("drawing_sun")
+            .assert(hasContentDescription(names.displayName("sun")))
+            .assertTextContains(text(R.string.drawings_not_drawn))
+            .performClick()
         compose.waitUntil(LOAD_TIMEOUT_MS) { exists("preview_sample_picture") }
         compose.onNodeWithTag("practice_start").assertExists()
         compose.tapDialogButton(hasTestTag("preview_close"))

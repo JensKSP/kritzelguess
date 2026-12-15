@@ -14,7 +14,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
-import androidx.core.content.edit
 import androidx.lifecycle.ViewModelProvider
 import de.koehlerspeyer.games.kritzelguess.data.PlayPreferences
 import de.koehlerspeyer.games.kritzelguess.game.GameFormat
@@ -22,22 +21,24 @@ import de.koehlerspeyer.games.kritzelguess.game.GameMode
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerSettings
 import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
+import java.text.NumberFormat
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.RuleChain
 
 class LocalGameSetupTest {
-    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+    private val compose = createAndroidComposeRule<MainActivity>()
+    @get:Rule val rules: RuleChain = RuleChain.outerRule(DefaultPlaySettingsRule()).around(compose)
 
     private fun game() = ViewModelProvider(compose.activity)[GameViewModel::class.java]
 
     @After
     fun finishGame() {
         compose.runOnIdle { game().home() }
-        compose.activity.getSharedPreferences(PlayPreferences.PREFERENCES_NAME, 0).edit(commit = true) { clear() }
     }
 
     @Test
@@ -48,7 +49,9 @@ class LocalGameSetupTest {
         compose.onNodeWithTag("round_duration").performScrollTo().performSemanticsAction(SemanticsActions.SetProgress) {
             it(25f)
         }
-        compose.onNodeWithText("11.25 s").assertExists()
+        val locale = compose.activity.resources.configuration.locales[0]
+        val seconds = NumberFormat.getNumberInstance(locale).format(11.25)
+        compose.onNodeWithText(compose.activity.getString(R.string.drawing_seconds, seconds)).assertExists()
         if (compose.onAllNodesWithTag("close_options").fetchSemanticsNodes().isNotEmpty()) tap("close_options")
         tap("play")
         tap("mode_increasing")
@@ -59,10 +62,11 @@ class LocalGameSetupTest {
         listOf(15_000L, 11_250L, 7_500L).forEachIndexed { index, duration ->
             compose.waitUntil(10_000) { game().state.value.isDrawingEnabled }
             assertEquals(duration, game().state.value.roundDurationMs)
-            compose.onNodeWithText("Skip").performClick()
-            compose.onNodeWithText(if (index == 2) "View Summary" else "Next Round").performClick()
+            compose.onNodeWithText(compose.activity.getString(R.string.skip)).performClick()
+            val next = if (index == 2) R.string.view_summary else R.string.next_round
+            compose.onNodeWithText(compose.activity.getString(next)).performClick()
         }
-        compose.onNodeWithText("Play Again").performScrollTo().performClick()
+        compose.onNodeWithText(compose.activity.getString(R.string.play_again)).performScrollTo().performClick()
         compose.onNodeWithTag("mode_increasing").assertIsSelected()
         tap("mode_medium")
         tap("confirm_players")
@@ -79,7 +83,7 @@ class LocalGameSetupTest {
         tap("confirm_players")
         compose.waitUntil(10_000) { game().state.value.isRoundStartEnabled }
         compose.runOnIdle { game().home() }
-        compose.onNodeWithText("All you can draw").performScrollTo().performClick()
+        compose.onNodeWithText(compose.activity.getString(R.string.all_you_can_draw)).performScrollTo().performClick()
         compose.waitUntil(10_000) { !game().state.value.isLoading }
         tap("play")
         tap("mode_difficult")
@@ -91,11 +95,11 @@ class LocalGameSetupTest {
         tap("high_scores")
         tap("mode_easy")
         compose.onNodeWithTag("mode_easy").assertIsSelected()
-        compose.onNodeWithText("Close").performClick()
+        compose.onNodeWithText(compose.activity.getString(R.string.close)).performClick()
         tap("play")
         compose.onNodeWithTag("mode_difficult").assertIsSelected()
         tap("mode_medium")
-        compose.onNodeWithText("Cancel").performClick()
+        compose.onNodeWithText(compose.activity.getString(R.string.cancel_player_setup)).performClick()
         val saved = PlayPreferences(compose.activity).load()
         assertEquals(GameMode.RANDOM, saved.modes[GameFormat.POINTS_CHALLENGE])
         assertEquals(GameMode.DIFFICULT, saved.modes[GameFormat.ALL_YOU_CAN_DRAW])

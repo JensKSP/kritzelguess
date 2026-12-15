@@ -202,6 +202,7 @@ class ProfileSetupTest {
         val guest = compose.activity.getString(R.string.player_number, 2)
         compose.onNodeWithTag("player_name_1").performScrollTo().assertTextContains(guest)
         compose.tapDialogButton(hasTestTag("confirm_players"))
+        compose.waitUntil(10_000) { viewModel().state.value.isRoundStartEnabled }
         compose.runOnIdle { assertEquals(listOf("Mia", guest), viewModel().state.value.players) }
         compose.runOnIdle { viewModel().home() }
         // All you can draw asks only for the difficulty.

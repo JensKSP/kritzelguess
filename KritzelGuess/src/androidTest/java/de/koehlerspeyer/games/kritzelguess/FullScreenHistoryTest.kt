@@ -20,25 +20,23 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
-import androidx.core.content.edit
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.koehlerspeyer.games.kritzelguess.data.DoodleNames
-import de.koehlerspeyer.games.kritzelguess.data.PlayPreferences
 import de.koehlerspeyer.games.kritzelguess.game.GamePhase
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
 import de.koehlerspeyer.games.kritzelguess.game.GuessAttempt
-import java.util.Locale
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class FullScreenHistoryTest {
-    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+    private val compose = createAndroidComposeRule<MainActivity>()
+    @get:Rule val rules: RuleChain = RuleChain.outerRule(DefaultPlaySettingsRule()).around(compose)
 
     @Test
     fun fullScreenHistory() {
@@ -56,7 +54,10 @@ class FullScreenHistoryTest {
             assertTrue(vm.state.value.roundTimeLeftMs in 1L..30_000L)
             assertTrue(vm.state.value.remainingScore in 1..vm.state.value.roundMaximumScore)
         }
-        compose.onNodeWithTag("fullscreen_guess").assertIsDisplayed().assertTextEquals("No guess yet")
+        compose
+            .onNodeWithTag("fullscreen_guess")
+            .assertIsDisplayed()
+            .assertTextEquals(compose.activity.getString(R.string.no_guess_yet))
         compose.onNodeWithTag("drawing_canvas").performTouchInput { click(Offset(x = width * .2f, y = height * .7f)) }
         compose.waitUntil(10_000) { vm.state.value.guessHistory.isNotEmpty() }
         val first = vm.state.value.guessHistory.first()
@@ -64,13 +65,13 @@ class FullScreenHistoryTest {
         val shown = compose.onNodeWithTag("fullscreen_guess").fetchSemanticsNode().config[SemanticsProperties.Text]
         val names = DoodleNames(compose.activity)
         assertTrue(vm.state.value.guessHistory.any { names.displayName(it.label) == shown.single().text })
-        compose.onNodeWithText("History").performClick()
+        compose.onNodeWithText(compose.activity.getString(R.string.history_short)).performClick()
         compose.waitUntil(5000) { compose.onAllNodesWithTag("guess_history_0").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("guess_history_0").performScrollTo().assertIsDisplayed()
         compose
-            .onNodeWithText(String.format(Locale.getDefault(), "%.1f s", first.elapsedMilliseconds / 1000.0))
+            .onNodeWithText(compose.activity.getString(R.string.time_value, first.elapsedMilliseconds / 1000.0))
             .assertIsDisplayed()
-        compose.onNodeWithText("Close history").performClick()
+        compose.onNodeWithText(compose.activity.getString(R.string.close_history)).performClick()
         compose.onNodeWithTag("drawing_canvas").performTouchInput {
             swipe(
                 start = Offset(x = width * .1f, y = height * .7f),
@@ -79,7 +80,7 @@ class FullScreenHistoryTest {
             )
         }
         compose.waitUntil(10_000) { vm.state.value.guessHistory.size >= 2 }
-        compose.onNodeWithText("Skip").performClick()
+        compose.onNodeWithText(compose.activity.getString(R.string.skip)).performClick()
         compose.onNodeWithTag("result_history").performClick()
         compose.waitUntil(5000) { compose.onAllNodesWithTag("guess_history_1").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("guess_history_1").performScrollTo().assertIsDisplayed()
@@ -87,10 +88,10 @@ class FullScreenHistoryTest {
             val result = vm.state.value.roundResults.single()
             assertRecordedHistory(result.guessHistory, first)
         }
-        compose.onNodeWithText("Close history").performClick()
-        compose.onNodeWithText("Next Round").performClick()
+        compose.onNodeWithText(compose.activity.getString(R.string.close_history)).performClick()
+        compose.onNodeWithText(compose.activity.getString(R.string.next_round)).performClick()
         compose.onNodeWithTag("fullscreen_time").assertIsDisplayed()
-        compose.onNodeWithTag("fullscreen_guess").assertTextEquals("No guess yet")
+        compose.onNodeWithTag("fullscreen_guess").assertTextEquals(compose.activity.getString(R.string.no_guess_yet))
         compose.runOnIdle {
             assertTrue(vm.state.value.roundTimeLeftMs in 1L..30_000L)
             assertTrue(vm.state.value.guessHistory.isEmpty())
@@ -106,16 +107,11 @@ class FullScreenHistoryTest {
         }
     }
 
-    @After
-    fun restorePlaySettings() {
-        compose.activity.getSharedPreferences(PlayPreferences.PREFERENCES_NAME, 0).edit(commit = true) { clear() }
-    }
-
     @Test
     fun homeTimingAffectsRounds() {
         val vm = ViewModelProvider(compose.activity)[GameViewModel::class.java]
         compose.waitUntil(10_000) { !vm.state.value.isLoading }
-        compose.onNodeWithText("Options").performScrollTo().performClick()
+        compose.onNodeWithText(compose.activity.getString(R.string.options)).performScrollTo().performClick()
         compose.onNodeWithTag("first_guess_delay").assertDoesNotExist()
         compose.onNodeWithTag("guess_interval").assertDoesNotExist()
         compose.onNodeWithTag("round_duration").performScrollTo().performSemanticsAction(SemanticsActions.SetProgress) {
@@ -138,8 +134,8 @@ class FullScreenHistoryTest {
             assertEquals(3000L, vm.state.value.guessIntervalMs)
             assertTrue(vm.state.value.roundTimeLeftMs in 1L..60_000L)
         }
-        compose.onNodeWithText("Skip").performClick()
-        compose.onNodeWithText("Next Round").performClick()
+        compose.onNodeWithText(compose.activity.getString(R.string.skip)).performClick()
+        compose.onNodeWithText(compose.activity.getString(R.string.next_round)).performClick()
         compose.runOnIdle {
             assertEquals(5000L, vm.state.value.nextGuessAtMs)
             assertTrue(vm.state.value.roundTimeLeftMs in 1L..60_000L)
