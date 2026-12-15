@@ -144,10 +144,17 @@ symbol, then **Save**. Make changes before entering a nearby lobby.
 - Open **Badges** to see the pins on your hat. Earn **First Doodle** by getting
   your first drawing recognized.
 - Open **Drawings** to see which objects you've tried and how often the game
-  recognized them. Choose **Show collection** to browse the catalog. A question mark
-  means you have yet to draw that object.
+  recognized them. Choose **Show collection** to search by name across all 950
+  prompts or within one difficulty. **Won only** shows the prompts the game has
+  recognized at least once. A faint picture behind a question mark gives you
+  a hint about an object you haven't drawn yet.
 - Open **Statistics** for Player 1's results. Use **Filters** to narrow them by
   players, game or difficulty.
+
+The collection keeps Player 1's latest recognized drawing for each prompt in
+private app storage on this device. A missed or skipped turn leaves it in place.
+Tap a saved drawing to switch between **My drawing** and **Example**. Earlier
+wins show the example until the game recognizes a new drawing for that prompt.
 
 To send your own sketch to another app, tap the share icon on a round result
 when available. **Share drawing** opens Android's sharing options for a picture

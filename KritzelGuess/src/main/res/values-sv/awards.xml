@@ -114,6 +114,12 @@ See LICENSE in the project root for the full license text.
     <string name="profile_tab_drawings">Motiv</string>
     <string name="drawings_all">Alla motiv</string>
     <string name="drawings_show">Visa samlingen</string>
+    <string name="drawings_search">Sök teckningar</string>
+    <string name="drawings_won_only">Bara rätt gissningar</string>
+    <string name="drawings_no_matches">Inga teckningar matchar filtren.</string>
+    <string name="drawings_mine">Min teckning</string>
+    <string name="drawings_example">Exempel</string>
+    <string name="drawings_storage">Samlingen sparar den senaste teckningen som spelet kände igen för varje ord på den här enheten. Alla som använder appen här kan se teckningarna. De försvinner om du rensar appens data eller avinstallerar appen.</string>
     <string name="drawings_not_drawn">Inte ritat än</string>
     <string name="drawings_recognized_times">%1$d×</string>
     <string name="drawings_recognized_description">Antal gånger igenkänd: %1$d</string>

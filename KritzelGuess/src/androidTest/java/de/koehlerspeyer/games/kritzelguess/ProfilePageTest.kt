@@ -6,7 +6,11 @@
 package de.koehlerspeyer.games.kritzelguess
 
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
@@ -16,9 +20,12 @@ import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.ViewModelProvider
 import de.koehlerspeyer.games.kritzelguess.data.DoodleNames
 import de.koehlerspeyer.games.kritzelguess.data.LabelCatalog
@@ -166,12 +173,19 @@ class ProfilePageTest {
             .assertTextContains(names.displayName("apple"))
             .assert(hasContentDescription(text(R.string.drawings_recognized_description, 1)))
         compose.onNodeWithTag("collection_grid").performScrollToNode(hasTestTag("drawing_cat"))
-        compose.onNodeWithTag("drawing_cat").assertTextContains(text(R.string.drawings_missed))
+        compose.onNodeWithTag("drawing_cat").assertTextContains(text(R.string.drawings_missed)).performClick()
+        compose.waitUntil(LOAD_TIMEOUT_MS) { exists("preview_sample_picture") }
+        compose.onNodeWithTag("preview_mine").assertDoesNotExist()
+        compose.onNodeWithTag("preview_example").assertDoesNotExist()
+        compose.tapDialogButton(hasTestTag("preview_close"))
         compose.onNodeWithTag("collection_grid").performScrollToNode(hasTestTag("drawing_sun"))
-        compose.onNodeWithTag("drawing_sun").assertTextContains(text(R.string.drawings_not_drawn))
-        // The filters scroll with the drawings. Difficult replaces the Easy drawings and starts at its top.
-        compose.onNodeWithTag("collection_grid").performScrollToNode(hasTestTag("collection_tab_hard"))
-        compose.onNodeWithTag("collection_tab_hard").performClick()
+        compose.waitUntil(LOAD_TIMEOUT_MS) { exists("example_sun") }
+        compose
+            .onNodeWithTag("drawing_sun")
+            .assertTextContains(text(R.string.drawings_not_drawn))
+            .assertHasNoClickAction()
+        // The filters scroll away on short screens. A new difficulty starts at the top.
+        compose.onNodeWithTag("collection_tab_hard").performScrollTo().performClick()
         val firstHard = catalog(DrawingDifficulty.HARD).first()
         compose.waitUntil(LOAD_TIMEOUT_MS) { exists("drawing_$firstHard") }
         compose.onNodeWithTag("drawing_$firstHard").assertIsDisplayed()
@@ -179,20 +193,64 @@ class ProfilePageTest {
     }
 
     @Test
+    fun collectionSearchAndWins() {
+        val names = DoodleNames(compose.activity)
+        openCollection()
+        compose.waitUntil(LOAD_TIMEOUT_MS) { exists("drawing_apple") }
+        val search = compose.onNodeWithTag("collection_search")
+        val wins = compose.onNodeWithTag("collection_won_only")
+        compose.onNodeWithTag("collection_tab_all").assertIsSelected()
+        compose.onNodeWithTag("collection_grid").performScrollToIndex(SCROLLED_TILE)
+        wins.performScrollTo().assertIsNotSelected().performClick().assertIsSelected()
+        compose.onNodeWithTag("drawing_apple").assertIsDisplayed()
+        compose.onNodeWithTag("drawing_cat").assertDoesNotExist()
+        compose.onNodeWithTag("drawing_sun").assertDoesNotExist()
+        search.performClick().performTextInput(names.displayName("cat").take(1))
+        search.assertIsFocused().performTextInput(names.displayName("cat").drop(1))
+        compose.onNodeWithTag("collection_empty").assertExists()
+        search.assertIsFocused().performTextReplacement(names.displayName("apple").uppercase())
+        search.assertIsFocused().performImeAction()
+        compose.onNodeWithTag("drawing_apple").assertIsDisplayed().performClick()
+        compose.tapDialogButton(hasTestTag("preview_close"))
+        wins.assertIsSelected()
+        compose.onNodeWithTag("collection_tab_medium").performClick()
+        compose.onNodeWithTag("collection_empty").assertIsDisplayed()
+        compose.activityRule.scenario.recreate()
+        compose.waitUntil(LOAD_TIMEOUT_MS) { exists("collection_empty") }
+        wins.assertIsSelected()
+        search.assertTextContains(names.displayName("apple").uppercase())
+        compose.onNodeWithTag("collection_tab_medium").assertIsSelected()
+        compose.onNodeWithTag("collection_clear").performClick()
+        compose.onNodeWithTag("collection_empty").assertExists()
+        wins.performClick().assertIsNotSelected()
+        compose.onNodeWithTag("drawing_cow").assertIsDisplayed()
+        compose.onNodeWithTag("collection_tab_all").performClick()
+        search.performClick().performTextReplacement(names.displayName("castle"))
+        search.performImeAction()
+        compose.onNodeWithTag("drawing_castle").assertIsDisplayed()
+        compose.onNodeWithTag("drawing_sun").assertDoesNotExist()
+        compose.onNodeWithTag("collection_clear").performClick()
+        compose.onNodeWithTag("drawing_sun").assertIsDisplayed()
+    }
+
+    @Test
     fun collectionKeepsScrollPosition() {
         val easy = catalog(DrawingDifficulty.EASY)
-        compose.onNodeWithTag("profile_button").performScrollTo().performClick()
-        compose.openProfileTab("drawings")
-        compose.scrollToOnTab("drawings_button").performClick()
+        openCollection()
         compose.waitUntil(LOAD_TIMEOUT_MS) { exists("drawing_${easy.first()}") }
-        // The filters are the grid's first item.
-        compose.onNodeWithTag("collection_grid").performScrollToIndex(SCROLLED_TILE + 1)
+        compose.onNodeWithTag("collection_grid").performScrollToIndex(SCROLLED_TILE)
         compose.onNodeWithTag("drawing_${easy[SCROLLED_TILE]}").assertIsDisplayed()
         // The new activity reads the catalog again on the IO dispatcher, which the test does not wait for. Until it
         // arrives the grid must not settle on its top.
         compose.activityRule.scenario.recreate()
         compose.waitUntil(LOAD_TIMEOUT_MS) { isDisplayed("drawing_${easy[SCROLLED_TILE]}") }
         assertFalse(exists("drawing_${easy.first()}"))
+    }
+
+    private fun openCollection() {
+        compose.onNodeWithTag("profile_button").performScrollTo().performClick()
+        compose.openProfileTab("drawings")
+        compose.scrollToOnTab("drawings_button").performClick()
     }
 
     private fun isDisplayed(tag: String) = runCatching { compose.onNodeWithTag(tag).assertIsDisplayed() }.isSuccess

@@ -114,6 +114,12 @@ See LICENSE in the project root for the full license text.
     <string name="profile_tab_drawings">Gambar</string>
     <string name="drawings_all">Semua gambar</string>
     <string name="drawings_show">Lihat koleksi</string>
+    <string name="drawings_search">Cari gambar</string>
+    <string name="drawings_won_only">Hanya yang menang</string>
+    <string name="drawings_no_matches">Tidak ada gambar yang cocok dengan filter ini.</string>
+    <string name="drawings_mine">Gambarku</string>
+    <string name="drawings_example">Contoh</string>
+    <string name="drawings_storage">Koleksi menyimpan gambar terakhir yang dikenali oleh game untuk setiap kata di perangkat ini. Siapa pun yang memakai aplikasi di sini bisa melihat gambarmu. Gambar akan terhapus jika kamu menghapus data aplikasi atau mencopot aplikasi.</string>
     <string name="drawings_not_drawn">Belum digambar</string>
     <string name="drawings_recognized_times">%1$d×</string>
     <string name="drawings_recognized_description">Jumlah dikenali: %1$d</string>

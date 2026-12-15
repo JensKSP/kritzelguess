@@ -71,6 +71,7 @@ internal fun PrivacyPolicyButton(modifier: Modifier = Modifier) {
                     },
                 ),
         ) {
+            Text(stringResource(R.string.drawings_storage))
             stringResource(R.string.privacy_policy).split("\n\n").forEach { Text(it) }
         }
     }

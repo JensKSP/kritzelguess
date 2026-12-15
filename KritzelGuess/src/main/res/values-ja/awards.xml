@@ -114,6 +114,12 @@ See LICENSE in the project root for the full license text.
     <string name="profile_tab_drawings">お題</string>
     <string name="drawings_all">すべてのお題</string>
     <string name="drawings_show">コレクションを見る</string>
+    <string name="drawings_search">絵を検索</string>
+    <string name="drawings_won_only">正解のみ</string>
+    <string name="drawings_no_matches">条件に合う絵はありません。</string>
+    <string name="drawings_mine">自分の絵</string>
+    <string name="drawings_example">お手本</string>
+    <string name="drawings_storage">この端末のコレクションには、お題ごとにゲームが最後に正解した絵が保存されます。この端末でアプリを使う人は誰でも絵を見ることができます。アプリのデータを消すか、アプリをアンインストールすると、絵も消えます。</string>
     <string name="drawings_not_drawn">まだ描いていません</string>
     <string name="drawings_recognized_times">%1$d回</string>
     <string name="drawings_recognized_description">当ててもらえた回数：%1$d</string>

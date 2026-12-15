@@ -56,6 +56,7 @@ matching notice; verify both on the final release head before publication.
 | Reconnect credentials | Authenticate and restore an admitted local connection; not public discovery metadata | Temporary local session state; exchanged with the admitted peer |
 | Match settings, clock/game events and results | Coordinate the requested game; confirmed lobby devices | Local finalized results may remain until clear storage/uninstall |
 | Drawings and recognition | Bundled local ONNX model; no developer server or model training | Interrupted local games, including drawing and recognition history, are saved in app-private storage until End Game deletes the checkpoint; nearby replays remain temporary and are received only by confirmed lobby peers |
+| Player 1’s drawing collection | Show the latest recognized drawing per prompt in the profile to anyone using the app on this device | One app-private PNG per prompt, replaced by a later recognized drawing or removed by clearing storage or uninstalling. No cloud backup or device transfer |
 | High scores and preferences | Requested local scoreboard and settings; no developer access | App-private storage; no cloud backup/device transfer |
 | Support email, if voluntarily sent | Answer the sender; developer and the selected email providers | Keep only while needed to handle the request or required by law |
 | ONNX telemetry | Not required for gameplay | Disabled before native startup; SDK initializer removed and covered by tests |

@@ -2,6 +2,16 @@
 
 These are development priorities. Release dates are still open.
 
+## 1.3.0 · Drawing collection
+
+Keep the 1.2.1 menus and the collection in the player profile. Show the latest
+recognized drawing for each prompt and a faint example behind each question
+mark. A failed attempt leaves the previous drawing in place.
+Search by the localized name across all difficulties or within one difficulty.
+Use **Won only** to see just the prompts the game has recognized.
+Tap a drawing to compare it with the example. Older entries keep their examples
+until the game recognizes a new drawing for that prompt.
+
 ## Next up
 
 - **Personal gallery.** Let players keep three favorite drawings on their device.

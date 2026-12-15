@@ -114,6 +114,12 @@ See LICENSE in the project root for the full license text.
     <string name="profile_tab_drawings">Dessins</string>
     <string name="drawings_all">Tous les dessins</string>
     <string name="drawings_show">Voir la collection</string>
+    <string name="drawings_search">Rechercher un dessin</string>
+    <string name="drawings_won_only">Réussis uniquement</string>
+    <string name="drawings_no_matches">Aucun dessin ne correspond à ces filtres.</string>
+    <string name="drawings_mine">Mon dessin</string>
+    <string name="drawings_example">Modèle</string>
+    <string name="drawings_storage">La collection conserve sur cet appareil le dernier dessin reconnu par le jeu pour chaque mot. Toute personne qui utilise l’application ici peut voir tes dessins. Ils disparaissent si tu effaces les données de l’application ou si tu la désinstalles.</string>
     <string name="drawings_not_drawn">Pas encore dessiné</string>
     <string name="drawings_recognized_times">%1$d×</string>
     <string name="drawings_recognized_description">Nombre de fois reconnu : %1$d</string>

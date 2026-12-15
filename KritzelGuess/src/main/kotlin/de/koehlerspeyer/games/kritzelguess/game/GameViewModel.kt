@@ -9,6 +9,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import de.koehlerspeyer.games.kritzelguess.data.LabelCatalog
 import de.koehlerspeyer.games.kritzelguess.drawing.DrawingDocument
+import de.koehlerspeyer.games.kritzelguess.drawing.DrawingSnapshot
 import de.koehlerspeyer.games.kritzelguess.drawing.finishRecording
 import de.koehlerspeyer.games.kritzelguess.ml.AnalysisEngine
 import de.koehlerspeyer.games.kritzelguess.ml.AnalysisRequest
@@ -27,6 +28,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 
 @Suppress("TooManyFunctions") // ViewModel owns the small, explicit UI event surface.
 internal class GameViewModel(
@@ -37,16 +39,14 @@ internal class GameViewModel(
         Executors.newSingleThreadExecutor { task -> Thread(task, "KritzelGuess-inference") }.asCoroutineDispatcher()
     },
     private val sessionStore: LocalGameSessionStore? = null,
+    private val collectDrawing: suspend (String, DrawingSnapshot) -> Unit = { _, _ -> },
 ) : ViewModel() {
 
     private val restoredSession = sessionStore?.load()
     private val timingProfiles = gameTimingProfiles(config).apply { restoredSession?.run { putAll(timings) } }
     val document = DrawingDocument(config.brushWidth)
     private val reducer = GameReducer(config)
-    private val mutableState =
-        MutableStateFlow(
-            restoredSession?.state ?: GameState(totalRounds = config.rounds),
-        )
+    private val mutableState = MutableStateFlow(restoredSession?.state ?: GameState(totalRounds = config.rounds))
     val state = mutableState.asStateFlow()
 
     var catalog: LabelCatalog? = null
@@ -457,16 +457,14 @@ internal class GameViewModel(
             !state.value.isTerminal &&
                 state.value.phase != GamePhase.GameComplete &&
                 (updated.isTerminal || updated.phase == GamePhase.GameComplete)
-        val end =
-            if (state.value.isNetworkGame) {
-                networkRound.recordingEndAtMs()
-            } else {
-                clock.nowMs()
-            }
         mutableState.value = updated
         if (isBecameTerminal) {
             document.finish()
-            document.finishRecording(end)
+            document.finishRecording(if (updated.isNetworkGame) networkRound.recordingEndAtMs() else clock.nowMs())
+            if (updated.phase == GamePhase.Recognized && !updated.isDemo && updated.currentPlayerIndex == 0) {
+                val snapshot = document.snapshot()
+                viewModelScope.launch { collectDrawing(updated.target, snapshot) }
+            }
             document.invalidate()
             syncDocument()
         }
