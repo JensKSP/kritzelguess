@@ -262,6 +262,8 @@ tasks.withType<dev.detekt.gradle.Detekt>().configureEach {
     if (name in setOf("detektDebug", "detektRelease")) {
         val variantName = name.removePrefix("detekt")
         val javaCompile = tasks.named<JavaCompile>("compile${variantName}JavaWithJavac")
+        // Detekt reads the linked resource symbols from the variant classpath.
+        dependsOn("process${variantName}Resources")
         libraries.setFrom(javaCompile.map { it.classpath }, javaCompile.flatMap { it.destinationDirectory })
     }
 }

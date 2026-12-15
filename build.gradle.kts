@@ -65,7 +65,7 @@ plugins {
     id("com.android.application") version "9.5.3" apply false
     // Android modules use AGP's built-in Kotlin, so no separate Kotlin Android plugin is needed.
     id("org.jetbrains.kotlin.plugin.compose") version "2.4.20" apply false
-    id("dev.detekt") version "2.0.0-alpha.7" apply false
+    id("dev.detekt") version "2.0.0-alpha.8" apply false
 }
 
 spotless {
