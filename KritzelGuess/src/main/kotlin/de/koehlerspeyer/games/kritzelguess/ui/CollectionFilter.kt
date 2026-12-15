@@ -53,12 +53,12 @@ internal fun CollectionFilter.results(
     displayName: (String) -> String,
 ): List<String> {
     val ids = difficulty?.let { catalogs.getValue(it) } ?: catalogs.values.flatten()
-    val search = query.trim()
+    val search = query.trim().uppercase()
     if (!isWonOnly && search.isEmpty()) return ids
     return ids.filter { id ->
         // Wins from earlier versions count even if they have no saved picture.
         val recognized = drawings[id]?.recognized ?: 0
-        (!isWonOnly || recognized > 0) && (search.isEmpty() || displayName(id).contains(search, ignoreCase = true))
+        (!isWonOnly || recognized > 0) && (search.isEmpty() || displayName(id).uppercase().contains(search))
     }
 }
 

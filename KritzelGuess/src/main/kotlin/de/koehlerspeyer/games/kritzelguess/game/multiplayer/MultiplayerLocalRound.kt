@@ -76,8 +76,19 @@ private data class LocalReport(
 /** The application envelope binds reports to the exact attempt, not merely a reused round number. */
 internal fun MultiplayerViewModel.reportLocalResult(now: Long) {
     val pending = pendingLocalReport(now) ?: return
-    lastResult = now
     val report = pending.result
+    // Capture once, before a host can finalize the round synchronously. A report alone is not a win.
+    if (lastResult == 0L && report.outcome == MultiplayerOutcome.RECOGNIZED) {
+        pendingDrawing =
+            MatchDrawing(
+                matchId = pending.match.matchId,
+                playerId = report.playerId,
+                number = pending.round.number,
+                target = pending.round.targetId,
+                snapshot = game.document.snapshot(),
+            )
+    }
+    lastResult = now
     if (lobby.value.isHost) {
         synchronizePause()
         engine?.recordResult(

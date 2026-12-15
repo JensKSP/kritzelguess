@@ -39,7 +39,7 @@ internal class GameViewModel(
         Executors.newSingleThreadExecutor { task -> Thread(task, "KritzelGuess-inference") }.asCoroutineDispatcher()
     },
     private val sessionStore: LocalGameSessionStore? = null,
-    private val collectDrawing: suspend (String, DrawingSnapshot) -> Unit = { _, _ -> },
+    val collectDrawing: suspend (String, DrawingSnapshot) -> Unit = { _, _ -> },
 ) : ViewModel() {
 
     private val restoredSession = sessionStore?.load()
@@ -461,7 +461,8 @@ internal class GameViewModel(
         if (isBecameTerminal) {
             document.finish()
             document.finishRecording(if (updated.isNetworkGame) networkRound.recordingEndAtMs() else clock.nowMs())
-            if (updated.phase == GamePhase.Recognized && !updated.isDemo && updated.currentPlayerIndex == 0) {
+            val isLocalPlayer = !updated.isNetworkGame && updated.currentPlayerIndex == 0
+            if (updated.phase == GamePhase.Recognized && !updated.isDemo && isLocalPlayer) {
                 val snapshot = document.snapshot()
                 viewModelScope.launch { collectDrawing(updated.target, snapshot) }
             }

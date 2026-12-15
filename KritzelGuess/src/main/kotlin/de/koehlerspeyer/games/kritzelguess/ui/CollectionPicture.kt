@@ -40,13 +40,13 @@ private data class Pictures(val drawing: Bitmap? = null, val example: Bitmap? = 
 internal fun CollectionThumbnail(
     id: String,
     pictures: DrawingCollectionRepository,
-    isRecognized: Boolean,
+    recognized: Int,
     modifier: Modifier = Modifier,
 ) {
     val images by
-        produceState(initialValue = Pictures(), key1 = pictures, key2 = id, key3 = isRecognized) {
+        produceState(initialValue = Pictures(), key1 = pictures, key2 = id, key3 = recognized) {
             // Older games counted attempts but did not keep the actual drawing.
-            val drawing = if (isRecognized) pictures.loadPicture(id, isThumbnail = true) else null
+            val drawing = if (recognized > 0) pictures.loadPicture(id, isThumbnail = true) else null
             value =
                 if (drawing != null) {
                     Pictures(drawing = drawing)
@@ -63,13 +63,13 @@ internal fun CollectionPictureDialog(
     id: String,
     name: String,
     pictures: DrawingCollectionRepository,
-    isRecognized: Boolean,
+    recognized: Int,
     onDismiss: () -> Unit,
 ) {
     var isExample by rememberSaveable(id) { mutableStateOf(false) }
     val images by
-        produceState(initialValue = Pictures(), key1 = pictures, key2 = id, key3 = isRecognized) {
-            val drawing = if (isRecognized) pictures.loadPicture(id) else null
+        produceState(initialValue = Pictures(), key1 = pictures, key2 = id, key3 = recognized) {
+            val drawing = if (recognized > 0) pictures.loadPicture(id) else null
             value = Pictures(drawing, pictures.loadExample(id))
         }
     DoodleDialog(

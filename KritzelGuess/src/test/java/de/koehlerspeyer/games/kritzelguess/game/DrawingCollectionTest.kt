@@ -124,16 +124,15 @@ class DrawingCollectionTest {
     }
 
     @Test
-    fun nearbyWinKeepsLocalDrawing() = withGame { game ->
+    fun unconfirmedWinIsIgnored() = withGame { game ->
         startNearby(game)
         advanceTimeBy(100)
         game.begin(x = 300f, y = 400f)
-        val ink = game.document.snapshot().strokes
         advanceTimeBy(4_000)
         assertEquals(GamePhase.Recognized, game.state.value.phase)
         game.leaveNetworkRound()
         runCurrent()
-        assertEquals(ink, saved.single().second.strokes)
+        assertTrue(saved.isEmpty())
     }
 
     private fun TestScope.startNearby(game: GameViewModel) {

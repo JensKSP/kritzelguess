@@ -46,6 +46,13 @@ class CollectionFilterTest {
     }
 
     @Test
+    fun uppercaseMatchesSharpS() {
+        val filter = CollectionFilter(query = "FUSSBALL")
+        val prompts = mapOf(DrawingDifficulty.EASY to listOf("football"))
+        assertEquals(listOf("football"), filter.results(prompts, drawings) { "Fußball" })
+    }
+
+    @Test
     fun matchesLocalizedNames() {
         val names = mapOf("sun" to "Sonne", "apple" to "Apfel", "cat" to "Katze")
         val filter = CollectionFilter(difficulty = DrawingDifficulty.EASY, query = "PFEL")

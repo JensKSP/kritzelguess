@@ -5,8 +5,10 @@
  */
 package de.koehlerspeyer.games.kritzelguess
 
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -16,12 +18,14 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.lifecycle.ViewModelProvider
 import de.koehlerspeyer.games.kritzelguess.data.DrawingCollectionRepository
+import de.koehlerspeyer.games.kritzelguess.data.PlayerStatsRepository
 import de.koehlerspeyer.games.kritzelguess.drawing.DrawingBitmapRenderer
 import de.koehlerspeyer.games.kritzelguess.drawing.DrawingSnapshot
 import de.koehlerspeyer.games.kritzelguess.game.GameMode
 import de.koehlerspeyer.games.kritzelguess.game.GamePhase
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
@@ -37,6 +41,8 @@ class DrawingCollectionFlowTest {
         val collection = DrawingCollectionRepository(compose.activity)
         val (id, drawing) = drawRound()
         runBlocking { checkSavedPicture(collection, id, drawing) }
+        // Return to the ordinary activity and its own ViewModel for the profile and recreation checks.
+        compose.activityRule.scenario.recreate()
 
         compose.onNodeWithTag("profile_button").performScrollTo().performClick()
         compose.openProfileTab("drawings")
@@ -61,6 +67,29 @@ class DrawingCollectionFlowTest {
         compose.onNodeWithTag("preview_example").performClick()
         compose.onNodeWithTag("preview_mine").performClick()
         awaitTag("preview_own_picture")
+        verifyOpenPreviewRefresh(id, drawing)
+    }
+
+    private fun verifyOpenPreviewRefresh(id: String, drawing: DrawingSnapshot) {
+        val picture = compose.onNodeWithTag("preview_own_picture", useUnmergedTree = true)
+        val before = picture.captureToImage().asAndroidBitmap()
+        // Simulate the same prompt being won again in another window while this preview is still open.
+        val repository = PlayerStatsRepository(compose.activity)
+        val previous = repository.load()
+        val tally = previous.drawings.getValue(id)
+        val win = tally.copy(drawn = tally.drawn + 1, recognized = tally.recognized + 1)
+        val collection = DrawingCollectionRepository(compose.activity)
+        val firstStroke = drawing.strokes.first()
+        val dot = drawing.copy(strokes = listOf(firstStroke.copy(points = firstStroke.points.take(1))))
+        runBlocking { collection.record(id, dot) }
+        compose.runOnIdle { repository.save(previous.copy(drawings = previous.drawings + (id to win))) }
+        compose.waitUntil(10_000) {
+            val after = picture.captureToImage().asAndroidBitmap()
+            val hasChanged = !after.sameAs(before)
+            after.recycle()
+            hasChanged
+        }
+        before.recycle()
     }
 
     private suspend fun checkSavedPicture(
@@ -87,7 +116,16 @@ class DrawingCollectionFlowTest {
     }
 
     private fun drawRound(): Pair<String, DrawingSnapshot> {
-        val game = ViewModelProvider(compose.activity)[GameViewModel::class.java]
+        val activity = compose.activity
+        val game = compose.runOnIdle {
+            val stock = ViewModelProvider(activity)[GameViewModel::class.java]
+            stock.home()
+            // The real model recognizes this Easy reference well inside one round on the CI emulator.
+            val config = stock.config.copy(targetAllowlist = setOf("cat"))
+            val factory = AppContainer(activity.applicationContext, config).viewModelFactory
+            ViewModelProvider(activity, factory)["collection", GameViewModel::class.java]
+        }
+        activity.useTestAgeChecker(game)
         compose.runOnIdle { game.setGameMode(GameMode.EASY) }
         compose.waitUntil(15_000) { !game.state.value.isLoading }
         compose.runOnIdle { game.playAgain() }
@@ -97,7 +135,8 @@ class DrawingCollectionFlowTest {
         compose.awaitDrawingPrompt()
         val id = game.state.value.target
         assertTrue(LocalReferenceTrace.draw(game, id) {} > 0)
-        compose.waitUntil(game.state.value.roundDurationMs) { game.state.value.phase == GamePhase.Recognized }
+        compose.waitUntil(game.state.value.roundDurationMs) { game.state.value.isTerminal }
+        assertEquals(GamePhase.Recognized, game.state.value.phase)
         return compose.runOnIdle {
             val drawing = game.document.snapshot()
             game.home()

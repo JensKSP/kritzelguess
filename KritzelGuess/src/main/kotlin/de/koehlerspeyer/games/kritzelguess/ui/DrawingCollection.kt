@@ -178,7 +178,7 @@ private fun ColumnScope.CollectionGrid(stats: PlayerStats, ioDispatcher: Corouti
             id = id,
             name = names.displayName(id),
             pictures = pictures,
-            isRecognized = recognized > 0,
+            recognized = recognized,
         ) {
             selected = null
         }
@@ -212,24 +212,28 @@ private fun ColumnScope.CollectionResults(
                 onFilter(updated)
                 gridState.requestScrollToItem(0)
             }
-            LazyVerticalGrid(
-                columns = GridCells.Adaptive(tileWidth),
-                modifier = Modifier.height(gridHeight).testTag("collection_grid"),
-                state = gridState,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                if (results.isEmpty()) {
-                    item(span = { GridItemSpan(maxLineSpan) }) {
-                        Text(
-                            text = stringResource(R.string.drawings_no_matches),
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp).testTag("collection_empty"),
-                            textAlign = TextAlign.Center,
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
+            // Measuring a taller provisional grid can move a restored last row offscreen.
+            if (filterHeight > 0) {
+                LazyVerticalGrid(
+                    columns = GridCells.Adaptive(tileWidth),
+                    modifier = Modifier.height(gridHeight).testTag("collection_grid"),
+                    state = gridState,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    if (results.isEmpty()) {
+                        item(span = { GridItemSpan(maxLineSpan) }) {
+                            Text(
+                                text = stringResource(R.string.drawings_no_matches),
+                                modifier =
+                                    Modifier.fillMaxWidth().padding(vertical = 12.dp).testTag("collection_empty"),
+                                textAlign = TextAlign.Center,
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                        }
                     }
+                    items(results, key = { it }) { id -> tile(id) }
                 }
-                items(results, key = { it }) { id -> tile(id) }
             }
         }
     }
@@ -282,7 +286,7 @@ private fun DrawingTile(
 @Composable
 private fun UnknownDrawing(id: String, pictures: DrawingCollectionRepository) {
     Box(Modifier.fillMaxWidth().aspectRatio(1f), contentAlignment = Alignment.Center) {
-        CollectionThumbnail(id = id, pictures = pictures, isRecognized = false, modifier = Modifier.alpha(HINT_ALPHA))
+        CollectionThumbnail(id = id, pictures = pictures, recognized = 0, modifier = Modifier.alpha(HINT_ALPHA))
         // The label below already says the drawing is unknown.
         Text(
             text = "?",
@@ -302,7 +306,7 @@ private fun DrawnDrawing(id: String, tally: DrawingTally, name: String, pictures
     CollectionThumbnail(
         id = id,
         pictures = pictures,
-        isRecognized = isRecognized,
+        recognized = tally.recognized,
         modifier = Modifier.alpha(if (isRecognized) 1f else MISSED_ALPHA),
     )
     TileLabel(name, maxLines = NAME_LINES)

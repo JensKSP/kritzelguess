@@ -235,16 +235,16 @@ class ProfilePageTest {
 
     @Test
     fun collectionKeepsScrollPosition() {
-        val easy = catalog(DrawingDifficulty.EASY)
+        val all = DrawingDifficulty.entries.flatMap(::catalog)
         openCollection()
-        compose.waitUntil(LOAD_TIMEOUT_MS) { exists("drawing_${easy.first()}") }
-        compose.onNodeWithTag("collection_grid").performScrollToIndex(SCROLLED_TILE)
-        compose.onNodeWithTag("drawing_${easy[SCROLLED_TILE]}").assertIsDisplayed()
-        // The new activity reads the catalog again on the IO dispatcher, which the test does not wait for. Until it
-        // arrives the grid must not settle on its top.
+        compose.waitUntil(LOAD_TIMEOUT_MS) { exists("drawing_${all.first()}") }
+        compose.onNodeWithTag("collection_grid").performScrollToIndex(all.lastIndex)
+        val last = "drawing_${all.last()}"
+        compose.onNodeWithTag(last).assertIsDisplayed()
+        // The filters must be measured before the grid restores the last row.
         compose.activityRule.scenario.recreate()
-        compose.waitUntil(LOAD_TIMEOUT_MS) { isDisplayed("drawing_${easy[SCROLLED_TILE]}") }
-        assertFalse(exists("drawing_${easy.first()}"))
+        compose.waitUntil(LOAD_TIMEOUT_MS) { isDisplayed(last) }
+        assertFalse(exists("drawing_${all.first()}"))
     }
 
     private fun openCollection() {
