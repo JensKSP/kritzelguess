@@ -289,27 +289,31 @@ pt-BR	MORFOLOGIK_RULE_PT_BR	spätzle	doodle_names[598]
 pt-BR	MORFOLOGIK_RULE_PT_BR	torii	doodle_names[945]
 
 # Bavarian words in the robot’s remarks outside German. Its German lines use config/bavarian-words.txt.
-en	MORFOLOGIK_RULE_EN_US	Hoppala	*
-en	MORFOLOGIK_RULE_EN_US	Schorsch	*
+en	MORFOLOGIK_RULE_EN_US	Hoppala	robot_unsure[0]
+en	MORFOLOGIK_RULE_EN_US	Schorsch	robot_word_gnome
 en	MORFOLOGIK_RULE_EN_US	Pfiat	robot_leave
 en	MORFOLOGIK_RULE_EN_US	di	robot_leave
-es	MORFOLOGIK_RULE_ES	Hoppala	*
-es	MORFOLOGIK_RULE_ES	Schorsch	*
-es	MORFOLOGIK_RULE_ES	bretzel	*
+es	MORFOLOGIK_RULE_ES	Hoppala	robot_unsure[0]
+es	MORFOLOGIK_RULE_ES	Schorsch	robot_word_gnome
+es	MORFOLOGIK_RULE_ES	bretzel	robot_waiting[4]
+es	MORFOLOGIK_RULE_ES	bretzel	robot_recognized[2]
+es	MORFOLOGIK_RULE_ES	bretzel	robot_tie
 es	MORFOLOGIK_RULE_ES	Pfiat	robot_leave
-fr	FR_SPELLING_RULE	Hoppala	*
-fr	FR_SPELLING_RULE	Schorsch	*
+fr	FR_SPELLING_RULE	Hoppala	robot_unsure[0]
+fr	FR_SPELLING_RULE	Schorsch	robot_word_gnome
 fr	FR_SPELLING_RULE	Pfiat	robot_leave
 fr	FR_SPELLING_RULE	di	robot_leave
-sv	HUNSPELL_RULE	Hoppala	*
-sv	HUNSPELL_RULE	Schorsch	*
-sv	HUNSPELL_RULE	Servus	*
-sv	HUNSPELL_RULE	lederhosen	*
+sv	HUNSPELL_RULE	Hoppala	robot_unsure[0]
+sv	HUNSPELL_RULE	Schorsch	robot_word_gnome
+sv	HUNSPELL_RULE	Servus	robot_word_gnome
+sv	HUNSPELL_RULE	lederhosen	robot_recognized_late[0]
 sv	HUNSPELL_RULE	Pfiat	robot_leave
-pt-BR	MORFOLOGIK_RULE_PT_BR	Hoppala	*
-pt-BR	MORFOLOGIK_RULE_PT_BR	Schorsch	*
-pt-BR	MORFOLOGIK_RULE_PT_BR	Servus	*
-pt-BR	MORFOLOGIK_RULE_PT_BR	pretzel	*
+pt-BR	MORFOLOGIK_RULE_PT_BR	Hoppala	robot_unsure[0]
+pt-BR	MORFOLOGIK_RULE_PT_BR	Schorsch	robot_word_gnome
+pt-BR	MORFOLOGIK_RULE_PT_BR	Servus	robot_word_gnome
+pt-BR	MORFOLOGIK_RULE_PT_BR	pretzel	robot_waiting[4]
+pt-BR	MORFOLOGIK_RULE_PT_BR	pretzel	robot_recognized[2]
+pt-BR	MORFOLOGIK_RULE_PT_BR	pretzel	robot_tie
 pt-BR	MORFOLOGIK_RULE_PT_BR	Pfiat	robot_leave
 
 # The untranslated game name All you can draw in the Swedish badge rule.

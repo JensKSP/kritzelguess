@@ -54,6 +54,13 @@ class RobotLinesTest {
         assertEquals(RobotMood.RECOGNIZED_LATE, moodAt(recognized.timeLimitMs - 3_000))
     }
 
+    // Even the fastest automatic next round leaves time to see the drawing without the robot's banner on it.
+    @Test
+    fun cheerEndsBeforeNextRound() {
+        val fastestMs = AUTO_ADVANCE_DELAYS.filter { it > 0 }.min() * 1_000L
+        assertTrue(fastestMs - CHEER_MS >= 500)
+    }
+
     @Test
     fun sausagesShockAfterNoon() {
         val sausages = result(RoundOutcome.RECOGNIZED, target = "white_sausages_in_tureen")

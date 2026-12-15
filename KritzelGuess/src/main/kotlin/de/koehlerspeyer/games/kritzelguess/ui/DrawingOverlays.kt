@@ -58,7 +58,9 @@ import de.koehlerspeyer.games.kritzelguess.ui.theme.Senf
 import kotlinx.coroutines.delay
 
 private const val WRONG_GUESS_FLASH_MS = 1800L
-private const val CHEER_MS = 4000L
+
+// Shorter than the fastest automatic next round, so the whole drawing shows before it goes.
+internal const val CHEER_MS = 2200L
 private const val BANNER_FADE_MS = 160
 private const val BANNER_SLIDE_MS = 200
 private const val BANNER_SLIDE_DIVISOR = 4
@@ -110,10 +112,12 @@ internal fun WrongGuessFlash(isVisible: Boolean, remark: String, label: String, 
     }
 }
 
-/** A loden-green sticker after a recognized drawing. It leaves after a few seconds, so the drawing is all to see. */
+/**
+ * Whether the robot still cheers a recognized drawing. It stops after [CHEER_MS], so the drawing is all to see. Call it
+ * above the portrait and landscape layouts, or a turned device cheers again.
+ */
 @Composable
-internal fun RecognizedFlash(state: GameState, modifier: Modifier = Modifier) {
-    val result = state.roundResults.lastOrNull() ?: return
+internal fun rememberCheer(state: GameState): Boolean {
     val isRecognized = state.phase == GamePhase.Recognized
     var isOver by rememberSaveable(state.sessionId, state.roundId) { mutableStateOf(false) }
     LaunchedEffect(keys = arrayOf<Any>(state.sessionId, state.roundId, isRecognized)) {
@@ -122,12 +126,14 @@ internal fun RecognizedFlash(state: GameState, modifier: Modifier = Modifier) {
             isOver = true
         }
     }
-    RobotBanner(
-        isVisible = isRecognized && !isOver,
-        color = Lodengruen,
-        tag = "recognized_overlay",
-        modifier = modifier,
-    ) {
+    return isRecognized && !isOver
+}
+
+/** A loden-green sticker with the robot's remark on a recognized drawing. */
+@Composable
+internal fun RecognizedFlash(isVisible: Boolean, state: GameState, modifier: Modifier = Modifier) {
+    val result = state.roundResults.lastOrNull() ?: return
+    RobotBanner(isVisible = isVisible, color = Lodengruen, tag = "recognized_overlay", modifier = modifier) {
         Text(
             text = resultLine(state, result),
             modifier = Modifier.testTag("robot_remark"),

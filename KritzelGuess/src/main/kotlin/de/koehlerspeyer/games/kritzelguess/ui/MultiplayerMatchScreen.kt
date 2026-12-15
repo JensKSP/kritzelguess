@@ -175,6 +175,7 @@ private fun MultiplayerDrawing(
                     revision = revision,
                     isShowPrompt = rememberPromptFlash(visible),
                     isShowWrongGuess = rememberWrongGuessFlash(visible),
+                    isShowCheer = rememberCheer(visible),
                 ),
             onExit = onLeave,
             onHistory = { isHistoryShown = true },

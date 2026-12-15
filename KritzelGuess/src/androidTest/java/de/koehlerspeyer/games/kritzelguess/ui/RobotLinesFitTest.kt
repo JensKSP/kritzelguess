@@ -24,6 +24,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import de.koehlerspeyer.games.kritzelguess.R
@@ -44,26 +45,51 @@ class RobotLinesFitTest {
 
     @Test
     fun guessRemarksFitTheS25() {
-        compose.setContent {
-            DeviceConfigurationOverride(DeviceConfigurationOverride.Locales(LocaleList(locale))) {
-                CompositionLocalProvider(LocalDensity provides Density(density = S25_DENSITY, fontScale = 1f)) {
-                    KritzelGuessTheme { GuessRemarks(state) }
-                }
-            }
-        }
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val cut = mutableSetOf<String>()
-        context.resources.getStringArray(R.array.supported_language_tags).forEach { tag ->
-            locale = tag
+        // The panels keep 12 dp to the screen edge, and the tools' panel another 8 dp inside.
+        showRemarks(panelWidth = S25_WIDTH - 40.dp)
+        val cut = inEveryLanguage {
             // Every waiting remark, then every remark for a guess the robot is unsure, sure or desperate about.
-            (0L until WAITING_REMARKS).forEach { round -> cut += cutText(drawing(round), "fullscreen_guess") }
-            (1..REMARK_TURNS).forEach { count ->
-                cut += cutText(drawing(round = 0, guesses = count, confidence = .2f), "wrong_guess_remark")
-                cut += cutText(drawing(round = 0, guesses = count, confidence = .9f), "wrong_guess_remark")
-            }
+            waitingRemarksCut() +
+                (1..REMARK_TURNS).flatMap { count ->
+                    listOf(.2f, .9f).flatMap { confidence ->
+                        cutText(drawing(round = 0, guesses = count, confidence = confidence), "wrong_guess_remark")
+                    }
+                }
         }
         assertTrue(cut.joinToString(separator = "\n", prefix = "\n"), cut.isEmpty())
     }
+
+    // A phone on its side has a 310 dp panel with 12 dp of padding.
+    @Test
+    fun waitingRemarksFitSidePanel() {
+        showRemarks(panelWidth = 286.dp)
+        val cut = inEveryLanguage { waitingRemarksCut() }
+        assertTrue(cut.joinToString(separator = "\n", prefix = "\n"), cut.isEmpty())
+    }
+
+    private fun showRemarks(panelWidth: Dp) {
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.Locales(LocaleList(locale))) {
+                CompositionLocalProvider(LocalDensity provides Density(density = S25_DENSITY, fontScale = 1f)) {
+                    KritzelGuessTheme { GuessRemarks(state, panelWidth) }
+                }
+            }
+        }
+    }
+
+    private fun inEveryLanguage(check: () -> List<String>): Set<String> {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        return context.resources
+            .getStringArray(R.array.supported_language_tags)
+            .flatMap { tag ->
+                locale = tag
+                check()
+            }
+            .toSet()
+    }
+
+    private fun waitingRemarksCut(): List<String> =
+        (0L until WAITING_REMARKS).flatMap { round -> cutText(drawing(round), "fullscreen_guess") }
 
     private fun cutText(shown: GameState, tag: String): List<String> {
         state = shown
@@ -76,8 +102,7 @@ class RobotLinesFitTest {
 }
 
 @Composable
-private fun GuessRemarks(state: GameState) {
-    // The panels keep 12 dp to the screen edge, and the tools' panel another 8 dp inside.
+private fun GuessRemarks(state: GameState, panelWidth: Dp) {
     Column(Modifier.width(S25_WIDTH)) {
         WrongGuessFlash(
             isVisible = true,
@@ -85,7 +110,7 @@ private fun GuessRemarks(state: GameState) {
             label = "",
             modifier = Modifier.padding(horizontal = 12.dp).fillMaxWidth(),
         )
-        Column(Modifier.padding(horizontal = 20.dp)) { GuessPanel(state, onHistory = {}) }
+        Column(Modifier.width(panelWidth)) { GuessPanel(state, onHistory = {}) }
     }
 }
 

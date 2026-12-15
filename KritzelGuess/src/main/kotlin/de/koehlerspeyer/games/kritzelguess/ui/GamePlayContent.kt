@@ -253,7 +253,7 @@ private fun RobotBanners(presentation: GamePresentation, modifier: Modifier) {
         label = latestGuessLabel(presentation),
         modifier = modifier,
     )
-    RecognizedFlash(presentation.state, modifier)
+    RecognizedFlash(presentation.isShowCheer, presentation.state, modifier)
 }
 
 @Composable

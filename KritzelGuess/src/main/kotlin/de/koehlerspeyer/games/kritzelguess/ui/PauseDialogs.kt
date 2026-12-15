@@ -28,6 +28,7 @@ private fun EndGameDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
             DialogParts(
                 kicker = stringResource(R.string.robot_leave),
                 isPainted = true,
+                isHeadingScrolling = true,
                 icon = { DialogIcon(Icons.Rounded.Pause) },
                 buttons = {
                     DialogButtons(

@@ -82,6 +82,7 @@ internal fun LeaveDialog(isHost: Boolean, onDismiss: () -> Unit, onLeave: () -> 
             DialogParts(
                 kicker = stringResource(R.string.robot_leave),
                 isPainted = true,
+                isHeadingScrolling = true,
                 icon = {
                     HeroIcon(
                         icon = Icons.AutoMirrored.Rounded.Logout,

@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -39,6 +40,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.GamePhase
 import de.koehlerspeyer.games.kritzelguess.game.GameState
@@ -98,13 +100,16 @@ private fun GuessBubble(state: GameState, modifier: Modifier) {
 
 @Composable
 private fun RowScope.GuessLine(text: String, isGuess: Boolean) {
+    val style = if (isGuess) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyMedium
     Text(
         text = text,
         modifier = Modifier.weight(1f).testTag("fullscreen_guess"),
-        style = if (isGuess) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyMedium,
+        style = style,
         color = if (isGuess) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
+        // A remark shrinks a little in the narrow landscape panel, because a joke without its end is none.
+        autoSize = if (isGuess) null else TextAutoSize.StepBased(minFontSize = 11.sp, maxFontSize = style.fontSize),
     )
 }
 

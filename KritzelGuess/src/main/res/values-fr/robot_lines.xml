@@ -7,7 +7,7 @@ See LICENSE in the project root for the full license text.
     <!-- The robot’s remarks. Lines before a guess end in “…” and must fit on one line beside its avatar. -->
     <string-array name="robot_waiting">
         <item>C’est parti !</item>
-        <item>Chapeau, lunettes, go !</item>
+        <item>Chapeau mis, go !</item>
         <item>Joli ! Mais c’est quoi ?</item>
         <item>Un trait et j’y suis !</item>
         <item>Zen, j’ai un bretzel.</item>
