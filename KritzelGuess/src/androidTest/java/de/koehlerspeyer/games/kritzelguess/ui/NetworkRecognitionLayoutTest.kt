@@ -68,7 +68,6 @@ class NetworkRecognitionLayoutTest {
                                 revision = 0,
                                 isShowPrompt = false,
                                 isShowWrongGuess = false,
-                                isShowCheer = state.phase == GamePhase.Recognized,
                             ),
                         onExit = {},
                         onHistory = {},

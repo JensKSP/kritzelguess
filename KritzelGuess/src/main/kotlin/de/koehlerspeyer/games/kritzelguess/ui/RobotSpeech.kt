@@ -46,7 +46,7 @@ internal fun RobotRemark(text: String, modifier: Modifier = Modifier) {
     }
 }
 
-/** A short Bavarian remark in the aside color. */
+/** A short remark in the aside color. */
 @Composable
 internal fun RobotAside(text: String) {
     Text(

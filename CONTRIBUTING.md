@@ -38,8 +38,6 @@ For signed APKs, nightly schedules and checksums, see [GitHub Android releases](
 
 Run `python3 tools/check_translations.py` to check all supported Android locales, array lengths, model IDs and format arguments. For spelling, run `python3 tools/check_spelling.py /path/to/LanguageTool-6.6/languagetool-commandline.jar`. This checks the app strings, all drawing names and both Play listings. Japanese and Chinese use LanguageTool’s common typo and word-confusion rules. LanguageTool 6.6 lacks Korean and Indonesian checkers. The spelling check skips Filipino because the Tagalog rules reject its English loanwords. Only reviewed names, vocabulary and contextual false positives belong in `config/spelling-allowlist.tsv`.
 
-The robot speaks Bavarian in the German app. Its remarks live in `robot_lines.xml`, and their dialect words belong in `config/bavarian-words.txt`. The check accepts these words only in the `robot_*` strings and reports entries that no remark uses anymore. Other languages carry the joke over with a pun that works there instead of translating it word for word.
-
 Both CI workflows explicitly run Detekt. CodeQL scans Java/Kotlin, Python and GitHub Actions. High and critical findings block the PR and the nightly release.
 
 ## Pull requests

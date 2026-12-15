@@ -11,11 +11,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material3.Icon
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -27,8 +24,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.GameState
 import de.koehlerspeyer.games.kritzelguess.game.RoundResult
@@ -44,15 +43,15 @@ internal fun CompactRoundResult(
 ) {
     Column(
         Modifier.fillMaxWidth().testTag("recognized_result"),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
+        verticalArrangement = Arrangement.spacedBy(1.dp),
     ) {
-        CompactResultHeader(state, result)
-        countdown?.let { counting ->
-            Text(
-                stringResource(R.string.auto_advance_countdown, counting.secondsLeft),
-                style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.testTag("auto_advance_countdown"),
-            )
+        // The robot stays where it guessed from, and now has its say.
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            GuesserAvatar(size = 44.dp)
+            Column(Modifier.weight(1f)) {
+                CompactResultHeader(state, result, countdown?.secondsLeft)
+                CompactRemark(roundRemark(state))
+            }
         }
         // One row keeps the way on inside the slim tools' footprint. While auto-advance counts down, its Cancel takes
         // History's place. When large text leaves Next too little width, it moves to a full-width row of its own.
@@ -84,36 +83,61 @@ internal fun CompactRoundResult(
                 state = state,
                 onNext = actions.onNext,
                 modifier = Modifier.weight(1f).widthIn(min = NextMinWidth),
+                minHeight = 48.dp,
             )
         }
     }
 }
 
 @Composable
-private fun CompactResultHeader(state: GameState, result: RoundResult) {
+private fun CompactResultHeader(state: GameState, result: RoundResult, secondsLeft: Int?) {
+    val style = MaterialTheme.typography.titleSmall
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Icon(
-            imageVector = Icons.Rounded.CheckCircle,
-            contentDescription = null,
-            modifier = Modifier.size(28.dp),
-            tint = MaterialTheme.colorScheme.primary,
-        )
         Text(
             text = outcomeText(result.outcome),
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.weight(1f).testTag("result_title").semantics { liveRegion = LiveRegionMode.Polite },
+            style = style,
+            modifier =
+                Modifier.weight(1f, fill = secondsLeft == null).testTag("result_title").semantics {
+                    liveRegion = LiveRegionMode.Polite
+                },
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
+        secondsLeft?.let { seconds ->
+            Text(
+                text = stringResource(R.string.auto_advance_countdown, seconds),
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.weight(1f).testTag("auto_advance_countdown"),
+                maxLines = 1,
+                autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = 12.sp),
+            )
+        }
         Text(
-            stringResource(
-                if (state.isAllYouCanDraw) R.string.streak_score else R.string.floating_points,
-                if (state.isAllYouCanDraw) state.totalScore else result.points,
-            ),
-            style = MaterialTheme.typography.titleMedium,
+            text =
+                stringResource(
+                    if (state.isAllYouCanDraw) R.string.streak_score else R.string.floating_points,
+                    if (state.isAllYouCanDraw) state.totalScore else result.points,
+                ),
+            style = style,
+            color = MaterialTheme.colorScheme.primary,
+            fontWeight = FontWeight.Bold,
             modifier = Modifier.testTag(if (state.isAllYouCanDraw) "streak_score" else "round_points_awarded"),
         )
     }
+}
+
+// Two tight lines, so the remark needs no more room than the tools did.
+@Composable
+private fun CompactRemark(text: String) {
+    val style = MaterialTheme.typography.bodyMedium
+    Text(
+        text = text,
+        modifier = Modifier.testTag("robot_remark"),
+        style = style.copy(lineHeight = 16.sp),
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+        autoSize = TextAutoSize.StepBased(minFontSize = 11.sp, maxFontSize = style.fontSize),
+    )
 }
 
 private val NextMinWidth = 120.dp

@@ -265,10 +265,6 @@ class StoreScreenshotCaptureTest {
         compose.waitForIdle()
         assertEquals("Recognition must not grow panels over the ink", drawingPanels, panelBounds())
         compose.onNodeWithTag("recognized_result").assertExists()
-        // The robot's cheer covers the top of the drawing for a moment.
-        compose.waitUntil(LOAD_TIMEOUT_MS) {
-            compose.onAllNodesWithTag("recognized_overlay").fetchSemanticsNodes().isEmpty()
-        }
         capture("04-recognized")
     }
 

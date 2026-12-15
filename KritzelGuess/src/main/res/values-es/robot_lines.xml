@@ -3,69 +3,75 @@ Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
 SPDX-License-Identifier: MIT
 See LICENSE in the project root for the full license text.
 -->
+<!-- What the robot says once a round is over, about its own guesses and never about the drawing. Any line may use:
+     %1$s  the doodle of the round
+     %2$s  the wrong guess the line is about, %3$d how sure the robot was of it in percent
+     %4$s, %5$s, %6$s  its last three wrong guesses, only in robot_many_wrong and robot_missed_many
+     Doodle names come without an article, so a line must work for every noun. -->
 <resources>
-    <!-- The robot’s remarks. Lines before a guess end in “…” and must fit on one line beside its avatar. -->
-    <string-array name="robot_waiting">
-        <item>¡Vamos allá!</item>
-        <item>Sombrero y gafas: ¡listo!</item>
-        <item>¡Qué bonito! ¿Y qué es?</item>
-        <item>¡Un trazo más y lo sé!</item>
-        <item>Calma, tengo un bretzel.</item>
+    <string-array name="robot_first_guess">
+        <item>¡A la primera! Voy a hacer como si fuera lo normal.</item>
+        <item>Un intento, un acierto. Me tomo el resto del día libre.</item>
+        <item>¡%1$s! ¿Y ahora qué? Me da tiempo a comerme un bretzel.</item>
     </string-array>
-    <string-array name="robot_unsure">
-        <item>Hoppala, digo yo que…</item>
-        <item>No te rías, pero…</item>
-        <item>Si cierro los ojos, es…</item>
+    <string-array name="robot_late">
+        <item>¡En el último segundo! Tengo el sombrero empapado.</item>
+        <item>¡Uf, por los pelos! Ya tenía lista la excusa.</item>
     </string-array>
-    <string-array name="robot_sure">
-        <item>¡Ni gafas necesito! Es…</item>
-        <item>Me juego el sombrero: es…</item>
-        <item>¡Nunca me equivoco! Es…</item>
+    <string-array name="robot_again">
+        <item>Otra vez he dicho «%2$s». Empiezo a preocuparme por mí.</item>
+        <item>«%2$s» ya lo dije antes. ¡Algún día acertaré!</item>
     </string-array>
-    <string-array name="robot_many_guesses">
-        <item>¡Madre mía! A lo mejor…</item>
-        <item>Me echan humo los tornillos…</item>
-        <item>¡Última palabra! Bueno, casi…</item>
+    <string-array name="robot_many_wrong">
+        <item>%4$s, %5$s, %6$s… ¡%1$s! Voy poco a poco.</item>
+        <item>%4$s, %5$s, %6$s: aposta, para darle emoción.</item>
+        <item>%4$s, luego %5$s, luego %6$s. ¡Como mi GPS!</item>
     </string-array>
-    <string-array name="robot_recognized">
-        <item>¡Este lo cuelgo encima de la chimenea!</item>
-        <item>¡Lo supe enseguida! Bueno, casi.</item>
-        <item>¡Me quito el sombrero! Uy, si aún queda un bretzel dentro.</item>
+    <string-array name="robot_sure_wrong">
+        <item>Seguro al %3$d&#160;%%: %2$s. Nunca me preguntes por dónde se va.</item>
+        <item>%2$s, seguro al %3$d&#160;%%. El resto del porcentaje tenía razón.</item>
+        <item>Habría apostado el sombrero por «%2$s». Nadie lo quería.</item>
     </string-array>
-    <string-array name="robot_recognized_fast">
-        <item>¡Zas! ¡Si aún no me había puesto las gafas!</item>
-        <item>¿Llevas un cohete en el dedo?</item>
+    <string-array name="robot_wrong">
+        <item>Tú dibujas %1$s, yo digo %2$s. ¡Menudo equipo!</item>
+        <item>«%2$s» era solo para calentar.</item>
+        <item>Al principio pensé: %2$s. No hablemos más del tema.</item>
     </string-array>
-    <string-array name="robot_recognized_late">
-        <item>¡Más justo que mi pantalón de cuero!</item>
-        <item>¡Por los pelos! Casi se me vuela el sombrero.</item>
+    <string-array name="robot_missed">
+        <item>¡%1$s! Lo tenía en la punta de la lengua. Justo al lado de «%2$s».</item>
+        <item>¡Ah, %1$s! Yo habría seguido con «%2$s» hasta mañana.</item>
+        <item>¿¡%1$s!? Yo solo pensaba en «%2$s».</item>
     </string-array>
-    <string-array name="robot_timed_out">
-        <item>Mi abuela era una tostadora. Ella lo habría sabido.</item>
-        <item>Eso es arte moderno. Necesito un cursillo.</item>
-        <item>Creo que necesito gafas nuevas.</item>
+    <string-array name="robot_missed_many">
+        <item>%4$s, %5$s, %6$s… Lo he dicho todo. Menos %1$s.</item>
+    </string-array>
+    <string-array name="robot_missed_silent">
+        <item>No he dicho ni pío. Quizá haya sido lo mejor.</item>
+        <item>¡%1$s! Y yo aquí, sin que me salga una palabra.</item>
     </string-array>
     <string-array name="robot_skipped">
-        <item>¡Buena jugada! Yo también me habría escaqueado.</item>
-        <item>¡Seguimos! Aquí nadie ha visto nada.</item>
+        <item>¡Gracias! Después de «%2$s», solo me quedaban tonterías.</item>
+        <item>Buena idea. Mi siguiente respuesta era aún peor que «%2$s».</item>
+    </string-array>
+    <string-array name="robot_skipped_silent">
+        <item>Bien hecho. Yo tampoco tenía ni la menor idea.</item>
+        <item>¿Ya pasamos a otro? ¡Si acabo de limpiarme las gafas!</item>
     </string-array>
     <string-array name="robot_writing">
-        <item>¡Las letras no valen! ¡Te he pillado!</item>
-        <item>¡Dibuja, no escribas! Total, no sé leer.</item>
+        <item>¡Letras! Casi lo leo en voz alta. Pero no vale.</item>
+        <item>¡Buen intento! Sé leer, pero eso no cuenta.</item>
     </string-array>
-    <string name="robot_word_robot">¡Pero qué guapo salgo!</string>
-    <string name="robot_word_white_sausages">¿Después de las doce? ¡No se lo cuentes a nadie en Baviera!</string>
-    <string name="robot_word_wolpertinger">¡Siempre supe que existían!</string>
-    <string name="robot_word_hat">¡Las manos quietas, ese es mío!</string>
-    <string name="robot_word_lederhosen">Eso no se lava. ¡Nunca jamás!</string>
-    <string name="robot_word_gnome">Es mi vecino. ¡Servus, Schorsch!</string>
-    <string name="robot_word_cuckoo_clock">Ese es de la Selva Negra. Por esta vez, pase.</string>
-    <string name="robot_word_marmot">Los domingos yo también duermo así.</string>
-    <string name="robot_word_dachshund">Dice que sí a todo. ¡Por fin alguien me da la razón!</string>
-    <string name="robot_word_snail">Aun así, es más rápido que nuestro wifi.</string>
-    <string name="robot_word_toilet">No miro. ¡Prometido!</string>
-    <string name="robot_word_potato">Eso es una albóndiga de patata, pero sin terminar.</string>
-    <string name="robot_handoff">¡A limpiarse los dedos! Le toca a %1$s.</string>
-    <string name="robot_tie">Pues nada, a compartir el bretzel.</string>
-    <string name="robot_leave">¿Pfiat di tan pronto? ¡Si acabo de poner el café!</string>
+    <string name="robot_word_robot">¡Un robot! Espera, ¿ese soy yo? ¡Este lo cuelgo en la pared!</string>
+    <string name="robot_word_white_sausages">¿Salchichas blancas después de las doce? Yo no he visto nada.</string>
+    <string name="robot_word_wolpertinger">¡Siempre supe que existía!</string>
+    <string name="robot_word_hat">¡Bonito sombrero! Pero yo me quedo con el mío.</string>
+    <string name="robot_word_lederhosen">Esos no se lavan nunca. Mejor no preguntes.</string>
+    <string name="robot_word_gnome">¡A ese lo conozco! Es Schorsch, el vecino.</string>
+    <string name="robot_word_cuckoo_clock">¡Cucú! Perdón, no he podido evitarlo.</string>
+    <string name="robot_word_marmot">Yo también duermo tanto los domingos.</string>
+    <string name="robot_word_dachshund">No para de asentir. ¡Por fin alguien me da la razón!</string>
+    <string name="robot_word_snail">Va más rápido que nuestro wifi.</string>
+    <string name="robot_word_toilet">No he mirado. ¡Lo prometo!</string>
+    <string name="robot_word_potato">Una patata es solo un ñoqui que aún no está listo.</string>
+    <string name="robot_tie">¡Pues a compartir el bretzel!</string>
 </resources>

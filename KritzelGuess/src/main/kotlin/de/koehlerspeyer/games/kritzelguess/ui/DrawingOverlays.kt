@@ -18,7 +18,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -58,9 +57,6 @@ import de.koehlerspeyer.games.kritzelguess.ui.theme.Senf
 import kotlinx.coroutines.delay
 
 private const val WRONG_GUESS_FLASH_MS = 1800L
-
-// Shorter than the fastest automatic next round, so the whole drawing shows before it goes.
-internal const val CHEER_MS = 2200L
 private const val BANNER_FADE_MS = 160
 private const val BANNER_SLIDE_MS = 200
 private const val BANNER_SLIDE_DIVISOR = 4
@@ -89,69 +85,8 @@ internal fun rememberWrongGuessFlash(state: GameState): Boolean {
     return isVisible && state.isDrawingEnabled
 }
 
-/** A geranium-red sticker: the robot's latest wrong guess, announced with a remark. */
 @Composable
-internal fun WrongGuessFlash(isVisible: Boolean, remark: String, label: String, modifier: Modifier = Modifier) {
-    RobotBanner(isVisible = isVisible, color = Geranienrot, tag = "wrong_guess_overlay", modifier = modifier) {
-        Text(
-            text = remark,
-            modifier = Modifier.testTag("wrong_guess_remark"),
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.Bold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Text(
-            text = label,
-            modifier = Modifier.testTag("wrong_guess_label"),
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
-}
-
-/**
- * Whether the robot still cheers a recognized drawing. It stops after [CHEER_MS], so the drawing is all to see. Call it
- * above the portrait and landscape layouts, or a turned device cheers again.
- */
-@Composable
-internal fun rememberCheer(state: GameState): Boolean {
-    val isRecognized = state.phase == GamePhase.Recognized
-    var isOver by rememberSaveable(state.sessionId, state.roundId) { mutableStateOf(false) }
-    LaunchedEffect(keys = arrayOf<Any>(state.sessionId, state.roundId, isRecognized)) {
-        if (isRecognized) {
-            delay(CHEER_MS)
-            isOver = true
-        }
-    }
-    return isRecognized && !isOver
-}
-
-/** A loden-green sticker with the robot's remark on a recognized drawing. */
-@Composable
-internal fun RecognizedFlash(isVisible: Boolean, state: GameState, modifier: Modifier = Modifier) {
-    val result = state.roundResults.lastOrNull() ?: return
-    RobotBanner(isVisible = isVisible, color = Lodengruen, tag = "recognized_overlay", modifier = modifier) {
-        Text(
-            text = resultLine(state, result),
-            modifier = Modifier.testTag("robot_remark"),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-        )
-    }
-}
-
-// The robot's speech sticker at the top of the canvas. Strokes pass through it.
-@Composable
-private fun RobotBanner(
-    isVisible: Boolean,
-    color: Color,
-    tag: String,
-    modifier: Modifier,
-    content: @Composable ColumnScope.() -> Unit,
-) {
+internal fun WrongGuessFlash(isVisible: Boolean, label: String, modifier: Modifier = Modifier) {
     AnimatedVisibility(
         visible = isVisible,
         modifier = modifier.passThroughPointerInput(),
@@ -162,11 +97,12 @@ private fun RobotBanner(
         exit =
             fadeOut(tween(BANNER_FADE_MS)) + slideOutVertically(tween(BANNER_FADE_MS)) { -it / BANNER_SLIDE_DIVISOR },
     ) {
-        // The hard shadow stays inside the banner's slot.
+        // A geranium-red speech sticker with only the wrong guess, quick to read while drawing. Its hard shadow stays
+        // inside the banner's slot.
         Surface(
-            modifier = Modifier.fillMaxWidth().comicShadow(BannerShape, Ink, 4.dp).testTag(tag),
+            modifier = Modifier.fillMaxWidth().comicShadow(BannerShape, Ink, 4.dp).testTag("wrong_guess_overlay"),
             shape = BannerShape,
-            color = color,
+            color = Geranienrot,
             contentColor = Color.White,
             border = BorderStroke(2.dp, Ink),
         ) {
@@ -176,7 +112,16 @@ private fun RobotBanner(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 GuesserAvatar(size = 44.dp)
-                Column(Modifier.weight(1f), content = content)
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = label,
+                        modifier = Modifier.testTag("wrong_guess_label"),
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
         }
     }

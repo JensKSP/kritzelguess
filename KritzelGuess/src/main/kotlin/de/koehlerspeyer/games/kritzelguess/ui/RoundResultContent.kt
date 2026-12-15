@@ -46,6 +46,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import de.koehlerspeyer.games.kritzelguess.R
@@ -148,7 +149,7 @@ private fun RoundResultDialog(
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         RoundResultTitle(state, result, isShortWindow)
-                        RobotRemark(resultLine(state, result))
+                        RobotRemark(roundRemark(state))
                         RoundResultScore(state, result)
                         if (secondsLeft != null) AutoAdvanceCountdown(secondsLeft, onCancelAuto)
                         RoundResultNavigation(
@@ -252,12 +253,17 @@ internal fun RoundResultNavigation(
 
 /** The main way on from a result: the next round, the next player or the summary. */
 @Composable
-internal fun NextRoundButton(state: GameState, onNext: () -> Unit, modifier: Modifier = Modifier) {
+internal fun NextRoundButton(
+    state: GameState,
+    onNext: () -> Unit,
+    modifier: Modifier = Modifier,
+    minHeight: Dp = 52.dp,
+) {
     Button(
         onClick = onNext,
         modifier =
             modifier
-                .heightIn(min = 52.dp)
+                .heightIn(min = minHeight)
                 .comicShadow(ButtonDefaults.shape, LocalDoodlePalette.current.shadow)
                 .testTag("next_round_button"),
         border = inkBorder(),

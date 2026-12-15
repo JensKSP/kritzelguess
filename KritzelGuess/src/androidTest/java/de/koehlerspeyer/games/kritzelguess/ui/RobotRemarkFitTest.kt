@@ -1,0 +1,154 @@
+/*
+ * Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+ * SPDX-License-Identifier: MIT
+ * See LICENSE in the project root for the full license text.
+ */
+package de.koehlerspeyer.games.kritzelguess.ui
+
+import androidx.activity.compose.setContent
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.DeviceConfigurationOverride
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.ForcedSize
+import androidx.compose.ui.test.Locales
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.then
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModelProvider
+import androidx.test.platform.app.InstrumentationRegistry
+import de.koehlerspeyer.games.kritzelguess.AppContainer
+import de.koehlerspeyer.games.kritzelguess.MainActivity
+import de.koehlerspeyer.games.kritzelguess.R
+import de.koehlerspeyer.games.kritzelguess.drawing.DrawingSnapshot
+import de.koehlerspeyer.games.kritzelguess.game.GamePhase
+import de.koehlerspeyer.games.kritzelguess.game.GameState
+import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
+import de.koehlerspeyer.games.kritzelguess.game.GuessAttempt
+import de.koehlerspeyer.games.kritzelguess.game.RoundOutcome
+import de.koehlerspeyer.games.kritzelguess.game.RoundResult
+import de.koehlerspeyer.games.kritzelguess.ui.theme.KritzelGuessTheme
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+
+/** The robot's remark on a recognized drawing is complete and takes no more room than the drawing tools did. */
+@OptIn(ExperimentalTestApi::class)
+class RobotRemarkFitTest {
+    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+
+    private var size by mutableStateOf(PORTRAIT)
+    private var locale by mutableStateOf("en")
+    private var state by mutableStateOf(DRAWING)
+
+    @Test
+    fun remarksFitTheTools() {
+        showGame()
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val problems =
+            context.resources.getStringArray(R.array.supported_language_tags).flatMap { tag ->
+                listOf(PORTRAIT to "game_tools_panel", LANDSCAPE to "game_side_panel").flatMap { (shown, panel) ->
+                    compose.runOnIdle {
+                        locale = tag
+                        size = shown
+                        state = DRAWING
+                    }
+                    val room = height(panel)
+                    GAMES.flatMap { rounds ->
+                        rounds.indices.flatMap { problems(recognized(rounds.take(it + 1)), panel, room) }
+                    }
+                }
+            }
+        assertTrue(problems.distinct().joinToString(separator = "\n", prefix = "\n"), problems.isEmpty())
+    }
+
+    private fun problems(shown: GameState, panel: String, room: Int): List<String> {
+        compose.runOnIdle { state = shown }
+        val layouts = mutableListOf<TextLayoutResult>()
+        val node = compose.onNodeWithTag("robot_remark").fetchSemanticsNode()
+        node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+        val layout = layouts.single()
+        val growth = height(panel) - room
+        return listOfNotNull(
+                "cut off".takeIf { layout.isLineEllipsized(layout.lineCount - 1) },
+                "panel grows by $growth px".takeIf { growth > 0 },
+            )
+            .map { "$locale $panel: $it: ${layout.layoutInput.text}" }
+    }
+
+    private fun height(tag: String): Int = compose.onNodeWithTag(tag).fetchSemanticsNode().size.height
+
+    private fun showGame() {
+        compose.activity.setContent {
+            DeviceConfigurationOverride(
+                DeviceConfigurationOverride.ForcedSize(size) then
+                    DeviceConfigurationOverride.Locales(LocaleList(locale)),
+            ) {
+                val factory = AppContainer(compose.activity).viewModelFactory
+                val game = ViewModelProvider(compose.activity, factory)[GameViewModel::class.java]
+                val result = @Composable { Result(state) }
+                KritzelGuessTheme {
+                    GamePlayContent(
+                        presentation =
+                            GamePresentation(
+                                state = state,
+                                viewModel = game,
+                                revision = 0,
+                                isShowPrompt = false,
+                                isShowWrongGuess = false,
+                            ),
+                        onExit = {},
+                        onHistory = {},
+                        extras = GamePlayExtras(result = result.takeIf { state.isTerminal }),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Result(state: GameState) {
+    RoundResultContent(
+        state = state,
+        autoAdvanceSeconds = 3,
+        actions = RoundResultActions(onNext = {}, onExit = {}, onHistory = {}),
+        drawing = { DrawingSnapshot(strokes = emptyList(), revision = 0, editEpoch = 0) },
+        isCompact = true,
+    )
+}
+
+private val PORTRAIT = DpSize(width = 360.dp, height = 780.dp)
+private val LANDSCAPE = DpSize(width = 780.dp, height = 360.dp)
+private val DRAWING = GameState(target = "cat", phase = GamePhase.Drawing, isDemo = false)
+
+// A line only returns after all others, so each of these games tells every line that fits its rounds.
+private val GAMES =
+    listOf(
+        List(5) { round(elapsedMs = 59_000) },
+        List(11) { round("potato_masher", "watering_can", "bobblehead_dachshund") },
+    ) + WORD_LINES.keys.map { listOf(round(target = it)) }
+
+private fun round(vararg wrong: String, target: String = "cat", elapsedMs: Long = 12_000) =
+    RoundResult(
+        target = target,
+        elapsedMilliseconds = elapsedMs,
+        points = 1_250,
+        outcome = RoundOutcome.RECOGNIZED,
+        guessHistory = (wrong.toList() + target).map { GuessAttempt(it, confidence = .94f, elapsedMilliseconds = 0) },
+    )
+
+// Paused, so the countdown stands still.
+private fun recognized(rounds: List<RoundResult>) =
+    DRAWING.copy(
+        phase = GamePhase.Recognized,
+        isPaused = true,
+        roundResults = rounds,
+    )

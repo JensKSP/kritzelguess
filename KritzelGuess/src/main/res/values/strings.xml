@@ -63,6 +63,7 @@ See LICENSE in the project root for the full license text.
     <string name="undo">Undo</string>
     <string name="clear">Clear</string>
     <string name="skip">Skip</string>
+    <string name="dialog_leave_kicker">Pfiat di already?</string>
     <string name="local_winner_cheer">Sauber, %1$s!</string>
     <string name="guess_percentage" translatable="false">%1$d%%</string>
     <string name="ready_title">Ready?</string>

@@ -17,8 +17,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.rounded.DeleteOutline
@@ -44,7 +42,6 @@ import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.GameState
@@ -123,13 +120,18 @@ internal fun ReadyCard(state: GameState, viewModel: GameViewModel, modifier: Mod
         Column {
             RautenBand()
             Column(
-                // A long name in a short window wraps the text, and Start stays reachable below it.
-                Modifier.verticalScroll(rememberScrollState()).padding(28.dp),
+                Modifier.padding(28.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 Text(stringResource(R.string.ready_title), style = MaterialTheme.typography.headlineLarge)
-                if (state.isMultiplayer) PlayerHandoff(state.players[state.currentPlayerIndex])
+                if (state.isMultiplayer) {
+                    Text(
+                        stringResource(R.string.pass_to_player, state.players[state.currentPlayerIndex]),
+                        style = MaterialTheme.typography.titleLarge,
+                        modifier = Modifier.testTag("player_handoff"),
+                    )
+                }
                 Text(stringResource(R.string.start_hint), style = MaterialTheme.typography.bodyLarge)
                 Button(
                     onClick = viewModel::startRound,
@@ -147,18 +149,5 @@ internal fun ReadyCard(state: GameState, viewModel: GameViewModel, modifier: Mod
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun PlayerHandoff(name: String) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(
-            text = stringResource(R.string.pass_to_player, name),
-            style = MaterialTheme.typography.titleLarge,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.testTag("player_handoff"),
-        )
-        RobotAside(stringResource(R.string.robot_handoff, name))
     }
 }

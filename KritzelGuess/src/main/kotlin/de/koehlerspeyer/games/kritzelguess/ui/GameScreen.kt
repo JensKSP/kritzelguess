@@ -64,7 +64,6 @@ internal fun GameScreen(
                 revision = revision,
                 isShowPrompt = isShowPrompt,
                 isShowWrongGuess = isShowWrongGuess,
-                isShowCheer = rememberCheer(state),
             ),
         onExit = navigation.onExit,
         onHistory = { isHistoryOpen = true },

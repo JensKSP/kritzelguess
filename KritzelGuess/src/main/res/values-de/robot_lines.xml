@@ -3,70 +3,75 @@ Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
 SPDX-License-Identifier: MIT
 See LICENSE in the project root for the full license text.
 -->
-<!-- The robot speaks Bavarian on purpose. New dialect words go into config/bavarian-words.txt, which
-     tools/check_spelling.py uses instead of lint's typo list. -->
-<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="Typos">
-    <string-array name="robot_waiting">
-        <item>Pack ma’s!</item>
-        <item>Huat sitzt, Brilln putzt!</item>
-        <item>Des werd wos! Bloß wos?</item>
-        <item>An Strich no, dann hob i’s!</item>
-        <item>Lass da Zeit! I iss a Brezn.</item>
+<!-- What the robot says once a round is over, about its own guesses and never about the drawing. Any line may use:
+     %1$s  the doodle of the round
+     %2$s  the wrong guess the line is about, %3$d how sure the robot was of it in percent
+     %4$s, %5$s, %6$s  its last three wrong guesses, only in robot_many_wrong and robot_missed_many
+     Doodle names come without an article, so a line must work for every noun. -->
+<resources>
+    <string-array name="robot_first_guess">
+        <item>Gleich beim ersten Tipp! Ich tu jetzt so, als wär das normal.</item>
+        <item>Ein Tipp, ein Treffer. Den Rest des Tages nehm ich mir frei.</item>
+        <item>%1$s! Und jetzt? Ich hätte noch Zeit für eine Brezn.</item>
     </string-array>
-    <string-array name="robot_unsure">
-        <item>Mei, i rat hoid amoi…</item>
-        <item>Ned lacha, gell…</item>
-        <item>Wenn i d’Augn zuadruck…</item>
+    <string-array name="robot_late">
+        <item>Auf den letzten Drücker! Mein Hut ist durchgeschwitzt.</item>
+        <item>Puh, war das knapp. Ich hatte die Ausrede schon fertig.</item>
     </string-array>
-    <string-array name="robot_sure">
-        <item>Do brauch i koa Brilln! Des is…</item>
-        <item>Do wett i mein Gamsbart drauf…</item>
-        <item>I irr mi nia! Des is…</item>
+    <string-array name="robot_again">
+        <item>Schon wieder „%2$s“ gesagt. Langsam mach ich mir Sorgen um mich.</item>
+        <item>„%2$s“ hab ich vorhin schon gesagt. Irgendwann stimmt’s!</item>
     </string-array>
-    <string-array name="robot_many_guesses">
-        <item>Herrschaftszeiten! Vielleicht…</item>
-        <item>Mir rauchan scho d’Schraubn…</item>
-        <item>Letzts Wort! Naa, vorletzts…</item>
+    <string-array name="robot_many_wrong">
+        <item>%4$s, %5$s, %6$s … %1$s! Ich taste mich ran.</item>
+        <item>%4$s, %5$s, %6$s: alles Absicht, wegen der Spannung!</item>
+        <item>Erst %4$s, dann %5$s, dann %6$s. Wie mein Navi!</item>
     </string-array>
-    <string-array name="robot_recognized">
-        <item>Des häng i ma übern Ofa!</item>
-        <item>I hob’s glei gwusst! Oiso, fast.</item>
-        <item>I ziag mein Huat! Hoppala, do is no a Brezn drin.</item>
+    <string-array name="robot_sure_wrong">
+        <item>Zu %3$d&#160;%% sicher: %2$s. Frag mich bitte nie nach dem Weg.</item>
+        <item>%2$s, zu %3$d&#160;%% sicher. Die restlichen Prozent hatten recht.</item>
+        <item>Auf „%2$s“ hätte ich meinen Hut verwettet. Wollte aber keiner.</item>
     </string-array>
-    <string-array name="robot_recognized_fast">
-        <item>Zack! I hob no ned amoi mei Brilln aufghabt!</item>
-        <item>Host du an Raketnantrieb im Finger?</item>
+    <string-array name="robot_wrong">
+        <item>Du malst %1$s, ich sag %2$s. Wir sind ein super Team!</item>
+        <item>„%2$s“ war nur zum Warmwerden.</item>
+        <item>Erst dachte ich: %2$s. Reden wir nicht mehr drüber.</item>
     </string-array>
-    <string-array name="robot_recognized_late">
-        <item>Des war knapper wia mei Lederhosn!</item>
-        <item>Auf’n letzten Drücker! Mir is fast da Huat davogflogn.</item>
+    <string-array name="robot_missed">
+        <item>%1$s! Lag mir auf der Zunge. Direkt neben „%2$s“.</item>
+        <item>Ach, %1$s! Ich hätte noch bis morgen „%2$s“ gesagt.</item>
+        <item>%1$s?! Ich war in Gedanken komplett bei „%2$s“.</item>
     </string-array>
-    <string-array name="robot_timed_out">
-        <item>Mei Oma war a Toaster. De hätt’s kennt.</item>
-        <item>Des is moderne Kunst. Do brauch i an Kurs.</item>
-        <item>I glaab, i brauch a neie Brilln.</item>
+    <string-array name="robot_missed_many">
+        <item>%4$s, %5$s, %6$s … Ich hab alles gesagt. Nur nicht %1$s.</item>
+    </string-array>
+    <string-array name="robot_missed_silent">
+        <item>Ich hab gar nichts gesagt. War vielleicht auch besser so.</item>
+        <item>%1$s! Und ich steh da und bring kein Wort raus.</item>
     </string-array>
     <string-array name="robot_skipped">
-        <item>Gschickt! I hätt a kniffn.</item>
-        <item>Weida geht’s! Des hamma nia gseng.</item>
+        <item>Danke! Nach „%2$s“ wär von mir eh nur noch Quatsch gekommen.</item>
+        <item>Gute Idee. Mein nächster Tipp wär noch schlimmer gewesen als „%2$s“.</item>
+    </string-array>
+    <string-array name="robot_skipped_silent">
+        <item>Gute Idee. Ich hatte auch keinen blassen Schimmer.</item>
+        <item>Schon weiter? Ich hab grad erst die Brille geputzt!</item>
     </string-array>
     <string-array name="robot_writing">
-        <item>Schreim guit ned, du Schlawiner!</item>
-        <item>Moin, ned schreim!</item>
+        <item>Buchstaben! Fast hätte ich’s vorgelesen. Zählt aber nicht.</item>
+        <item>Netter Versuch! Lesen kann ich auch, es gilt nur leider nicht.</item>
     </string-array>
-    <string name="robot_word_robot">Mei, bin i fesch!</string>
-    <string name="robot_word_white_sausages">Nach zwölfe? Des sogst fei neamad!</string>
-    <string name="robot_word_wolpertinger">I hob’s oiwei gwusst, dass’s den gibt!</string>
-    <string name="robot_word_hat">Finger weg, des is meiner!</string>
-    <string name="robot_word_lederhosen">De werd ned gwaschn. Nia!</string>
-    <string name="robot_word_gnome">Des is mei Nachbar. Griaß di, Schorsch!</string>
-    <string name="robot_word_cuckoo_clock">Des is a Schwarzwälder. Mir song nix.</string>
-    <string name="robot_word_marmot">So lang schlaf i am Sonntag a.</string>
-    <string name="robot_word_dachshund">Der nickt ollaweil. Endlich gibt ma oana recht!</string>
-    <string name="robot_word_snail">De is schneller wia unser WLAN.</string>
-    <string name="robot_word_toilet">I schaug ned hi. Versprocha!</string>
-    <string name="robot_word_potato">Des is a Knödl, bloß no ned fertig.</string>
-    <string name="robot_handoff">Finger obwischn, %1$s is dro!</string>
-    <string name="robot_tie">Na teilts eich hoid de Brezn.</string>
-    <string name="robot_leave">Jetz scho? I hob grad an Kaffee aufgsetzt!</string>
+    <string name="robot_word_robot">Ein Roboter! Halt, bin das etwa ich? Das häng ich auf!</string>
+    <string name="robot_word_white_sausages">Weißwürste nach zwölf? Ich hab nichts gesehen.</string>
+    <string name="robot_word_wolpertinger">Ich hab immer gewusst, dass es den gibt!</string>
+    <string name="robot_word_hat">Schöner Hut! Meinen behalte ich trotzdem auf.</string>
+    <string name="robot_word_lederhosen">Die wird nie gewaschen. Frag lieber nicht.</string>
+    <string name="robot_word_gnome">Den kenn ich! Das ist der Schorsch von nebenan.</string>
+    <string name="robot_word_cuckoo_clock">Kuckuck! Tut mir leid, ich konnte nicht anders.</string>
+    <string name="robot_word_marmot">So lang schlaf ich sonntags auch.</string>
+    <string name="robot_word_dachshund">Der nickt die ganze Zeit. Endlich gibt mir mal jemand recht!</string>
+    <string name="robot_word_snail">Die ist schneller als unser WLAN.</string>
+    <string name="robot_word_toilet">Ich hab nicht hingeschaut. Versprochen!</string>
+    <string name="robot_word_potato">Eine Kartoffel ist auch nur ein Knödel, der noch nicht fertig ist.</string>
+    <string name="robot_tie">Dann wird die Brezn eben geteilt!</string>
 </resources>

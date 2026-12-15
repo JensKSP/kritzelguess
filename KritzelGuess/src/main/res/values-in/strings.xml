@@ -61,6 +61,7 @@ See LICENSE in the project root for the full license text.
     <string name="undo">Urungkan</string>
     <string name="clear">Bersihkan</string>
     <string name="skip">Lewati</string>
+    <string name="dialog_leave_kicker">Pfiat di, secepat ini?</string>
     <string name="local_winner_cheer">Sauber, %1$s!</string>
     <string name="ready_title">Siap?</string>
     <string name="start_hint">Ketuk Mulai jika sudah siap.</string>

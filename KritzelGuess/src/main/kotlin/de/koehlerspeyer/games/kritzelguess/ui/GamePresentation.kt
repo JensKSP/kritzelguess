@@ -14,5 +14,4 @@ internal data class GamePresentation(
     val revision: Long,
     val isShowPrompt: Boolean,
     val isShowWrongGuess: Boolean,
-    val isShowCheer: Boolean,
 )

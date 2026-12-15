@@ -61,6 +61,7 @@ See LICENSE in the project root for the full license text.
     <string name="undo">Desfazer</string>
     <string name="clear">Limpar</string>
     <string name="skip">Pular</string>
+    <string name="dialog_leave_kicker">Pfiat di, já?</string>
     <string name="local_winner_cheer">Sauber, %1$s!</string>
     <string name="ready_title">Tudo pronto?</string>
     <string name="start_hint">Toque em Começar quando quiser iniciar.</string>

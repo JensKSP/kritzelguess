@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -40,7 +39,6 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.GamePhase
 import de.koehlerspeyer.games.kritzelguess.game.GameState
@@ -84,7 +82,7 @@ private fun GuessBubble(state: GameState, modifier: Modifier) {
         Column(Modifier.padding(start = BubbleTail + 10.dp, end = 12.dp, top = 6.dp, bottom = 6.dp)) {
             Row(Modifier.heightIn(min = 24.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (latest == null) {
-                    GuessLine(placeholder(state), isGuess = false)
+                    GuessLine(stringResource(placeholder(state)), isGuess = false)
                 } else {
                     GuessLine(doodleName(latest.label), isGuess = true)
                     Text(confidenceText(latest.confidence), style = MaterialTheme.typography.labelLarge)
@@ -100,16 +98,13 @@ private fun GuessBubble(state: GameState, modifier: Modifier) {
 
 @Composable
 private fun RowScope.GuessLine(text: String, isGuess: Boolean) {
-    val style = if (isGuess) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyMedium
     Text(
         text = text,
         modifier = Modifier.weight(1f).testTag("fullscreen_guess"),
-        style = style,
+        style = if (isGuess) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyMedium,
         color = if (isGuess) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
-        // A remark shrinks a little in the narrow landscape panel, because a joke without its end is none.
-        autoSize = if (isGuess) null else TextAutoSize.StepBased(minFontSize = 11.sp, maxFontSize = style.fontSize),
     )
 }
 
@@ -117,12 +112,11 @@ private fun RowScope.GuessLine(text: String, isGuess: Boolean) {
 private fun confidenceText(confidence: Float): String =
     stringResource(R.string.guess_percentage, (confidence * CONFIDENCE_PERCENT_SCALE).toInt())
 
-@Composable
-private fun placeholder(state: GameState): String =
+private fun placeholder(state: GameState): Int =
     when {
-        state.phase == GamePhase.WaitingToDraw -> stringResource(R.string.press_start_first)
-        state.isDemo -> stringResource(R.string.demo_no_model)
-        else -> waitingLine(state)
+        state.phase == GamePhase.WaitingToDraw -> R.string.press_start_first
+        state.isDemo -> R.string.demo_no_model
+        else -> R.string.no_guess_yet
     }
 
 @Composable

@@ -88,22 +88,12 @@ internal fun GamePlayContent(
         } else {
             PortraitPanels(presentation, PanelActions(onExit, onHistory, extras))
         }
-        // The card lies above the panels, so they never cover Start in a small window, and beside a landscape panel.
-        val cardEnd = if (isLandscape) panelWidth + 16.dp else 0.dp
-        StartCard(presentation, Modifier.align(Alignment.Center).padding(end = cardEnd))
-    }
-}
-
-// Nearby rounds start together on a shared countdown, never from a local Start button.
-@Composable
-private fun StartCard(presentation: GamePresentation, modifier: Modifier) {
-    if (presentation.state.phase == GamePhase.WaitingToDraw && !presentation.state.isNetworkGame) {
-        ReadyCard(presentation.state, presentation.viewModel, modifier)
     }
 }
 
 @Composable
 private fun GameCanvas(presentation: GamePresentation, layout: GameLayout, modifier: Modifier) {
+    val guessLabel = latestGuessLabel(presentation)
     Box(modifier) {
         key(presentation.state.sessionId, presentation.state.roundId) {
             DrawingCanvas(
@@ -117,6 +107,10 @@ private fun GameCanvas(presentation: GamePresentation, layout: GameLayout, modif
                     ),
                 modifier = Modifier.fillMaxSize(),
             )
+        }
+        // Nearby rounds start together on a shared countdown, never from a local Start button.
+        if (presentation.state.phase == GamePhase.WaitingToDraw && !presentation.state.isNetworkGame) {
+            ReadyCard(presentation.state, presentation.viewModel, Modifier.align(Alignment.Center))
         }
         PromptFlash(
             presentation.isShowPrompt && presentation.state.phase == GamePhase.Drawing,
@@ -133,8 +127,9 @@ private fun GameCanvas(presentation: GamePresentation, layout: GameLayout, modif
                 .offset(x = 64.dp, y = 96.dp),
         )
         if (layout.isLandscape) {
-            RobotBanners(
-                presentation,
+            WrongGuessFlash(
+                presentation.isShowWrongGuess,
+                guessLabel,
                 Modifier.align(Alignment.TopStart)
                     .padding(
                         start = 12.dp,
@@ -195,6 +190,7 @@ private fun LandscapePanel(presentation: GamePresentation, actions: PanelActions
 private fun BoxScope.PortraitPanels(presentation: GamePresentation, actions: PanelActions) {
     var headerHeight by remember { mutableIntStateOf(0) }
     val headerOffset = with(LocalDensity.current) { headerHeight.toDp() } + 18.dp
+    val guessLabel = latestGuessLabel(presentation)
     Surface(
         modifier =
             Modifier.align(Alignment.TopCenter)
@@ -215,8 +211,9 @@ private fun BoxScope.PortraitPanels(presentation: GamePresentation, actions: Pan
         }
     }
     // Keep the banner beside the canvas in hit testing so new strokes pass through it.
-    RobotBanners(
-        presentation,
+    WrongGuessFlash(
+        presentation.isShowWrongGuess,
+        guessLabel,
         Modifier.align(Alignment.TopCenter)
             .offset(y = headerOffset)
             .padding(horizontal = 12.dp)
@@ -249,18 +246,6 @@ private fun BoxScope.PortraitPanels(presentation: GamePresentation, actions: Pan
             }
         }
     }
-}
-
-// Both stickers share one place: the robot is either still guessing or done.
-@Composable
-private fun RobotBanners(presentation: GamePresentation, modifier: Modifier) {
-    WrongGuessFlash(
-        isVisible = presentation.isShowWrongGuess,
-        remark = wrongGuessLine(presentation.state),
-        label = latestGuessLabel(presentation),
-        modifier = modifier,
-    )
-    RecognizedFlash(presentation.isShowCheer, presentation.state, modifier)
 }
 
 @Composable

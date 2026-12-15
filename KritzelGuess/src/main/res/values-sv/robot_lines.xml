@@ -3,69 +3,75 @@ Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
 SPDX-License-Identifier: MIT
 See LICENSE in the project root for the full license text.
 -->
+<!-- What the robot says once a round is over, about its own guesses and never about the drawing. Any line may use:
+     %1$s  the doodle of the round
+     %2$s  the wrong guess the line is about, %3$d how sure the robot was of it in percent
+     %4$s, %5$s, %6$s  its last three wrong guesses, only in robot_many_wrong and robot_missed_many
+     Doodle names come without an article, so a line must work for every noun. -->
 <resources>
-    <!-- The robot’s remarks. Lines before a guess end in “…” and must fit on one line beside its avatar. -->
-    <string-array name="robot_waiting">
-        <item>Nu kör vi!</item>
-        <item>Hatt på, glasögon rena!</item>
-        <item>Fint! Men vad är det?</item>
-        <item>Ett streck till, så vet jag!</item>
-        <item>Ingen brådska. Jag fikar.</item>
+    <string-array name="robot_first_guess">
+        <item>På första gissningen! Jag låtsas att det är helt normalt.</item>
+        <item>En gissning, en träff. Jag tar ledigt resten av dagen.</item>
+        <item>%1$s! Och nu då? Jag hinner med en kringla.</item>
     </string-array>
-    <string-array name="robot_unsure">
-        <item>Hoppala, en vild gissning…</item>
-        <item>Skratta inte, men…</item>
-        <item>Om jag blundar är det…</item>
+    <string-array name="robot_late">
+        <item>I sista sekunden! Min hatt är genomsvettig.</item>
+        <item>Puh, det var nära. Jag hade redan ursäkten klar.</item>
     </string-array>
-    <string-array name="robot_sure">
-        <item>Helt utan glasögon: det är…</item>
-        <item>Jag slår vad om min hatt…</item>
-        <item>Jag har aldrig fel! Det är…</item>
+    <string-array name="robot_again">
+        <item>Jag sa ”%2$s” igen. Jag börjar bli orolig för mig själv.</item>
+        <item>”%2$s” sa jag ju förut också. En dag har jag rätt!</item>
     </string-array>
-    <string-array name="robot_many_guesses">
-        <item>Du store tid! Kanske…</item>
-        <item>Det ryker om mina skruvar…</item>
-        <item>Sista ordet! Nja, näst sista…</item>
+    <string-array name="robot_many_wrong">
+        <item>%4$s, %5$s, %6$s … %1$s! Jag smyger mig på svaret.</item>
+        <item>%4$s, %5$s, %6$s: med flit, för spänningen.</item>
+        <item>%4$s, sedan %5$s, sedan %6$s. Precis som min gps!</item>
     </string-array>
-    <string-array name="robot_recognized">
-        <item>Den hänger jag över spisen!</item>
-        <item>Jag visste det direkt! Nästan, i alla fall.</item>
-        <item>Jag lyfter på hatten! Hoppsan, där låg en kringla.</item>
+    <string-array name="robot_sure_wrong">
+        <item>%3$d&#160;%% säker: %2$s. Fråga aldrig mig om vägen.</item>
+        <item>%2$s, %3$d&#160;%% säker. Resten av procenten hade rätt.</item>
+        <item>Jag hade satsat hatten på ”%2$s”. Som tur var ville ingen ha den.</item>
     </string-array>
-    <string-array name="robot_recognized_fast">
-        <item>Vips! Jag hade inte ens hunnit ta på mig glasögonen!</item>
-        <item>Har du en raket i fingret?</item>
+    <string-array name="robot_wrong">
+        <item>Du ritar %1$s, jag säger %2$s. Vilket team!</item>
+        <item>”%2$s” var bara uppvärmning.</item>
+        <item>Först trodde jag: %2$s. Vi pratar inte mer om det.</item>
     </string-array>
-    <string-array name="robot_recognized_late">
-        <item>Det där var tajtare än mina lederhosen!</item>
-        <item>I sista sekunden! Hatten flög nästan av.</item>
+    <string-array name="robot_missed">
+        <item>%1$s! Jag hade det på tungan. Precis bredvid ”%2$s”.</item>
+        <item>Jaha, %1$s! Jag hade sagt ”%2$s” ända till i morgon.</item>
+        <item>%1$s?! Jag tänkte bara på ”%2$s”.</item>
     </string-array>
-    <string-array name="robot_timed_out">
-        <item>Min mormor var en brödrost. Hon hade vetat.</item>
-        <item>Det är modern konst. Jag behöver gå en kurs.</item>
-        <item>Jag tror att jag behöver nya glasögon.</item>
+    <string-array name="robot_missed_many">
+        <item>%4$s, %5$s, %6$s … Jag sa allt. Bara inte %1$s.</item>
+    </string-array>
+    <string-array name="robot_missed_silent">
+        <item>Jag sa inte ett ord. Det var nog bäst så.</item>
+        <item>%1$s! Och jag stod bara där, helt mållös.</item>
     </string-array>
     <string-array name="robot_skipped">
-        <item>Smart! Jag hade också smitit.</item>
-        <item>Vidare! Det där såg vi aldrig.</item>
+        <item>Tack! Efter ”%2$s” hade jag bara struntprat kvar.</item>
+        <item>Bra idé. Min nästa gissning var ännu värre än ”%2$s”.</item>
+    </string-array>
+    <string-array name="robot_skipped_silent">
+        <item>Bra idé. Jag hade inte heller en aning.</item>
+        <item>Redan nästa? Jag har ju precis putsat glasögonen!</item>
     </string-array>
     <string-array name="robot_writing">
-        <item>Bokstäver räknas inte, din filur!</item>
-        <item>Rita, skriv inte! Jag kan ändå inte läsa.</item>
+        <item>Bokstäver! Jag var nära att läsa högt. Men det räknas inte.</item>
+        <item>Bra försök! Jag kan läsa, men det räknas inte.</item>
     </string-array>
-    <string name="robot_word_robot">Oj, vad jag är stilig!</string>
-    <string name="robot_word_white_sausages">Efter klockan tolv? Säg det inte till någon i Bayern!</string>
+    <string name="robot_word_robot">En robot! Vänta, är det jag? Den här hänger jag upp!</string>
+    <string name="robot_word_white_sausages">Vitkorv efter klockan tolv? Jag såg ingenting.</string>
     <string name="robot_word_wolpertinger">Jag har alltid vetat att den finns!</string>
-    <string name="robot_word_hat">Bort med tassarna, den är min!</string>
-    <string name="robot_word_lederhosen">De tvättas aldrig. Aldrig någonsin!</string>
-    <string name="robot_word_gnome">Det är min granne. Servus, Schorsch!</string>
-    <string name="robot_word_cuckoo_clock">Den är från Schwarzwald. Men okej för den här gången.</string>
+    <string name="robot_word_hat">Snygg hatt! Men jag behåller min på.</string>
+    <string name="robot_word_lederhosen">De tvättas aldrig. Fråga inte.</string>
+    <string name="robot_word_gnome">Honom känner jag! Det är grannen Schorsch.</string>
+    <string name="robot_word_cuckoo_clock">Kucku! Förlåt, jag kunde inte låta bli.</string>
     <string name="robot_word_marmot">Så länge sover jag också på söndagar.</string>
     <string name="robot_word_dachshund">Den nickar hela tiden. Äntligen håller någon med mig!</string>
-    <string name="robot_word_snail">Ändå snabbare än vårt wifi.</string>
-    <string name="robot_word_toilet">Jag tittar inte. Jag lovar!</string>
-    <string name="robot_word_potato">Det är en kroppkaka, den är bara inte klar än.</string>
-    <string name="robot_handoff">Torka av fingrarna, nu kör %1$s!</string>
-    <string name="robot_tie">Då får ni dela på kringlan.</string>
-    <string name="robot_leave">Pfiat di redan? Jag har ju precis satt på kaffet!</string>
+    <string name="robot_word_snail">Den är snabbare än vårt wifi.</string>
+    <string name="robot_word_toilet">Jag tittade inte. Jag lovar!</string>
+    <string name="robot_word_potato">En potatis är bara en kroppkaka som inte är klar än.</string>
+    <string name="robot_tie">Då får vi dela på kringlan!</string>
 </resources>
