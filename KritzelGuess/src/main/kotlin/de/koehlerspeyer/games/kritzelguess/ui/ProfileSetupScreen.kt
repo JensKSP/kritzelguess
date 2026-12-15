@@ -42,8 +42,8 @@ internal fun ProfileSetupScreen(initial: PlayerProfile, onConfirm: (ProfileDraft
     val draft = rememberProfileDraft(initial)
     FillingScrollColumn(
         Modifier.fillMaxSize().safeDrawingPadding().testTag("profile_setup"),
-        contentPadding = PaddingValues(horizontal = 24.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+        contentPadding = PaddingValues(12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
     ) {
         Bunting(Modifier.widthIn(max = 400.dp))
         Surface(
@@ -57,7 +57,7 @@ internal fun ProfileSetupScreen(initial: PlayerProfile, onConfirm: (ProfileDraft
         ) {
             Column {
                 RautenBand()
-                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     WelcomeHeading(draft)
                     Text(
                         stringResource(R.string.profile_hint),
