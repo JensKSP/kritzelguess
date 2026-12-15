@@ -44,7 +44,7 @@ import de.koehlerspeyer.games.kritzelguess.game.GamePhase
 import de.koehlerspeyer.games.kritzelguess.game.GameState
 
 private const val MAX_EARLIER_GUESSES = 4
-private val BubbleTail = 8.dp
+internal val BubbleTail = 8.dp
 
 /**
  * The guesser's speech bubble: its latest guess with the confidence, and when it will look again. One row beside a
@@ -205,7 +205,7 @@ private fun WholeRows(modifier: Modifier, gap: Dp, content: @Composable () -> Un
 }
 
 /** A rounded box with a small tail on the start side, pointing at the avatar. */
-private class SpeechBubbleShape(private val tail: Dp, private val corner: Dp) : Shape {
+internal class SpeechBubbleShape(private val tail: Dp, private val corner: Dp) : Shape {
     override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
         val tailPx = with(density) { tail.toPx() }
         val radius = with(density) { corner.toPx() }.coerceAtMost(size.height / 2)

@@ -79,6 +79,7 @@ internal fun FinalHeader(match: MultiplayerMatchState, hostId: String?) {
                 textAlign = TextAlign.Center,
                 modifier = Modifier.testTag("multiplayer_winner"),
             )
+            if (multiplayerWinners(match).size > 1) RobotAside(stringResource(R.string.robot_tie))
             survivalEndReason(match, hostId)?.let { reason -> StatusPill(Icons.Rounded.Flag, stringResource(reason)) }
         }
     }

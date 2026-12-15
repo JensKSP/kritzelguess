@@ -1,0 +1,77 @@
+<!--
+Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT
+See LICENSE in the project root for the full license text.
+-->
+<!-- What the robot says once a round is over, about its own guesses and never about the drawing. Any line may use:
+     %1$s  the doodle of the round
+     %2$s  the wrong guess the line is about, %3$d how sure the robot was of it in percent
+     %4$s, %5$s, %6$s  its last three wrong guesses, only in robot_many_wrong and robot_missed_many
+     Doodle names come without an article, so a line must work for every noun. -->
+<resources>
+    <string-array name="robot_first_guess">
+        <item>Du premier coup&#160;! Je vais faire comme si c’était normal.</item>
+        <item>Un essai, une réussite. Je prends le reste de ma journée.</item>
+        <item>%1$s&#160;! Et maintenant&#160;? J’ai encore le temps pour un bretzel.</item>
+    </string-array>
+    <string-array name="robot_late">
+        <item>À la dernière seconde&#160;! Mon chapeau est trempé.</item>
+        <item>Ouf, c’était juste. J’avais déjà préparé mon excuse.</item>
+    </string-array>
+    <string-array name="robot_again">
+        <item>J’ai encore dit «&#160;%2$s&#160;». Je commence à m’inquiéter pour moi.</item>
+        <item>«&#160;%2$s&#160;», je l’ai déjà dit. Un jour, ce sera vrai&#160;!</item>
+    </string-array>
+    <string-array name="robot_many_wrong">
+        <item>%4$s, %5$s, %6$s… %1$s&#160;! J’y vais en douceur.</item>
+        <item>%4$s, %5$s, %6$s&#160;: exprès, pour le suspense.</item>
+        <item>%4$s, puis %5$s, puis %6$s. Comme mon GPS&#160;!</item>
+    </string-array>
+    <string-array name="robot_sure_wrong">
+        <item>Sûr à %3$d&#160;%%&#160;: %2$s. Ne me demande jamais ton chemin.</item>
+        <item>%2$s, sûr à %3$d&#160;%%. Le reste du pourcentage avait raison.</item>
+        <item>J’aurais parié mon chapeau sur «&#160;%2$s&#160;». Personne n’en voulait.</item>
+    </string-array>
+    <string-array name="robot_wrong">
+        <item>Tu dessines %1$s, je dis %2$s. Quelle équipe&#160;!</item>
+        <item>«&#160;%2$s&#160;», c’était juste pour m’échauffer.</item>
+        <item>Un instant, j’ai pensé&#160;: %2$s. N’en parlons plus.</item>
+    </string-array>
+    <string-array name="robot_missed">
+        <item>%1$s&#160;! Je l’avais sur le bout de la langue. Juste à côté de «&#160;%2$s&#160;».</item>
+        <item>Ah, %1$s&#160;! J’aurais dit «&#160;%2$s&#160;» jusqu’à demain.</item>
+        <item>%1$s&#160;?! Moi, je ne pensais qu’à «&#160;%2$s&#160;».</item>
+    </string-array>
+    <string-array name="robot_missed_many">
+        <item>%4$s, %5$s, %6$s… J’ai tout dit. Sauf %1$s.</item>
+    </string-array>
+    <string-array name="robot_missed_silent">
+        <item>Je n’ai rien dit du tout. C’était peut-être mieux comme ça.</item>
+        <item>%1$s&#160;! Et moi, je suis resté sans voix.</item>
+    </string-array>
+    <string-array name="robot_skipped">
+        <item>Merci&#160;! Après «&#160;%2$s&#160;», il ne me restait que des bêtises.</item>
+        <item>Bonne idée. Ma prochaine réponse était encore pire que «&#160;%2$s&#160;».</item>
+    </string-array>
+    <string-array name="robot_skipped_silent">
+        <item>Bonne idée. Moi, je n’en avais aucune.</item>
+        <item>Déjà la suite&#160;? Je venais juste de nettoyer mes lunettes&#160;!</item>
+    </string-array>
+    <string-array name="robot_writing">
+        <item>Des lettres&#160;! J’ai failli les lire à voix haute. Mais ça ne compte pas.</item>
+        <item>Bien essayé&#160;! Je sais lire, mais ça ne compte pas.</item>
+    </string-array>
+    <string name="robot_word_robot">Un robot&#160;! Attends, c’est moi&#160;? Celui-là, je l’accroche au mur&#160;!</string>
+    <string name="robot_word_white_sausages">Des saucisses blanches après midi&#160;? Je n’ai rien vu.</string>
+    <string name="robot_word_wolpertinger">J’ai toujours su qu’il existait&#160;!</string>
+    <string name="robot_word_hat">Joli chapeau&#160;! Mais je garde le mien.</string>
+    <string name="robot_word_lederhosen">Ça ne se lave jamais. Ne pose pas de questions.</string>
+    <string name="robot_word_gnome">Lui, je le connais&#160;! C’est Schorsch, le voisin.</string>
+    <string name="robot_word_cuckoo_clock">Coucou&#160;! Pardon, c’était plus fort que moi.</string>
+    <string name="robot_word_marmot">Moi aussi, je dors autant le dimanche.</string>
+    <string name="robot_word_dachshund">Il hoche tout le temps la tête. Enfin quelqu’un qui me donne raison&#160;!</string>
+    <string name="robot_word_snail">Il va plus vite que notre wifi.</string>
+    <string name="robot_word_toilet">Je n’ai pas regardé. Promis&#160;!</string>
+    <string name="robot_word_potato">Une pomme de terre, c’est juste un gnocchi pas encore prêt.</string>
+    <string name="robot_tie">Alors on partage le bretzel&#160;!</string>
+</resources>

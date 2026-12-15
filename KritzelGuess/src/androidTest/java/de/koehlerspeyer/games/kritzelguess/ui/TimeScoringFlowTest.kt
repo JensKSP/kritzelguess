@@ -138,7 +138,7 @@ class TimeScoringFlowTest {
                 vm.finish()
             }
             compose.waitUntil(5000) { vm.state.value.phase == GamePhase.Recognized }
-            compose.onNodeWithTag("streak_score").assertTextEquals("Drawings recognized: ${index + 1}")
+            compose.onNodeWithTag("fullscreen_points").assertTextEquals("Drawings recognized: ${index + 1}")
             compose.onNodeWithText("Next Round").performClick()
         }
         assertEquals(3, targets.take(3).distinct().size)

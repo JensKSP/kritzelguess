@@ -97,7 +97,8 @@ internal fun WrongGuessFlash(isVisible: Boolean, label: String, modifier: Modifi
         exit =
             fadeOut(tween(BANNER_FADE_MS)) + slideOutVertically(tween(BANNER_FADE_MS)) { -it / BANNER_SLIDE_DIVISOR },
     ) {
-        // A geranium-red speech sticker: Hoppala, wrong guess. Its hard shadow stays inside the banner's slot.
+        // A geranium-red speech sticker with only the wrong guess, quick to read while drawing. Its hard shadow stays
+        // inside the banner's slot.
         Surface(
             modifier = Modifier.fillMaxWidth().comicShadow(BannerShape, Ink, 4.dp).testTag("wrong_guess_overlay"),
             shape = BannerShape,
@@ -112,11 +113,6 @@ internal fun WrongGuessFlash(isVisible: Boolean, label: String, modifier: Modifi
             ) {
                 GuesserAvatar(size = 44.dp)
                 Column(Modifier.weight(1f)) {
-                    Text(
-                        stringResource(R.string.wrong_guess_title),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                    )
                     Text(
                         text = label,
                         modifier = Modifier.testTag("wrong_guess_label"),

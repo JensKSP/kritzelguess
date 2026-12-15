@@ -159,12 +159,13 @@ class RecognitionJourneyTest {
     private fun testDrawing(): DrawingSnapshot =
         DrawingSnapshot(
             strokes =
-                (0..3).map { index ->
+                // More strokes than the game needs time for until its second guess, which is the right one.
+                (0..5).map { index ->
                     Stroke(
                         points =
                             listOf(
-                                StrokePoint(x = 100f, y = 100f + index * 200, timestampMs = 0),
-                                StrokePoint(x = 900f, y = 100f + index * 200, timestampMs = 0),
+                                StrokePoint(x = 100f, y = 100f + index * 120, timestampMs = 0),
+                                StrokePoint(x = 900f, y = 100f + index * 120, timestampMs = 0),
                             ),
                         width = 24f,
                     )

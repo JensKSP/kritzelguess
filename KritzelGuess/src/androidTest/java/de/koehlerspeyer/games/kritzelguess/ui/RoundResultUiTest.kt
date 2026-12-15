@@ -32,6 +32,7 @@ import de.koehlerspeyer.games.kritzelguess.drawing.DrawingSnapshot
 import de.koehlerspeyer.games.kritzelguess.drawing.ShareCardText
 import de.koehlerspeyer.games.kritzelguess.drawing.Stroke
 import de.koehlerspeyer.games.kritzelguess.drawing.StrokePoint
+import de.koehlerspeyer.games.kritzelguess.game.GameFormat
 import de.koehlerspeyer.games.kritzelguess.game.GamePhase
 import de.koehlerspeyer.games.kritzelguess.game.GameState
 import de.koehlerspeyer.games.kritzelguess.game.RoundOutcome
@@ -64,6 +65,23 @@ class RoundResultUiTest {
                     ),
                 ),
         )
+
+    @Test
+    fun streakStillAnnouncesTheOutcome() {
+        compose.activity.setContent {
+            KritzelGuessTheme {
+                RoundResultContent(
+                    state = recognized.copy(format = GameFormat.ALL_YOU_CAN_DRAW),
+                    autoAdvanceSeconds = 0,
+                    actions = RoundResultActions(onNext = {}, onExit = {}, onHistory = {}),
+                    drawing = { EMPTY_DRAWING },
+                    isCompact = true,
+                )
+            }
+        }
+        compose.onNodeWithTag("streak_score").assertIsDisplayed()
+        compose.onNodeWithTag("result_title").assertContentDescriptionEquals("Recognized!")
+    }
 
     @Test
     fun timeoutExampleAndContinue() {

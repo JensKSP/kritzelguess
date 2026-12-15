@@ -62,7 +62,6 @@ See LICENSE in the project root for the full license text.
     <string name="undo">I-undo</string>
     <string name="clear">Burahin</string>
     <string name="skip">Laktawan</string>
-    <string name="wrong_guess_title">Hoppala! Hula ko…</string>
     <string name="dialog_leave_kicker">Pfiat di agad?</string>
     <string name="local_winner_cheer">Sauber, %1$s!</string>
     <string name="ready_title">Handa ka na?</string>
@@ -87,10 +86,8 @@ See LICENSE in the project root for the full license text.
     <string name="floating_points">+%1$d pts</string>
     <string name="auto_advance_countdown">Susunod na round sa %1$d s</string>
     <string name="cancel_auto_advance">Dito muna</string>
-    <string name="recognized_note">Ang galing! Tara sa susunod!</string>
     <string name="recognized_stamp">Sauber!</string>
     <string name="demo_result_note">Demo na resulta • kunwari lang ang hula.</string>
-    <string name="zero_note">Walang puntos sa round na ito.</string>
     <string name="expected_doodle_caption">Puwedeng ganito</string>
     <string name="expected_doodle_description">Halimbawang drowing ng %1$s</string>
     <string name="summary_title">Ayan, tapos na!</string>

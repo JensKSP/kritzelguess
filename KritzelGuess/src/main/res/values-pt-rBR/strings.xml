@@ -61,7 +61,6 @@ See LICENSE in the project root for the full license text.
     <string name="undo">Desfazer</string>
     <string name="clear">Limpar</string>
     <string name="skip">Pular</string>
-    <string name="wrong_guess_title">Hoppala! Eu achei que era…</string>
     <string name="dialog_leave_kicker">Pfiat di, já?</string>
     <string name="local_winner_cheer">Sauber, %1$s!</string>
     <string name="ready_title">Tudo pronto?</string>
@@ -86,10 +85,8 @@ See LICENSE in the project root for the full license text.
     <string name="floating_points">+%1$d pts</string>
     <string name="auto_advance_countdown">Próxima rodada em %1$d s</string>
     <string name="cancel_auto_advance">Ficar aqui</string>
-    <string name="recognized_note">Belo desenho! Vamos para o próximo?</string>
     <string name="recognized_stamp">Sauber!</string>
     <string name="demo_result_note">Resultado da demonstração • reconhecimento simulado.</string>
-    <string name="zero_note">Você não ganhou pontos nesta rodada.</string>
     <string name="expected_doodle_caption">Um jeito de desenhar</string>
     <string name="expected_doodle_description">Exemplo de desenho: %1$s</string>
     <string name="summary_title">Fim de jogo!</string>

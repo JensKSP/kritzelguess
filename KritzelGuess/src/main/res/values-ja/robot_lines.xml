@@ -1,0 +1,77 @@
+<!--
+Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT
+See LICENSE in the project root for the full license text.
+-->
+<!-- What the robot says once a round is over, about its own guesses and never about the drawing. Any line may use:
+     %1$s  the doodle of the round
+     %2$s  the wrong guess the line is about, %3$d how sure the robot was of it in percent
+     %4$s, %5$s, %6$s  its last three wrong guesses, only in robot_many_wrong and robot_missed_many
+     Doodle names come without an article, so a line must work for every noun. -->
+<resources>
+    <string-array name="robot_first_guess">
+        <item>一発で当てちゃった！いつものことって顔をしておこう。</item>
+        <item>一回で正解。今日はもうお休みにするよ。</item>
+        <item>%1$s！さて、どうしよう。プレッツェルを食べる時間があるね。</item>
+    </string-array>
+    <string-array name="robot_late">
+        <item>ギリギリセーフ！帽子が汗びっしょりだよ。</item>
+        <item>ふう、危なかった。もう言い訳を考えてたよ。</item>
+    </string-array>
+    <string-array name="robot_again">
+        <item>また「%2$s」って言っちゃった。自分が心配になってきた。</item>
+        <item>「%2$s」、さっきも言ったよね。いつかは当たるはず！</item>
+    </string-array>
+    <string-array name="robot_many_wrong">
+        <item>%4$s、%5$s、%6$s…%1$s！少しずつ近づくタイプなんだ。</item>
+        <item>%4$s、%5$s、%6$s。全部わざとだよ。盛り上げたくてね。</item>
+        <item>%4$s、%5$s、%6$s。うちのカーナビみたいだね。</item>
+    </string-array>
+    <string-array name="robot_sure_wrong">
+        <item>%3$d%%の自信で「%2$s」。ぼくに道を聞かないでね。</item>
+        <item>「%2$s」、自信は%3$d%%。正しかったのは残りのほうだった。</item>
+        <item>「%2$s」に帽子を賭けるところだった。誰も欲しがらなくてよかった。</item>
+    </string-array>
+    <string-array name="robot_wrong">
+        <item>きみが描くのは%1$s、ぼくが言うのは%2$s。最高のチームだね！</item>
+        <item>「%2$s」は準備運動だよ。</item>
+        <item>一瞬「%2$s」だと思ったんだ。この話はもうやめよう。</item>
+    </string-array>
+    <string-array name="robot_missed">
+        <item>%1$s！のどまで出かかってたのに。「%2$s」のすぐ隣にね。</item>
+        <item>ああ、%1$s！明日まで「%2$s」って言い続けるところだった。</item>
+        <item>%1$s？！頭の中は「%2$s」でいっぱいだったよ。</item>
+    </string-array>
+    <string-array name="robot_missed_many">
+        <item>%4$s、%5$s、%6$s…全部言ったのに。%1$s以外はね。</item>
+    </string-array>
+    <string-array name="robot_missed_silent">
+        <item>ひと言もしゃべらなかった。そのほうがよかったかもね。</item>
+        <item>%1$s！なのに、ひと言も出てこなかったよ。</item>
+    </string-array>
+    <string-array name="robot_skipped">
+        <item>ありがとう！「%2$s」の次は、でたらめしか残ってなかったよ。</item>
+        <item>いい判断だね。次の答えは「%2$s」よりひどかったんだ。</item>
+    </string-array>
+    <string-array name="robot_skipped_silent">
+        <item>いい判断だね。ぼくもさっぱりわからなかった。</item>
+        <item>もう次？今メガネをふいたところなのに！</item>
+    </string-array>
+    <string-array name="robot_writing">
+        <item>文字だ！思わず読み上げるところだった。でも、これはナシだよ。</item>
+        <item>惜しい！字は読めるけど、文字はナシなんだ。</item>
+    </string-array>
+    <string name="robot_word_robot">ロボットだ！待って、これってぼく？壁に飾らなきゃ！</string>
+    <string name="robot_word_white_sausages">お昼を過ぎて白ソーセージ？ぼくは何も見てないよ。</string>
+    <string name="robot_word_wolpertinger">本当にいるって、ずっと信じてたよ！</string>
+    <string name="robot_word_hat">すてきな帽子！でも、ぼくは自分のをかぶっておくね。</string>
+    <string name="robot_word_lederhosen">これは一度も洗わないんだ。理由は聞かないで。</string>
+    <string name="robot_word_gnome">知ってる！お隣のショルシュだよ。</string>
+    <string name="robot_word_cuckoo_clock">カッコー！ごめん、がまんできなかった。</string>
+    <string name="robot_word_marmot">ぼくも日曜日はこれくらい寝るよ。</string>
+    <string name="robot_word_dachshund">ずっとうなずいてる。やっとぼくに賛成してくれた！</string>
+    <string name="robot_word_snail">うちのWi-Fiより速いね。</string>
+    <string name="robot_word_toilet">見てないよ。約束する！</string>
+    <string name="robot_word_potato">ジャガイモって、まだできあがってないお団子だよね。</string>
+    <string name="robot_tie">じゃあ、プレッツェルはみんなで分けよう！</string>
+</resources>

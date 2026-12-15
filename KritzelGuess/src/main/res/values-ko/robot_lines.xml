@@ -1,0 +1,77 @@
+<!--
+Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT
+See LICENSE in the project root for the full license text.
+-->
+<!-- What the robot says once a round is over, about its own guesses and never about the drawing. Any line may use:
+     %1$s  the doodle of the round
+     %2$s  the wrong guess the line is about, %3$d how sure the robot was of it in percent
+     %4$s, %5$s, %6$s  its last three wrong guesses, only in robot_many_wrong and robot_missed_many
+     Doodle names come without an article, so a line must work for every noun. -->
+<resources>
+    <string-array name="robot_first_guess">
+        <item>한 번에 맞혔어요! 늘 있는 일인 척할게요.</item>
+        <item>한 번에 정답! 오늘은 이만 쉴게요.</item>
+        <item>%1$s! 이제 뭐 하죠? 프레첼 먹을 시간이 남았네요.</item>
+    </string-array>
+    <string-array name="robot_late">
+        <item>마지막 순간에 성공! 모자가 땀에 흠뻑 젖었어요.</item>
+        <item>휴, 아슬아슬했어요. 벌써 핑계를 준비해 뒀거든요.</item>
+    </string-array>
+    <string-array name="robot_again">
+        <item>또 “%2$s”! 슬슬 제가 걱정되기 시작했어요.</item>
+        <item>“%2$s”, 아까도 말했죠. 언젠가는 맞겠죠!</item>
+    </string-array>
+    <string-array name="robot_many_wrong">
+        <item>%4$s, %5$s, %6$s… %1$s! 전 정답에 천천히 다가가는 편이에요.</item>
+        <item>%4$s, %5$s, %6$s. 전부 일부러 그랬어요. 긴장감이 필요했거든요.</item>
+        <item>%4$s, %5$s, %6$s. 꼭 제 내비 같네요!</item>
+    </string-array>
+    <string-array name="robot_sure_wrong">
+        <item>%3$d%% 확신: %2$s. 저한테 절대 길을 묻지 마세요.</item>
+        <item>%2$s, %3$d%% 확신했어요. 나머지 퍼센트가 옳았네요.</item>
+        <item>“%2$s”에 모자를 걸 뻔했어요. 아무도 안 원해서 다행이에요.</item>
+    </string-array>
+    <string-array name="robot_wrong">
+        <item>그림은 %1$s, 제 답은 %2$s. 우리 정말 환상의 팀이네요!</item>
+        <item>“%2$s”, 그건 그냥 몸풀기였어요.</item>
+        <item>잠깐 “%2$s” 같았어요. 이 얘기는 이제 그만해요.</item>
+    </string-array>
+    <string-array name="robot_missed">
+        <item>%1$s! 혀끝에서 맴돌았는데. “%2$s” 바로 옆에서요.</item>
+        <item>아, %1$s! 전 내일까지 “%2$s”만 외칠 뻔했어요.</item>
+        <item>%1$s?! 제 머릿속엔 온통 “%2$s”뿐이었어요.</item>
+    </string-array>
+    <string-array name="robot_missed_many">
+        <item>%4$s, %5$s, %6$s… 다 말했는데. %1$s만 빼고요.</item>
+    </string-array>
+    <string-array name="robot_missed_silent">
+        <item>한마디도 안 했어요. 그게 나았을지도 몰라요.</item>
+        <item>%1$s! 그런데 전 한마디도 못 했어요.</item>
+    </string-array>
+    <string-array name="robot_skipped">
+        <item>고마워요! “%2$s” 다음엔 엉터리 답밖에 없었어요.</item>
+        <item>좋은 생각이에요. 다음 답은 “%2$s”보다 더 심했거든요.</item>
+    </string-array>
+    <string-array name="robot_skipped_silent">
+        <item>좋은 생각이에요. 저도 전혀 감이 안 왔어요.</item>
+        <item>벌써 다음이에요? 이제 막 안경을 닦았는데요!</item>
+    </string-array>
+    <string-array name="robot_writing">
+        <item>글자네요! 하마터면 소리 내어 읽을 뻔했어요. 하지만 무효예요.</item>
+        <item>좋은 시도예요! 저도 글은 읽지만, 이건 무효예요.</item>
+    </string-array>
+    <string name="robot_word_robot">로봇이다! 잠깐, 이거 저예요? 벽에 걸어 둘래요!</string>
+    <string name="robot_word_white_sausages">정오가 지났는데 흰 소시지요? 전 아무것도 못 봤어요.</string>
+    <string name="robot_word_wolpertinger">진짜 있을 줄 알았어요!</string>
+    <string name="robot_word_hat">모자 멋지네요! 그래도 전 제 걸 쓸래요.</string>
+    <string name="robot_word_lederhosen">이건 절대 안 빨아요. 묻지 마세요.</string>
+    <string name="robot_word_gnome">제가 아는 분이에요! 옆집 쇼르슈예요.</string>
+    <string name="robot_word_cuckoo_clock">뻐꾹! 미안해요, 참을 수가 없었어요.</string>
+    <string name="robot_word_marmot">저도 일요일엔 이만큼 자요.</string>
+    <string name="robot_word_dachshund">계속 끄덕이네요. 드디어 제 말에 동의해 주는군요!</string>
+    <string name="robot_word_snail">우리 집 와이파이보다 빨라요.</string>
+    <string name="robot_word_toilet">안 봤어요. 정말이에요!</string>
+    <string name="robot_word_potato">감자는 아직 완성되지 않은 경단일 뿐이에요.</string>
+    <string name="robot_tie">그럼 프레첼을 나눠 먹어요!</string>
+</resources>
