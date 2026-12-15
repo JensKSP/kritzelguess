@@ -149,9 +149,16 @@ internal fun StickerCard(
     }
 }
 
-/** A small heading with a leading icon. */
+/** A small heading with a leading icon. [isOneLine] shrinks long text to one line where it stays readable. */
 @Composable
-internal fun SectionTitle(icon: ImageVector, text: String, modifier: Modifier = Modifier, trailing: String? = null) {
+internal fun SectionTitle(
+    icon: ImageVector,
+    text: String,
+    modifier: Modifier = Modifier,
+    trailing: String? = null,
+    isOneLine: Boolean = false,
+) {
+    val style = MaterialTheme.typography.titleMedium
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Icon(
             imageVector = icon,
@@ -159,11 +166,11 @@ internal fun SectionTitle(icon: ImageVector, text: String, modifier: Modifier = 
             tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(22.dp),
         )
-        Text(
-            text,
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.weight(1f).padding(start = 8.dp).semantics { heading() },
-        )
+        if (isOneLine) {
+            ShrinkingHeading(text, style, Modifier.weight(1f).padding(horizontal = 8.dp))
+        } else {
+            Text(text, Modifier.weight(1f).padding(start = 8.dp).semantics { heading() }, style = style)
+        }
         trailing?.let { Text(it, style = MaterialTheme.typography.labelLarge) }
     }
 }
@@ -193,20 +200,25 @@ internal fun StatusPill(
     }
 }
 
-/** Back arrow that leaves multiplayer, the screen title and an optional one-line hint. */
+/** Back arrow that leaves multiplayer, the screen title with a short [hint] below it, and the [help] button. */
 @Composable
-internal fun MultiplayerTopBar(title: String, onLeave: () -> Unit, hint: @Composable (() -> Unit)? = null) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+internal fun MultiplayerTopBar(
+    title: String,
+    onLeave: () -> Unit,
+    help: @Composable () -> Unit,
+    hint: @Composable () -> Unit,
+) {
+    // The title shares its line with both buttons, so the hint below has the width to stay on one line.
+    Row(Modifier.fillMaxWidth()) {
         IconButton(onClick = onLeave, modifier = Modifier.size(48.dp).testTag("multiplayer_leave")) {
             Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.mp_leave))
         }
         Column(Modifier.weight(1f).padding(start = 4.dp)) {
-            Text(
-                title,
-                style = MaterialTheme.typography.headlineSmall,
-                modifier = Modifier.semantics { heading() },
-            )
-            hint?.invoke()
+            Row(Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                ShrinkingHeading(title, MaterialTheme.typography.headlineSmall, Modifier.weight(1f))
+                help()
+            }
+            hint()
         }
     }
 }

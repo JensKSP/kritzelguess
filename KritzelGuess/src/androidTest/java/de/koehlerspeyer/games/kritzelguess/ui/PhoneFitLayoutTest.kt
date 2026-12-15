@@ -34,8 +34,10 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.then
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.test.platform.app.InstrumentationRegistry
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.data.HighScoreTable
@@ -48,9 +50,8 @@ import de.koehlerspeyer.games.kritzelguess.game.GameState
 import de.koehlerspeyer.games.kritzelguess.game.PlayerSetup
 import de.koehlerspeyer.games.kritzelguess.game.PlayerStats
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerSettings
-import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerUiState
 import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
-import de.koehlerspeyer.games.kritzelguess.multiplayer.MultiplayerLobbyState
+import de.koehlerspeyer.games.kritzelguess.multiplayer.LobbyRole
 import de.koehlerspeyer.games.kritzelguess.multiplayer.PlayerSymbol
 import de.koehlerspeyer.games.kritzelguess.ui.theme.KritzelGuessTheme
 import java.util.Locale
@@ -100,6 +101,45 @@ class PhoneFitLayoutTest {
                     "$case scrolls by $overflow".takeIf { overflow > 0.dp }
                 }
         assertTrue(overflows.joinToString(separator = "\n", prefix = "\n"), overflows.isEmpty())
+    }
+
+    @Test
+    fun lobbyHeadingsAreNeverCut() {
+        var case by mutableStateOf(HeadingCase("en", width = 360.dp, fontScale = 1f))
+        compose.setContent {
+            DeviceConfigurationOverride(
+                DeviceConfigurationOverride.ForcedSize(DpSize(width = case.width, height = S25_VIEWPORT.height)) then
+                    DeviceConfigurationOverride.FontScale(case.fontScale) then
+                    DeviceConfigurationOverride.Locales(LocaleList(case.locale)),
+            ) {
+                KritzelGuessTheme { key(case) { FitGroupLobby(LobbyRole.HOST, guests = SeatStatus.WAITING) } }
+            }
+        }
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val cases =
+            context.resources.getStringArray(R.array.supported_language_tags).flatMap { tag ->
+                listOf(360.dp, 220.dp).flatMap { width ->
+                    listOf(1f, 2f).map { HeadingCase(tag, width = width, fontScale = it) }
+                }
+            }
+        val problems = cases.flatMap { next ->
+            compose.runOnIdle { case = next }
+            val layouts = compose.textLayouts(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
+            assertTrue("$next The title and the lobby name are headings", layouts.size >= 2)
+            val name = compose.onNodeWithTag("multiplayer_rules_name", useUnmergedTree = true).fetchSemanticsNode()
+            val edit = compose.onNodeWithTag("multiplayer_settings_edit").fetchSemanticsNode()
+            // Beside the button the name keeps to one line; the button moves below a name that needs more room.
+            val line = with(layouts.first().layoutInput.density) { NAME_LINE_HEIGHT.toPx() }
+            // Position and size ignore the scroll viewport, which can hide the whole card.
+            val isBeside = edit.positionInRoot.y < name.positionInRoot.y + name.size.height
+            val isSqueezed = isBeside && name.size.height > line * 1.5f
+            val broken =
+                layouts.mapNotNull { it.brokenWord(Locale.forLanguageTag(next.locale)) }.takeIf { next.hasRoomForWords }
+            layouts.filter { it.isCut() }.map { "$next ${it.layoutInput.text} is cut off" } +
+                broken.orEmpty().map { "$next A heading breaks a word after $it" } +
+                listOfNotNull("$next The button squeezes the game name".takeIf { isSqueezed })
+        }
+        assertTrue(problems.joinToString(separator = "\n", prefix = "\n"), problems.isEmpty())
     }
 
     @Test
@@ -160,6 +200,14 @@ class PhoneFitLayoutTest {
     }
 }
 
+private val NAME_LINE_HEIGHT = 24.sp
+
+private data class HeadingCase(val locale: String, val width: Dp, val fontScale: Float) {
+    // Doubled text leaves no readable size at which a long word still fits a very narrow window.
+    val hasRoomForWords
+        get() = width >= S25_VIEWPORT.width || fontScale <= 1f
+}
+
 private data class FitCase(val locale: String, val screen: FitScreen) {
     override fun toString() = "${screen.name.lowercase()} [$locale]"
 }
@@ -200,7 +248,16 @@ private enum class FitScreen(val content: @Composable () -> Unit) {
     HELP_POINTS({ HowToPlayScreen(isDemo = false, isAllYouCanDraw = false, onBack = {}) }),
     HELP_STREAK({ HowToPlayScreen(isDemo = false, isAllYouCanDraw = true, onBack = {}) }),
     ABOUT({ AboutScreen(onBack = {}) }),
-    LOBBY({ FitLobby() }),
+    LOBBY_ALONE({ FitSoloLobby() }),
+    LOBBY_NEARBY({ FitSoloLobby(found = 3) }),
+    LOBBY_HOST({ FitGroupLobby(LobbyRole.HOST, guests = SeatStatus.WAITING) }),
+    LOBBY_HOST_STREAK({ FitGroupLobby(LobbyRole.HOST, guests = SeatStatus.READY, GameFormat.ALL_YOU_CAN_DRAW) }),
+    LOBBY_HOST_MISMATCH({
+        FitGroupLobby(LobbyRole.HOST, guests = SeatStatus.INCOMPATIBLE, GameFormat.ALL_YOU_CAN_DRAW)
+    }),
+    LOBBY_HOST_OFFLINE({ FitGroupLobby(LobbyRole.HOST, guests = SeatStatus.OFFLINE, GameFormat.ALL_YOU_CAN_DRAW) }),
+    LOBBY_GUEST({ FitGroupLobby(LobbyRole.GUEST, guests = SeatStatus.READY) }),
+    LOBBY_GUEST_STREAK({ FitGroupLobby(LobbyRole.GUEST, guests = SeatStatus.WAITING, GameFormat.ALL_YOU_CAN_DRAW) }),
 }
 
 @Composable
@@ -246,24 +303,6 @@ private fun FitHome(
                 onAutoAdvance = {},
                 profile = PlayerProfile(name = "Maximilian", symbol = PlayerSymbol.STAG),
                 stats = stats,
-            ),
-    )
-}
-
-@Composable
-private fun FitLobby() {
-    MultiplayerLobbyScreen(
-        lobby = MultiplayerLobbyState(selfId = "self", nickname = "Jens"),
-        state = MultiplayerUiState(),
-        actions =
-            MultiplayerLobbyActions(
-                join = {},
-                cancelJoin = {},
-                kick = {},
-                ready = {},
-                start = {},
-                settings = {},
-                leave = {},
             ),
     )
 }

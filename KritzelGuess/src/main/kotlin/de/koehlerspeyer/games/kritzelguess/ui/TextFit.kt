@@ -5,10 +5,16 @@
  */
 package de.koehlerspeyer.games.kritzelguess.ui
 
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
@@ -92,6 +98,29 @@ internal fun lineWidths(texts: List<String>, style: TextStyle): List<Dp> {
 internal fun widestLine(texts: List<String>, style: TextStyle): Dp = lineWidths(texts, style).maxOrNull() ?: 0.dp
 
 /**
+ * A heading that shrinks to one line to save height. It wraps instead of getting cut off or hard to read: with enlarged
+ * system text, and in windows too narrow for one line at the smallest size. There it shrinks only to keep words whole.
+ */
+@Composable
+internal fun ShrinkingHeading(text: String, style: TextStyle, modifier: Modifier = Modifier) {
+    val smallest = widestLine(listOf(text), style.copy(fontSize = HEADING_MIN_SIZE)) + ROUNDING
+    BoxWithConstraints(modifier) {
+        val isOneLine = LocalDensity.current.fontScale <= 1f && smallest <= maxWidth
+        val wrapping = wordFittingStyle(text = text, style = style, width = maxWidth, smallest = HEADING_MIN_SIZE)
+        Text(
+            text = text,
+            modifier = Modifier.semantics { heading() },
+            style = if (isOneLine) style else wrapping,
+            maxLines = if (isOneLine) 1 else Int.MAX_VALUE,
+            autoSize =
+                TextAutoSize.StepBased(minFontSize = HEADING_MIN_SIZE, maxFontSize = style.fontSize).takeIf {
+                    isOneLine
+                },
+        )
+    }
+}
+
+/**
  * The narrowest card whose text still reads well: [fixed] for pictures, padding and gaps, beside text [text] wide at
  * the default font size, and never narrower than [words], the widest word it shows. One dp absorbs pixel rounding.
  */
@@ -100,6 +129,7 @@ internal fun textCellWidth(fixed: Dp, text: Dp, words: Dp = 0.dp): Dp =
     fixed + maxOf(a = text * LocalDensity.current.fontScale, b = words) + ROUNDING
 
 private val ROUNDING = 1.dp
+private val HEADING_MIN_SIZE = 12.sp
 
 /**
  * The pieces of this text between the places where [locale] allows a line break, without their trailing spaces. Android
