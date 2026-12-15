@@ -23,7 +23,6 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
@@ -203,7 +202,7 @@ private fun ColumnScope.CollectionResults(
         // The controls stay above the tiles. On a short screen the whole panel can scroll to make room for the grid.
         val controlsHeight = with(LocalDensity.current) { filterHeight.toDp() }
         val gridHeight = (maxHeight - controlsHeight).coerceAtLeast(maxHeight / 2)
-        Column(Modifier.verticalScroll(rememberScrollState())) {
+        Column(Modifier.verticalScroll(rememberKeptScroll())) {
             CollectionControls(
                 filter = filter,
                 stats = stats,

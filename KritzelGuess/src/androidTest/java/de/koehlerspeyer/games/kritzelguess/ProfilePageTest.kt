@@ -238,12 +238,17 @@ class ProfilePageTest {
         val all = DrawingDifficulty.entries.flatMap(::catalog)
         openCollection()
         compose.waitUntil(LOAD_TIMEOUT_MS) { exists("drawing_${all.first()}") }
-        compose.onNodeWithTag("collection_grid").performScrollToIndex(all.lastIndex)
+        val grid = compose.onNodeWithTag("collection_grid")
+        grid.performScrollToIndex(all.lastIndex).performScrollTo()
+        val visibleHeight = grid.fetchSemanticsNode().boundsInRoot.height
         val last = "drawing_${all.last()}"
         compose.onNodeWithTag(last).assertIsDisplayed()
         // The filters must be measured before the grid restores the last row.
         compose.activityRule.scenario.recreate()
-        compose.waitUntil(LOAD_TIMEOUT_MS) { isDisplayed(last) }
+        // In a short window the filters scroll above the grid. Restore that offset as well.
+        compose.waitUntil(LOAD_TIMEOUT_MS) {
+            isDisplayed(last) && grid.fetchSemanticsNode().boundsInRoot.height == visibleHeight
+        }
         assertFalse(exists("drawing_${all.first()}"))
     }
 
