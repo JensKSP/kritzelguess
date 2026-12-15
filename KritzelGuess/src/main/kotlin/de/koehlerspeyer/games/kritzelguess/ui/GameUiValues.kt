@@ -7,4 +7,5 @@ package de.koehlerspeyer.games.kritzelguess.ui
 
 internal const val MILLIS_PER_SECOND = 1000L
 internal const val CONFIDENCE_PERCENT_SCALE = 100
-internal val AUTO_ADVANCE_DELAYS = listOf(0, 3, 5)
+internal const val DEFAULT_AUTO_ADVANCE_SECONDS = 3
+internal val AUTO_ADVANCE_DELAYS = listOf(0, DEFAULT_AUTO_ADVANCE_SECONDS, 5)

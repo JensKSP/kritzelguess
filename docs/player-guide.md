@@ -31,7 +31,8 @@ player, see [Play together](#play-together).
    your finger. Leave out letters and words.
 4. Keep sketching as the guesses appear. If the word is “apron,” start with
    the outline, then add a neck loop and ties. Wrong guesses cost no extra points.
-5. Tap **Next Round** to continue. After three rounds, choose **View Summary**
+5. After a correct guess, the next round starts in three seconds by default.
+   Tap **Next Round** to continue sooner. After three rounds, choose **View Summary**
    to see your total. **Play Again** starts another game.
 
 <p align="center">
@@ -52,8 +53,8 @@ recognized the apron.* [How these examples were captured](../play-store/screensh
 | **Skip** | Scores zero in Points challenge or ends a solo streak. |
 | **Stay here** | Cancels the countdown to the next round when automatic advance is on. |
 
-To set a delay before the next round, open **Options** and look for
-**After a recognized drawing**. Choose **Off** to advance manually.
+In **Options**, **After a recognized drawing** lets you choose a delay of
+**3 s** (the default) or **5 s**. Choose **Off** to advance manually.
 
 The game waits at least three seconds between guesses. New strokes change the
 ranking. If you stop drawing, it can try another answer from the same ranking.

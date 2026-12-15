@@ -44,7 +44,9 @@ internal fun rememberHomePreferences(gameViewModel: GameViewModel): HomePreferen
     var isReadAloudEnabled by remember { mutableStateOf(musicPreferences.getBoolean("read_aloud", true)) }
     var autoAdvanceSeconds by remember {
         mutableIntStateOf(
-            experiencePreferences.getInt("auto_advance_seconds", 0).takeIf { it in AUTO_ADVANCE_DELAYS } ?: 0,
+            experiencePreferences.getInt("auto_advance_seconds", DEFAULT_AUTO_ADVANCE_SECONDS).takeIf {
+                it in AUTO_ADVANCE_DELAYS
+            } ?: DEFAULT_AUTO_ADVANCE_SECONDS,
         )
     }
     return HomePreferences(
