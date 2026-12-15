@@ -19,6 +19,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -32,6 +33,7 @@ import androidx.compose.ui.unit.sp
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.GameState
 import de.koehlerspeyer.games.kritzelguess.game.RoundResult
+import kotlin.math.ceil
 
 /** The drawing is the reward: celebrate in the tools' existing footprint instead of covering it. */
 @Composable
@@ -48,7 +50,8 @@ internal fun CompactRoundResult(
     ) {
         // The robot stays where it guessed from, and now has its say.
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            GuesserAvatar(size = 44.dp, modifier = if (countdown == null) Modifier else Modifier.announce(result))
+            val isOutcomeShown = countdown == null && !state.isAllYouCanDraw
+            GuesserAvatar(size = 44.dp, modifier = if (isOutcomeShown) Modifier else Modifier.announce(result))
             Column(Modifier.weight(1f)) {
                 CompactResultHeader(state, result, countdown?.secondsLeft)
                 CompactRemark(roundRemark(state))
@@ -90,7 +93,7 @@ internal fun CompactRoundResult(
     }
 }
 
-// The countdown takes the place of the outcome, so screen readers hear the outcome from the robot.
+// The countdown or the streak takes the place of the outcome, so screen readers hear the outcome from the robot.
 @Composable
 private fun Modifier.announce(result: RoundResult): Modifier {
     val outcome = outcomeText(result.outcome)
@@ -114,21 +117,19 @@ private fun CompactResultHeader(state: GameState, result: RoundResult, secondsLe
                 maxLines = 1,
                 autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = 12.sp),
             )
+        } else if (state.isAllYouCanDraw) {
+            Text(
+                text = stringResource(R.string.streak_score, state.totalScore),
+                style = style,
+                modifier = Modifier.weight(1f).testTag("streak_score"),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         } else {
             Text(
-                text =
-                    if (state.isAllYouCanDraw) {
-                        stringResource(R.string.streak_score, state.totalScore)
-                    } else {
-                        outcomeText(result.outcome)
-                    },
+                text = outcomeText(result.outcome),
                 style = style,
-                modifier =
-                    Modifier.weight(1f)
-                        .testTag(if (state.isAllYouCanDraw) "streak_score" else "result_title")
-                        .semantics {
-                            liveRegion = LiveRegionMode.Polite
-                        },
+                modifier = Modifier.weight(1f).testTag("result_title").semantics { liveRegion = LiveRegionMode.Polite },
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -145,7 +146,7 @@ private fun CompactResultHeader(state: GameState, result: RoundResult, secondsLe
     }
 }
 
-// Two tight lines, so the remark needs no more room than the tools did.
+// Two tight lines, so the remark needs no more room than the tools did. Larger text gets more lines; the panel grows.
 @Composable
 private fun CompactRemark(text: String) {
     val style = MaterialTheme.typography.bodyMedium
@@ -153,7 +154,7 @@ private fun CompactRemark(text: String) {
         text = text,
         modifier = Modifier.testTag("robot_remark"),
         style = style.copy(lineHeight = 16.sp),
-        maxLines = 2,
+        maxLines = ceil(2 * LocalDensity.current.fontScale).toInt().coerceAtLeast(2),
         overflow = TextOverflow.Ellipsis,
         autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = style.fontSize),
     )

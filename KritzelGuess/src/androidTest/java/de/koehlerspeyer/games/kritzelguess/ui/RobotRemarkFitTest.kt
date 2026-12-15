@@ -8,11 +8,13 @@ package de.koehlerspeyer.games.kritzelguess.ui
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.FontScale
 import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.Locales
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -36,6 +38,7 @@ import de.koehlerspeyer.games.kritzelguess.game.GuessAttempt
 import de.koehlerspeyer.games.kritzelguess.game.RoundOutcome
 import de.koehlerspeyer.games.kritzelguess.game.RoundResult
 import de.koehlerspeyer.games.kritzelguess.ui.theme.KritzelGuessTheme
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -47,6 +50,7 @@ class RobotRemarkFitTest {
 
     private var size by mutableStateOf(PORTRAIT)
     private var locale by mutableStateOf("en")
+    private var fontScale by mutableFloatStateOf(1f)
     private var state by mutableStateOf(DRAWING)
 
     @Test
@@ -70,6 +74,29 @@ class RobotRemarkFitTest {
                 }
             }
         assertTrue(problems.distinct().joinToString(separator = "\n", prefix = "\n"), problems.isEmpty())
+    }
+
+    @Test
+    fun largeTextKeepsTheRemark() {
+        showGame()
+        compose.runOnIdle { size = LANDSCAPE }
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val cutOff =
+            context.resources.getStringArray(R.array.supported_language_tags).flatMap { tag ->
+                listOf(1.3f, 2f).flatMap { scale ->
+                    compose.runOnIdle {
+                        locale = tag
+                        fontScale = scale
+                    }
+                    MANY_MISSES.indices.mapNotNull { index ->
+                        compose.runOnIdle { state = recognized(MANY_MISSES.take(index + 1)) }
+                        val remark = layout("robot_remark")
+                        "$tag $scale: ${remark.layoutInput.text}"
+                            .takeIf { remark.isLineEllipsized(remark.lineCount - 1) }
+                    }
+                }
+            }
+        assertEquals(emptyList<String>(), cutOff)
     }
 
     private fun problems(shown: GameState, panel: String, room: Int): List<String> {
@@ -98,7 +125,8 @@ class RobotRemarkFitTest {
         compose.activity.setContent {
             DeviceConfigurationOverride(
                 DeviceConfigurationOverride.ForcedSize(size) then
-                    DeviceConfigurationOverride.Locales(LocaleList(locale)),
+                    DeviceConfigurationOverride.Locales(LocaleList(locale)) then
+                    DeviceConfigurationOverride.FontScale(fontScale),
             ) {
                 val factory = AppContainer(compose.activity).viewModelFactory
                 val game = ViewModelProvider(compose.activity, factory)[GameViewModel::class.java]
@@ -136,14 +164,14 @@ private fun Result(state: GameState) {
 
 private val PORTRAIT = DpSize(width = 360.dp, height = 780.dp)
 private val LANDSCAPE = DpSize(width = 780.dp, height = 360.dp)
-private val DRAWING = GameState(target = "cat", phase = GamePhase.Drawing, isDemo = false)
+
+// Enough rounds that every result counts down to the next one.
+private val DRAWING = GameState(target = "cat", phase = GamePhase.Drawing, isDemo = false, totalRounds = 20)
 
 // A line only returns after all others, so each of these games tells every line that fits its rounds.
+private val MANY_MISSES = List(11) { round("potato_masher", "watering_can", "bobblehead_dachshund") }
 private val GAMES =
-    listOf(
-        List(5) { round(elapsedMs = 59_000) },
-        List(11) { round("potato_masher", "watering_can", "bobblehead_dachshund") },
-    ) + WORD_LINES.keys.map { listOf(round(target = it)) }
+    listOf(List(5) { round(elapsedMs = 59_000) }, MANY_MISSES) + WORD_LINES.keys.map { listOf(round(target = it)) }
 
 private fun round(vararg wrong: String, target: String = "cat", elapsedMs: Long = 12_000) =
     RoundResult(
