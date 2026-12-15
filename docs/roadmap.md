@@ -12,15 +12,18 @@ Use **Won only** to see just the prompts the game has recognized.
 Tap a drawing to compare it with the example. Older entries keep their examples
 until the game recognizes a new drawing for that prompt.
 
+## Practice mode
+
+Open any prompt in the collection and tap **Practice**. The game guesses
+without a time limit. Players can repeat a prompt as often as they like.
+Practice leaves saved drawings, badges and scores unchanged.
+
 ## Next up
 
 - **Personal gallery.** Let players keep three favorite drawings on their device.
   After a round, they can choose a slot for their sketch. When all three slots
   are full, they choose which drawing to replace. One possible home for the
   gallery is next to the badges in the player profile.
-- **Practice mode.** Let players choose a prompt and draw without a timer.
-  The game keeps guessing, and players can retry the same prompt as often as
-  they like.
 
 ## Ideas to explore
 

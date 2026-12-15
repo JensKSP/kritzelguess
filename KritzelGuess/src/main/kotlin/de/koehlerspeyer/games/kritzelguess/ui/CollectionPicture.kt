@@ -61,9 +61,9 @@ internal fun CollectionThumbnail(
 @Composable
 internal fun CollectionPictureDialog(
     id: String,
-    name: String,
     pictures: DrawingCollectionRepository,
     recognized: Int,
+    onPractice: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     var isExample by rememberSaveable(id) { mutableStateOf(false) }
@@ -73,14 +73,17 @@ internal fun CollectionPictureDialog(
             value = Pictures(drawing, pictures.loadExample(id))
         }
     DoodleDialog(
-        title = name,
+        title = doodleName(id),
         onDismiss = onDismiss,
         modifier = Modifier.testTag("collection_preview"),
         parts =
             DialogParts(
                 alignment = Alignment.CenterHorizontally,
                 buttons = {
-                    DialogCloseButton(stringResource(R.string.close), onDismiss, Modifier.testTag("preview_close"))
+                    DialogButtons(
+                        confirm = DialogAction(stringResource(R.string.practice), onPractice, "practice_start"),
+                        dismiss = DialogAction(stringResource(R.string.close), onDismiss, "preview_close"),
+                    )
                 },
             ),
     ) {

@@ -90,7 +90,7 @@ private fun GuessBubble(state: GameState, modifier: Modifier) {
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 latest?.let { ConfidenceBar(it.confidence, Modifier.width(56.dp)) }
-                GuessCountdown(state, Modifier.weight(1f))
+                if (!state.isPractice) GuessCountdown(state, Modifier.weight(1f))
             }
         }
     }
@@ -114,6 +114,7 @@ private fun confidenceText(confidence: Float): String =
 
 private fun placeholder(state: GameState): Int =
     when {
+        state.isPractice && state.isLoading -> R.string.model_loading
         state.phase == GamePhase.WaitingToDraw -> R.string.press_start_first
         state.isDemo -> R.string.demo_no_model
         else -> R.string.no_guess_yet

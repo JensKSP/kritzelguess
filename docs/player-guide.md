@@ -156,6 +156,11 @@ private app storage on this device. A missed or skipped turn leaves it in place.
 Tap a saved drawing to switch between **My drawing** and **Example**. Earlier
 wins show the example until the game recognizes a new drawing for that prompt.
 
+To practice, tap any tile, even a question mark, and choose **Practice**.
+Draw at your own pace while the game guesses. Tap **Clear** to start over or
+**Draw again** after a correct guess. **Back** returns to the same picture.
+Practice leaves your saved drawings, scores, statistics and badges unchanged.
+
 To send your own sketch to another app, tap the share icon on a round result
 when available. **Share drawing** opens Android's sharing options for a picture
 of the drawing and its result. Google Play may require verification or approval.

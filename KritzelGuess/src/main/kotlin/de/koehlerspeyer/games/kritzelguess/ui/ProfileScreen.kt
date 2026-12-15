@@ -80,6 +80,7 @@ internal fun ProfileScreen(
     stats: PlayerStats,
     onSave: (ProfileDraft) -> Boolean,
     onBack: () -> Unit,
+    onPractice: (String) -> Unit = {},
 ) {
     var isEditing by rememberSaveable { mutableStateOf(false) }
     var isCollectionOpen by rememberSaveable { mutableStateOf(false) }
@@ -119,7 +120,9 @@ internal fun ProfileScreen(
             onDismiss = { isEditing = false },
         )
     }
-    if (isCollectionOpen) DrawingCollectionDialog(stats, onDismiss = { isCollectionOpen = false })
+    if (isCollectionOpen) {
+        DrawingCollectionDialog(stats = stats, onDismiss = { isCollectionOpen = false }, onPractice = onPractice)
+    }
 }
 
 /** The parts of the profile page, one tab each. */

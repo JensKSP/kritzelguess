@@ -74,7 +74,7 @@ private fun AppContent(gameViewModel: GameViewModel) {
     if (!isShowMultiplayer && !isProfileSetup) GameNavigationEffect(state.route, nav, gameViewModel::openPage)
     var isConfirm by rememberSaveable { mutableStateOf(false) }
     PauseMenuEffect(gameViewModel, isConfirm)
-    KeepScreenOnEffect(!isShowMultiplayer && state.route == AppRoute.Game && !state.isResumeHeld)
+    KeepScreenOnEffect(!isShowMultiplayer && state.isCanvasOpen && !state.isResumeHeld)
     // Measured here rather than with BoxWithConstraints: subcomposing the NavHost would let the
     // route effect above run before the navigation graph exists.
     var rootSize by remember { mutableStateOf(IntSize.Zero) }
@@ -104,9 +104,7 @@ private fun AppContent(gameViewModel: GameViewModel) {
         }
     }
     // Register after NavHost so Back always follows the session's explicit policy.
-    BackHandler(!isShowMultiplayer && state.route != AppRoute.Home) {
-        if (state.route == AppRoute.Game) isConfirm = true else gameViewModel.home()
-    }
+    if (!isShowMultiplayer) GameBackHandler(state, gameViewModel) { isConfirm = true }
     PauseDialogs(state = state, viewModel = gameViewModel, isMenuOpen = isConfirm) { isConfirm = it }
     if (state.error != null && !isShowMultiplayer) ModelErrorDialog(state, gameViewModel)
     LocalPlayDialogs(localPlay, profile, gameViewModel)
@@ -222,5 +220,16 @@ private fun useWideDialogs(rootSize: IntSize): Boolean {
         val width = rootSize.width.toDp()
         val height = rootSize.height.toDp()
         width >= 900.dp && height >= 560.dp && width > height
+    }
+}
+
+@Composable
+private fun GameBackHandler(state: GameState, gameViewModel: GameViewModel, onExit: () -> Unit) {
+    BackHandler(state.route != AppRoute.Home) {
+        when {
+            state.isPractice -> gameViewModel.practice(null)
+            state.route == AppRoute.Game -> onExit()
+            else -> gameViewModel.home()
+        }
     }
 }

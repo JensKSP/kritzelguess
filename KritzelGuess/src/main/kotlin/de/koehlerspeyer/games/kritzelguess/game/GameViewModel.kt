@@ -12,13 +12,11 @@ import de.koehlerspeyer.games.kritzelguess.drawing.DrawingDocument
 import de.koehlerspeyer.games.kritzelguess.drawing.DrawingSnapshot
 import de.koehlerspeyer.games.kritzelguess.drawing.finishRecording
 import de.koehlerspeyer.games.kritzelguess.ml.AnalysisEngine
-import de.koehlerspeyer.games.kritzelguess.ml.AnalysisRequest
 import de.koehlerspeyer.games.kritzelguess.ml.ClassifierInfo
 import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
 import de.koehlerspeyer.games.kritzelguess.ml.InferenceCallbacks
 import de.koehlerspeyer.games.kritzelguess.ml.InferenceCoordinator
 import de.koehlerspeyer.games.kritzelguess.ml.InferenceSampler
-import de.koehlerspeyer.games.kritzelguess.ml.WritingDetection
 import java.util.UUID
 import java.util.concurrent.Executors
 import kotlinx.coroutines.CoroutineDispatcher
@@ -125,29 +123,17 @@ internal class GameViewModel(
                 releaseDispatcher = { (dispatcher as? ExecutorCoroutineDispatcher)?.close() },
                 callbacks =
                     InferenceCallbacks(
-                        onReady = { info ->
-                            if (generation == workerGeneration) {
-                                workerReady(info)
-                            }
-                        },
+                        onReady = { if (generation == workerGeneration) workerReady(it) },
                         onResult = { request, result ->
                             if (generation == workerGeneration) {
-                                val old = state.value
-                                val updated =
-                                    reducer.analysis(
-                                        state = old,
-                                        token = request.token,
-                                        predictions = result.predictions,
-                                        writingDetected = result.writing == WritingDetection.Detected,
+                                acceptState(
+                                    reducer.applyAnalysis(
+                                        state = state.value,
+                                        request = request,
+                                        result = result,
                                         now = clock.nowMs(),
-                                    )
-                                if (updated != old) {
-                                    acceptState(
-                                        updated.copy(
-                                            isWritingUnavailable = result.writing == WritingDetection.Unavailable,
-                                        ),
-                                    )
-                                }
+                                    ),
+                                )
                             }
                         },
                         onError = { if (generation == workerGeneration) fail(it) },
@@ -349,6 +335,10 @@ internal class GameViewModel(
     }
 
     fun clear() {
+        if (state.value.isPractice && state.value.isDrawingEnabled && !document.hasActiveStroke) {
+            practice(state.value.target)
+            return
+        }
         if (state.value.isDrawingEnabled && document.clear()) {
             mutableState.value = reducer.edit(state.value, clock.nowMs())
             syncDocument()
@@ -415,6 +405,18 @@ internal class GameViewModel(
         if (page.isPage && state.value.route == AppRoute.Home) mutableState.value = state.value.copy(route = page)
     }
 
+    /** Start or repeat the selected prompt, or return to its preview with a null target. */
+    fun practice(target: String?) {
+        val current = state.value
+        if (current.route != AppRoute.Profile || current.error != null) return
+        document.reset()
+        sampler.reset()
+        mutableState.value = reducer.practice(current, target, clock.nowMs())
+        syncDocument()
+        // Returning Home after a match retires its worker. The real encoder ranks all 950 collection prompts.
+        if (target != null && coordinator == null) startWorker()
+    }
+
     fun clearSavedSession() = sessionStore?.clear()
 
     /**
@@ -422,6 +424,7 @@ internal class GameViewModel(
      * error shown over the page still ends everything, so its Home button dismisses it.
      */
     fun home() {
+        if (state.value.isPractice && state.value.error == null) practice(null)
         if (state.value.route.isPage && state.value.error == null) {
             mutableState.value = state.value.copy(route = AppRoute.Home)
             return
@@ -461,8 +464,7 @@ internal class GameViewModel(
         if (isBecameTerminal) {
             document.finish()
             document.finishRecording(if (updated.isNetworkGame) networkRound.recordingEndAtMs() else clock.nowMs())
-            val isLocalPlayer = !updated.isNetworkGame && updated.currentPlayerIndex == 0
-            if (updated.phase == GamePhase.Recognized && !updated.isDemo && isLocalPlayer) {
+            if (updated.isLocalCollectionWin) {
                 val snapshot = document.snapshot()
                 viewModelScope.launch { collectDrawing(updated.target, snapshot) }
             }
@@ -479,15 +481,7 @@ internal class GameViewModel(
         val current = state.value
         if (current.isNetworkGame && !holds.isActivityResumed) return
         if (!current.isDrawingEnabled || current.phase != GamePhase.Drawing || document.isEmpty) return
-        val worker = coordinator
-        if (worker != null) {
-            val now = clock.nowMs()
-            val elapsed = RoundTransitions.elapsed(current, now)
-            if (!worker.isBusy && sampler.due(now, current.token, guessDue = elapsed >= current.nextGuessAtMs)) {
-                val request = AnalysisRequest(current.token.copy(sampledAtElapsedMs = elapsed), document.snapshot())
-                if (worker.submit(request)) sampler.submitted(now, current.token)
-            }
-        }
+        coordinator?.sampleDrawing(state = current, document = document, sampler = sampler, now = clock.nowMs())
     }
 
     override fun onCleared() {

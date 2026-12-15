@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
@@ -75,13 +76,24 @@ internal fun NavGraphBuilder.gameRoutes(
     }
     composable(AppRoute.About.name) { AboutScreen(gameViewModel.value::home) }
     composable(AppRoute.Profile.name) {
-        val current by preferences
-        ProfileScreen(
-            profile = current.profile,
-            stats = current.stats,
-            onSave = actions.value.onProfileSave,
-            onBack = gameViewModel.value::home,
-        )
+        val viewModel by gameViewModel
+        val state by viewModel.state.collectAsStateWithLifecycle()
+        val profile = rememberSaveableStateHolder()
+        if (state.isPractice) {
+            PracticeScreen(state, viewModel)
+        } else {
+            // Keep the selected picture, filters and scroll position while the canvas takes the whole screen.
+            profile.SaveableStateProvider("profile") {
+                val current by preferences
+                ProfileScreen(
+                    profile = current.profile,
+                    stats = current.stats,
+                    onSave = actions.value.onProfileSave,
+                    onBack = viewModel::home,
+                    onPractice = viewModel::practice,
+                )
+            }
+        }
     }
     composable(AppRoute.Game.name) {
         val viewModel by gameViewModel
