@@ -9,6 +9,7 @@ import androidx.annotation.ArrayRes
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalResources
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.GameState
@@ -65,16 +66,20 @@ internal enum class RobotMood(@get:ArrayRes val lines: Int) {
     WRITING(R.array.robot_writing),
 }
 
+internal val LocalRobotHour = staticCompositionLocalOf<() -> Int> { { LocalTime.now().hour } }
+
 /** The robot speaks once a round is over, about its own guesses and never about the drawing. */
 @Composable
 internal fun roundRemark(state: GameState): String {
     val resources = LocalResources.current
     val names = rememberDoodleNames()
-    return remember(resources, names, state.roundResults) {
+    val currentHour = LocalRobotHour.current
+    return remember(resources, names, state.roundResults, state.localSessionId, currentHour) {
+        val hour = currentHour()
         val lines = RobotMood.entries.associateWith { resources.getStringArray(it.lines).asList() }
         RobotRemarks(
                 lines = lines::getValue,
-                word = { round -> wordLine(round, LocalTime.now().hour)?.let(resources::getString) },
+                word = { round -> wordLine(round, hour)?.let(resources::getString) },
                 name = names::displayName,
                 // Saved with the game, so a restored one still knows which lines it has told.
                 seed = state.localSessionId.hashCode().toLong(),

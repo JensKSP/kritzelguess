@@ -7,6 +7,7 @@ package de.koehlerspeyer.games.kritzelguess.ui
 
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -17,8 +18,10 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.FontScale
 import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.Locales
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.then
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.intl.LocaleList
@@ -39,6 +42,7 @@ import de.koehlerspeyer.games.kritzelguess.game.RoundOutcome
 import de.koehlerspeyer.games.kritzelguess.game.RoundResult
 import de.koehlerspeyer.games.kritzelguess.ui.theme.KritzelGuessTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -79,26 +83,34 @@ class RobotRemarkFitTest {
     @Test
     fun largeTextKeepsTheRemark() {
         showGame()
-        compose.runOnIdle { size = LANDSCAPE }
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val cutOff =
             context.resources.getStringArray(R.array.supported_language_tags).flatMap { tag ->
-                listOf(1.3f, 2f).flatMap { scale ->
-                    compose.runOnIdle {
-                        locale = tag
-                        fontScale = scale
-                    }
-                    clippedRemarks(MANY_MISSES) + clippedRemarks(LONG_NAMES)
+                listOf(PORTRAIT, LANDSCAPE).flatMap { shown ->
+                    listOf(1.3f, 2f).flatMap { scale -> checkLargeText(tag, shown, scale) }
                 }
             }
         assertEquals(emptyList<String>(), cutOff)
+    }
+
+    private fun checkLargeText(tag: String, shown: DpSize, scale: Float): List<String> {
+        compose.runOnIdle {
+            locale = tag
+            size = shown
+            fontScale = scale
+            state = recognized(LONG_NAMES)
+        }
+        val countdown = layout("auto_advance_countdown")
+        assertFalse("$tag $shown $scale: ${countdown.layoutInput.text}", countdown.hasVisualOverflow)
+        compose.onNodeWithTag("next_round_button").performScrollTo().assertIsDisplayed()
+        return clippedRemarks(MANY_MISSES) + clippedRemarks(LONG_NAMES)
     }
 
     private fun clippedRemarks(rounds: List<RoundResult>): List<String> =
         rounds.indices.mapNotNull { index ->
             compose.runOnIdle { state = recognized(rounds.take(index + 1)) }
             val remark = layout("robot_remark")
-            "$locale $fontScale: ${remark.layoutInput.text}".takeIf { remark.hasVisualOverflow }
+            "$locale $size $fontScale: ${remark.layoutInput.text}".takeIf { remark.hasVisualOverflow }
         }
 
     private fun problems(shown: GameState, panel: String, room: Int): List<String> {
@@ -132,7 +144,11 @@ class RobotRemarkFitTest {
             ) {
                 val factory = AppContainer(compose.activity).viewModelFactory
                 val game = ViewModelProvider(compose.activity, factory)[GameViewModel::class.java]
-                val result = @Composable { Result(state) }
+                val result =
+                    @Composable {
+                        // Include the time-dependent white sausage line even when this test runs before noon.
+                        CompositionLocalProvider(LocalRobotHour provides { 12 }) { Result(state) }
+                    }
                 KritzelGuessTheme {
                     GamePlayContent(
                         presentation =

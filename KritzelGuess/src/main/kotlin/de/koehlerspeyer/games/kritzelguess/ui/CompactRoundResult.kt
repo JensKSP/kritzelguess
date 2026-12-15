@@ -102,8 +102,7 @@ private fun Modifier.announce(result: RoundResult): Modifier {
     }
 }
 
-// Beside the robot there is room for one line: the countdown while it runs, otherwise the streak or the outcome. The
-// streak also stays on the gingerbread heart above the drawing.
+// Keep the countdown on one line at the default size. With larger text, wrap so the seconds remain visible.
 @Composable
 private fun CompactResultHeader(state: GameState, result: RoundResult, secondsLeft: Int?) {
     val style = MaterialTheme.typography.titleSmall
@@ -113,7 +112,7 @@ private fun CompactResultHeader(state: GameState, result: RoundResult, secondsLe
                 text = stringResource(R.string.auto_advance_countdown, secondsLeft),
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.weight(1f).testTag("auto_advance_countdown"),
-                maxLines = 1,
+                maxLines = if (LocalDensity.current.fontScale > 1f) Int.MAX_VALUE else 1,
                 autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = 12.sp),
             )
         } else if (state.isAllYouCanDraw) {

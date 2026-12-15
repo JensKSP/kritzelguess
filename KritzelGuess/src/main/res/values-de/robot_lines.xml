@@ -12,7 +12,7 @@ See LICENSE in the project root for the full license text.
     <string-array name="robot_first_guess">
         <item>Gleich beim ersten Tipp! Ich tu jetzt so, als wär das normal.</item>
         <item>Ein Tipp, ein Treffer. Den Rest des Tages nehm ich mir frei.</item>
-        <item>%1$s! Und jetzt? Ich hätte noch Zeit für eine Brezn.</item>
+        <item>%1$s! Und jetzt? Ich hätte noch Zeit für eine Brezel.</item>
     </string-array>
     <string-array name="robot_late">
         <item>Auf den letzten Drücker! Mein Hut ist durchgeschwitzt.</item>
@@ -73,5 +73,5 @@ See LICENSE in the project root for the full license text.
     <string name="robot_word_snail">Die ist schneller als unser WLAN.</string>
     <string name="robot_word_toilet">Ich hab nicht hingeschaut. Versprochen!</string>
     <string name="robot_word_potato">Eine Kartoffel ist auch nur ein Knödel, der noch nicht fertig ist.</string>
-    <string name="robot_tie">Dann wird die Brezn eben geteilt!</string>
+    <string name="robot_tie">Dann wird die Brezel eben geteilt!</string>
 </resources>
