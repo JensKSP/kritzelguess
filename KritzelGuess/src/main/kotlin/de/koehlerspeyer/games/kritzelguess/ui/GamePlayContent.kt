@@ -88,6 +88,17 @@ internal fun GamePlayContent(
         } else {
             PortraitPanels(presentation, PanelActions(onExit, onHistory, extras))
         }
+        // The card lies above the panels, so they never cover Start in a small window, and beside a landscape panel.
+        val cardEnd = if (isLandscape) panelWidth + 16.dp else 0.dp
+        StartCard(presentation, Modifier.align(Alignment.Center).padding(end = cardEnd))
+    }
+}
+
+// Nearby rounds start together on a shared countdown, never from a local Start button.
+@Composable
+private fun StartCard(presentation: GamePresentation, modifier: Modifier) {
+    if (presentation.state.phase == GamePhase.WaitingToDraw && !presentation.state.isNetworkGame) {
+        ReadyCard(presentation.state, presentation.viewModel, modifier)
     }
 }
 
@@ -106,10 +117,6 @@ private fun GameCanvas(presentation: GamePresentation, layout: GameLayout, modif
                     ),
                 modifier = Modifier.fillMaxSize(),
             )
-        }
-        // Nearby rounds start together on a shared countdown, never from a local Start button.
-        if (presentation.state.phase == GamePhase.WaitingToDraw && !presentation.state.isNetworkGame) {
-            ReadyCard(presentation.state, presentation.viewModel, Modifier.align(Alignment.Center))
         }
         PromptFlash(
             presentation.isShowPrompt && presentation.state.phase == GamePhase.Drawing,
