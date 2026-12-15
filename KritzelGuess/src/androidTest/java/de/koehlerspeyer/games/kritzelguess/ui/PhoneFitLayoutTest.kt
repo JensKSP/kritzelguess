@@ -126,11 +126,13 @@ class PhoneFitLayoutTest {
             compose.runOnIdle { case = next }
             val layouts = compose.textLayouts(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
             assertTrue("$next The title and the lobby name are headings", layouts.size >= 2)
-            val name = compose.onNodeWithTag("multiplayer_rules_name").fetchSemanticsNode().boundsInRoot
-            val edit = compose.onNodeWithTag("multiplayer_settings_edit").fetchSemanticsNode().boundsInRoot
+            val name = compose.onNodeWithTag("multiplayer_rules_name", useUnmergedTree = true).fetchSemanticsNode()
+            val edit = compose.onNodeWithTag("multiplayer_settings_edit").fetchSemanticsNode()
             // Beside the button the name keeps to one line; the button moves below a name that needs more room.
             val line = with(layouts.first().layoutInput.density) { NAME_LINE_HEIGHT.toPx() }
-            val isSqueezed = edit.top < name.bottom && name.height > line * 1.5f
+            // Position and size ignore the scroll viewport, which can hide the whole card.
+            val isBeside = edit.positionInRoot.y < name.positionInRoot.y + name.size.height
+            val isSqueezed = isBeside && name.size.height > line * 1.5f
             layouts.filter { it.isCut() }.map { "$next ${it.layoutInput.text} is cut off" } +
                 listOfNotNull("$next The button squeezes the game name".takeIf { isSqueezed })
         }

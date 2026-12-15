@@ -35,6 +35,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.unit.dp
 import de.koehlerspeyer.games.kritzelguess.R
@@ -55,7 +56,16 @@ internal fun RulesSummary(settings: MultiplayerSettings, onEdit: (() -> Unit)? =
             },
             timerLabel(settings),
         )
-    StickerCard(Modifier.fillMaxWidth().testTag("multiplayer_rules")) {
+    // TalkBack reads one summary wherever the card is touched; the button stays separate. The cleared labels cannot be
+    // mistaken for the editor's identical choices.
+    StickerCard(
+        Modifier.fillMaxWidth()
+            .semantics(mergeDescendants = true) {
+                contentDescription = parts.joinToString(", ")
+                heading()
+            }
+            .testTag("multiplayer_rules"),
+    ) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Column {
                 // The button moves below the name where both do not fit side by side.
@@ -64,7 +74,7 @@ internal fun RulesSummary(settings: MultiplayerSettings, onEdit: (() -> Unit)? =
                     horizontalArrangement = Arrangement.SpaceBetween,
                     itemVerticalAlignment = Alignment.CenterVertically,
                 ) {
-                    GameName(settings.format, summary = parts.joinToString(", "))
+                    GameName(settings.format)
                     onEdit?.let { EditSettingsButton(it) }
                 }
                 Text(
@@ -78,15 +88,10 @@ internal fun RulesSummary(settings: MultiplayerSettings, onEdit: (() -> Unit)? =
     }
 }
 
-// One spoken summary; it also keeps these labels apart from the editor's identical choices.
 @Composable
-private fun GameName(format: GameFormat, summary: String) {
+private fun GameName(format: GameFormat) {
     Row(
-        Modifier.padding(end = 8.dp).clearAndSetSemantics {
-            contentDescription = summary
-            heading()
-            testTag = "multiplayer_rules_name"
-        },
+        Modifier.padding(end = 8.dp).clearAndSetSemantics { testTag = "multiplayer_rules_name" },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
