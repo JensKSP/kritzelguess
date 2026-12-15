@@ -1,4 +1,6 @@
-KritzelGuess 1.2.1
-• Verbesserte Vollbildanzeige ab Android 15, auch auf Geräten mit Kameraaussparung.
-• Beim Einrichten deines Profils passt sich die Ansicht an die Bildschirmtastatur an.
-• Eine Android-Bibliothek wurde für bessere Kompatibilität aktualisiert.
+KritzelGuess 1.3.0
+• Dein Profil sammelt zu jedem Begriff dein letztes erkanntes Bild. Suche nach Namen oder zeige nur erkannte Begriffe.
+• Übe jeden Begriff ohne Zeitdruck.
+• Stelle die Zeichenzeit von 25 % bis 200 % ein.
+• Nach der Runde scherzt der Roboter über seine eigenen Tipps.
+• Die Lobby von Zusammen spielen passt auf einen Handybildschirm und zeigt, wer die App aktualisieren muss. Alle brauchen Version 1.3.0.
