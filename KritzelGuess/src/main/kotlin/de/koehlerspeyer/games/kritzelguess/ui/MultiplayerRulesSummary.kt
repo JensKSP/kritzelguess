@@ -14,24 +14,27 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Repeat
-import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.unit.dp
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.GameFormat
@@ -52,16 +55,29 @@ internal fun RulesSummary(settings: MultiplayerSettings, onEdit: (() -> Unit)? =
             timerLabel(settings),
         )
     StickerCard(Modifier.fillMaxWidth().testTag("multiplayer_rules")) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            SectionTitle(Icons.Rounded.Settings, stringResource(R.string.mp_settings), Modifier.weight(1f))
-            onEdit?.let { EditSettingsButton(it) }
-        }
-        // One spoken summary; it also keeps these labels apart from the editor's identical choices.
-        Column(
-            Modifier.clearAndSetSemantics { contentDescription = parts.joinToString(", ") },
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            RulesSummaryContent(settings)
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    // One spoken summary; it also keeps these labels apart from the editor's identical choices.
+                    SectionTitle(
+                        icon = formatIcon(settings.format),
+                        text = stringResource(formatName(settings.format)),
+                        modifier =
+                            Modifier.weight(1f).clearAndSetSemantics {
+                                contentDescription = parts.joinToString(", ")
+                                heading()
+                            },
+                        isOneLine = true,
+                    )
+                    onEdit?.let { EditSettingsButton(it) }
+                }
+                Text(
+                    stringResource(formatRule(settings.format)),
+                    Modifier.clearAndSetSemantics {},
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+            RulePills(settings, Modifier.clearAndSetSemantics {})
         }
     }
 }
@@ -79,20 +95,32 @@ private fun EditSettingsButton(onEdit: () -> Unit) {
 }
 
 @Composable
-private fun RulesSummaryContent(settings: MultiplayerSettings) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Icon(formatIcon(settings.format), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-        Column {
-            Text(stringResource(formatName(settings.format)), style = MaterialTheme.typography.titleMedium)
-            Text(stringResource(formatRule(settings.format)), style = MaterialTheme.typography.bodyMedium)
-        }
-    }
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        StatusPill(Icons.Rounded.Speed, stringResource(modeLabel(settings.mode)))
+private fun RulePills(settings: MultiplayerSettings, modifier: Modifier = Modifier) {
+    FlowRow(
+        modifier,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        RulePill(Icons.Rounded.Speed, stringResource(modeLabel(settings.mode)))
         if (settings.format == GameFormat.POINTS_CHALLENGE) {
-            StatusPill(Icons.Rounded.Repeat, settings.rounds.toString())
+            RulePill(Icons.Rounded.Repeat, settings.rounds.toString())
         }
-        StatusPill(Icons.Rounded.Timer, timerLabel(settings))
+        RulePill(Icons.Rounded.Timer, timerLabel(settings))
+    }
+}
+
+// Narrower than a StatusPill, so difficulty, rounds and time share one line on a phone.
+@Composable
+private fun RulePill(icon: ImageVector, text: String) {
+    Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+        Row(
+            Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
+            Text(text, style = MaterialTheme.typography.labelLarge)
+        }
     }
 }
 

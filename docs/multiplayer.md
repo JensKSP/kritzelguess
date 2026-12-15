@@ -67,7 +67,7 @@ open the app settings from the multiplayer permission screen and allow it there.
 Changing Wi-Fi networks or turning off a radio during play can interrupt a match.
 
 The same instructions are available inside the app under **Connection & help**
-in the lobby and permission screens, and through the information button in
+in the permission screen, and through the information button in the lobby and in
 **How to Play**. They are bundled with the app and available offline.
 
 ## Connection implementation

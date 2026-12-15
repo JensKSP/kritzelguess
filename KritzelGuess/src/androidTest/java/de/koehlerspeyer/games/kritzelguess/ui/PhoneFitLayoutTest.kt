@@ -48,9 +48,8 @@ import de.koehlerspeyer.games.kritzelguess.game.GameState
 import de.koehlerspeyer.games.kritzelguess.game.PlayerSetup
 import de.koehlerspeyer.games.kritzelguess.game.PlayerStats
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerSettings
-import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerUiState
 import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
-import de.koehlerspeyer.games.kritzelguess.multiplayer.MultiplayerLobbyState
+import de.koehlerspeyer.games.kritzelguess.multiplayer.LobbyRole
 import de.koehlerspeyer.games.kritzelguess.multiplayer.PlayerSymbol
 import de.koehlerspeyer.games.kritzelguess.ui.theme.KritzelGuessTheme
 import java.util.Locale
@@ -200,7 +199,16 @@ private enum class FitScreen(val content: @Composable () -> Unit) {
     HELP_POINTS({ HowToPlayScreen(isDemo = false, isAllYouCanDraw = false, onBack = {}) }),
     HELP_STREAK({ HowToPlayScreen(isDemo = false, isAllYouCanDraw = true, onBack = {}) }),
     ABOUT({ AboutScreen(onBack = {}) }),
-    LOBBY({ FitLobby() }),
+    LOBBY_ALONE({ FitSoloLobby() }),
+    LOBBY_NEARBY({ FitSoloLobby(found = 3) }),
+    LOBBY_HOST({ FitGroupLobby(LobbyRole.HOST, guests = SeatStatus.WAITING) }),
+    LOBBY_HOST_STREAK({ FitGroupLobby(LobbyRole.HOST, guests = SeatStatus.READY, GameFormat.ALL_YOU_CAN_DRAW) }),
+    LOBBY_HOST_MISMATCH({
+        FitGroupLobby(LobbyRole.HOST, guests = SeatStatus.INCOMPATIBLE, GameFormat.ALL_YOU_CAN_DRAW)
+    }),
+    LOBBY_HOST_OFFLINE({ FitGroupLobby(LobbyRole.HOST, guests = SeatStatus.OFFLINE, GameFormat.ALL_YOU_CAN_DRAW) }),
+    LOBBY_GUEST({ FitGroupLobby(LobbyRole.GUEST, guests = SeatStatus.READY) }),
+    LOBBY_GUEST_STREAK({ FitGroupLobby(LobbyRole.GUEST, guests = SeatStatus.WAITING, GameFormat.ALL_YOU_CAN_DRAW) }),
 }
 
 @Composable
@@ -246,24 +254,6 @@ private fun FitHome(
                 onAutoAdvance = {},
                 profile = PlayerProfile(name = "Maximilian", symbol = PlayerSymbol.STAG),
                 stats = stats,
-            ),
-    )
-}
-
-@Composable
-private fun FitLobby() {
-    MultiplayerLobbyScreen(
-        lobby = MultiplayerLobbyState(selfId = "self", nickname = "Jens"),
-        state = MultiplayerUiState(),
-        actions =
-            MultiplayerLobbyActions(
-                join = {},
-                cancelJoin = {},
-                kick = {},
-                ready = {},
-                start = {},
-                settings = {},
-                leave = {},
             ),
     )
 }

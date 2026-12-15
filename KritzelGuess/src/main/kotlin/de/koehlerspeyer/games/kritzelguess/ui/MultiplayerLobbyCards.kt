@@ -139,11 +139,12 @@ private fun NearbyLobbyRow(found: DiscoveredLobby, title: String, isEnabled: Boo
 internal fun SeatsCard(lobby: MultiplayerLobbyState, state: MultiplayerUiState, actions: MultiplayerLobbyActions) {
     StickerCard(Modifier.fillMaxWidth()) {
         SectionTitle(
-            Icons.Rounded.Groups,
-            stringResource(R.string.mp_lobby_of, lobby.lobbyName),
+            icon = Icons.Rounded.Groups,
+            text = stringResource(R.string.mp_lobby_of, lobby.lobbyName),
             trailing = stringResource(R.string.mp_player_count, lobby.players.size, NearbyLimits.MAX_PLAYERS),
+            isOneLine = true,
         )
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             lobby.players.forEach { player ->
                 SeatRow(lobby = lobby, player = player, state = state, actions = actions)
             }

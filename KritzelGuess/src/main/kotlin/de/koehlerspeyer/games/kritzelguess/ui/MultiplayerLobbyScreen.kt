@@ -61,18 +61,22 @@ internal fun MultiplayerLobbyScreen(
         val isWide = maxWidth >= 840.dp && maxWidth > maxHeight
         FillingScrollColumn(
             Modifier.fillMaxSize().testTag("multiplayer_lobby"),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.Top,
         ) {
             Column(
                 Modifier.widthIn(max = if (isWide) 1040.dp else 600.dp).fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                verticalArrangement = Arrangement.spacedBy(CARD_GAP),
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Bunting(Modifier.widthIn(max = 480.dp).align(Alignment.CenterHorizontally), scale = SLIM_BUNTING)
-                    MultiplayerTopBar(stringResource(R.string.mp_play_together), actions.leave) { LocalPlayHint() }
+                    MultiplayerTopBar(
+                        title = stringResource(R.string.mp_play_together),
+                        onLeave = actions.leave,
+                        help = { MultiplayerConnectionHelp(compact = true) },
+                        hint = { LocalPlayHint() },
+                    )
                 }
-                MultiplayerConnectionHelp()
                 state.notice?.let { resource ->
                     StatusPill(
                         Icons.Rounded.Warning,
@@ -118,11 +122,11 @@ private fun TwoPanes(
 ) {
     if (isWide) {
         Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(16.dp), content = first)
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(16.dp), content = second)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(CARD_GAP), content = first)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(CARD_GAP), content = second)
         }
     } else {
-        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(CARD_GAP)) {
             first()
             second()
         }
@@ -258,4 +262,6 @@ private fun GuestReady(isReady: Boolean, isCompatible: Boolean, onReady: () -> U
     }
 }
 
+// A full lobby with its rules and main action fits a phone such as the Galaxy S25 without scrolling.
+private val CARD_GAP = 12.dp
 private const val SLIM_BUNTING = 0.55f
