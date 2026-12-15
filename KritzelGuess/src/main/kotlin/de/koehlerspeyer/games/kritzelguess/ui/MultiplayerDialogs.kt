@@ -80,7 +80,7 @@ internal fun LeaveDialog(isHost: Boolean, onDismiss: () -> Unit, onLeave: () -> 
         onDismiss = onDismiss,
         parts =
             DialogParts(
-                kicker = stringResource(R.string.dialog_leave_kicker),
+                kicker = stringResource(R.string.robot_leave),
                 isPainted = true,
                 icon = {
                     HeroIcon(

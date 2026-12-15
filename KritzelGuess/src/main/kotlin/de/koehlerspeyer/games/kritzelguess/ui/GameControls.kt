@@ -42,6 +42,7 @@ import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.GameState
@@ -125,13 +126,7 @@ internal fun ReadyCard(state: GameState, viewModel: GameViewModel, modifier: Mod
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 Text(stringResource(R.string.ready_title), style = MaterialTheme.typography.headlineLarge)
-                if (state.isMultiplayer) {
-                    Text(
-                        stringResource(R.string.pass_to_player, state.players[state.currentPlayerIndex]),
-                        style = MaterialTheme.typography.titleLarge,
-                        modifier = Modifier.testTag("player_handoff"),
-                    )
-                }
+                if (state.isMultiplayer) PlayerHandoff(state.players[state.currentPlayerIndex])
                 Text(stringResource(R.string.start_hint), style = MaterialTheme.typography.bodyLarge)
                 Button(
                     onClick = viewModel::startRound,
@@ -149,5 +144,18 @@ internal fun ReadyCard(state: GameState, viewModel: GameViewModel, modifier: Mod
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun PlayerHandoff(name: String) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            text = stringResource(R.string.pass_to_player, name),
+            style = MaterialTheme.typography.titleLarge,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.testTag("player_handoff"),
+        )
+        RobotAside(stringResource(R.string.robot_handoff, name))
     }
 }

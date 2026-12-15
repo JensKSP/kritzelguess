@@ -37,13 +37,11 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import de.koehlerspeyer.games.kritzelguess.ui.theme.LocalDoodlePalette
 
 /** How a [DoodleDialog] may be closed without one of its buttons. */
 internal enum class Dismissal {
@@ -219,15 +217,7 @@ private fun Modifier.verticalScrollWhile(isActive: Boolean, state: ScrollState):
 @Composable
 private fun DialogHeading(title: String, kicker: String?, modifier: Modifier) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        kicker?.let { aside ->
-            Text(
-                text = aside,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                color = LocalDoodlePalette.current.aside,
-                textAlign = TextAlign.Center,
-            )
-        }
+        kicker?.let { RobotAside(it) }
         // A word too long for the card, such as a German compound in large text on a narrow phone, shrinks the title
         // rather than break in two, down to the size of small print.
         BoxWithConstraints {

@@ -288,23 +288,29 @@ pt-BR	MORFOLOGIK_RULE_PT_BR	raclette	doodle_names[671]
 pt-BR	MORFOLOGIK_RULE_PT_BR	spätzle	doodle_names[598]
 pt-BR	MORFOLOGIK_RULE_PT_BR	torii	doodle_names[945]
 
-# Bavarian dialect asides of the village look: "Hoppala!", "Pfiat di" and "scho".
-en	MORFOLOGIK_RULE_EN_US	Hoppala	wrong_guess_title
-en	MORFOLOGIK_RULE_EN_US	Pfiat	dialog_leave_kicker
-en	MORFOLOGIK_RULE_EN_US	di	dialog_leave_kicker
-de	GERMAN_SPELLER_RULE	Hoppala	wrong_guess_title
-de	GERMAN_SPELLER_RULE	Pfiat	dialog_leave_kicker
-de	GERMAN_SPELLER_RULE	di	dialog_leave_kicker
-de	GERMAN_SPELLER_RULE	scho	dialog_leave_kicker
-es	MORFOLOGIK_RULE_ES	Hoppala	wrong_guess_title
-es	MORFOLOGIK_RULE_ES	Pfiat	dialog_leave_kicker
-fr	FR_SPELLING_RULE	Hoppala	wrong_guess_title
-fr	FR_SPELLING_RULE	Pfiat	dialog_leave_kicker
-fr	FR_SPELLING_RULE	di	dialog_leave_kicker
-sv	HUNSPELL_RULE	Hoppala	wrong_guess_title
-sv	HUNSPELL_RULE	Pfiat	dialog_leave_kicker
-pt-BR	MORFOLOGIK_RULE_PT_BR	Hoppala	wrong_guess_title
-pt-BR	MORFOLOGIK_RULE_PT_BR	Pfiat	dialog_leave_kicker
+# Bavarian words in the robot’s remarks outside German. Its German lines use config/bavarian-words.txt.
+en	MORFOLOGIK_RULE_EN_US	Hoppala	*
+en	MORFOLOGIK_RULE_EN_US	Schorsch	*
+en	MORFOLOGIK_RULE_EN_US	Pfiat	robot_leave
+en	MORFOLOGIK_RULE_EN_US	di	robot_leave
+es	MORFOLOGIK_RULE_ES	Hoppala	*
+es	MORFOLOGIK_RULE_ES	Schorsch	*
+es	MORFOLOGIK_RULE_ES	bretzel	*
+es	MORFOLOGIK_RULE_ES	Pfiat	robot_leave
+fr	FR_SPELLING_RULE	Hoppala	*
+fr	FR_SPELLING_RULE	Schorsch	*
+fr	FR_SPELLING_RULE	Pfiat	robot_leave
+fr	FR_SPELLING_RULE	di	robot_leave
+sv	HUNSPELL_RULE	Hoppala	*
+sv	HUNSPELL_RULE	Schorsch	*
+sv	HUNSPELL_RULE	Servus	*
+sv	HUNSPELL_RULE	lederhosen	*
+sv	HUNSPELL_RULE	Pfiat	robot_leave
+pt-BR	MORFOLOGIK_RULE_PT_BR	Hoppala	*
+pt-BR	MORFOLOGIK_RULE_PT_BR	Schorsch	*
+pt-BR	MORFOLOGIK_RULE_PT_BR	Servus	*
+pt-BR	MORFOLOGIK_RULE_PT_BR	pretzel	*
+pt-BR	MORFOLOGIK_RULE_PT_BR	Pfiat	robot_leave
 
 # The untranslated game name All you can draw in the Swedish badge rule.
 sv	HUNSPELL_RULE	can	badge_on_a_roll_rule

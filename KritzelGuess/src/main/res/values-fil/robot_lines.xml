@@ -1,0 +1,71 @@
+<!--
+Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT
+See LICENSE in the project root for the full license text.
+-->
+<resources>
+    <!-- The robot’s remarks. Lines before a guess end in “…” and must fit on one line beside its avatar. -->
+    <string-array name="robot_waiting">
+        <item>Tara na!</item>
+        <item>Sombrero? Suot na. Game!</item>
+        <item>Ang ganda! Pero ano ’yan?</item>
+        <item>Konti pa, alam ko na!</item>
+        <item>Relaks, may pretzel ako.</item>
+    </string-array>
+    <string-array name="robot_unsure">
+        <item>Hoppala, hula lang…</item>
+        <item>Huwag kang tatawa, ha…</item>
+        <item>Kung pipikit ako, ito ay…</item>
+    </string-array>
+    <string-array name="robot_sure">
+        <item>Kahit walang salamin! Ito ay…</item>
+        <item>Itataya ko ang sombrero ko…</item>
+        <item>Hindi ako nagkakamali! Ito ay…</item>
+    </string-array>
+    <string-array name="robot_many_guesses">
+        <item>Naku po! Baka naman…</item>
+        <item>Umuusok na ang turnilyo ko…</item>
+        <item>Huling sagot! Ay, hindi pa…</item>
+    </string-array>
+    <string-array name="robot_recognized">
+        <item>Isasabit ko ’to sa sala ko!</item>
+        <item>Alam ko na agad! Halos.</item>
+        <item>Saludo ako! Naku, may pretzel pa pala sa sombrero ko.</item>
+    </string-array>
+    <string-array name="robot_recognized_fast">
+        <item>Ang bilis! Hindi ko pa nga suot ang salamin ko!</item>
+        <item>May rocket ba sa daliri mo?</item>
+    </string-array>
+    <string-array name="robot_recognized_late">
+        <item>Mas sikip pa ’yon sa lederhosen ko!</item>
+        <item>Muntik na! Halos liparin ang sombrero ko.</item>
+    </string-array>
+    <string-array name="robot_timed_out">
+        <item>Toaster ang lola ko. Siya, makikilala niya ’yan.</item>
+        <item>Modernong sining ’yan. Kailangan ko yatang mag-aral.</item>
+        <item>Kailangan ko na yata ng bagong salamin.</item>
+    </string-array>
+    <string-array name="robot_skipped">
+        <item>Ang talino! Ako rin, aatras diyan.</item>
+        <item>Sige, susunod! Wala tayong nakita.</item>
+    </string-array>
+    <string-array name="robot_writing">
+        <item>Hindi puwede ang letra, ha! Huli ka!</item>
+        <item>Gumuhit, huwag magsulat! Hindi naman ako marunong magbasa.</item>
+    </string-array>
+    <string name="robot_word_robot">Aba, ang pogi ko!</string>
+    <string name="robot_word_white_sausages">Lampas tanghali na? Huwag mong sasabihin sa mga taga-Bavaria!</string>
+    <string name="robot_word_wolpertinger">Sabi ko na nga ba, totoo sila!</string>
+    <string name="robot_word_hat">Huwag mong hawakan, akin ’yan!</string>
+    <string name="robot_word_lederhosen">Hindi ’yan nilalabhan. Kahit kailan!</string>
+    <string name="robot_word_gnome">Kapitbahay ko ’yan. Servus, Schorsch!</string>
+    <string name="robot_word_cuckoo_clock">Galing ’yan sa Black Forest. Sige, palalampasin ko.</string>
+    <string name="robot_word_marmot">Ganyan din ako katagal matulog tuwing Linggo.</string>
+    <string name="robot_word_dachshund">Tango nang tango. Sa wakas, may sumasang-ayon sa akin!</string>
+    <string name="robot_word_snail">Mas mabilis pa rin ’yan sa Wi-Fi namin.</string>
+    <string name="robot_word_toilet">Hindi ako titingin. Pangako!</string>
+    <string name="robot_word_potato">Dumpling ’yan, hindi pa lang luto.</string>
+    <string name="robot_handoff">Punasan ang daliri! Si %1$s na!</string>
+    <string name="robot_tie">Maghati na lang kayo sa pretzel.</string>
+    <string name="robot_leave">Pfiat di agad? Kakasalang ko lang ng kape!</string>
+</resources>

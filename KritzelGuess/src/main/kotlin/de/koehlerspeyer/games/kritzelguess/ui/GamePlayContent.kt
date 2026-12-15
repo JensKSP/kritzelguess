@@ -93,7 +93,6 @@ internal fun GamePlayContent(
 
 @Composable
 private fun GameCanvas(presentation: GamePresentation, layout: GameLayout, modifier: Modifier) {
-    val guessLabel = latestGuessLabel(presentation)
     Box(modifier) {
         key(presentation.state.sessionId, presentation.state.roundId) {
             DrawingCanvas(
@@ -127,9 +126,8 @@ private fun GameCanvas(presentation: GamePresentation, layout: GameLayout, modif
                 .offset(x = 64.dp, y = 96.dp),
         )
         if (layout.isLandscape) {
-            WrongGuessFlash(
-                presentation.isShowWrongGuess,
-                guessLabel,
+            RobotBanners(
+                presentation,
                 Modifier.align(Alignment.TopStart)
                     .padding(
                         start = 12.dp,
@@ -190,7 +188,6 @@ private fun LandscapePanel(presentation: GamePresentation, actions: PanelActions
 private fun BoxScope.PortraitPanels(presentation: GamePresentation, actions: PanelActions) {
     var headerHeight by remember { mutableIntStateOf(0) }
     val headerOffset = with(LocalDensity.current) { headerHeight.toDp() } + 18.dp
-    val guessLabel = latestGuessLabel(presentation)
     Surface(
         modifier =
             Modifier.align(Alignment.TopCenter)
@@ -211,9 +208,8 @@ private fun BoxScope.PortraitPanels(presentation: GamePresentation, actions: Pan
         }
     }
     // Keep the banner beside the canvas in hit testing so new strokes pass through it.
-    WrongGuessFlash(
-        presentation.isShowWrongGuess,
-        guessLabel,
+    RobotBanners(
+        presentation,
         Modifier.align(Alignment.TopCenter)
             .offset(y = headerOffset)
             .padding(horizontal = 12.dp)
@@ -246,6 +242,18 @@ private fun BoxScope.PortraitPanels(presentation: GamePresentation, actions: Pan
             }
         }
     }
+}
+
+// Both stickers share one place: the robot is either still guessing or done.
+@Composable
+private fun RobotBanners(presentation: GamePresentation, modifier: Modifier) {
+    WrongGuessFlash(
+        isVisible = presentation.isShowWrongGuess,
+        remark = wrongGuessLine(presentation.state),
+        label = latestGuessLabel(presentation),
+        modifier = modifier,
+    )
+    RecognizedFlash(presentation.state, modifier)
 }
 
 @Composable

@@ -9,7 +9,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -54,7 +53,8 @@ class FullScreenHistoryTest {
             assertTrue(vm.state.value.roundTimeLeftMs in 1L..30_000L)
             assertTrue(vm.state.value.remainingScore in 1..vm.state.value.roundMaximumScore)
         }
-        compose.onNodeWithTag("fullscreen_guess").assertIsDisplayed().assertTextEquals("No guess yet")
+        compose.onNodeWithTag("fullscreen_guess").assertIsDisplayed()
+        assertWaitingRemark()
         compose.onNodeWithTag("drawing_canvas").performTouchInput { click(Offset(x = width * .2f, y = height * .7f)) }
         compose.waitUntil(10_000) { vm.state.value.guessHistory.isNotEmpty() }
         val first = vm.state.value.guessHistory.first()
@@ -88,11 +88,17 @@ class FullScreenHistoryTest {
         compose.onNodeWithText("Close history").performClick()
         compose.onNodeWithText("Next Round").performClick()
         compose.onNodeWithTag("fullscreen_time").assertIsDisplayed()
-        compose.onNodeWithTag("fullscreen_guess").assertTextEquals("No guess yet")
+        assertWaitingRemark()
         compose.runOnIdle {
             assertTrue(vm.state.value.roundTimeLeftMs in 1L..30_000L)
             assertTrue(vm.state.value.guessHistory.isEmpty())
         }
+    }
+
+    private fun assertWaitingRemark() {
+        val shown = compose.onNodeWithTag("fullscreen_guess").fetchSemanticsNode().config[SemanticsProperties.Text]
+        val remarks = compose.activity.resources.getStringArray(R.array.robot_waiting)
+        assertTrue("$shown", shown.single().text in remarks)
     }
 
     private fun assertRecordedHistory(history: List<GuessAttempt>, first: GuessAttempt) {

@@ -125,6 +125,7 @@ internal fun PassAndPlayWinner(state: GameState) {
             textAlign = TextAlign.Center,
             modifier = Modifier.testTag("local_winner"),
         )
+        if (best > 0 && winners.size > 1) RobotAside(stringResource(R.string.robot_tie))
     }
 }
 

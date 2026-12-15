@@ -44,7 +44,7 @@ import de.koehlerspeyer.games.kritzelguess.game.GamePhase
 import de.koehlerspeyer.games.kritzelguess.game.GameState
 
 private const val MAX_EARLIER_GUESSES = 4
-private val BubbleTail = 8.dp
+internal val BubbleTail = 8.dp
 
 /**
  * The guesser's speech bubble: its latest guess with the confidence, and when it will look again. One row beside a
@@ -82,7 +82,7 @@ private fun GuessBubble(state: GameState, modifier: Modifier) {
         Column(Modifier.padding(start = BubbleTail + 10.dp, end = 12.dp, top = 6.dp, bottom = 6.dp)) {
             Row(Modifier.heightIn(min = 24.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (latest == null) {
-                    GuessLine(stringResource(placeholder(state)), isGuess = false)
+                    GuessLine(placeholder(state), isGuess = false)
                 } else {
                     GuessLine(doodleName(latest.label), isGuess = true)
                     Text(confidenceText(latest.confidence), style = MaterialTheme.typography.labelLarge)
@@ -112,11 +112,12 @@ private fun RowScope.GuessLine(text: String, isGuess: Boolean) {
 private fun confidenceText(confidence: Float): String =
     stringResource(R.string.guess_percentage, (confidence * CONFIDENCE_PERCENT_SCALE).toInt())
 
-private fun placeholder(state: GameState): Int =
+@Composable
+private fun placeholder(state: GameState): String =
     when {
-        state.phase == GamePhase.WaitingToDraw -> R.string.press_start_first
-        state.isDemo -> R.string.demo_no_model
-        else -> R.string.no_guess_yet
+        state.phase == GamePhase.WaitingToDraw -> stringResource(R.string.press_start_first)
+        state.isDemo -> stringResource(R.string.demo_no_model)
+        else -> waitingLine(state)
     }
 
 @Composable
@@ -205,7 +206,7 @@ private fun WholeRows(modifier: Modifier, gap: Dp, content: @Composable () -> Un
 }
 
 /** A rounded box with a small tail on the start side, pointing at the avatar. */
-private class SpeechBubbleShape(private val tail: Dp, private val corner: Dp) : Shape {
+internal class SpeechBubbleShape(private val tail: Dp, private val corner: Dp) : Shape {
     override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
         val tailPx = with(density) { tail.toPx() }
         val radius = with(density) { corner.toPx() }.coerceAtMost(size.height / 2)

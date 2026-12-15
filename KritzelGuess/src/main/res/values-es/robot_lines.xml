@@ -1,0 +1,71 @@
+<!--
+Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT
+See LICENSE in the project root for the full license text.
+-->
+<resources>
+    <!-- The robot’s remarks. Lines before a guess end in “…” and must fit on one line beside its avatar. -->
+    <string-array name="robot_waiting">
+        <item>¡Vamos allá!</item>
+        <item>Sombrero y gafas: ¡listo!</item>
+        <item>¡Qué bonito! ¿Y qué es?</item>
+        <item>¡Un trazo más y lo sé!</item>
+        <item>Calma, tengo un bretzel.</item>
+    </string-array>
+    <string-array name="robot_unsure">
+        <item>Hoppala, digo yo que…</item>
+        <item>No te rías, pero…</item>
+        <item>Si cierro los ojos, es…</item>
+    </string-array>
+    <string-array name="robot_sure">
+        <item>¡Ni gafas necesito! Es…</item>
+        <item>Me juego el sombrero: es…</item>
+        <item>¡Nunca me equivoco! Es…</item>
+    </string-array>
+    <string-array name="robot_many_guesses">
+        <item>¡Madre mía! A lo mejor…</item>
+        <item>Me echan humo los tornillos…</item>
+        <item>¡Última palabra! Bueno, casi…</item>
+    </string-array>
+    <string-array name="robot_recognized">
+        <item>¡Este lo cuelgo encima de la chimenea!</item>
+        <item>¡Lo supe enseguida! Bueno, casi.</item>
+        <item>¡Me quito el sombrero! Uy, si aún queda un bretzel dentro.</item>
+    </string-array>
+    <string-array name="robot_recognized_fast">
+        <item>¡Zas! ¡Si aún no me había puesto las gafas!</item>
+        <item>¿Llevas un cohete en el dedo?</item>
+    </string-array>
+    <string-array name="robot_recognized_late">
+        <item>¡Más justo que mi pantalón de cuero!</item>
+        <item>¡Por los pelos! Casi se me vuela el sombrero.</item>
+    </string-array>
+    <string-array name="robot_timed_out">
+        <item>Mi abuela era una tostadora. Ella lo habría sabido.</item>
+        <item>Eso es arte moderno. Necesito un cursillo.</item>
+        <item>Creo que necesito gafas nuevas.</item>
+    </string-array>
+    <string-array name="robot_skipped">
+        <item>¡Buena jugada! Yo también me habría escaqueado.</item>
+        <item>¡Seguimos! Aquí nadie ha visto nada.</item>
+    </string-array>
+    <string-array name="robot_writing">
+        <item>¡Las letras no valen! ¡Te he pillado!</item>
+        <item>¡Dibuja, no escribas! Total, no sé leer.</item>
+    </string-array>
+    <string name="robot_word_robot">¡Pero qué guapo salgo!</string>
+    <string name="robot_word_white_sausages">¿Después de las doce? ¡No se lo cuentes a nadie en Baviera!</string>
+    <string name="robot_word_wolpertinger">¡Siempre supe que existían!</string>
+    <string name="robot_word_hat">¡Las manos quietas, ese es mío!</string>
+    <string name="robot_word_lederhosen">Eso no se lava. ¡Nunca jamás!</string>
+    <string name="robot_word_gnome">Es mi vecino. ¡Servus, Schorsch!</string>
+    <string name="robot_word_cuckoo_clock">Ese es de la Selva Negra. Por esta vez, pase.</string>
+    <string name="robot_word_marmot">Los domingos yo también duermo así.</string>
+    <string name="robot_word_dachshund">Dice que sí a todo. ¡Por fin alguien me da la razón!</string>
+    <string name="robot_word_snail">Aun así, es más rápido que nuestro wifi.</string>
+    <string name="robot_word_toilet">No miro. ¡Prometido!</string>
+    <string name="robot_word_potato">Eso es una albóndiga de patata, pero sin terminar.</string>
+    <string name="robot_handoff">¡A limpiarse los dedos! Le toca a %1$s.</string>
+    <string name="robot_tie">Pues nada, a compartir el bretzel.</string>
+    <string name="robot_leave">¿Pfiat di tan pronto? ¡Si acabo de poner el café!</string>
+</resources>

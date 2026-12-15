@@ -1,0 +1,71 @@
+<!--
+Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT
+See LICENSE in the project root for the full license text.
+-->
+<resources>
+    <!-- The robot’s remarks. Lines before a guess end in “…” and must fit on one line beside its avatar. -->
+    <string-array name="robot_waiting">
+        <item>자, 시작해요!</item>
+        <item>모자 쓰고 안경 닦고!</item>
+        <item>멋져요! 그런데 뭐죠?</item>
+        <item>한 획만 더 그리면 알아요!</item>
+        <item>천천히요. 간식 먹는 중!</item>
+    </string-array>
+    <string-array name="robot_unsure">
+        <item>Hoppala! 그냥 찍어 보면…</item>
+        <item>웃지 마세요…</item>
+        <item>눈 감고 말하자면…</item>
+    </string-array>
+    <string-array name="robot_sure">
+        <item>안경 없어도 알아요! 이건…</item>
+        <item>제 모자를 걸게요…</item>
+        <item>전 틀린 적이 없어요…</item>
+    </string-array>
+    <string-array name="robot_many_guesses">
+        <item>세상에! 혹시…</item>
+        <item>나사에서 연기가 나요…</item>
+        <item>마지막 답! 아니, 그 전 답…</item>
+    </string-array>
+    <string-array name="robot_recognized">
+        <item>이 그림은 벽난로 위에 걸래요!</item>
+        <item>바로 알아봤어요! 음, 거의요.</item>
+        <item>모자를 벗어 경의를! 앗, 안에 프레첼이 남아 있네요.</item>
+    </string-array>
+    <string-array name="robot_recognized_fast">
+        <item>휙! 아직 안경도 안 썼는데요!</item>
+        <item>손가락에 로켓을 달았나요?</item>
+    </string-array>
+    <string-array name="robot_recognized_late">
+        <item>제 가죽바지보다 더 빠듯했어요!</item>
+        <item>아슬아슬했어요! 모자가 날아갈 뻔했어요.</item>
+    </string-array>
+    <string-array name="robot_timed_out">
+        <item>우리 할머니는 토스터였어요. 할머니라면 알아봤을 텐데.</item>
+        <item>이건 현대 미술이에요. 전 수업을 들어야겠어요.</item>
+        <item>아무래도 새 안경이 필요해요.</item>
+    </string-array>
+    <string-array name="robot_skipped">
+        <item>똑똑해요! 저라도 도망갔을 거예요.</item>
+        <item>다음으로 가요! 방금 건 못 본 걸로 해요.</item>
+    </string-array>
+    <string-array name="robot_writing">
+        <item>글자는 반칙이에요, 장난꾸러기!</item>
+        <item>쓰지 말고 그려요! 어차피 전 글을 못 읽어요.</item>
+    </string-array>
+    <string name="robot_word_robot">와, 저 정말 잘생겼네요!</string>
+    <string name="robot_word_white_sausages">정오가 지났는데요? 바이에른 사람들에겐 비밀이에요!</string>
+    <string name="robot_word_wolpertinger">진짜 있을 줄 알았어요!</string>
+    <string name="robot_word_hat">손대지 마세요, 그건 제 거예요!</string>
+    <string name="robot_word_lederhosen">이건 안 빨아요. 절대로요!</string>
+    <string name="robot_word_gnome">제 이웃이에요. Servus, 쇼르슈!</string>
+    <string name="robot_word_cuckoo_clock">이건 슈바르츠발트 출신이에요. 이번만 봐줄게요.</string>
+    <string name="robot_word_marmot">저도 일요일엔 이만큼 자요.</string>
+    <string name="robot_word_dachshund">계속 끄덕이네요. 드디어 제 편이 생겼어요!</string>
+    <string name="robot_word_snail">그래도 우리 집 와이파이보다 빨라요.</string>
+    <string name="robot_word_toilet">안 볼게요. 약속해요!</string>
+    <string name="robot_word_potato">이건 감자 경단이에요. 아직 덜 됐을 뿐이죠.</string>
+    <string name="robot_handoff">손가락을 닦아요! 이제 %1$s 님 차례예요!</string>
+    <string name="robot_tie">그럼 프레첼을 나눠 먹어요.</string>
+    <string name="robot_leave">벌써 Pfiat di? 방금 커피를 올렸는데요!</string>
+</resources>

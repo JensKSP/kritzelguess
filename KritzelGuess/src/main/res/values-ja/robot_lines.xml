@@ -1,0 +1,71 @@
+<!--
+Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT
+See LICENSE in the project root for the full license text.
+-->
+<resources>
+    <!-- The robot’s remarks. Lines before a guess end in “…” and must fit on one line beside its avatar. -->
+    <string-array name="robot_waiting">
+        <item>さあ、いくよ！</item>
+        <item>帽子よし、メガネよし！</item>
+        <item>いいね！で、これは何？</item>
+        <item>あと一本でわかるよ！</item>
+        <item>ゆっくりね。おやつ中だよ。</item>
+    </string-array>
+    <string-array name="robot_unsure">
+        <item>Hoppala! あてずっぽうで…</item>
+        <item>笑わないでね…</item>
+        <item>目をつぶって言うと…</item>
+    </string-array>
+    <string-array name="robot_sure">
+        <item>メガネなしでもわかるよ…</item>
+        <item>この帽子を賭けてもいい…</item>
+        <item>ぼくに間違いはない…</item>
+    </string-array>
+    <string-array name="robot_many_guesses">
+        <item>なんてこった！もしかして…</item>
+        <item>ネジから煙が出てきた…</item>
+        <item>これが最後！いや、その前…</item>
+    </string-array>
+    <string-array name="robot_recognized">
+        <item>この絵、暖炉の上に飾るよ！</item>
+        <item>すぐにわかったよ！まあ、だいたいね。</item>
+        <item>脱帽だよ！おっと、帽子の中にプレッツェルが残ってた。</item>
+    </string-array>
+    <string-array name="robot_recognized_fast">
+        <item>はやっ！まだメガネもかけてなかったのに！</item>
+        <item>指にロケットでもついてるの？</item>
+    </string-array>
+    <string-array name="robot_recognized_late">
+        <item>ぼくの革ズボンよりギリギリだった！</item>
+        <item>ギリギリセーフ！帽子が飛んでいくかと思ったよ。</item>
+    </string-array>
+    <string-array name="robot_timed_out">
+        <item>ぼくのおばあちゃんはトースターだった。おばあちゃんならわかったはず。</item>
+        <item>これは現代アートだね。ぼくも勉強しなきゃ。</item>
+        <item>新しいメガネが必要みたい。</item>
+    </string-array>
+    <string-array name="robot_skipped">
+        <item>かしこいね！ぼくでも逃げてたよ。</item>
+        <item>次いこう！今のは見なかったことに。</item>
+    </string-array>
+    <string-array name="robot_writing">
+        <item>文字はナシだよ、いたずらっ子！</item>
+        <item>書かずに描いて！どうせ字は読めないんだ。</item>
+    </string-array>
+    <string name="robot_word_robot">ぼくって、イケメンだなあ！</string>
+    <string name="robot_word_white_sausages">お昼を過ぎてる？バイエルンの人には内緒だよ！</string>
+    <string name="robot_word_wolpertinger">本当にいるって、ずっと信じてたよ！</string>
+    <string name="robot_word_hat">さわらないで、それはぼくの！</string>
+    <string name="robot_word_lederhosen">これは洗わないんだ。絶対にね！</string>
+    <string name="robot_word_gnome">うちのお隣さんだ。Servus、ショルシュ！</string>
+    <string name="robot_word_cuckoo_clock">これは黒い森の生まれ。まあ、今回は見逃そう。</string>
+    <string name="robot_word_marmot">日曜日はぼくもこれくらい寝るよ。</string>
+    <string name="robot_word_dachshund">ずっとうなずいてる。やっと味方ができた！</string>
+    <string name="robot_word_snail">うちのWi-Fiよりは速いね。</string>
+    <string name="robot_word_toilet">見てないよ。約束する！</string>
+    <string name="robot_word_potato">これはジャガイモ団子だね。まだできてないだけ。</string>
+    <string name="robot_handoff">指をふいて！次は%1$sの番だよ！</string>
+    <string name="robot_tie">じゃあ、プレッツェルはみんなで分けてね。</string>
+    <string name="robot_leave">もう Pfiat di？ちょうどコーヒーをいれたのに！</string>
+</resources>

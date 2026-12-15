@@ -1,0 +1,71 @@
+<!--
+Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT
+See LICENSE in the project root for the full license text.
+-->
+<resources>
+    <!-- The robot’s remarks. Lines before a guess end in “…” and must fit on one line beside its avatar. -->
+    <string-array name="robot_waiting">
+        <item>C’est parti !</item>
+        <item>Chapeau, lunettes, go !</item>
+        <item>Joli ! Mais c’est quoi ?</item>
+        <item>Un trait et j’y suis !</item>
+        <item>Zen, j’ai un bretzel.</item>
+    </string-array>
+    <string-array name="robot_unsure">
+        <item>Hoppala, au hasard…</item>
+        <item>Ne ris pas, mais…</item>
+        <item>Les yeux fermés, je dirais…</item>
+    </string-array>
+    <string-array name="robot_sure">
+        <item>Même sans lunettes ! C’est…</item>
+        <item>J’en mets mon chapeau à couper…</item>
+        <item>Je ne me trompe jamais ! C’est…</item>
+    </string-array>
+    <string-array name="robot_many_guesses">
+        <item>Sapristi ! Peut-être…</item>
+        <item>Mes boulons fument déjà…</item>
+        <item>Dernier mot ! Enfin, presque…</item>
+    </string-array>
+    <string-array name="robot_recognized">
+        <item>Celui-là, je l’accroche au-dessus du poêle !</item>
+        <item>Je l’ai su tout de suite ! Enfin, presque.</item>
+        <item>Chapeau bas ! Oups, il reste un bretzel dedans.</item>
+    </string-array>
+    <string-array name="robot_recognized_fast">
+        <item>Paf ! Je n’avais même pas encore mis mes lunettes !</item>
+        <item>Tu as une fusée au bout du doigt ?</item>
+    </string-array>
+    <string-array name="robot_recognized_late">
+        <item>C’était plus serré que ma culotte de cuir !</item>
+        <item>Ouf, juste à temps ! Mon chapeau a failli s’envoler.</item>
+    </string-array>
+    <string-array name="robot_timed_out">
+        <item>Ma grand-mère était un grille-pain. Elle aurait trouvé, elle.</item>
+        <item>C’est de l’art moderne. Il me faut un cours.</item>
+        <item>Je crois qu’il me faut de nouvelles lunettes.</item>
+    </string-array>
+    <string-array name="robot_skipped">
+        <item>Bien joué ! Moi aussi, je me serais défilé.</item>
+        <item>On continue ! On n’a rien vu.</item>
+    </string-array>
+    <string-array name="robot_writing">
+        <item>Les lettres, ça ne compte pas ! Je t’ai à l’œil !</item>
+        <item>Dessine, n’écris pas ! De toute façon, je ne sais pas lire.</item>
+    </string-array>
+    <string name="robot_word_robot">Qu’est-ce que je suis beau !</string>
+    <string name="robot_word_white_sausages">Midi passé ? Surtout, ne le dis à personne en Bavière !</string>
+    <string name="robot_word_wolpertinger">J’ai toujours su qu’il existait !</string>
+    <string name="robot_word_hat">Bas les pattes, c’est le mien !</string>
+    <string name="robot_word_lederhosen">Ça ne se lave pas. Jamais !</string>
+    <string name="robot_word_gnome">C’est mon voisin. Servus, Schorsch !</string>
+    <string name="robot_word_cuckoo_clock">Il vient de la Forêt-Noire. Passons pour cette fois.</string>
+    <string name="robot_word_marmot">Le dimanche, je dors aussi longtemps qu’elle.</string>
+    <string name="robot_word_dachshund">Il dit oui à tout. Enfin quelqu’un qui me donne raison !</string>
+    <string name="robot_word_snail">Il va quand même plus vite que notre wifi.</string>
+    <string name="robot_word_toilet">Je ne regarde pas. Promis !</string>
+    <string name="robot_word_potato">C’est une quenelle, mais elle n’est pas encore prête.</string>
+    <string name="robot_handoff">Essuyez vos doigts ! C’est au tour de %1$s !</string>
+    <string name="robot_tie">Eh bien, partagez-vous le bretzel.</string>
+    <string name="robot_leave">Pfiat di, déjà ? Je viens de lancer le café !</string>
+</resources>

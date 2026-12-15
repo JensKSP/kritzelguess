@@ -1,0 +1,71 @@
+<!--
+Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT
+See LICENSE in the project root for the full license text.
+-->
+<resources>
+    <!-- The robot’s remarks. Lines before a guess end in “…” and must fit on one line beside its avatar. -->
+    <string-array name="robot_waiting">
+        <item>Nu kör vi!</item>
+        <item>Hatt på, glasögon rena!</item>
+        <item>Fint! Men vad är det?</item>
+        <item>Ett streck till, så vet jag!</item>
+        <item>Ingen brådska. Jag fikar.</item>
+    </string-array>
+    <string-array name="robot_unsure">
+        <item>Hoppala, en vild gissning…</item>
+        <item>Skratta inte, men…</item>
+        <item>Om jag blundar är det…</item>
+    </string-array>
+    <string-array name="robot_sure">
+        <item>Helt utan glasögon: det är…</item>
+        <item>Jag slår vad om min hatt…</item>
+        <item>Jag har aldrig fel! Det är…</item>
+    </string-array>
+    <string-array name="robot_many_guesses">
+        <item>Du store tid! Kanske…</item>
+        <item>Det ryker om mina skruvar…</item>
+        <item>Sista ordet! Nja, näst sista…</item>
+    </string-array>
+    <string-array name="robot_recognized">
+        <item>Den hänger jag över spisen!</item>
+        <item>Jag visste det direkt! Nästan, i alla fall.</item>
+        <item>Jag lyfter på hatten! Hoppsan, där låg en kringla.</item>
+    </string-array>
+    <string-array name="robot_recognized_fast">
+        <item>Vips! Jag hade inte ens hunnit ta på mig glasögonen!</item>
+        <item>Har du en raket i fingret?</item>
+    </string-array>
+    <string-array name="robot_recognized_late">
+        <item>Det där var tajtare än mina lederhosen!</item>
+        <item>I sista sekunden! Hatten flög nästan av.</item>
+    </string-array>
+    <string-array name="robot_timed_out">
+        <item>Min mormor var en brödrost. Hon hade vetat.</item>
+        <item>Det är modern konst. Jag behöver gå en kurs.</item>
+        <item>Jag tror att jag behöver nya glasögon.</item>
+    </string-array>
+    <string-array name="robot_skipped">
+        <item>Smart! Jag hade också smitit.</item>
+        <item>Vidare! Det där såg vi aldrig.</item>
+    </string-array>
+    <string-array name="robot_writing">
+        <item>Bokstäver räknas inte, din filur!</item>
+        <item>Rita, skriv inte! Jag kan ändå inte läsa.</item>
+    </string-array>
+    <string name="robot_word_robot">Oj, vad jag är stilig!</string>
+    <string name="robot_word_white_sausages">Efter klockan tolv? Säg det inte till någon i Bayern!</string>
+    <string name="robot_word_wolpertinger">Jag har alltid vetat att den finns!</string>
+    <string name="robot_word_hat">Bort med tassarna, den är min!</string>
+    <string name="robot_word_lederhosen">De tvättas aldrig. Aldrig någonsin!</string>
+    <string name="robot_word_gnome">Det är min granne. Servus, Schorsch!</string>
+    <string name="robot_word_cuckoo_clock">Den är från Schwarzwald. Men okej för den här gången.</string>
+    <string name="robot_word_marmot">Så länge sover jag också på söndagar.</string>
+    <string name="robot_word_dachshund">Den nickar hela tiden. Äntligen håller någon med mig!</string>
+    <string name="robot_word_snail">Ändå snabbare än vårt wifi.</string>
+    <string name="robot_word_toilet">Jag tittar inte. Jag lovar!</string>
+    <string name="robot_word_potato">Det är en kroppkaka, den är bara inte klar än.</string>
+    <string name="robot_handoff">Torka av fingrarna, nu kör %1$s!</string>
+    <string name="robot_tie">Då får ni dela på kringlan.</string>
+    <string name="robot_leave">Pfiat di redan? Jag har ju precis satt på kaffet!</string>
+</resources>

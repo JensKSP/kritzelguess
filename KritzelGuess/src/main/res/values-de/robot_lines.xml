@@ -1,0 +1,72 @@
+<!--
+Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT
+See LICENSE in the project root for the full license text.
+-->
+<!-- The robot speaks Bavarian on purpose. New dialect words go into config/bavarian-words.txt, which
+     tools/check_spelling.py uses instead of lint's typo list. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="Typos">
+    <string-array name="robot_waiting">
+        <item>Pack ma’s!</item>
+        <item>Huat sitzt, Brilln putzt!</item>
+        <item>Des werd wos! Bloß wos?</item>
+        <item>An Strich no, dann hob i’s!</item>
+        <item>Lass da Zeit! I iss a Brezn.</item>
+    </string-array>
+    <string-array name="robot_unsure">
+        <item>Mei, i rat hoid amoi…</item>
+        <item>Ned lacha, gell…</item>
+        <item>Wenn i d’Augn zuadruck…</item>
+    </string-array>
+    <string-array name="robot_sure">
+        <item>Do brauch i koa Brilln! Des is…</item>
+        <item>Do wett i mein Gamsbart drauf…</item>
+        <item>I irr mi nia! Des is…</item>
+    </string-array>
+    <string-array name="robot_many_guesses">
+        <item>Herrschaftszeiten! Vielleicht…</item>
+        <item>Mir rauchan scho d’Schraubn…</item>
+        <item>Letzts Wort! Naa, vorletzts…</item>
+    </string-array>
+    <string-array name="robot_recognized">
+        <item>Des häng i ma übern Ofa!</item>
+        <item>I hob’s glei gwusst! Oiso, fast.</item>
+        <item>I ziag mein Huat! Hoppala, do is no a Brezn drin.</item>
+    </string-array>
+    <string-array name="robot_recognized_fast">
+        <item>Zack! I hob no ned amoi mei Brilln aufghabt!</item>
+        <item>Host du an Raketnantrieb im Finger?</item>
+    </string-array>
+    <string-array name="robot_recognized_late">
+        <item>Des war knapper wia mei Lederhosn!</item>
+        <item>Auf’n letzten Drücker! Mir is fast da Huat davogflogn.</item>
+    </string-array>
+    <string-array name="robot_timed_out">
+        <item>Mei Oma war a Toaster. De hätt’s kennt.</item>
+        <item>Des is moderne Kunst. Do brauch i an Kurs.</item>
+        <item>I glaab, i brauch a neie Brilln.</item>
+    </string-array>
+    <string-array name="robot_skipped">
+        <item>Gschickt! I hätt a kniffn.</item>
+        <item>Weida geht’s! Des hamma nia gseng.</item>
+    </string-array>
+    <string-array name="robot_writing">
+        <item>Schreim guit ned, du Schlawiner!</item>
+        <item>Moin, ned schreim!</item>
+    </string-array>
+    <string name="robot_word_robot">Mei, bin i fesch!</string>
+    <string name="robot_word_white_sausages">Nach zwölfe? Des sogst fei neamad!</string>
+    <string name="robot_word_wolpertinger">I hob’s oiwei gwusst, dass’s den gibt!</string>
+    <string name="robot_word_hat">Finger weg, des is meiner!</string>
+    <string name="robot_word_lederhosen">De werd ned gwaschn. Nia!</string>
+    <string name="robot_word_gnome">Des is mei Nachbar. Griaß di, Schorsch!</string>
+    <string name="robot_word_cuckoo_clock">Des is a Schwarzwälder. Mir song nix.</string>
+    <string name="robot_word_marmot">So lang schlaf i am Sonntag a.</string>
+    <string name="robot_word_dachshund">Der nickt ollaweil. Endlich gibt ma oana recht!</string>
+    <string name="robot_word_snail">De is schneller wia unser WLAN.</string>
+    <string name="robot_word_toilet">I schaug ned hi. Versprocha!</string>
+    <string name="robot_word_potato">Des is a Knödl, bloß no ned fertig.</string>
+    <string name="robot_handoff">Finger obwischn, %1$s is dro!</string>
+    <string name="robot_tie">Na teilts eich hoid de Brezn.</string>
+    <string name="robot_leave">Jetz scho? I hob grad an Kaffee aufgsetzt!</string>
+</resources>

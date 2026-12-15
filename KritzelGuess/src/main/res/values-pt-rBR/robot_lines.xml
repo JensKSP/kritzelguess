@@ -1,0 +1,71 @@
+<!--
+Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT
+See LICENSE in the project root for the full license text.
+-->
+<resources>
+    <!-- The robot’s remarks. Lines before a guess end in “…” and must fit on one line beside its avatar. -->
+    <string-array name="robot_waiting">
+        <item>Bora lá!</item>
+        <item>Chapéu, óculos, pronto!</item>
+        <item>Que lindo! Mas o que é?</item>
+        <item>Mais um traço e já sei!</item>
+        <item>Relaxa, tenho pretzel.</item>
+    </string-array>
+    <string-array name="robot_unsure">
+        <item>Hoppala, só um chute…</item>
+        <item>Não ria, mas…</item>
+        <item>De olhos fechados, é…</item>
+    </string-array>
+    <string-array name="robot_sure">
+        <item>Nem preciso de óculos! É…</item>
+        <item>Aposto meu chapéu que é…</item>
+        <item>Eu nunca erro! É…</item>
+    </string-array>
+    <string-array name="robot_many_guesses">
+        <item>Minha nossa! Talvez…</item>
+        <item>Saiu fumaça dos parafusos…</item>
+        <item>Última resposta! Bom, quase…</item>
+    </string-array>
+    <string-array name="robot_recognized">
+        <item>Esse vai para cima da minha lareira!</item>
+        <item>Eu soube na hora! Bom, quase.</item>
+        <item>Tiro o chapéu! Opa, ainda tem um pretzel aqui dentro.</item>
+    </string-array>
+    <string-array name="robot_recognized_fast">
+        <item>Zás! Eu nem tinha colocado os óculos!</item>
+        <item>Tem um foguete no seu dedo?</item>
+    </string-array>
+    <string-array name="robot_recognized_late">
+        <item>Foi mais apertado que a minha calça de couro!</item>
+        <item>No último segundo! Meu chapéu quase voou.</item>
+    </string-array>
+    <string-array name="robot_timed_out">
+        <item>Minha avó era uma torradeira. Ela teria acertado.</item>
+        <item>Isso é arte moderna. Preciso fazer um curso.</item>
+        <item>Acho que preciso de óculos novos.</item>
+    </string-array>
+    <string-array name="robot_skipped">
+        <item>Boa jogada! Eu também teria fugido dessa.</item>
+        <item>Vamos em frente! Ninguém viu nada.</item>
+    </string-array>
+    <string-array name="robot_writing">
+        <item>Letras não valem! Peguei você!</item>
+        <item>Desenhe, não escreva! Eu nem sei ler mesmo.</item>
+    </string-array>
+    <string name="robot_word_robot">Nossa, como eu sou bonito!</string>
+    <string name="robot_word_white_sausages">Depois do meio-dia? Não conte para ninguém na Baviera!</string>
+    <string name="robot_word_wolpertinger">Eu sempre soube que ele existia!</string>
+    <string name="robot_word_hat">Tire a mão, esse é meu!</string>
+    <string name="robot_word_lederhosen">Isso não se lava. Nunca!</string>
+    <string name="robot_word_gnome">É meu vizinho. Servus, Schorsch!</string>
+    <string name="robot_word_cuckoo_clock">Esse veio da Floresta Negra. Desta vez passa.</string>
+    <string name="robot_word_marmot">Aos domingos eu também durmo tudo isso.</string>
+    <string name="robot_word_dachshund">Ele diz sim para tudo. Finalmente alguém concorda comigo!</string>
+    <string name="robot_word_snail">Ainda é mais rápido que o nosso Wi-Fi.</string>
+    <string name="robot_word_toilet">Não estou olhando. Prometo!</string>
+    <string name="robot_word_potato">Isso é um nhoque, só que ainda não está pronto.</string>
+    <string name="robot_handoff">Limpem os dedos! É a vez de %1$s!</string>
+    <string name="robot_tie">Então dividam o pretzel.</string>
+    <string name="robot_leave">Pfiat di, já? Acabei de passar um café!</string>
+</resources>

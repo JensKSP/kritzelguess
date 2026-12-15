@@ -1,0 +1,71 @@
+<!--
+Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT
+See LICENSE in the project root for the full license text.
+-->
+<resources>
+    <!-- The robot’s remarks. Lines before a guess end in “…” and must fit on one line beside its avatar. -->
+    <string-array name="robot_waiting">
+        <item>Ayo mulai!</item>
+        <item>Topi, kacamata: siap!</item>
+        <item>Bagus! Tapi apa itu?</item>
+        <item>Satu garis lagi, aku tahu!</item>
+        <item>Santai, aku punya pretzel.</item>
+    </string-array>
+    <string-array name="robot_unsure">
+        <item>Hoppala, asal tebak…</item>
+        <item>Jangan tertawa, ya…</item>
+        <item>Sambil tutup mata, ini…</item>
+    </string-array>
+    <string-array name="robot_sure">
+        <item>Tanpa kacamata pun jelas! Ini…</item>
+        <item>Kupertaruhkan topiku…</item>
+        <item>Aku tak pernah salah! Ini…</item>
+    </string-array>
+    <string-array name="robot_many_guesses">
+        <item>Ya ampun! Mungkin…</item>
+        <item>Sekrupku sudah berasap…</item>
+        <item>Jawaban terakhir! Eh, hampir…</item>
+    </string-array>
+    <string-array name="robot_recognized">
+        <item>Ini akan kupajang di atas perapian!</item>
+        <item>Aku langsung tahu! Yah, hampir.</item>
+        <item>Angkat topi! Ups, masih ada pretzel di dalamnya.</item>
+    </string-array>
+    <string-array name="robot_recognized_fast">
+        <item>Wus! Aku bahkan belum pakai kacamata!</item>
+        <item>Ada roket di jarimu, ya?</item>
+    </string-array>
+    <string-array name="robot_recognized_late">
+        <item>Itu lebih sempit daripada celana kulitku!</item>
+        <item>Nyaris saja! Topiku hampir terbang.</item>
+    </string-array>
+    <string-array name="robot_timed_out">
+        <item>Nenekku dulu pemanggang roti. Beliau pasti tahu.</item>
+        <item>Itu seni modern. Aku perlu ikut kursus.</item>
+        <item>Sepertinya aku perlu kacamata baru.</item>
+    </string-array>
+    <string-array name="robot_skipped">
+        <item>Cerdik! Aku juga pasti kabur.</item>
+        <item>Lanjut! Kita tidak lihat apa-apa.</item>
+    </string-array>
+    <string-array name="robot_writing">
+        <item>Huruf tidak dihitung, dasar usil!</item>
+        <item>Gambar, jangan menulis! Aku juga tidak bisa membaca.</item>
+    </string-array>
+    <string name="robot_word_robot">Wah, gantengnya aku!</string>
+    <string name="robot_word_white_sausages">Sudah lewat tengah hari? Jangan bilang siapa-siapa di Bavaria!</string>
+    <string name="robot_word_wolpertinger">Sudah kuduga, mereka memang ada!</string>
+    <string name="robot_word_hat">Jangan sentuh, itu punyaku!</string>
+    <string name="robot_word_lederhosen">Ini tidak pernah dicuci. Tidak pernah!</string>
+    <string name="robot_word_gnome">Itu tetanggaku. Servus, Schorsch!</string>
+    <string name="robot_word_cuckoo_clock">Ini dari Black Forest. Kali ini kumaafkan.</string>
+    <string name="robot_word_marmot">Hari Minggu aku juga tidur selama itu.</string>
+    <string name="robot_word_dachshund">Dia mengangguk terus. Akhirnya ada yang setuju denganku!</string>
+    <string name="robot_word_snail">Masih lebih cepat daripada Wi-Fi kami.</string>
+    <string name="robot_word_toilet">Aku tidak lihat. Janji!</string>
+    <string name="robot_word_potato">Itu pangsit kentang, cuma belum jadi.</string>
+    <string name="robot_handoff">Lap jarimu! Sekarang giliran %1$s!</string>
+    <string name="robot_tie">Kalau begitu, pretzelnya dibagi saja.</string>
+    <string name="robot_leave">Pfiat di, secepat ini? Aku baru saja menyeduh kopi!</string>
+</resources>

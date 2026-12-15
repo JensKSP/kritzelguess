@@ -1,0 +1,71 @@
+<!--
+Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT
+See LICENSE in the project root for the full license text.
+-->
+<resources>
+    <!-- The robot’s remarks. Lines before a guess end in “…” and must fit on one line beside its avatar. -->
+    <string-array name="robot_waiting">
+        <item>Here we go!</item>
+        <item>Hat on, glasses clean!</item>
+        <item>Ooh, lovely! What is it?</item>
+        <item>One more line and I know!</item>
+        <item>No rush. I have a pretzel.</item>
+    </string-array>
+    <string-array name="robot_unsure">
+        <item>Hoppala, just a wild guess…</item>
+        <item>Don’t laugh, but…</item>
+        <item>If I close my eyes, it’s…</item>
+    </string-array>
+    <string-array name="robot_sure">
+        <item>No glasses needed! It’s…</item>
+        <item>I’d bet my hat on it…</item>
+        <item>I’m never wrong! It’s…</item>
+    </string-array>
+    <string-array name="robot_many_guesses">
+        <item>Good grief! Maybe…</item>
+        <item>My screws are smoking…</item>
+        <item>Final answer! Well, almost…</item>
+    </string-array>
+    <string-array name="robot_recognized">
+        <item>That’s going up above my fireplace!</item>
+        <item>I knew it right away! Well, almost.</item>
+        <item>Hats off! Oops, there’s still a pretzel in mine.</item>
+    </string-array>
+    <string-array name="robot_recognized_fast">
+        <item>Zap! I didn’t even have my glasses on yet!</item>
+        <item>Is there a rocket in your finger?</item>
+    </string-array>
+    <string-array name="robot_recognized_late">
+        <item>That was tighter than my lederhosen!</item>
+        <item>Phew, just in time! My hat almost flew off.</item>
+    </string-array>
+    <string-array name="robot_timed_out">
+        <item>My grandma was a toaster. She would have known.</item>
+        <item>That’s modern art. I need to take a class.</item>
+        <item>I think I need new glasses.</item>
+    </string-array>
+    <string-array name="robot_skipped">
+        <item>Clever! I would have chickened out too.</item>
+        <item>Moving on! We never saw that one.</item>
+    </string-array>
+    <string-array name="robot_writing">
+        <item>Letters don’t count, you rascal!</item>
+        <item>Draw, don’t write! I can’t read anyway.</item>
+    </string-array>
+    <string name="robot_word_robot">Well, don’t I look handsome!</string>
+    <string name="robot_word_white_sausages">After noon? Don’t tell anyone in Bavaria!</string>
+    <string name="robot_word_wolpertinger">I always knew they were real!</string>
+    <string name="robot_word_hat">Hands off, that one’s mine!</string>
+    <string name="robot_word_lederhosen">These never get washed. Never ever!</string>
+    <string name="robot_word_gnome">That’s my neighbor. Servus, Schorsch!</string>
+    <string name="robot_word_cuckoo_clock">That’s from the Black Forest. I’ll let it slide.</string>
+    <string name="robot_word_marmot">That’s how long I sleep on Sundays, too.</string>
+    <string name="robot_word_dachshund">It keeps nodding. Finally, someone agrees with me!</string>
+    <string name="robot_word_snail">Still faster than our Wi-Fi.</string>
+    <string name="robot_word_toilet">I’m not looking. Promise!</string>
+    <string name="robot_word_potato">That’s a dumpling. It just isn’t ready yet.</string>
+    <string name="robot_handoff">Wipe your fingers! %1$s is up!</string>
+    <string name="robot_tie">Then you’ll just have to share the pretzel.</string>
+    <string name="robot_leave">Pfiat di already? I just put the coffee on!</string>
+</resources>

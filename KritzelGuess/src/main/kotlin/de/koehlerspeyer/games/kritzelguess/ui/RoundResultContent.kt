@@ -148,6 +148,7 @@ private fun RoundResultDialog(
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         RoundResultTitle(state, result, isShortWindow)
+                        RobotRemark(resultLine(state, result))
                         RoundResultScore(state, result)
                         if (secondsLeft != null) AutoAdvanceCountdown(secondsLeft, onCancelAuto)
                         RoundResultNavigation(
@@ -213,7 +214,6 @@ private fun RoundResultScore(state: GameState, result: RoundResult) {
         )
         return
     }
-    val isRecognized = result.outcome == RoundOutcome.RECOGNIZED
     Text(
         text = stringResource(R.string.floating_points, result.points),
         style = MaterialTheme.typography.displaySmall,
@@ -222,18 +222,9 @@ private fun RoundResultScore(state: GameState, result: RoundResult) {
         modifier = Modifier.testTag("round_points_awarded"),
     )
     Text(stringResource(R.string.result_time_points, timeText(result.elapsedMilliseconds), result.points))
-    Text(
-        stringResource(
-            if (state.isDemo && isRecognized) {
-                R.string.demo_result_note
-            } else if (isRecognized) {
-                R.string.recognized_note
-            } else {
-                R.string.zero_note
-            },
-        ),
-        style = MaterialTheme.typography.bodyMedium,
-    )
+    if (state.isDemo && result.outcome == RoundOutcome.RECOGNIZED) {
+        Text(stringResource(R.string.demo_result_note), style = MaterialTheme.typography.bodyMedium)
+    }
 }
 
 @Composable

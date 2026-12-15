@@ -1,0 +1,71 @@
+<!--
+Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT
+See LICENSE in the project root for the full license text.
+-->
+<resources>
+    <!-- The robot’s remarks. Lines before a guess end in “…” and must fit on one line beside its avatar. -->
+    <string-array name="robot_waiting">
+        <item>开始吧！</item>
+        <item>帽子戴好，眼镜擦亮！</item>
+        <item>真不错！可这是什么？</item>
+        <item>再画一笔我就知道了！</item>
+        <item>慢慢来，我有碱水面包。</item>
+    </string-array>
+    <string-array name="robot_unsure">
+        <item>Hoppala，我瞎猜的…</item>
+        <item>别笑我啊…</item>
+        <item>闭着眼睛猜，是…</item>
+    </string-array>
+    <string-array name="robot_sure">
+        <item>不戴眼镜都看得出，是…</item>
+        <item>我拿帽子打赌，是…</item>
+        <item>我从不出错！这是…</item>
+    </string-array>
+    <string-array name="robot_many_guesses">
+        <item>我的天！难道是…</item>
+        <item>我的螺丝都冒烟了…</item>
+        <item>最后一猜！不，倒数第二…</item>
+    </string-array>
+    <string-array name="robot_recognized">
+        <item>这幅画我要挂在壁炉上方！</item>
+        <item>我一眼就看出来了！呃，差不多吧。</item>
+        <item>脱帽致敬！哎呀，帽子里还有个碱水面包。</item>
+    </string-array>
+    <string-array name="robot_recognized_fast">
+        <item>嗖！我连眼镜都还没戴上呢！</item>
+        <item>你的手指装了火箭吗？</item>
+    </string-array>
+    <string-array name="robot_recognized_late">
+        <item>这时间比我的皮裤还紧！</item>
+        <item>好险！我的帽子都差点飞了。</item>
+    </string-array>
+    <string-array name="robot_timed_out">
+        <item>我奶奶是台烤面包机。换她肯定认得出来。</item>
+        <item>这是现代艺术。我得去上个课。</item>
+        <item>看来我该换副新眼镜了。</item>
+    </string-array>
+    <string-array name="robot_skipped">
+        <item>聪明！换我也会溜。</item>
+        <item>继续！刚才那题我们没看见。</item>
+    </string-array>
+    <string-array name="robot_writing">
+        <item>写字不算数，小机灵鬼！</item>
+        <item>要画，别写！反正我也不识字。</item>
+    </string-array>
+    <string name="robot_word_robot">哎呀，我可真帅！</string>
+    <string name="robot_word_white_sausages">都过中午了？千万别告诉巴伐利亚人！</string>
+    <string name="robot_word_wolpertinger">我就知道它真的存在！</string>
+    <string name="robot_word_hat">别碰，那是我的！</string>
+    <string name="robot_word_lederhosen">这个从来不洗。从来不！</string>
+    <string name="robot_word_gnome">这是我邻居。Servus，Schorsch！</string>
+    <string name="robot_word_cuckoo_clock">这是黑森林来的。这次就算了。</string>
+    <string name="robot_word_marmot">星期天我也睡这么久。</string>
+    <string name="robot_word_dachshund">它一直点头。终于有人同意我了！</string>
+    <string name="robot_word_snail">还是比我家的无线网快。</string>
+    <string name="robot_word_toilet">我没看。我保证！</string>
+    <string name="robot_word_potato">这是土豆丸子，只是还没做好。</string>
+    <string name="robot_handoff">擦擦手指，轮到%1$s了！</string>
+    <string name="robot_tie">那就一起分碱水面包吧。</string>
+    <string name="robot_leave">这就 Pfiat di 啦？我刚煮上咖啡呢！</string>
+</resources>
