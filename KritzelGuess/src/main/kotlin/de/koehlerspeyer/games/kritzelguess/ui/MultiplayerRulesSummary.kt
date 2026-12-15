@@ -30,12 +30,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.unit.dp
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.GameFormat
@@ -55,24 +55,17 @@ internal fun RulesSummary(settings: MultiplayerSettings, onEdit: (() -> Unit)? =
             },
             timerLabel(settings),
         )
-    // Larger text needs the full width for the game's name, so the button moves below.
-    val isButtonBelow = LocalDensity.current.fontScale > 1f
     StickerCard(Modifier.fillMaxWidth().testTag("multiplayer_rules")) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Column {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    // One spoken summary; it also keeps these labels apart from the editor's identical choices.
-                    SectionTitle(
-                        icon = formatIcon(settings.format),
-                        text = stringResource(formatName(settings.format)),
-                        modifier =
-                            Modifier.weight(1f).clearAndSetSemantics {
-                                contentDescription = parts.joinToString(", ")
-                                heading()
-                            },
-                        isOneLine = true,
-                    )
-                    onEdit?.takeUnless { isButtonBelow }?.let { EditSettingsButton(it) }
+                // The button moves below the name where both do not fit side by side.
+                FlowRow(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    itemVerticalAlignment = Alignment.CenterVertically,
+                ) {
+                    GameName(settings.format, summary = parts.joinToString(", "))
+                    onEdit?.let { EditSettingsButton(it) }
                 }
                 Text(
                     stringResource(formatRule(settings.format)),
@@ -81,8 +74,29 @@ internal fun RulesSummary(settings: MultiplayerSettings, onEdit: (() -> Unit)? =
                 )
             }
             RulePills(settings, Modifier.clearAndSetSemantics {})
-            onEdit?.takeIf { isButtonBelow }?.let { EditSettingsButton(it) }
         }
+    }
+}
+
+// One spoken summary; it also keeps these labels apart from the editor's identical choices.
+@Composable
+private fun GameName(format: GameFormat, summary: String) {
+    Row(
+        Modifier.padding(end = 8.dp).clearAndSetSemantics {
+            contentDescription = summary
+            heading()
+            testTag = "multiplayer_rules_name"
+        },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Icon(
+            imageVector = formatIcon(format),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(22.dp),
+        )
+        Text(stringResource(formatName(format)), style = MaterialTheme.typography.titleMedium)
     }
 }
 

@@ -440,14 +440,6 @@ private fun SemanticsNode.textLayouts(): List<TextLayoutResult> {
 private val TextLayoutResult.text: String
     get() = layoutInput.text.text
 
-// Line widths, not the paragraph's: a tab in a scrolling row is laid out without a width limit. A pixel absorbs
-// rounding.
-private const val LINE_TOLERANCE = 1f
-
-private fun TextLayoutResult.isCut(): Boolean =
-    multiParagraph.didExceedMaxLines ||
-        (0 until lineCount).any { line -> getLineRight(line) - getLineLeft(line) > size.width + LINE_TOLERANCE }
-
 // Chinese, Japanese and Korean text may wrap between any two characters; other scripts only between words.
 private fun TextLayoutResult.breaksInsideWord(): Boolean =
     (1 until lineCount).any { line ->

@@ -36,3 +36,12 @@ internal fun SemanticsNodeInteractionsProvider.textLayouts(
         }
     return layouts
 }
+
+// Line widths, not the paragraph's: a tab in a scrolling row is laid out without a width limit. A pixel absorbs
+// rounding.
+private const val LINE_TOLERANCE = 1f
+
+/** Whether this text misses lines or runs past its own width. */
+internal fun TextLayoutResult.isCut(): Boolean =
+    multiParagraph.didExceedMaxLines ||
+        (0 until lineCount).any { line -> getLineRight(line) - getLineLeft(line) > size.width + LINE_TOLERANCE }

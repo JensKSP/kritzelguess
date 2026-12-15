@@ -34,8 +34,10 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.then
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.test.platform.app.InstrumentationRegistry
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.data.HighScoreTable
@@ -102,31 +104,37 @@ class PhoneFitLayoutTest {
     }
 
     @Test
-    fun largeTextKeepsLobbyHeadings() {
-        var language by mutableStateOf("en")
+    fun lobbyHeadingsAreNeverCut() {
+        var case by mutableStateOf(HeadingCase("en", width = 360.dp, fontScale = 1f))
         compose.setContent {
             DeviceConfigurationOverride(
-                DeviceConfigurationOverride.ForcedSize(S25_VIEWPORT) then
-                    DeviceConfigurationOverride.FontScale(2f) then
-                    DeviceConfigurationOverride.Locales(LocaleList(language)),
+                DeviceConfigurationOverride.ForcedSize(DpSize(width = case.width, height = S25_VIEWPORT.height)) then
+                    DeviceConfigurationOverride.FontScale(case.fontScale) then
+                    DeviceConfigurationOverride.Locales(LocaleList(case.locale)),
             ) {
-                KritzelGuessTheme { key(language) { FitGroupLobby(LobbyRole.HOST, guests = SeatStatus.WAITING) } }
+                KritzelGuessTheme { key(case) { FitGroupLobby(LobbyRole.HOST, guests = SeatStatus.WAITING) } }
             }
         }
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val headingMatcher = SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading)
-        val cut =
+        val cases =
             context.resources.getStringArray(R.array.supported_language_tags).flatMap { tag ->
-                compose.runOnIdle { language = tag }
-                val layouts = compose.textLayouts(headingMatcher)
-                assertTrue("[$tag] The title and the lobby name are headings", layouts.size >= 2)
-                layouts
-                    .filter { it.hasVisualOverflow || it.isLineEllipsized(it.lineCount - 1) }
-                    .map {
-                        "[$tag] ${it.layoutInput.text} is cut off"
-                    }
+                listOf(360.dp, 220.dp).flatMap { width ->
+                    listOf(1f, 2f).map { HeadingCase(tag, width = width, fontScale = it) }
+                }
             }
-        assertTrue(cut.joinToString(separator = "\n", prefix = "\n"), cut.isEmpty())
+        val problems = cases.flatMap { next ->
+            compose.runOnIdle { case = next }
+            val layouts = compose.textLayouts(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
+            assertTrue("$next The title and the lobby name are headings", layouts.size >= 2)
+            val name = compose.onNodeWithTag("multiplayer_rules_name").fetchSemanticsNode().boundsInRoot
+            val edit = compose.onNodeWithTag("multiplayer_settings_edit").fetchSemanticsNode().boundsInRoot
+            // Beside the button the name keeps to one line; the button moves below a name that needs more room.
+            val line = with(layouts.first().layoutInput.density) { NAME_LINE_HEIGHT.toPx() }
+            val isSqueezed = edit.top < name.bottom && name.height > line * 1.5f
+            layouts.filter { it.isCut() }.map { "$next ${it.layoutInput.text} is cut off" } +
+                listOfNotNull("$next The button squeezes the game name".takeIf { isSqueezed })
+        }
+        assertTrue(problems.joinToString(separator = "\n", prefix = "\n"), problems.isEmpty())
     }
 
     @Test
@@ -186,6 +194,10 @@ class PhoneFitLayoutTest {
         } ?: 0f
     }
 }
+
+private val NAME_LINE_HEIGHT = 24.sp
+
+private data class HeadingCase(val locale: String, val width: Dp, val fontScale: Float)
 
 private data class FitCase(val locale: String, val screen: FitScreen) {
     override fun toString() = "${screen.name.lowercase()} [$locale]"

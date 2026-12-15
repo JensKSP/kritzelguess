@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.CircularProgressIndicator
@@ -30,7 +29,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -41,7 +39,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.multiplayer.PlayerSymbol
 import de.koehlerspeyer.games.kritzelguess.ui.theme.Ink
@@ -152,7 +149,7 @@ internal fun StickerCard(
     }
 }
 
-/** A small heading with a leading icon. [isOneLine] shrinks long text at the default font size; larger text wraps. */
+/** A small heading with a leading icon. [isOneLine] shrinks long text to one line where it stays readable. */
 @Composable
 internal fun SectionTitle(
     icon: ImageVector,
@@ -162,7 +159,6 @@ internal fun SectionTitle(
     isOneLine: Boolean = false,
 ) {
     val style = MaterialTheme.typography.titleMedium
-    val isShrinking = isOneLine && LocalDensity.current.fontScale <= 1f
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Icon(
             imageVector = icon,
@@ -170,18 +166,11 @@ internal fun SectionTitle(
             tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(22.dp),
         )
-        Text(
-            text = text,
-            style = style,
-            maxLines = if (isShrinking) 1 else Int.MAX_VALUE,
-            overflow = TextOverflow.Ellipsis,
-            autoSize =
-                TextAutoSize.StepBased(minFontSize = TITLE_MIN_SIZE, maxFontSize = style.fontSize).takeIf {
-                    isShrinking
-                },
-            modifier =
-                Modifier.weight(1f).padding(start = 8.dp, end = if (isOneLine) 8.dp else 0.dp).semantics { heading() },
-        )
+        if (isOneLine) {
+            ShrinkingHeading(text, style, Modifier.weight(1f).padding(horizontal = 8.dp))
+        } else {
+            Text(text, Modifier.weight(1f).padding(start = 8.dp).semantics { heading() }, style = style)
+        }
         trailing?.let { Text(it, style = MaterialTheme.typography.labelLarge) }
     }
 }
@@ -219,7 +208,6 @@ internal fun MultiplayerTopBar(
     help: @Composable () -> Unit,
     hint: @Composable () -> Unit,
 ) {
-    val style = MaterialTheme.typography.headlineSmall
     // The title shares its line with both buttons, so the hint below has the width to stay on one line.
     Row(Modifier.fillMaxWidth()) {
         IconButton(onClick = onLeave, modifier = Modifier.size(48.dp).testTag("multiplayer_leave")) {
@@ -227,15 +215,7 @@ internal fun MultiplayerTopBar(
         }
         Column(Modifier.weight(1f).padding(start = 4.dp)) {
             Row(Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = title,
-                    style = style,
-                    // Larger system text may wrap; at the default size a long title shrinks to save the lobby a line.
-                    maxLines = if (LocalDensity.current.fontScale > 1f) 2 else 1,
-                    overflow = TextOverflow.Ellipsis,
-                    autoSize = TextAutoSize.StepBased(minFontSize = TITLE_MIN_SIZE, maxFontSize = style.fontSize),
-                    modifier = Modifier.weight(1f).semantics { heading() },
-                )
+                ShrinkingHeading(title, MaterialTheme.typography.headlineSmall, Modifier.weight(1f))
                 help()
             }
             hint()
@@ -277,7 +257,6 @@ internal fun HeroIcon(icon: ImageVector, container: Color, content: Color, modif
 }
 
 internal val SuccessGreen = Color(0xFF2E7D32)
-private val TITLE_MIN_SIZE = 12.sp
 private const val BADGE_FRACTION = 0.42f
 private const val BADGE_ICON_PADDING = 0.14f
 private const val RING_STROKE_DIVISOR = 12
