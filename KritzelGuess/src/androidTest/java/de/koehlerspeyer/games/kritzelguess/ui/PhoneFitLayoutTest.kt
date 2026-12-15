@@ -48,6 +48,7 @@ import de.koehlerspeyer.games.kritzelguess.game.GameState
 import de.koehlerspeyer.games.kritzelguess.game.PlayerSetup
 import de.koehlerspeyer.games.kritzelguess.game.PlayerStats
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerSettings
+import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerUiState
 import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
 import de.koehlerspeyer.games.kritzelguess.multiplayer.MultiplayerLobbyState
 import de.koehlerspeyer.games.kritzelguess.multiplayer.PlayerSymbol
@@ -253,8 +254,7 @@ private fun FitHome(
 private fun FitLobby() {
     MultiplayerLobbyScreen(
         lobby = MultiplayerLobbyState(selfId = "self", nickname = "Jens"),
-        settings = MultiplayerSettings(),
-        ready = emptySet(),
+        state = MultiplayerUiState(),
         actions =
             MultiplayerLobbyActions(
                 join = {},

@@ -35,6 +35,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import de.koehlerspeyer.games.kritzelguess.R
+import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerUiState
 import de.koehlerspeyer.games.kritzelguess.multiplayer.DiscoveredLobby
 import de.koehlerspeyer.games.kritzelguess.multiplayer.LobbyNames
 import de.koehlerspeyer.games.kritzelguess.multiplayer.LobbyPlayer
@@ -135,7 +136,7 @@ private fun NearbyLobbyRow(found: DiscoveredLobby, title: String, isEnabled: Boo
 }
 
 @Composable
-internal fun SeatsCard(lobby: MultiplayerLobbyState, ready: Set<String>, actions: MultiplayerLobbyActions) {
+internal fun SeatsCard(lobby: MultiplayerLobbyState, state: MultiplayerUiState, actions: MultiplayerLobbyActions) {
     StickerCard(Modifier.fillMaxWidth()) {
         SectionTitle(
             Icons.Rounded.Groups,
@@ -144,7 +145,7 @@ internal fun SeatsCard(lobby: MultiplayerLobbyState, ready: Set<String>, actions
         )
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             lobby.players.forEach { player ->
-                SeatRow(lobby = lobby, player = player, ready = ready, actions = actions)
+                SeatRow(lobby = lobby, player = player, state = state, actions = actions)
             }
             repeat((NearbyLimits.MAX_PLAYERS - lobby.players.size).coerceAtLeast(0)) { FreeSeat() }
         }
@@ -155,10 +156,10 @@ internal fun SeatsCard(lobby: MultiplayerLobbyState, ready: Set<String>, actions
 private fun SeatRow(
     lobby: MultiplayerLobbyState,
     player: LobbyPlayer,
-    ready: Set<String>,
+    state: MultiplayerUiState,
     actions: MultiplayerLobbyActions,
 ) {
-    val status = lobbySeatStatus(player, lobby, ready)
+    val status = lobbySeatStatus(player, lobby, state)
     val name =
         if (player.id == lobby.selfId) {
             stringResource(R.string.mp_you_name, player.name)
@@ -214,6 +215,7 @@ private fun FreeSeat() {
 private fun statusTextColor(status: SeatStatus) =
     when (status) {
         SeatStatus.READY -> SuccessGreen
+        SeatStatus.INCOMPATIBLE,
         SeatStatus.OFFLINE -> MaterialTheme.colorScheme.error
         SeatStatus.HOST -> MaterialTheme.colorScheme.secondary
         SeatStatus.WAITING,

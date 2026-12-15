@@ -19,6 +19,7 @@ import androidx.compose.material.icons.rounded.LinkOff
 import androidx.compose.material.icons.rounded.SyncProblem
 import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material.icons.rounded.TimerOff
+import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -29,6 +30,7 @@ import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerMatchPlay
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerMatchState
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerOutcome
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerRound
+import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerUiState
 import de.koehlerspeyer.games.kritzelguess.multiplayer.LobbyPlayer
 import de.koehlerspeyer.games.kritzelguess.multiplayer.MultiplayerLobbyState
 import de.koehlerspeyer.games.kritzelguess.multiplayer.PlayerSymbol
@@ -37,6 +39,7 @@ import de.koehlerspeyer.games.kritzelguess.multiplayer.PlayerSymbol
 internal enum class SeatStatus(val icon: ImageVector, @param:StringRes val label: Int) {
     HOST(Icons.Rounded.Home, R.string.mp_host),
     READY(Icons.Rounded.Check, R.string.mp_ready),
+    INCOMPATIBLE(Icons.Rounded.Warning, R.string.mp_version_mismatch),
     WAITING(Icons.Rounded.HourglassEmpty, R.string.mp_not_ready),
     OFFLINE(Icons.Rounded.LinkOff, R.string.mp_disconnected),
     DRAWING(Icons.Rounded.Edit, R.string.mp_drawing),
@@ -48,11 +51,12 @@ internal enum class SeatStatus(val icon: ImageVector, @param:StringRes val label
     LEFT(Icons.Rounded.Flag, R.string.mp_forfeited),
 }
 
-internal fun lobbySeatStatus(player: LobbyPlayer, lobby: MultiplayerLobbyState, ready: Set<String>): SeatStatus =
+internal fun lobbySeatStatus(player: LobbyPlayer, lobby: MultiplayerLobbyState, state: MultiplayerUiState): SeatStatus =
     when {
         !player.isConnected -> SeatStatus.OFFLINE
+        player.id in state.incompatible -> SeatStatus.INCOMPATIBLE
         player.id == lobby.hostId -> SeatStatus.HOST
-        player.id in ready -> SeatStatus.READY
+        player.id in state.ready -> SeatStatus.READY
         else -> SeatStatus.WAITING
     }
 

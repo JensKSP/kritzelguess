@@ -70,6 +70,8 @@ limited to 16 UTF-16 units, so every device counts at most 16 characters whateve
 Unicode data it has. Names are presentation only:
 the random session ID, never shown, identifies a lobby for discovery and joining,
 and player IDs identify players, so identical names stay distinct.
+Each search rebuilds its nearby list from current advertisements. A guest keeps
+the last host endpoint for reconnecting while discovery is paused.
 Duplicate nicknames receive a visible slot suffix in player lists and reveal cards.
 The nickname cannot change in multiplayer: the lobby advertises the profile name for
 the whole session, and a name changed on Home applies the next time Play together
@@ -160,7 +162,13 @@ For more than three Points Challenge rounds, increasing difficulty cycles throug
 Easy, Medium and Difficult; random difficulty uses host-generated shuffled blocks
 of those three difficulties. The host distributes the schedule to every device.
 
-Settings or membership changes reset readiness. Nicknames, language, music and accessibility
+Changing the rules resets readiness. When a guest disconnects or leaves, only
+that guest loses readiness and any compatibility warning. The host checks a
+guest's fingerprint on the initial state request or, for older clients, on
+Ready. A mismatch is shown on that guest's seat and blocks Start while present.
+The host shares affected guest IDs in an optional message so clients that
+understand it can show the same badges without changing the settings format.
+Nicknames, language, music and accessibility
 preferences remain local. Send stable object IDs so each player can use their own
 interface language. The lobby shows the same rules in each device's language.
 

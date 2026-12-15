@@ -9,29 +9,45 @@ import de.koehlerspeyer.games.kritzelguess.R
 
 internal suspend fun MultiplayerViewModel.receiveGuestPacket(sender: String, packet: MultiplayerPacket) {
     when (packet.type) {
-        MultiplayerPacketType.READY -> receiveReady(sender, packet)
+        MultiplayerPacketType.READY -> if (packet.value in 0L..1L) receiveLobbyStatus(sender, packet)
         MultiplayerPacketType.PREPARED -> receivePrepared(sender, packet)
         MultiplayerPacketType.PING -> receivePing(sender, packet)
         MultiplayerPacketType.SCHEDULE_ACK -> receiveScheduleAck(sender, packet)
         MultiplayerPacketType.RESULT -> receiveResult(sender, packet)
         MultiplayerPacketType.NEXT_READY -> receiveNextReady(sender, packet)
-        MultiplayerPacketType.STATE_REQUEST -> receiveStateRequest(sender)
+        MultiplayerPacketType.STATE_REQUEST -> receiveStateRequest(sender, packet)
         MultiplayerPacketType.CHECKPOINT -> receiveCheckpoint(sender, packet)
         MultiplayerPacketType.REPLAY,
         MultiplayerPacketType.REPLAY_ACK -> receiveReplay(sender, packet)
         MultiplayerPacketType.LOBBY,
+        MultiplayerPacketType.LOBBY_MISMATCHES,
         MultiplayerPacketType.MATCH,
         MultiplayerPacketType.PONG,
         MultiplayerPacketType.RETURN_LOBBY -> Unit
     }
 }
 
-private suspend fun MultiplayerViewModel.receiveReady(sender: String, packet: MultiplayerPacket) {
-    if (state.value.match != null || packet.value !in 0L..1L) return
-    if (packet.payload.toString(Charsets.UTF_8) == fingerprint.await()) {
-        markReady(sender, packet.value == 1L)
-    } else {
-        mutableState.value = state.value.copy(notice = R.string.mp_incompatible)
+private suspend fun MultiplayerViewModel.receiveLobbyStatus(sender: String, packet: MultiplayerPacket) {
+    if (state.value.match != null) return
+    val source = lobby.value
+    val isCompatible = packet.payload.toString(Charsets.UTF_8) == fingerprint.await()
+    val current = lobby.value
+    val isHosting = current.isHost && current.selfId == source.selfId && current.hostEpoch == source.hostEpoch
+    val isGuest = sender != current.selfId && current.players.any { it.id == sender && it.isConnected }
+    if (isHosting && isGuest && state.value.match == null) {
+        val isReady = if (packet.type == MultiplayerPacketType.READY) packet.value == 1L else null
+        val previous = state.value.incompatible
+        mutableState.value = state.value.guestStatus(id = sender, isCompatible = isCompatible, isReady = isReady)
+        broadcastLobby()
+        val conflicts = state.value.incompatible
+        if (previous != conflicts || isReady == null && conflicts.isNotEmpty()) {
+            val report =
+                MultiplayerPacket(
+                    type = MultiplayerPacketType.LOBBY_MISMATCHES,
+                    payload = MultiplayerAppWire.encodeMismatches(conflicts),
+                )
+            session.broadcast(MultiplayerAppWire.encode(report))
+        }
     }
 }
 
@@ -99,15 +115,16 @@ private fun MultiplayerViewModel.receiveNextReady(sender: String, packet: Multip
     val match = engine?.state ?: return
     val isValidPhase = packet.matches(match) && match.phase == MultiplayerMatchPhase.REVEAL
     if (isValidPhase && match.activePlayers.any { it.id == sender }) {
-        markReady(sender, true)
+        markNextReady(sender)
         maybeAdvance()
     }
 }
 
-private fun MultiplayerViewModel.receiveStateRequest(sender: String) {
+private suspend fun MultiplayerViewModel.receiveStateRequest(sender: String, packet: MultiplayerPacket) {
     val current = engine?.state
     if (current == null) {
-        broadcastLobby()
+        // Legacy guests send an empty request and reveal their fingerprint only when they tap Ready.
+        if (packet.payload.isEmpty()) broadcastLobby() else receiveLobbyStatus(sender, packet)
     } else {
         session.sendToPlayer(
             sender,

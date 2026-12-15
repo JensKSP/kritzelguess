@@ -134,6 +134,10 @@ children. You can hide another player's drawings, and the host can remove a play
    All players need a version with percentage timing. Guests tap **I’m ready**.
    The host taps **Start**. Keep the host device unlocked and the app open.
 
+If a player shows **Incompatible version**, update their app and have them
+rejoin. The host can also remove that player and start with the remaining
+ready guests. Changing the rules asks everyone to confirm again.
+
 In **Points challenge**, the highest total after the chosen rounds wins. In
 **All you can draw**, a miss makes you a spectator. The game ends when one
 player remains, nobody makes it through a round or the host is out. Round

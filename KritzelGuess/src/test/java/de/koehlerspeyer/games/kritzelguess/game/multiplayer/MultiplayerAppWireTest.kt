@@ -93,6 +93,17 @@ class MultiplayerAppWireTest {
     }
 
     @Test
+    fun validateMismatchIdentities() {
+        val ids = setOf("guest1", "guest2")
+        val bytes = MultiplayerAppWire.encodeMismatches(ids)
+        assertEquals(ids, MultiplayerAppWire.decodeMismatches(bytes))
+        assertNull(MultiplayerAppWire.decodeMismatches(bytes + byteArrayOf(0)))
+        assertNull(MultiplayerAppWire.decodeMismatches(bytes.copyOf(bytes.size - 1)))
+        assertNull(MultiplayerAppWire.decodeMismatches(byteArrayOf(5)))
+        assertNull(MultiplayerAppWire.decodeMismatches(byteArrayOf(1, 0, 0)))
+    }
+
+    @Test
     fun validateOutboundLobby() {
         val invalid = MultiplayerLobbyConfiguration(MultiplayerSettings(), setOf(""), "sha256")
         var isRejected = false

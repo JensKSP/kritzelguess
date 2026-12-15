@@ -70,6 +70,7 @@
     <string name="mp_recognized_of">Recognized: %1$d/%2$d</string>
     <string name="mp_outcome_recognized">Recognized</string>
     <string name="mp_outcome_timeout">Time’s up</string>
+    <string name="mp_version_mismatch">Incompatible version</string>
     <string name="mp_incompatible">Update the app on all devices.</string>
     <string name="mp_interrupted">Game ended</string>
     <string name="mp_drawing">Drawing</string>
