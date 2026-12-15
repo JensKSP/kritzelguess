@@ -2,6 +2,7 @@
 from collections import defaultdict
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -10,7 +11,13 @@ DEPENDABOT = 49699333
 ACTIONS_BOT = 41898282
 CODERABBIT_BOT = 136622811
 ACTIONS_APP = 15368
-CODERABBIT_APP = 347564
+AI_REVIEW = "independent AI review"
+REVIEW_PAIR = {"codex": "claude", "claude": "codex"}
+# Only a maintainer can attest a local CLI review. Match a complete first line, never quoted prose.
+AGENT_DECISION = re.compile(
+    r"AI-Review (APPROVED|CHANGES_REQUESTED) ([0-9a-f]{40}) "
+    r"driver=([a-z][a-z0-9-]{0,31}) reviewer=([a-z][a-z0-9-]{0,31})"
+)
 GATE = "PR approval policy"
 CI_CHECKS = {
     "Commit messages", "Android PR check", "Gitleaks PR scan", "quality / Translations and spelling",
@@ -48,17 +55,40 @@ def latest_decisions(reviews, head):
     return {user for user, decision in decisions.items() if decision == ("APPROVED", head)}
 
 
+def agent_approved(reviews, head):
+    """JensKSP records the independent CLI decision as a commit-bound GitHub review."""
+    for review in sorted(reviews, key=lambda r: r["id"], reverse=True):
+        if (review.get("user") or {}).get("id") != OWNER or review.get("commit_id") != head:
+            continue
+        if review["state"] != "COMMENTED":
+            continue
+        header, _, evidence = (review.get("body") or "").partition("\n")
+        match = AGENT_DECISION.fullmatch(header.removesuffix("\r"))
+        if not match:
+            continue
+        decision, commit, driver, reviewer = match.groups()
+        # CodeRabbit must submit its own native review. Its name cannot be used in a CLI record.
+        independent = driver != reviewer and reviewer not in {"coderabbit", "coderabbitai"}
+        expected = REVIEW_PAIR.get(driver, reviewer)
+        return (decision == "APPROVED" and commit == head and independent and reviewer == expected
+                and bool(evidence.strip()))
+    return False
+
+
 def missing_approvals(pr, repo_id, reviews):
-    required = {CODERABBIT_BOT}
-    if not trusted_author(pr, repo_id):
-        required.add(OWNER)
-    return required - latest_decisions(reviews, pr["head"]["sha"])
+    head = pr["head"]["sha"]
+    approvals = latest_decisions(reviews, head)
+    waiting = set()
+    if CODERABBIT_BOT not in approvals and not agent_approved(reviews, head):
+        waiting.add(AI_REVIEW)
+    if not trusted_author(pr, repo_id) and OWNER not in approvals:
+        waiting.add("JensKSP")
+    return waiting
 
 
 def branch_protects_merge(branch):
     checks = branch.get("protection", {}).get("required_status_checks", {}).get("checks", [])
     required = {(name, ACTIONS_APP) for name in CI_CHECKS | {GATE}}
-    required.add(("CodeRabbit", CODERABBIT_APP))
     return branch.get("protected", False) and required <= {(c["context"], c["app_id"]) for c in checks}
 
 
@@ -89,11 +119,7 @@ def main():
         for pr in group:
             number = pr["number"]
             reviews = api(f"{repo}/pulls/{number}/reviews?per_page=100", pages=True)
-            missing = missing_approvals(pr, repository["id"], reviews)
-            if CODERABBIT_BOT in missing:
-                waiting.add("CodeRabbit")
-            if OWNER in missing:
-                waiting.add("JensKSP")
+            waiting.update(missing_approvals(pr, repository["id"], reviews))
         # A commit status is shared across PRs with the same SHA. Apply their combined requirements.
         publish(repo, sha, waiting)
         if waiting or not protected:
