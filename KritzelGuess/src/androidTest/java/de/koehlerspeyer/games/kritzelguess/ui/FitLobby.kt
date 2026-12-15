@@ -23,6 +23,8 @@ private val ROSTER =
         ->
         LobbyPlayer(id = "player$seat", name = LONG_NAME, symbol = symbol)
     }
+// The widest rule pills: two-digit rounds and a fractional time.
+private val POINTS = MultiplayerSettings(mode = GameMode.MEDIUM, rounds = 12, timePercent = 75)
 private val SURVIVAL = MultiplayerSettings(format = GameFormat.ALL_YOU_CAN_DRAW, mode = GameMode.DIFFICULT)
 
 /** The lobby before anyone joined, with [found] lobbies nearby. */
@@ -46,6 +48,7 @@ internal fun FitGroupLobby(
     role: LobbyRole,
     guests: SeatStatus,
     format: GameFormat = GameFormat.POINTS_CHALLENGE,
+    settings: MultiplayerSettings = if (format == GameFormat.ALL_YOU_CAN_DRAW) SURVIVAL else POINTS,
 ) {
     val guestIds = ROSTER.drop(1).map { it.id }.toSet()
     FitLobby(
@@ -60,7 +63,7 @@ internal fun FitGroupLobby(
             ),
         state =
             MultiplayerUiState(
-                settings = if (format == GameFormat.ALL_YOU_CAN_DRAW) SURVIVAL else MultiplayerSettings(),
+                settings = settings,
                 ready = guestIds.takeIf { guests == SeatStatus.READY }.orEmpty(),
                 incompatible = guestIds.takeIf { guests == SeatStatus.INCOMPATIBLE }.orEmpty(),
             ),

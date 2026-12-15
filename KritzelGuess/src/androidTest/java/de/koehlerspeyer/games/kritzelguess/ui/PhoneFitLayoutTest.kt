@@ -102,6 +102,34 @@ class PhoneFitLayoutTest {
     }
 
     @Test
+    fun largeTextKeepsLobbyHeadings() {
+        var language by mutableStateOf("en")
+        compose.setContent {
+            DeviceConfigurationOverride(
+                DeviceConfigurationOverride.ForcedSize(S25_VIEWPORT) then
+                    DeviceConfigurationOverride.FontScale(2f) then
+                    DeviceConfigurationOverride.Locales(LocaleList(language)),
+            ) {
+                KritzelGuessTheme { key(language) { FitGroupLobby(LobbyRole.HOST, guests = SeatStatus.WAITING) } }
+            }
+        }
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val headingMatcher = SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading)
+        val cut =
+            context.resources.getStringArray(R.array.supported_language_tags).flatMap { tag ->
+                compose.runOnIdle { language = tag }
+                val layouts = compose.textLayouts(headingMatcher)
+                assertTrue("[$tag] The title and the lobby name are headings", layouts.size >= 2)
+                layouts
+                    .filter { it.hasVisualOverflow || it.isLineEllipsized(it.lineCount - 1) }
+                    .map {
+                        "[$tag] ${it.layoutInput.text} is cut off"
+                    }
+            }
+        assertTrue(cut.joinToString(separator = "\n", prefix = "\n"), cut.isEmpty())
+    }
+
+    @Test
     fun restoredSetupWaitsForModel() {
         var isLoading by mutableStateOf(true)
         compose.setContent {

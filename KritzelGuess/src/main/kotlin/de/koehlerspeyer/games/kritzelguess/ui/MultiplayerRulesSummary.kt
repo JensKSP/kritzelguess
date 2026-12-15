@@ -30,6 +30,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -54,6 +55,8 @@ internal fun RulesSummary(settings: MultiplayerSettings, onEdit: (() -> Unit)? =
             },
             timerLabel(settings),
         )
+    // Larger text needs the full width for the game's name, so the button moves below.
+    val isButtonBelow = LocalDensity.current.fontScale > 1f
     StickerCard(Modifier.fillMaxWidth().testTag("multiplayer_rules")) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Column {
@@ -69,7 +72,7 @@ internal fun RulesSummary(settings: MultiplayerSettings, onEdit: (() -> Unit)? =
                             },
                         isOneLine = true,
                     )
-                    onEdit?.let { EditSettingsButton(it) }
+                    onEdit?.takeUnless { isButtonBelow }?.let { EditSettingsButton(it) }
                 }
                 Text(
                     stringResource(formatRule(settings.format)),
@@ -78,6 +81,7 @@ internal fun RulesSummary(settings: MultiplayerSettings, onEdit: (() -> Unit)? =
                 )
             }
             RulePills(settings, Modifier.clearAndSetSemantics {})
+            onEdit?.takeIf { isButtonBelow }?.let { EditSettingsButton(it) }
         }
     }
 }
@@ -98,8 +102,8 @@ private fun EditSettingsButton(onEdit: () -> Unit) {
 private fun RulePills(settings: MultiplayerSettings, modifier: Modifier = Modifier) {
     FlowRow(
         modifier,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         RulePill(Icons.Rounded.Speed, stringResource(modeLabel(settings.mode)))
         if (settings.format == GameFormat.POINTS_CHALLENGE) {
@@ -114,7 +118,7 @@ private fun RulePills(settings: MultiplayerSettings, modifier: Modifier = Modifi
 private fun RulePill(icon: ImageVector, text: String) {
     Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
         Row(
-            Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+            Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {

@@ -15,15 +15,24 @@ import java.util.Locale
 /** Each text shown, up to the end of a line that breaks inside a word where [locale] allows no line break. */
 internal fun SemanticsNodeInteractionsProvider.brokenWords(locale: Locale): List<String> {
     val breaks = BreakIterator.getLineInstance(locale)
-    val action = SemanticsActions.GetTextLayoutResult
-    val layouts = mutableListOf<TextLayoutResult>()
-    onAllNodes(SemanticsMatcher.keyIsDefined(action), useUnmergedTree = true).fetchSemanticsNodes().forEach {
-        it.config[action].action?.invoke(layouts)
-    }
-    return layouts.mapNotNull { layout ->
+    return textLayouts().mapNotNull { layout ->
         val text = layout.layoutInput.text.text
         breaks.setText(text)
         val end = (0 until layout.lineCount - 1).map { layout.getLineEnd(it) }.firstOrNull { !breaks.isBoundary(it) }
         end?.let { text.substring(startIndex = 0, endIndex = it) }
     }
+}
+
+/** The layout of each text shown whose own node matches [matcher]. */
+internal fun SemanticsNodeInteractionsProvider.textLayouts(
+    matcher: SemanticsMatcher = SemanticsMatcher("any node") { true },
+): List<TextLayoutResult> {
+    val action = SemanticsActions.GetTextLayoutResult
+    val layouts = mutableListOf<TextLayoutResult>()
+    onAllNodes(SemanticsMatcher.keyIsDefined(action) and matcher, useUnmergedTree = true)
+        .fetchSemanticsNodes()
+        .forEach {
+            it.config[action].action?.invoke(layouts)
+        }
+    return layouts
 }

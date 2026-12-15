@@ -152,7 +152,7 @@ internal fun StickerCard(
     }
 }
 
-/** A small heading with a leading icon. [isOneLine] shrinks a long text instead of wrapping it. */
+/** A small heading with a leading icon. [isOneLine] shrinks long text at the default font size; larger text wraps. */
 @Composable
 internal fun SectionTitle(
     icon: ImageVector,
@@ -162,6 +162,7 @@ internal fun SectionTitle(
     isOneLine: Boolean = false,
 ) {
     val style = MaterialTheme.typography.titleMedium
+    val isShrinking = isOneLine && LocalDensity.current.fontScale <= 1f
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Icon(
             imageVector = icon,
@@ -172,10 +173,12 @@ internal fun SectionTitle(
         Text(
             text = text,
             style = style,
-            maxLines = if (isOneLine) 1 else Int.MAX_VALUE,
+            maxLines = if (isShrinking) 1 else Int.MAX_VALUE,
             overflow = TextOverflow.Ellipsis,
             autoSize =
-                TextAutoSize.StepBased(minFontSize = TITLE_MIN_SIZE, maxFontSize = style.fontSize).takeIf { isOneLine },
+                TextAutoSize.StepBased(minFontSize = TITLE_MIN_SIZE, maxFontSize = style.fontSize).takeIf {
+                    isShrinking
+                },
             modifier =
                 Modifier.weight(1f).padding(start = 8.dp, end = if (isOneLine) 8.dp else 0.dp).semantics { heading() },
         )
