@@ -5,6 +5,7 @@
  */
 package de.koehlerspeyer.games.kritzelguess.ui
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
@@ -15,6 +16,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onChildren
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.GameFormat
 import de.koehlerspeyer.games.kritzelguess.game.GameMode
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerSettings
@@ -30,11 +32,30 @@ class RulesSummaryTest {
     @Test
     fun cardSpeaksEveryRule() {
         var edits = 0
-        val settings = MultiplayerSettings(format = GameFormat.POINTS_CHALLENGE, mode = GameMode.MEDIUM, rounds = 12)
-        compose.setContent { KritzelGuessTheme { RulesSummary(settings) { edits++ } } }
+        var rules = emptyList<String>()
+        val settings =
+            MultiplayerSettings(
+                format = GameFormat.POINTS_CHALLENGE,
+                mode = GameMode.INCREASING,
+                rounds = 12,
+                timePercent = 75,
+            )
+        compose.setContent {
+            // The expected words come from the same resources, so the test holds in every device language.
+            rules =
+                listOf(
+                    stringResource(formatName(settings.format)),
+                    stringResource(formatRule(settings.format)),
+                    stringResource(modeLabel(settings.mode)),
+                    stringResource(R.string.mp_round_count, settings.rounds),
+                    stringResource(R.string.drawing_percent, settings.timePercent),
+                )
+            KritzelGuessTheme { RulesSummary(settings) { edits++ } }
+        }
         val card = compose.onNodeWithTag("multiplayer_rules")
         card.assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
-        card.assert(hasContentDescription("12", substring = true))
+        compose.runOnIdle { assertEquals(5, rules.distinct().size) }
+        rules.forEach { card.assert(hasContentDescription(it, substring = true)) }
         // Everything on the card except the button answers with the card's summary.
         card.onChildren().assertCountEquals(1)
         compose.onNodeWithTag("multiplayer_settings_edit").assert(hasClickAction()).performClick()
