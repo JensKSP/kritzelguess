@@ -31,6 +31,7 @@ import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
 
 private const val UI_TIMEOUT_MS = 10_000L
+private const val CARD_FADE_IN_MS = 300L
 
 /** The prompt is read aloud as each round starts, through the silent fake speaker that the test runner installs. */
 @RunWith(AndroidJUnit4::class)
@@ -86,8 +87,12 @@ class ReadAloudTest {
         compose.waitForIdle()
         assertTrue(speaker.isClosed)
         val speakers = FakePromptSpeaker.created.size
-        startRound()
-        compose.waitUntil(UI_TIMEOUT_MS) { vm.state.value.isDrawingEnabled }
+        openRound()
+        // The card leaves by the test clock; holding the clock keeps it up however slowly the device answers.
+        compose.mainClock.autoAdvance = false
+        pressStart()
+        compose.mainClock.advanceTimeBy(CARD_FADE_IN_MS)
+        compose.waitForIdle()
         compose.onNodeWithTag("prompt_flash").assertExists()
         compose.onNodeWithTag("speak_prompt").assertDoesNotExist()
         assertEquals(speakers, FakePromptSpeaker.created.size)
@@ -104,6 +109,11 @@ class ReadAloudTest {
     }
 
     private fun startRound() {
+        openRound()
+        pressStart()
+    }
+
+    private fun openRound() {
         compose.waitUntil(UI_TIMEOUT_MS) { !vm.state.value.isLoading }
         compose.onNodeWithText(compose.activity.getString(R.string.play)).performScrollTo().performClick()
         compose.onNodeWithTag("player_count_1").performClick()
@@ -111,6 +121,9 @@ class ReadAloudTest {
         compose.waitUntil(UI_TIMEOUT_MS) { vm.state.value.isRoundStartEnabled }
         // Before Start the word is hidden, and so is its speaker.
         compose.onNodeWithTag("speak_prompt").assertDoesNotExist()
+    }
+
+    private fun pressStart() {
         compose.onNodeWithTag("start_round").performClick()
         compose.waitUntil(UI_TIMEOUT_MS) { vm.state.value.isDrawingEnabled }
     }
