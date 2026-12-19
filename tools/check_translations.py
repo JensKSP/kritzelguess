@@ -4,6 +4,7 @@ from collections import Counter
 from pathlib import Path
 import re
 import sys
+import unicodedata
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -12,6 +13,31 @@ LOCALES = {"en": "values", "de": "values-de", "es": "values-es", "fr": "values-f
            "ja": "values-ja", "zh-Hans": "values-zh", "ko": "values-ko", "fil": "values-fil",
            "sv": "values-sv", "pt-BR": "values-pt-rBR", "id": "values-in"}
 FORMAT = re.compile(r"%(?:(\d+)\$)?[-#+ 0,(<]*\d*(?:\.\d+)?([tT][a-zA-Z]|[a-zA-Z%])")
+
+# An escaped backslash is consumed first, so `\\u0041` stays literal; surrogates stay escaped too.
+UNICODE_ESCAPE = re.compile(r"\\\\|\\u([0-9A-Fa-f]{4})")
+
+
+def decode_escape(escape):
+    code = int(escape[1], 16) if escape[1] else None
+    return escape[0] if code is None or 0xD800 <= code <= 0xDFFF else chr(code)
+
+
+def fold(text):
+    """Drop case and accents, so that "bávaro" and "Bavaro" compare equal."""
+    return "".join(c for c in unicodedata.normalize("NFKD", text.casefold()) if not unicodedata.combining(c))
+
+
+# The robot can guess any drawing name, so none of them may mention Bavaria.
+# The Latin stems cover Bavarian, bávaro, bávara, bavarois, Baviera, Bavière, bayerisch, Bayern, bayrisch and bayersk.
+# They leave out the French "bavard", which means chatty.
+BAVARIA = tuple(map(fold, ("bavari", "bavaro", "bavara", "bavier", "bayer", "bayr", "bajuwar",
+                           "バイエルン", "ババリア", "バヴァリア", "바이에른", "바바리아", "巴伐利亚", "巴伐利亞", "拜恩", "拜仁")))
+
+
+def mentions_bavaria(name):
+    displayed = fold(UNICODE_ESCAPE.sub(decode_escape, name))
+    return any(word in displayed for word in BAVARIA)
 
 
 def read_resources(directory):
@@ -73,6 +99,8 @@ def check():
         for key in sorted(reference.keys() & local.keys()):
             if arguments(local[key]) != arguments(reference[key]):
                 errors.append(f"{locale}: incompatible format arguments in {key}")
+        errors.extend(f"{locale}: {key} mentions Bavaria: {name}" for key, name in local.items()
+                      if key.startswith("doodle_names[") and mentions_bavaria(name))
         print(f"{locale}: {len(local)} resource values, including {len(ids)} drawing names expected")
     if errors:
         raise ValueError("\n".join(errors))
