@@ -38,6 +38,7 @@ class RecognitionEngineTest {
     private var loads = 0
     private var alive = 0
     private var maximumAlive = 0
+    private var ownerAnswer: () -> Unit = {}
 
     // RecognitionEngine owns every fake engine and closes it after stop.
     @Suppress("MissingUseCall")
@@ -47,7 +48,10 @@ class RecognitionEngineTest {
             workerDispatcherFactory = { StandardTestDispatcher(workers) },
             callbacks =
                 InferenceCallbacks(
-                    onReady = { events += "ready ${it.catalog.ids.single()}" },
+                    onReady = { info ->
+                        events += "ready ${info.catalog.ids.single()}"
+                        ownerAnswer()
+                    },
                     onError = { events += "error ${it.message.orEmpty()}" },
                 ),
         )
@@ -234,15 +238,64 @@ class RecognitionEngineTest {
         assertEquals(listOf("revision 3"), second)
     }
 
+    // Hears about the status within the change itself, like a view model on Android's main thread.
+    private fun TestScope.watch(onStatus: (EngineStatus) -> Unit) {
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { engine.status.collect(onStatus) }
+    }
+
+    /** Only the replacement loads. The replaced start must not bring up a second engine that nobody stops. */
+    @Test
+    fun watcherReplacesALoadingEngine() = runTest {
+        var isReplaced = false
+        watch { status ->
+            if (status == EngineStatus.Loading && !isReplaced) {
+                isReplaced = true
+                start(DrawingDifficulty.HARD)
+            }
+        }
+        start()
+        pump()
+        assertEquals(listOf("ready hard 1"), events)
+        assertEquals(1, maximumAlive)
+        engine.stop()
+        pump()
+        assertEquals(0, alive)
+    }
+
+    @Test
+    fun ownerHearsBeforeWatchers() = runTest {
+        watch { status ->
+            events += "watched ${status.javaClass.simpleName}"
+            if (status is EngineStatus.Failed) start(DrawingDifficulty.HARD)
+        }
+        events.clear()
+        start()
+        pump()
+        assertTrue(engine.submit(request(1, hasInk = false)) { _, _ -> })
+        workers.advanceTimeBy(ANALYSIS_MS)
+        pump()
+        val first = listOf("watched Loading", "ready easy 1", "watched Ready")
+        val retry = listOf("error no ink", "watched Failed", "watched Loading", "ready hard 2", "watched Ready")
+        assertEquals(first + retry, events)
+        assertEquals(1, alive)
+    }
+
+    @Test
+    fun ownerRefusesANewEngine() = runTest {
+        ownerAnswer = { engine.fail(IllegalStateException("missing prompt")) }
+        val seen = mutableListOf<EngineStatus>()
+        watch { seen += it }
+        start()
+        pump()
+        assertTrue(engine.status.value is EngineStatus.Failed)
+        assertTrue(seen.none { it is EngineStatus.Ready })
+        assertEquals(0, alive)
+    }
+
     @Test
     fun readyEngineTakesADrawingAtOnce() = runTest {
         var isTaken = false
-        // Hears about the status within the change itself, like a view model on Android's main thread.
-        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-            engine.status.collect { status ->
-                if (status is EngineStatus.Ready) isTaken = engine.submit(request(1)) { _, _ -> }
-            }
-        }
+        watch { status -> if (status is EngineStatus.Ready) isTaken = engine.submit(request(1)) { _, _ -> } }
         start()
         pump()
         assertTrue(isTaken)

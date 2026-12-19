@@ -29,13 +29,18 @@ internal class RecognitionEngine(
     private var worker: InferenceCoordinator? = null
     private var retirement: Job? = null
 
+    // Whoever watches the status may start or stop the engine right there. What was under way before then stops.
+    private var generation = 0L
+
     override val isBusy
         get() = worker?.isBusy == true
 
     /** Replaces the current worker. The new one loads its engine only after every earlier one has closed. */
     fun start(mode: InferenceMode, difficulty: DrawingDifficulty) {
         retire()
+        val current = generation
         mutableStatus.value = EngineStatus.Loading
+        if (current != generation) return
         val dispatcher = workerDispatcherFactory()
         worker =
             InferenceCoordinator(
@@ -46,13 +51,19 @@ internal class RecognitionEngine(
                 releaseDispatcher = { (dispatcher as? ExecutorCoroutineDispatcher)?.close() },
                 callbacks =
                     InferenceCallbacks(
-                        onReady = { info ->
-                            mutableStatus.value = EngineStatus.Ready(info)
-                            callbacks.onReady(info)
-                        },
-                        onError = ::fail,
+                        onReady = { if (current == generation) ready(it) },
+                        onError = { if (current == generation) fail(it) },
                     ),
             )
+    }
+
+    // The owner hears first, so a watcher that reacts at once finds it up to date. It may also refuse the engine.
+    private fun ready(info: ClassifierInfo) {
+        val current = generation
+        callbacks.onReady(info)
+        if (current == generation && status.value == EngineStatus.Loading) {
+            mutableStatus.value = EngineStatus.Ready(info)
+        }
     }
 
     fun stop() {
@@ -62,9 +73,10 @@ internal class RecognitionEngine(
 
     /** Also for an owner that cannot use the loaded engine, for example because its catalog lacks the prompt. */
     fun fail(error: Throwable) {
+        val current = generation
         worker?.stop()
-        mutableStatus.value = EngineStatus.Failed(error)
         callbacks.onError(error)
+        if (current == generation) mutableStatus.value = EngineStatus.Failed(error)
     }
 
     override fun submit(request: AnalysisRequest, onResult: (AnalysisRequest, AnalysisResult) -> Unit): Boolean =
@@ -74,6 +86,7 @@ internal class RecognitionEngine(
     fun warmUp(ready: () -> Unit): Boolean = worker?.warmUp(ready) == true
 
     private fun retire() {
+        generation++
         val retired = worker ?: return
         retired.stop()
         retirement = retired.completion
