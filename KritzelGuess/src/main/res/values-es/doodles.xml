@@ -38,7 +38,7 @@
     <item>Robot</item><item>Tableta de chocolate</item><item>Balón de baloncesto</item><item>Boca de incendios</item>
     <item>Espada</item><item>Hamburguesa</item><item>Horno</item><item>Alicates</item>
     <item>Teléfono</item><item>Chaqueta</item><item>Tren</item><item>Canasta de baloncesto</item>
-    <item>Violín</item><item>Telescopio</item><item>Manta</item><item>Pantalones cortos bávaros de cuero</item>
+    <item>Violín</item><item>Telescopio</item><item>Manta</item><item>Pantalones de cuero con tirantes</item>
     <item>Casco</item><item>Hoguera</item><item>Delfín</item><item>Mora</item>
     <item>Hervidor eléctrico</item><item>Banco</item><item>Sierra</item><item>Portátil</item>
     <item>Abrigo</item><item>Rascacielos</item><item>Raqueta de tenis</item><item>Violonchelo</item>
@@ -102,8 +102,8 @@
     <item>Edelweiss</item><item>Prismáticos</item><item>Pluma de ave para escribir</item><item>Abeto</item>
     <item>Gorila</item><item>Tranvía</item><item>Acueducto</item><item>Pasapurés de mano</item>
     <item>Tornillo de banco</item><item>Piano de cola</item><item>Peonza</item><item>Máquina de coser</item>
-    <item>Cacahuete</item><item>Albornoz</item><item>Daga de caza bávara</item><item>Grifo mitológico</item>
-    <item>Wolpertinger bávaro</item><item>Brújula</item><item>Langosta</item><item>Camioneta</item>
+    <item>Cacahuete</item><item>Albornoz</item><item>Daga de caza</item><item>Grifo mitológico</item>
+    <item>Wolpertinger</item><item>Brújula</item><item>Langosta</item><item>Camioneta</item>
     <item>Batidora de varillas</item><item>Motosierra</item><item>Raqueta de bádminton</item><item>Peonza de dedos</item>
     <item>Ventilador de techo</item><item>Espárragos</item><item>Kimono</item><item>Regla de cálculo</item>
     <item>Ave fénix</item><item>Máscara de carnaval</item><item>Palmera</item><item>Ciempiés</item>
@@ -159,7 +159,7 @@
     <item>Pollo de goma</item><item>Cruz de cumbre</item><item>Anzuelo</item><item>Arrecife de coral</item>
     <item>Mofeta</item><item>Lancha rápida</item><item>Silo</item><item>Pistola de silicona</item>
     <item>Barra fija</item><item>Maracas</item><item>Bola de nieve decorativa</item><item>Malvavisco en un palo</item>
-    <item>Trípode de cámara</item><item>Fachada bávara pintada</item><item>Terrario</item><item>Grúa torre</item>
+    <item>Trípode de cámara</item><item>Casa pintada</item><item>Terrario</item><item>Grúa torre</item>
     <item>Observatorio</item><item>Manga pastelera</item><item>Barras paralelas</item><item>Gong</item>
     <item>Perro salchicha de cabeza oscilante</item><item>Humidificador</item><item>Gafas con nariz postiza</item><item>Sacadera de pesca</item>
     <item>Pájaro carpintero</item><item>Góndola veneciana</item><item>Planetario</item><item>Cortador de galletas</item>
@@ -199,7 +199,7 @@
     <item>Gran Muralla China</item><item>Mona Lisa</item><item>Pelota de béisbol</item><item>Ordenador de sobremesa</item>
     <item>Diamante</item><item>Disco de hockey</item><item>Piscina</item><item>Fusil</item>
     <item>Equipo de música</item><item>Microchip</item><item>Señal de stop</item><item>Farola</item>
-    <item>Tobogán acuático</item><item>Sombrero tradicional bávaro</item><item>Anacardo</item><item>Taza tradicional bávara</item>
+    <item>Tobogán acuático</item><item>Sombrero con pluma</item><item>Anacardo</item><item>Taza Haferl</item>
     <item>Casita meteorológica</item><item>Almendra</item><item>Delantal</item><item>Hueso</item>
     <item>Marcapáginas</item><item>Bola de bolos</item><item>Botón</item><item>Bastón de caramelo</item>
     <item>Oruga</item><item>Palillos chinos</item><item>Pinza de la ropa</item><item>Moneda</item>

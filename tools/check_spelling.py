@@ -8,7 +8,7 @@ import re
 import subprocess
 import sys
 
-from check_translations import FORMAT, LOCALES, RES, ROOT, read_resources
+from check_translations import FORMAT, LOCALES, RES, ROOT, UNICODE_ESCAPE, decode_escape, read_resources
 
 LANGUAGES = {"en": "en-US", "de": "de-DE", "es": "es", "fr": "fr", "ja": "ja", "zh-Hans": "zh-CN", "sv": "sv",
              "pt-BR": "pt-BR"}
@@ -17,13 +17,6 @@ UNCHECKED = {"ko", "fil", "id"}
 # Japanese conversion/typing mistakes and Chinese word/idiom errors have language-specific categories.
 CATEGORIES = {"ja": {"CAT2", "CAT3"}, "zh-Hans": {"CAT1", "CAT2"}}
 CONTACT = re.compile(r"https?://[^\s]+|[\w.+-]+@[\w.-]+")
-# An escaped backslash is consumed first, so `\\u0041` stays literal; surrogates stay escaped too.
-UNICODE_ESCAPE = re.compile(r"\\\\|\\u([0-9A-Fa-f]{4})")
-
-
-def decode_escape(escape):
-    code = int(escape[1], 16) if escape[1] else None
-    return escape[0] if code is None or 0xD800 <= code <= 0xDFFF else chr(code)
 
 
 def check_language(locale, jar, exceptions):
