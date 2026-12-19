@@ -36,9 +36,24 @@ class FullScreenHistoryTest {
     private val compose = createAndroidComposeRule<MainActivity>()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(DefaultPlaySettingsRule()).around(compose)
 
+    private fun showGameWithUnlikePrompts(): GameViewModel {
+        val activity = compose.activity
+        val game = compose.runOnIdle {
+            val stock = ViewModelProvider(activity)[GameViewModel::class.java]
+            stock.home()
+            // The game starts on Easy, which needs the cat. No part of the traced apple resembles the two Difficult
+            // prompts, so recognition cannot end the round.
+            val config = stock.config.copy(targetAllowlist = setOf("cat", "great_wall_of_china", "typewriter"))
+            val factory = AppContainer(activity.applicationContext, config).viewModelFactory
+            ViewModelProvider(activity, factory)["history", GameViewModel::class.java]
+        }
+        activity.useTestAgeChecker(game)
+        return game
+    }
+
     @Test
     fun fullScreenHistory() {
-        val vm = ViewModelProvider(compose.activity)[GameViewModel::class.java]
+        val vm = showGameWithUnlikePrompts()
         compose.waitUntil(10_000) { !vm.state.value.isLoading }
         compose.onNodeWithTag("play").performScrollTo().performClick()
         compose.onNodeWithTag("mode_difficult").performScrollTo().performClick()
@@ -57,7 +72,6 @@ class FullScreenHistoryTest {
             .assertIsDisplayed()
             .assertTextEquals(compose.activity.getString(R.string.no_guess_yet))
         compose.awaitDrawingPrompt()
-        // An apple resembles several easy and medium words but no difficult one, so it cannot end this round.
         assertTrue(LocalReferenceTrace.draw(vm, "apple") {} > 0)
         compose.waitUntil(10_000) { vm.state.value.guessHistory.isNotEmpty() }
         val first = vm.state.value.guessHistory.first()
@@ -73,7 +87,9 @@ class FullScreenHistoryTest {
             .assertIsDisplayed()
         compose.onNodeWithText(compose.activity.getString(R.string.close_history)).performClick()
         val strokes = vm.document.snapshot().strokes.size
-        compose.onNodeWithTag("drawing_canvas").performTouchInput { click(center) }
+        compose.waitForIdle()
+        val area = DrawingTraceArea.read(vm)
+        compose.onNodeWithTag("drawing_canvas").performTouchInput { click(area.safe.center - area.canvas.topLeft) }
         compose.runOnIdle { assertEquals(strokes + 1, vm.document.snapshot().strokes.size) }
         compose.waitUntil(10_000) { vm.state.value.guessHistory.size >= 2 }
         compose.onNodeWithText(compose.activity.getString(R.string.skip)).performClick()
