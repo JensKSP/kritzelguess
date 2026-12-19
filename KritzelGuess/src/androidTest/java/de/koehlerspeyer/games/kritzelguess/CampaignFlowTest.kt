@@ -29,8 +29,11 @@ import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignPlace
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignRoute
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignScreen
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignStage
+import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignUiState
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignViewModel
 import de.koehlerspeyer.games.kritzelguess.game.campaign.PlacementOutcome
+import de.koehlerspeyer.games.kritzelguess.game.campaign.placesIn
+import de.koehlerspeyer.games.kritzelguess.game.campaign.stampDetails
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -140,7 +143,7 @@ class CampaignFlowTest {
     }
 
     @Test
-    fun redrawKeepsOldPictureUntilAccepted() {
+    fun redrawKeepsTheOldPicture() {
         openFarm()
         val place = CampaignRoute.farm.places.first()
         trace(place)
@@ -207,7 +210,7 @@ class CampaignFlowTest {
         assertTrue(LocalReferenceTrace.draw(paper(), place.promptId) {} > 0)
     }
 
-    /** Goes to the preview like a player: after the robot's guess, or with the player's own drawing when it is stuck. */
+    // Goes to the preview as a player would: after the robot's guess, or with the player's own drawing.
     private fun acceptDrawing() {
         awaitState(STUCK_MS) { it.attempt?.isGuessed == true || it.attempt?.isHelpShown == true }
         if (journey.state.value.attempt?.isGuessed == true) tap("journey_see_scene") else tap("journey_help_use")
@@ -218,8 +221,10 @@ class CampaignFlowTest {
 
     private fun shape(drawing: DrawingSnapshot) = drawing.strokes.map { it.points.size }
 
-    private fun savedJourney() =
-        runBlocking { CampaignRepository(compose.activity).load() }.let { checkNotNull(it.progress) }
+    private fun savedJourney() = runBlocking {
+        CampaignRepository(compose.activity).load()
+    }
+        .let { checkNotNull(it.progress) }
 
     private fun bounds(tag: String): Rect = compose.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot
 
@@ -241,7 +246,7 @@ class CampaignFlowTest {
 
     private fun awaitState(
         timeoutMs: Long = SCREEN_MS,
-        isReached: (de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignUiState) -> Boolean,
+        isReached: (CampaignUiState) -> Boolean,
     ) = compose.waitUntil(timeoutMs) { isReached(journey.state.value) }
 
     private companion object {
@@ -257,9 +262,9 @@ class CampaignFlowTest {
             DrawingSnapshot(
                 strokes =
                     listOf(
-                        listOf(0f to 0f, 60f to 300f, 120f to 20f, 180f to 320f, 240f to 10f, 300f to 280f),
-                        listOf(40f to 380f, 280f to 400f),
-                    )
+                            listOf(0f to 0f, 60f to 300f, 120f to 20f, 180f to 320f, 240f to 10f, 300f to 280f),
+                            listOf(40f to 380f, 280f to 400f),
+                        )
                         .map { line ->
                             Stroke(line.map { (x, y) -> StrokePoint(x = x, y = y, timestampMs = 0) }, width = 24f)
                         },

@@ -39,20 +39,21 @@ internal data class CampaignProgress(
 ) {
     val isStarted
         get() = placed.isNotEmpty() || unfinished.isNotEmpty()
-
-    fun isOpen(stop: CampaignStop) = stop.id in openedStops
-
-    fun isComplete(stop: CampaignStop, stage: CampaignStage): Boolean {
-        val places = stop.placesIn(stage)
-        return places.isNotEmpty() && places.all { it.id in placed }
-    }
-
-    /** The stages whose places show in the picture. Each opens once the one before it is complete. */
-    fun openStages(stop: CampaignStop): List<CampaignStage> {
-        val finished = CampaignStage.entries.takeWhile { isComplete(stop, it) }.size
-        return CampaignStage.entries.take(finished + 1)
-    }
-
-    /** The stop's stamp: 0 without one, then one more detail for every finished stage up to 3. */
-    fun stampDetails(stop: CampaignStop) = CampaignStage.entries.takeWhile { isComplete(stop, it) }.size
 }
+
+internal fun CampaignProgress.isOpen(stop: CampaignStop) = stop.id in openedStops
+
+internal fun CampaignProgress.isComplete(stop: CampaignStop, stage: CampaignStage): Boolean {
+    val places = stop.placesIn(stage)
+    return places.isNotEmpty() && places.all { it.id in placed }
+}
+
+/** The stages whose places show in the picture. Each opens once the one before it is complete. */
+internal fun CampaignProgress.openStages(stop: CampaignStop): List<CampaignStage> {
+    val finished = CampaignStage.entries.takeWhile { isComplete(stop, it) }.size
+    return CampaignStage.entries.take(finished + 1)
+}
+
+/** The stop's stamp: 0 without one, then one more detail for every finished stage up to 3. */
+internal fun CampaignProgress.stampDetails(stop: CampaignStop) =
+    CampaignStage.entries.takeWhile { isComplete(stop, it) }.size

@@ -13,35 +13,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.unit.dp
-import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignPreview
-import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignProgress
-import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignStop
 import de.koehlerspeyer.games.kritzelguess.ui.theme.LocalDoodlePalette
 
 /**
- * A stop's painted picture with the player's drawings in it. Places of open stages without a drawing show the shape of
- * what is missing, and [highlightedPlaceId] stands out. A [preview] takes its place as if it had been accepted. The
- * picture fills [modifier], in a wide or a tall arrangement.
+ * A stop's painted [picture] with the player's drawings in it. Places of open stages without a drawing show the shape
+ * of what is missing. It fills [modifier], in a wide or a tall arrangement.
  */
 @Composable
 internal fun CampaignSceneView(
-    stop: CampaignStop,
-    progress: CampaignProgress,
+    picture: CampaignPicture,
     modifier: Modifier = Modifier,
-    preview: CampaignPreview? = null,
-    highlightedPlaceId: String? = null,
     onPlace: ((String) -> Unit)? = null,
 ) {
-    val design = sceneDesign(stop.id)
-    val contents =
-        remember(stop, progress, preview, highlightedPlaceId) {
-            visiblePlaces(
-                stop = stop,
-                progress = progress,
-                preview = preview,
-                highlightedPlaceId = highlightedPlaceId,
-            )
-        }
+    val design = sceneDesign(picture.stop.id)
+    val contents = remember(picture) { picture.visiblePlaces() }
     if (design == null) {
         Box(modifier)
     } else {

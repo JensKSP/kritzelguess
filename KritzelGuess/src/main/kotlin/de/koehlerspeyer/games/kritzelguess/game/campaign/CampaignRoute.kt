@@ -24,9 +24,9 @@ internal data class CampaignPlace(val id: String, val stage: CampaignStage, val 
 internal data class CampaignStop(val id: String, val places: List<CampaignPlace> = emptyList()) {
     val isPlayable
         get() = places.isNotEmpty()
-
-    fun placesIn(stage: CampaignStage) = places.filter { it.stage == stage }
 }
+
+internal fun CampaignStop.placesIn(stage: CampaignStage) = places.filter { it.stage == stage }
 
 /** The path of the picture journey, in the order the stops open. */
 internal object CampaignRoute {

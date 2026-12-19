@@ -10,6 +10,18 @@ import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignPlace
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignPreview
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignProgress
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignStop
+import de.koehlerspeyer.games.kritzelguess.game.campaign.openStages
+
+/**
+ * What a stop's picture shows. A [preview] takes its place as if it had been accepted, and [highlightedPlaceId] stands
+ * out.
+ */
+internal data class CampaignPicture(
+    val stop: CampaignStop,
+    val progress: CampaignProgress,
+    val preview: CampaignPreview? = null,
+    val highlightedPlaceId: String? = null,
+)
 
 /** What shows at a place: the player's [strokes], or the shape of the missing object while they are null. */
 internal data class CampaignSceneContent(
@@ -20,14 +32,9 @@ internal data class CampaignSceneContent(
 
 /**
  * The places that show in a stop's picture. Those of later stages stay hidden, so the picture looks finished after
- * every stage. A [preview] counts as drawn.
+ * every stage. A preview counts as drawn.
  */
-internal fun visiblePlaces(
-    stop: CampaignStop,
-    progress: CampaignProgress,
-    preview: CampaignPreview?,
-    highlightedPlaceId: String?,
-): List<CampaignSceneContent> {
+internal fun CampaignPicture.visiblePlaces(): List<CampaignSceneContent> {
     val openStages = progress.openStages(stop)
     val previews = listOfNotNull(preview).associate { it.place.id to it.drawing }
     return stop.places

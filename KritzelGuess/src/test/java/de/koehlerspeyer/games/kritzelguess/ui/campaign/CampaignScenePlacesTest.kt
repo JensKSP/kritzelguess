@@ -39,12 +39,13 @@ class CampaignScenePlacesTest {
     }
 
     private fun shown(drawn: Int, preview: CampaignPreview? = null, highlightedPlaceId: String? = null) =
-        visiblePlaces(
-            stop = CampaignRoute.farm,
-            progress = progress(drawn),
-            preview = preview,
-            highlightedPlaceId = highlightedPlaceId,
-        )
+        CampaignPicture(
+                stop = CampaignRoute.farm,
+                progress = progress(drawn),
+                preview = preview,
+                highlightedPlaceId = highlightedPlaceId,
+            )
+            .visiblePlaces()
 
     private fun progress(drawn: Int) =
         CampaignProgress(placed = places.take(drawn).associate { it.id to drawing(it.promptId, x = 100f) })

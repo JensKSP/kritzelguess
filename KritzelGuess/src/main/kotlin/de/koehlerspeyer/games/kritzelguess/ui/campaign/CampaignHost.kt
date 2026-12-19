@@ -42,10 +42,8 @@ internal fun CampaignHost(gameViewModel: GameViewModel) {
     CampaignRoute(state = state, document = journey.document, actions = journey, onHome = gameViewModel::home)
 }
 
-/**
- * Lives as long as the activity's game, whose engine it uses. The navigation host's own owner would end it with the
- * page, before an unfinished drawing is saved.
- */
+// Lives as long as the activity's game, whose engine it uses. The navigation host's own owner would end it with the
+// page, before an unfinished drawing is saved.
 @Composable
 private fun rememberCampaignViewModel(gameViewModel: GameViewModel): CampaignViewModel {
     val activity = checkNotNull(LocalActivity.current as? ComponentActivity)
@@ -67,7 +65,7 @@ private fun rememberCampaignViewModel(gameViewModel: GameViewModel): CampaignVie
     return viewModel(viewModelStoreOwner = activity, factory = factory)
 }
 
-/** Saves an unfinished drawing when the app or the journey leaves the screen. A rotation keeps everything open. */
+// Saves an unfinished drawing when the app or the journey leaves the screen. A rotation keeps everything open.
 @Composable
 private fun CampaignLifecycleEffect(journey: CampaignViewModel) {
     val activity = LocalActivity.current

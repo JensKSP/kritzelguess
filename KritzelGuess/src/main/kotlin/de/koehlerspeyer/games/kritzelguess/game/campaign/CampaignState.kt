@@ -83,9 +83,8 @@ internal data class CampaignUiState(
     val save: CampaignSave = CampaignSave.Idle,
 )
 
-/** What the player can do in the journey. Each call does nothing when it does not fit the current screen. */
-@Suppress("TooManyFunctions") // One explicit list of the journey's buttons and gestures.
-internal interface CampaignActions {
+/** Where the player can go. */
+internal interface CampaignNavigation {
     fun openMap()
 
     fun openPassport()
@@ -95,6 +94,14 @@ internal interface CampaignActions {
     /** Opens the paper for a place and continues its unfinished drawing, if there is one. */
     fun draw(placeId: String)
 
+    /** Goes one screen back and keeps an unfinished drawing. Returns false on the map, where Home follows. */
+    fun back(): Boolean
+
+    fun closeCelebration()
+}
+
+/** What the player can do on the paper. */
+internal interface CampaignPaperActions {
     fun begin(x: Float, y: Float)
 
     fun point(x: Float, y: Float)
@@ -104,7 +111,10 @@ internal interface CampaignActions {
     fun undo()
 
     fun clear()
+}
 
+/** The answers to the robot while a drawing is on the paper. */
+internal interface CampaignRobotActions {
     /** Shows the choices of a stuck robot at any time. */
     fun openHelp()
 
@@ -122,23 +132,25 @@ internal interface CampaignActions {
     /** "See it in the meadow": takes a guessed drawing to the preview. */
     fun seeInScene()
 
+    fun retryEngine()
+}
+
+/** What happens to finished pictures. */
+internal interface CampaignPictureActions {
     /** Saves the previewed drawing and everything it unlocks together, then returns to the scene. */
     fun placeDrawing()
 
     /** Starts a new attempt on blank paper. The placed picture stays until a new one is accepted. */
     fun drawAgain()
 
-    /** Goes one screen back and keeps an unfinished drawing. Returns false on the map, where Home follows. */
-    fun back(): Boolean
-
     fun retrySave()
 
     fun cancelSave()
 
-    fun retryEngine()
-
-    fun closeCelebration()
-
     /** Deletes the journey's pictures and progress and nothing else. The screen asks first. */
     fun clearJourney()
 }
+
+/** What the player can do in the journey. Each call does nothing when it does not fit the current screen. */
+internal interface CampaignActions :
+    CampaignNavigation, CampaignPaperActions, CampaignRobotActions, CampaignPictureActions

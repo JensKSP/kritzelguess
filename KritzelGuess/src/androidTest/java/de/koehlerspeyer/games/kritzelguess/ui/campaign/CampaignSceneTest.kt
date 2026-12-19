@@ -129,7 +129,7 @@ class CampaignSceneTest {
                             (0..STAGE).forEach { CampaignStamp(stop.id, details = it, modifier = Modifier.size(size)) }
                             PromptShape("chicken_coop", Modifier.size(size))
                         }
-                        CampaignSceneView(stop, CampaignProgress(), Modifier.size(0.dp))
+                        CampaignSceneView(CampaignPicture(stop, CampaignProgress()), Modifier.size(0.dp))
                     }
                 }
             }
@@ -153,11 +153,14 @@ class CampaignSceneTest {
                 KritzelGuessTheme {
                     Box(Modifier.requiredSize(PHONE)) {
                         CampaignSceneView(
-                            stop = CampaignRoute.farm,
-                            progress = progress,
+                            picture =
+                                CampaignPicture(
+                                    stop = CampaignRoute.farm,
+                                    progress = progress,
+                                    preview = preview,
+                                    highlightedPlaceId = places.first().id,
+                                ),
                             modifier = Modifier.requiredSize(PHONE).testTag(SCENE),
-                            preview = preview,
-                            highlightedPlaceId = places.first().id,
                             onPlace = if (isInteractive) { id -> opened += id } else null,
                         )
                     }
