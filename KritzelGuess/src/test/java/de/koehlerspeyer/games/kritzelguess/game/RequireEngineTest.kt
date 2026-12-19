@@ -261,6 +261,36 @@ class RequireEngineTest {
         }
     }
 
+    @Test
+    fun immediateRequestAfterHome() = runTest {
+        isModelBroken = true
+        withGame { vm ->
+            runCurrent()
+            assertNotNull(vm.state.value.error)
+            isModelBroken = false
+            watch(vm) { if (it == EngineStatus.Stopped) vm.requireEngine() }
+            vm.home()
+            assertTrue(vm.state.value.isLoading)
+            // Play waits until there are prompts again.
+            vm.playAgain(mode = GameMode.EASY)
+            assertEquals(AppRoute.Home, vm.state.value.route)
+            runCurrent()
+            vm.assertEasyGameStarts()
+        }
+    }
+
+    @Test
+    fun clearedGameLoadsNothing() = runTest {
+        withGame { vm ->
+            runCurrent()
+            watch(vm) { if (it == EngineStatus.Stopped) vm.requireEngine() }
+            store.clear()
+            runCurrent()
+            assertEquals(EngineStatus.Stopped, vm.recognizer.status.value)
+            assertEquals(1, loads.size)
+        }
+    }
+
     /** A page such as the profile never calls for the engine itself, so news about it arrive there as before. */
     @Test
     fun profilePageKeepsItsPlace() = gameTest { vm ->

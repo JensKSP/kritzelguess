@@ -263,6 +263,19 @@ class RecognitionEngineTest {
     }
 
     @Test
+    fun closedEngineStaysClosed() = runTest {
+        start()
+        pump()
+        watch { status -> if (status == EngineStatus.Stopped) start() }
+        engine.close()
+        start()
+        pump()
+        assertEquals(EngineStatus.Stopped, engine.status.value)
+        assertEquals(1, loads)
+        assertEquals(0, alive)
+    }
+
+    @Test
     fun ownerHearsBeforeWatchers() = runTest {
         watch { status ->
             events += "watched ${status.javaClass.simpleName}"

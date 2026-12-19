@@ -31,12 +31,14 @@ internal class RecognitionEngine(
 
     // Whoever watches the status may start or stop the engine right there. What was under way before then stops.
     private var generation = 0L
+    private var isClosed = false
 
     override val isBusy
         get() = worker?.isBusy == true
 
     /** Replaces the current worker. The new one loads its engine only after every earlier one has closed. */
     fun start(mode: InferenceMode, difficulty: DrawingDifficulty) {
+        if (isClosed) return
         retire()
         val current = generation
         mutableStatus.value = EngineStatus.Loading
@@ -69,6 +71,12 @@ internal class RecognitionEngine(
     fun stop() {
         retire()
         mutableStatus.value = EngineStatus.Stopped
+    }
+
+    /** Stops for good, because the owner is gone and nobody could stop another engine. */
+    fun close() {
+        isClosed = true
+        stop()
     }
 
     /** Also for an owner that cannot use the loaded engine, for example because its catalog lacks the prompt. */
