@@ -14,6 +14,14 @@ LOCALES = {"en": "values", "de": "values-de", "es": "values-es", "fr": "values-f
            "sv": "values-sv", "pt-BR": "values-pt-rBR", "id": "values-in"}
 FORMAT = re.compile(r"%(?:(\d+)\$)?[-#+ 0,(<]*\d*(?:\.\d+)?([tT][a-zA-Z]|[a-zA-Z%])")
 
+# An escaped backslash is consumed first, so `\\u0041` stays literal; surrogates stay escaped too.
+UNICODE_ESCAPE = re.compile(r"\\\\|\\u([0-9A-Fa-f]{4})")
+
+
+def decode_escape(escape):
+    code = int(escape[1], 16) if escape[1] else None
+    return escape[0] if code is None or 0xD800 <= code <= 0xDFFF else chr(code)
+
 
 def fold(text):
     """Drop case and accents, so that "bávaro" and "Bavaro" compare equal."""
@@ -21,13 +29,15 @@ def fold(text):
 
 
 # The robot can guess any drawing name, so none of them may mention Bavaria.
-# The Latin stems cover Bavarian, bávaro, Baviera, bavarois, Bavière, bayerisch, Bayern, bayrisch and bayersk.
-BAVARIA = tuple(map(fold, ("bavar", "bavier", "bayer", "bayr", "bajuwar", "バイエルン", "ババリア", "バヴァリア",
-                           "바이에른", "바바리아", "巴伐利亚", "巴伐利亞", "拜恩", "拜仁")))
+# The Latin stems cover Bavarian, bávaro, bávara, bavarois, Baviera, Bavière, bayerisch, Bayern, bayrisch and bayersk.
+# They leave out the French "bavard", which means chatty.
+BAVARIA = tuple(map(fold, ("bavari", "bavaro", "bavara", "bavier", "bayer", "bayr", "bajuwar",
+                           "バイエルン", "ババリア", "バヴァリア", "바이에른", "바바리아", "巴伐利亚", "巴伐利亞", "拜恩", "拜仁")))
 
 
 def mentions_bavaria(name):
-    return any(word in fold(name) for word in BAVARIA)
+    displayed = fold(UNICODE_ESCAPE.sub(decode_escape, name))
+    return any(word in displayed for word in BAVARIA)
 
 
 def read_resources(directory):
