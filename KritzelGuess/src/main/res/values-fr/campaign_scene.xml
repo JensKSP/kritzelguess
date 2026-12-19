@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="campaign_scene_place_missing">%1$s, encore à dessiner</string>
+    <string name="campaign_scene_place_drawn">%1$s, ton dessin</string>
+    <string name="campaign_scene_farm_empty">La ferme sans dessins</string>
+    <string name="campaign_scene_farm_drawn">La ferme avec tes dessins : %1$s</string>
+</resources>
