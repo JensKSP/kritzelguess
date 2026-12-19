@@ -64,7 +64,7 @@ internal class CampaignViewModel(
     }
 
     private fun followEngine(status: EngineStatus) {
-        mutableState.update { it.copy(engine = status.forJourney()) }
+        mutableState.update { it.copy(engine = status.forJourney(), isDemo = status.isDemo) }
         paper.setEngineReady(status.forJourney() == CampaignEngine.Ready)
     }
 
@@ -97,10 +97,8 @@ internal class CampaignViewModel(
 
     fun setResumed(resumed: Boolean) {
         paper.setResumed(resumed)
-        if (!resumed) {
-            keepUnfinished()
-            save()
-        }
+        if (!resumed) keepUnfinished()
+        save()
     }
 
     private fun restore(screen: CampaignScreen?) {
@@ -155,12 +153,17 @@ internal class CampaignViewModel(
     private fun keepUnfinished() {
         val place = drawnPlace ?: return
         paper.finish()
-        journal.update { it.withUnfinished(place, paper.unfinished()) }
+        val drawing = paper.unfinished()
+        journal.update { it.withUnfinished(place, drawing) }
         mutableState.update { it.copy(progress = journal.progress) }
     }
 
-    // A failed write of an unfinished drawing interrupts nobody. The next one includes it.
-    private fun save() = write { journal.save() }
+    // A failed write of an unfinished drawing interrupts nobody. The next one includes it. The pictures of another
+    // window
+    // come along.
+    private fun save() = write {
+        if (journal.save()) mutableState.update { it.copy(progress = journal.progress) }
+    }
 
     // Starts at once and finishes even if the journey is closed meanwhile.
     private fun write(block: suspend () -> Unit) {
@@ -214,9 +217,7 @@ internal class CampaignViewModel(
     override fun keepDrawing() = paper.closeSuccess()
 
     override fun useMyDrawing() {
-        // A demo engine stands in for the real one only in developer builds and earns nothing.
-        val isDemo = (recognizer.status.value as? EngineStatus.Ready)?.run { info.isDemo } == true
-        if (!isDemo) showPreview()
+        if (!state.value.isDemo) showPreview()
     }
 
     override fun seeInScene() {
@@ -324,6 +325,9 @@ internal class CampaignViewModel(
         }
     }
 }
+
+private val EngineStatus.isDemo
+    get() = this is EngineStatus.Ready && info.isDemo
 
 private fun EngineStatus.forJourney() =
     when (this) {

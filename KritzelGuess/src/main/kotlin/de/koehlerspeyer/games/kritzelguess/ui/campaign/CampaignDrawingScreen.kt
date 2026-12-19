@@ -141,7 +141,7 @@ internal fun CampaignDrawingScreen(
 @Composable
 private fun PaperAndPanels(model: PaperModel) {
     BoxWithConstraints(Modifier.fillMaxSize().background(Paper)) {
-        val isWide = maxWidth > maxHeight
+        val isWide = isSideBySide(width = maxWidth, height = maxHeight)
         val isExpanded = isWide && maxWidth >= ExpandedWidth
         val panelWidth = if (isExpanded) WideSidePanelWidth else SidePanelWidth
         val covered = remember(key1 = isWide, key2 = isExpanded) { CoveredPaper() }

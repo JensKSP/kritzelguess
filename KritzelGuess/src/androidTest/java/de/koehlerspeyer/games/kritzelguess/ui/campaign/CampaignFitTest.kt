@@ -15,6 +15,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isDisplayed
@@ -61,6 +62,9 @@ class CampaignFitTest {
             StageLook(DpSize(width = 320.dp, height = 520.dp), fontScale = 1.3f),
             // Half of a split screen.
             StageLook(DpSize(width = 360.dp, height = 440.dp)),
+            // Wider than tall, but without room for a panel at the side.
+            StageLook(DpSize(width = 320.dp, height = 280.dp)),
+            StageLook(DpSize(width = 520.dp, height = 320.dp)),
         ) {
             problemsWithScrolling()
         }
@@ -96,19 +100,30 @@ class CampaignFitTest {
 
     private fun problemsWithScrolling(): List<String> {
         val unreachable = case.screen.buttons.filterNot { isThere(it) && isReached(it) }
-        return unreachable.map { "$it cannot be reached" } + smallTargets()
+        return unreachable.map { "$it cannot be reached" } + squeezedTexts() + smallTargets()
     }
 
     private fun isThere(tag: String) = compose.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty()
 
     private fun isReached(tag: String): Boolean {
-        val scrolling = hasTestTag(tag) and hasAnyAncestor(SemanticsMatcher.keyIsDefined(SemanticsActions.ScrollBy))
-        val isInScroll = compose.onAllNodes(scrolling).fetchSemanticsNodes().isNotEmpty()
-        if (isInScroll) compose.onNodeWithTag(tag).performScrollTo()
+        val scrolled = hasAnyAncestor(SemanticsMatcher.keyIsDefined(SemanticsActions.ScrollBy))
+        // Only the nearest container scrolls. A row of cards that scrolls sideways has to come into view first.
+        val row = SemanticsMatcher.keyIsDefined(SemanticsProperties.HorizontalScrollAxisRange)
+        listOf(row and hasAnyDescendant(hasTestTag(tag)), hasTestTag(tag)).forEach { part ->
+            val isInScroll = compose.onAllNodes(part and scrolled).fetchSemanticsNodes().isNotEmpty()
+            if (isInScroll) compose.onNode(part and scrolled).performScrollTo()
+        }
         return isDisplayed(tag)
     }
 
     private fun isDisplayed(tag: String) = compose.onNodeWithTag(tag).isDisplayed()
+
+    // A column of single letters, where a text got next to no width.
+    private fun squeezedTexts(): List<String> {
+        val texts = compose.textLayouts().filter { it.lineCount > 2 }
+        val squeezed = texts.filter { it.layoutInput.text.length < SHORTEST_LINE * it.lineCount }
+        return squeezed.map { "${it.layoutInput.text} is squeezed into ${it.lineCount} lines" }
+    }
 
     private fun cutTexts() = compose.textLayouts().filter { it.isCut() }.map { "${it.layoutInput.text} is cut off" }
 
@@ -125,6 +140,9 @@ private val SemanticsNode.name
 
 // 48 dp, less what rounding to whole pixels can take away.
 private val SMALLEST_TARGET = 47.5.dp
+
+// In letters, on average.
+private const val SHORTEST_LINE = 3
 
 private data class FitCase(val screen: JourneyFit, val look: StageLook) {
     override fun toString() = "$screen ${look.size} ${look.locale} x${look.fontScale}"

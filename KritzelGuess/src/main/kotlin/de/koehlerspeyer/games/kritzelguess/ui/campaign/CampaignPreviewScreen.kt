@@ -63,7 +63,7 @@ internal fun CampaignPreviewScreen(state: CampaignUiState, actions: CampaignActi
     }
     val question: @Composable () -> Unit = { RobotSays(stringResource(R.string.campaign_preview_question)) }
     BoxWithConstraints(Modifier.fillMaxSize().padding(JourneyGap).testTag("journey_preview")) {
-        if (maxWidth > maxHeight) {
+        if (isSideBySide(width = maxWidth, height = maxHeight)) {
             Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(JourneyGap)) {
                 picture(Modifier.weight(1f).fillMaxHeight())
                 Column(

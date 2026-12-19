@@ -108,7 +108,10 @@ class CampaignStopTest {
         compose.runOnIdle { journey.state = sceneState(farmProgress(finished = 1), CampaignEngine.Unavailable) }
         compose.onNodeWithTag("journey_engine_retry").assertIsDisplayed().performClick()
         assertEquals(listOf("retryEngine"), journey.calls)
-        compose.onNodeWithTag("journey_prompt_${farm.places[1].id}").assertIsNotEnabled()
+        listOf("prompt", "place").forEach { part ->
+            compose.onNodeWithTag("journey_${part}_${farm.places[0].id}").assertIsEnabled()
+            compose.onNodeWithTag("journey_${part}_${farm.places[1].id}").assertIsNotEnabled()
+        }
         // A finished drawing can still be looked at, but not drawn again.
         compose.onNodeWithTag("journey_prompt_${farm.places[0].id}").assertIsEnabled().performClick()
         compose.onNodeWithTag("journey_draw_again").assertIsNotEnabled()
@@ -132,5 +135,5 @@ class CampaignStopTest {
 
     private fun hasAnyText(id: Int) = hasAnyDescendant(hasText(text(id)))
 
-    private fun text(id: Int) = compose.activity.getString(id)
+    private fun text(id: Int) = StageLook().text(id)
 }

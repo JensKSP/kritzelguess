@@ -63,7 +63,7 @@ class CampaignVoiceTest {
         val guessed = drawingState { it.copy(guessedStrokes = 1, isSuccessShown = true) }
         compose.runOnIdle { journey.state = guessed }
         compose.runOnIdle {
-            assertEquals(compose.activity.getString(R.string.campaign_guessed, "Rabbit") to 1, speaker.readings.last())
+            assertEquals(StageLook().text(R.string.campaign_guessed, "Rabbit") to 1, speaker.readings.last())
         }
         compose.runOnIdle { journey.state = celebrationState(CampaignStage.Discover) }
         compose.runOnIdle { assertEquals(text(R.string.campaign_stamp_earned) to 1, speaker.readings.last()) }
@@ -74,5 +74,5 @@ class CampaignVoiceTest {
         compose.runOnIdle { assertEquals(text(R.string.campaign_farm_discover) to 1, speaker.readings.single()) }
     }
 
-    private fun text(id: Int) = compose.activity.getString(id)
+    private fun text(id: Int) = StageLook().text(id)
 }

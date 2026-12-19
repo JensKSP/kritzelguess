@@ -59,6 +59,7 @@ import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignProgress
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignStop
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignUiState
 import de.koehlerspeyer.games.kritzelguess.game.campaign.canDraw
+import de.koehlerspeyer.games.kritzelguess.game.campaign.canOpen
 import de.koehlerspeyer.games.kritzelguess.game.campaign.openStages
 import de.koehlerspeyer.games.kritzelguess.game.campaign.placesIn
 import de.koehlerspeyer.games.kritzelguess.ui.SuccessGreen
@@ -97,21 +98,14 @@ internal fun CampaignStopScreen(
     }
     val next = state.progress.nextPlace(stop)
     val name = stopName(stop.id)
-    val picture: @Composable (Modifier) -> Unit = { modifier ->
-        val shape = MaterialTheme.shapes.large
-        Surface(modifier, shape = shape, border = inkBorder()) {
-            CampaignSceneView(
-                picture = CampaignPicture(stop = stop, progress = state.progress, highlightedPlaceId = next?.id),
-                modifier = Modifier.fillMaxSize().clip(shape),
-                onPlace = open,
-            )
-        }
+    val picture: @Composable (Modifier) -> Unit = {
+        StopScene(stop = stop, state = state, modifier = it, onPlace = open)
     }
     val prompts = PromptCards(stop = stop, state = state, nextPlaceId = next?.id, onPlace = open)
     BoxWithConstraints(Modifier.fillMaxSize().semantics { paneTitle = name }.testTag("journey_scene")) {
         // A phone on its side keeps the next three things in view. Finished ones follow to the side.
         val isShort = maxHeight < ShortHeight
-        if (maxWidth > maxHeight) {
+        if (isSideBySide(width = maxWidth, height = maxHeight)) {
             Row(Modifier.fillMaxSize().padding(JourneyGap), horizontalArrangement = Arrangement.spacedBy(JourneyGap)) {
                 picture(Modifier.weight(1f).fillMaxHeight())
                 Column(
@@ -144,6 +138,24 @@ internal fun CampaignStopScreen(
                 .takeIf { state.canDraw(viewedId) },
         onClose = { viewedPlaceId = null },
     )
+}
+
+@Composable
+private fun StopScene(stop: CampaignStop, state: CampaignUiState, modifier: Modifier, onPlace: (String) -> Unit) {
+    val shape = MaterialTheme.shapes.large
+    Surface(modifier, shape = shape, border = inkBorder()) {
+        CampaignSceneView(
+            picture =
+                CampaignPicture(
+                    stop = stop,
+                    progress = state.progress,
+                    highlightedPlaceId = state.progress.nextPlace(stop)?.id,
+                    closedPlaceIds = stop.places.map { it.id }.filterNot(state::canOpen).toSet(),
+                ),
+            modifier = Modifier.fillMaxSize().clip(shape),
+            onPlace = onPlace,
+        )
+    }
 }
 
 // What the robot asks for. Without the robot nobody can draw, so it explains that instead.
@@ -186,8 +198,7 @@ private class PromptCards(
     val progress: CampaignProgress
         get() = state.progress
 
-    /** A finished drawing can always be looked at. */
-    fun isEnabled(place: CampaignPlace) = place.id in progress.placed || state.canDraw(place.id)
+    fun isEnabled(place: CampaignPlace) = state.canOpen(place.id)
 
     fun isNext(place: CampaignPlace) = place.id == nextPlaceId
 }

@@ -82,11 +82,16 @@ internal data class CampaignUiState(
     val preview: CampaignPreview? = null,
     val celebration: CampaignCelebration? = null,
     val engine: CampaignEngine = CampaignEngine.Loading,
+    /** A demo engine stands in for the real one in some developer builds. It earns nothing. */
+    val isDemo: Boolean = false,
     val save: CampaignSave = CampaignSave.Idle,
 )
 
 /** Without the robot no new drawing starts, but one that was begun stays within reach. */
 internal fun CampaignUiState.canDraw(placeId: String) = engine == CampaignEngine.Ready || placeId in progress.unfinished
+
+/** A finished drawing can always be looked at. */
+internal fun CampaignUiState.canOpen(placeId: String) = placeId in progress.placed || canDraw(placeId)
 
 /** Where the player can go. */
 internal interface CampaignNavigation {

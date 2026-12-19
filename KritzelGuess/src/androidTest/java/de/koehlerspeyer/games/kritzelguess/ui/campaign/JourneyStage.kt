@@ -5,6 +5,7 @@
  */
 package de.koehlerspeyer.games.kritzelguess.ui.campaign
 
+import android.content.res.Configuration
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.DarkMode
@@ -17,6 +18,7 @@ import androidx.compose.ui.test.then
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.test.platform.app.InstrumentationRegistry
 import de.koehlerspeyer.games.kritzelguess.ui.FakePromptSpeaker
 import de.koehlerspeyer.games.kritzelguess.ui.LocalPromptVoice
 import de.koehlerspeyer.games.kritzelguess.ui.PromptVoice
@@ -34,6 +36,14 @@ internal data class StageLook(
     val fontScale: Float = 1f,
     val isDark: Boolean = false,
 )
+
+/** A text of the app in the language of this look, whatever the device speaks. */
+internal fun StageLook.text(id: Int, word: String? = null): String {
+    val context = InstrumentationRegistry.getInstrumentation().targetContext
+    val configuration = Configuration(context.resources.configuration)
+    configuration.setLocales(android.os.LocaleList.forLanguageTags(locale))
+    return context.createConfigurationContext(configuration).getString(id, word)
+}
 
 /** The whole journey on a window of the given size, with a voice for its words. */
 @OptIn(ExperimentalTestApi::class)

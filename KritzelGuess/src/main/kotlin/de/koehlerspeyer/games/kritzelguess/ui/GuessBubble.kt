@@ -48,17 +48,18 @@ internal val BubbleTail = 8.dp
 
 /**
  * The guesser's speech bubble: its latest guess with the confidence, and when it will look again. One row beside a
- * small robot avatar keeps the panel short, so the canvas gets the room.
+ * small robot avatar keeps the panel short, so the canvas gets the room. [earlierGuess] stands in while there is no
+ * guess yet.
  */
 @Composable
-internal fun GuessPanel(state: GameState, onHistory: () -> Unit) {
+internal fun GuessPanel(state: GameState, onHistory: () -> Unit, earlierGuess: String? = null) {
     Row(
         Modifier.fillMaxWidth().testTag("guess_panel"),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         GuesserAvatar()
-        GuessBubble(state, Modifier.weight(1f))
+        GuessBubble(state, earlierGuess, Modifier.weight(1f))
         TextButton(
             onClick = onHistory,
             modifier = Modifier.heightIn(min = 48.dp),
@@ -70,7 +71,7 @@ internal fun GuessPanel(state: GameState, onHistory: () -> Unit) {
 }
 
 @Composable
-private fun GuessBubble(state: GameState, modifier: Modifier) {
+private fun GuessBubble(state: GameState, earlierGuess: String?, modifier: Modifier) {
     val latest = state.guessHistory.lastOrNull()
     Surface(
         modifier = modifier,
@@ -82,7 +83,8 @@ private fun GuessBubble(state: GameState, modifier: Modifier) {
         Column(Modifier.padding(start = BubbleTail + 10.dp, end = 12.dp, top = 6.dp, bottom = 6.dp)) {
             Row(Modifier.heightIn(min = 24.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (latest == null) {
-                    GuessLine(stringResource(placeholder(state)), isGuess = false)
+                    val text = earlierGuess?.let { doodleName(it) } ?: stringResource(placeholder(state))
+                    GuessLine(text, isGuess = earlierGuess != null)
                 } else {
                     GuessLine(doodleName(latest.label), isGuess = true)
                     Text(confidenceText(latest.confidence), style = MaterialTheme.typography.labelLarge)

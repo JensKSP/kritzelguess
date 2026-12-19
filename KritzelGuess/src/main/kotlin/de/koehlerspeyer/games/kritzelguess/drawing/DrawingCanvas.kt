@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -52,19 +53,16 @@ internal fun DrawingCanvas(
 ) {
     val revision by document.version.collectAsStateWithLifecycle()
     var viewport by remember { mutableStateOf(ViewportTransform(1f, 1f, DrawingBounds())) }
-    val description = stringResource(R.string.canvas_description)
-    Canvas(
-        modifier
-            .clipToBounds()
-            .background(Paper)
-            .testTag("drawing_canvas")
-            .semantics { contentDescription = description }
-            .onSizeChanged { size ->
+    val currentVisiblePart by rememberUpdatedState(visiblePart)
+    // Only a new size or document fits the paper again. Anything else would end the stroke that is being drawn.
+    val fitPaper =
+        remember(document) {
+            { size: IntSize ->
                 viewport =
                     ViewportTransform(
                         screenWidth = size.width.toFloat(),
                         screenHeight = size.height.toFloat(),
-                        bounds = visiblePart(size),
+                        bounds = currentVisiblePart(size),
                     )
                 document.setViewportBounds(
                     DrawingBounds(
@@ -75,6 +73,15 @@ internal fun DrawingCanvas(
                     ),
                 )
             }
+        }
+    val description = stringResource(R.string.canvas_description)
+    Canvas(
+        modifier
+            .clipToBounds()
+            .background(Paper)
+            .testTag("drawing_canvas")
+            .semantics { contentDescription = description }
+            .onSizeChanged(fitPaper)
             .pointerInput(enabled, viewport) {
                 if (enabled) collectDrawingGestures(viewport, callbacks)
             },

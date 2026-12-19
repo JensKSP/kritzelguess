@@ -152,7 +152,9 @@ private fun ToolsPanel(model: PaperModel, isGuessed: Boolean) {
         if (isWaiting || engine == CampaignEngine.Unavailable) {
             EngineNotice(engine, model.actions::retryEngine)
         } else {
-            GuessPanel(attempt.round, model.onHistory)
+            // A drawing guessed on an earlier visit comes back without the robot's guesses.
+            val guess = attempt.place.promptId.takeIf { attempt.isGuessed }
+            GuessPanel(attempt.round, model.onHistory, earlierGuess = guess)
         }
         Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             val ink = rememberPaperInk(model.document, attempt)
@@ -267,7 +269,7 @@ private fun HelpPanel(model: PaperModel, texts: HelpTexts, example: Bitmap?) {
                 label = stringResource(texts.lastChoice),
                 tag = "journey_help_use",
                 onClick = if (texts.isGuessed) model.actions::seeInScene else model.actions::useMyDrawing,
-                isEnabled = ink.isUsable,
+                isEnabled = ink.isUsable && (texts.isGuessed || !model.state.isDemo),
             ) {
                 InkPicture(Modifier.size(ChoicePictureSize)) { model.document.snapshot() }
             }

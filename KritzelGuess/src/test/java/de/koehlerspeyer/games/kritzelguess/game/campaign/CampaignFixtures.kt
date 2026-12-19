@@ -98,13 +98,15 @@ internal class FakeStore(var saved: CampaignProgress? = null) : CampaignStore {
     override suspend fun load(): CampaignLoad =
         if (isReadable) CampaignLoad.Loaded(saved ?: CampaignProgress()) else CampaignLoad.Failed
 
-    override suspend fun save(progress: CampaignProgress): Boolean {
+    override suspend fun update(change: (CampaignProgress) -> CampaignProgress): CampaignProgress? {
         turn()
-        if (isWritable) {
-            writes += progress
-            saved = progress
+        val before = saved ?: CampaignProgress()
+        val after = change(before).takeIf { isWritable }
+        if (after != null && after != before) {
+            writes += after
+            saved = after
         }
-        return isWritable
+        return after
     }
 
     override suspend fun clear(): Boolean {

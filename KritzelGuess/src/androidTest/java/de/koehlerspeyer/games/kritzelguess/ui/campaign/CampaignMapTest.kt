@@ -134,5 +134,5 @@ class CampaignMapTest {
 
     private fun systemBack() = compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
 
-    private fun text(id: Int) = compose.activity.getString(id)
+    private fun text(id: Int) = look.text(id)
 }

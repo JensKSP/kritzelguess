@@ -100,5 +100,5 @@ class CampaignPreviewTest {
         assertEquals(listOf("closeCelebration"), journey.calls)
     }
 
-    private fun text(id: Int) = compose.activity.getString(id)
+    private fun text(id: Int) = StageLook().text(id)
 }

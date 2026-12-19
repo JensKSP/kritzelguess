@@ -62,6 +62,30 @@ class CampaignJournalTest {
     }
 
     @Test
+    fun windowsKeepEachOthersPictures() = runTest {
+        val store = FakeStore()
+        val (left, right) = List(2) { CampaignJournal(store).apply { load() } }
+        assertTrue(left.commit { it.withPlaced(RABBIT, placed(RABBIT)) })
+        right.update { it.withUnfinished(CAT, draft.copy(promptId = "cat")) }
+        assertTrue(right.commit { it.withPlaced(PIG, placed(PIG)) })
+        assertEquals(setOf(RABBIT.id, PIG.id), checkNotNull(store.saved).placed.keys)
+        assertEquals(store.saved, right.progress)
+        // The other window learns about both with its next write, even if it has nothing new itself.
+        assertTrue(left.save())
+        assertEquals(store.saved, left.progress)
+    }
+
+    @Test
+    fun clearedJourneyStaysCleared() = runTest {
+        val store = FakeStore(filled(RABBIT, PIG))
+        val (left, right) = List(2) { CampaignJournal(store).apply { load() } }
+        assertTrue(left.clear())
+        assertTrue(right.commit { it.withPlaced(CAT, placed(CAT)) })
+        assertEquals(setOf(CAT.id), checkNotNull(store.saved).placed.keys)
+        assertEquals(setOf(CAT.id), right.progress.placed.keys)
+    }
+
+    @Test
     fun nothingIsWrittenBeforeReading() = runTest {
         val store = FakeStore(filled(RABBIT))
         store.isReadable = false

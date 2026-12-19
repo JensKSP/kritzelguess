@@ -77,7 +77,7 @@ internal fun ScenePlace(
             Modifier.testTag("journey_place_${content.place.id}")
                 .semantics { contentDescription = description }
                 .clip(RoundedCornerShape(16.dp))
-                .clickable(role = Role.Button, onClick = onClick)
+                .clickable(enabled = content.isEnabled, role = Role.Button, onClick = onClick)
         }
     Box(
         modifier

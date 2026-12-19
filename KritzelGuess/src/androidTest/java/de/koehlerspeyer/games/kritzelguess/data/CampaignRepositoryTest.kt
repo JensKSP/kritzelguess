@@ -6,6 +6,7 @@
 package de.koehlerspeyer.games.kritzelguess.data
 
 import androidx.test.platform.app.InstrumentationRegistry
+import de.koehlerspeyer.games.kritzelguess.EmptyJourney
 import de.koehlerspeyer.games.kritzelguess.drawing.Stroke
 import de.koehlerspeyer.games.kritzelguess.drawing.StrokePoint
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignLoad
@@ -15,37 +16,30 @@ import de.koehlerspeyer.games.kritzelguess.game.campaign.UnfinishedDrawing
 import de.koehlerspeyer.games.kritzelguess.game.campaign.withUnfinished
 import java.io.File
 import kotlinx.coroutines.runBlocking
-import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 
 class CampaignRepositoryTest {
+    @get:Rule val disk = EmptyJourney()
+
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
-    private val file = File(context.filesDir, "picture-journey.gz")
     private val stroke = Stroke(listOf(StrokePoint(x = 1.5f, y = 2.5f, timestampMs = 0)), width = 24f)
     private val journey =
         CampaignProgress()
             .withUnfinished(CampaignRoute.farm.places.first(), UnfinishedDrawing("rabbit", listOf(stroke)))
 
-    private fun leftovers() = context.filesDir.listFiles { _, name -> name.startsWith(file.name) }.orEmpty().toList()
-
-    @Before
-    @After
-    fun removeFiles() {
-        leftovers().forEach { it.deleteRecursively() }
-    }
-
     @Test
     fun savedJourneyReturns() = runBlocking {
         assertEquals(CampaignLoad.Loaded(CampaignProgress()), CampaignRepository(context).load())
-        assertTrue(CampaignRepository(context).save(journey))
+        assertEquals(journey, CampaignRepository(context).update { journey })
         assertEquals(CampaignLoad.Loaded(journey), CampaignRepository(context).load())
         assertTrue(CampaignRepository(context).clear())
-        assertEquals(emptyList<File>(), leftovers())
+        assertEquals(emptyList<File>(), disk.files())
         assertEquals(CampaignLoad.Loaded(CampaignProgress()), CampaignRepository(context).load())
     }
 
@@ -54,28 +48,49 @@ class CampaignRepositoryTest {
         val repository = CampaignRepository(context)
         val damaged = listOf("first", "second").map { it.encodeToByteArray() }
         for (bytes in damaged) {
-            file.writeBytes(bytes)
+            disk.file.writeBytes(bytes)
             assertEquals(CampaignLoad.Loaded(CampaignProgress()), repository.load())
-            assertFalse(file.exists())
+            assertFalse(disk.file.exists())
         }
-        assertTrue(repository.save(journey))
+        assertEquals(journey, repository.update { journey })
         assertEquals(CampaignLoad.Loaded(journey), repository.load())
         damaged.forEachIndexed { index, bytes ->
-            assertArrayEquals(bytes, File(context.filesDir, "${file.name}.${index + 1}.unreadable").readBytes())
+            assertArrayEquals(bytes, File(context.filesDir, "${disk.file.name}.${index + 1}.unreadable").readBytes())
         }
         // Clearing the journey leaves no picture behind, also not in a file that was set aside.
         assertTrue(repository.clear())
-        assertEquals(emptyList<File>(), leftovers())
+        assertEquals(emptyList<File>(), disk.files())
     }
 
     @Test
     fun diskErrorsAreReported() = runBlocking {
         // A folder in the file's place can neither be read nor replaced.
-        assertTrue(File(file, "blocker").mkdirs())
+        assertTrue(File(disk.file, "blocker").mkdirs())
         val repository = CampaignRepository(context)
         assertEquals(CampaignLoad.Failed, repository.load())
-        assertFalse(repository.save(journey))
+        assertNull(repository.update { journey })
         assertFalse(repository.clear())
-        assertTrue(File(file, "blocker").exists())
+        assertTrue(File(disk.file, "blocker").exists())
+    }
+
+    @Test
+    fun windowsAddToTheSameJourney() = runBlocking {
+        val (left, right) = List(2) { CampaignRepository(context) }
+        val (rabbit, pig) = CampaignRoute.farm.places
+        val drafts = listOf(rabbit, pig).associate { it.id to UnfinishedDrawing(it.promptId, listOf(stroke)) }
+        assertEquals(CampaignLoad.Loaded(CampaignProgress()), right.load())
+        left.update { it.withUnfinished(rabbit, drafts[rabbit.id]) }
+        right.update { it.withUnfinished(pig, drafts[pig.id]) }
+        assertEquals(drafts, left.load().progress?.unfinished)
+    }
+
+    @Test
+    fun failedClearingKeepsTheJourney() = runBlocking {
+        val repository = CampaignRepository(context)
+        assertEquals(journey, repository.update { journey })
+        // A folder with something in it cannot be deleted like a file.
+        assertTrue(File(context.filesDir, "${disk.file.name}.1.unreadable/blocker").mkdirs())
+        assertFalse(repository.clear())
+        assertEquals(CampaignLoad.Loaded(journey), repository.load())
     }
 }

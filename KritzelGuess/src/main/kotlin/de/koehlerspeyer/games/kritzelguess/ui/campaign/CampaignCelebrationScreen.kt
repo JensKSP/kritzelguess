@@ -12,6 +12,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -74,7 +75,7 @@ internal fun CampaignCelebrationScreen(celebration: CampaignCelebration, actions
     Surface(Modifier.fillMaxSize().testTag("journey_celebration"), color = MaterialTheme.colorScheme.background) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val stampSize = if (maxHeight < ShortHeight) SmallStampSize else StampSize
-            if (maxWidth > maxHeight) {
+            if (isSideBySide(width = maxWidth, height = maxHeight)) {
                 Row(
                     Modifier.fillMaxSize().padding(horizontal = 24.dp),
                     horizontalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterHorizontally),
@@ -176,15 +177,22 @@ private fun NextStop(stop: CampaignStop) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             StopPicture(stop.id, Modifier.size(56.dp))
-            Column(Modifier.weight(1f)) {
-                Text(
-                    stringResource(R.string.campaign_next_stop),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Text(stopName(stop.id), style = MaterialTheme.typography.titleMedium)
+            // In a narrow window or with large text the second part moves below the name.
+            FlowRow(
+                Modifier.weight(1f),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column {
+                    Text(
+                        stringResource(R.string.campaign_next_stop),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(stopName(stop.id), style = MaterialTheme.typography.titleMedium)
+                }
+                if (!stop.isPlayable) ComingLaterLabel()
             }
-            if (!stop.isPlayable) ComingLaterLabel()
         }
     }
 }

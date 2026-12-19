@@ -14,6 +14,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -22,6 +23,8 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
 import androidx.test.espresso.Espresso.pressBack
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignAttempt
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignEngine
@@ -163,6 +166,53 @@ class CampaignDrawingTest {
         }
     }
 
+    @Test
+    fun updatesNeverEndAStroke() {
+        val sizes = listOf(PHONE, PHONE_LANDSCAPE, TABLET, DpSize(width = 320.dp, height = 280.dp))
+        sizes.forEach { size ->
+            compose.runOnIdle {
+                journey.document.reset()
+                journey.state = drawingState()
+                look = StageLook(size)
+            }
+            val paper = compose.onNodeWithTag("journey_paper")
+            paper.performTouchInput { down(center) }
+            // Along the edge, where the drawing would not stay if it were opened again.
+            listOf(false, true, false).forEachIndexed { index, isPenDown ->
+                paper.performTouchInput { moveTo(Offset(x = 1f, y = centerY + index * STEP)) }
+                change { it.copy(isPenDown = isPenDown) }
+            }
+            compose.runOnIdle { assertTrue("$size ends the stroke", journey.document.hasActiveStroke) }
+            paper.performTouchInput { up() }
+            compose.runOnIdle {
+                val stroke = journey.document.snapshot().strokes.single()
+                val along = stroke.points.takeLast(3)
+                along.forEach { assertEquals("$size moves the paper", along.first().x, it.x, .01f) }
+                val scale = (along[1].y - along[0].y) / (along[2].y - along[1].y)
+                assertEquals("$size scales the paper", 1f, scale, .01f)
+            }
+        }
+    }
+
+    @Test
+    fun earlierGuessIsRemembered() {
+        // After the app was closed, the robot still knows this drawing but no longer its other guesses.
+        change { it.copy(guessedStrokes = house.size) }
+        compose.onNodeWithTag("fullscreen_guess").assertTextEquals("Rabbit")
+    }
+
+    @Test
+    fun demoTakesNoDrawing() {
+        compose.runOnIdle { journey.document.draw(house) }
+        change { it.copy(isHelpShown = true) }
+        compose.onNodeWithTag("journey_help_use").assertIsEnabled()
+        compose.runOnIdle { journey.state = journey.state.copy(isDemo = true) }
+        compose.onNodeWithTag("journey_help_use").assertIsNotEnabled()
+        change { it.copy(isHelpShown = true, guessedStrokes = house.size) }
+        compose.runOnIdle { journey.state = journey.state.copy(isDemo = true) }
+        compose.onNodeWithTag("journey_help_use").assertIsEnabled()
+    }
+
     // The bounds of all panels for each thing the robot can show. Its bubbles have to stay inside a panel.
     private fun panelsByState(): Map<String, List<Rect>> {
         val shown: Map<String, (CampaignAttempt) -> CampaignAttempt> =
@@ -198,3 +248,4 @@ class CampaignDrawingTest {
 
 // Far enough from the edge for the whole brush.
 private const val EDGE = 40f
+private const val STEP = 20f

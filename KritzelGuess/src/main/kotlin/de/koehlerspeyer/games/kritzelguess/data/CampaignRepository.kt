@@ -52,26 +52,30 @@ internal class CampaignRepository(
         return file.baseFile.renameTo(free)
     }
 
-    override suspend fun save(progress: CampaignProgress): Boolean = access {
+    override suspend fun update(change: (CampaignProgress) -> CampaignProgress): CampaignProgress? = access {
         try {
-            val bytes = CampaignCodec.encode(progress)
-            file.tryWrite { output ->
-                output.write(bytes)
-                output.fd.sync()
-            }
-            // AtomicFile only logs a failed replacement of the old file.
-            file.readBytes().contentEquals(bytes)
+            read().progress?.let { saved -> change(saved).takeIf { it == saved || write(it) } }
         } catch (_: IOException) {
-            false
+            null
         } catch (_: IllegalArgumentException) {
-            false
+            null
         }
     }
 
+    private fun write(progress: CampaignProgress): Boolean {
+        val bytes = CampaignCodec.encode(progress)
+        file.tryWrite { output ->
+            output.write(bytes)
+            output.fd.sync()
+        }
+        // AtomicFile only logs a failed replacement of the old file.
+        return file.readBytes().contentEquals(bytes)
+    }
+
+    // The journey itself goes last. If anything else cannot be deleted, it is still there.
     override suspend fun clear(): Boolean = access {
-        file.delete()
-        val leftovers = directory.listFiles { _, name -> name.startsWith(FILE_NAME) }.orEmpty()
-        leftovers.all { it.delete() }
+        val files = directory.listFiles { _, name -> name.startsWith(FILE_NAME) }
+        files != null && files.sortedBy { it == file.baseFile }.all { it.delete() }
     }
 
     private companion object {

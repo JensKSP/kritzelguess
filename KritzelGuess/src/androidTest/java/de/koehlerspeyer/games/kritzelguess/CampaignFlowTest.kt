@@ -17,7 +17,6 @@ import androidx.compose.ui.test.performClick
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.espresso.Espresso.pressBack
-import androidx.test.platform.app.InstrumentationRegistry
 import de.koehlerspeyer.games.kritzelguess.data.CampaignRepository
 import de.koehlerspeyer.games.kritzelguess.data.DrawingCollectionRepository
 import de.koehlerspeyer.games.kritzelguess.drawing.DrawingSnapshot
@@ -43,7 +42,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-import org.junit.rules.ExternalResource
 import org.junit.rules.RuleChain
 
 /** The picture journey as a player sees it, with real touch input, the bundled model and the real saved file. */
@@ -269,17 +267,5 @@ class CampaignFlowTest {
                 revision = 0,
                 editEpoch = 0,
             )
-    }
-}
-
-/** Starts and ends a test without a saved journey. */
-internal class EmptyJourney : ExternalResource() {
-    override fun before() = clear()
-
-    override fun after() = clear()
-
-    private fun clear() {
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
-        runBlocking { CampaignRepository(context).clear() }
     }
 }

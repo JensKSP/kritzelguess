@@ -7,7 +7,6 @@ package de.koehlerspeyer.games.kritzelguess.ui.campaign
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -15,8 +14,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Refresh
@@ -34,7 +31,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -44,7 +40,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import de.koehlerspeyer.games.kritzelguess.R
@@ -273,46 +268,6 @@ internal fun EngineNotice(engine: CampaignEngine, onRetry: () -> Unit, modifier:
                 ),
                 Modifier.fillMaxWidth(),
             )
-        }
-    }
-}
-
-private val SmallestPicture = 180.dp
-
-/**
- * A picture in the height that [above] and [below] leave free. Large text can leave too little. Then the picture keeps
- * a useful size and the whole column scrolls.
- */
-@Composable
-internal fun PictureColumn(
-    above: @Composable () -> Unit,
-    below: @Composable () -> Unit,
-    modifier: Modifier = Modifier,
-    picture: @Composable () -> Unit,
-) {
-    BoxWithConstraints(modifier) {
-        val viewport = constraints.maxHeight
-        Layout(
-            contents = listOf(above, picture, below),
-            modifier = Modifier.verticalScroll(rememberScrollState()),
-        ) { (tops, pictures, bottoms), constraints ->
-            val gap = JourneyGap.roundToPx()
-            val top = tops.map { it.measure(constraints.copy(minHeight = 0)) }
-            val bottom = bottoms.map { it.measure(constraints.copy(minHeight = 0)) }
-            val taken = (top + bottom).sumOf { it.height + gap }
-            val size =
-                Constraints.fixed(
-                    width = constraints.maxWidth,
-                    height = maxOf(a = viewport - taken, b = SmallestPicture.roundToPx()),
-                )
-            val all = top + pictures.single().measure(size) + bottom
-            layout(width = constraints.maxWidth, height = taken + size.maxHeight) {
-                var y = 0
-                all.forEach { part ->
-                    part.placeRelative(x = 0, y = y)
-                    y += part.height + gap
-                }
-            }
         }
     }
 }

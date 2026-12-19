@@ -14,13 +14,14 @@ import de.koehlerspeyer.games.kritzelguess.game.campaign.openStages
 
 /**
  * What a stop's picture shows. A [preview] takes its place as if it had been accepted, and [highlightedPlaceId] stands
- * out.
+ * out. Those in [closedPlaceIds] show but cannot be opened now.
  */
 internal data class CampaignPicture(
     val stop: CampaignStop,
     val progress: CampaignProgress,
     val preview: CampaignPreview? = null,
     val highlightedPlaceId: String? = null,
+    val closedPlaceIds: Set<String> = emptySet(),
 )
 
 /** What shows at a place: the player's [strokes], or the shape of the missing object while they are null. */
@@ -28,6 +29,7 @@ internal data class CampaignSceneContent(
     val place: CampaignPlace,
     val strokes: List<Stroke>?,
     val isHighlighted: Boolean,
+    val isEnabled: Boolean = true,
 )
 
 /**
@@ -45,6 +47,7 @@ internal fun CampaignPicture.visiblePlaces(): List<CampaignSceneContent> {
                 place = place,
                 strokes = drawing?.strokes,
                 isHighlighted = place.id == highlightedPlaceId,
+                isEnabled = place.id !in closedPlaceIds,
             )
         }
 }

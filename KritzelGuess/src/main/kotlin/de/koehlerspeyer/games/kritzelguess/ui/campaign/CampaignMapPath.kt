@@ -131,7 +131,7 @@ internal class PathShape(val count: Int, val isWide: Boolean) {
 internal fun JourneyPath(progress: CampaignProgress, viewport: Pair<Dp, Dp>, onStop: (String) -> Unit) {
     val stops = CampaignRoute.stops
     val (width, height) = viewport
-    val shape = PathShape(count = stops.size, isWide = width > height)
+    val shape = PathShape(count = stops.size, isWide = isSideBySide(width, height))
     val current = stops.lastOrNull { it.isPlayable && progress.isOpen(it) }
     val start = remember { BringIntoViewRequester() }
     LaunchedEffect(start) { start.bringIntoView() }
@@ -162,7 +162,7 @@ internal fun JourneyPath(progress: CampaignProgress, viewport: Pair<Dp, Dp>, onS
             Modifier.verticalScroll(rememberScrollState())
                 .fillMaxWidth()
                 .heightIn(min = height)
-                .drawBehind { drawRoad(centers, open, road) }
+                .drawBehind { drawRoad(centers = centers, open = open, colors = road, isWide = shape.isWide) }
                 .semantics {
                     isTraversalGroup = true
                     collectionInfo = CollectionInfo(rowCount = stops.size, columnCount = 1)
@@ -209,9 +209,8 @@ private fun pictureSize(shape: PathShape, width: Dp, height: Dp): Dp {
 private data class RoadColors(val edge: Color, val locked: Color)
 
 // A sandy road through the pictures. The part behind the last open stop stays pale.
-private fun DrawScope.drawRoad(centers: List<Offset>, open: Int, colors: RoadColors) {
+private fun DrawScope.drawRoad(centers: List<Offset>, open: Int, colors: RoadColors, isWide: Boolean) {
     val width = RoadWidth.toPx()
-    val isWide = size.width > size.height
     centers.zipWithNext().forEachIndexed { index, (from, to) ->
         val bend =
             Path().apply {
