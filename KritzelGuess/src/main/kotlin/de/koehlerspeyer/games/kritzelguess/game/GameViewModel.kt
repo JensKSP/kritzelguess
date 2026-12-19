@@ -409,12 +409,13 @@ internal class GameViewModel(
         holds = holds.copy(isMenuOpen = false)
         sessionStore?.clear()
         networkRound.reset()
-        engine.stop()
         pendingStart = null
         isPendingAdvance = false
         paper.reset()
         mutableState.value = reducer.endGame(state.value).copy(isPaused = !holds.isActivityResumed)
         syncDocument()
+        // Last, because whoever watches the engine may call for it again at once.
+        engine.stop()
     }
 
     fun restorePlayDefaults(defaults: PlayDefaults) = settings.restore(defaults)
@@ -473,6 +474,6 @@ internal class GameViewModel(
         // Cancel explicitly as well as relying on viewModelScope's lifecycle hook so
         // no scheduled clock tick can outlive this ViewModel.
         tickerJob.cancel()
-        engine.stop()
+        engine.close()
     }
 }
