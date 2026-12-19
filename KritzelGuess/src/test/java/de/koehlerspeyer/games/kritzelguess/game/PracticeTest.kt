@@ -61,6 +61,24 @@ class PracticeTest {
         )
 
     @Test
+    fun unchangedScribbleNeverWins() {
+        val scribble = reducer.drawingChanged(reducer.practice(profile, "cat", 0), 100)
+        val ranking = List(949) { Prediction("other $it", if (it < 3) .1f else .0005f) } + Prediction("cat", .0004f)
+        var state =
+            reducer.analysis(
+                state = scribble,
+                token = scribble.token,
+                predictions = ranking,
+                writingDetected = false,
+                now = 200,
+            )
+        // Practice has no deadline. An hour used to be enough to reach every answer in the catalog.
+        for (now in 1_000L..3_600_000L step 1_000) state = reducer.tick(state, now)
+        assertTrue(state.isDrawingEnabled)
+        assertEquals(listOf("other 0", "other 1", "other 2"), state.guessHistory.map { it.label })
+    }
+
+    @Test
     fun repeatRejectsOldGuesses() {
         val active = reducer.practice(profile, "cat", 0)
         val drawing = reducer.drawingChanged(active, 100)

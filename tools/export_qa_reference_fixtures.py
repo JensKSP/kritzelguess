@@ -81,7 +81,7 @@ def build():
             entries[key] = item
     counts = {kind: sum(item["kind"] == kind for item in entries.values()) for kind in ("original_vectors", "source_raster")}
     assert len(entries) == 950 and set(entries) == set(ids)
-    assert counts == {"original_vectors": 764, "source_raster": 186}, counts
+    assert counts == {"original_vectors": 763, "source_raster": 187}, counts
     sources = {path: digest((ROOT / path).read_bytes()) for path in (BASE, EDITABLE, *REVISIONS, CORAL, FAMILY)}
     result = dict(schema=1, counts=counts, sourceArchives=sources, entries=entries,
                   rasterReconstruction="Zhang-Suen thinning, nonredundant pixel graph and subpixel source-intensity ridges")

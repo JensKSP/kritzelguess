@@ -133,6 +133,7 @@ internal class GameReducer(private val config: GameConfig = GameConfig()) {
         if (!accepts(state, token)) return state
         val current = updateBudget(state, now)
         val updated = current.copy(lastAcceptedRevision = token.drawingRevision)
+        val matches = predictions.filter { it.confidence >= config.minimumGuessConfidence }
         return when {
             current.phase != GamePhase.Drawing -> current
             // Anti-writing detection is independent of the object-guess budget and wins immediately.
@@ -140,7 +141,7 @@ internal class GameReducer(private val config: GameConfig = GameConfig()) {
             // Internal analysis cannot publish or win until a try is due.
             else ->
                 attempt(
-                    updated.copy(pendingGuesses = predictions, pendingToken = token),
+                    updated.copy(pendingGuesses = matches, pendingToken = token),
                     now,
                     sampledWhenDue = token.sampledAtElapsedMs >= updated.nextGuessAtMs,
                 )

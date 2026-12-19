@@ -5,7 +5,6 @@
  */
 package de.koehlerspeyer.games.kritzelguess
 
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
@@ -19,7 +18,6 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.swipe
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.koehlerspeyer.games.kritzelguess.data.DoodleNames
@@ -38,9 +36,24 @@ class FullScreenHistoryTest {
     private val compose = createAndroidComposeRule<MainActivity>()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(DefaultPlaySettingsRule()).around(compose)
 
+    private fun showGameWithUnlikePrompts(): GameViewModel {
+        val activity = compose.activity
+        val game = compose.runOnIdle {
+            val stock = ViewModelProvider(activity)[GameViewModel::class.java]
+            stock.home()
+            // The game starts on Easy, which needs the cat. No part of the traced apple resembles the two Difficult
+            // prompts, so recognition cannot end the round.
+            val config = stock.config.copy(targetAllowlist = setOf("cat", "great_wall_of_china", "typewriter"))
+            val factory = AppContainer(activity.applicationContext, config).viewModelFactory
+            ViewModelProvider(activity, factory)["history", GameViewModel::class.java]
+        }
+        activity.useTestAgeChecker(game)
+        return game
+    }
+
     @Test
     fun fullScreenHistory() {
-        val vm = ViewModelProvider(compose.activity)[GameViewModel::class.java]
+        val vm = showGameWithUnlikePrompts()
         compose.waitUntil(10_000) { !vm.state.value.isLoading }
         compose.onNodeWithTag("play").performScrollTo().performClick()
         compose.onNodeWithTag("mode_difficult").performScrollTo().performClick()
@@ -58,7 +71,8 @@ class FullScreenHistoryTest {
             .onNodeWithTag("fullscreen_guess")
             .assertIsDisplayed()
             .assertTextEquals(compose.activity.getString(R.string.no_guess_yet))
-        compose.onNodeWithTag("drawing_canvas").performTouchInput { click(Offset(x = width * .2f, y = height * .7f)) }
+        compose.awaitDrawingPrompt()
+        assertTrue(LocalReferenceTrace.draw(vm, "apple") {} > 0)
         compose.waitUntil(10_000) { vm.state.value.guessHistory.isNotEmpty() }
         val first = vm.state.value.guessHistory.first()
         assertTrue(first.elapsedMilliseconds >= 5000)
@@ -72,13 +86,11 @@ class FullScreenHistoryTest {
             .onNodeWithText(compose.activity.getString(R.string.time_value, first.elapsedMilliseconds / 1000.0))
             .assertIsDisplayed()
         compose.onNodeWithText(compose.activity.getString(R.string.close_history)).performClick()
-        compose.onNodeWithTag("drawing_canvas").performTouchInput {
-            swipe(
-                start = Offset(x = width * .1f, y = height * .7f),
-                end = Offset(x = width * .8f, y = height * .7f),
-                durationMillis = 300,
-            )
-        }
+        val strokes = vm.document.snapshot().strokes.size
+        compose.waitForIdle()
+        val area = DrawingTraceArea.read(vm)
+        compose.onNodeWithTag("drawing_canvas").performTouchInput { click(area.safe.center - area.canvas.topLeft) }
+        compose.runOnIdle { assertEquals(strokes + 1, vm.document.snapshot().strokes.size) }
         compose.waitUntil(10_000) { vm.state.value.guessHistory.size >= 2 }
         compose.onNodeWithText(compose.activity.getString(R.string.skip)).performClick()
         compose.onNodeWithTag("result_history").performClick()

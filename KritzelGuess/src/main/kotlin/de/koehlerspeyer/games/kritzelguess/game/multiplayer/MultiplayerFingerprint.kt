@@ -12,7 +12,7 @@ import java.security.MessageDigest
 internal fun multiplayerFingerprint(context: Context): String {
     val digest = MessageDigest.getInstance("SHA-256")
     digest.update(
-        "KritzelGuess multiplayer wire=${MultiplayerGameCodec.VERSION};scheduled-visible-guess=1;strict-deadline=1;score=1;pause-and-host-migration=1"
+        "KritzelGuess multiplayer wire=${MultiplayerGameCodec.VERSION};scheduled-visible-guess=2;strict-deadline=1;score=1;pause-and-host-migration=1"
             .toByteArray(),
     )
     listOf("manifest.json", "vision.onnx", "text-vectors.bin", "ids.txt", "easy.txt", "medium.txt", "hard.txt")
