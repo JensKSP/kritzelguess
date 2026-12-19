@@ -143,14 +143,17 @@ internal fun JourneyPath(progress: CampaignProgress, viewport: Pair<Dp, Dp>, onS
         content = {
             stops.forEachIndexed { index, stop ->
                 JourneyStop(
-                    look = StopLook(stop, progress, isCurrent = stop == current, pictureSize = pictureSize),
+                    look =
+                        StopLook(
+                            stop = stop,
+                            isOpen = progress.isOpen(stop),
+                            isCurrent = stop == current,
+                            stampDetails = progress.stampDetails(stop),
+                            pictureSize = pictureSize,
+                        ),
                     onClick = { onStop(stop.id) },
                     modifier =
-                        Modifier.semantics {
-                                traversalIndex = index.toFloat()
-                                collectionItemInfo =
-                                    CollectionItemInfo(rowIndex = index, rowSpan = 1, columnIndex = 0, columnSpan = 1)
-                            }
+                        Modifier.listItem(index)
                             .then(if (stop == current) Modifier.bringIntoViewRequester(start) else Modifier),
                 )
             }
@@ -182,6 +185,11 @@ internal fun JourneyPath(progress: CampaignProgress, viewport: Pair<Dp, Dp>, onS
             placeables.forEachIndexed { index, placeable -> placeable.place(corners[index]) }
         }
     }
+}
+
+private fun Modifier.listItem(index: Int) = semantics {
+    traversalIndex = index.toFloat()
+    collectionItemInfo = CollectionItemInfo(rowIndex = index, rowSpan = 1, columnIndex = 0, columnSpan = 1)
 }
 
 // As large as the stops can get without scrolling at the default text size.
@@ -224,16 +232,15 @@ private fun DrawScope.drawRoad(centers: List<Offset>, open: Int, colors: RoadCol
     }
 }
 
-private class StopLook(
+private data class StopLook(
     val stop: CampaignStop,
-    private val progress: CampaignProgress,
+    val isOpen: Boolean,
     /** The furthest stop the player can visit. The robot waits there. */
     val isCurrent: Boolean,
+    val stampDetails: Int,
     val pictureSize: Dp,
 ) {
-    val isOpen = progress.isOpen(stop)
     val isVisitable = isOpen && stop.isPlayable
-    val stampDetails = progress.stampDetails(stop)
 }
 
 @Composable

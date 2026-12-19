@@ -73,7 +73,9 @@ private fun stillHeard(keys: List<String>, screen: CampaignScreen): List<String>
     when (screen) {
         is CampaignScreen.Map -> emptyList()
         is CampaignScreen.Drawing -> keys
-        else -> keys.filter { it.startsWith(REQUEST_KEY) }
+        is CampaignScreen.Passport,
+        is CampaignScreen.Scene,
+        is CampaignScreen.Preview -> keys.filter { it.startsWith(REQUEST_KEY) }
     }
 
 @Composable
@@ -123,7 +125,11 @@ private fun requestLine(state: CampaignUiState, stopId: String): SpokenLine? {
     }
     return CampaignRoute.stop(stopId)?.let { stop ->
         val stage = state.progress.currentStage(stop)
-        SpokenLine(key = "$REQUEST_KEY$stopId:$stage", text = stopRequest(stage), kind = SpokenKind.Request)
+        SpokenLine(
+            key = "$REQUEST_KEY$stopId:${stage?.name.orEmpty()}",
+            text = stopRequest(stage),
+            kind = SpokenKind.Request,
+        )
     }
 }
 
@@ -147,7 +153,7 @@ private fun attemptLine(attempt: CampaignAttempt): SpokenLine {
 }
 
 /** What the robot says when it helps, in words that fit how far the drawing has come. */
-internal class HelpTexts(val isStuck: Boolean, val isGuessed: Boolean) {
+internal data class HelpTexts(val isStuck: Boolean, val isGuessed: Boolean) {
     /** The robot never claims to know a drawing that it has not guessed. */
     val lastChoice = if (isGuessed) R.string.campaign_farm_see else R.string.campaign_help_use
 }

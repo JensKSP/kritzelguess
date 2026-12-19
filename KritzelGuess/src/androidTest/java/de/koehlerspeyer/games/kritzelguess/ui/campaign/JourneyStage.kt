@@ -51,7 +51,9 @@ internal fun JourneyStage(
             DeviceConfigurationOverride.Locales(LocaleList(look.locale)),
     ) {
         CompositionLocalProvider(LocalPromptVoice provides PromptVoice(speaker)) {
-            KritzelGuessTheme { CampaignRoute(journey.state, journey.document, journey, onHome) }
+            KritzelGuessTheme {
+                CampaignRoute(state = journey.state, document = journey.document, actions = journey, onHome = onHome)
+            }
         }
     }
 }

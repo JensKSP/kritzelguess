@@ -101,8 +101,8 @@ class CampaignFitTest {
 
     private fun isReached(tag: String): Boolean {
         val scrolling = hasTestTag(tag) and hasAnyAncestor(SemanticsMatcher.keyIsDefined(SemanticsActions.ScrollBy))
-        val canScroll = compose.onAllNodes(scrolling).fetchSemanticsNodes().isNotEmpty()
-        if (canScroll) compose.onNodeWithTag(tag).performScrollTo()
+        val isInScroll = compose.onAllNodes(scrolling).fetchSemanticsNodes().isNotEmpty()
+        if (isInScroll) compose.onNodeWithTag(tag).performScrollTo()
         return isDisplayed(tag)
     }
 
@@ -114,7 +114,7 @@ class CampaignFitTest {
     private fun smallTargets(): List<String> =
         compose.onAllNodes(hasClickAction()).fetchSemanticsNodes().mapNotNull { node ->
             val (width, height) = with(node.layoutInfo.density) { node.size.toSize().toDpSize() }
-            "${node.name} is only $width x $height".takeIf { minOf(width, height) < SMALLEST_TARGET }
+            "${node.name} is only $width x $height".takeIf { minOf(a = width, b = height) < SMALLEST_TARGET }
         }
 }
 

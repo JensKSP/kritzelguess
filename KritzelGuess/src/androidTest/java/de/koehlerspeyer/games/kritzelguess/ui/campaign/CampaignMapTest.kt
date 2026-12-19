@@ -39,7 +39,10 @@ class CampaignMapTest {
     private var look by mutableStateOf(StageLook())
     private var homes = 0
 
-    @Before fun show() = compose.setContent { JourneyStage(journey, look) { homes++ } }
+    @Before
+    fun show() {
+        compose.setContent { JourneyStage(journey, look) { homes++ } }
+    }
 
     @Test
     fun firstVisitLeadsToTheFarm() {

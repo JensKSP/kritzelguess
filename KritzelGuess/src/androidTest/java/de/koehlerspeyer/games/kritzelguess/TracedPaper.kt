@@ -15,7 +15,7 @@ internal data class PaperPanels(val header: String, val tools: String, val side:
 }
 
 /** A paper that takes a reference trace, in the regular game or in the picture journey. */
-internal class TracedPaper(
+internal data class TracedPaper(
     val document: DrawingDocument,
     val brushWidth: Float,
     val panels: PaperPanels,
@@ -41,5 +41,5 @@ internal fun CampaignViewModel.tracedPaper(brushWidth: Float) =
         panels =
             PaperPanels(header = "journey_header_panel", tools = "journey_tools_panel", side = "journey_side_panel"),
         openDrawing = { state.value.attempt?.run { (place.id to round.roundId).takeIf { isPaperOpen } } },
-        phase = { state.value.attempt?.round?.phase?.name ?: "Closed" },
+        phase = { state.value.attempt?.run { round.phase.name } ?: "Closed" },
     )

@@ -28,7 +28,14 @@ internal object LocalReferenceTrace {
         onFrame: ((TraceProgress) -> Unit)? = null,
         timedDrawing: DrawingSnapshot? = null,
         onProgress: (Int) -> Unit,
-    ): Int = draw(game.tracedPaper(), target, onFrame, timedDrawing, onProgress)
+    ): Int =
+        draw(
+            paper = game.tracedPaper(),
+            target = target,
+            onFrame = onFrame,
+            timedDrawing = timedDrawing,
+            onProgress = onProgress,
+        )
 
     fun draw(
         paper: TracedPaper,

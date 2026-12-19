@@ -91,7 +91,7 @@ class HomeTogetherRowTest {
                 val journey = compose.onNodeWithTag("journey_open").getBoundsInRoot()
                 val together = compose.onNodeWithTag("play_together").getBoundsInRoot()
                 assertEquals("[$tag] Both buttons are as high", journey.height.value, together.height.value, 1f)
-                assertTrue("[$tag] Touch target", minOf(journey.height, journey.width) >= 47.5.dp)
+                assertTrue("[$tag] Touch target", minOf(a = journey.height, b = journey.width) >= 47.5.dp)
                 compose.textLayouts().filter { it.isCut() }.map { "[$tag] ${it.layoutInput.text} is cut off" } +
                     compose.brokenWords(Locale.forLanguageTag(tag)).map { "[$tag] $it breaks a word" }
             }

@@ -5,6 +5,7 @@
  */
 package de.koehlerspeyer.games.kritzelguess
 
+import android.util.Log
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
@@ -80,7 +81,7 @@ class CampaignFlowTest {
         }
         val before = journey.state.value.progress
         val outcomes = before.placed.mapValues { it.value.outcome }
-        println("Farm outcomes: $outcomes")
+        Log.i("KritzelGuess", "Farm outcomes: $outcomes")
         assertEquals(CampaignRoute.farm.places.map { it.id }.toSet(), before.placed.keys)
         assertTrue("The robot never guessed a drawing: $outcomes", PlacementOutcome.Guessed in outcomes.values)
         assertTrue("village" in before.openedStops)
@@ -114,7 +115,7 @@ class CampaignFlowTest {
         awaitTag("journey_preview")
         tap("journey_place_it")
         awaitState { place.id in it.progress.placed }
-        val placed = journey.state.value.progress.placed.getValue(place.id)
+        val placed = savedJourney().placed.getValue(place.id)
         assertEquals(PlacementOutcome.Chosen, placed.outcome)
         assertEquals(strokes, placed.strokes.size)
     }
@@ -150,7 +151,7 @@ class CampaignFlowTest {
         acceptDrawing()
         tap("journey_place_it")
         awaitState { place.id in it.progress.placed && it.screen is CampaignScreen.Scene }
-        val first = journey.state.value.progress.placed.getValue(place.id)
+        val first = savedJourney().placed.getValue(place.id)
         tap("journey_prompt_${place.id}")
         tap("journey_draw_again")
         awaitTag("drawing_canvas")
@@ -221,10 +222,7 @@ class CampaignFlowTest {
 
     private fun shape(drawing: DrawingSnapshot) = drawing.strokes.map { it.points.size }
 
-    private fun savedJourney() = runBlocking {
-        CampaignRepository(compose.activity).load()
-    }
-        .let { checkNotNull(it.progress) }
+    private fun savedJourney() = checkNotNull(runBlocking { CampaignRepository(compose.activity).load() }.progress)
 
     private fun bounds(tag: String): Rect = compose.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot
 

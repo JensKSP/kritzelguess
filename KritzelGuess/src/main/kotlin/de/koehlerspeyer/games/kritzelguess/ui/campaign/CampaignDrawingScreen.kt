@@ -76,7 +76,7 @@ private val WordMinSize = 18.sp
 private const val TOOLS_MAX_SHARE = .45f
 
 /** What the panels around the paper need. */
-internal class PaperModel(
+internal data class PaperModel(
     val state: CampaignUiState,
     val attempt: CampaignAttempt,
     val document: DrawingDocument,

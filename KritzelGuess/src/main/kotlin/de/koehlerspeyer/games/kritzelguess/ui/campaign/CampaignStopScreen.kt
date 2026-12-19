@@ -112,13 +112,13 @@ internal fun CampaignStopScreen(
                     Modifier.width(SidePanelWidth).fillMaxHeight().verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(JourneyGap),
                 ) {
-                    StopRequest(stop, state, actions, onBack)
+                    StopRequest(stop = stop, state = state, actions = actions, onBack = onBack)
                     if (isShort) PromptRow(prompts) else PromptGrid(prompts)
                 }
             }
         } else {
             PictureColumn(
-                above = { StopRequest(stop, state, actions, onBack) },
+                above = { StopRequest(stop = stop, state = state, actions = actions, onBack = onBack) },
                 below = { PromptRow(prompts) },
                 modifier = Modifier.fillMaxSize().padding(JourneyGap),
             ) {
@@ -126,13 +126,14 @@ internal fun CampaignStopScreen(
             }
         }
     }
-    val viewed = viewedPlaceId?.let { id -> state.progress.placed[id]?.let { id to it } } ?: return
+    val viewedId = viewedPlaceId ?: return
+    val viewed = state.progress.placed[viewedId] ?: return
     PlacedDrawingDialog(
-        drawing = viewed.second,
-        isRedrawn = viewed.first in state.progress.unfinished,
+        drawing = viewed,
+        isRedrawn = viewedId in state.progress.unfinished,
         onDraw = {
                 viewedPlaceId = null
-                actions.draw(viewed.first)
+                actions.draw(viewedId)
             }
                 .takeIf { isReady },
         onClose = { viewedPlaceId = null },
