@@ -117,6 +117,19 @@ class CampaignStopTest {
         compose.onNodeWithTag("journey_engine_notice").assertDoesNotExist()
     }
 
+    @Test
+    fun begunDrawingNeedsNoRobot() {
+        val begun = listOf(farm.places[0], farm.places[1])
+        val unfinished = begun.associate { it.id to UnfinishedDrawing(it.promptId, placedDrawing(it).strokes) }
+        val progress = farmProgress(finished = 1).copy(unfinished = unfinished)
+        compose.runOnIdle { journey.state = sceneState(progress, CampaignEngine.Unavailable) }
+        compose.onNodeWithTag("journey_prompt_${begun[1].id}").assertIsEnabled().performClick()
+        // The better rabbit is only half done. It goes on from the rabbit in the picture.
+        compose.onNodeWithTag("journey_prompt_${begun[0].id}").performClick()
+        compose.onNodeWithTag("journey_draw_again").assertIsEnabled().performClick()
+        assertEquals(listOf("draw ${begun[1].id}", "draw ${begun[0].id}"), journey.calls)
+    }
+
     private fun hasAnyText(id: Int) = hasAnyDescendant(hasText(text(id)))
 
     private fun text(id: Int) = compose.activity.getString(id)

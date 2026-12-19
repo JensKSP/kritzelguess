@@ -59,6 +59,8 @@ class CampaignFitTest {
             StageLook(PHONE, fontScale = 2f),
             StageLook(PHONE_LANDSCAPE, fontScale = 2f),
             StageLook(DpSize(width = 320.dp, height = 520.dp), fontScale = 1.3f),
+            // Half of a split screen.
+            StageLook(DpSize(width = 360.dp, height = 440.dp)),
         ) {
             problemsWithScrolling()
         }

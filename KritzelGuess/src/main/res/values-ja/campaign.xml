@@ -55,6 +55,7 @@ SPDX-License-Identifier: MIT -->
     <string name="campaign_draw_again">もう一度描く</string>
     <string name="campaign_saving">保存中…</string>
     <string name="campaign_save_failed">保存できなかったよ。端末に空きはあるかな？</string>
+    <string name="campaign_load_failed">今は旅を開けないよ。もう少しやってみるね。</string>
     <!-- After the last drawing of a stage -->
     <string name="campaign_stamp_earned">スタンプをもらったよ！</string>
     <string name="campaign_stamp_grown">スタンプがもっとすてきになったよ！</string>

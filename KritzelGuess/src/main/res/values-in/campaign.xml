@@ -55,6 +55,7 @@ SPDX-License-Identifier: MIT -->
     <string name="campaign_draw_again">Gambar lagi</string>
     <string name="campaign_saving">Menyimpan…</string>
     <string name="campaign_save_failed">Gagal menyimpan. Apa masih ada ruang di perangkat ini?</string>
+    <string name="campaign_load_failed">Aku belum bisa membuka petualanganmu sekarang. Aku akan terus mencoba.</string>
     <!-- After the last drawing of a stage -->
     <string name="campaign_stamp_earned">Kamu dapat stempel!</string>
     <string name="campaign_stamp_grown">Stempelmu makin bagus!</string>

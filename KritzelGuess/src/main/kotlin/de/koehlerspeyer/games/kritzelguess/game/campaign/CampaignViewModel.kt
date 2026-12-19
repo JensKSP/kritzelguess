@@ -79,8 +79,11 @@ internal class CampaignViewModel(
         }
         loading = viewModelScope.launch {
             // A journey that cannot be read now may still be intact, so it is never replaced by an empty one.
-            while (!journal.load()) delay(LOAD_RETRY_MS)
-            mutableState.update { it.copy(isLoaded = true, progress = journal.progress) }
+            while (!journal.load()) {
+                mutableState.update { it.copy(isUnreadable = true) }
+                delay(LOAD_RETRY_MS)
+            }
+            mutableState.update { it.copy(isLoaded = true, isUnreadable = false, progress = journal.progress) }
             restore(restored)
         }
     }

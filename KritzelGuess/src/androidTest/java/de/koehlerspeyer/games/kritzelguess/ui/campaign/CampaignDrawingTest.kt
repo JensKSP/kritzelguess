@@ -14,8 +14,10 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
@@ -124,6 +126,43 @@ class CampaignDrawingTest {
         assertEquals(listOf("retryEngine"), journey.calls)
     }
 
+    @Test
+    fun wakingRobotExplainsTheWait() {
+        compose.runOnIdle { journey.state = journey.state.copy(engine = CampaignEngine.Loading) }
+        compose.onNodeWithTag("journey_engine_notice").assertIsDisplayed()
+        compose.onNodeWithTag("journey_engine_retry").assertDoesNotExist()
+        // A guessed drawing does not wait for anybody.
+        change { it.copy(guessedStrokes = 0) }
+        compose.onNodeWithTag("journey_engine_notice").assertDoesNotExist()
+    }
+
+    @Test
+    fun drawingComesBackToItsPlace() {
+        listOf(PHONE_LANDSCAPE, PHONE, TABLET).forEach { size ->
+            compose.runOnIdle {
+                journey.document.reset()
+                journey.state = drawingState()
+                look = StageLook(size)
+            }
+            val paper = compose.onNodeWithTag("journey_paper")
+            // All the way across the free paper, from edge to panel.
+            val side = compose.onAllNodesWithTag("journey_side_panel").fetchSemanticsNodes().firstOrNull()
+            val sheet = paper.fetchSemanticsNode().boundsInRoot
+            val end = minOf(a = sheet.right, b = if (side == null) sheet.right else side.boundsInRoot.left) - sheet.left
+            paper.performTouchInput {
+                swipe(start = Offset(x = EDGE, y = centerY), end = Offset(x = end - EDGE, y = centerY))
+            }
+            compose.runOnIdle { journey.state = previewState() }
+            compose.runOnIdle { journey.state = drawingState() }
+            compose.onNodeWithTag("journey_paper").performTouchInput { click(Offset(x = EDGE, y = centerY)) }
+            compose.runOnIdle {
+                val (line, dot) = journey.document.snapshot().strokes
+                assertEquals("$size", line.points.first().x, dot.points.first().x, 1f)
+                assertEquals("$size", line.points.first().y, dot.points.first().y, 1f)
+            }
+        }
+    }
+
     // The bounds of all panels for each thing the robot can show. Its bubbles have to stay inside a panel.
     private fun panelsByState(): Map<String, List<Rect>> {
         val shown: Map<String, (CampaignAttempt) -> CampaignAttempt> =
@@ -156,3 +195,6 @@ class CampaignDrawingTest {
         journey.state = drawingState(change = update)
     }
 }
+
+// Far enough from the edge for the whole brush.
+private const val EDGE = 40f

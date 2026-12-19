@@ -157,11 +157,26 @@ class CampaignReturnTest {
         }
 
     @Test
+    fun guessedDraftNeedsNoRobot() =
+        journeyTest(FakeStore(visited)) {
+            recognizer.status.value = EngineStatus.Failed(IllegalStateException("lost"))
+            openFarm()
+            journey.draw(CAT.id)
+            assertEquals(FARM_SCENE, state.screen)
+            journey.draw(PIG.id)
+            assertTrue(attempt.isPaperOpen)
+            journey.seeInScene()
+            journey.placeDrawing()
+            assertEquals(PlacementOutcome.Guessed, checkNotNull(store.saved).placed.getValue(PIG.id).outcome)
+        }
+
+    @Test
     fun unreadableDiskIsUntouched() =
         journeyTest(FakeStore(visited)) {
             store.isReadable = false
             openFarm()
             assertFalse(state.isLoaded)
+            assertTrue(state.isUnreadable)
             assertEquals(CampaignScreen.Map, state.screen)
             journey.draw(RABBIT.id)
             journey.openPassport()
@@ -174,6 +189,7 @@ class CampaignReturnTest {
             store.isReadable = true
             pass(2_000)
             assertTrue(state.isLoaded)
+            assertFalse(state.isUnreadable)
             assertEquals(visited, state.progress)
         }
 

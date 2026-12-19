@@ -74,6 +74,8 @@ internal data class CampaignCelebration(
 internal data class CampaignUiState(
     /** False until the saved journey has been read. */
     val isLoaded: Boolean = false,
+    /** Reading it failed and is tried again. The journey may still be intact, so nothing replaces it. */
+    val isUnreadable: Boolean = false,
     val progress: CampaignProgress = CampaignProgress(),
     val screen: CampaignScreen = CampaignScreen.Map,
     val attempt: CampaignAttempt? = null,
@@ -82,6 +84,9 @@ internal data class CampaignUiState(
     val engine: CampaignEngine = CampaignEngine.Loading,
     val save: CampaignSave = CampaignSave.Idle,
 )
+
+/** Without the robot no new drawing starts, but one that was begun stays within reach. */
+internal fun CampaignUiState.canDraw(placeId: String) = engine == CampaignEngine.Ready || placeId in progress.unfinished
 
 /** Where the player can go. */
 internal interface CampaignNavigation {

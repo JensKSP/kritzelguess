@@ -55,6 +55,7 @@ SPDX-License-Identifier: MIT -->
     <string name="campaign_draw_again">Draw again</string>
     <string name="campaign_saving">Saving…</string>
     <string name="campaign_save_failed">That didn’t save. Is there still room on this device?</string>
+    <string name="campaign_load_failed">I can’t open your journey right now. I’ll keep trying.</string>
     <!-- After the last drawing of a stage -->
     <string name="campaign_stamp_earned">You’ve earned a stamp!</string>
     <string name="campaign_stamp_grown">Your stamp looks even better now!</string>

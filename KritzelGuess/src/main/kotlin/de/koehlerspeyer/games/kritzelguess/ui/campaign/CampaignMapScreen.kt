@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignActions
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignProgress
+import de.koehlerspeyer.games.kritzelguess.game.campaign.lastOpenStop
 import de.koehlerspeyer.games.kritzelguess.ui.DialogAction
 import de.koehlerspeyer.games.kritzelguess.ui.DialogButtons
 import de.koehlerspeyer.games.kritzelguess.ui.DialogIcon
@@ -57,26 +58,29 @@ private val FooterMaxWidth = 480.dp
 private val HeaderWayWidth = 280.dp
 private val ShortHeight = 480.dp
 
+// The header has to hold the title and three buttons beside the way on.
+private val WideHeader = 560.dp
+
 /** The picture map: the path with its six stops, the way on and the way to the stamps. */
 @Composable
 internal fun CampaignMapScreen(progress: CampaignProgress, actions: CampaignActions, onBack: () -> Unit) {
     var isClearing by rememberSaveable { mutableStateOf(false) }
     BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp).testTag("journey_map")) {
         // A phone on its side has no height to spare, so the way on moves up beside the title.
-        val isShort = maxHeight < ShortHeight
+        val isBeside = maxHeight < ShortHeight && maxWidth >= WideHeader
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(JourneyGap),
         ) {
             JourneyHeader(stringResource(R.string.campaign_title), onBack) {
-                if (isShort) WayOn(progress, actions, Modifier.width(HeaderWayWidth))
+                if (isBeside) WayOn(progress, actions, Modifier.width(HeaderWayWidth))
                 if (progress.isStarted) ClearButton { isClearing = true }
                 PassportButton(actions::openPassport)
             }
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
                 JourneyPath(progress = progress, viewport = maxWidth to maxHeight, onStop = actions::openStop)
             }
-            if (!isShort) WayOn(progress, actions, Modifier.widthIn(max = FooterMaxWidth).fillMaxWidth())
+            if (!isBeside) WayOn(progress, actions, Modifier.widthIn(max = FooterMaxWidth).fillMaxWidth())
         }
     }
     if (isClearing) {
@@ -94,7 +98,7 @@ internal fun CampaignMapScreen(progress: CampaignProgress, actions: CampaignActi
 @Composable
 private fun WayOn(progress: CampaignProgress, actions: CampaignActions, modifier: Modifier) {
     Box(modifier, contentAlignment = Alignment.Center) {
-        val last = progress.lastStopId
+        val last = progress.lastOpenStop()?.id
         if (last == null) {
             RobotSays(stringResource(R.string.campaign_first_stop), Modifier.testTag("journey_first_stop"))
         } else {

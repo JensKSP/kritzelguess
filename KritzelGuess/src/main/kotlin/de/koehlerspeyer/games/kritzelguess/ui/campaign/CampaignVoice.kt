@@ -50,7 +50,17 @@ private data class SpokenLine(val key: String, val text: String, val kind: Spoke
 @Composable
 internal fun CampaignVoice(state: CampaignUiState) {
     val voice = LocalPromptVoice.current
-    val line = if (state.isLoaded) spokenLine(state) else null
+    val line =
+        when {
+            state.isLoaded -> spokenLine(state)
+            state.isUnreadable ->
+                SpokenLine(
+                    key = "unreadable",
+                    text = stringResource(R.string.campaign_load_failed),
+                    kind = SpokenKind.Remark,
+                )
+            else -> null
+        }
     var latest by rememberSaveable { mutableStateOf<String?>(null) }
     var heard by rememberSaveable { mutableStateOf(emptyList<String>()) }
     LaunchedEffect(voice, state.screen) { heard = stillHeard(heard, state.screen) }

@@ -31,6 +31,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.koehlerspeyer.games.kritzelguess.R
@@ -40,12 +41,14 @@ import de.koehlerspeyer.games.kritzelguess.ui.theme.PaperGrid
 
 private val GRID_SPACING = 22.dp
 
+/** A sheet of paper to draw on. [visiblePart] decides which part of the paper a screen of a given size shows. */
 @Composable
 internal fun DrawingCanvas(
     document: DrawingDocument,
     enabled: Boolean,
     callbacks: DrawingCallbacks,
     modifier: Modifier = Modifier,
+    visiblePart: (IntSize) -> DrawingBounds = { document.bounds() },
 ) {
     val revision by document.version.collectAsStateWithLifecycle()
     var viewport by remember { mutableStateOf(ViewportTransform(1f, 1f, DrawingBounds())) }
@@ -61,7 +64,7 @@ internal fun DrawingCanvas(
                     ViewportTransform(
                         screenWidth = size.width.toFloat(),
                         screenHeight = size.height.toFloat(),
-                        bounds = document.bounds(),
+                        bounds = visiblePart(size),
                     )
                 document.setViewportBounds(
                     DrawingBounds(

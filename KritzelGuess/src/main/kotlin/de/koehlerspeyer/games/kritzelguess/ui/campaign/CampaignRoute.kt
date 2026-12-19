@@ -6,17 +6,29 @@
 package de.koehlerspeyer.games.kritzelguess.ui.campaign
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.drawing.DrawingDocument
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignActions
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignRoute as Route
@@ -49,12 +61,28 @@ internal fun CampaignRoute(
         val celebration = state.celebration
         when {
             // Reading the saved journey takes a moment. An empty map would look as if it were lost.
-            !state.isLoaded -> Unit
+            !state.isLoaded -> if (state.isUnreadable) UnreadableJourney(back)
             celebration != null -> CampaignCelebrationScreen(celebration, actions)
             else -> CurrentScreen(state = state, document = document, actions = actions, onBack = back)
         }
     }
     if (state.save == CampaignSave.Failed && state.screen !is CampaignScreen.Preview) SaveFailedDialog(actions)
+}
+
+// The view model keeps trying, so the only thing to do here is to wait or to go Home.
+@Composable
+private fun UnreadableJourney(onBack: () -> Unit) {
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(24.dp),
+    ) {
+        JourneyHeader(stringResource(R.string.campaign_title), onBack)
+        RobotSays(
+            stringResource(R.string.campaign_load_failed),
+            Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("journey_unreadable"),
+        )
+    }
 }
 
 @Composable

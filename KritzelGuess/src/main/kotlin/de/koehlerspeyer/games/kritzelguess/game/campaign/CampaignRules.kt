@@ -15,6 +15,14 @@ internal const val MAX_FULL_DETAIL_POINTS = 100_000
 internal fun CampaignProgress.openStop(stopId: String): CampaignStop? =
     CampaignRoute.stop(stopId)?.takeIf { it.isPlayable && isOpen(it) }
 
+/**
+ * Where the player goes on, or null before the first visit. If this version cannot open the last stop, for example
+ * after a change of the route, the furthest one that it can open takes its place.
+ */
+internal fun CampaignProgress.lastOpenStop(): CampaignStop? = lastStopId?.let { last ->
+    openStop(last) ?: CampaignRoute.stops.lastOrNull { openStop(it.id) != null }
+}
+
 /** The place if the player may draw there. Filled places stay open for a better drawing. */
 internal fun CampaignProgress.openPlace(placeId: String): CampaignPlace? {
     val place = CampaignRoute.place(placeId) ?: return null

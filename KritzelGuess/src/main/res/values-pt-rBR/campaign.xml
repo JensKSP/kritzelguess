@@ -55,6 +55,7 @@ SPDX-License-Identifier: MIT -->
     <string name="campaign_draw_again">Desenhar de novo</string>
     <string name="campaign_saving">Salvando…</string>
     <string name="campaign_save_failed">Não deu para salvar. Ainda há espaço no aparelho?</string>
+    <string name="campaign_load_failed">Não consigo abrir sua viagem agora. Vou continuar tentando.</string>
     <!-- After the last drawing of a stage -->
     <string name="campaign_stamp_earned">Você ganhou um carimbo!</string>
     <string name="campaign_stamp_grown">Seu carimbo ficou mais bonito!</string>

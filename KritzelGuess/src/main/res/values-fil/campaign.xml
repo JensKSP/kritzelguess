@@ -55,6 +55,7 @@ SPDX-License-Identifier: MIT -->
     <string name="campaign_draw_again">Gumuhit muli</string>
     <string name="campaign_saving">Sine-save…</string>
     <string name="campaign_save_failed">Hindi na-save. May espasyo pa ba sa device na ito?</string>
+    <string name="campaign_load_failed">Hindi ko mabuksan ang paglalakbay mo ngayon. Susubukan ko pa rin.</string>
     <!-- After the last drawing of a stage -->
     <string name="campaign_stamp_earned">May tatak ka na!</string>
     <string name="campaign_stamp_grown">Mas gumanda ang tatak mo!</string>

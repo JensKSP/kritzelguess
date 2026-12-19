@@ -55,6 +55,7 @@ SPDX-License-Identifier: MIT -->
     <string name="campaign_draw_again">Volver a dibujar</string>
     <string name="campaign_saving">Guardando…</string>
     <string name="campaign_save_failed">No se ha podido guardar. ¿Queda espacio en el dispositivo?</string>
+    <string name="campaign_load_failed">Ahora no puedo abrir tu viaje. Lo seguiré intentando.</string>
     <!-- After the last drawing of a stage -->
     <string name="campaign_stamp_earned">¡Has ganado un sello!</string>
     <string name="campaign_stamp_grown">¡Tu sello es aún más bonito!</string>

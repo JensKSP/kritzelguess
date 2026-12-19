@@ -8,6 +8,7 @@ package de.koehlerspeyer.games.kritzelguess.ui.campaign
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -15,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignCelebration
+import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignEngine
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignSave
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignStage
 import org.junit.Assert.assertEquals
@@ -44,6 +46,14 @@ class CampaignPreviewTest {
         listOf("journey_place_it", "journey_draw_again", "journey_back").forEach {
             compose.onNodeWithTag(it).assertIsNotEnabled()
         }
+    }
+
+    @Test
+    fun newPaperNeedsTheRobot() {
+        compose.runOnIdle { journey.state = previewState().copy(engine = CampaignEngine.Unavailable) }
+        compose.onNodeWithTag("journey_draw_again").assertIsNotEnabled()
+        compose.onNodeWithTag("journey_place_it").assertIsEnabled()
+        compose.onNodeWithTag("journey_back").assertIsEnabled()
     }
 
     @Test

@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignActions
+import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignEngine
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignRoute
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignSave
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignUiState
@@ -120,7 +121,8 @@ private fun PreviewChoices(state: CampaignUiState, actions: CampaignActions, onB
                     icon = Icons.Rounded.Edit,
                     label = stringResource(R.string.campaign_draw_again),
                     tag = "journey_draw_again",
-                    isEnabled = isIdle,
+                    // New paper needs the robot.
+                    isEnabled = isIdle && state.engine == CampaignEngine.Ready,
                     onClick = actions::drawAgain,
                 ),
                 Modifier.weight(1f),

@@ -145,9 +145,12 @@ private val PanelPadding = PaddingValues(start = 8.dp, top = 8.dp, end = 12.dp, 
 @Composable
 private fun ToolsPanel(model: PaperModel, isGuessed: Boolean) {
     val attempt = model.attempt
+    val engine = model.state.engine
+    // A new drawing waits for the robot. One that it has guessed goes on meanwhile.
+    val isWaiting = engine == CampaignEngine.Loading && !attempt.isGuessed
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (model.state.engine == CampaignEngine.Unavailable) {
-            EngineNotice(model.state.engine, model.actions::retryEngine)
+        if (isWaiting || engine == CampaignEngine.Unavailable) {
+            EngineNotice(engine, model.actions::retryEngine)
         } else {
             GuessPanel(attempt.round, model.onHistory)
         }

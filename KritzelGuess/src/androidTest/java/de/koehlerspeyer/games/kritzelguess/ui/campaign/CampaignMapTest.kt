@@ -26,6 +26,7 @@ import androidx.compose.ui.test.performClick
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignRoute
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignScreen
+import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignUiState
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
@@ -67,6 +68,24 @@ class CampaignMapTest {
         village.assertIsNotEnabled().assert(hasText(text(R.string.campaign_coming_later)))
         village.assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.StateDescription))
         compose.onNodeWithTag("journey_stop_forest").assert(hasStateDescription(text(R.string.campaign_locked)))
+    }
+
+    @Test
+    fun unknownStopLeadsToTheFarm() {
+        compose.runOnIdle { journey.state = mapState(farmProgress(finished = 4).copy(lastStopId = "atlantis")) }
+        compose.onNodeWithTag("journey_continue").assert(hasText(text(R.string.campaign_stop_farm))).performClick()
+        assertEquals(listOf("openStop farm"), journey.calls)
+    }
+
+    @Test
+    fun unreadableJourneySaysSo() {
+        compose.runOnIdle { journey.state = CampaignUiState() }
+        compose.onNodeWithTag("journey_unreadable").assertDoesNotExist()
+        compose.runOnIdle { journey.state = CampaignUiState(isUnreadable = true) }
+        compose.onNodeWithTag("journey_unreadable").assertIsDisplayed()
+        compose.onNodeWithTag("journey_map").assertDoesNotExist()
+        compose.onNodeWithTag("journey_back").performClick()
+        assertEquals(1, homes)
     }
 
     @Test

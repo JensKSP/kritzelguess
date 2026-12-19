@@ -55,6 +55,7 @@ SPDX-License-Identifier: MIT -->
     <string name="campaign_draw_again">Redessiner</string>
     <string name="campaign_saving">Enregistrement…</string>
     <string name="campaign_save_failed">L’enregistrement n’a pas marché. Reste-t-il de la place sur l’appareil&#160;?</string>
+    <string name="campaign_load_failed">Je n’arrive pas à ouvrir ton voyage pour le moment. Je continue d’essayer.</string>
     <!-- After the last drawing of a stage -->
     <string name="campaign_stamp_earned">Tu as gagné un tampon&#160;!</string>
     <string name="campaign_stamp_grown">Ton tampon est encore plus beau&#160;!</string>

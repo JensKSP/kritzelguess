@@ -55,6 +55,7 @@ SPDX-License-Identifier: MIT -->
     <string name="campaign_draw_again">再画一次</string>
     <string name="campaign_saving">正在保存…</string>
     <string name="campaign_save_failed">没能保存。设备上还有空间吗？</string>
+    <string name="campaign_load_failed">现在打不开你的旅程。我会继续试试。</string>
     <!-- After the last drawing of a stage -->
     <string name="campaign_stamp_earned">你得到了一枚印章！</string>
     <string name="campaign_stamp_grown">你的印章更漂亮了！</string>

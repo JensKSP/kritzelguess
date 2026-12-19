@@ -9,6 +9,7 @@ import de.koehlerspeyer.games.kritzelguess.drawing.DrawingSnapshot
 import de.koehlerspeyer.games.kritzelguess.drawing.Stroke
 import de.koehlerspeyer.games.kritzelguess.drawing.StrokePoint
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -126,6 +127,25 @@ class CampaignRulesTest {
         assertNull(progress.openStop("atlantis"))
         assertNull(progress.copy(openedStops = emptySet()).openPlace(RABBIT.id))
         assertNull(progress.openPlace("atlantis_gate"))
+    }
+
+    @Test
+    fun goingOnLeadsToAnOpenStop() {
+        assertNull(CampaignProgress().lastOpenStop())
+        assertEquals(farm, filled(RABBIT).lastOpenStop())
+        // A newer version may have saved a stop that this one cannot open or does not know.
+        assertEquals(farm, filled(RABBIT, PIG, CAT).copy(lastStopId = "village").lastOpenStop())
+        assertEquals(farm, filled(RABBIT).copy(lastStopId = "atlantis").lastOpenStop())
+    }
+
+    @Test
+    fun begunDrawingsNeedNoRobot() {
+        val progress = filled(RABBIT).withUnfinished(PIG, UnfinishedDrawing("pig", listOf(line())))
+        val state = CampaignUiState(progress = progress, engine = CampaignEngine.Unavailable)
+        assertTrue(state.canDraw(PIG.id))
+        assertFalse(state.canDraw(CAT.id))
+        assertFalse(state.copy(engine = CampaignEngine.Loading).canDraw(CAT.id))
+        assertTrue(state.copy(engine = CampaignEngine.Ready).canDraw(CAT.id))
     }
 
     @Test

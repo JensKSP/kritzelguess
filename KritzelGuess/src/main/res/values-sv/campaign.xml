@@ -55,6 +55,7 @@ SPDX-License-Identifier: MIT -->
     <string name="campaign_draw_again">Rita igen</string>
     <string name="campaign_saving">Sparar…</string>
     <string name="campaign_save_failed">Det gick inte att spara. Finns det plats kvar på enheten?</string>
+    <string name="campaign_load_failed">Jag kan inte öppna din resa just nu. Jag fortsätter försöka.</string>
     <!-- After the last drawing of a stage -->
     <string name="campaign_stamp_earned">Du har fått en stämpel!</string>
     <string name="campaign_stamp_grown">Din stämpel har blivit finare!</string>

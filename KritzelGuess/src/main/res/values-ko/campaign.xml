@@ -55,6 +55,7 @@ SPDX-License-Identifier: MIT -->
     <string name="campaign_draw_again">다시 그리기</string>
     <string name="campaign_saving">저장하는 중…</string>
     <string name="campaign_save_failed">저장하지 못했어요. 기기에 빈 공간이 있나요?</string>
+    <string name="campaign_load_failed">지금은 여행을 열 수 없어요. 계속 해 볼게요.</string>
     <!-- After the last drawing of a stage -->
     <string name="campaign_stamp_earned">스탬프를 받았어요!</string>
     <string name="campaign_stamp_grown">스탬프가 더 멋져졌어요!</string>

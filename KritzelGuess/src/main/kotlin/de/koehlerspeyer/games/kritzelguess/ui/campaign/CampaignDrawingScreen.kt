@@ -29,22 +29,27 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import de.koehlerspeyer.games.kritzelguess.drawing.DrawingBounds
 import de.koehlerspeyer.games.kritzelguess.drawing.DrawingCallbacks
 import de.koehlerspeyer.games.kritzelguess.drawing.DrawingCanvas
 import de.koehlerspeyer.games.kritzelguess.drawing.DrawingDocument
+import de.koehlerspeyer.games.kritzelguess.drawing.visiblePaper
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignActions
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignAttempt
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignUiState
@@ -66,6 +71,7 @@ import de.koehlerspeyer.games.kritzelguess.ui.theme.Paper
 // The same panels as over the game's paper.
 private val PanelShape = RoundedCornerShape(22.dp)
 private val PanelMargin = 12.dp
+private val SidePanelMargin = 8.dp
 private val PanelMaxWidth = 600.dp
 private val SidePanelWidth = 310.dp
 private val WideSidePanelWidth = 340.dp
@@ -74,6 +80,23 @@ private val WordMinSize = 18.sp
 
 // With large text the tools scroll rather than take more than this share of the height from the paper.
 private const val TOOLS_MAX_SHARE = .45f
+
+/**
+ * How much of the paper's edges the panels cover. They float over the paper, so the drawing itself knows nothing about
+ * them.
+ */
+private class CoveredPaper {
+    var top = 0
+    var end = 0
+    var bottom = 0
+
+    fun free(paper: IntSize) =
+        DrawingBounds(
+            top = top.toFloat(),
+            right = (paper.width - end).toFloat(),
+            bottom = (paper.height - bottom).toFloat(),
+        )
+}
 
 /** What the panels around the paper need. */
 internal data class PaperModel(
@@ -110,19 +133,35 @@ internal fun CampaignDrawingScreen(
     KeepScreenOnEffect(isOn = true)
     KeyShortcutEffect { event -> drawingShortcut(event, onUndo = actions::undo, onClear = actions::clear) }
     SuccessHaptics(attempt.isSuccessShown)
+    PaperAndPanels(model)
+    if (attempt.isExampleShown) CampaignExample(attempt.place.promptId) { actions.showExample(false) }
+    if (isHistoryOpen) RoundHistory(attempt.round) { isHistoryOpen = false }
+}
+
+@Composable
+private fun PaperAndPanels(model: PaperModel) {
     BoxWithConstraints(Modifier.fillMaxSize().background(Paper)) {
         val isWide = maxWidth > maxHeight
         val isExpanded = isWide && maxWidth >= ExpandedWidth
         val panelWidth = if (isExpanded) WideSidePanelWidth else SidePanelWidth
-        JourneyPaper(model, Modifier.fillMaxSize().padding(end = if (isExpanded) panelWidth + 16.dp else 0.dp))
+        val covered = remember(key1 = isWide, key2 = isExpanded) { CoveredPaper() }
+        // Matching the parent, the paper is measured after the panels and so knows what they cover.
+        val paper = Modifier.matchParentSize()
+        JourneyPaper(model, covered, if (isExpanded) paper.padding(end = panelWidth + SidePanelMargin * 2) else paper)
         if (isWide) {
-            SidePanel(model, Modifier.align(Alignment.CenterEnd).padding(8.dp).width(panelWidth).fillMaxHeight())
+            SidePanel(
+                model,
+                Modifier.align(Alignment.CenterEnd)
+                    // Beside the expanded panel the paper ends before it.
+                    .onSizeChanged { if (!isExpanded) covered.end = it.width }
+                    .padding(SidePanelMargin)
+                    .width(panelWidth)
+                    .fillMaxHeight(),
+            )
         } else {
-            TopAndBottomPanels(model, toolsMaxHeight = maxHeight * TOOLS_MAX_SHARE)
+            TopAndBottomPanels(model, covered, toolsMaxHeight = maxHeight * TOOLS_MAX_SHARE)
         }
     }
-    if (attempt.isExampleShown) CampaignExample(attempt.place.promptId) { actions.showExample(false) }
-    if (isHistoryOpen) RoundHistory(attempt.round) { isHistoryOpen = false }
 }
 
 // A short buzz, as for a recognized drawing in the game.
@@ -133,7 +172,7 @@ private fun SuccessHaptics(isSuccess: Boolean) {
 }
 
 @Composable
-private fun JourneyPaper(model: PaperModel, modifier: Modifier) {
+private fun JourneyPaper(model: PaperModel, covered: CoveredPaper, modifier: Modifier) {
     Box(modifier.testTag("journey_paper")) {
         key(model.attempt.round.sessionId, model.attempt.round.roundId, model.attempt.place.id) {
             DrawingCanvas(
@@ -146,14 +185,25 @@ private fun JourneyPaper(model: PaperModel, modifier: Modifier) {
                         onFinish = model.actions::finish,
                     ),
                 modifier = Modifier.fillMaxSize(),
+                visiblePart = { size ->
+                    visiblePaper(
+                        strokes = model.document.snapshot().strokes,
+                        width = size.width.toFloat(),
+                        height = size.height.toFloat(),
+                        free = covered.free(size),
+                    )
+                },
             )
         }
     }
 }
 
 @Composable
-private fun BoxScope.TopAndBottomPanels(model: PaperModel, toolsMaxHeight: Dp) {
-    PaperPanel(Modifier.align(Alignment.TopCenter).testTag("journey_header_panel")) {
+private fun BoxScope.TopAndBottomPanels(model: PaperModel, covered: CoveredPaper, toolsMaxHeight: Dp) {
+    PaperPanel(
+        modifier = Modifier.align(Alignment.TopCenter).onSizeChanged { covered.top = it.height },
+        tag = "journey_header_panel",
+    ) {
         Row(
             Modifier.padding(8.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -165,20 +215,24 @@ private fun BoxScope.TopAndBottomPanels(model: PaperModel, toolsMaxHeight: Dp) {
             PromptSpeakerButton(model.attempt.place.promptId)
         }
     }
-    PaperPanel(Modifier.align(Alignment.BottomCenter).testTag("journey_tools_panel")) {
+    PaperPanel(
+        modifier = Modifier.align(Alignment.BottomCenter).onSizeChanged { covered.bottom = it.height },
+        tag = "journey_tools_panel",
+    ) {
         PaperTools(model, toolsMaxHeight)
     }
 }
 
 @Composable
-private fun PaperPanel(modifier: Modifier, content: @Composable () -> Unit) {
+private fun PaperPanel(tag: String, modifier: Modifier, content: @Composable () -> Unit) {
     Surface(
         modifier =
-            Modifier.padding(PanelMargin)
+            modifier
+                .padding(PanelMargin)
                 .widthIn(max = PanelMaxWidth)
                 .fillMaxWidth()
                 .comicShadow(PanelShape, LocalDoodlePalette.current.shadow)
-                .then(modifier),
+                .testTag(tag),
         shape = PanelShape,
         color = MaterialTheme.colorScheme.surface,
         border = inkBorder(),

@@ -58,6 +58,7 @@ import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignPlace
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignProgress
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignStop
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignUiState
+import de.koehlerspeyer.games.kritzelguess.game.campaign.canDraw
 import de.koehlerspeyer.games.kritzelguess.game.campaign.openStages
 import de.koehlerspeyer.games.kritzelguess.game.campaign.placesIn
 import de.koehlerspeyer.games.kritzelguess.ui.SuccessGreen
@@ -87,9 +88,12 @@ internal fun CampaignStopScreen(
     onBack: () -> Unit,
 ) {
     var viewedPlaceId by rememberSaveable(stop.id) { mutableStateOf<String?>(null) }
-    val isReady = state.engine == CampaignEngine.Ready
     val open = { placeId: String ->
-        if (placeId in state.progress.placed) viewedPlaceId = placeId else if (isReady) actions.draw(placeId)
+        if (placeId in state.progress.placed) {
+            viewedPlaceId = placeId
+        } else if (state.canDraw(placeId)) {
+            actions.draw(placeId)
+        }
     }
     val next = state.progress.nextPlace(stop)
     val name = stopName(stop.id)
@@ -137,7 +141,7 @@ internal fun CampaignStopScreen(
                 viewedPlaceId = null
                 actions.draw(viewedId)
             }
-                .takeIf { isReady },
+                .takeIf { state.canDraw(viewedId) },
         onClose = { viewedPlaceId = null },
     )
 }
@@ -182,8 +186,8 @@ private class PromptCards(
     val progress: CampaignProgress
         get() = state.progress
 
-    /** A finished drawing can always be looked at. A new one needs the robot. */
-    fun isEnabled(place: CampaignPlace) = place.id in progress.placed || state.engine == CampaignEngine.Ready
+    /** A finished drawing can always be looked at. */
+    fun isEnabled(place: CampaignPlace) = place.id in progress.placed || state.canDraw(place.id)
 
     fun isNext(place: CampaignPlace) = place.id == nextPlaceId
 }
