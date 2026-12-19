@@ -47,14 +47,14 @@ published APKs and Play bundles use the existing protected release version recor
 - Translation completeness covers all nine app languages, including the added
   connection help. LanguageTool checks supported languages; Korean and Filipino
   remain explicitly unsupported by that checker, rather than claimed as checked.
-- **18 current English captures** cover phone portrait and tablet portrait/landscape.
-  All three opt-in capture runs passed using actual ONNX recognition and current
-  lobby presentation. [APK/image hashes and reproduction](screenshots/README.md).
+- **18 English captures** covered phone portrait and tablet portrait/landscape.
+  All three opt-in runs passed using actual ONNX recognition and the lobby
+  layout from that build. [Newer store captures](screenshots/README.md)
 - Inference telemetry is disabled before native initialization, the SDK initializer
   is removed, and the installed privacy regression verifies that configuration.
   The Play inspector now guards the explicit Nearby permissions, Android 12-only
-  location scope and absent ONNX telemetry provider. SDK-provided Nearby diagnostics
-  remain a separate unresolved privacy question.
+  location scope and absent ONNX telemetry provider. The privacy notice covers
+  Google's Nearby diagnostics separately.
 - The physical multiplayer work is **32/32 normal format/difficulty/player-count
   cells and 10/10 selected boundaries across documented APK scopes**, plus the
   separate fifth-device rejection proof. These passes were already completed;
@@ -65,7 +65,7 @@ published APKs and Play bundles use the existing protected release version recor
   No Play Console account exists yet. The intended age is not a granted content
   rating or a verified Families approval.
 - The [German privacy draft](privacy/draft-de.html) and [EU/German review](privacy/review.md)
-  record actual local data flows, rights and outstanding legal/SDK/hosting details.
+  record actual local data flows, rights and outstanding legal and hosting details.
   The owner chose to retain Nearby with its diagnostics disclosed. The public
   service-provider address and email have been supplied and incorporated.
   They must not be presented as final GDPR certification or as zero third-party
@@ -115,7 +115,7 @@ published APKs and Play bundles use the existing protected release version recor
   and all-nine-language resource completeness pass.
 
 Publication still requires the owner's developer registration/identity verification,
-chosen hosting details and final child-audience/privacy approval,
+chosen hosting details and final privacy review,
 liability/country review, Play signing/enrollment and testing, and current-head CI
 and review. GitHub release
 signing already exists in the protected CI environment; private key restoration is
@@ -316,11 +316,9 @@ is owned by the maintainer and is not part of this verification.
   eight result-dialog tests passed. The other 33 cases passed in the first run,
   including real Android audio-focus interruption, lifecycle, scoring, privacy,
   existing recognition flows and the existing access gate.
-- The overall ages-four-and-older goal and Nearby transport are unchanged by this
-  runtime patch. The adjacent family-safety work owns the parent-permission
-  proposal and its age wording; the final combined release must use that reviewed
-  build's disclosures. Google Families/CDM/child-service SDK eligibility remains
-  an independent confirmation question, not an asserted approval or rejection.
+- The runtime patch kept the ages-four-and-older audience and Nearby transport.
+  The maintainer later closed the [Nearby question](nearby-families-confirmation.md)
+  and confirmed the current implementation as the source of truth.
 - A separate emulator UI check backgrounded the local game and killed its actual
   process. Relaunch restored the game, target, remaining time and guess history.
   The temporary app was removed and the original display profile restored.
@@ -353,7 +351,8 @@ all nine checkpoint disclosures are retained.
   not the restored paused timer. The evidence JSON labels both observations.
 - Fresh real-ONNX captures passed on phone, landscape tablet and portrait tablet
   with paced strokes, full-brush clearance and unchanged result panel bounds.
-  Their exact source/APK/image hashes and playback are in `screenshots/captures.json`.
+  The [December 10 capture record](https://github.com/JensKSP/kritzelguess/blob/9af2e3d3b34649613496e447a31149440406b519/play-store/screenshots/captures.json)
+  preserves the source commit, APK and image hashes, and playback details.
 - All-nine translation completeness, supported-language spelling, **18 release-tool
   tests**, store listing/image validation and diff checks passed. Korean/Filipino
   have no LanguageTool spelling support. No physical devices were used.

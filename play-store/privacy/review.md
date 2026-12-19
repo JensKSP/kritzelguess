@@ -11,9 +11,8 @@ yet. Run no advertising, developer-operated analytics, account or cloud-game
 service. Limit application processing to local
 settings, saved results and data necessary for nearby play.
 
-The owner confirmed that the initial release preparation retains Google Nearby,
-with its diagnostics disclosed and child/privacy publication approval left open.
-Transport replacement is not part of this release-preparation change.
+The maintainer closed the [Nearby question](../nearby-families-confirmation.md).
+The app uses Google Nearby Connections and discloses its diagnostics.
 
 Nearby multiplayer is intended for families, friends and schoolmates in the
 same place, ages 6+. Google Play Age Signals checks age ranges and approval.
@@ -21,9 +20,7 @@ Only a range entirely below six is blocked by age. Optional missing ages allow
 entry when no prior Google restriction is stored. A prior restriction keeps
 verification visible after a missing-signal response; an upper-only range is
 malformed and offers Retry. Google verification and change-approval restrictions
-still apply. See
-[Google Play signals](../age-check.md) and the pending
-[Nearby assessment](../nearby-families-confirmation.md).
+still apply. See [Google Play signals](../age-check.md).
 
 The owner supplied these public provider details on 2026-12-09:
 
@@ -97,15 +94,8 @@ on other devices cannot be recalled by clearing the local app.
   young children; do not assume a child's valid contract or informed consent.
 - Assess strictly necessary local storage/access against section 25(2) TDDDG;
   optional diagnostics do not become necessary merely because an SDK includes them.
-- The current Nearby SDK documents diagnostics and offers a device-level control.
-  No supported per-app opt-out was established in the reviewed documentation.
-  Before child-directed distribution, verify the exact SDK's child-service terms,
-  diagnostics, international transfers and current Families requirements, including
-  Companion Device Manager and Android 12/12L location permissions. If the
-  required guarantee is no third-party analytics, the present SDK cannot simply be
-  described as meeting it. The owner chose to retain Nearby for now, disclose its
-  diagnostics and leave child/privacy release approval pending; any future verified
-  control or transport replacement needs separate validation.
+- Describe the device-level control for Nearby diagnostics and account for
+  any international transfers in the privacy notice.
 - Assess Article 8 GDPR if any information-society processing relies on consent,
   including verifiable parental authorization where applicable. Permission prompts,
   a simple parent checkbox or choosing a nickname do not establish that evidence.
