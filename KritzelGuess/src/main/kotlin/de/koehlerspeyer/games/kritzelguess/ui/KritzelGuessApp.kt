@@ -95,7 +95,9 @@ private fun AppContent(gameViewModel: GameViewModel) {
     // Register after NavHost so Back always follows the session's explicit policy.
     if (!isShowMultiplayer) GameBackHandler(state, gameViewModel) { isConfirm = true }
     PauseDialogs(state = state, viewModel = gameViewModel, isMenuOpen = isConfirm) { isConfirm = it }
-    if (state.error != null && !isShowMultiplayer) ModelErrorDialog(state, gameViewModel)
+    // The picture journey keeps its pictures in view and explains a missing model itself.
+    val isErrorShown = !isShowMultiplayer && state.route != AppRoute.Journey
+    if (state.error != null && isErrorShown) ModelErrorDialog(state, gameViewModel)
     LocalPlayDialogs(
         localPlay = localPlay,
         profile = profile,
@@ -208,7 +210,8 @@ internal fun DemoNotice(isDemo: Boolean, centered: Boolean = false) {
 
 @Composable
 private fun GameBackHandler(state: GameState, gameViewModel: GameViewModel, onExit: () -> Unit) {
-    BackHandler(state.route != AppRoute.Home) {
+    // The picture journey goes back through its own screens first.
+    BackHandler(state.route != AppRoute.Home && state.route != AppRoute.Journey) {
         when {
             state.isPractice -> gameViewModel.practice(null)
             state.route == AppRoute.Game -> onExit()

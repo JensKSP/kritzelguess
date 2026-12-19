@@ -50,14 +50,13 @@ internal fun KeyShortcutEffect(handler: (KeyEvent) -> Boolean) {
  * and the drawing has no redo, so it must not remove another stroke. Enter and Space never get here: the view uses them
  * for clicks, so the Ready card focuses Start for keyboard players instead.
  */
-internal fun drawingShortcut(event: KeyEvent, presentation: GamePresentation): Boolean {
+internal fun drawingShortcut(event: KeyEvent, onUndo: () -> Unit, onClear: () -> Unit): Boolean {
     if (event.action != KeyEvent.ACTION_DOWN || event.repeatCount > 0) return false
-    val viewModel = presentation.viewModel
     val action: (() -> Unit)? =
         when {
-            event.keyCode == KeyEvent.KEYCODE_Z && event.hasModifiers(KeyEvent.META_CTRL_ON) -> viewModel::undo
-            event.keyCode == KeyEvent.KEYCODE_Z && event.hasModifiers(KeyEvent.META_META_ON) -> viewModel::undo
-            event.keyCode == KeyEvent.KEYCODE_FORWARD_DEL && event.hasNoModifiers() -> viewModel::clear
+            event.keyCode == KeyEvent.KEYCODE_Z && event.hasModifiers(KeyEvent.META_CTRL_ON) -> onUndo
+            event.keyCode == KeyEvent.KEYCODE_Z && event.hasModifiers(KeyEvent.META_META_ON) -> onUndo
+            event.keyCode == KeyEvent.KEYCODE_FORWARD_DEL && event.hasNoModifiers() -> onClear
             else -> null
         }
     action?.invoke()

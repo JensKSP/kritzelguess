@@ -49,7 +49,8 @@ class StreakHomeLayoutTest {
                 KritzelGuessTheme {
                     HomeScreen(
                         state = state,
-                        actions = HomeActions(onPlay = {}, onHelp = {}, onAbout = {}, onHighScores = {}),
+                        actions =
+                            HomeActions(onPlay = {}, onHelp = {}, onAbout = {}, onHighScores = {}, onJourney = {}),
                         preferences =
                             HomePreferences(
                                 onFormat = { state = state.copy(format = it, gameMode = GameMode.EASY) },
@@ -69,7 +70,7 @@ class StreakHomeLayoutTest {
         val axis = SemanticsProperties.VerticalScrollAxisRange
         val scroll = compose.onNode(SemanticsMatcher.keyIsDefined(axis)).fetchSemanticsNode().config[axis]
         compose.runOnIdle { assertEquals("Home menu scroll range", 0f, scroll.maxValue(), 0f) }
-        listOf("play", "high_scores", "music_toggle", "about").forEach {
+        listOf("play", "journey_open", "play_together", "high_scores", "music_toggle", "about").forEach {
             compose.onNodeWithTag(it).assertIsDisplayed()
         }
         compose.onNodeWithText("Optionen").assertIsDisplayed()

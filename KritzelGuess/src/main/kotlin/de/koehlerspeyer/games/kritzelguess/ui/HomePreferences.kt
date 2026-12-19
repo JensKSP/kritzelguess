@@ -17,6 +17,8 @@ internal data class HomeActions(
     val onHighScores: () -> Unit,
     val onTogether: () -> Unit = {},
     val onProfile: () -> Unit = {},
+    /** Opens the picture journey, or null while a build does not offer it. */
+    val onJourney: (() -> Unit)? = null,
 )
 
 internal data class HomePreferences(

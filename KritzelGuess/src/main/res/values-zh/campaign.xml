@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="campaign_title">画画之旅</string>
+    <string name="campaign_stop_farm">农场</string>
+    <string name="campaign_stop_village">村庄</string>
+    <string name="campaign_stop_clothes">传统服装</string>
+    <string name="campaign_stop_forest">森林</string>
+    <string name="campaign_stop_lake">湖泊</string>
+    <string name="campaign_stop_castle">童话城堡</string>
+    <!-- Robot lines. The voice reads them aloud, so they stay short. They never claim that the robot recognized a placed picture. -->
+    <string name="campaign_first_stop">我们去农场吧！</string>
+    <string name="campaign_farm_discover">谁住在这片草地上？</string>
+    <string name="campaign_farm_explore">早上的活儿，你能帮帮忙吗？</string>
+    <string name="campaign_farm_master">大家晚上睡在哪里呢？</string>
+    <string name="campaign_farm_finished">看，你的农场多热闹！</string>
+    <string name="campaign_hear_again">再听一遍</string>
+    <!-- The map -->
+    <string name="campaign_continue">继续</string>
+    <string name="campaign_map">地图</string>
+    <string name="campaign_coming_later">敬请期待</string>
+    <string name="campaign_locked">还没开放</string>
+    <string name="campaign_unlocked_by">先去：%1$s</string>
+    <string name="campaign_clear">清除旅程</string>
+    <string name="campaign_clear_title">重新开始旅程吗？</string>
+    <string name="campaign_clear_deleted">旅程中的所有图画和印章都会被删除。</string>
+    <string name="campaign_clear_kept">你的分数、徽章、图画收藏和其他保存的游戏都会保留。</string>
+    <string name="campaign_clear_confirm">删除</string>
+    <!-- The passport and its stamps -->
+    <string name="campaign_passport">印章册</string>
+    <string name="campaign_stamp_count">印章：%1$d/%2$d</string>
+    <string name="campaign_stamp_none">还没有印章</string>
+    <string name="campaign_stamp_step">第 %1$d 步，共 %2$d 步</string>
+    <string name="campaign_stamp_finished">完成</string>
+    <!-- A stop's picture and the things to draw for it -->
+    <string name="campaign_place_missing">还没画</string>
+    <string name="campaign_place_started">画了一半</string>
+    <string name="campaign_place_done">画好了</string>
+    <string name="campaign_engine_loading">机器人正在醒来…</string>
+    <string name="campaign_engine_unavailable">机器人现在看不了画，所以还不能画新的。你画好的图画都还在。</string>
+    <!-- Drawing. The choices stay short enough for three buttons side by side on a phone. -->
+    <string name="campaign_help">帮助</string>
+    <string name="campaign_help_stuck">我还看不出这是什么。</string>
+    <string name="campaign_help_question">要我怎么帮你？</string>
+    <string name="campaign_help_keep">继续画</string>
+    <string name="campaign_help_example">看看示例</string>
+    <string name="campaign_help_use">用我的画</string>
+    <string name="campaign_guessed">我知道了：%1$s！</string>
+    <string name="campaign_finish_drawing">把画画完</string>
+    <string name="campaign_farm_see">去草地上看看</string>
+    <!-- Placing the drawing in the picture -->
+    <string name="campaign_preview_question">放在这里好吗？</string>
+    <string name="campaign_place_it">就放这里</string>
+    <string name="campaign_draw_again">再画一次</string>
+    <string name="campaign_saving">正在保存…</string>
+    <string name="campaign_save_failed">没能保存。设备上还有空间吗？</string>
+    <!-- After the last drawing of a stage -->
+    <string name="campaign_stamp_earned">你得到了一枚印章！</string>
+    <string name="campaign_stamp_grown">你的印章更漂亮了！</string>
+    <string name="campaign_stop_finished">整幅图画都完成了！</string>
+    <string name="campaign_new_places">现在可以画这些</string>
+    <string name="campaign_next_stop">下一站</string>
+    <string name="campaign_travel_on">继续旅行</string>
+    <string name="campaign_keep_here">在这里继续画</string>
+    <string name="campaign_see_picture">看看我的图画</string>
+</resources>

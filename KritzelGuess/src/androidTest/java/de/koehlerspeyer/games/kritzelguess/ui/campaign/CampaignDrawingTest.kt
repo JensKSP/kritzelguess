@@ -1,0 +1,158 @@
+/*
+ * Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+ * SPDX-License-Identifier: MIT
+ * See LICENSE in the project root for the full license text.
+ */
+package de.koehlerspeyer.games.kritzelguess.ui.campaign
+
+import androidx.activity.ComponentActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
+import androidx.test.espresso.Espresso.pressBack
+import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignAttempt
+import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignEngine
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+
+/** The paper stays free: help and praise take the tools' place and nothing on the screen jumps. */
+class CampaignDrawingTest {
+    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+
+    private val journey = FakeJourney()
+    private var look by mutableStateOf(StageLook())
+
+    @Before
+    fun show() {
+        journey.state = drawingState()
+        compose.setContent { JourneyStage(journey, look) }
+    }
+
+    @Test
+    fun toolsFollowTheInk() {
+        compose.onNodeWithTag("journey_undo").assertIsNotEnabled()
+        compose.onNodeWithTag("journey_clear").assertIsNotEnabled()
+        compose.onNodeWithTag("journey_help").assertIsEnabled().performClick()
+        compose.onNodeWithTag("journey_paper").performTouchInput {
+            swipe(start = center - Offset(x = 80f, y = 0f), end = center + Offset(x = 80f, y = 40f))
+        }
+        compose.runOnIdle { assertEquals(1, journey.document.snapshot().strokes.size) }
+        compose.onNodeWithTag("journey_undo").assertIsEnabled().performClick()
+        compose.onNodeWithTag("journey_clear").assertIsEnabled().performClick()
+        assertEquals(listOf("openHelp", "undo", "clear"), journey.calls)
+    }
+
+    @Test
+    fun helpOffersThreeWays() {
+        change { it.copy(isHelpShown = true, isStuck = true) }
+        compose.onNodeWithTag("journey_help_use").assertIsNotEnabled()
+        compose.runOnIdle { journey.document.draw(house) }
+        compose.onNodeWithTag("journey_help_keep").performClick()
+        compose.onNodeWithTag("journey_help_example").performClick()
+        compose.onNodeWithTag("journey_help_use").assertIsEnabled().performClick()
+        assertEquals(listOf("closeHelp", "showExample true", "useMyDrawing"), journey.calls)
+    }
+
+    @Test
+    fun exampleClosesWithBackToo() {
+        compose.runOnIdle { journey.document.draw(house) }
+        val drawn = journey.document.snapshot().strokes
+        change { it.copy(isHelpShown = true, isExampleShown = true) }
+        compose.onNodeWithTag("journey_example").assertIsDisplayed()
+        compose.onNodeWithTag("journey_example_close").performClick()
+        assertEquals(listOf("showExample false"), journey.calls)
+        pressBack()
+        compose.runOnIdle { assertEquals(listOf("showExample false", "showExample false"), journey.calls) }
+        change { it.copy(isExampleShown = false) }
+        compose.onNodeWithTag("journey_example").assertDoesNotExist()
+        assertEquals(drawn, journey.document.snapshot().strokes)
+    }
+
+    @Test
+    fun guessedDrawingCanOnlyGrow() {
+        compose.runOnIdle { journey.document.draw(house) }
+        change { it.copy(guessedStrokes = house.size, isSuccessShown = true) }
+        compose.onNodeWithTag("journey_success_bubble").assertIsDisplayed()
+        compose.onNodeWithTag("journey_finish_drawing").performClick()
+        compose.onNodeWithTag("journey_see_scene").performClick()
+        change { it.copy(guessedStrokes = house.size) }
+        compose.onNodeWithTag("journey_clear").assertDoesNotExist()
+        compose.onNodeWithTag("journey_undo").assertIsNotEnabled()
+        compose.onNodeWithTag("journey_see_scene").assertIsDisplayed().performClick()
+        compose.runOnIdle { journey.document.draw(listOf(listOf(700f to 700f, 800f to 800f))) }
+        compose.onNodeWithTag("journey_undo").assertIsEnabled()
+        // A drawing the robot already knows goes to the picture the usual way.
+        change { it.copy(guessedStrokes = house.size, isHelpShown = true) }
+        compose.onNodeWithTag("journey_help_use").performClick()
+        assertEquals(listOf("keepDrawing", "seeInScene", "seeInScene", "seeInScene"), journey.calls)
+    }
+
+    @Test
+    fun nothingCoversOrMovesThePaper() {
+        compose.runOnIdle { journey.document.draw(house) }
+        val locales = listOf("en", "de", "ja")
+        val looks = listOf(PHONE, PHONE_LANDSCAPE, TABLET).flatMap { size -> locales.map { StageLook(size, it) } }
+        looks.forEach { next ->
+            compose.runOnIdle { look = next }
+            val panels = panelsByState()
+            val calm = panels.values.first()
+            assertTrue("$next has no panel", calm.isNotEmpty())
+            panels.forEach { (name, found) -> assertEquals("$next $name moves the panels", calm, found) }
+        }
+    }
+
+    @Test
+    fun missingRobotExplainsItself() {
+        compose.runOnIdle { journey.state = journey.state.copy(engine = CampaignEngine.Unavailable) }
+        compose.onNodeWithTag("journey_engine_notice").assertIsDisplayed()
+        compose.onNodeWithTag("journey_engine_retry").performClick()
+        assertEquals(listOf("retryEngine"), journey.calls)
+    }
+
+    // The bounds of all panels for each thing the robot can show. Its bubbles have to stay inside a panel.
+    private fun panelsByState(): Map<String, List<Rect>> {
+        val shown: Map<String, (CampaignAttempt) -> CampaignAttempt> =
+            mapOf(
+                "tools" to { it },
+                "help" to { it.copy(isHelpShown = true, isStuck = true) },
+                "success" to { it.copy(guessedStrokes = 3, isSuccessShown = true) },
+                "finishing" to { it.copy(guessedStrokes = 3) },
+            )
+        val bubbles = mapOf("help" to "journey_help_bubble", "success" to "journey_success_bubble")
+        return shown.mapValues { (name, update) ->
+            change(update)
+            val tags = listOf("journey_header_panel", "journey_tools_panel", "journey_side_panel")
+            val panels = tags.flatMap { tag ->
+                compose.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().map { it.boundsInRoot }
+            }
+            bubbles[name]?.let { tag ->
+                val bubble = compose.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot
+                assertFalse("$look $name is empty", bubble.isEmpty)
+                assertTrue("$look $name leaves its panel", panels.any { it.holds(bubble) })
+            }
+            panels
+        }
+    }
+
+    private fun Rect.holds(other: Rect) =
+        left <= other.left && top <= other.top && right >= other.right && bottom >= other.bottom
+
+    private fun change(update: (CampaignAttempt) -> CampaignAttempt) = compose.runOnIdle {
+        journey.state = drawingState(change = update)
+    }
+}
