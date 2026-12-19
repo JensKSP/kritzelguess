@@ -41,6 +41,10 @@ internal class DrawingDocument(private val brushWidth: Float = 24f) {
     val isEmpty
         get() = completed.isEmpty() && active.isEmpty()
 
+    /** The finished strokes, which undo removes one by one. The stroke under the pen does not count yet. */
+    val strokeCount
+        get() = completed.size
+
     val isUndoAvailable
         get() = completed.isNotEmpty() && !hasActiveStroke
 

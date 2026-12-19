@@ -1,0 +1,152 @@
+/*
+ * Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+ * SPDX-License-Identifier: MIT
+ * See LICENSE in the project root for the full license text.
+ */
+package de.koehlerspeyer.games.kritzelguess.game.campaign
+
+import de.koehlerspeyer.games.kritzelguess.drawing.DrawingSnapshot
+import de.koehlerspeyer.games.kritzelguess.drawing.Stroke
+import de.koehlerspeyer.games.kritzelguess.drawing.StrokePoint
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class CampaignRulesTest {
+    private val farm = CampaignRoute.farm
+    private val village = checkNotNull(CampaignRoute.stop("village"))
+
+    @Test
+    fun everyStageBoundary() {
+        var progress = CampaignProgress()
+        farm.places.forEachIndexed { index, place ->
+            assertEquals(place, progress.openPlace(place.id))
+            val before = progress
+            progress = progress.withPlaced(place, placed(place))
+            val celebrated = celebration(place = place, before = before, after = progress)
+            val isLastOfStage = index % 3 == 2
+            assertEquals((index + 1) / 3, progress.stampDetails(farm))
+            assertEquals(index >= 2, progress.isOpen(village))
+            if (isLastOfStage) {
+                // Only the first stage opens the next stop. The last one completes the scene.
+                val opened = village.takeIf { place.stage == CampaignStage.Discover }
+                assertEquals(CampaignCelebration(farm, place.stage, opened), celebrated)
+            } else {
+                assertNull(celebrated)
+                // The next stage stays closed with two of three pictures.
+                val later = farm.places.filter { it.stage > place.stage }
+                assertTrue(later.all { progress.openPlace(it.id) == null })
+            }
+        }
+        assertEquals(CampaignStage.entries, progress.openStages(farm))
+        assertEquals(setOf("farm", "village"), progress.openedStops)
+    }
+
+    @Test
+    fun orderWithinAStageIsFree() {
+        val progress = filled(CAT, RABBIT)
+        assertNull(progress.openPlace(COW.id))
+        assertNotNull(progress.withPlaced(PIG, placed(PIG)).openPlace(COW.id))
+    }
+
+    @Test
+    fun chosenDrawingsCountAlike() {
+        val places = farm.placesIn(CampaignStage.Discover)
+        val (guessed, chosen) =
+            PlacementOutcome.entries.map { outcome ->
+                places.fold(CampaignProgress()) { progress, place ->
+                    progress.withPlaced(place, placed(place, outcome))
+                }
+            }
+        assertEquals(guessed.openedStops, chosen.openedStops)
+        assertEquals(guessed.openStages(farm), chosen.openStages(farm))
+        assertEquals(guessed.stampDetails(farm), chosen.stampDetails(farm))
+    }
+
+    @Test
+    fun replacementAddsNothing() {
+        val before = filled(RABBIT, PIG)
+        val better = PlacedDrawing("rabbit", listOf(line(7f)), PlacementOutcome.Chosen)
+        val twice = before.withPlaced(RABBIT, better)
+        assertEquals(2, twice.placed.size)
+        assertEquals(better, twice.placed[RABBIT.id])
+        assertEquals(0, twice.stampDetails(farm))
+        val full = filled(RABBIT, PIG, CAT)
+        val redrawn = full.withPlaced(CAT, better.copy(promptId = "cat"))
+        assertNull(celebration(place = CAT, before = full, after = redrawn))
+        assertEquals(full.openedStops, redrawn.openedStops)
+    }
+
+    @Test
+    fun placingDropsTheUnfinished() {
+        val unfinished = UnfinishedDrawing("pig", listOf(line()))
+        val progress =
+            CampaignProgress()
+                .withUnfinished(PIG, unfinished)
+                .withUnfinished(RABBIT, unfinished.copy(promptId = "rabbit"))
+                .withPlaced(RABBIT, placed(RABBIT))
+        assertEquals(setOf(PIG.id), progress.unfinished.keys)
+        assertEquals("farm" to RABBIT.id, progress.lastStopId to progress.lastPlaceId)
+        assertTrue(progress.withUnfinished(PIG, null).unfinished.isEmpty())
+    }
+
+    private fun stop(id: String) =
+        CampaignStop(id, listOf(CampaignPlace("${id}_place", CampaignStage.Discover, promptId = "sun")))
+
+    @Test
+    fun lastStopOpensNoOther() {
+        val stops = listOf(stop("lake"), stop("castle"))
+        val (first, last) = stops.map { it.places.single() }
+        val start = CampaignProgress(openedStops = setOf("lake"))
+        val afterLake = start.withPlaced(first, placed(first), stops)
+        assertEquals(stops.last(), celebration(place = first, before = start, after = afterLake, stops = stops)?.opened)
+        val afterCastle = afterLake.withPlaced(last, placed(last), stops)
+        val finale = celebration(place = last, before = afterLake, after = afterCastle, stops = stops)
+        assertEquals(CampaignCelebration(stops.last(), CampaignStage.Discover), finale)
+    }
+
+    @Test
+    fun addedStopLocksNothing() {
+        val old = listOf(stop("lake"), stop("castle"))
+        val lake = old.first().places.single()
+        val reached = CampaignProgress(openedStops = setOf("lake")).withPlaced(lake, placed(lake), old)
+        val updated = reached.withReachedStops(listOf(old.first(), stop("mountains"), old.last()))
+        assertEquals(setOf("lake", "castle", "mountains"), updated.openedStops)
+    }
+
+    @Test
+    fun onlyFinishedScenesOpen() {
+        val progress = filled(RABBIT, PIG, CAT)
+        assertEquals(farm, progress.openStop("farm"))
+        // The village is reached, but its scene does not exist yet.
+        assertTrue(progress.isOpen(village))
+        assertNull(progress.openStop("village"))
+        assertNull(progress.openStop("atlantis"))
+        assertNull(progress.copy(openedStops = emptySet()).openPlace(RABBIT.id))
+        assertNull(progress.openPlace("atlantis_gate"))
+    }
+
+    @Test
+    fun savedStrokesHaveNoTimes() {
+        val points = List(5) { StrokePoint(x = it.toFloat(), y = 1f, timestampMs = 1000L + it) }
+        val strokes = DrawingSnapshot(listOf(Stroke(points, 24f)), 1, 1).strokesToKeep()
+        assertEquals(listOf(Stroke(points.map { it.copy(timestampMs = 0) }, 24f)), strokes)
+    }
+
+    @Test
+    fun endlessDrawingStaysSavable() {
+        val endless = List(3) { line(points = MAX_FULL_DETAIL_POINTS) } + line(points = 1)
+        val strokes = DrawingSnapshot(endless, 1, 1).strokesToKeep()
+        assertEquals(endless.size, strokes.size)
+        assertTrue(strokes.sumOf { it.points.size } <= CampaignCodec.MAX_POINTS)
+        // Every line keeps both ends.
+        assertEquals(
+            endless.map { it.points.first() to it.points.last() },
+            strokes.map { it.points.first() to it.points.last() },
+        )
+        val progress = CampaignProgress().withUnfinished(PIG, UnfinishedDrawing("pig", strokes))
+        assertEquals(progress, CampaignCodec.decode(CampaignCodec.encode(progress)))
+    }
+}

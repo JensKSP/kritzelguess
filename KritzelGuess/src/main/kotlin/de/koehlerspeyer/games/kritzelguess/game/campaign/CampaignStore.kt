@@ -1,0 +1,84 @@
+/*
+ * Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+ * SPDX-License-Identifier: MIT
+ * See LICENSE in the project root for the full license text.
+ */
+package de.koehlerspeyer.games.kritzelguess.game.campaign
+
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
+internal sealed interface CampaignLoad {
+    /** The journey that was read, or null if that failed. */
+    val progress: CampaignProgress?
+
+    /** The saved journey, or an empty one if there is none that this version can read. */
+    data class Loaded(override val progress: CampaignProgress) : CampaignLoad
+
+    /** The journey could not be read now. It may still be intact, so nothing may be written over it. */
+    data object Failed : CampaignLoad {
+        override val progress = null
+    }
+}
+
+/** Where the journey is saved. Writes replace the whole journey or leave the previous one untouched. */
+internal interface CampaignStore {
+    suspend fun load(): CampaignLoad
+
+    /** Returns true only when [progress] is safely stored. */
+    suspend fun save(progress: CampaignProgress): Boolean
+
+    /** Returns true only when nothing of the journey is left. */
+    suspend fun clear(): Boolean
+}
+
+/**
+ * The journey in memory and its writes, one after the other. A write takes the newest progress when its turn comes, so
+ * an older state never replaces a newer one. Used from the main thread only.
+ */
+internal class CampaignJournal(private val store: CampaignStore) {
+    private val order = Mutex()
+
+    // What the disk holds, or null while that is unknown. Nothing is written before the journey has been read.
+    private var stored: CampaignProgress? = null
+
+    var progress = CampaignProgress()
+        private set
+
+    suspend fun load(): Boolean = order.withLock {
+        val saved = store.load().progress
+        if (saved != null) {
+            stored = saved
+            progress =
+                saved.withReachedStops().copy(routeRevision = saved.routeRevision.coerceAtLeast(CampaignRoute.REVISION))
+        }
+        saved != null
+    }
+
+    /** Counts at once and reaches the disk with the next write. */
+    fun update(change: (CampaignProgress) -> CampaignProgress) {
+        progress = change(progress)
+    }
+
+    suspend fun save(): Boolean = order.withLock { write(progress) }
+
+    /** Counts only once it is on the disk. */
+    suspend fun commit(change: (CampaignProgress) -> CampaignProgress): Boolean = order.withLock {
+        write(change(progress)).also { isStored -> if (isStored) update(change) }
+    }
+
+    suspend fun clear(): Boolean = order.withLock {
+        store.clear().also { isCleared ->
+            if (isCleared) {
+                progress = CampaignProgress()
+                stored = progress
+            }
+        }
+    }
+
+    private suspend fun write(next: CampaignProgress): Boolean {
+        val isStored = stored != null && (next == stored || store.save(next))
+        if (isStored) stored = next
+        return isStored
+    }
+}
