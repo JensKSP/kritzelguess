@@ -44,7 +44,7 @@ Both CI workflows explicitly run Detekt. CodeQL scans Java/Kotlin, Python and Gi
 
 Open a focused pull request against `main`, explain what changed and list the tests you ran. For UI changes, include a screenshot if it helps reviewers. Gitleaks scans the commit history and the current source tree. GitHub Actions also checks formatting, source size, static analysis, unit tests and the debug build. Maintainers handle security reports [privately](SECURITY.md).
 
-When an agent opens a PR, it must ask whether the user wants to merge it personally or have the agent merge it once the work is complete, the independent review is approved and all required checks pass. Until the maintainer authorizes the agent to merge, the agent must leave the PR open and withhold any approval that would trigger an automatic merge.
+When an agent opens or takes over a PR, it must ask whether the user wants to merge it personally or have the agent merge it once the work is complete, the independent reviewer approves and all required checks pass. If the user chooses to merge personally or has not answered, the agent leaves the PR open and hands over the review evidence. For trusted authors, recording approval can trigger an automatic merge, so the agent leaves that step to the maintainer until explicitly authorized.
 
 ## Commit messages
 

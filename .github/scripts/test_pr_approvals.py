@@ -50,8 +50,9 @@ class ApprovalPolicyTest(unittest.TestCase):
                 reviews = [record(), review(2, policy.OWNER, state, sha)]
                 self.assertEqual(policy.missing_approvals(pr, 42, reviews), {"JensKSP"})
         reviews = [review(3, policy.OWNER, "CHANGES_REQUESTED"), review(2, policy.OWNER), record()]
+        reviews.extend([review(4, 456), dict(review(5, policy.OWNER), user=None)])
         self.assertEqual(policy.missing_approvals(pr, 42, reviews), {"JensKSP"})
-        reviews.extend([review(4, policy.OWNER), review(5, policy.OWNER, "COMMENTED")])
+        reviews.extend([review(6, policy.OWNER), review(7, policy.OWNER, "COMMENTED")])
         self.assertFalse(policy.missing_approvals(pr, 42, reviews))
 
     def test_independent_review_pairs(self):

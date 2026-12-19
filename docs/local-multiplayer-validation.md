@@ -216,8 +216,9 @@ for screenshots, exact scope and the earlier 14-image and 12-image audits. The e
 performed zero Reads and is not counted.
 
 Android, translations/spelling, three CodeQL analyses and their aggregate, Gitleaks and commit messages
-passed on **`8e93d817b78d685c6772b78e277dddec2c888f8a`**. At the time of this validation the requested
-review was skipped because the 187 selected files exceeded the 100-file limit. GitHub showed no submitted
+passed on **`8e93d817b78d685c6772b78e277dddec2c888f8a`**. At the time of this validation the automated
+review of [PR #20](https://github.com/JensKSP/kritzelguess/pull/20) was skipped because the 187 selected
+files exceeded the 100-file limit. GitHub showed no submitted
 reviews and the approval check remained pending. See the [current review requirements](../CONTRIBUTING.md#approvals-and-merging).
 
 Remaining limits are scoped separately from the completed normal matrix:
