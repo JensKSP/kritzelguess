@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="campaign_scene_place_missing">%1$s, fehlt noch</string>
+    <string name="campaign_scene_place_drawn">%1$s, deine Zeichnung</string>
+    <string name="campaign_scene_farm_empty">Der Bauernhof ohne Zeichnungen</string>
+    <string name="campaign_scene_farm_drawn">Der Bauernhof mit deinen Zeichnungen: %1$s</string>
+</resources>

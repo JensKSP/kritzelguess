@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="campaign_scene_place_missing">%1$s, kulang pa</string>
+    <string name="campaign_scene_place_drawn">%1$s, iginuhit mo</string>
+    <string name="campaign_scene_farm_empty">Ang bukid na walang mga guhit</string>
+    <string name="campaign_scene_farm_drawn">Ang bukid na may mga guhit mo: %1$s</string>
+</resources>

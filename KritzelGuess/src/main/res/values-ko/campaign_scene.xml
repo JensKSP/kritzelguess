@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="campaign_scene_place_missing">%1$s, 아직 없음</string>
+    <string name="campaign_scene_place_drawn">%1$s, 내 그림</string>
+    <string name="campaign_scene_farm_empty">그림이 없는 농장</string>
+    <string name="campaign_scene_farm_drawn">내 그림이 있는 농장: %1$s</string>
+</resources>
