@@ -104,12 +104,12 @@ class CampaignPlacingTest {
             assertEquals(CampaignScreen.Preview(CAT.id), state.screen)
             assertFalse(CAT.id in state.progress.placed)
             assertNull(state.celebration)
-            // Only the two answers of the failure are open.
-            journey.placeDrawing()
-            assertEquals(CampaignSave.Failed, state.save)
             journey.retrySave()
             assertEquals(CampaignSave.Failed, state.save)
             store.isWritable = true
+            // Only the two answers to the failure are open.
+            journey.placeDrawing()
+            assertEquals(CampaignSave.Failed, state.save)
             journey.retrySave()
             assertEquals(CampaignSave.Idle, state.save)
             assertEquals(preview?.drawing, checkNotNull(store.saved).placed[CAT.id])
