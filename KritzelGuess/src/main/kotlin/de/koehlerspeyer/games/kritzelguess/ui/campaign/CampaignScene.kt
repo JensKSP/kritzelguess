@@ -27,12 +27,16 @@ import androidx.compose.ui.semantics.traversalIndex
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.ui.rememberDoodleNames
 
-/** The scenery with its places on top. With [onPlace], every place is a button. Otherwise it is one single picture. */
+/**
+ * The scenery with its places on top, in the light after [usedDaylight] of the day. With [onPlace], every place is a
+ * button. Otherwise it is one single picture.
+ */
 @Composable
 internal fun SceneWithPlaces(
     design: SceneDesign,
     contents: List<CampaignSceneContent>,
     modifier: Modifier = Modifier,
+    usedDaylight: Float = 0f,
     onPlace: ((String) -> Unit)? = null,
 ) {
     val names = rememberDoodleNames()
@@ -51,7 +55,7 @@ internal fun SceneWithPlaces(
     BoxWithConstraints(modifier.then(semantics).clipToBounds(), contentAlignment = AbsoluteAlignment.TopLeft) {
         val size = Size(width = constraints.maxWidth.toFloat(), height = constraints.maxHeight.toFloat())
         val layout = remember(design, size) { SceneLayout(design.arrangementFor(size), size) }
-        SceneBackground(layout, Modifier.fillMaxSize())
+        SceneBackground(layout, usedDaylight, Modifier.fillMaxSize())
         contents.forEachIndexed { index, content ->
             key(content.place.id) {
                 ScenePlace(

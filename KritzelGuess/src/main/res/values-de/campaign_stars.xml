@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="campaign_night">Es ist Nacht! Ein Bild bringt jetzt nur einen Stern.</string>
+    <string name="campaign_new_day">Neuer Tag</string>
+    <string name="campaign_sunset">Es ist Nacht! Einen Stern kannst du noch holen.</string>
+    <string name="campaign_daylight">Verbleibendes Tageslicht</string>
+    <string name="campaign_stars">Sterne: %1$d von %2$d</string>
+    <string name="campaign_stars_in_reach">Sterne, die du noch holen kannst: %1$d</string>
+    <string name="campaign_stars_needed">Sterne bis zum nächsten Halt: %1$d von %2$d</string>
+    <string name="campaign_way_open">Deine Sterne öffnen den nächsten Halt!</string>
+</resources>

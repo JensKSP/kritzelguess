@@ -10,9 +10,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -40,6 +40,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -48,6 +49,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.drawing.DrawingBounds
 import de.koehlerspeyer.games.kritzelguess.drawing.DrawingCallbacks
 import de.koehlerspeyer.games.kritzelguess.drawing.DrawingCanvas
@@ -57,6 +59,7 @@ import de.koehlerspeyer.games.kritzelguess.drawing.visiblePaper
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignActions
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignAttempt
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignUiState
+import de.koehlerspeyer.games.kritzelguess.game.campaign.MAX_STARS
 import de.koehlerspeyer.games.kritzelguess.ui.EarlierGuesses
 import de.koehlerspeyer.games.kritzelguess.ui.FillingScrollColumn
 import de.koehlerspeyer.games.kritzelguess.ui.KeepScreenOnEffect
@@ -220,7 +223,16 @@ private fun BoxScope.TopAndBottomPanels(model: PaperModel, covered: CoveredPaper
         ) {
             JourneyBackButton(model.onBack)
             ShapeTile(model.attempt.place.promptId, size = 48.dp)
-            PromptWord(model.attempt.place.promptId, Modifier.weight(1f))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                PromptWord(model.attempt.place.promptId, Modifier)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    DaylightBar(model.attempt.daylightUsedMs, Modifier.weight(1f))
+                    StarsInReach(model.attempt)
+                }
+            }
             PromptSpeakerButton(model.attempt.place.promptId)
         }
     }
@@ -270,7 +282,15 @@ private fun SidePanel(model: PaperModel, modifier: Modifier) {
             ) {
                 JourneyBackButton(model.onBack)
                 ShapeTile(model.attempt.place.promptId, size = 48.dp)
-                Spacer(Modifier.weight(1f))
+                // The sun and the stars take the room that is free anyway, so the panel stays as high as it was.
+                Column(
+                    Modifier.weight(1f),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    StarsInReach(model.attempt)
+                    DaylightBar(model.attempt.daylightUsedMs, Modifier.fillMaxWidth())
+                }
                 PromptSpeakerButton(model.attempt.place.promptId)
             }
             PromptWord(model.attempt.place.promptId, Modifier.fillMaxWidth().padding(horizontal = 16.dp))
@@ -281,6 +301,19 @@ private fun SidePanel(model: PaperModel, modifier: Modifier) {
             PaperTools(model)
         }
     }
+}
+
+// The stars a guess would earn now. One goes out after too many wrong guesses and another at sunset.
+@Composable
+private fun StarsInReach(attempt: CampaignAttempt) {
+    val stars = attempt.starsInReach
+    val text = if (attempt.isGuessed) R.string.campaign_stars else R.string.campaign_stars_in_reach
+    StarRow(
+        stars = stars,
+        size = 20.dp,
+        modifier = Modifier.testTag("journey_stars"),
+        description = stringResource(text, stars, MAX_STARS),
+    )
 }
 
 @Composable

@@ -11,7 +11,7 @@ SPDX-License-Identifier: MIT -->
     <string name="campaign_stop_castle">おとぎの城</string>
     <!-- Robot lines. The voice reads them aloud, so they stay short. They never claim that the robot recognized a placed picture. -->
     <string name="campaign_first_stop">牧場へ行こう！</string>
-    <string name="campaign_farm_discover">この草原にはだれが住んでいるのかな？</string>
+    <string name="campaign_farm_discover">この草原にはだれが住んでいるのかな？夜になる前に描いてね！</string>
     <string name="campaign_farm_explore">朝のお仕事、手伝ってくれる？</string>
     <string name="campaign_farm_master">みんな、どこで寝るのかな？</string>
     <string name="campaign_farm_finished">見て！牧場がにぎやかになったね！</string>
@@ -24,7 +24,7 @@ SPDX-License-Identifier: MIT -->
     <string name="campaign_unlocked_by">先に：%1$s</string>
     <string name="campaign_clear">旅を消す</string>
     <string name="campaign_clear_title">旅をはじめからやり直す？</string>
-    <string name="campaign_clear_deleted">この旅の絵とスタンプがすべて消えます。</string>
+    <string name="campaign_clear_deleted">この旅の絵と星とスタンプがすべて消えます。</string>
     <string name="campaign_clear_kept">スコア、バッジ、絵のコレクション、ほかの保存したゲームは残ります。</string>
     <string name="campaign_clear_confirm">消す</string>
     <!-- The passport and its stamps -->

@@ -7,6 +7,7 @@ package de.koehlerspeyer.games.kritzelguess.ui.campaign
 
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
@@ -21,16 +22,22 @@ import de.koehlerspeyer.games.kritzelguess.ui.theme.RautenWeiss
 
 /**
  * The painted part of a scene. It keeps its own offscreen layer, so it is painted once for each size and then only
- * copied to the screen, however often a drawing or a highlight above it changes.
+ * copied to the screen, however often a drawing or a highlight above it changes. [usedDaylight] is the part of the day
+ * that is over.
  */
 @Composable
-internal fun SceneBackground(layout: SceneLayout, modifier: Modifier = Modifier) {
+internal fun SceneBackground(layout: SceneLayout, usedDaylight: Float, modifier: Modifier = Modifier) {
+    val light = remember(usedDaylight) { SceneLight(usedDaylight) }
     Spacer(
         modifier
             .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
             .drawBehind {
-                drawLand(layout)
+                drawLand(layout, light)
                 layout.arrangement.items.forEach { drawItem(it, layout) }
+                with(light) {
+                    drawTint()
+                    if (isNight) drawNightSky(layout.unit)
+                }
             },
     )
 }
@@ -43,10 +50,10 @@ private fun DrawScope.drawItem(item: SceneItem, layout: SceneLayout) =
         isMirrored = item.isMirrored,
     )
 
-private fun DrawScope.drawLand(layout: SceneLayout) {
+private fun DrawScope.drawLand(layout: SceneLayout, light: SceneLight) {
     val land = layout.arrangement.land
-    drawRect(Sky)
-    drawItem(land.sun, layout)
+    drawRect(light.sky)
+    if (!light.isNight) drawItem(land.sun.copy(ground = light.sunGround(land.sun.ground)), layout)
     land.peaks.forEachIndexed { index, peak ->
         drawPath(slope(peak, layout, MOUNTAIN), if (index % 2 == 0) NearMountain else FarMountain)
     }
@@ -77,7 +84,6 @@ private val SNOW =
 
 private const val MOUNTAIN_FOOT = .5f
 
-private val Sky = Color(0xFFCFE6F7)
 private val NearMountain = Color(0xFFA9C0D6)
 private val FarMountain = Color(0xFFB4C8DB)
 private val Hill = Color(0xFFB7CF90)

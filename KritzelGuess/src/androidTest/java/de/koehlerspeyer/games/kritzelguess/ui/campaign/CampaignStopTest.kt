@@ -11,6 +11,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -20,6 +21,7 @@ import androidx.compose.ui.test.performScrollTo
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignEngine
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignStage
+import de.koehlerspeyer.games.kritzelguess.game.campaign.MAX_STARS
 import de.koehlerspeyer.games.kritzelguess.game.campaign.UnfinishedDrawing
 import de.koehlerspeyer.games.kritzelguess.game.campaign.placesIn
 import org.junit.Assert.assertEquals
@@ -131,6 +133,33 @@ class CampaignStopTest {
         compose.onNodeWithTag("journey_prompt_${begun[0].id}").performClick()
         compose.onNodeWithTag("journey_draw_again").assertIsEnabled().performClick()
         assertEquals(listOf("draw ${begun[1].id}", "draw ${begun[0].id}"), journey.calls)
+    }
+
+    @Test
+    fun cardsShowTheStars() {
+        compose.runOnIdle { journey.state = sceneState(farmProgress(finished = 2)) }
+        val twoOfThree = StageLook().text(R.string.campaign_stars, 2, MAX_STARS)
+        farm.places.take(2).forEach {
+            compose.onNodeWithTag("journey_prompt_${it.id}").assert(hasContentDescription(twoOfThree))
+        }
+        compose.onNodeWithTag("journey_prompt_${farm.places[2].id}").assert(!hasContentDescription(twoOfThree))
+        val needed = StageLook().text(R.string.campaign_stars_needed, 4, 6)
+        compose.onNodeWithTag("journey_star_goal").assertIsDisplayed().assert(hasContentDescription(needed))
+        // Once the way is open, the sign counts all the stars of the farm.
+        compose.runOnIdle { journey.state = sceneState(farmProgress(finished = 3)) }
+        val all = StageLook().text(R.string.campaign_stars, 6, 27)
+        compose.onNodeWithTag("journey_star_goal").assert(hasContentDescription(all))
+    }
+
+    @Test
+    fun nightOffersANewDay() {
+        compose.onNodeWithTag("journey_new_day").assertDoesNotExist()
+        compose.runOnIdle { journey.state = nightState() }
+        compose.onNodeWithTag("journey_request").assert(hasAnyText(R.string.campaign_night))
+        // Drawing on at night is allowed as well.
+        compose.onNodeWithTag("journey_prompt_${farm.places[1].id}").assertIsEnabled().performClick()
+        compose.onNodeWithTag("journey_new_day").assertIsDisplayed().performClick()
+        assertEquals(listOf("draw ${farm.places[1].id}", "startNewDay"), journey.calls)
     }
 
     private fun hasAnyText(id: Int) = hasAnyDescendant(hasText(text(id)))

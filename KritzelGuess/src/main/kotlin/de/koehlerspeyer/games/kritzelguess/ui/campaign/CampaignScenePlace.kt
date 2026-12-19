@@ -21,12 +21,14 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.roundToIntRect
@@ -61,24 +63,7 @@ internal fun ScenePlace(
     val density = LocalDensity.current
     val area = room.roundToIntRect()
     val missing = if (content.strokes == null) rememberPromptOutline(content.place.promptId) else null
-    val button =
-        if (onClick == null) {
-            Modifier
-        } else {
-            val description =
-                stringResource(
-                    if (content.strokes == null) {
-                        R.string.campaign_scene_place_missing
-                    } else {
-                        R.string.campaign_scene_place_drawn
-                    },
-                    name,
-                )
-            Modifier.testTag("journey_place_${content.place.id}")
-                .semantics { contentDescription = description }
-                .clip(RoundedCornerShape(16.dp))
-                .clickable(enabled = content.isEnabled, role = Role.Button, onClick = onClick)
-        }
+    val button = if (onClick == null) Modifier else Modifier.placeButton(content, name, onClick)
     Box(
         modifier
             // Whatever stands further down is closer, so it covers what is behind it.
@@ -98,7 +83,7 @@ internal fun ScenePlace(
                 onDrawBehind {
                     // Drawings keep the coordinates of the scene. Only the button around them has its own.
                     translate(left = -area.left.toFloat(), top = -area.top.toFloat()) {
-                        ink?.let { drawInk(it, content.isHighlighted) }
+                        ink?.let { drawInk(it, content) }
                         missing?.let { outline ->
                             drawGap(
                                 outline = outline,
@@ -112,6 +97,21 @@ internal fun ScenePlace(
             }
             .then(button),
     )
+}
+
+@Composable
+private fun Modifier.placeButton(content: CampaignSceneContent, name: String, onClick: () -> Unit): Modifier {
+    val isDrawn = content.strokes != null
+    val text = if (isDrawn) R.string.campaign_scene_place_drawn else R.string.campaign_scene_place_missing
+    val description = stringResource(text, name)
+    val started = stringResource(R.string.campaign_place_started)
+    return testTag("journey_place_${content.place.id}")
+        .semantics {
+            contentDescription = description
+            if (content.isUnfinished) stateDescription = started
+        }
+        .clip(RoundedCornerShape(16.dp))
+        .clickable(enabled = content.isEnabled, role = Role.Button, onClick = onClick)
 }
 
 /** The player's lines in scene pixels, one path for each line width. */
@@ -144,12 +144,13 @@ private fun Density.inkLayer(strokes: List<InkStroke>, room: Rect, anchor: InkAn
 
 // Only lines are drawn, never a paper behind them, so the meadow shows through the drawing. A light edge keeps the
 // lines apart from dark trees and grass.
-private fun DrawScope.drawInk(ink: InkLayer, isHighlighted: Boolean) {
-    val halo = if (isHighlighted) 2 * ink.halo else ink.halo
+private fun DrawScope.drawInk(ink: InkLayer, content: CampaignSceneContent) {
+    val halo = if (content.isHighlighted) 2 * ink.halo else ink.halo
+    val color = if (content.isUnfinished) Pencil else Ink
     ink.lines.forEach { (path, width) ->
         drawPath(path, Paper.copy(alpha = HALO_ALPHA), style = round(width + 2 * halo))
     }
-    ink.lines.forEach { (path, width) -> drawPath(path, Ink, style = round(width)) }
+    ink.lines.forEach { (path, width) -> drawPath(path, color, style = round(width)) }
 }
 
 private fun round(width: Float) = Stroke(width = width, cap = StrokeCap.Round, join = StrokeJoin.Round)
@@ -164,6 +165,9 @@ private class ScenePath(private val path: Path, private val ink: PlacedInk) : St
 }
 
 private val ThinnestLine = 2.2.dp
+
+// An unfinished drawing is lighter, like a pencil sketch that still waits for its ink.
+private val Pencil = lerp(start = Ink, stop = Paper, fraction = .4f)
 
 // In units of the scene, where a small phone shows one unit as one dp.
 private const val MIN_LINE = 2.8f

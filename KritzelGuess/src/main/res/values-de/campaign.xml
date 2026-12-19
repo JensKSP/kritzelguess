@@ -11,7 +11,7 @@ SPDX-License-Identifier: MIT -->
     <string name="campaign_stop_castle">Märchenschloss</string>
     <!-- Robot lines. The voice reads them aloud, so they stay short. They never claim that the robot recognized a placed picture. -->
     <string name="campaign_first_stop">Komm mit auf den Bauernhof!</string>
-    <string name="campaign_farm_discover">Wer wohnt auf dieser Wiese?</string>
+    <string name="campaign_farm_discover">Wer wohnt auf dieser Wiese? Male alle, bevor es Nacht wird!</string>
     <string name="campaign_farm_explore">Hilfst du mir am Morgen auf dem Hof?</string>
     <string name="campaign_farm_master">Wo schlafen heute Nacht alle?</string>
     <string name="campaign_farm_finished">Schau, wie viel auf deinem Hof los ist!</string>
@@ -24,7 +24,7 @@ SPDX-License-Identifier: MIT -->
     <string name="campaign_unlocked_by">Erst: %1$s</string>
     <string name="campaign_clear">Reise löschen</string>
     <string name="campaign_clear_title">Reise von vorn beginnen?</string>
-    <string name="campaign_clear_deleted">Alle Bilder und Stempel deiner Reise werden gelöscht.</string>
+    <string name="campaign_clear_deleted">Alle Bilder, Sterne und Stempel deiner Reise werden gelöscht.</string>
     <string name="campaign_clear_kept">Deine Punkte, Abzeichen, Bildersammlung und andere gespeicherte Spiele bleiben.</string>
     <string name="campaign_clear_confirm">Löschen</string>
     <!-- The passport and its stamps -->

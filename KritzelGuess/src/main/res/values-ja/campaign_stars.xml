@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="campaign_night">夜になったよ！今は絵1枚で星が1つだけもらえるよ。</string>
+    <string name="campaign_new_day">新しい朝</string>
+    <string name="campaign_sunset">夜になったよ！星はあと1つもらえるよ。</string>
+    <string name="campaign_daylight">残りの昼の時間</string>
+    <string name="campaign_stars">星：%1$d／%2$d</string>
+    <string name="campaign_stars_in_reach">まだもらえる星：%1$d</string>
+    <string name="campaign_stars_needed">次の行き先までの星：%1$d／%2$d</string>
+    <string name="campaign_way_open">星が集まって、次の行き先が開いたよ！</string>
+</resources>

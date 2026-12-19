@@ -318,6 +318,7 @@ private fun SuccessPanel(model: PaperModel) {
                     style = MaterialTheme.typography.titleMedium,
                 ),
         )
+        EarnedStars(model.attempt, Modifier.align(Alignment.CenterHorizontally))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             JourneySideButton(
                 JourneyAction(

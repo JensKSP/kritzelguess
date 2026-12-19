@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="campaign_night">Sudah malam! Sekarang satu gambar hanya dapat satu bintang.</string>
+    <string name="campaign_new_day">Hari baru</string>
+    <string name="campaign_sunset">Sudah malam! Kamu masih bisa dapat satu bintang.</string>
+    <string name="campaign_daylight">Sisa cahaya siang</string>
+    <string name="campaign_stars">Bintang: %1$d dari %2$d</string>
+    <string name="campaign_stars_in_reach">Bintang yang masih bisa kamu dapat: %1$d</string>
+    <string name="campaign_stars_needed">Bintang ke perhentian berikutnya: %1$d dari %2$d</string>
+    <string name="campaign_way_open">Bintangmu membuka perhentian berikutnya!</string>
+</resources>

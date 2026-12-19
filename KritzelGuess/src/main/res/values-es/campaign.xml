@@ -11,7 +11,7 @@ SPDX-License-Identifier: MIT -->
     <string name="campaign_stop_castle">Castillo de cuento</string>
     <!-- Robot lines. The voice reads them aloud, so they stay short. They never claim that the robot recognized a placed picture. -->
     <string name="campaign_first_stop">¡Vamos a la granja!</string>
-    <string name="campaign_farm_discover">¿Quién vive en este prado?</string>
+    <string name="campaign_farm_discover">¿Quién vive en este prado? ¡Dibújalos a todos antes de la noche!</string>
     <string name="campaign_farm_explore">¿Me ayudas con las tareas de la mañana?</string>
     <string name="campaign_farm_master">¿Dónde van a dormir todos?</string>
     <string name="campaign_farm_finished">¡Mira cuánta vida hay en tu granja!</string>
@@ -24,7 +24,7 @@ SPDX-License-Identifier: MIT -->
     <string name="campaign_unlocked_by">Primero: %1$s</string>
     <string name="campaign_clear">Borrar el viaje</string>
     <string name="campaign_clear_title">¿Empezar el viaje de nuevo?</string>
-    <string name="campaign_clear_deleted">Se borrarán todos los dibujos y sellos de tu viaje.</string>
+    <string name="campaign_clear_deleted">Se borrarán todos los dibujos, estrellas y sellos de tu viaje.</string>
     <string name="campaign_clear_kept">Tus puntos, insignias, colección de dibujos y otras partidas guardadas no se borran.</string>
     <string name="campaign_clear_confirm">Borrar</string>
     <!-- The passport and its stamps -->

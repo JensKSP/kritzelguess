@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="campaign_night">天黑了！现在每幅画只能得到一颗星。</string>
+    <string name="campaign_new_day">新的一天</string>
+    <string name="campaign_sunset">天黑了！你还能得到一颗星。</string>
+    <string name="campaign_daylight">剩余的白天</string>
+    <string name="campaign_stars">星星：%1$d/%2$d</string>
+    <string name="campaign_stars_in_reach">还能得到的星星：%1$d</string>
+    <string name="campaign_stars_needed">去下一站的星星：%1$d/%2$d</string>
+    <string name="campaign_way_open">你的星星打开了下一站！</string>
+</resources>

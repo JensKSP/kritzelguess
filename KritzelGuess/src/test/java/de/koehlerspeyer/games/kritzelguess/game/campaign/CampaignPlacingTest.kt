@@ -20,6 +20,14 @@ class CampaignPlacingTest {
         journey.useMyDrawing()
     }
 
+    private fun CampaignHarness.previewGuessed(place: CampaignPlace) {
+        recognizer.guesses = listOf(place.promptId)
+        journey.draw(place.id)
+        drawLine()
+        pass(3_000)
+        journey.seeInScene()
+    }
+
     @Test
     fun placedAsFinished() = journeyTest {
         recognizer.guesses = listOf("rabbit")
@@ -35,6 +43,7 @@ class CampaignPlacingTest {
         val preview = checkNotNull(state.preview)
         assertEquals(RABBIT, preview.place)
         assertEquals(PlacementOutcome.Guessed, preview.drawing.outcome)
+        assertEquals(MAX_STARS, preview.drawing.stars)
         assertEquals(2, preview.drawing.strokes.size)
         assertTrue(preview.drawing.strokes.all { stroke -> stroke.points.all { it.timestampMs == 0L } })
         assertTrue(state.progress.placed.isEmpty())
@@ -60,7 +69,7 @@ class CampaignPlacingTest {
             openFarm()
             journey.draw(COW.id)
             assertEquals(FARM_SCENE, state.screen)
-            preview(CAT)
+            previewGuessed(CAT)
             store.isSlow = true
             journey.placeDrawing()
             assertEquals(CampaignSave.Saving, state.save)

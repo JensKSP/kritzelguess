@@ -7,9 +7,11 @@ package de.koehlerspeyer.games.kritzelguess
 
 import android.util.Log
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -34,6 +36,7 @@ import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignViewModel
 import de.koehlerspeyer.games.kritzelguess.game.campaign.PlacementOutcome
 import de.koehlerspeyer.games.kritzelguess.game.campaign.placesIn
 import de.koehlerspeyer.games.kritzelguess.game.campaign.stampDetails
+import de.koehlerspeyer.games.kritzelguess.game.campaign.starsToTravel
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -70,19 +73,27 @@ class CampaignFlowTest {
                 acceptDrawing()
                 tap("journey_place_it")
                 awaitState { it.progress.placed[place.id] != null && it.screen is CampaignScreen.Scene }
-                assertEquals(index == places.lastIndex, journey.state.value.celebration != null)
+                val celebration = journey.state.value.celebration
+                assertEquals(stage.takeIf { index == places.lastIndex }, celebration?.stage)
+                // Good drawings can open the village before the stage is finished.
+                if (celebration != null && celebration.stage == null) leaveCelebration()
             }
             compose.onNodeWithTag("journey_celebration").assertIsDisplayed()
             assertEquals(stage.ordinal + 1, journey.state.value.progress.stampDetails(CampaignRoute.farm))
-            tap("journey_keep_here")
-            awaitGone("journey_celebration")
+            leaveCelebration()
         }
         val before = journey.state.value.progress
         val outcomes = before.placed.mapValues { it.value.outcome }
         Log.i("KritzelGuess", "Farm outcomes: $outcomes")
+        val stars = before.placed.mapValues { it.value.stars }
+        Log.i("KritzelGuess", "Farm stars: $stars")
+        // Only a drawing that the robot knew earns stars.
+        before.placed.forEach { (id, drawing) ->
+            assertEquals("$id: $drawing", drawing.outcome == PlacementOutcome.Guessed, drawing.stars > 0)
+        }
         assertEquals(CampaignRoute.farm.places.map { it.id }.toSet(), before.placed.keys)
         assertTrue("The robot never guessed a drawing: $outcomes", PlacementOutcome.Guessed in outcomes.values)
-        assertTrue("village" in before.openedStops)
+        assertEquals(stars.values.sum() >= CampaignRoute.farm.starsToTravel, "village" in before.openedStops)
         assertEquals(before.placed, savedJourney().placed)
         compose.activityRule.scenario.recreate()
         compose.onNodeWithTag("journey_scene").assertIsDisplayed()
@@ -115,6 +126,7 @@ class CampaignFlowTest {
         awaitState { place.id in it.progress.placed }
         val placed = savedJourney().placed.getValue(place.id)
         assertEquals(PlacementOutcome.Chosen, placed.outcome)
+        assertEquals(0, placed.stars)
         assertEquals(strokes, placed.strokes.size)
     }
 
@@ -132,6 +144,9 @@ class CampaignFlowTest {
         pressBack()
         awaitTag("journey_scene")
         assertEquals(drawn, savedJourney().unfinished.getValue(place.id).strokes.map { it.points.size })
+        // Back in the picture, the sketch shows at its place instead of the gap.
+        val started = hasStateDescription(compose.activity.getString(R.string.campaign_place_started))
+        compose.onNodeWithTag("journey_place_${place.id}").assert(started)
         openPaper(place)
         assertEquals(drawn, shape(journey.document.snapshot()))
         compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
@@ -187,6 +202,11 @@ class CampaignFlowTest {
         compose.awaitDrawingPrompt()
         LocalReferenceTrace.draw(game, game.state.value.target) {}
         compose.waitUntil(GUESS_MS) { game.state.value.guessHistory.isNotEmpty() }
+    }
+
+    private fun leaveCelebration() {
+        tap("journey_keep_here")
+        awaitGone("journey_celebration")
     }
 
     private fun openFarm() {

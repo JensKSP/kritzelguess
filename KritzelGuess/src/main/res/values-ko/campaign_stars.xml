@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="campaign_night">밤이 됐어요! 지금은 그림마다 별을 하나만 받아요.</string>
+    <string name="campaign_new_day">새로운 하루</string>
+    <string name="campaign_sunset">밤이 됐어요! 아직 별 하나를 받을 수 있어요.</string>
+    <string name="campaign_daylight">남은 낮 시간</string>
+    <string name="campaign_stars">별: %1$d/%2$d</string>
+    <string name="campaign_stars_in_reach">아직 받을 수 있는 별: %1$d</string>
+    <string name="campaign_stars_needed">다음 장소까지 별: %1$d/%2$d</string>
+    <string name="campaign_way_open">모은 별로 다음 장소가 열렸어요!</string>
+</resources>

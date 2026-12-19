@@ -39,6 +39,7 @@ internal fun CampaignHost(gameViewModel: GameViewModel) {
     LaunchedEffect(journey) { journey.open(restored?.let(::campaignScreen)) }
     LaunchedEffect(state.isLoaded, state.screen) { if (state.isLoaded) restored = state.screen.savedName }
     CampaignLifecycleEffect(journey)
+    JourneyMusicEffect(state.screen)
     CampaignRoute(state = state, document = journey.document, actions = journey, onHome = gameViewModel::home)
 }
 

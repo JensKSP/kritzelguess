@@ -12,12 +12,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertRangeInfoEquals
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -29,9 +33,14 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.test.espresso.Espresso.pressBack
+import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.drawing.StrokePoint
+import de.koehlerspeyer.games.kritzelguess.game.GuessAttempt
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignAttempt
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignEngine
+import de.koehlerspeyer.games.kritzelguess.game.campaign.DAY_MS
+import de.koehlerspeyer.games.kritzelguess.game.campaign.GUESSES_FOR_ALL_STARS
+import de.koehlerspeyer.games.kritzelguess.game.campaign.MAX_STARS
 import de.koehlerspeyer.games.kritzelguess.ui.theme.Ink
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -110,6 +119,26 @@ class CampaignDrawingTest {
         change { it.copy(guessedStrokes = house.size, isHelpShown = true) }
         compose.onNodeWithTag("journey_help_use").performClick()
         assertEquals(listOf("keepDrawing", "seeInScene", "seeInScene", "seeInScene"), journey.calls)
+    }
+
+    @Test
+    fun paperShowsWhatIsStillPossible() {
+        fun assertStars(count: Int) {
+            val inReach = look.text(R.string.campaign_stars_in_reach, count, MAX_STARS)
+            compose.onNodeWithTag("journey_stars").assertIsDisplayed().assert(hasContentDescription(inReach))
+        }
+        assertStars(3)
+        compose.onNodeWithTag("journey_daylight").assertIsDisplayed()
+        val guesses = List(GUESSES_FOR_ALL_STARS) { GuessAttempt("label $it", .1f, 3_000) }
+        change { it.copy(round = it.round.copy(guessHistory = guesses)) }
+        assertStars(2)
+        change { it.copy(daylightUsedMs = DAY_MS, isLate = true) }
+        assertStars(1)
+        compose.onNodeWithTag("journey_daylight").assertRangeInfoEquals(ProgressBarRangeInfo(0f, 0f..1f))
+        // What was earned stays, even if the sun sets while the player finishes the drawing.
+        change { it.copy(guessedStrokes = 1, stars = 3, isSuccessShown = true) }
+        val earned = look.text(R.string.campaign_stars, 3, MAX_STARS)
+        compose.onNodeWithTag("journey_earned_stars").assertIsDisplayed().assert(hasContentDescription(earned))
     }
 
     @Test

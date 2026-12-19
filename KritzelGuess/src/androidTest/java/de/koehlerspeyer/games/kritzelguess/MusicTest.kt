@@ -53,6 +53,7 @@ class MusicTest {
         listOf(
                 R.raw.menu_music,
                 R.raw.gameplay_music,
+                R.raw.journey_farm,
                 R.raw.round_success,
                 R.raw.round_failure,
                 R.raw.countdown_tick,
@@ -125,6 +126,33 @@ class MusicTest {
                 music.update(state = drawing, enabled = false)
                 assertNull(music.currentLoopResource)
                 assertNull(music.currentCueResource)
+            }
+        }
+    }
+
+    @Test
+    fun journeyPlaceHasItsOwnLoop() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        compose.runOnIdle {
+            GameMusicController(context).use { music ->
+                val journey = GameState(route = AppRoute.Journey, isPaused = false)
+                music.update(state = journey, enabled = true)
+                assertEquals(R.raw.menu_music, music.currentLoopResource)
+                music.setJourneyLoop(R.raw.journey_farm)
+                assertEquals(R.raw.journey_farm, music.currentLoopResource)
+                music.setForeground(false)
+                assertNull(music.currentLoopResource)
+                music.setForeground(true)
+                assertEquals(R.raw.journey_farm, music.currentLoopResource)
+                music.update(state = journey, enabled = false)
+                assertNull(music.currentLoopResource)
+                music.update(state = journey, enabled = true)
+                // Outside the journey, its place has no say.
+                music.update(state = journey.copy(route = AppRoute.Home), enabled = true)
+                assertEquals(R.raw.menu_music, music.currentLoopResource)
+                music.update(state = journey, enabled = true)
+                music.setJourneyLoop(null)
+                assertEquals(R.raw.menu_music, music.currentLoopResource)
             }
         }
     }

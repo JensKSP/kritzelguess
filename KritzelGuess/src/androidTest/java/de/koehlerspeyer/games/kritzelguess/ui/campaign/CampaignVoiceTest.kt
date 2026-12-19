@@ -104,6 +104,24 @@ class CampaignVoiceTest {
         compose.runOnIdle { assertEquals(text(R.string.campaign_farm_discover) to 1, speaker.readings.single()) }
     }
 
+    @Test
+    fun sunsetIsSaidOnce() {
+        val paper = drawingState(farm.places[2])
+        val night = paper.copy(attempt = paper.attempt?.copy(isLate = true, hasSunJustSet = true))
+        val help = night.copy(attempt = night.attempt?.copy(isHelpShown = true))
+        listOf(paper, night, help, night).forEach { next ->
+            compose.runOnIdle { journey.state = next }
+            compose.waitForIdle()
+        }
+        val sunset = text(R.string.campaign_sunset) to 1
+        compose.runOnIdle { assertEquals(1, speaker.readings.count { it == sunset }) }
+        // Back in the picture, the robot explains the night. On the paper for the next drawing it says only the word.
+        compose.runOnIdle { journey.state = nightState() }
+        compose.runOnIdle { assertEquals(text(R.string.campaign_night) to 1, speaker.readings.last()) }
+        compose.runOnIdle { journey.state = drawingState(farm.places[1]) { it.copy(isLate = true) } }
+        compose.runOnIdle { assertEquals("Pig" to 2, speaker.readings.last()) }
+    }
+
     private fun text(id: Int) = StageLook().text(id)
 }
 

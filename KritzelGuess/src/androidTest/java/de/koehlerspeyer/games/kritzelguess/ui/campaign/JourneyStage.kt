@@ -41,11 +41,11 @@ internal data class StageLook(
 )
 
 /** A text of the app in the language of this look, whatever the device speaks. */
-internal fun StageLook.text(id: Int, word: String? = null): String {
+internal fun StageLook.text(id: Int, vararg words: Any): String {
     val context = InstrumentationRegistry.getInstrumentation().targetContext
     val configuration = Configuration(context.resources.configuration)
     configuration.setLocales(android.os.LocaleList.forLanguageTags(locale))
-    return context.createConfigurationContext(configuration).getString(id, word)
+    return context.createConfigurationContext(configuration).getString(id, *words)
 }
 
 /** The whole journey on a window of the given size, with a voice for its words. */

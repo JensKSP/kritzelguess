@@ -24,11 +24,15 @@ internal data class CampaignPicture(
     val closedPlaceIds: Set<String> = emptySet(),
 )
 
-/** What shows at a place: the player's [strokes], or the shape of the missing object while they are null. */
+/**
+ * What shows at a place: the player's [strokes], or the shape of the missing object while they are null. A drawing that
+ * was left halfway [isUnfinished].
+ */
 internal data class CampaignSceneContent(
     val place: CampaignPlace,
     val strokes: List<Stroke>?,
     val isHighlighted: Boolean,
+    val isUnfinished: Boolean = false,
     val isEnabled: Boolean = true,
 )
 
@@ -43,10 +47,13 @@ internal fun CampaignPicture.visiblePlaces(): List<CampaignSceneContent> {
         .filter { it.stage in openStages || it.id in previews }
         .map { place ->
             val drawing = previews[place.id] ?: progress.placed[place.id]
+            // A drawing that was left halfway shows as well. Back on the paper would otherwise seem to delete it.
+            val unfinished = if (drawing == null) progress.unfinished[place.id] else null
             CampaignSceneContent(
                 place = place,
-                strokes = drawing?.strokes,
+                strokes = drawing?.strokes ?: unfinished?.strokes,
                 isHighlighted = place.id == highlightedPlaceId,
+                isUnfinished = unfinished != null,
                 isEnabled = place.id !in closedPlaceIds,
             )
         }

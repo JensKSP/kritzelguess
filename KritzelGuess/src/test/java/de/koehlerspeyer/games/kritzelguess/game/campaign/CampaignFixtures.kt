@@ -40,8 +40,14 @@ internal val FARM_SCENE = CampaignScreen.Scene("farm")
 internal fun line(x: Float = 100f, points: Int = 2): Stroke =
     Stroke(List(points) { StrokePoint(x = x + it, y = 200f, timestampMs = 0) }, width = 24f)
 
+/** Guessed before sunset, but not with the first few guesses, unless the player chose the drawing themselves. */
 internal fun placed(place: CampaignPlace, outcome: PlacementOutcome = PlacementOutcome.Guessed): PlacedDrawing =
-    PlacedDrawing(place.promptId, listOf(line()), outcome)
+    PlacedDrawing(
+        promptId = place.promptId,
+        strokes = listOf(line()),
+        outcome = outcome,
+        stars = if (outcome == PlacementOutcome.Guessed) 2 else 0,
+    )
 
 internal fun filled(vararg places: CampaignPlace): CampaignProgress =
     places.fold(CampaignProgress()) { progress, place -> progress.withPlaced(place, placed(place)) }

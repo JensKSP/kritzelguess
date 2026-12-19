@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -40,7 +41,9 @@ import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignProgress
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignRoute
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignStage
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignStop
+import de.koehlerspeyer.games.kritzelguess.game.campaign.maxStars
 import de.koehlerspeyer.games.kritzelguess.game.campaign.stampDetails
+import de.koehlerspeyer.games.kritzelguess.game.campaign.stars
 import de.koehlerspeyer.games.kritzelguess.ui.FillingScrollColumn
 import de.koehlerspeyer.games.kritzelguess.ui.inkBorder
 import de.koehlerspeyer.games.kritzelguess.ui.syllableBreaks
@@ -65,16 +68,21 @@ internal fun CampaignPassportScreen(progress: CampaignProgress, onBack: () -> Un
             verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.Top),
         ) {
             JourneyHeader(stringResource(R.string.campaign_passport), onBack)
-            Text(
-                text =
-                    stringResource(
-                        R.string.campaign_stamp_count,
-                        CampaignRoute.stops.count { progress.stampDetails(it) > 0 },
-                        CampaignRoute.stops.size,
-                    ),
-                modifier = Modifier.testTag("journey_stamp_count"),
-                style = MaterialTheme.typography.titleMedium,
-            )
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                val stops = CampaignRoute.stops
+                val stamps = stops.count { progress.stampDetails(it) > 0 }
+                val stars = stops.sumOf(progress::stars)
+                Text(
+                    text = stringResource(R.string.campaign_stamp_count, stamps, stops.size),
+                    modifier = Modifier.testTag("journey_stamp_count"),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    text = stringResource(R.string.campaign_stars, stars, stops.sumOf { it.maxStars }),
+                    modifier = Modifier.testTag("journey_star_count"),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+            }
             CampaignRoute.stops.chunked(columns).forEach { row ->
                 Row(
                     Modifier.fillMaxWidth().height(IntrinsicSize.Max),

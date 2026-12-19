@@ -162,6 +162,8 @@ internal class CampaignViewModel(
     private fun keepUnfinished() {
         val place = drawnPlace ?: return
         paper.finish()
+        val spent = paper.takeDaylight()
+        if (spent > 0) journal.update { it.withDaylight(CampaignRoute.stopOf(place), spent) }
         val before = keptDrawing
         val drawing = paper.unfinished()
         if (drawing == before) return
@@ -227,7 +229,7 @@ internal class CampaignViewModel(
     ) {
         journal.update { it.copy(lastStopId = CampaignRoute.stopOf(place).id, lastPlaceId = place.id) }
         show(CampaignScreen.Drawing(place.id))
-        paper.open(place, drawing)
+        paper.open(place, drawing, journal.progress.daylightUsedMs(CampaignRoute.stopOf(place)))
         keptDrawing = paper.unfinished()
     }
 
@@ -266,7 +268,13 @@ internal class CampaignViewModel(
         paper.setHelpShown(false)
         paper.closeSuccess()
         paper.hide()
-        val placed = PlacedDrawing(drawing.promptId, drawing.strokes, outcome)
+        val placed =
+            PlacedDrawing(
+                promptId = drawing.promptId,
+                strokes = drawing.strokes,
+                outcome = outcome,
+                stars = drawing.stars,
+            )
         show(CampaignScreen.Preview(place.id), CampaignPreview(place, placed))
         save()
     }
@@ -310,6 +318,14 @@ internal class CampaignViewModel(
         journal.update { it.withoutDraft(place, drawing.strokes) }
         // Blank, even if another window has begun a newer drawing here. That one stays until something new is drawn.
         openPaper(place, drawing = null)
+        save()
+    }
+
+    override fun startNewDay() {
+        val stop = (state.value.screen as? CampaignScreen.Scene)?.let { CampaignRoute.stop(it.stopId) } ?: return
+        if (!isReady || !journal.progress.isNight(stop)) return
+        journal.update { it.withNewDay(stop) }
+        mutableState.update { it.copy(progress = journal.progress) }
         save()
     }
 

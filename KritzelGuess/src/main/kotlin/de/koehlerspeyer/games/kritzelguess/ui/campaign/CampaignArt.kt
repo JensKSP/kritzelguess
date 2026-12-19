@@ -13,6 +13,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.unit.dp
+import de.koehlerspeyer.games.kritzelguess.game.campaign.DAY_MS
+import de.koehlerspeyer.games.kritzelguess.game.campaign.daylightUsedMs
 import de.koehlerspeyer.games.kritzelguess.ui.theme.LocalDoodlePalette
 
 /**
@@ -34,6 +36,7 @@ internal fun CampaignSceneView(
             design = design,
             contents = contents,
             modifier = modifier,
+            usedDaylight = picture.progress.daylightUsedMs(picture.stop).toFloat() / DAY_MS,
             onPlace = onPlace,
         )
     }

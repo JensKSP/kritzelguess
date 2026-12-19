@@ -38,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -47,8 +48,10 @@ import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignActions
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignCelebration
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignPlace
+import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignProgress
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignStage
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignStop
+import de.koehlerspeyer.games.kritzelguess.game.campaign.MAX_STARS
 import de.koehlerspeyer.games.kritzelguess.game.campaign.placesIn
 import de.koehlerspeyer.games.kritzelguess.ui.Bunting
 import de.koehlerspeyer.games.kritzelguess.ui.FillingScrollColumn
@@ -61,16 +64,25 @@ private val ShortHeight = 640.dp
 private val ContentMaxWidth = 480.dp
 private const val STAMP_START_SCALE = 1.6f
 
-/** The stamp for a finished stage, what opened with it and the ways on. Everything on it is already saved. */
+/**
+ * The stamp for a finished stage or the stars that open the next stop, what opened with them and the ways on.
+ * Everything on it is already saved.
+ */
 @Composable
-internal fun CampaignCelebrationScreen(celebration: CampaignCelebration, actions: CampaignActions) {
+internal fun CampaignCelebrationScreen(
+    celebration: CampaignCelebration,
+    progress: CampaignProgress,
+    actions: CampaignActions,
+) {
     val stop = celebration.stop
     val stages = CampaignStage.entries
-    val newPlaces = stages.getOrNull(stages.indexOf(celebration.stage) + 1)?.let { stop.placesIn(it) }.orEmpty()
+    val nextStage = celebration.stage?.let { stages.getOrNull(it.ordinal + 1) }
+    val newPlaces = nextStage?.let { stop.placesIn(it) }.orEmpty()
     val news: @Composable () -> Unit = {
         if (newPlaces.isNotEmpty()) NewPlaces(newPlaces)
         celebration.opened?.let { NextStop(it) }
-        CelebrationChoices(celebration, hasNewPlaces = newPlaces.isNotEmpty(), actions = actions)
+        val hasMoreToDraw = newPlaces.isNotEmpty() || celebration.stage == null
+        CelebrationChoices(celebration, hasMoreToDraw = hasMoreToDraw, actions = actions)
     }
     Surface(Modifier.fillMaxSize().testTag("journey_celebration"), color = MaterialTheme.colorScheme.background) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -81,12 +93,14 @@ internal fun CampaignCelebrationScreen(celebration: CampaignCelebration, actions
                     horizontalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterHorizontally),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    CelebrationColumn(Modifier.weight(1f, fill = false)) { EarnedStamp(celebration, stampSize) }
+                    CelebrationColumn(Modifier.weight(1f, fill = false)) {
+                        Achievement(celebration, progress, stampSize)
+                    }
                     CelebrationColumn(Modifier.weight(1f, fill = false)) { news() }
                 }
             } else {
                 CelebrationColumn(Modifier.align(Alignment.Center)) {
-                    EarnedStamp(celebration, stampSize)
+                    Achievement(celebration, progress, stampSize)
                     news()
                 }
             }
@@ -106,15 +120,19 @@ private fun CelebrationColumn(modifier: Modifier, content: @Composable () -> Uni
 }
 
 @Composable
-private fun EarnedStamp(celebration: CampaignCelebration, size: Dp) {
+private fun Achievement(celebration: CampaignCelebration, progress: CampaignProgress, size: Dp) {
     val title = celebrationTitle(celebration)
-    val details = CampaignStage.entries.indexOf(celebration.stage) + 1
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Bunting(scale = .8f)
         // Pressed onto the page like a real stamp, or simply there when the system turns animations off.
         val press = remember { Animatable(if (ValueAnimator.areAnimatorsEnabled()) STAMP_START_SCALE else 1f) }
         LaunchedEffect(press) { press.animateTo(1f, spring(dampingRatio = Spring.DampingRatioMediumBouncy)) }
-        CampaignStamp(celebration.stop.id, details, Modifier.size(size).scale(press.value))
+        val stage = celebration.stage
+        if (stage == null) {
+            StarRow(MAX_STARS, size / MAX_STARS, Modifier.scale(press.value).clearAndSetSemantics {})
+        } else {
+            CampaignStamp(celebration.stop.id, stage.ordinal + 1, Modifier.size(size).scale(press.value))
+        }
         Text(
             text = stopName(celebration.stop.id),
             style = MaterialTheme.typography.titleMedium,
@@ -126,6 +144,7 @@ private fun EarnedStamp(celebration: CampaignCelebration, size: Dp) {
             style = MaterialTheme.typography.headlineMedium.phraseBreaks(),
             textAlign = TextAlign.Center,
         )
+        StarGoal(celebration.stop, progress)
     }
 }
 
@@ -201,7 +220,7 @@ private fun NextStop(stop: CampaignStop) {
 @Composable
 private fun CelebrationChoices(
     celebration: CampaignCelebration,
-    hasNewPlaces: Boolean,
+    hasMoreToDraw: Boolean,
     actions: CampaignActions,
 ) {
     val travel =
@@ -219,8 +238,8 @@ private fun CelebrationChoices(
             }
     val stay =
         JourneyAction(
-            icon = if (hasNewPlaces) Icons.Rounded.Edit else Icons.Rounded.Landscape,
-            label = stringResource(if (hasNewPlaces) R.string.campaign_keep_here else R.string.campaign_see_picture),
+            icon = if (hasMoreToDraw) Icons.Rounded.Edit else Icons.Rounded.Landscape,
+            label = stringResource(if (hasMoreToDraw) R.string.campaign_keep_here else R.string.campaign_see_picture),
             tag = "journey_keep_here",
             onClick = actions::closeCelebration,
         )

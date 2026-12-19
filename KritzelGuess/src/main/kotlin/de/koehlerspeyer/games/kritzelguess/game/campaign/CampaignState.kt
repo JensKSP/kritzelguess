@@ -21,7 +21,8 @@ internal sealed interface CampaignScreen {
 
 /**
  * One try at a place. [round] schedules and records the robot's guesses as in an untimed practice round; it carries no
- * score and no deadline. Once the robot has guessed the drawing, the paper stays open and the robot stays quiet.
+ * score and no deadline. Sunset only costs stars. Once the robot has guessed the drawing, the paper stays open and the
+ * robot stays quiet.
  */
 internal data class CampaignAttempt(
     val place: CampaignPlace,
@@ -36,6 +37,14 @@ internal data class CampaignAttempt(
     /** The choices of a stuck robot show, either because it is stuck or because the player asked for help. */
     val isHelpShown: Boolean = false,
     val isExampleShown: Boolean = false,
+    /** How much of the stop's day is gone, in whole seconds, so the screens do not change with every tick. */
+    val daylightUsedMs: Long = 0,
+    /** The sun has set on this drawing. */
+    val isLate: Boolean = false,
+    /** The sun has set during this visit to the paper, which is news to the player. */
+    val hasSunJustSet: Boolean = false,
+    /** What the drawing earned with the robot's correct guess. */
+    val stars: Int = 0,
 ) {
     val isGuessed
         get() = guessedStrokes != null
@@ -43,6 +52,10 @@ internal data class CampaignAttempt(
     /** The player may draw, also after the robot's correct guess. */
     val isPaperOpen
         get() = round.isDrawingEnabled || isGuessed && !round.isPaused
+
+    /** What the drawing has earned, or the most it can still earn if the next guess is correct. */
+    val starsInReach
+        get() = if (isGuessed) stars else starsFor(isLate, guesses = round.guessHistory.size + 1)
 }
 
 internal enum class CampaignEngine {
@@ -64,10 +77,13 @@ internal enum class CampaignSave {
 /** A drawing shown in its place before the player accepts it. */
 internal data class CampaignPreview(val place: CampaignPlace, val drawing: PlacedDrawing)
 
-/** A stage that the last accepted drawing completed. [opened] is the stop it opened, if any. */
+/**
+ * What the last accepted drawing achieved. [stage] is the one it completed and [opened] the stop that its stars opened,
+ * if any.
+ */
 internal data class CampaignCelebration(
     val stop: CampaignStop,
-    val stage: CampaignStage,
+    val stage: CampaignStage?,
     val opened: CampaignStop? = null,
 )
 
@@ -157,6 +173,9 @@ internal interface CampaignPictureActions {
 
     /** Starts a new attempt on blank paper. The placed picture stays until a new one is accepted. */
     fun drawAgain()
+
+    /** Lets the sun rise again at the stop that shows. Works only once it has set. */
+    fun startNewDay()
 
     fun retrySave()
 

@@ -11,7 +11,7 @@ SPDX-License-Identifier: MIT -->
     <string name="campaign_stop_castle">Castelo encantado</string>
     <!-- Robot lines. The voice reads them aloud, so they stay short. They never claim that the robot recognized a placed picture. -->
     <string name="campaign_first_stop">Vamos para a fazenda!</string>
-    <string name="campaign_farm_discover">Quem mora neste campo?</string>
+    <string name="campaign_farm_discover">Quem mora neste campo? Desenhe todos antes de anoitecer!</string>
     <string name="campaign_farm_explore">Você me ajuda com as tarefas da manhã?</string>
     <string name="campaign_farm_master">Onde todos vão dormir?</string>
     <string name="campaign_farm_finished">Olha só quanta vida na sua fazenda!</string>
@@ -24,7 +24,7 @@ SPDX-License-Identifier: MIT -->
     <string name="campaign_unlocked_by">Primeiro: %1$s</string>
     <string name="campaign_clear">Apagar a viagem</string>
     <string name="campaign_clear_title">Começar a viagem de novo?</string>
-    <string name="campaign_clear_deleted">Todos os desenhos e carimbos da sua viagem serão apagados.</string>
+    <string name="campaign_clear_deleted">Todos os desenhos, estrelas e carimbos da sua viagem serão apagados.</string>
     <string name="campaign_clear_kept">Seus pontos, medalhas, coleção de desenhos e outros jogos salvos continuam.</string>
     <string name="campaign_clear_confirm">Apagar</string>
     <!-- The passport and its stamps -->

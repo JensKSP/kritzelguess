@@ -11,7 +11,7 @@ SPDX-License-Identifier: MIT -->
     <string name="campaign_stop_castle">동화 속 성</string>
     <!-- Robot lines. The voice reads them aloud, so they stay short. They never claim that the robot recognized a placed picture. -->
     <string name="campaign_first_stop">농장으로 가요!</string>
-    <string name="campaign_farm_discover">이 풀밭에는 누가 살까요?</string>
+    <string name="campaign_farm_discover">이 풀밭에는 누가 살까요? 밤이 되기 전에 모두 그려 보세요!</string>
     <string name="campaign_farm_explore">아침 일을 도와줄래요?</string>
     <string name="campaign_farm_master">모두 어디에서 잘까요?</string>
     <string name="campaign_farm_finished">와, 농장이 북적북적해졌어요!</string>
@@ -24,7 +24,7 @@ SPDX-License-Identifier: MIT -->
     <string name="campaign_unlocked_by">먼저: %1$s</string>
     <string name="campaign_clear">여행 지우기</string>
     <string name="campaign_clear_title">여행을 처음부터 시작할까요?</string>
-    <string name="campaign_clear_deleted">여행에서 모은 그림과 스탬프가 모두 지워져요.</string>
+    <string name="campaign_clear_deleted">여행에서 모은 그림과 별과 스탬프가 모두 지워져요.</string>
     <string name="campaign_clear_kept">점수, 배지, 그림 컬렉션, 저장된 다른 게임은 그대로 남아요.</string>
     <string name="campaign_clear_confirm">지우기</string>
     <!-- The passport and its stamps -->

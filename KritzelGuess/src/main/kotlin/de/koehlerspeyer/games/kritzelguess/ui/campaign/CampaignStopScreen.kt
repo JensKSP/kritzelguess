@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -21,12 +22,13 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -60,9 +62,9 @@ import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignStop
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignUiState
 import de.koehlerspeyer.games.kritzelguess.game.campaign.canDraw
 import de.koehlerspeyer.games.kritzelguess.game.campaign.canOpen
+import de.koehlerspeyer.games.kritzelguess.game.campaign.isNight
 import de.koehlerspeyer.games.kritzelguess.game.campaign.openStages
 import de.koehlerspeyer.games.kritzelguess.game.campaign.placesIn
-import de.koehlerspeyer.games.kritzelguess.ui.SuccessGreen
 import de.koehlerspeyer.games.kritzelguess.ui.doodleName
 import de.koehlerspeyer.games.kritzelguess.ui.inkBorder
 
@@ -70,6 +72,7 @@ private val SidePanelWidth = 300.dp
 private val ShortHeight = 480.dp
 private val ShapeSize = 48.dp
 private val MarkSize = 22.dp
+private val StarSize = 14.dp
 private val CardMaxWidth = 150.dp
 private val CardPadding = 4.dp
 private const val CARDS_IN_ROW = 3
@@ -99,7 +102,7 @@ internal fun CampaignStopScreen(
     val next = state.progress.nextPlace(stop)
     val name = stopName(stop.id)
     val picture: @Composable (Modifier) -> Unit = {
-        StopScene(stop = stop, state = state, modifier = it, onPlace = open)
+        StopScene(stop = stop, state = state, modifier = it, onPlace = open, onNewDay = actions::startNewDay)
     }
     val prompts = PromptCards(stop = stop, state = state, nextPlaceId = next?.id, onPlace = open)
     BoxWithConstraints(Modifier.fillMaxSize().semantics { paneTitle = name }.testTag("journey_scene")) {
@@ -141,7 +144,13 @@ internal fun CampaignStopScreen(
 }
 
 @Composable
-private fun StopScene(stop: CampaignStop, state: CampaignUiState, modifier: Modifier, onPlace: (String) -> Unit) {
+private fun StopScene(
+    stop: CampaignStop,
+    state: CampaignUiState,
+    modifier: Modifier,
+    onPlace: (String) -> Unit,
+    onNewDay: () -> Unit,
+) {
     val shape = MaterialTheme.shapes.large
     Surface(modifier, shape = shape, border = inkBorder()) {
         CampaignSceneView(
@@ -155,7 +164,28 @@ private fun StopScene(stop: CampaignStop, state: CampaignUiState, modifier: Modi
             modifier = Modifier.fillMaxSize().clip(shape),
             onPlace = onPlace,
         )
+        // In the sky, where no drawing has its place.
+        FlowRow(
+            Modifier.fillMaxWidth().wrapContentHeight(Alignment.Top).padding(8.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            StarGoal(stop, state.progress)
+            if (state.progress.isNight(stop)) NewDayButton(onNewDay)
+        }
     }
+}
+
+@Composable
+private fun NewDayButton(onNewDay: () -> Unit) {
+    JourneyMainButton(
+        JourneyAction(
+            icon = Icons.Rounded.WbSunny,
+            label = stringResource(R.string.campaign_new_day),
+            tag = "journey_new_day",
+            onClick = onNewDay,
+        ),
+    )
 }
 
 // What the robot asks for. Without the robot nobody can draw, so it explains that instead.
@@ -171,7 +201,7 @@ private fun StopRequest(stop: CampaignStop, state: CampaignUiState, actions: Cam
                 EngineNotice(state.engine, actions::retryEngine, Modifier.weight(1f))
             } else {
                 RobotSays(
-                    text = stopRequest(state.progress.currentStage(stop)),
+                    text = stopRequest(state.progress.currentStage(stop), state.progress.isNight(stop)),
                     modifier = Modifier.weight(1f).testTag("journey_request"),
                 )
             }
@@ -278,10 +308,7 @@ private fun PromptCard(cards: PromptCards, place: CampaignPlace, width: Dp) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
         ) {
-            Box {
-                ShapeTile(place.promptId, size = ShapeSize)
-                if (isDone || isStarted) PlaceMark(isDone, Modifier.align(Alignment.BottomEnd))
-            }
+            PlaceShape(place, cards.progress)
             Text(
                 text = name,
                 style = MaterialTheme.typography.labelLarge.fittingName(text = name, width = width - CardPadding * 2),
@@ -293,21 +320,29 @@ private fun PromptCard(cards: PromptCards, place: CampaignPlace, width: Dp) {
     }
 }
 
-// A check for a drawing in the picture, a pencil for one left halfway.
+// The shape with the stars of a drawing in the picture or a pencil for one left halfway.
 @Composable
-private fun PlaceMark(isDone: Boolean, modifier: Modifier) {
+private fun PlaceShape(place: CampaignPlace, progress: CampaignProgress) {
+    val placed = progress.placed[place.id]
+    Box {
+        ShapeTile(place.promptId, size = ShapeSize)
+        if (placed != null) {
+            StarSign(placed.stars, StarSize, Modifier.align(Alignment.BottomCenter).offset(y = 6.dp))
+        } else if (place.id in progress.unfinished) {
+            StartedMark(Modifier.align(Alignment.BottomEnd))
+        }
+    }
+}
+
+@Composable
+private fun StartedMark(modifier: Modifier) {
     Surface(
         modifier = modifier.offset(x = 6.dp, y = 4.dp).size(MarkSize),
         shape = CircleShape,
-        color = if (isDone) SuccessGreen else MaterialTheme.colorScheme.primary,
-        contentColor =
-            if (isDone) MaterialTheme.colorScheme.surfaceContainerLowest else MaterialTheme.colorScheme.onPrimary,
+        color = MaterialTheme.colorScheme.primary,
+        contentColor = MaterialTheme.colorScheme.onPrimary,
         border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.surface),
     ) {
-        Icon(
-            imageVector = if (isDone) Icons.Rounded.Check else Icons.Rounded.Edit,
-            contentDescription = null,
-            modifier = Modifier.padding(3.dp),
-        )
+        Icon(Icons.Rounded.Edit, contentDescription = null, modifier = Modifier.padding(3.dp))
     }
 }

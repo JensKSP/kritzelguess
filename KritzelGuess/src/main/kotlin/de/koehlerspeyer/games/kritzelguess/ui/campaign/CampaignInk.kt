@@ -97,6 +97,7 @@ internal fun PlacedDrawingDialog(
                 },
             ),
     ) {
+        StarRow(drawing.stars, size = 32.dp)
         val snapshot = remember(drawing) { DrawingSnapshot(strokes = drawing.strokes, revision = 0, editEpoch = 0) }
         InkPicture(Modifier.fillMaxWidth().aspectRatio(1f)) { snapshot }
     }

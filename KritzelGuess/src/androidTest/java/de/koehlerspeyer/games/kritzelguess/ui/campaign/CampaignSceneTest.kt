@@ -124,6 +124,8 @@ class CampaignSceneTest {
 
     @Test
     fun pictureIgnoresTheDirection() {
+        // The shapes of the gaps are read in the background. Both pictures need them from the start.
+        runBlocking { places.forEach { loadPromptOutline(context.assets, it.promptId) } }
         showScene(isInteractive = false)
         compose.runOnIdle {
             progress = progress(STAGE)

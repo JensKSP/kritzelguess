@@ -8,6 +8,7 @@ package de.koehlerspeyer.games.kritzelguess.game.campaign
 import de.koehlerspeyer.games.kritzelguess.drawing.DrawingSnapshot
 import de.koehlerspeyer.games.kritzelguess.game.GameConfig
 import de.koehlerspeyer.games.kritzelguess.game.GamePhase
+import de.koehlerspeyer.games.kritzelguess.game.GuessAttempt
 import de.koehlerspeyer.games.kritzelguess.ml.AnalysisRequest
 import de.koehlerspeyer.games.kritzelguess.ml.AnalysisResult
 import de.koehlerspeyer.games.kritzelguess.ml.Prediction
@@ -269,5 +270,80 @@ class CampaignAttemptsTest {
         val drawn = running().drawn(0)
         val writing = result(emptyList(), WritingDetection.Detected)
         assertTrue(drawn.answered(drawn.question(3_000), writing, 3_000).attempt.isPaperOpen)
+    }
+
+    // Ticks as often as the real clock, so the sun moves as on the paper.
+    private fun CampaignTurn.ticked(from: Long, to: Long): CampaignTurn =
+        (from..to step 50).fold(this) { turn, now -> rules.tick(turn, now) }
+
+    @Test
+    fun sunWaitsForTheFirstLine() {
+        val blank = running().ticked(from = 0, to = 10_000)
+        assertEquals(0, blank.daylightUsedMs)
+        val drawing = blank.drawn(10_000).ticked(from = 10_050, to = 14_000)
+        assertEquals(4_000, drawing.daylightUsedMs)
+        // The help and the example cost no daylight either.
+        val helped = drawing.withHelp(isShown = true).ticked(from = 14_050, to = 20_000)
+        assertEquals(4_000, helped.daylightUsedMs)
+        val paused = rules.setRunning(helped.withHelp(isShown = false), isRunning = false, now = 20_000)
+        val back = rules.setRunning(paused.ticked(from = 20_050, to = 50_000), isRunning = true, now = 50_000)
+        assertEquals(5_000, back.ticked(from = 50_050, to = 51_000).daylightUsedMs)
+    }
+
+    @Test
+    fun screensSeeWholeSeconds() {
+        val turn = running().drawn(0).ticked(from = 50, to = 1_950)
+        assertEquals(1_950, turn.daylightUsedMs)
+        assertEquals(1_000, turn.attempt.daylightUsedMs)
+    }
+
+    @Test
+    fun starsForLightAndFewGuesses() {
+        assertEquals(3, rules.tick(running().drawn(0).analyzed(100, "rabbit"), 3_000).attempt.stars)
+        var turn = running().drawn(0).analyzed(100, "dog", "bird", "fish", "ant", "rabbit")
+        for (now in 3_000L..15_000L step 3_000) turn = rules.tick(turn, now)
+        assertEquals(3, turn.attempt.stars)
+        turn = running().drawn(0).analyzed(100, "dog", "bird", "fish", "ant", "owl", "rabbit")
+        for (now in 3_000L..15_000L step 3_000) turn = rules.tick(turn, now)
+        // The sixth guess is one too many, which the paper already shows.
+        assertEquals(2, turn.attempt.starsInReach)
+        turn = rules.tick(turn, 18_000)
+        assertTrue(turn.attempt.isGuessed)
+        assertEquals(2, turn.attempt.stars)
+        assertEquals(2, turn.attempt.starsInReach)
+    }
+
+    @Test
+    fun sunsetLeavesOneStar() {
+        val start = rules.start(RABBIT, roundId = 1, daylightUsedMs = DAY_MS - 1_000)
+        val evening = rules.setRunning(start, isRunning = true, now = 0).drawn(0)
+        assertEquals(3, evening.attempt.starsInReach)
+        val night = rules.tick(evening, 1_000)
+        assertTrue(night.attempt.isLate)
+        assertTrue(night.attempt.hasSunJustSet)
+        assertEquals(DAY_MS, night.daylightUsedMs)
+        assertEquals(1, night.attempt.starsInReach)
+        // The paper stays open, and the robot goes on guessing.
+        assertTrue(night.attempt.isPaperOpen)
+        assertEquals(1, rules.tick(night.analyzed(1_100, "rabbit"), 3_000).attempt.stars)
+    }
+
+    @Test
+    fun nextMorningBringsNoLostStars() {
+        val sketch = listOf(line())
+        val late = running(unfinished = UnfinishedDrawing("rabbit", sketch, isLate = true))
+        assertEquals(1, late.attempt.starsInReach)
+        assertFalse(late.attempt.hasSunJustSet)
+        val said = List(GUESSES_FOR_ALL_STARS) { GuessAttempt("label $it", .1f, 3_000) }
+        val known = running(unfinished = UnfinishedDrawing("rabbit", sketch, guesses = said))
+        assertEquals(2, known.attempt.starsInReach)
+        // Blank paper in the new day is a new drawing.
+        for (turn in listOf(late, known)) {
+            assertEquals(3, rules.inkRemoved(turn, strokeCount = 0, now = 100).attempt.starsInReach)
+        }
+        val drawing = UnfinishedDrawing("rabbit", sketch)
+        val night = rules.start(place = RABBIT, roundId = 1, unfinished = drawing, daylightUsedMs = DAY_MS)
+        val blank = rules.inkRemoved(rules.setRunning(night, isRunning = true, now = 0), strokeCount = 0, now = 100)
+        assertEquals(1, blank.attempt.starsInReach)
     }
 }

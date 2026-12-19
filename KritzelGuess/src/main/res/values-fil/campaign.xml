@@ -11,7 +11,7 @@ SPDX-License-Identifier: MIT -->
     <string name="campaign_stop_castle">Kastilyong engkantado</string>
     <!-- Robot lines. The voice reads them aloud, so they stay short. They never claim that the robot recognized a placed picture. -->
     <string name="campaign_first_stop">Tara sa bukid!</string>
-    <string name="campaign_farm_discover">Sino ang nakatira sa damuhang ito?</string>
+    <string name="campaign_farm_discover">Sino ang nakatira sa damuhang ito? Iguhit silang lahat bago gumabi!</string>
     <string name="campaign_farm_explore">Puwede mo ba akong tulungan sa umaga?</string>
     <string name="campaign_farm_master">Saan matutulog ang lahat?</string>
     <string name="campaign_farm_finished">Tingnan mo, ang sigla ng bukid mo!</string>
@@ -24,7 +24,7 @@ SPDX-License-Identifier: MIT -->
     <string name="campaign_unlocked_by">Unahin: %1$s</string>
     <string name="campaign_clear">Burahin ang paglalakbay</string>
     <string name="campaign_clear_title">Magsimula ulit sa umpisa?</string>
-    <string name="campaign_clear_deleted">Mabubura ang lahat ng larawan at tatak ng paglalakbay mo.</string>
+    <string name="campaign_clear_deleted">Mabubura ang lahat ng larawan, bituin at tatak ng paglalakbay mo.</string>
     <string name="campaign_clear_kept">Mananatili ang mga score, badge, koleksyon ng drowing at iba pang naka-save na laro mo.</string>
     <string name="campaign_clear_confirm">Burahin</string>
     <!-- The passport and its stamps -->

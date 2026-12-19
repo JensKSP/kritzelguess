@@ -175,7 +175,8 @@ private fun MultiplayerViewModel.currentDefeatKey(): String? =
 /**
  * [isAudioBusy] reads as Compose state while a round-result or defeat cue plays, a call runs or another app has paused
  * the game's sounds for a moment; [isInterrupted] only for the call or the other app. [holdLoop] pauses the loop for a
- * badge ceremony, and [duckLoop] lowers it while the prompt is read aloud.
+ * badge ceremony, and [duckLoop] lowers it while the prompt is read aloud. [setJourneyLoop] plays the music of a place
+ * in the picture journey.
  */
 internal data class GameAudioActions(
     val onConnectionDefeat: (String) -> Unit,
@@ -184,6 +185,7 @@ internal data class GameAudioActions(
     val isAudioBusy: () -> Boolean = { false },
     val isInterrupted: () -> Boolean = { false },
     val duckLoop: (Boolean) -> Unit = {},
+    val setJourneyLoop: (Int?) -> Unit = {},
 ) {
     constructor(
         music: GameMusicController,
@@ -194,10 +196,14 @@ internal data class GameAudioActions(
         isAudioBusy = { music.currentCueResource != null || music.isInterrupted },
         isInterrupted = { music.isInterrupted },
         duckLoop = music::duckLoop,
+        setJourneyLoop = music::setJourneyLoop,
     )
 }
 
 internal val LocalWrongGuessSound = staticCompositionLocalOf<() -> Unit> { {} }
+
+/** Plays the loop of a place in the picture journey, or the menu's with null. */
+internal val LocalJourneyLoop = staticCompositionLocalOf<(Int?) -> Unit> { {} }
 
 internal data class GameScores(val current: List<HighScoreEntry>, val legacy: List<HighScoreEntry>)
 

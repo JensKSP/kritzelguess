@@ -46,7 +46,8 @@ class CampaignWindowsTest {
             journey.draw(RABBIT.id)
             pass(3_000)
             journey.setResumed(false)
-            assertEquals(mapOf(RABBIT.id to otherDraft.copy(guessedStrokes = 2)), checkNotNull(store.saved).unfinished)
+            val guessed = otherDraft.copy(guessedStrokes = 2, stars = MAX_STARS)
+            assertEquals(mapOf(RABBIT.id to guessed), checkNotNull(store.saved).unfinished)
             journey.setResumed(true)
             journey.back()
             // This time the other window draws on before this one hears the guess.

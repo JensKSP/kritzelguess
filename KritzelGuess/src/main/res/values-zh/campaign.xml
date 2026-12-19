@@ -11,7 +11,7 @@ SPDX-License-Identifier: MIT -->
     <string name="campaign_stop_castle">童话城堡</string>
     <!-- Robot lines. The voice reads them aloud, so they stay short. They never claim that the robot recognized a placed picture. -->
     <string name="campaign_first_stop">我们去农场吧！</string>
-    <string name="campaign_farm_discover">谁住在这片草地上？</string>
+    <string name="campaign_farm_discover">谁住在这片草地上？在天黑前把它们都画出来吧！</string>
     <string name="campaign_farm_explore">早上的活儿，你能帮帮忙吗？</string>
     <string name="campaign_farm_master">大家晚上睡在哪里呢？</string>
     <string name="campaign_farm_finished">看，你的农场多热闹！</string>
@@ -24,7 +24,7 @@ SPDX-License-Identifier: MIT -->
     <string name="campaign_unlocked_by">先去：%1$s</string>
     <string name="campaign_clear">清除旅程</string>
     <string name="campaign_clear_title">重新开始旅程吗？</string>
-    <string name="campaign_clear_deleted">旅程中的所有图画和印章都会被删除。</string>
+    <string name="campaign_clear_deleted">旅程中的所有图画、星星和印章都会被删除。</string>
     <string name="campaign_clear_kept">你的分数、徽章、图画收藏和其他保存的游戏都会保留。</string>
     <string name="campaign_clear_confirm">删除</string>
     <!-- The passport and its stamps -->

@@ -11,7 +11,7 @@ SPDX-License-Identifier: MIT -->
     <string name="campaign_stop_castle">Sagoslott</string>
     <!-- Robot lines. The voice reads them aloud, so they stay short. They never claim that the robot recognized a placed picture. -->
     <string name="campaign_first_stop">Följ med till bondgården!</string>
-    <string name="campaign_farm_discover">Vem bor på den här ängen?</string>
+    <string name="campaign_farm_discover">Vem bor på den här ängen? Rita alla innan det blir natt!</string>
     <string name="campaign_farm_explore">Kan du hjälpa till med morgonsysslorna?</string>
     <string name="campaign_farm_master">Var ska alla sova?</string>
     <string name="campaign_farm_finished">Titta vad livligt det är på din bondgård!</string>
@@ -24,7 +24,7 @@ SPDX-License-Identifier: MIT -->
     <string name="campaign_unlocked_by">Först: %1$s</string>
     <string name="campaign_clear">Radera resan</string>
     <string name="campaign_clear_title">Börja om resan?</string>
-    <string name="campaign_clear_deleted">Alla bilder och stämplar från din resa raderas.</string>
+    <string name="campaign_clear_deleted">Alla bilder, stjärnor och stämplar från din resa raderas.</string>
     <string name="campaign_clear_kept">Dina poäng, märken, samlade teckningar och andra sparade spel finns kvar.</string>
     <string name="campaign_clear_confirm">Radera</string>
     <!-- The passport and its stamps -->

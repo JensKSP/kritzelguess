@@ -36,17 +36,21 @@ internal fun stopName(stopId: String): String =
         },
     )
 
-/** What the robot asks for at a stop, or what it says once the whole picture is finished. Only the farm has lines. */
+/**
+ * What the robot asks for at a stop, or what it says at night and once the whole picture is finished. Only the farm has
+ * lines.
+ */
 @Composable
-internal fun stopRequest(stage: CampaignStage?): String =
-    stringResource(
+internal fun stopRequest(stage: CampaignStage?, isNight: Boolean): String {
+    val line =
         when (stage) {
             CampaignStage.Discover -> R.string.campaign_farm_discover
             CampaignStage.Explore -> R.string.campaign_farm_explore
             CampaignStage.Master -> R.string.campaign_farm_master
             null -> R.string.campaign_farm_finished
-        },
-    )
+        }
+    return stringResource(if (isNight) R.string.campaign_night else line)
+}
 
 /** How far a stop's stamp has come, in words that make sense without the picture. */
 @Composable

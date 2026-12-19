@@ -51,6 +51,7 @@ internal class GameMusicController(
     private var isClosed = false
     private var desiredLoop: Int? = null
     private var sceneLoop: Int? = null
+    private var journeyLoop: Int? = null
     private var cueRound: Pair<String, Int>? = null
     private var lastRequest: MusicRequest? = null
     private var tone: ToneGenerator? = null
@@ -184,6 +185,14 @@ internal class GameMusicController(
         syncLoopSpeed()
     }
 
+    /** A place of the picture journey has its own loop, heard while the journey is open. Null is the menu's again. */
+    fun setJourneyLoop(@RawRes resource: Int?) {
+        if (journeyLoop == resource) return
+        journeyLoop = resource
+        if (isClosed || !isActiveOwner()) return
+        lastRequest?.let { request -> apply(request = request, isReplay = true) }
+    }
+
     private fun apply(request: MusicRequest, isReplay: Boolean) {
         lastRequest = request
         claimExclusiveOwnership()
@@ -276,7 +285,8 @@ internal class GameMusicController(
             if (request.isDefeated) {
                 null
             } else {
-                gameMusicTrack(state = request.state, isLoopAllowed = true, sharedRound = shared)?.resourceId
+                journeyLoop?.takeIf { shared == null && request.state.route == AppRoute.Journey }
+                    ?: gameMusicTrack(state = request.state, isLoopAllowed = true, sharedRound = shared)?.resourceId
             }
         // Moving on to another loop's scene ends the previous result cue, also where that loop is muted or the
         // host plays it. A shared phase change within the same scene keeps the cue.

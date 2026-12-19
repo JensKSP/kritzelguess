@@ -170,6 +170,11 @@ private enum class JourneyFit(val state: CampaignUiState, val buttons: List<Stri
         sceneState(farmProgress(finished = 7)),
         farm.placesIn(CampaignStage.Master).map { "journey_prompt_${it.id}" },
     ),
+    SCENE_NIGHT(
+        nightState(finished = 4),
+        listOf("journey_back", "journey_new_day") +
+            farm.placesIn(CampaignStage.Explore).map { "journey_prompt_${it.id}" },
+    ),
     SCENE_LOADING(sceneState(engine = CampaignEngine.Loading), listOf("journey_back", "journey_engine_notice")),
     SCENE_UNAVAILABLE(
         sceneState(farmProgress(finished = 2), CampaignEngine.Unavailable),
@@ -197,6 +202,7 @@ private enum class JourneyFit(val state: CampaignUiState, val buttons: List<Stri
     STAMP(celebrationState(CampaignStage.Discover), listOf("journey_keep_here", "journey_to_map")),
     STAMP_GROWN(celebrationState(CampaignStage.Explore), listOf("journey_keep_here", "journey_to_map")),
     STAMP_FINISHED(celebrationState(CampaignStage.Master), listOf("journey_keep_here", "journey_to_map")),
+    WAY_OPEN(openedWayState(), listOf("journey_keep_here", "journey_to_map")),
 }
 
 private fun paper(change: (CampaignAttempt) -> CampaignAttempt) = drawingState(farm.places[7], change = change)

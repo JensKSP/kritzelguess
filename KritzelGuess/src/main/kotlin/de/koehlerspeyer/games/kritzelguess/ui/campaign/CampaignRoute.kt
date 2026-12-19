@@ -62,7 +62,7 @@ internal fun CampaignRoute(
         when {
             // Reading the saved journey takes a moment. An empty map would look as if it were lost.
             !state.isLoaded -> if (state.isUnreadable) UnreadableJourney(back)
-            celebration != null -> CampaignCelebrationScreen(celebration, actions)
+            celebration != null -> CampaignCelebrationScreen(celebration, state.progress, actions)
             else -> CurrentScreen(state = state, document = document, actions = actions, onBack = back)
         }
     }

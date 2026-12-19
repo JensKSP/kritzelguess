@@ -35,6 +35,7 @@ internal class CampaignPaper(
     private var isShown = false
     private var isResumed = false
     private var isEngineReady = false
+    private var reportedDaylightMs = 0L
     val document = session.document
 
     val attempt
@@ -45,13 +46,21 @@ internal class CampaignPaper(
         get() = isShown && isResumed && (isEngineReady || attempt?.isGuessed == true)
 
     /** Puts down blank paper or the place's unfinished drawing. Late answers about an earlier one never match it. */
-    fun open(place: CampaignPlace, unfinished: UnfinishedDrawing?) {
+    fun open(place: CampaignPlace, unfinished: UnfinishedDrawing?, daylightUsedMs: Long) {
         if (unfinished == null) {
             session.reset()
         } else {
             session.restore(DrawingSnapshot(unfinished.strokes, revision = 0, editEpoch = 0))
         }
-        update(rules.start(place, ++attemptId, unfinished))
+        reportedDaylightMs = daylightUsedMs
+        update(
+            rules.start(
+                place = place,
+                roundId = ++attemptId,
+                unfinished = unfinished,
+                daylightUsedMs = daylightUsedMs,
+            ),
+        )
         isShown = true
         syncRunning()
     }
@@ -90,7 +99,21 @@ internal class CampaignPaper(
     fun unfinished(): UnfinishedDrawing? {
         val current = attempt
         if (current == null || document.isEmpty) return null
-        return UnfinishedDrawing(current.place.promptId, document.snapshot().strokesToKeep(), current.guessedStrokes)
+        return UnfinishedDrawing(
+            promptId = current.place.promptId,
+            strokes = document.snapshot().strokesToKeep(),
+            guessedStrokes = current.guessedStrokes,
+            stars = current.stars,
+            // Once the robot knows the drawing, its stars say all that matters.
+            guesses = if (current.isGuessed) emptyList() else current.round.guessHistory,
+            isLate = current.isLate,
+        )
+    }
+
+    /** The daylight used since the paper was opened or since the last call. */
+    fun takeDaylight(): Long {
+        val used = turn?.daylightUsedMs ?: return 0
+        return (used - reportedDaylightMs).also { reportedDaylightMs = used }
     }
 
     fun begin(x: Float, y: Float) {

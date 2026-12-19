@@ -34,21 +34,26 @@ internal fun CampaignProgress.openPlace(placeId: String): CampaignPlace? {
 }
 
 /**
- * Fills the place, drops the unfinished drawing that became its picture and opens the next stop if this finished the
- * first stage.
+ * Fills the place and drops the unfinished drawing that became its picture. A new drawing never costs a star. A
+ * finished stage starts a new day, and enough stars open the next stop.
  */
 internal fun CampaignProgress.withPlaced(
     place: CampaignPlace,
     drawing: PlacedDrawing,
     stops: List<CampaignStop> = CampaignRoute.stops,
-): CampaignProgress =
-    copy(
-            placed = placed + (place.id to drawing),
+): CampaignProgress {
+    val stop = stops.first { place in it.places }
+    val stars = maxOf(a = drawing.stars, b = placed[place.id]?.stars ?: 0)
+    val filled =
+        copy(
+            placed = placed + (place.id to drawing.copy(stars = stars)),
             unfinished = withoutDraft(place, drawing.strokes).unfinished,
-            lastStopId = stops.first { place in it.places }.id,
+            lastStopId = stop.id,
             lastPlaceId = place.id,
         )
-        .withReachedStops(stops)
+    val isStageNew = !isComplete(stop, place.stage) && filled.isComplete(stop, place.stage)
+    return (if (isStageNew) filled.withNewDay(stop) else filled).withReachedStops(stops)
+}
 
 /** Drops the place's unfinished drawing if it has these [strokes]. A newer one from another window stays. */
 internal fun CampaignProgress.withoutDraft(place: CampaignPlace, strokes: List<Stroke>): CampaignProgress =
@@ -63,15 +68,18 @@ internal fun CampaignProgress.withUnfinished(place: CampaignPlace, drawing: Unfi
     )
 
 /**
- * Opens the stop after each one whose first stage is complete. Stops opened before stay open, so a saved journey can
- * also gain a stop that joined the path in an update.
+ * Opens the stop after each one with enough stars. Stops opened before stay open, so a saved journey can also gain a
+ * stop that joined the path in an update.
  */
 internal fun CampaignProgress.withReachedStops(stops: List<CampaignStop> = CampaignRoute.stops): CampaignProgress {
-    val reached = stops.zipWithNext().filter { (stop, _) -> isComplete(stop, CampaignStage.Discover) }
+    val reached = stops.zipWithNext().filter { (stop, _) -> stop.isPlayable && stars(stop) >= stop.starsToTravel }
     return copy(openedStops = openedStops + stops.first().id + reached.map { (_, next) -> next.id })
 }
 
-/** What to celebrate at [place] between two states of the journey. A redrawn place finishes no stage again. */
+/**
+ * What to celebrate at [place] between two states of the journey: a finished stage, an opened stop or both. A redrawn
+ * place finishes no stage again.
+ */
 internal fun celebration(
     place: CampaignPlace,
     before: CampaignProgress,
@@ -79,8 +87,9 @@ internal fun celebration(
     stops: List<CampaignStop> = CampaignRoute.stops,
 ): CampaignCelebration? {
     val stop = stops.first { place in it.places }
-    if (before.isComplete(stop, place.stage) || !after.isComplete(stop, place.stage)) return null
-    return CampaignCelebration(stop, place.stage, opened = stops.find { after.isOpen(it) && !before.isOpen(it) })
+    val stage = place.stage.takeIf { !before.isComplete(stop, it) && after.isComplete(stop, it) }
+    val opened = stops.find { after.isOpen(it) && !before.isOpen(it) }
+    return if (stage == null && opened == null) null else CampaignCelebration(stop, stage, opened)
 }
 
 /**

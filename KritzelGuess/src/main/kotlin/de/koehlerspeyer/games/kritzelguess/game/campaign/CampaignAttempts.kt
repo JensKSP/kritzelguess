@@ -36,6 +36,10 @@ internal data class CampaignTurn(
     val heldGuess: GameState? = null,
     /** The player closed the help. Only a changed drawing brings it back by itself. */
     val isHelpDeclined: Boolean = false,
+    /** How much of the stop's day is gone. */
+    val daylightUsedMs: Long = 0,
+    /** Up to when the round's clock has been taken from the day. */
+    val daylightCountedAtMs: Long = 0,
 ) {
     /** The robot still looks at the drawing and may guess. */
     val isGuessing
@@ -51,9 +55,15 @@ internal class CampaignAttempts(config: GameConfig) {
 
     /**
      * Opens the paper with the clock stopped. An [unfinished] drawing continues, also when the robot has guessed it
-     * already. If the place asks for another object by now, the robot has to guess the drawing again.
+     * already. If the place asks for another object by now, the robot has to guess the drawing again. [daylightUsedMs]
+     * is how much of the stop's day is gone.
      */
-    fun start(place: CampaignPlace, roundId: Long, unfinished: UnfinishedDrawing? = null): CampaignTurn {
+    fun start(
+        place: CampaignPlace,
+        roundId: Long,
+        unfinished: UnfinishedDrawing? = null,
+        daylightUsedMs: Long = 0,
+    ): CampaignTurn {
         // Every stage starts as gently as Easy, because these pictures are worth keeping.
         val pace = DrawingDifficulty.EASY
         val opening =
@@ -67,19 +77,27 @@ internal class CampaignAttempts(config: GameConfig) {
             reducer
                 .practice(opening, place.promptId, now = 0)
                 .copy(roundId = roundId, nextGuessAtMs = opening.firstGuessDelayMs)
-        val guessedStrokes = unfinished?.takeIf { it.promptId == place.promptId }?.guessedStrokes
+        val known = unfinished?.takeIf { it.promptId == place.promptId }
+        val guessedStrokes = known?.guessedStrokes
         val attempt =
             CampaignAttempt(
                 place = place,
                 round =
                     if (guessedStrokes == null) {
-                        round
+                        round.copy(guessHistory = known?.guesses.orEmpty())
                     } else {
                         RoundTransitions.finish(round, RoundOutcome.RECOGNIZED, now = 0)
                     },
                 guessedStrokes = guessedStrokes,
+                daylightUsedMs = inSeconds(daylightUsedMs),
+                isLate = daylightUsedMs >= DAY_MS || known?.isLate == true,
+                stars = known?.stars ?: 0,
             )
-        return CampaignTurn(attempt, strokeCount = unfinished?.strokes.orEmpty().size)
+        return CampaignTurn(
+            attempt,
+            strokeCount = unfinished?.strokes.orEmpty().size,
+            daylightUsedMs = daylightUsedMs,
+        )
     }
 
     /**
@@ -109,8 +127,10 @@ internal class CampaignAttempts(config: GameConfig) {
     }
 
     /** Undo or clear took ink away. Guesses about the old drawing no longer count. */
-    fun inkRemoved(turn: CampaignTurn, strokeCount: Int, now: Long): CampaignTurn =
-        inkChanged(turn, reducer.edit(turn.attempt.round, now), now).copy(strokeCount = strokeCount)
+    fun inkRemoved(turn: CampaignTurn, strokeCount: Int, now: Long): CampaignTurn {
+        val changed = inkChanged(turn, reducer.edit(turn.attempt.round, now), now).copy(strokeCount = strokeCount)
+        return if (strokeCount == 0) changed.withFreshChances() else changed
+    }
 
     private fun inkChanged(turn: CampaignTurn, round: GameState, now: Long) =
         turn.copy(
@@ -119,8 +139,11 @@ internal class CampaignAttempts(config: GameConfig) {
             isHelpDeclined = false,
         )
 
-    fun tick(turn: CampaignTurn, now: Long): CampaignTurn =
-        if (turn.isGuessing) guessed(turn, reducer.tick(turn.attempt.round, now), now) else turn
+    fun tick(turn: CampaignTurn, now: Long): CampaignTurn {
+        if (!turn.isGuessing) return turn
+        val later = turn.withDaylight(now)
+        return guessed(later, reducer.tick(later.attempt.round, now), now)
+    }
 
     /** Writing on the paper ends a scored round. Here it is only a drawing the robot cannot guess. */
     fun analysis(turn: CampaignTurn, request: AnalysisRequest, result: AnalysisResult, now: Long): CampaignTurn {
@@ -151,11 +174,45 @@ internal class CampaignAttempts(config: GameConfig) {
                     isStuck = false,
                     isHelpShown = false,
                     isExampleShown = false,
+                    stars = starsFor(turn.attempt.isLate, guesses = guessed.guessHistory.size),
                 ),
             heldGuess = null,
         )
     }
 }
+
+// The sun moves only while the player draws. It waits for the first line, and while help or an example shows.
+private fun CampaignTurn.withDaylight(now: Long): CampaignTurn {
+    val elapsed = RoundTransitions.elapsed(attempt.round, now)
+    val isDrawing = (strokeCount > 0 || attempt.isPenDown) && !attempt.isHelpShown && !attempt.isExampleShown
+    val spent = if (isDrawing) elapsed - daylightCountedAtMs else 0
+    val used = (daylightUsedMs + spent).coerceAtMost(DAY_MS)
+    val isSunset = used >= DAY_MS && daylightUsedMs < DAY_MS
+    return copy(
+        attempt =
+            attempt.copy(
+                daylightUsedMs = inSeconds(used),
+                isLate = attempt.isLate || isSunset,
+                hasSunJustSet = attempt.hasSunJustSet || isSunset,
+            ),
+        daylightUsedMs = used,
+        daylightCountedAtMs = elapsed,
+    )
+}
+
+private fun inSeconds(ms: Long) = ms - ms % MS_PER_SECOND
+
+private const val MS_PER_SECOND = 1_000L
+
+// Blank paper is a new drawing, so the robot's earlier guesses and an earlier sunset no longer count against it.
+private fun CampaignTurn.withFreshChances(): CampaignTurn =
+    copy(
+        attempt =
+            attempt.copy(
+                round = attempt.round.copy(guessHistory = emptyList(), guessAttempts = 0),
+                isLate = daylightUsedMs >= DAY_MS,
+            ),
+    )
 
 private fun CampaignTurn.withStuckRobot(now: Long): CampaignTurn =
     if (attempt.isStuck || !isRobotStuck(now)) {

@@ -21,6 +21,7 @@ import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignRoute
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignScreen
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignStage
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignUiState
+import de.koehlerspeyer.games.kritzelguess.game.campaign.isNight
 import de.koehlerspeyer.games.kritzelguess.ui.LocalPromptVoice
 import de.koehlerspeyer.games.kritzelguess.ui.PromptVoice
 import de.koehlerspeyer.games.kritzelguess.ui.doodleName
@@ -32,7 +33,7 @@ private enum class SpokenKind {
     /** The word to draw, read twice like a new prompt in the game and once per visit to the paper. */
     Word,
 
-    /** The robot's help, once per visit to the paper. The loudspeaker beside it repeats it. */
+    /** The robot's help or the sunset, once per visit to the paper. The loudspeaker beside the help repeats it. */
     Help,
 
     /** Anything else the robot says, each time it comes up. */
@@ -97,7 +98,7 @@ private fun spokenLine(state: CampaignUiState): SpokenLine? {
     val celebration = state.celebration
     if (celebration != null) {
         return SpokenLine(
-            key = "stamp:${celebration.stop.id}:${celebration.stage}",
+            key = "stamp:${celebration.stop.id}:${celebration.stage?.name.orEmpty()}",
             text = celebrationTitle(celebration),
             kind = SpokenKind.Remark,
         )
@@ -139,9 +140,10 @@ private fun requestLine(state: CampaignUiState, stopId: String): SpokenLine? {
     }
     return CampaignRoute.stop(stopId)?.let { stop ->
         val stage = state.progress.currentStage(stop)
+        val isNight = state.progress.isNight(stop)
         SpokenLine(
-            key = "$REQUEST_KEY$stopId:${stage?.name.orEmpty()}",
-            text = stopRequest(stage),
+            key = if (isNight) "$REQUEST_KEY$stopId:night" else "$REQUEST_KEY$stopId:${stage?.name.orEmpty()}",
+            text = stopRequest(stage, isNight),
             kind = SpokenKind.Request,
         )
     }
@@ -163,6 +165,8 @@ private fun attemptLine(attempt: CampaignAttempt): SpokenLine {
         attempt.isExampleShown -> SpokenLine(key = "example:$key", text = word, kind = SpokenKind.Remark)
         attempt.isHelpShown ->
             SpokenLine(key = "help:$key:${attempt.isStuck}", text = helpTexts(attempt).speech(), kind = SpokenKind.Help)
+        attempt.hasSunJustSet && !attempt.isGuessed ->
+            SpokenLine(key = "sunset:$key", text = stringResource(R.string.campaign_sunset), kind = SpokenKind.Help)
         else -> SpokenLine(key = "word:$key", text = word, kind = SpokenKind.Word)
     }
 }
@@ -195,5 +199,6 @@ internal fun celebrationTitle(celebration: CampaignCelebration): String =
             CampaignStage.Discover -> R.string.campaign_stamp_earned
             CampaignStage.Explore -> R.string.campaign_stamp_grown
             CampaignStage.Master -> R.string.campaign_stop_finished
+            null -> R.string.campaign_way_open
         },
     )

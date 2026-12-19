@@ -12,7 +12,9 @@ import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignProgress
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignRoute
 import de.koehlerspeyer.games.kritzelguess.game.campaign.PlacedDrawing
 import de.koehlerspeyer.games.kritzelguess.game.campaign.PlacementOutcome
+import de.koehlerspeyer.games.kritzelguess.game.campaign.UnfinishedDrawing
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Test
@@ -37,6 +39,28 @@ class CampaignScenePlacesTest {
         assertNull(shown[2].strokes)
         assertEquals(listOf(false, false, true), shown.map { it.isHighlighted })
     }
+
+    @Test
+    fun unfinishedDrawingShows() {
+        val started = places[2]
+        val sketch = UnfinishedDrawing(started.promptId, drawing(started.promptId, x = 300f).strokes)
+        val shown = shown(progress(drawn = 1).copy(unfinished = mapOf(started.id to sketch)))
+        assertSame(sketch.strokes, shown[2].strokes)
+        assertEquals(listOf(false, false, true), shown.map { it.isUnfinished })
+    }
+
+    @Test
+    fun placedDrawingStaysInARedraw() {
+        val placed = places.first()
+        val redraw = UnfinishedDrawing(placed.promptId, drawing(placed.promptId, x = 300f).strokes)
+        val progress = progress(drawn = 1)
+        val shown = shown(progress.copy(unfinished = mapOf(placed.id to redraw))).first()
+        assertSame(progress.placed.getValue(placed.id).strokes, shown.strokes)
+        assertFalse(shown.isUnfinished)
+    }
+
+    private fun shown(progress: CampaignProgress) =
+        CampaignPicture(stop = CampaignRoute.farm, progress = progress).visiblePlaces()
 
     private fun shown(drawn: Int, preview: CampaignPreview? = null, highlightedPlaceId: String? = null) =
         CampaignPicture(

@@ -24,9 +24,12 @@ import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignRoute
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignScreen
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignStage
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignUiState
+import de.koehlerspeyer.games.kritzelguess.game.campaign.DAY_MS
+import de.koehlerspeyer.games.kritzelguess.game.campaign.MAX_STARS
 import de.koehlerspeyer.games.kritzelguess.game.campaign.PlacedDrawing
 import de.koehlerspeyer.games.kritzelguess.game.campaign.PlacementOutcome
 import de.koehlerspeyer.games.kritzelguess.game.campaign.placesIn
+import de.koehlerspeyer.games.kritzelguess.game.campaign.withDaylight
 
 internal val farm = CampaignRoute.farm
 
@@ -74,6 +77,8 @@ internal class FakeJourney : CampaignActions {
 
     override fun drawAgain() = note("drawAgain")
 
+    override fun startNewDay() = note("startNewDay")
+
     override fun back(): Boolean {
         note("back")
         // Only the map has nothing before it.
@@ -95,7 +100,7 @@ internal class FakeJourney : CampaignActions {
     }
 }
 
-/** A journey on which the first [finished] places of the farm are filled. */
+/** A journey on which the first [finished] places of the farm are filled, each with two stars. */
 internal fun farmProgress(finished: Int): CampaignProgress {
     val isStampEarned = finished >= farm.placesIn(CampaignStage.Discover).size
     return CampaignProgress(
@@ -106,7 +111,12 @@ internal fun farmProgress(finished: Int): CampaignProgress {
 }
 
 internal fun placedDrawing(place: CampaignPlace) =
-    PlacedDrawing(place.promptId, strokes = inkOf(house), outcome = PlacementOutcome.Guessed)
+    PlacedDrawing(
+        promptId = place.promptId,
+        strokes = inkOf(house),
+        outcome = PlacementOutcome.Guessed,
+        stars = 2,
+    )
 
 internal fun mapState(progress: CampaignProgress = CampaignProgress()) =
     CampaignUiState(isLoaded = true, progress = progress, engine = CampaignEngine.Ready)
@@ -146,6 +156,16 @@ internal fun celebrationState(stage: CampaignStage): CampaignUiState {
     val village = CampaignRoute.stops[1].takeIf { stage == CampaignStage.Discover }
     return sceneState(farmProgress(finished)).copy(celebration = CampaignCelebration(farm, stage, village))
 }
+
+/** Two drawings with all their stars open the next stop before the stage is finished. */
+internal fun openedWayState(): CampaignUiState {
+    val placed = farm.places.take(2).associate { it.id to placedDrawing(it).copy(stars = MAX_STARS) }
+    val progress = farmProgress(finished = 2).copy(placed = placed, openedStops = setOf("farm", "village"))
+    return sceneState(progress).copy(celebration = CampaignCelebration(farm, stage = null, CampaignRoute.stops[1]))
+}
+
+/** The farm once the sun has set. */
+internal fun nightState(finished: Int = 1) = sceneState(farmProgress(finished).withDaylight(farm, DAY_MS))
 
 internal fun practiceRound(target: String) =
     GameState(

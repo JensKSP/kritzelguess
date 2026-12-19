@@ -11,7 +11,7 @@ SPDX-License-Identifier: MIT -->
     <string name="campaign_stop_castle">Fairy-tale castle</string>
     <!-- Robot lines. The voice reads them aloud, so they stay short. They never claim that the robot recognized a placed picture. -->
     <string name="campaign_first_stop">Let’s go to the farm!</string>
-    <string name="campaign_farm_discover">Who lives in this meadow?</string>
+    <string name="campaign_farm_discover">Who lives in this meadow? Draw them all before night!</string>
     <string name="campaign_farm_explore">Can you help with the morning chores?</string>
     <string name="campaign_farm_master">Where will everyone sleep?</string>
     <string name="campaign_farm_finished">Look how lively your farm is!</string>
@@ -24,7 +24,7 @@ SPDX-License-Identifier: MIT -->
     <string name="campaign_unlocked_by">First: %1$s</string>
     <string name="campaign_clear">Clear journey</string>
     <string name="campaign_clear_title">Start the journey over?</string>
-    <string name="campaign_clear_deleted">This deletes all the pictures and stamps of your journey.</string>
+    <string name="campaign_clear_deleted">This deletes all the pictures, stars and stamps of your journey.</string>
     <string name="campaign_clear_kept">Your scores, badges, drawing collection and other saved games stay.</string>
     <string name="campaign_clear_confirm">Delete</string>
     <!-- The passport and its stamps -->

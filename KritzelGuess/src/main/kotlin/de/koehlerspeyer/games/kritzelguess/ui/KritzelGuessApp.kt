@@ -68,7 +68,11 @@ private fun AppContent(gameViewModel: GameViewModel) {
     var isConfirm by rememberSaveable { mutableStateOf(false) }
     PauseMenuEffect(gameViewModel, isConfirm)
     KeepScreenOnEffect(!isShowMultiplayer && state.isCanvasOpen && !state.isResumeHeld)
-    CompositionLocalProvider(LocalWrongGuessSound provides audio.onWrongGuess, LocalPromptVoice provides promptVoice) {
+    CompositionLocalProvider(
+        LocalWrongGuessSound provides audio.onWrongGuess,
+        LocalJourneyLoop provides audio.setJourneyLoop,
+        LocalPromptVoice provides promptVoice,
+    ) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             if (isShowMultiplayer) {
                 MultiplayerContent(gameViewModel, audio.onConnectionDefeat, multiplayerEntry.leave)

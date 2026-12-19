@@ -31,7 +31,7 @@ class CampaignRulesTest {
             assertEquals((index + 1) / 3, progress.stampDetails(farm))
             assertEquals(index >= 2, progress.isOpen(village))
             if (isLastOfStage) {
-                // Only the first stage opens the next stop. The last one completes the scene.
+                // Two stars for each drawing open the next stop with the first stage. The last one completes the scene.
                 val opened = village.takeIf { place.stage == CampaignStage.Discover }
                 assertEquals(CampaignCelebration(farm, place.stage, opened), celebrated)
             } else {
@@ -53,7 +53,7 @@ class CampaignRulesTest {
     }
 
     @Test
-    fun chosenDrawingsCountAlike() {
+    fun chosenDrawingsEarnNoStars() {
         val places = farm.placesIn(CampaignStage.Discover)
         val (guessed, chosen) =
             PlacementOutcome.entries.map { outcome ->
@@ -61,7 +61,10 @@ class CampaignRulesTest {
                     progress.withPlaced(place, placed(place, outcome))
                 }
             }
-        assertEquals(guessed.openedStops, chosen.openedStops)
+        // They fill the picture all the same, but the way to the next stop needs the robot.
+        assertEquals(setOf("farm", "village"), guessed.openedStops)
+        assertEquals(setOf("farm"), chosen.openedStops)
+        assertEquals(6 to 0, guessed.stars(farm) to chosen.stars(farm))
         assertEquals(guessed.openStages(farm), chosen.openStages(farm))
         assertEquals(guessed.stampDetails(farm), chosen.stampDetails(farm))
     }
@@ -72,7 +75,8 @@ class CampaignRulesTest {
         val better = PlacedDrawing("rabbit", listOf(line(7f)), PlacementOutcome.Chosen)
         val twice = before.withPlaced(RABBIT, better)
         assertEquals(2, twice.placed.size)
-        assertEquals(better, twice.placed[RABBIT.id])
+        // The new lines, but the stars earned before.
+        assertEquals(better.copy(stars = 2), twice.placed[RABBIT.id])
         assertEquals(0, twice.stampDetails(farm))
         val full = filled(RABBIT, PIG, CAT)
         val redrawn = full.withPlaced(CAT, better.copy(promptId = "cat"))
@@ -97,10 +101,44 @@ class CampaignRulesTest {
         CampaignStop(id, listOf(CampaignPlace("${id}_place", CampaignStage.Discover, promptId = "sun")))
 
     @Test
+    fun betterDrawingOpensTheWay() {
+        val places = farm.placesIn(CampaignStage.Discover)
+        val late =
+            places.fold(CampaignProgress()) { all, place -> all.withPlaced(place, placed(place).copy(stars = 1)) }
+        assertEquals(3, late.stars(farm))
+        assertFalse(late.isOpen(village))
+        // One star more is not enough yet, three more are.
+        val better = late.withPlaced(RABBIT, placed(RABBIT).copy(stars = 3))
+        assertFalse(better.isOpen(village))
+        assertNull(celebration(place = RABBIT, before = late, after = better))
+        val opened = better.withPlaced(PIG, placed(PIG).copy(stars = 2))
+        assertTrue(opened.isOpen(village))
+        assertEquals(
+            CampaignCelebration(farm, stage = null, opened = village),
+            celebration(place = PIG, before = better, after = opened),
+        )
+    }
+
+    @Test
+    fun daylightEndsAndReturns() {
+        val afternoon = filled(RABBIT).withDaylight(farm, DAY_MS - 1)
+        assertFalse(afternoon.isNight(farm))
+        val night = afternoon.withDaylight(farm, 5_000)
+        assertTrue(night.isNight(farm))
+        assertEquals(DAY_MS, night.daylightUsedMs(farm))
+        assertFalse(night.isNight(village))
+        // A place filled at night leaves the night as it is. A finished stage brings the next morning.
+        assertTrue(night.withPlaced(PIG, placed(PIG)).isNight(farm))
+        assertEquals(0, night.withPlaced(PIG, placed(PIG)).withPlaced(CAT, placed(CAT)).daylightUsedMs(farm))
+        assertEquals(filled(RABBIT), night.withNewDay(farm))
+    }
+
+    @Test
     fun lastStopOpensNoOther() {
         val stops = listOf(stop("lake"), stop("castle"))
         val (first, last) = stops.map { it.places.single() }
         val start = CampaignProgress(openedStops = setOf("lake"))
+        assertFalse(start.withPlaced(first, placed(first).copy(stars = 1), stops).isOpen(stops.last()))
         val afterLake = start.withPlaced(first, placed(first), stops)
         assertEquals(stops.last(), celebration(place = first, before = start, after = afterLake, stops = stops)?.opened)
         val afterCastle = afterLake.withPlaced(last, placed(last), stops)

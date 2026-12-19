@@ -7,6 +7,7 @@ package de.koehlerspeyer.games.kritzelguess.game.campaign
 
 import de.koehlerspeyer.games.kritzelguess.drawing.Stroke
 import de.koehlerspeyer.games.kritzelguess.drawing.StrokePoint
+import de.koehlerspeyer.games.kritzelguess.game.GuessAttempt
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.DataOutputStream
@@ -32,12 +33,25 @@ class CampaignCodecTest {
                 ),
             unfinished =
                 mapOf(
-                    RABBIT.id to UnfinishedDrawing("rabbit", listOf(line(1f), line(2f)), guessedStrokes = 1),
-                    CAT.id to UnfinishedDrawing("cat", listOf(line(3f))),
+                    RABBIT.id to
+                        UnfinishedDrawing(
+                            promptId = "rabbit",
+                            strokes = listOf(line(1f), line(2f)),
+                            guessedStrokes = 1,
+                            stars = 3,
+                        ),
+                    CAT.id to
+                        UnfinishedDrawing(
+                            promptId = "cat",
+                            strokes = listOf(line(3f)),
+                            guesses = listOf(GuessAttempt("dog", .4f, 3_000), GuessAttempt("ant", .08f, 6_000)),
+                            isLate = true,
+                        ),
                 ),
             openedStops = setOf("farm", "harbor"),
             lastStopId = "farm",
             lastPlaceId = CAT.id,
+            daylightUsed = mapOf("farm" to 61_250L, "harbor" to DAY_MS),
         )
 
     @Test
@@ -77,6 +91,62 @@ class CampaignCodecTest {
         assertNull(CampaignCodec.decode(file { writeInt(CampaignCodec.VERSION + 1) }))
     }
 
+    // As the first test builds saved it on real devices.
+    @Test
+    fun journeysWithoutStarsStillOpen() {
+        fun DataOutputStream.drawing(place: CampaignPlace, outcome: DataOutputStream.() -> Unit) {
+            writeUTF(place.id)
+            writeUTF(place.promptId)
+            outcome()
+            writeInt(1)
+            writeFloat(24f)
+            writeInt(1)
+            writeFloat(100f)
+            writeFloat(200f)
+        }
+        val old = file {
+            writeInt(1)
+            writeInt(CampaignRoute.REVISION)
+            writeInt(2)
+            writeUTF("farm")
+            writeUTF("village")
+            writeBoolean(true)
+            writeUTF("farm")
+            writeBoolean(false)
+            writeInt(2)
+            drawing(RABBIT) { writeBoolean(true) }
+            drawing(PIG) { writeBoolean(false) }
+            writeInt(2)
+            drawing(CAT) { writeInt(0) }
+            drawing(COW) { writeInt(1) }
+        }
+        val ink = listOf(line(points = 1))
+        val expected =
+            CampaignProgress(
+                placed =
+                    mapOf(
+                        RABBIT.id to placed(RABBIT).copy(strokes = ink, stars = 1),
+                        PIG.id to PlacedDrawing("pig", ink, PlacementOutcome.Chosen),
+                    ),
+                unfinished =
+                    mapOf(
+                        CAT.id to UnfinishedDrawing("cat", ink),
+                        COW.id to UnfinishedDrawing(promptId = "cow", strokes = ink, guessedStrokes = 1, stars = 1),
+                    ),
+                openedStops = setOf("farm", "village"),
+                lastStopId = "farm",
+            )
+        assertEquals(expected, CampaignCodec.decode(old))
+    }
+
+    @Test
+    fun impossibleStarsAreRejected() {
+        fun rejects(progress: CampaignProgress) = assertNull(CampaignCodec.decode(CampaignCodec.encode(progress)))
+        rejects(progress.copy(placed = mapOf(PIG.id to placed(PIG).copy(stars = MAX_STARS + 1))))
+        rejects(progress.copy(placed = mapOf(PIG.id to placed(PIG).copy(stars = -1))))
+        rejects(progress.copy(daylightUsed = mapOf("farm" to -1L)))
+    }
+
     @Test
     fun absurdCountsAreRejected() {
         fun header(stops: Int, places: Int, strokes: Int, points: Int) = file {
@@ -89,6 +159,7 @@ class CampaignCodecTest {
             writeUTF("farm_track")
             writeUTF("tractor")
             writeBoolean(true)
+            writeInt(MAX_STARS)
             writeInt(strokes)
             writeFloat(24f)
             writeInt(points)
