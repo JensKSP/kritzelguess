@@ -106,4 +106,47 @@ class CampaignWindowsTest {
             assertEquals(setOf(RABBIT.id, PIG.id, CAT.id), state.progress.placed.keys)
             assertNull(state.celebration)
         }
+
+    @Test
+    fun newerDraftSurvivesThePreview() {
+        val other = CampaignProgress().withUnfinished(RABBIT, otherDraft)
+        val answers = listOf<(CampaignHarness) -> Unit>({ it.journey.placeDrawing() }, { it.journey.drawAgain() })
+        answers.forEach { answer ->
+            journeyTest {
+                openFarm()
+                preview(RABBIT)
+                store.saved = other
+                answer(this)
+                assertEquals(other.unfinished, checkNotNull(store.saved).unfinished)
+                assertEquals(other.unfinished, state.progress.unfinished)
+            }
+        }
+    }
+
+    @Test
+    fun closedPlaceShowsNoPaper() {
+        val returns = listOf<(CampaignHarness) -> Unit>({ it.journey.setResumed(true) }, { it.journey.drawAgain() })
+        returns.forEach { comeBack ->
+            journeyTest(FakeStore(filled(RABBIT, PIG, CAT))) {
+                openFarm()
+                preview(COW)
+                store.saved = null
+                comeBack(this)
+                assertEquals(FARM_SCENE, state.screen)
+                assertNull(state.attempt)
+                assertNull(state.preview)
+                assertTrue(journey.document.isEmpty)
+                // What is open can still be drawn.
+                journey.draw(RABBIT.id)
+                assertEquals(CampaignScreen.Drawing(RABBIT.id), state.screen)
+            }
+        }
+        journeyTest(FakeStore(filled(RABBIT, PIG, CAT))) {
+            openFarm()
+            journey.draw(COW.id)
+            store.saved = null
+            journey.setResumed(true)
+            assertEquals(FARM_SCENE, state.screen)
+        }
+    }
 }

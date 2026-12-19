@@ -87,7 +87,11 @@ class CampaignDrawingTest {
         recognizer.isAnswering = false
         openFarm()
         journey.draw(RABBIT.id)
-        for (erase in listOf(journey::undo, journey::clear, journey::drawAgain)) {
+        val drawAgain = {
+            journey.useMyDrawing()
+            journey.drawAgain()
+        }
+        for (erase in listOf(journey::undo, journey::clear, drawAgain)) {
             drawLine()
             pass(5_000)
             assertTrue(recognizer.isBusy)

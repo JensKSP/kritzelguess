@@ -28,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -51,6 +52,7 @@ import de.koehlerspeyer.games.kritzelguess.drawing.DrawingBounds
 import de.koehlerspeyer.games.kritzelguess.drawing.DrawingCallbacks
 import de.koehlerspeyer.games.kritzelguess.drawing.DrawingCanvas
 import de.koehlerspeyer.games.kritzelguess.drawing.DrawingDocument
+import de.koehlerspeyer.games.kritzelguess.drawing.PaperFit
 import de.koehlerspeyer.games.kritzelguess.drawing.visiblePaper
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignActions
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignAttempt
@@ -88,9 +90,9 @@ private const val TOOLS_MAX_SHARE = .45f
  * them.
  */
 private class CoveredPaper {
-    var top = 0
-    var end = 0
-    var bottom = 0
+    var top by mutableIntStateOf(0)
+    var end by mutableIntStateOf(0)
+    var bottom by mutableIntStateOf(0)
 
     fun free(paper: IntSize, direction: LayoutDirection): DrawingBounds {
         val isEndLeft = direction == LayoutDirection.Rtl
@@ -191,14 +193,15 @@ private fun JourneyPaper(model: PaperModel, covered: CoveredPaper, modifier: Mod
                         onFinish = model.actions::finish,
                     ),
                 modifier = Modifier.fillMaxSize(),
-                visiblePart = { size ->
-                    visiblePaper(
-                        strokes = model.document.snapshot().strokes,
-                        width = size.width.toFloat(),
-                        height = size.height.toFloat(),
-                        free = covered.free(size, direction),
-                    )
-                },
+                fit =
+                    PaperFit(freeArea = { listOf(covered.top, covered.end, covered.bottom) }) { size ->
+                        visiblePaper(
+                            strokes = model.document.snapshot().strokes,
+                            width = size.width.toFloat(),
+                            height = size.height.toFloat(),
+                            free = covered.free(size, direction),
+                        )
+                    },
             )
         }
     }

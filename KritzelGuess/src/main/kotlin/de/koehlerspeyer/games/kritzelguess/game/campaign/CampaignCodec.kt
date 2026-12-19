@@ -26,7 +26,7 @@ internal object CampaignCodec {
     const val MAX_PLACES = 1000
     const val MAX_STOPS = 100
 
-    /** Leaves room for the last points of strokes that [strokesToKeep] thinned out. */
+    /** More than [strokesToKeep] ever keeps. */
     const val MAX_POINTS = 2 * MAX_FULL_DETAIL_POINTS
     private const val MAX_ID_LENGTH = 100
 

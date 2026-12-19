@@ -11,10 +11,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -30,6 +32,7 @@ import androidx.test.espresso.Espresso.pressBack
 import de.koehlerspeyer.games.kritzelguess.drawing.StrokePoint
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignAttempt
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignEngine
+import de.koehlerspeyer.games.kritzelguess.ui.theme.Ink
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -159,6 +162,32 @@ class CampaignDrawingTest {
                 assertEquals("$next", line.points.first().x, dot.points.first().x, 1f)
                 assertEquals("$next", line.points.first().y, dot.points.first().y, 1f)
             }
+        }
+    }
+
+    @Test
+    fun growingPanelHidesNoInk() {
+        show(StageLook(PHONE))
+        val sheet = compose.onNodeWithTag("journey_paper").fetchSemanticsNode().boundsInRoot
+        val calm = toolsTop()
+        val low = calm - sheet.top - EDGE
+        val paper = compose.onNodeWithTag("journey_paper")
+        paper.performTouchInput { swipe(start = Offset(x = EDGE, y = low), end = Offset(x = centerX, y = low)) }
+        assertTrue(hasInkAbove(calm))
+        // The notice about the missing robot needs more room than the robot's guesses.
+        compose.runOnIdle { journey.state = journey.state.copy(engine = CampaignEngine.Unavailable) }
+        val grown = toolsTop()
+        assertTrue("The panel must reach the line, but went from $calm to $grown", grown < calm - 2 * EDGE)
+        assertTrue(hasInkAbove(grown))
+    }
+
+    private fun toolsTop() = compose.onNodeWithTag("journey_tools_panel").fetchSemanticsNode().boundsInRoot.top
+
+    // Looks between the middle of the paper and the panel that starts at [bottom].
+    private fun hasInkAbove(bottom: Float): Boolean {
+        val picture = compose.onNodeWithTag("journey_paper").captureToImage().toPixelMap()
+        return (picture.height / 2 until bottom.toInt()).any { y ->
+            (0 until picture.width).any { x -> picture[x, y] == Ink }
         }
     }
 

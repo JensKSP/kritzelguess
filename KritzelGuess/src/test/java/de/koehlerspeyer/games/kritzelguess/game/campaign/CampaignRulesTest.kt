@@ -168,5 +168,15 @@ class CampaignRulesTest {
         )
         val progress = CampaignProgress().withUnfinished(PIG, UnfinishedDrawing("pig", strokes))
         assertEquals(progress, CampaignCodec.decode(CampaignCodec.encode(progress)))
+        assertEquals(strokes, DrawingSnapshot(strokes, 1, 1).strokesToKeep())
+    }
+
+    @Test
+    fun countlessDashesStaySavable() {
+        val short = line(points = 5)
+        val strokes = DrawingSnapshot(List(MAX_STROKES) { short }, 1, 1).strokesToKeep()
+        assertEquals(MAX_STROKES, strokes.size)
+        assertEquals(MAX_FULL_DETAIL_POINTS, strokes.sumOf { it.points.size })
+        assertEquals(listOf(short.points.first(), short.points.last()), strokes.last().points)
     }
 }

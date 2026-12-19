@@ -11,6 +11,9 @@ import de.koehlerspeyer.games.kritzelguess.drawing.Stroke
 /** Longer drawings lose some points between the others when they are saved, which nobody can see. */
 internal const val MAX_FULL_DETAIL_POINTS = 100_000
 
+/** No more strokes fit on one paper, so there is always room for both ends of each. */
+internal const val MAX_STROKES = MAX_FULL_DETAIL_POINTS / 2
+
 /** The stop if its scene exists and the player has reached it. */
 internal fun CampaignProgress.openStop(stopId: String): CampaignStop? =
     CampaignRoute.stop(stopId)?.takeIf { it.isPlayable && isOpen(it) }
@@ -30,7 +33,10 @@ internal fun CampaignProgress.openPlace(placeId: String): CampaignPlace? {
     return place.takeIf { isOpen(stop) && it.stage in openStages(stop) }
 }
 
-/** Fills the place, drops its unfinished drawing and opens the next stop if this finished the first stage. */
+/**
+ * Fills the place, drops the unfinished drawing that became its picture and opens the next stop if this finished the
+ * first stage.
+ */
 internal fun CampaignProgress.withPlaced(
     place: CampaignPlace,
     drawing: PlacedDrawing,
@@ -38,11 +44,15 @@ internal fun CampaignProgress.withPlaced(
 ): CampaignProgress =
     copy(
             placed = placed + (place.id to drawing),
-            unfinished = unfinished - place.id,
+            unfinished = withoutDraft(place, drawing.strokes).unfinished,
             lastStopId = stops.first { place in it.places }.id,
             lastPlaceId = place.id,
         )
         .withReachedStops(stops)
+
+/** Drops the place's unfinished drawing if it has these [strokes]. A newer one from another window stays. */
+internal fun CampaignProgress.withoutDraft(place: CampaignPlace, strokes: List<Stroke>): CampaignProgress =
+    if (unfinished[place.id]?.strokes == strokes) copy(unfinished = unfinished - place.id) else this
 
 /** Keeps the place's unfinished drawing. Null, for blank paper, removes it. */
 internal fun CampaignProgress.withUnfinished(place: CampaignPlace, drawing: UnfinishedDrawing?): CampaignProgress =
@@ -73,16 +83,20 @@ internal fun celebration(
     return CampaignCelebration(stop, place.stage, opened = stops.find { after.isOpen(it) && !before.isOpen(it) })
 }
 
-/** The strokes as the journey saves them, without their timing and within the size the file allows. */
+/**
+ * The strokes as the journey saves them, without their timing. If there are more points than the file allows, every
+ * stroke loses some, but none of its ends. Saved strokes stay as they are when they are saved again.
+ */
 internal fun DrawingSnapshot.strokesToKeep(): List<Stroke> {
-    val step = strokes.sumOf { it.points.size } / MAX_FULL_DETAIL_POINTS + 1
+    val longest = strokes.maxOfOrNull { it.points.size } ?: 0
+    val step =
+        generateSequence(1) { it * 2 }
+            .first { step -> step >= longest || strokes.sumOf { it.keptPoints(step).size } <= MAX_FULL_DETAIL_POINTS }
     return strokes.map { stroke ->
-        val last = stroke.points.lastIndex
-        stroke.copy(
-            points =
-                stroke.points
-                    .filterIndexed { index, _ -> index % step == 0 || index == last }
-                    .map { it.copy(timestampMs = 0) },
-        )
+        stroke.copy(points = stroke.keptPoints(step).map { stroke.points[it].copy(timestampMs = 0) })
     }
 }
+
+// Every step-th point and the last one.
+private fun Stroke.keptPoints(step: Int): List<Int> =
+    points.indices.filter { index -> index % step == 0 || index == points.lastIndex }

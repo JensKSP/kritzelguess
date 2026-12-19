@@ -94,7 +94,8 @@ internal class CampaignPaper(
     }
 
     fun begin(x: Float, y: Float) {
-        if (attempt?.isPaperOpen == true && document.begin(x, y, clock.nowMs())) change(rules::penDown)
+        val isOpen = attempt?.isPaperOpen == true && document.strokeCount < MAX_STROKES
+        if (isOpen && document.begin(x, y, clock.nowMs())) change(rules::penDown)
     }
 
     fun point(x: Float, y: Float) {

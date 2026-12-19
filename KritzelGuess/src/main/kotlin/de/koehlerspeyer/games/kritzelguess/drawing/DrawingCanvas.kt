@@ -16,6 +16,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
@@ -41,24 +42,34 @@ import de.koehlerspeyer.games.kritzelguess.ui.theme.Ink
 import de.koehlerspeyer.games.kritzelguess.ui.theme.Paper
 import de.koehlerspeyer.games.kritzelguess.ui.theme.PaperGrid
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.flow.onEach
 
 private val GRID_SPACING = 22.dp
 
-/** A sheet of paper to draw on. [visiblePart] decides which part of the paper a screen of a given size shows. */
+/**
+ * Decides which [visiblePart] of the paper a screen of a given size shows. When the [freeArea] changes because a panel
+ * over the paper grows, the paper fits again as soon as the pen lifts.
+ */
+internal data class PaperFit(val freeArea: () -> Any? = { null }, val visiblePart: (IntSize) -> DrawingBounds)
+
+/** A sheet of paper to draw on. */
 @Composable
 internal fun DrawingCanvas(
     document: DrawingDocument,
     enabled: Boolean,
     callbacks: DrawingCallbacks,
     modifier: Modifier = Modifier,
-    visiblePart: (IntSize) -> DrawingBounds = { document.bounds() },
+    fit: PaperFit = PaperFit { document.bounds() },
 ) {
     val revision by document.version.collectAsStateWithLifecycle()
     var viewport by remember { mutableStateOf(ViewportTransform(1f, 1f, DrawingBounds())) }
-    val currentVisiblePart by rememberUpdatedState(visiblePart)
-    // Only a new size or document fits the paper again. Anything else would end the stroke that is being drawn.
+    val currentFit by rememberUpdatedState(fit)
+    // A new viewport ends the stroke that is being drawn, so only a new size or document may change it at once.
     val fitPaper =
         remember(document) {
             { size: IntSize ->
@@ -66,7 +77,7 @@ internal fun DrawingCanvas(
                     ViewportTransform(
                         screenWidth = size.width.toFloat(),
                         screenHeight = size.height.toFloat(),
-                        bounds = currentVisiblePart(size),
+                        bounds = currentFit.visiblePart(size),
                     )
                 document.setViewportBounds(
                     DrawingBounds(
@@ -78,12 +89,16 @@ internal fun DrawingCanvas(
                 )
             }
         }
-    // Once the last stroke is gone, the paper is like a new sheet again.
     LaunchedEffect(document) {
-        document.version
-            .map { document.isEmpty }
-            .distinctUntilChanged()
-            .filter { isEmpty -> isEmpty && viewport.screenWidth > 1f }
+        // Once the last stroke is gone, the paper is like a new sheet again.
+        val emptied = document.version.map { document.isEmpty }.distinctUntilChanged().filter { it }
+        val covered = snapshotFlow {
+            currentFit.freeArea()
+        }
+            .drop(1)
+            .onEach { document.version.first { !document.hasActiveStroke } }
+        merge(emptied, covered)
+            .filter { viewport.screenWidth > 1f }
             .collect {
                 fitPaper(IntSize(width = viewport.screenWidth.toInt(), height = viewport.screenHeight.toInt()))
             }

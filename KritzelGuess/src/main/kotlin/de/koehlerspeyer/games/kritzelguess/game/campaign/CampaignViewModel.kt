@@ -180,7 +180,18 @@ internal class CampaignViewModel(
     // A failed write of an unfinished drawing interrupts nobody. The next one includes it. Pictures from another window
     // come along.
     private fun save() = write {
-        if (journal.save()) mutableState.update { it.copy(progress = journal.progress) }
+        if (journal.save()) {
+            mutableState.update { it.copy(progress = journal.progress) }
+            leaveClosedPlace()
+        }
+    }
+
+    // If another window deleted the journey, the later places are closed again and can keep no drawing.
+    private fun leaveClosedPlace() {
+        val place = state.value.attempt?.place ?: return
+        if (journal.progress.openPlace(place.id) != null) return
+        paper.close()
+        showScene(CampaignRoute.stopOf(place).id)
     }
 
     // Starts at once and finishes even if the journey is closed meanwhile.
@@ -291,9 +302,9 @@ internal class CampaignViewModel(
     }
 
     override fun drawAgain() {
-        val place = state.value.attempt?.place ?: return
+        val (place, drawing) = state.value.preview ?: return
         if (!isReady || state.value.engine == CampaignEngine.Unavailable) return
-        journal.update { it.withUnfinished(place, null) }
+        journal.update { it.withoutDraft(place, drawing.strokes) }
         openPaper(place)
         save()
     }
