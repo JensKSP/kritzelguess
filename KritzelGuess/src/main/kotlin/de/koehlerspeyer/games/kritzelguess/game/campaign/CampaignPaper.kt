@@ -104,7 +104,7 @@ internal class CampaignPaper(
     fun finish() {
         if (!document.hasActiveStroke) return
         document.finish()
-        change { turn, _ -> rules.penUp(turn, document.strokeCount) }
+        change { turn, now -> rules.penUp(turn, document.strokeCount, now) }
     }
 
     fun undo() {

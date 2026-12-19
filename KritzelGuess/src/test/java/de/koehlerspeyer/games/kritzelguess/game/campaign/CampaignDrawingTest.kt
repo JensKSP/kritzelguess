@@ -122,7 +122,7 @@ class CampaignDrawingTest {
         journey.closeHelp()
         // Leaving the app does not bring the help back for the same drawing.
         journey.setResumed(false)
-        assertFalse(attempt.isStuck)
+        assertTrue(attempt.isStuck)
         journey.setResumed(true)
         pass(30_000)
         assertTrue(attempt.isStuck)

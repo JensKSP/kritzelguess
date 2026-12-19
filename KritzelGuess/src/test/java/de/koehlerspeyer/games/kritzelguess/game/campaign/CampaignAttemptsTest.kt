@@ -24,7 +24,7 @@ class CampaignAttemptsTest {
     private fun running(place: CampaignPlace = RABBIT, unfinished: UnfinishedDrawing? = null) =
         rules.setRunning(rules.start(place, roundId = 1, unfinished), isRunning = true, now = 0)
 
-    private fun CampaignTurn.drawn(now: Long): CampaignTurn = rules.penUp(rules.penDown(this, now), strokeCount + 1)
+    private fun CampaignTurn.drawn(now: Long): CampaignTurn = rules.penUp(rules.penDown(this, now), strokeCount + 1, now)
 
     private fun CampaignTurn.answered(request: AnalysisRequest, result: AnalysisResult, now: Long): CampaignTurn =
         rules.analysis(turn = this, request = request, result = result, now = now)
@@ -97,7 +97,7 @@ class CampaignAttemptsTest {
         assertFalse(turn.attempt.isGuessed)
         assertTrue(turn.spoken().isEmpty())
         val revision = turn.attempt.round.drawingRevision
-        turn = rules.penUp(turn, 2)
+        turn = rules.penUp(turn, 2, now = 9_050)
         val announced = turn.attempt
         assertEquals(2, announced.guessedStrokes)
         assertTrue(announced.isSuccessShown)
@@ -143,7 +143,7 @@ class CampaignAttemptsTest {
             listOf(
                 first.drawn(4_999),
                 rules.inkRemoved(first.drawn(100), strokeCount = 1, now = 4_999),
-                rules.penUp(rules.inkAdded(rules.penDown(first, 4_000), 4_999), 2),
+                rules.penUp(rules.penDown(first, 100), 2, now = 4_999),
             )
         for (changed in changes) {
             val turn = changed.analyzed(5_100)
@@ -163,7 +163,9 @@ class CampaignAttemptsTest {
         // The pen rests on the paper.
         val resting = rules.penDown(drawn, 100).analyzed(200)
         assertFalse(rules.tick(resting, 20_000).attempt.isStuck)
-        assertTrue(rules.tick(rules.penUp(resting, 2), 20_050).attempt.isStuck)
+        val lifted = rules.penUp(resting, 2, now = 20_000)
+        assertFalse(rules.tick(lifted, 24_999).attempt.isStuck)
+        assertTrue(rules.tick(lifted, 25_000).attempt.isStuck)
     }
 
     @Test
@@ -174,7 +176,9 @@ class CampaignAttemptsTest {
         assertFalse(turn.attempt.isStuck)
         turn = rules.tick(turn, 9_000)
         assertEquals(3, turn.spoken().size)
-        assertTrue(turn.attempt.isStuck)
+        // The last guess stays as long as the others before the help takes its place.
+        assertFalse(rules.tick(turn, 11_999).attempt.isStuck)
+        assertTrue(rules.tick(turn, 12_000).attempt.isStuck)
         // Words the robot has said before are no longer waiting.
         turn = turn.drawn(9_050).analyzed(9_100, "dog", "bird")
         assertFalse(rules.tick(turn, 14_049).attempt.isStuck)
@@ -204,9 +208,9 @@ class CampaignAttemptsTest {
         for (closed in listOf(stuck.withHelp(isShown = false), rules.tick(fast, 5_000))) {
             assertTrue(closed.attempt.isStuck)
             assertFalse(closed.attempt.isHelpShown)
-            // The robot finds out again after a pause, but the player has already answered.
+            // Nothing changes in a pause, and the player has already answered.
             val paused = rules.setRunning(closed, isRunning = false, now = 6_000)
-            assertFalse(paused.attempt.isStuck)
+            assertTrue(paused.attempt.isStuck)
             val back = rules.setRunning(paused, isRunning = true, now = 7_000)
             assertFalse(rules.tick(back, 30_000).attempt.isHelpShown)
             val changed = closed.drawn(31_000).analyzed(31_100)

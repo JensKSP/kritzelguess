@@ -84,11 +84,11 @@ internal class CampaignAttempts(config: GameConfig) {
 
     /**
      * Stops or continues the clock and the robot. The caller lifts the pen first and invalidates the drawing, so the
-     * robot looks at it again after a pause. Help that is open stays open.
+     * robot looks at it again after a pause. It still knows that it was stuck, and help that is open stays open.
      */
     fun setRunning(turn: CampaignTurn, isRunning: Boolean, now: Long): CampaignTurn {
         val round = reducer.setClockRunning(turn.attempt.round, isRunning, now)
-        return turn.copy(attempt = turn.attempt.copy(round = round, isStuck = false))
+        return turn.copy(attempt = turn.attempt.copy(round = round))
     }
 
     fun penDown(turn: CampaignTurn, now: Long): CampaignTurn =
@@ -97,8 +97,14 @@ internal class CampaignAttempts(config: GameConfig) {
     fun inkAdded(turn: CampaignTurn, now: Long): CampaignTurn =
         inkChanged(turn, reducer.drawingChanged(turn.attempt.round, now), now)
 
-    fun penUp(turn: CampaignTurn, strokeCount: Int): CampaignTurn {
-        val lifted = turn.copy(attempt = turn.attempt.copy(isPenDown = false), strokeCount = strokeCount)
+    /** A pen that rested on the paper was still drawing, so the quiet time starts when it lifts. */
+    fun penUp(turn: CampaignTurn, strokeCount: Int, now: Long): CampaignTurn {
+        val lifted =
+            turn.copy(
+                attempt = turn.attempt.copy(isPenDown = false),
+                strokeCount = strokeCount,
+                inkChangedAtMs = RoundTransitions.elapsed(turn.attempt.round, now),
+            )
         return lifted.heldGuess?.let { announce(lifted, it) } ?: lifted
     }
 
@@ -162,8 +168,11 @@ private fun CampaignTurn.withStuckRobot(now: Long): CampaignTurn =
 private fun CampaignTurn.isRobotStuck(now: Long): Boolean {
     val round = attempt.round
     val isAnalyzed = round.lastAcceptedRevision == round.drawingRevision
-    val isQuiet = !attempt.isPenDown && RoundTransitions.elapsed(round, now) - inkChangedAtMs >= STUCK_AFTER_MS
-    return isGuessing && isAnalyzed && isQuiet && !hasUnspokenGuess(round)
+    val elapsed = RoundTransitions.elapsed(round, now)
+    val isQuiet = !attempt.isPenDown && elapsed - inkChangedAtMs >= STUCK_AFTER_MS
+    // The help takes the place of the robot's last guess, so that guess first gets its time.
+    val isLastGuessRead = elapsed >= round.nextGuessAtMs
+    return isGuessing && isAnalyzed && isQuiet && isLastGuessRead && !hasUnspokenGuess(round)
 }
 
 // Labels the robot has said before stay in the list until the next guess is due, but it never repeats them.
