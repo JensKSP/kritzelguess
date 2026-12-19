@@ -42,9 +42,9 @@ class CampaignStopTest {
     fun firstStageAsksForThreeThings() {
         compose.onNodeWithTag("journey_request").assert(hasAnyText(R.string.campaign_farm_discover))
         val (open, closed) = farm.places.partition { it.stage == CampaignStage.Discover }
-        open.forEach {
+        open.forEach { place ->
             compose
-                .onNodeWithTag("journey_prompt_${it.id}")
+                .onNodeWithTag("journey_prompt_${place.id}")
                 .assertIsDisplayed()
                 .assertIsEnabled()
                 .assert(hasStateDescription(text(R.string.campaign_place_missing)))
@@ -61,9 +61,9 @@ class CampaignStopTest {
         farm.placesIn(CampaignStage.Explore).forEach {
             compose.onNodeWithTag("journey_prompt_${it.id}").assertIsDisplayed()
         }
-        farm.placesIn(CampaignStage.Discover).forEach {
+        farm.placesIn(CampaignStage.Discover).forEach { place ->
             compose
-                .onNodeWithTag("journey_prompt_${it.id}")
+                .onNodeWithTag("journey_prompt_${place.id}")
                 .performScrollTo()
                 .assertIsDisplayed()
                 .assert(hasStateDescription(text(R.string.campaign_place_done)))

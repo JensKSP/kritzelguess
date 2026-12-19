@@ -46,7 +46,7 @@ internal fun CampaignRoute(
             // Reading the saved journey takes a moment. An empty map would look as if it were lost.
             !state.isLoaded -> Unit
             celebration != null -> CampaignCelebrationScreen(celebration, actions)
-            else -> CurrentScreen(state, document, actions, back)
+            else -> CurrentScreen(state = state, document = document, actions = actions, onBack = back)
         }
     }
     if (state.save == CampaignSave.Failed && state.screen !is CampaignScreen.Preview) SaveFailedDialog(actions)
@@ -62,8 +62,12 @@ private fun CurrentScreen(
     when (val screen = state.screen) {
         is CampaignScreen.Map -> CampaignMapScreen(state.progress, actions, onBack)
         is CampaignScreen.Passport -> CampaignPassportScreen(state.progress, onBack)
-        is CampaignScreen.Scene -> Route.stop(screen.stopId)?.let { CampaignStopScreen(it, state, actions, onBack) }
-        is CampaignScreen.Drawing -> CampaignDrawingScreen(state, document, actions, onBack)
+        is CampaignScreen.Scene ->
+            Route.stop(screen.stopId)?.let { stop ->
+                CampaignStopScreen(stop = stop, state = state, actions = actions, onBack = onBack)
+            }
+        is CampaignScreen.Drawing ->
+            CampaignDrawingScreen(state = state, document = document, actions = actions, onBack = onBack)
         is CampaignScreen.Preview -> CampaignPreviewScreen(state, actions, onBack)
     }
 }

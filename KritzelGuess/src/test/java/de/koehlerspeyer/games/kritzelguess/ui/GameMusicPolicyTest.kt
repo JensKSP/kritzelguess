@@ -72,10 +72,10 @@ class GameMusicPolicyTest {
         // Opening the journey changes only the route.
         val home = GameState(isPaused = false)
         val journey = home.copy(route = AppRoute.Journey)
-        listOf(home, journey).forEach {
-            assertEquals(GameMusicTrack.MENU, gameMusicTrack(state = it, isLoopAllowed = true, sharedRound = null))
-            assertNull(gameMusicTrack(state = it, isLoopAllowed = false, sharedRound = null))
-            assertNull(gameMusicTrack(state = it.copy(isPaused = true), isLoopAllowed = true, sharedRound = null))
+        listOf(home, journey).forEach { state ->
+            assertEquals(GameMusicTrack.MENU, gameMusicTrack(state = state, isLoopAllowed = true, sharedRound = null))
+            assertNull(gameMusicTrack(state = state, isLoopAllowed = false, sharedRound = null))
+            assertNull(gameMusicTrack(state = state.copy(isPaused = true), isLoopAllowed = true, sharedRound = null))
         }
     }
 

@@ -32,7 +32,12 @@ import de.koehlerspeyer.games.kritzelguess.game.campaign.UnfinishedDrawing
 internal fun CampaignHost(gameViewModel: GameViewModel) {
     // Placeholder until the journey's view model is connected: nothing is saved and the robot never guesses.
     val journey = remember { InMemoryJourney() }
-    CampaignRoute(journey.state, journey.document, journey, gameViewModel::home)
+    CampaignRoute(
+        state = journey.state,
+        document = journey.document,
+        actions = journey,
+        onHome = gameViewModel::home,
+    )
 }
 
 /** Enough of the rules to walk through every screen without a robot. */
@@ -56,9 +61,9 @@ private class InMemoryJourney : CampaignActions {
     override fun draw(placeId: String) {
         val place = Route.place(placeId) ?: return
         document.reset()
-        state.progress.unfinished[placeId]?.strokes?.forEach { stroke ->
+        state.progress.unfinished[placeId]?.strokes.orEmpty().forEach { stroke ->
             stroke.points.forEachIndexed { index, point ->
-                if (index == 0) document.begin(point.x, point.y, 0) else document.append(point.x, point.y, 0)
+                if (index == 0) begin(x = point.x, y = point.y) else point(x = point.x, y = point.y)
             }
             document.finish()
         }

@@ -297,13 +297,17 @@ internal fun PictureColumn(
             val top = tops.map { it.measure(constraints.copy(minHeight = 0)) }
             val bottom = bottoms.map { it.measure(constraints.copy(minHeight = 0)) }
             val taken = (top + bottom).sumOf { it.height + gap }
-            val size = Constraints.fixed(constraints.maxWidth, maxOf(viewport - taken, SmallestPicture.roundToPx()))
+            val size =
+                Constraints.fixed(
+                    width = constraints.maxWidth,
+                    height = maxOf(a = viewport - taken, b = SmallestPicture.roundToPx()),
+                )
             val all = top + pictures.single().measure(size) + bottom
             layout(width = constraints.maxWidth, height = taken + size.maxHeight) {
                 var y = 0
-                all.forEach {
-                    it.placeRelative(x = 0, y = y)
-                    y += it.height + gap
+                all.forEach { part ->
+                    part.placeRelative(x = 0, y = y)
+                    y += part.height + gap
                 }
             }
         }

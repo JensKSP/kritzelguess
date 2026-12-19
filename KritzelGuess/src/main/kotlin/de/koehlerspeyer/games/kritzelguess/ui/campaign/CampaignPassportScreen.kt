@@ -79,7 +79,14 @@ internal fun CampaignPassportScreen(progress: CampaignProgress, onBack: () -> Un
                     Modifier.fillMaxWidth().height(IntrinsicSize.Max),
                     horizontalArrangement = Arrangement.spacedBy(if (isShort) 6.dp else 12.dp),
                 ) {
-                    row.forEach { PassportStamp(it, progress, stampSize, Modifier.weight(1f).fillMaxHeight()) }
+                    row.forEach { stop ->
+                        PassportStamp(
+                            stop = stop,
+                            progress = progress,
+                            stampSize = stampSize,
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
+                        )
+                    }
                 }
             }
         }

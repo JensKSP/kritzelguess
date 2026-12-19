@@ -73,9 +73,7 @@ private fun JourneyTogetherRow(onJourney: () -> Unit, isJourneyEnabled: Boolean,
         val labelWidth = (maxWidth - HalfGap) / 2 - HalfIcon - IconGap - HalfPadding * 2
         Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(HalfGap)) {
             HalfButton(
-                icon = Icons.Rounded.Map,
-                label = stringResource(R.string.campaign_title),
-                labelWidth = labelWidth,
+                label = HalfLabel(Icons.Rounded.Map, stringResource(R.string.campaign_title), labelWidth),
                 colors =
                     ButtonDefaults.buttonColors(
                         containerColor = scheme.secondaryContainer,
@@ -86,9 +84,7 @@ private fun JourneyTogetherRow(onJourney: () -> Unit, isJourneyEnabled: Boolean,
                 modifier = Modifier.weight(1f).fillMaxHeight().testTag("journey_open"),
             )
             HalfButton(
-                icon = Icons.Rounded.Groups,
-                label = stringResource(R.string.mp_play_together),
-                labelWidth = labelWidth,
+                label = HalfLabel(Icons.Rounded.Groups, stringResource(R.string.mp_play_together), labelWidth),
                 colors =
                     ButtonDefaults.buttonColors(containerColor = scheme.tertiary, contentColor = scheme.onTertiary),
                 onClick = onTogether,
@@ -97,6 +93,8 @@ private fun JourneyTogetherRow(onJourney: () -> Unit, isJourneyEnabled: Boolean,
         }
     }
 }
+
+private data class HalfLabel(val icon: ImageVector, val text: String, val width: Dp)
 
 private val HalfGap = 10.dp
 private val HalfPadding = 6.dp
@@ -108,9 +106,7 @@ private val SmallestLabel = 11.sp
 // rather than a break.
 @Composable
 private fun HalfButton(
-    icon: ImageVector,
-    label: String,
-    labelWidth: Dp,
+    label: HalfLabel,
     colors: ButtonColors,
     onClick: () -> Unit,
     modifier: Modifier,
@@ -126,11 +122,11 @@ private fun HalfButton(
         border = if (isEnabled) inkBorder() else null,
         contentPadding = PaddingValues(horizontal = HalfPadding, vertical = 5.dp),
     ) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(HalfIcon))
+        Icon(label.icon, contentDescription = null, modifier = Modifier.size(HalfIcon))
         Text(
-            text = label,
+            text = label.text,
             modifier = Modifier.padding(start = IconGap),
-            style = wordFittingStyle(text = label, style = style, width = labelWidth, smallest = SmallestLabel),
+            style = wordFittingStyle(text = label.text, style = style, width = label.width, smallest = SmallestLabel),
             textAlign = TextAlign.Center,
         )
     }
