@@ -63,9 +63,13 @@ internal fun CampaignVoice(state: CampaignUiState) {
         }
     var latest by rememberSaveable { mutableStateOf<String?>(null) }
     var heard by rememberSaveable { mutableStateOf(emptyList<String>()) }
-    LaunchedEffect(voice, state.screen) { heard = stillHeard(heard, state.screen) }
-    LaunchedEffect(voice, line?.key) {
-        if (line?.key != latest) {
+    // Until the journey is read, the state shows a map that nobody opened. What was heard before still counts.
+    val isWaiting = !state.isLoaded && !state.isUnreadable
+    LaunchedEffect(voice, state.isLoaded, state.screen) {
+        if (state.isLoaded) heard = stillHeard(heard, state.screen)
+    }
+    LaunchedEffect(voice, isWaiting, line?.key) {
+        if (!isWaiting && line?.key != latest) {
             latest = line?.key
             voice.stop()
             if (line != null && line.key !in heard) voice.read(line)

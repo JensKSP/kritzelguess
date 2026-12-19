@@ -6,11 +6,13 @@
 package de.koehlerspeyer.games.kritzelguess.ui.campaign
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignStage
+import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignUiState
 import de.koehlerspeyer.games.kritzelguess.ui.FakePromptSpeaker
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -24,11 +26,36 @@ class CampaignVoiceTest {
 
     private val journey = FakeJourney()
     private val speaker = FakePromptSpeaker()
+    private val restoration = StateRestorationTester(compose)
 
     @Before
     fun show() {
         journey.state = mapState(farmProgress(finished = 1))
-        compose.setContent { JourneyStage(journey, speaker = speaker) }
+        restoration.setContent { JourneyStage(journey, speaker = speaker) }
+    }
+
+    @Test
+    fun recreatedScreenStaysSilent() {
+        val scene = sceneState(farmProgress(finished = 2))
+        val paper = drawingState(farm.places[2], scene.progress)
+        listOf(listOf(scene), listOf(scene, paper)).forEach { visited ->
+            compose.runOnIdle { journey.state = mapState(farmProgress(finished = 1)) }
+            visited.forEach { next -> compose.runOnIdle { journey.state = next } }
+            compose.runOnIdle {
+                assertEquals(visited.size, speaker.readings.size)
+                speaker.readings.clear()
+                // A new process reads the journey first and then goes back to the screen.
+                journey.state = CampaignUiState()
+            }
+            restoration.emulateSavedInstanceStateRestore()
+            compose.runOnIdle { journey.state = visited.last() }
+            compose.runOnIdle { assertTrue(speaker.readings.isEmpty()) }
+            // A visit to the map starts over.
+            compose.runOnIdle { journey.state = mapState(farmProgress(finished = 1)) }
+            compose.runOnIdle { journey.state = scene }
+            compose.runOnIdle { assertEquals(text(R.string.campaign_farm_discover) to 1, speaker.readings.single()) }
+            compose.runOnIdle { speaker.readings.clear() }
+        }
     }
 
     @Test

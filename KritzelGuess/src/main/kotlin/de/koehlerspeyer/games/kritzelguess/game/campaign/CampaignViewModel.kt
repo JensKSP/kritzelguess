@@ -168,9 +168,9 @@ internal class CampaignViewModel(
         keptDrawing = drawing
         journal.update { saved ->
             // Another window may have deleted the journey, which closes the later places again, or drawn something new.
-            // What the robot guessed here belongs to the lines on this paper only.
+            // What the robot guessed here belongs to the lines on this paper only, and so does clearing them.
             val isOpen = saved.withReachedStops().openPlace(place.id) != null
-            val hasNewInk = drawing?.strokes != before?.strokes
+            val hasNewInk = drawing != null && drawing.strokes != before?.strokes
             val isSameInk = saved.unfinished[place.id]?.strokes == before?.strokes
             if (isOpen && (hasNewInk || isSameInk)) saved.withUnfinished(place, drawing) else saved
         }
@@ -221,10 +221,13 @@ internal class CampaignViewModel(
     private fun canOpen(place: CampaignPlace) =
         state.value.engine != CampaignEngine.Unavailable || place.id in journal.progress.unfinished
 
-    private fun openPaper(place: CampaignPlace) {
+    private fun openPaper(
+        place: CampaignPlace,
+        drawing: UnfinishedDrawing? = journal.progress.unfinished[place.id],
+    ) {
         journal.update { it.copy(lastStopId = CampaignRoute.stopOf(place).id, lastPlaceId = place.id) }
         show(CampaignScreen.Drawing(place.id))
-        paper.open(place, journal.progress.unfinished[place.id])
+        paper.open(place, drawing)
         keptDrawing = paper.unfinished()
     }
 
@@ -305,7 +308,8 @@ internal class CampaignViewModel(
         val (place, drawing) = state.value.preview ?: return
         if (!isReady || state.value.engine == CampaignEngine.Unavailable) return
         journal.update { it.withoutDraft(place, drawing.strokes) }
-        openPaper(place)
+        // Blank, even if another window has begun a newer drawing here. That one stays until something new is drawn.
+        openPaper(place, drawing = null)
         save()
     }
 

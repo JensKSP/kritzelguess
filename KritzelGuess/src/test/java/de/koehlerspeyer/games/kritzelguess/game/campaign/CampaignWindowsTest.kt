@@ -149,4 +149,40 @@ class CampaignWindowsTest {
             assertEquals(FARM_SCENE, state.screen)
         }
     }
+
+    @Test
+    fun clearingKeepsTheNewerDraft() =
+        journeyTest(FakeStore(CampaignProgress().withUnfinished(RABBIT, otherDraft))) {
+            openFarm()
+            journey.draw(RABBIT.id)
+            journey.clear()
+            val better = otherDraft.copy(strokes = otherDraft.strokes + line(500f))
+            store.saved = CampaignProgress().withUnfinished(RABBIT, better)
+            journey.back()
+            assertEquals(mapOf(RABBIT.id to better), checkNotNull(store.saved).unfinished)
+            // Without a newer drawing, clearing removes the old one.
+            journey.draw(RABBIT.id)
+            journey.clear()
+            journey.back()
+            assertTrue(checkNotNull(store.saved).unfinished.isEmpty())
+        }
+
+    @Test
+    fun drawAgainStartsBlank() = journeyTest {
+        openFarm()
+        preview(RABBIT)
+        val other = CampaignProgress().withUnfinished(RABBIT, otherDraft.copy(guessedStrokes = 2))
+        store.saved = other
+        journey.setResumed(false)
+        journey.setResumed(true)
+        journey.drawAgain()
+        assertEquals(CampaignScreen.Drawing(RABBIT.id), state.screen)
+        assertTrue(journey.document.isEmpty)
+        assertEquals(false, state.attempt?.isGuessed)
+        assertEquals(other.unfinished, checkNotNull(store.saved).unfinished)
+        // Only something new takes its place.
+        drawLine()
+        journey.back()
+        assertEquals(1, checkNotNull(store.saved).unfinished.getValue(RABBIT.id).strokes.size)
+    }
 }
