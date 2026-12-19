@@ -17,9 +17,12 @@ import de.koehlerspeyer.games.kritzelguess.ml.Prediction
 import de.koehlerspeyer.games.kritzelguess.ml.WritingDetection
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
@@ -55,7 +58,9 @@ class RequireEngineTest {
         override fun close() = Unit
     }
 
-    private fun gameTest(body: TestScope.(GameViewModel) -> Unit) = runTest {
+    private fun gameTest(body: TestScope.(GameViewModel) -> Unit) = runTest { withGame(body) }
+
+    private fun TestScope.withGame(body: TestScope.(GameViewModel) -> Unit) {
         try {
             body(createGame())
         } finally {
@@ -217,6 +222,43 @@ class RequireEngineTest {
         assertEquals(DrawingDifficulty.EASY, vm.state.value.selectedModel)
         assertEquals("easy", vm.catalog?.run { ids.single() })
         vm.assertEasyGameStarts()
+    }
+
+    // The journey's view model reacts within the status change, while the game is still handling it.
+    private fun TestScope.watch(vm: GameViewModel, onStatus: (EngineStatus) -> Unit): Job =
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.recognizer.status.collect(onStatus) }
+
+    @Test
+    fun immediateRetryRepairsTheGame() = runTest {
+        withGame { vm ->
+            runCurrent()
+            isAnalysisBroken = true
+            watch(vm) { if (it is EngineStatus.Failed) vm.requireEngine() }
+            val paper = DrawingSession(vm.recognizer, vm.config)
+            paper.document.begin(x = 1f, y = 1f, time = 0)
+            paper.sample(GameState(phase = GamePhase.Drawing, isPaused = false), testScheduler.currentTime) { _, _ -> }
+            runCurrent()
+            assertTrue(vm.recognizer.status.value is EngineStatus.Ready)
+            assertNull(vm.state.value.error)
+            vm.assertEasyGameStarts()
+        }
+    }
+
+    @Test
+    fun immediateRequestReplacesAStart() = runTest {
+        withGame { vm ->
+            runCurrent()
+            val watcher = watch(vm) { if (it == EngineStatus.Loading) vm.requireEngine() }
+            vm.playAgain(mode = GameMode.DIFFICULT)
+            runCurrent()
+            assertEquals(AppRoute.Home, vm.state.value.route)
+            assertEquals(DrawingDifficulty.EASY, vm.state.value.selectedModel)
+            assertEquals("easy", vm.catalog?.run { ids.single() })
+            // The superseded start never loads an engine.
+            assertEquals(List(2) { DrawingDifficulty.EASY }, loads.map { it.second })
+            watcher.cancel()
+            vm.assertEasyGameStarts()
+        }
     }
 
     /** A page such as the profile never calls for the engine itself, so news about it arrive there as before. */
