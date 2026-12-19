@@ -64,7 +64,7 @@ class RecognitionJourneyTest {
         val before = panelBounds()
         val area = DrawingTraceArea.read(game)
         val drawing = area.fit(testDrawing())
-        val player = TouchReferencePlayer(game = game, area = area)
+        val player = TouchReferencePlayer(paper = game.tracedPaper(), area = area)
         var hasSeenPartialStroke = false
         val started =
             player.play(

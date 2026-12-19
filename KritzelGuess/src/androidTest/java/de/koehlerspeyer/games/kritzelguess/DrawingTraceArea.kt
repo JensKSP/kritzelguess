@@ -121,15 +121,14 @@ internal class DrawingTraceArea(
         private val tags =
             setOf(
                 "drawing_canvas",
-                "game_header_panel",
-                "game_tools_panel",
-                "game_side_panel",
                 "prompt_flash",
                 "start_round",
                 "wrong_guess_overlay",
             )
 
-        fun read(game: GameViewModel): DrawingTraceArea {
+        fun read(game: GameViewModel): DrawingTraceArea = read(game.tracedPaper())
+
+        fun read(paper: TracedPaper): DrawingTraceArea {
             val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
             val service = automation.serviceInfo
             val previousFlags = service.flags
@@ -139,14 +138,14 @@ internal class DrawingTraceArea(
                     AccessibilityServiceInfo.FLAG_INCLUDE_NOT_IMPORTANT_VIEWS
             automation.serviceInfo = service
             return try {
-                measure(game)
+                measure(paper)
             } finally {
                 service.flags = previousFlags
                 automation.serviceInfo = service
             }
         }
 
-        private fun measure(game: GameViewModel): DrawingTraceArea {
+        private fun measure(paper: TracedPaper): DrawingTraceArea {
             val instrumentation = InstrumentationRegistry.getInstrumentation()
             val deadline = SystemClock.elapsedRealtime() + WAIT_MS
             var settledAt = 0L
@@ -161,13 +160,13 @@ internal class DrawingTraceArea(
                             .firstOrNull()
                             ?.performAction(AccessibilityNodeInfo.ACTION_CLICK)
                     } else {
-                        collect(root, nodes)
+                        collect(root, tags + paper.panels.tags, nodes)
                     }
                 }
                 lastNodes = nodes
-                if (isReady(nodes)) {
+                if (isReady(paper.panels, nodes)) {
                     if (settledAt == 0L) settledAt = SystemClock.elapsedRealtime()
-                    if (SystemClock.elapsedRealtime() - settledAt >= SETTLE_MS) return create(game, nodes)
+                    if (SystemClock.elapsedRealtime() - settledAt >= SETTLE_MS) return create(paper, nodes)
                 } else {
                     settledAt = 0L
                 }
@@ -176,17 +175,17 @@ internal class DrawingTraceArea(
             error("Cannot measure the drawing canvas and controls after the prompt disappears: $lastNodes")
         }
 
-        private fun isReady(nodes: Map<String, Rect>): Boolean {
+        private fun isReady(panels: PaperPanels, nodes: Map<String, Rect>): Boolean {
             if ("prompt_flash" in nodes || "start_round" in nodes) return false
-            val isPortrait = "game_header_panel" in nodes && "game_tools_panel" in nodes
-            return "drawing_canvas" in nodes && ("game_side_panel" in nodes || isPortrait)
+            val isPortrait = panels.header in nodes && panels.tools in nodes
+            return "drawing_canvas" in nodes && (panels.side in nodes || isPortrait)
         }
 
-        private fun create(game: GameViewModel, nodes: Map<String, Rect>): DrawingTraceArea {
+        private fun create(paper: TracedPaper, nodes: Map<String, Rect>): DrawingTraceArea {
             val canvas = nodes.getValue("drawing_canvas")
-            val side = nodes["game_side_panel"]
-            val header = nodes["game_header_panel"]
-            val tools = nodes["game_tools_panel"]
+            val side = nodes[paper.panels.side]
+            val header = nodes[paper.panels.header]
+            val tools = nodes[paper.panels.tools]
             val density = InstrumentationRegistry.getInstrumentation().targetContext.resources.displayMetrics.density
             val content =
                 Rect(
@@ -212,14 +211,14 @@ internal class DrawingTraceArea(
                     ViewportTransform(
                         screenWidth = canvas.width,
                         screenHeight = canvas.height,
-                        bounds = game.document.bounds(),
+                        bounds = paper.document.bounds(),
                     ),
             )
         }
 
-        private fun collect(node: AccessibilityNodeInfo, output: MutableMap<String, Rect>) {
+        private fun collect(node: AccessibilityNodeInfo, wanted: Set<String>, output: MutableMap<String, Rect>) {
             val tag = node.viewIdResourceName?.substringAfterLast('/')
-            if (node.isVisibleToUser && tag in tags) {
+            if (node.isVisibleToUser && tag in wanted) {
                 val bounds = AndroidRect()
                 node.getBoundsInScreen(bounds)
                 output[checkNotNull(tag)] =
@@ -230,7 +229,7 @@ internal class DrawingTraceArea(
                         bottom = bounds.bottom.toFloat(),
                     )
             }
-            repeat(node.childCount) { index -> node.getChild(index)?.let { collect(it, output) } }
+            repeat(node.childCount) { index -> node.getChild(index)?.let { collect(it, wanted, output) } }
         }
 
         private fun rectangle(rect: Rect): JSONArray = JSONArray(listOf(rect.left, rect.top, rect.right, rect.bottom))

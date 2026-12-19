@@ -28,13 +28,21 @@ internal object LocalReferenceTrace {
         onFrame: ((TraceProgress) -> Unit)? = null,
         timedDrawing: DrawingSnapshot? = null,
         onProgress: (Int) -> Unit,
+    ): Int = draw(game.tracedPaper(), target, onFrame, timedDrawing, onProgress)
+
+    fun draw(
+        paper: TracedPaper,
+        target: String,
+        onFrame: ((TraceProgress) -> Unit)? = null,
+        timedDrawing: DrawingSnapshot? = null,
+        onProgress: (Int) -> Unit,
     ): Int {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
-        val area = DrawingTraceArea.read(game)
-        val drawing = area.fit(timedDrawing ?: reference(target, game.config.brushWidth))
-        val player = TouchReferencePlayer(game = game, area = area, isTimed = timedDrawing != null)
+        val area = DrawingTraceArea.read(paper)
+        val drawing = area.fit(timedDrawing ?: reference(target, paper.brushWidth))
+        val player = TouchReferencePlayer(paper = paper, area = area, isTimed = timedDrawing != null)
         val drawn = player.play(drawing = drawing, onFrame = onFrame, onProgress = onProgress)
-        val actual = game.document.snapshot()
+        val actual = paper.document.snapshot()
         val deviation = timedDrawing?.let { maxTraceDeviation(drawing, actual) }
         val evidence =
             File(instrumentation.targetContext.filesDir, "drawing-trace").also {
