@@ -63,7 +63,6 @@ import de.koehlerspeyer.games.kritzelguess.ui.inkBorder
 import de.koehlerspeyer.games.kritzelguess.ui.theme.LocalDoodlePalette
 
 private val ChoicePictureSize = 36.dp
-private const val DISABLED_ALPHA = .4f
 private const val SEE_WEIGHT = 1.4f
 
 /** Everything the tools' place shows during one drawing, in the order in which [PaperTools] lists its panels. */

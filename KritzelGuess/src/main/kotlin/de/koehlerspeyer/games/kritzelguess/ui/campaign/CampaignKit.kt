@@ -66,6 +66,9 @@ internal val JourneyGap = 8.dp
 
 private val AvatarSize = 44.dp
 
+/** How faint the picture in a button is while the button does nothing. */
+internal const val DISABLED_ALPHA = .4f
+
 private const val LARGE_TEXT = 1.2f
 
 /** Breaks a phrase between its words. Only large text may have to break a long word, at a syllable. */

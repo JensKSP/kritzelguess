@@ -7,6 +7,11 @@ package de.koehlerspeyer.games.kritzelguess.ui.campaign
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.sp
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignPlace
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignProgress
@@ -15,6 +20,7 @@ import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignStop
 import de.koehlerspeyer.games.kritzelguess.game.campaign.isComplete
 import de.koehlerspeyer.games.kritzelguess.game.campaign.openStages
 import de.koehlerspeyer.games.kritzelguess.game.campaign.placesIn
+import de.koehlerspeyer.games.kritzelguess.ui.wordFittingStyle
 
 @Composable
 internal fun stopName(stopId: String): String =
@@ -60,3 +66,18 @@ internal fun CampaignProgress.nextPlace(stop: CampaignStop): CampaignPlace? {
     val missing = currentStage(stop)?.let { stop.placesIn(it) }.orEmpty().filter { it.id !in placed }
     return missing.firstOrNull { it.id in unfinished } ?: missing.firstOrNull()
 }
+
+private val NameMinSize = 12.sp
+
+/**
+ * The name [text] of a thing to draw, in a card with [width] for it. It shrinks before a word breaks. A word that is
+ * still too long breaks as late as it can, so a German compound is cut between its parts.
+ */
+@Composable
+internal fun TextStyle.fittingName(text: String, width: Dp): TextStyle =
+    wordFittingStyle(
+        text = text,
+        style = copy(hyphens = Hyphens.Auto, lineBreak = LineBreak.Simple),
+        width = width,
+        smallest = NameMinSize,
+    )

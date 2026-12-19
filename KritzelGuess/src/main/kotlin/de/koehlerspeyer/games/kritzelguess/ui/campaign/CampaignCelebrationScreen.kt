@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.DirectionsWalk
@@ -52,7 +53,6 @@ import de.koehlerspeyer.games.kritzelguess.ui.Bunting
 import de.koehlerspeyer.games.kritzelguess.ui.FillingScrollColumn
 import de.koehlerspeyer.games.kritzelguess.ui.doodleName
 import de.koehlerspeyer.games.kritzelguess.ui.inkBorder
-import de.koehlerspeyer.games.kritzelguess.ui.syllableBreaks
 
 private val StampSize = 148.dp
 private val SmallStampSize = 112.dp
@@ -136,22 +136,29 @@ private fun NewPlaces(places: List<CampaignPlace>) {
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Text(stringResource(R.string.campaign_new_places), style = MaterialTheme.typography.titleSmall)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(JourneyGap)) {
-            places.forEach { place ->
-                Column(
-                    Modifier.weight(1f),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    ShapeTile(place.promptId, size = 56.dp)
-                    Text(
-                        text = doodleName(place.promptId),
-                        style = MaterialTheme.typography.labelLarge.syllableBreaks(),
-                        textAlign = TextAlign.Center,
-                    )
-                }
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val width = (maxWidth - JourneyGap * (places.size - 1)) / places.size.coerceAtLeast(1)
+            Row(horizontalArrangement = Arrangement.spacedBy(JourneyGap)) {
+                places.forEach { NewPlace(it, width) }
             }
         }
+    }
+}
+
+@Composable
+private fun NewPlace(place: CampaignPlace, width: Dp) {
+    val name = doodleName(place.promptId)
+    Column(
+        Modifier.width(width),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        ShapeTile(place.promptId, size = 56.dp)
+        Text(
+            text = name,
+            style = MaterialTheme.typography.labelLarge.fittingName(text = name, width = width),
+            textAlign = TextAlign.Center,
+        )
     }
 }
 

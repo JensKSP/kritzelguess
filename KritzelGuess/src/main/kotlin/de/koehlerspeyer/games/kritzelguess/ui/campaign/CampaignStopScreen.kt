@@ -38,6 +38,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -48,6 +49,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignActions
@@ -61,13 +63,13 @@ import de.koehlerspeyer.games.kritzelguess.game.campaign.placesIn
 import de.koehlerspeyer.games.kritzelguess.ui.SuccessGreen
 import de.koehlerspeyer.games.kritzelguess.ui.doodleName
 import de.koehlerspeyer.games.kritzelguess.ui.inkBorder
-import de.koehlerspeyer.games.kritzelguess.ui.syllableBreaks
 
 private val SidePanelWidth = 300.dp
 private val ShortHeight = 480.dp
 private val ShapeSize = 48.dp
 private val MarkSize = 22.dp
 private val CardMaxWidth = 150.dp
+private val CardPadding = 4.dp
 private const val CARDS_IN_ROW = 3
 
 // A fourth card peeks in, so a child sees that there is more to the side.
@@ -197,24 +199,29 @@ private fun PromptRow(cards: PromptCards) {
             Modifier.horizontalScroll(rememberScrollState()).height(IntrinsicSize.Max),
             horizontalArrangement = Arrangement.spacedBy(JourneyGap),
         ) {
-            places.forEach { PromptCard(cards, it, Modifier.width(width).fillMaxHeight()) }
+            places.forEach { PromptCard(cards, it, width) }
         }
     }
 }
 
 @Composable
 private fun PromptGrid(cards: PromptCards) {
-    Column(verticalArrangement = Arrangement.spacedBy(JourneyGap)) {
-        cards.places.chunked(CARDS_IN_ROW).forEach { row ->
-            Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(JourneyGap)) {
-                row.forEach { PromptCard(cards, it, Modifier.weight(1f).fillMaxHeight()) }
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val width = (maxWidth - JourneyGap * (CARDS_IN_ROW - 1)) / CARDS_IN_ROW
+        Column(verticalArrangement = Arrangement.spacedBy(JourneyGap)) {
+            cards.places.chunked(CARDS_IN_ROW).forEach { row ->
+                Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(JourneyGap)) {
+                    row.forEach { PromptCard(cards, it, width) }
+                }
             }
         }
     }
 }
 
 @Composable
-private fun PromptCard(cards: PromptCards, place: CampaignPlace, modifier: Modifier) {
+private fun PromptCard(cards: PromptCards, place: CampaignPlace, width: Dp) {
+    val isEnabled = cards.isEnabled(place)
+    val name = doodleName(place.promptId)
     val isDone = place.id in cards.progress.placed
     val isStarted = place.id in cards.progress.unfinished
     val isNext = cards.isNext(place)
@@ -228,9 +235,10 @@ private fun PromptCard(cards: PromptCards, place: CampaignPlace, modifier: Modif
         )
     Surface(
         onClick = { cards.onPlace(place.id) },
-        enabled = cards.isEnabled(place),
+        enabled = isEnabled,
         modifier =
-            modifier
+            Modifier.width(width)
+                .fillMaxHeight()
                 .semantics {
                     role = Role.Button
                     stateDescription = status
@@ -239,14 +247,19 @@ private fun PromptCard(cards: PromptCards, place: CampaignPlace, modifier: Modif
         shape = MaterialTheme.shapes.medium,
         color =
             when {
-                isNext -> MaterialTheme.colorScheme.secondaryContainer
+                isNext && isEnabled -> MaterialTheme.colorScheme.secondaryContainer
                 isDone -> MaterialTheme.colorScheme.tertiaryContainer
                 else -> MaterialTheme.colorScheme.surface
             },
-        border = inkBorder(if (isNext) 3.dp else 1.5.dp),
+        border =
+            when {
+                !isEnabled -> BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                isNext -> inkBorder(3.dp)
+                else -> inkBorder(1.5.dp)
+            },
     ) {
         Column(
-            Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
+            Modifier.padding(horizontal = CardPadding, vertical = 8.dp).alpha(if (isEnabled) 1f else DISABLED_ALPHA),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
         ) {
@@ -255,8 +268,8 @@ private fun PromptCard(cards: PromptCards, place: CampaignPlace, modifier: Modif
                 if (isDone || isStarted) PlaceMark(isDone, Modifier.align(Alignment.BottomEnd))
             }
             Text(
-                text = doodleName(place.promptId),
-                style = MaterialTheme.typography.labelLarge.syllableBreaks(),
+                text = name,
+                style = MaterialTheme.typography.labelLarge.fittingName(text = name, width = width - CardPadding * 2),
                 textAlign = TextAlign.Center,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
