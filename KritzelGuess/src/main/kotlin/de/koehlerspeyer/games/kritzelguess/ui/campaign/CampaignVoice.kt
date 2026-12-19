@@ -149,7 +149,8 @@ private fun requestLine(state: CampaignUiState, stopId: String): SpokenLine? {
 
 @Composable
 private fun attemptLine(attempt: CampaignAttempt): SpokenLine {
-    val key = "${attempt.place.id}:${attempt.round.roundId}"
+    // Not the number of the round, which starts over in a new process. Each visit forgets the lines of the last one.
+    val key = attempt.place.id
     val word = doodleName(attempt.place.promptId)
     return when {
         attempt.isSuccessShown ->

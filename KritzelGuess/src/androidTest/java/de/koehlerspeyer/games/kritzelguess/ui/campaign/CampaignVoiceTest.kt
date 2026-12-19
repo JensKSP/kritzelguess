@@ -38,17 +38,20 @@ class CampaignVoiceTest {
     fun recreatedScreenStaysSilent() {
         val scene = sceneState(farmProgress(finished = 2))
         val paper = drawingState(farm.places[2], scene.progress)
-        listOf(listOf(scene), listOf(scene, paper)).forEach { visited ->
+        val laterPaper =
+            drawingState(farm.places[2], scene.progress) { it.copy(round = it.round.copy(roundId = LATER_ROUND)) }
+        listOf(listOf(scene) to scene, listOf(scene, laterPaper) to paper).forEach { (visited, restored) ->
             compose.runOnIdle { journey.state = mapState(farmProgress(finished = 1)) }
             visited.forEach { next -> compose.runOnIdle { journey.state = next } }
             compose.runOnIdle {
                 assertEquals(visited.size, speaker.readings.size)
                 speaker.readings.clear()
-                // A new process reads the journey first and then goes back to the screen.
+                // A new process reads the journey first and then goes back to the screen. It counts rounds from 1
+                // again.
                 journey.state = CampaignUiState()
             }
             restoration.emulateSavedInstanceStateRestore()
-            compose.runOnIdle { journey.state = visited.last() }
+            compose.runOnIdle { journey.state = restored }
             compose.runOnIdle { assertTrue(speaker.readings.isEmpty()) }
             // A visit to the map starts over.
             compose.runOnIdle { journey.state = mapState(farmProgress(finished = 1)) }
@@ -103,3 +106,5 @@ class CampaignVoiceTest {
 
     private fun text(id: Int) = StageLook().text(id)
 }
+
+private const val LATER_ROUND = 3L
