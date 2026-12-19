@@ -28,7 +28,8 @@ cannot read should be able to follow the pictures and spoken prompts alone.
 draw are Bavarian. Think of farmhouses with flower balconies, blue and white
 bunting, lederhosen and a maypole. The journey never mentions Bavaria or any real
 town, river, lake, mountain or castle. This covers labels, robot lines, prompt
-names and picture descriptions in every language. The stops are simply called
+names and picture descriptions in every language. Bavaria must not appear in the
+robot's [wrong guesses](#names-that-mention-bavaria) either. The stops are simply called
 Farm, Village or Lake. **Picture journey** is a working title.
 
 **Proposed scope.** One local journey for Player 1, offline, untimed, with
@@ -221,12 +222,19 @@ stops for that, because the filled places alone cannot tell. Town and village
 are similar. The town needs its market square, and the city its trams, cranes and
 tall buildings, to look different.
 
-**Prompt names.** `lederhosen` is called “Bavarian leather trousers” or similar in
-French, Spanish, Portuguese, Indonesian, Japanese, Korean and Chinese. Shorten
-those names before the stop ships. All other names in both tables are free of
-Bavaria in all eleven languages. Leave out `bavarian_hat`, `haferl`,
-`schuhplattler_dancer` and `bavarian_painted_house_facade`, which mention it in
-several languages. The regular game keeps them.
+### Names that mention Bavaria
+
+The robot can guess any of the 950 words, so a name can appear in the journey
+even if no scene asks for it. A misread hat could become “Bavarian hat”. Eight
+words mention Bavaria in at least one language, with 44 names in ten languages.
+They are `lederhosen`, `bavarian_hat`, `haferl`,
+`bavarian_painted_house_facade`, `bavarian_whip`, `schuhplattler_dancer`,
+`wolpertinger` and `traditional_hunting_dagger`.
+
+Give them neutral names in the whole app before the farm pilot. Separate names for
+the journey would need a second list in every language and could confuse players who
+know the other one. Keep the catalog IDs and the model data unchanged. Landmarks
+such as the Eiffel Tower can stay. They appear only as a wrong guess.
 
 ### Evidence for this selection
 
@@ -291,13 +299,16 @@ candidates in the same difficulty and check the scene with each change.
 | Recognition engine unavailable | Keep saved scenes viewable. Offer retry and explain why a new attempt cannot start. A demo prediction cannot earn progress. |
 | Clear the journey | Require confirmation, explain the scope and remove only campaign pictures and progress. Keep scores, badges, collection and other saved games. |
 
-Store the current picture and at most one unfinished drawing for each place, the
-placement outcome, the route revision and the last destination or place needed
-to resume. Save strokes without timing instead of a finished image. They stay
-sharp on every screen and can be fitted again if a place changes. Derive
-new unlocks and stamps from the filled places. Use stable IDs independent of list
-order and language so an update cannot move a child's pig to a different scene.
-Plan how to retain old placements if an object changes in a future release.
+Store the current picture and at most one unfinished drawing for each place,
+the placement outcome, the route revision and the last destination or place
+needed to resume. For an unfinished drawing, also store whether the robot
+already guessed it and how many strokes it had then. Otherwise reopening the
+app could lose the success or let undo remove protected lines. Save strokes
+without timing instead of a finished image. They stay sharp on every screen and
+can be fitted again if a place changes. Derive new unlocks and stamps from the
+filled places. Use stable IDs independent of list order and language so an
+update cannot move a child's pig to a different scene. Plan how to retain old
+placements if an object changes in a future release.
 
 Other people using the same profile on this device can see the scenes.
 Use private app storage, consistent with the existing backup exclusions.
@@ -361,7 +372,7 @@ privacy information before release.
 | 2. Storyboard the farm | Phone and tablet sketches of Home, map, empty farm, drawing, the robot's three choices, finishing, preview, first stamp and full farm | Can the player find the next action without reading a paragraph? Does Home still fit? Do all nine drawings have room? |
 | 3. Test the idea on paper | Walk through a win, a drawing the robot cannot guess, an early guess, leaving halfway and replacing a drawing. Collect about ten paper sketches by children for each farm word and score them. | Are the help choices and **Finish my drawing** clear? Which farm words need replacing? Decide whether to build a pilot. |
 | 4. Settle the artwork | Name who draws the scenes, map and stamps, with license and credit. Draw the farm with its painted items, the gaps and one stamp. Redraw the weak farm examples. | Does the style suit children's line drawings? Can children tell painted items from things to draw? Estimate the other five scenes from the farm. |
-| 5. Prepare the code | A shared drawing session taken out of `GameViewModel` with no change for players | All existing games and Practice behave as before. Only one engine is loaded. |
+| 5. Prepare the code | A shared drawing session taken out of `GameViewModel` with no change for players. Neutral names for the eight words that mention Bavaria. | All existing games and Practice behave as before. Only one engine is loaded. No name in any language mentions Bavaria. |
 | 6. Build one playable stop | One farm, nine prompts, one stamp and a map with a visible next destination | Verify the entire loop on Android before producing another location. |
 | 7. Try it with players | Observe first-time and returning players, including younger children with a grown-up | Revise the prompts and controls. Decide whether the scene is rewarding enough to justify the remaining artwork. |
 | 8. Finish the first release | Add the other five stops, two or three at a time in the order of the map. | Review each location on phone and tablet, including prompts, example pictures, translations, art credits, storage and offline use. |
