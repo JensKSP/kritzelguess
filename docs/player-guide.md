@@ -56,10 +56,10 @@ recognized the apron.* [How these examples were captured](../play-store/screensh
 In **Options**, **After a recognized drawing** lets you choose a delay of
 **3 s** (the default) or **5 s**. Choose **Off** to advance manually.
 
-The game waits at least three seconds between guesses. New strokes change the
-ranking. If you stop drawing, it can try another answer from the same ranking.
-It skips answers it has already tried this round. If time runs out, the game
-shows one way to draw the object.
+The game waits at least three seconds between guesses and only guesses what
+your drawing resembles. When it has no good match left, it waits for your next
+stroke. It skips answers it has already tried this round. If time runs out, the
+game shows one way to draw the object.
 
 **Need a break?** On one device, tap the back arrow to pause.
 At **End this game?** choose **Resume** to keep drawing. Switching apps

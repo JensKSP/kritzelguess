@@ -32,7 +32,7 @@ internal fun InferenceCoordinator.sampleDrawing(
     now: Long,
 ) {
     val elapsed = RoundTransitions.elapsed(state, now)
-    if (!isBusy && sampler.due(now, state.token, guessDue = elapsed >= state.nextGuessAtMs)) {
+    if (!isBusy && sampler.due(now, state.token, guessDueAtMs = now - elapsed + state.nextGuessAtMs)) {
         val request = AnalysisRequest(state.token.copy(sampledAtElapsedMs = elapsed), document.snapshot())
         if (submit(request)) sampler.submitted(now, state.token)
     }

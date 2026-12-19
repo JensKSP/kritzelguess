@@ -20,8 +20,11 @@ internal enum class InferenceMode {
 
 internal data class GameConfig(
     val rounds: Int = 3,
-    val threshold: Float = 0.80f,
-    val largeCatalogueThreshold: Float = 0.25f,
+    /**
+     * The smallest share of the model's relative confidence that counts as a match. Weaker answers are never guessed,
+     * so the game waits for new ink instead of working through the whole catalog. See the model contract for the data.
+     */
+    val minimumGuessConfidence: Float = 0.02f,
     val sampleIntervalMs: Long = 150,
     val brushWidth: Float = 24f,
     val firstGuessDelayMs: Long = 5000,
@@ -35,8 +38,7 @@ internal data class GameConfig(
     init {
         require(firstGuessDelayMs >= 0 && guessIntervalMs > 0)
         require(roundDurationMs in MIN_ROUND_DURATION_MS..MAX_ROUND_DURATION_MS && maximumScore > 0)
-        require(rounds > 0 && threshold.isFinite() && threshold in 0f..1f)
-        require(largeCatalogueThreshold.isFinite() && largeCatalogueThreshold in 0f..1f)
+        require(rounds > 0 && minimumGuessConfidence.isFinite() && minimumGuessConfidence in 0f..1f)
         require(sampleIntervalMs >= MINIMUM_SAMPLE_INTERVAL_MS && brushWidth.isFinite() && brushWidth > 0)
     }
 }
@@ -64,7 +66,7 @@ internal class ScoreCalculator(
     }
 }
 
-/** A committed guess is correct by its label, regardless of model confidence. */
+/** A committed guess is correct by its label. Answers too weak to guess never reach this check. */
 internal class RecognitionPolicy {
     fun recognizes(target: String, predictions: List<Prediction>): Boolean {
         val top = predictions.firstOrNull() ?: return false

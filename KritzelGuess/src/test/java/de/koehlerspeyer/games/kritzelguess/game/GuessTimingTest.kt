@@ -335,4 +335,44 @@ class GuessTimingTest {
         assertEquals(2, reducer.tick(pending, 18_249).guessAttempts)
         assertEquals(GamePhase.Recognized, reducer.tick(pending, 18_250).phase)
     }
+
+    @Test
+    fun weakMatchesWaitForInk() {
+        val limit = GameConfig().minimumGuessConfidence
+        val fresh = drawing()
+        val ranking = listOf(Prediction("fish", .5f), Prediction("map", limit), Prediction("cat", limit - .001f))
+        var state =
+            reducer.analysis(
+                state = fresh,
+                token = fresh.token,
+                predictions = ranking,
+                writingDetected = false,
+                now = 6000,
+            )
+        // The target is next in the ranking, but it matches too weakly to be guessed however long the player waits.
+        for (now in 6100L..60_000L step 100) state = reducer.tick(state, now)
+        assertEquals(GamePhase.Drawing, state.phase)
+        assertEquals(listOf("fish", "map"), state.guessHistory.map { it.label })
+        state = analyze(reducer.drawingChanged(state, 60_100), "cat", 60_200)
+        assertEquals(GamePhase.Recognized, state.phase)
+        assertEquals(3, state.guessAttempts)
+    }
+
+    @Test
+    fun noMatchKeepsFirstTry() {
+        val fresh = drawing()
+        val unmatched =
+            reducer.analysis(
+                state = fresh,
+                token = fresh.token,
+                predictions = listOf(Prediction("cat", .001f)),
+                writingDetected = false,
+                now = 7000,
+            )
+        assertEquals(0, reducer.tick(unmatched, 20_000).guessAttempts)
+        // Nothing was guessed, so there is no interval to wait out once the drawing matches.
+        val matched = analyze(reducer.drawingChanged(unmatched, 20_100), "cat", 20_200)
+        assertEquals(GamePhase.Recognized, matched.phase)
+        assertEquals(1, matched.guessAttempts)
+    }
 }

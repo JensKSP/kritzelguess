@@ -45,7 +45,7 @@ class SamplingDiagnosticTest {
         val vm =
             withContext(Dispatchers.Main) {
                 GameViewModel(
-                        config = GameConfig(threshold = .99f),
+                        config = GameConfig(minimumGuessConfidence = .99f),
                         clock = MonotonicClock { SystemClock.elapsedRealtime() },
                         createEngine = { mode, model ->
                             assertNotEquals(Looper.getMainLooper(), Looper.myLooper())

@@ -163,8 +163,12 @@ internal class InferenceSampler(private val intervalMs: Long) {
     private var lastSampleMs = Long.MIN_VALUE
     private var lastToken: AnalysisToken? = null
 
-    fun due(nowMs: Long, token: AnalysisToken, guessDue: Boolean = false): Boolean =
-        token != lastToken && (guessDue || lastSampleMs == Long.MIN_VALUE || nowMs - lastSampleMs >= intervalMs)
+    /** A guess skips the interval only for the first sample after [guessDueAtMs], however long it stays due. */
+    fun due(nowMs: Long, token: AnalysisToken, guessDueAtMs: Long = Long.MAX_VALUE): Boolean {
+        val isFirstForGuess = guessDueAtMs in lastSampleMs + 1..nowMs
+        return token != lastToken &&
+            (isFirstForGuess || lastSampleMs == Long.MIN_VALUE || nowMs - lastSampleMs >= intervalMs)
+    }
 
     fun submitted(nowMs: Long, token: AnalysisToken) {
         lastSampleMs = nowMs

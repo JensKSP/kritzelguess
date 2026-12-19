@@ -106,7 +106,8 @@ class GameRulesTest {
     fun configRejectsInvalidValues() {
         listOf<() -> Unit>(
                 { GameConfig(rounds = 0) },
-                { GameConfig(threshold = Float.NaN) },
+                { GameConfig(minimumGuessConfidence = Float.NaN) },
+                { GameConfig(minimumGuessConfidence = 1.1f) },
                 { GameConfig(sampleIntervalMs = 0) },
                 { GameConfig(brushWidth = -1f) },
                 { GameConfig(roundDurationMs = 0) },

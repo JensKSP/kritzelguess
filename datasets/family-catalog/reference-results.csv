@@ -48,7 +48,7 @@ crown,1,1,crown | tiara | trident | bra | carnival_mask | diamond_gem | beard | 
 fork,1,1,fork | pitchfork | spade | trident | rake | shish_kebab_skewer | barbecue_grill | potato_masher | shovel | raclette_grill
 bed,2,1,bunk_bed | bed | couch | bench | drawer | table | bench_vise | horizontal_bar | oven | bookshelf
 nail,1,1,nail | button | arrow | pitchfork | paper_clip | sewing_needle | jackhammer | drill | antenna | magnet
-domino,1,1,domino | buckle | dice | set_square | pulley_block | magnet | horizontal_bar | bowtie | adhesive_bandage | pincers
+domino,1,1,domino | dice | vending_machine | calculator | chocolate_bar | shape_sorter | magnet | box_grater | pill | button
 flag,1,1,flag | pennant | processional_banner | horizontal_bar | sickle | arrow | kite | hoe | fence | antenna
 ladder,1,1,ladder | towel_rack | horizontal_bar | bunk_bed | drying_rack | diving_board | shoe_rack | stairs | bookshelf | parallel_bars
 star,1,1,star | starfish | cookie_cutter | flag | arrow | snowflake | magic_wand | button | origami | marker
