@@ -31,7 +31,7 @@ internal class DrawingSession(private val recognizer: Recognizer, config: GameCo
         sampler.reset()
     }
 
-    /** The next sample is due at once, for example after the engine was replaced. */
+    /** The next sample is due at once. A replaced engine never answers about the drawing that it was shown last. */
     fun forgetSamples() = sampler.reset()
 
     /** Timed games and untimed drawing sample the same ink. Only a due guess bypasses the sampling interval. */

@@ -8,20 +8,18 @@ package de.koehlerspeyer.games.kritzelguess.game
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import de.koehlerspeyer.games.kritzelguess.data.LabelCatalog
-import de.koehlerspeyer.games.kritzelguess.drawing.DrawingDocument
 import de.koehlerspeyer.games.kritzelguess.drawing.DrawingSnapshot
 import de.koehlerspeyer.games.kritzelguess.drawing.finishRecording
 import de.koehlerspeyer.games.kritzelguess.ml.AnalysisEngine
 import de.koehlerspeyer.games.kritzelguess.ml.ClassifierInfo
 import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
+import de.koehlerspeyer.games.kritzelguess.ml.EngineStatus
 import de.koehlerspeyer.games.kritzelguess.ml.InferenceCallbacks
-import de.koehlerspeyer.games.kritzelguess.ml.InferenceCoordinator
-import de.koehlerspeyer.games.kritzelguess.ml.InferenceSampler
+import de.koehlerspeyer.games.kritzelguess.ml.RecognitionEngine
+import de.koehlerspeyer.games.kritzelguess.ml.Recognizer
 import java.util.UUID
 import java.util.concurrent.Executors
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExecutorCoroutineDispatcher
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,8 +30,8 @@ import kotlinx.coroutines.launch
 internal class GameViewModel(
     val config: GameConfig,
     private val clock: MonotonicClock,
-    private val createEngine: (InferenceMode, DrawingDifficulty) -> AnalysisEngine,
-    private val workerDispatcherFactory: () -> CoroutineDispatcher = {
+    createEngine: (InferenceMode, DrawingDifficulty) -> AnalysisEngine,
+    workerDispatcherFactory: () -> CoroutineDispatcher = {
         Executors.newSingleThreadExecutor { task -> Thread(task, "KritzelGuess-inference") }.asCoroutineDispatcher()
     },
     private val sessionStore: LocalGameSessionStore? = null,
@@ -42,7 +40,17 @@ internal class GameViewModel(
 
     private val restoredSession = sessionStore?.load()
     private val timingProfiles = gameTimingProfiles(config).apply { restoredSession?.run { putAll(timings) } }
-    val document = DrawingDocument(config.brushWidth)
+    private val engine =
+        RecognitionEngine(
+            createEngine = createEngine,
+            workerDispatcherFactory = workerDispatcherFactory,
+            callbacks = InferenceCallbacks(onReady = ::engineReady, onError = ::engineFailed),
+        )
+
+    /** The app's one engine, for the picture journey's own paper. See [requireEngine]. */
+    val recognizer: Recognizer = engine
+    private val paper = DrawingSession(engine, config)
+    val document = paper.document
     private val reducer = GameReducer(config)
     private val mutableState = MutableStateFlow(restoredSession?.state ?: GameState(totalRounds = config.rounds))
     val state = mutableState.asStateFlow()
@@ -51,10 +59,6 @@ internal class GameViewModel(
         private set
 
     private var availableTargetIds: List<String> = emptyList()
-    private var coordinator: InferenceCoordinator? = null
-    private val sampler = InferenceSampler(config.sampleIntervalMs)
-    private var retirement: Job? = null
-    private var workerGeneration = 0L
     private var pendingStart: LocalGameStart? = null
     private var isPendingAdvance = false
     private val settings = GameSettings(mutableState, timingProfiles, ::activateModel)
@@ -70,18 +74,15 @@ internal class GameViewModel(
         NetworkRoundBridge(
             state = mutableState,
             clock = clock,
-            document = document,
+            paper = paper,
+            engine = engine,
             reducer = reducer,
             callbacks =
                 NetworkRoundCallbacks(
-                    worker = { coordinator },
                     activate = ::activateModel,
                     resetPending = {
-                        // A pending local worker can differ from the last published difficulty.
-                        if (pendingStart != null) stopWorker()
-                        pendingStart = null
+                        dropPendingStart()
                         isPendingAdvance = false
-                        sampler.reset()
                     },
                     accept = ::acceptState,
                     synchronize = {
@@ -97,10 +98,10 @@ internal class GameViewModel(
         get() = networkRound.resumeAtMs
 
     init {
-        restoredSession?.let { document.restore(it.drawing) }
+        restoredSession?.let { paper.restore(it.drawing) }
         config.initialDefaults?.let(settings::restore)
-        // Restoring a different difficulty already activated its worker.
-        if (coordinator == null) startWorker()
+        // Restoring a different difficulty already activated its engine.
+        if (engine.status.value == EngineStatus.Stopped) startEngine()
         tickerJob = viewModelScope.gameTicker {
             networkRound.tick()
             acceptState(reducer.tick(state.value, clock.nowMs()))
@@ -108,45 +109,15 @@ internal class GameViewModel(
         }
     }
 
-    private fun startWorker() {
-        stopWorker()
-        val generation = workerGeneration
-        val previousWorker = retirement
-        val mode = selectedMode
+    private fun startEngine() {
         val model = pendingStart?.run { models.first() } ?: state.value.selectedModel
         mutableState.value = state.value.copy(isLoading = true, error = null, isDemoAllowed = false)
         syncResumedState()
-        val dispatcher = workerDispatcherFactory()
-        coordinator =
-            InferenceCoordinator(
-                workerDispatcher = dispatcher,
-                callbackDispatcher = Dispatchers.Main.immediate,
-                create = {
-                    previousWorker?.join()
-                    createEngine(mode, model)
-                },
-                releaseDispatcher = { (dispatcher as? ExecutorCoroutineDispatcher)?.close() },
-                callbacks =
-                    InferenceCallbacks(
-                        onReady = { if (generation == workerGeneration) workerReady(it) },
-                        onResult = { request, result ->
-                            if (generation == workerGeneration) {
-                                acceptState(
-                                    reducer.applyAnalysis(
-                                        state = state.value,
-                                        request = request,
-                                        result = result,
-                                        now = clock.nowMs(),
-                                    ),
-                                )
-                            }
-                        },
-                        onError = { if (generation == workerGeneration) fail(it) },
-                    ),
-            )
+        paper.forgetSamples()
+        engine.start(selectedMode, model)
     }
 
-    private fun workerReady(info: ClassifierInfo) {
+    private fun engineReady(info: ClassifierInfo) {
         catalog = info.catalog
         availableTargetIds = config.targetsIn(info.catalog)
         mutableState.value = state.value.copy(isLoading = networkRound.isPreparing, isDemo = info.isDemo)
@@ -158,21 +129,11 @@ internal class GameViewModel(
             isPendingAdvance = false
             advanceRound()
         } else if (state.value.route == AppRoute.Game && state.value.target !in info.catalog.ids) {
-            fail(IllegalStateException("Current target is absent from the loaded label catalog"))
+            engine.fail(IllegalStateException("Current target is absent from the loaded label catalog"))
         }
     }
 
-    private fun stopWorker() {
-        workerGeneration++
-        coordinator?.let { worker ->
-            worker.stop()
-            retirement = worker.completion
-        }
-        coordinator = null
-        sampler.reset()
-    }
-
-    private fun fail(error: Throwable) {
+    private fun engineFailed(error: Throwable) {
         document.finish()
         document.invalidate()
         val failed = if (state.value.isNetworkGame) state.value else reducer.pause(state.value, clock.nowMs())
@@ -183,7 +144,6 @@ internal class GameViewModel(
                 isDemoAllowed = state.value.route == AppRoute.Home || pendingStart != null || isPendingAdvance,
             )
         syncDocument()
-        coordinator?.stop()
     }
 
     fun retry() {
@@ -191,7 +151,29 @@ internal class GameViewModel(
         mutableState.value = state.value.copy(error = null)
         document.invalidate()
         syncDocument()
-        startWorker()
+        startEngine()
+    }
+
+    /**
+     * Readies the engine for the picture journey, which draws on its own paper while this game rests on Home. Call it
+     * only while the journey is open. Any loaded difficulty will do, because each one ranks the whole catalog.
+     */
+    fun requireEngine() {
+        // A start still waiting for its engine would open a game over the journey.
+        dropPendingStart()
+        val status = engine.status.value
+        val isAvailable = status == EngineStatus.Loading || status is EngineStatus.Ready
+        if (isAvailable && selectedMode == config.inferenceMode) return
+        // The demo recognizes nothing. Try the configured model again, as the next game would.
+        selectedMode = config.inferenceMode
+        startEngine()
+    }
+
+    private fun dropPendingStart() {
+        if (pendingStart == null) return
+        pendingStart = null
+        // The engine was loading for that start, whose difficulty can differ from the last published one.
+        engine.stop()
     }
 
     fun continueInDemo() {
@@ -208,9 +190,10 @@ internal class GameViewModel(
         }
         val start = settings.prepareGame(players, mode)
         pendingStart = start
-        if (coordinator == null || state.value.error != null || state.value.selectedModel != start.models.first()) {
+        val isEngineUsable = engine.status.value != EngineStatus.Stopped && state.value.error == null
+        if (!isEngineUsable || state.value.selectedModel != start.models.first()) {
             selectedMode = config.inferenceMode
-            startWorker()
+            startEngine()
         } else {
             newSession()
         }
@@ -220,8 +203,7 @@ internal class GameViewModel(
         val start = checkNotNull(pendingStart)
         pendingStart = null
         roundModels = start.models
-        document.reset()
-        sampler.reset()
+        paper.reset()
         usedTargets.clear()
         val target = nextTarget()
         mutableState.value =
@@ -255,8 +237,7 @@ internal class GameViewModel(
     private fun advanceRound() {
         val model = roundModels.getOrElse(state.value.nextRoundNumber - 1) { state.value.selectedModel }
         val target = if (state.value.areAllTurnsFinished) state.value.target else nextTarget()
-        document.reset()
-        sampler.reset()
+        paper.reset()
         val timing = timingProfiles.getValue(model)
         val next =
             reducer.nextRound(
@@ -290,7 +271,7 @@ internal class GameViewModel(
                 catalog?.run { round.targetId in ids } == false
         networkRound.prepare(round)
         if (isUnsupported) {
-            fail(IllegalArgumentException("Multiplayer target is absent from the loaded label catalog"))
+            engine.fail(IllegalArgumentException("Multiplayer target is absent from the loaded label catalog"))
         }
     }
 
@@ -406,12 +387,11 @@ internal class GameViewModel(
     fun practice(target: String?) {
         val current = state.value
         if (current.route != AppRoute.Profile || current.error != null) return
-        document.reset()
-        sampler.reset()
+        paper.reset()
         mutableState.value = reducer.practice(current, target, clock.nowMs())
         syncDocument()
-        // Returning Home after a match retires its worker. The real encoder ranks all 950 collection prompts.
-        if (target != null && coordinator == null) startWorker()
+        // Returning Home after a match stops the engine. The real encoder ranks all 950 collection prompts.
+        if (target != null && engine.status.value == EngineStatus.Stopped) startEngine()
     }
 
     fun clearSavedSession() = sessionStore?.clear()
@@ -429,10 +409,10 @@ internal class GameViewModel(
         holds = holds.copy(isMenuOpen = false)
         sessionStore?.clear()
         networkRound.reset()
-        stopWorker()
+        engine.stop()
         pendingStart = null
         isPendingAdvance = false
-        document.reset()
+        paper.reset()
         mutableState.value = reducer.endGame(state.value).copy(isPaused = !holds.isActivityResumed)
         syncDocument()
     }
@@ -453,7 +433,7 @@ internal class GameViewModel(
         val timing = timingProfiles.getValue(model)
         mutableState.value = state.value.withDifficulty(model, timing)
         selectedMode = config.inferenceMode
-        startWorker()
+        startEngine()
     }
 
     private fun acceptState(updated: GameState) {
@@ -482,13 +462,17 @@ internal class GameViewModel(
         val current = state.value
         if (current.isNetworkGame && !holds.isActivityResumed) return
         if (!current.isDrawingEnabled || current.phase != GamePhase.Drawing || document.isEmpty) return
-        coordinator?.sampleDrawing(state = current, document = document, sampler = sampler, now = clock.nowMs())
+        paper.sample(state = current, now = clock.nowMs()) { request, result ->
+            acceptState(
+                reducer.applyAnalysis(state = state.value, request = request, result = result, now = clock.nowMs()),
+            )
+        }
     }
 
     override fun onCleared() {
         // Cancel explicitly as well as relying on viewModelScope's lifecycle hook so
         // no scheduled clock tick can outlive this ViewModel.
         tickerJob.cancel()
-        stopWorker()
+        engine.stop()
     }
 }

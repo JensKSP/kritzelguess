@@ -32,7 +32,6 @@ internal data class ClassifierInfo(val catalog: LabelCatalog, val isDemo: Boolea
 
 internal data class InferenceCallbacks(
     val onReady: (ClassifierInfo) -> Unit,
-    val onResult: (AnalysisRequest, AnalysisResult) -> Unit,
     val onError: (Throwable) -> Unit,
 )
 
@@ -47,14 +46,17 @@ internal interface AnalysisEngine : AutoCloseable {
 }
 
 private sealed interface InferenceWork {
-    data class Analyze(val request: AnalysisRequest) : InferenceWork
+    data class Analyze(
+        val request: AnalysisRequest,
+        val onResult: (AnalysisRequest, AnalysisResult) -> Unit,
+    ) : InferenceWork
 
     data class WarmUp(val ready: () -> Unit) : InferenceWork
 }
 
 /**
  * One worker owns initialization, render/ML calls and close. No cancelled ViewModel scope is needed for cleanup. Stop
- * invalidates delivery immediately but lets native work finish.
+ * invalidates delivery immediately but lets native work finish. Callers use the thread of [callbackDispatcher].
  */
 internal class InferenceCoordinator(
     workerDispatcher: CoroutineDispatcher,
@@ -62,6 +64,7 @@ internal class InferenceCoordinator(
     create: suspend () -> AnalysisEngine,
     callbacks: InferenceCallbacks,
     releaseDispatcher: () -> Unit = {},
+    private val previous: Job? = null,
 ) {
     private val stopping = AtomicBoolean(false)
     private val busy = AtomicBoolean(true)
@@ -85,15 +88,18 @@ internal class InferenceCoordinator(
     private suspend fun runEngine(create: suspend () -> AnalysisEngine, callbacks: InferenceCallbacks) {
         var engine: AnalysisEngine? = null
         try {
+            // A worker stopped before it began waits as well. Its successor only knows this one's completion.
+            previous?.join()
             if (!stopping.get()) {
                 engine = create()
                 withContext(callbackDispatcher) {
                     if (!stopping.get()) {
-                        callbacks.onReady(engine.info)
+                        // Idle first, so a drawing that waited for the engine can be submitted at once.
                         busy.set(false)
+                        callbacks.onReady(engine.info)
                     }
                 }
-                processRequests(engine, callbacks)
+                processRequests(engine)
             }
         } catch (cancelled: CancellationException) {
             throw cancelled
@@ -112,14 +118,14 @@ internal class InferenceCoordinator(
         }
     }
 
-    private suspend fun processRequests(engine: AnalysisEngine, callbacks: InferenceCallbacks) {
+    private suspend fun processRequests(engine: AnalysisEngine) {
         for (work in requests) {
             if (stopping.get()) break
             when (work) {
                 is InferenceWork.Analyze -> {
                     val result = engine.analyze(work.request)
                     withContext(callbackDispatcher) {
-                        if (!stopping.get()) callbacks.onResult(work.request, result)
+                        if (!stopping.get()) work.onResult(work.request, result)
                         busy.set(false)
                     }
                 }
@@ -135,12 +141,15 @@ internal class InferenceCoordinator(
     }
 
     private suspend fun reportFailure(failure: Throwable, callbacks: InferenceCallbacks) {
-        if (!stopping.get()) withContext(callbackDispatcher) { callbacks.onError(failure) }
+        if (stopping.get()) return
+        // The owner may have stopped this worker while the failure was on its way.
+        withContext(callbackDispatcher) { if (!stopping.get()) callbacks.onError(failure) }
     }
 
-    fun submit(request: AnalysisRequest): Boolean {
+    /** Answers to [onResult] alone, so drawings that share this worker never see each other's results. */
+    fun submit(request: AnalysisRequest, onResult: (AnalysisRequest, AnalysisResult) -> Unit): Boolean {
         if (stopping.get() || !busy.compareAndSet(false, true)) return false
-        val isSubmitted = requests.trySend(InferenceWork.Analyze(request)).isSuccess
+        val isSubmitted = requests.trySend(InferenceWork.Analyze(request, onResult)).isSuccess
         if (!isSubmitted) busy.set(false)
         return isSubmitted
     }

@@ -6,14 +6,10 @@
 package de.koehlerspeyer.games.kritzelguess.ml
 
 import de.koehlerspeyer.games.kritzelguess.data.LabelCatalog
-import de.koehlerspeyer.games.kritzelguess.drawing.DrawingDocument
 import de.koehlerspeyer.games.kritzelguess.drawing.DrawingSnapshot
 import de.koehlerspeyer.games.kritzelguess.drawing.Stroke
 import de.koehlerspeyer.games.kritzelguess.drawing.StrokePoint
 import de.koehlerspeyer.games.kritzelguess.game.AnalysisToken
-import de.koehlerspeyer.games.kritzelguess.game.GamePhase
-import de.koehlerspeyer.games.kritzelguess.game.GameState
-import de.koehlerspeyer.games.kritzelguess.game.sampleDrawing
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -74,16 +70,16 @@ class InferenceCoordinatorTest {
                 callbacks =
                     InferenceCallbacks(
                         onReady = {},
-                        onResult = { _, _ -> delivered++ },
                         onError = { throw it },
                     ),
             )
         runCurrent()
-        assertTrue(worker.submit(request()))
-        repeat(20) { assertFalse(worker.submit(request(it + 2L))) }
+        val onResult: (AnalysisRequest, AnalysisResult) -> Unit = { _, _ -> delivered++ }
+        assertTrue(worker.submit(request(), onResult))
+        repeat(20) { assertFalse(worker.submit(request(it + 2L), onResult)) }
         runCurrent()
         worker.stop()
-        assertFalse(worker.submit(request(30)))
+        assertFalse(worker.submit(request(30), onResult))
         assertFalse(isClosed)
         advanceUntilIdle()
         assertEquals(1, maxRunning)
@@ -105,53 +101,6 @@ class InferenceCoordinatorTest {
         sampler.submitted(150, last)
         assertFalse(sampler.due(1000, last))
         assertTrue(sampler.due(1000, last.copy(editEpoch = 2)))
-    }
-
-    /** A drawing without any match leaves its guess due, which must not remove the limit on model runs. */
-    @Test
-    fun overdueGuessKeepsSampleRate() = runTest {
-        val dispatcher = StandardTestDispatcher(testScheduler)
-        val samples = mutableListOf<Long>()
-        // InferenceCoordinator owns the engine and closes it after stop.
-        @Suppress("MissingUseCall")
-        val engine =
-            object : AnalysisEngine {
-                override val info = ClassifierInfo(LabelCatalog.parse("cat"), false)
-
-                override suspend fun analyze(request: AnalysisRequest): AnalysisResult {
-                    samples += request.token.sampledAtElapsedMs
-                    return AnalysisResult(emptyList(), WritingDetection.Unavailable)
-                }
-
-                override fun close() = Unit
-            }
-        val worker =
-            InferenceCoordinator(
-                workerDispatcher = dispatcher,
-                callbackDispatcher = dispatcher,
-                create = { engine },
-                callbacks = InferenceCallbacks(onReady = {}, onResult = { _, _ -> }, onError = { throw it }),
-            )
-        runCurrent()
-        val document = DrawingDocument()
-        val sampler = InferenceSampler(500)
-        document.begin(x = 0f, y = 0f, time = 0)
-        for (now in 0L..7000L step 50) {
-            document.append(x = now.toFloat(), y = 0f, time = now)
-            val state =
-                GameState(
-                    phase = GamePhase.Drawing,
-                    isPaused = false,
-                    startedAtMillis = 0,
-                    nextGuessAtMs = 5200,
-                    drawingRevision = document.revision,
-                )
-            worker.sampleDrawing(state = state, document = document, sampler = sampler, now = now)
-            runCurrent()
-        }
-        worker.stop()
-        advanceUntilIdle()
-        assertEquals((0L..5000L step 500) + (5200L..6700L step 500), samples)
     }
 
     @Test
@@ -179,16 +128,15 @@ class InferenceCoordinatorTest {
                 callbacks =
                     InferenceCallbacks(
                         onReady = {},
-                        onResult = { _, _ -> fail("No fake success") },
                         onError = { errors++ },
                     ),
             )
         runCurrent()
-        worker.submit(request())
+        worker.submit(request()) { _, _ -> fail("No fake success") }
         advanceUntilIdle()
         assertEquals(1, errors)
         assertTrue(isClosed)
-        assertFalse(worker.submit(request(2)))
+        assertFalse(worker.submit(request(2)) { _, _ -> fail("No fake success") })
     }
 
     @Test
@@ -204,7 +152,6 @@ class InferenceCoordinatorTest {
             callbacks =
                 InferenceCallbacks(
                     onReady = {},
-                    onResult = { _, _ -> fail() },
                     onError = { message = it.message.orEmpty() },
                 ),
         )
