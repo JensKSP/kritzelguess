@@ -9,7 +9,6 @@ import sys
 OWNER = 56653986  # JensKSP
 DEPENDABOT = 49699333
 ACTIONS_BOT = 41898282
-CODERABBIT_BOT = 136622811
 ACTIONS_APP = 15368
 AI_REVIEW = "independent AI review"
 REVIEW_PAIR = {"codex": "claude", "claude": "codex"}
@@ -46,13 +45,14 @@ def trusted_author(pr, repo_id):
             and (pr["head"]["repo"] or {}).get("id") == repo_id)
 
 
-def latest_decisions(reviews, head):
-    decisions = {}
-    for review in sorted(reviews, key=lambda r: r["id"]):
-        state = review["state"]
-        if state in {"APPROVED", "DISMISSED", "CHANGES_REQUESTED"} and review["user"]:
-            decisions[review["user"]["id"]] = (state, review["commit_id"])
-    return {user for user, decision in decisions.items() if decision == ("APPROVED", head)}
+def owner_approved(reviews, head):
+    """External contributions also need JensKSP's latest native decision on this commit."""
+    for review in sorted(reviews, key=lambda r: r["id"], reverse=True):
+        if (review.get("user") or {}).get("id") != OWNER:
+            continue
+        if review["state"] in {"APPROVED", "DISMISSED", "CHANGES_REQUESTED"}:
+            return review["state"] == "APPROVED" and review["commit_id"] == head
+    return False
 
 
 def agent_approved(reviews, head):
@@ -67,21 +67,18 @@ def agent_approved(reviews, head):
         if not match:
             continue
         decision, commit, driver, reviewer = match.groups()
-        # CodeRabbit must submit its own native review. Its name cannot be used in a CLI record.
-        independent = driver != reviewer and reviewer not in {"coderabbit", "coderabbitai"}
         expected = REVIEW_PAIR.get(driver, reviewer)
-        return (decision == "APPROVED" and commit == head and independent and reviewer == expected
+        return (decision == "APPROVED" and commit == head and driver != reviewer and reviewer == expected
                 and bool(evidence.strip()))
     return False
 
 
 def missing_approvals(pr, repo_id, reviews):
     head = pr["head"]["sha"]
-    approvals = latest_decisions(reviews, head)
     waiting = set()
-    if CODERABBIT_BOT not in approvals and not agent_approved(reviews, head):
+    if not agent_approved(reviews, head):
         waiting.add(AI_REVIEW)
-    if not trusted_author(pr, repo_id) and OWNER not in approvals:
+    if not trusted_author(pr, repo_id) and not owner_approved(reviews, head):
         waiting.add("JensKSP")
     return waiting
 

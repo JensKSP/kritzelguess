@@ -52,4 +52,4 @@ When enrolling this package in Play App Signing, choose the option to provide yo
 
 ## Repository settings
 
-Branch protection requires the Android build with Detekt, Gitleaks, the language checks and the CodeQL checks. Keep the signing environment restricted to `main`. Require the [independent review policy](../CONTRIBUTING.md#approvals-and-merging) through the GitHub Actions check `PR approval policy`. The CodeRabbit app is optional.
+Branch protection requires the Android build with Detekt, Gitleaks, the language checks and the CodeQL checks. Keep the signing environment restricted to `main`. Require the [independent review policy](../CONTRIBUTING.md#approvals-and-merging) through the GitHub Actions check `PR approval policy`.

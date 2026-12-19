@@ -24,41 +24,42 @@ def record(number=1, driver="codex", reviewer="claude", decision="APPROVED", sha
 
 
 class ApprovalPolicyTest(unittest.TestCase):
-    def test_owner_and_trusted_bots_can_use_either_approval(self):
+    def test_owner_and_trusted_bots_require_a_cli_record(self):
         for author, kind in [(policy.OWNER, "User"), (policy.DEPENDABOT, "Bot"), (policy.ACTIONS_BOT, "Bot")]:
             with self.subTest(author=author):
                 pr = pull_request(author, kind)
                 self.assertEqual(policy.missing_approvals(pr, 42, []), {policy.AI_REVIEW})
-                self.assertFalse(policy.missing_approvals(pr, 42, [review(1, policy.CODERABBIT_BOT)]))
+                native = [review(1, policy.OWNER), review(2, policy.ACTIONS_BOT), review(3, 123)]
+                self.assertEqual(policy.missing_approvals(pr, 42, native), {policy.AI_REVIEW})
                 self.assertFalse(policy.missing_approvals(pr, 42, [record()]))
 
     def test_external_author_unknown_bot_or_fork_requires_both(self):
         for pr in (pull_request(123), pull_request(456, "Bot"), pull_request(policy.ACTIONS_BOT, "Bot", repo=83)):
             with self.subTest(pr=pr):
                 self.assertFalse(policy.trusted_author(pr, 42))
-                rabbit = review(1, policy.CODERABBIT_BOT)
-                self.assertEqual(policy.missing_approvals(pr, 42, [rabbit]), {"JensKSP"})
+                self.assertEqual(policy.missing_approvals(pr, 42, [review(1, 456)]), {"JensKSP", policy.AI_REVIEW})
                 self.assertEqual(policy.missing_approvals(pr, 42, [record()]), {"JensKSP"})
                 self.assertFalse(policy.missing_approvals(pr, 42, [record(), review(2, policy.OWNER)]))
                 self.assertEqual(policy.missing_approvals(pr, 42, [review(2, policy.OWNER)]), {policy.AI_REVIEW})
-                self.assertFalse(policy.missing_approvals(pr, 42, [rabbit, review(2, policy.OWNER)]))
 
-    def test_dismissed_stale_or_commented_reviews_do_not_approve(self):
-        pr = pull_request(policy.OWNER)
+    def test_external_author_needs_current_native_owner_approval(self):
+        pr = pull_request(123)
         for state, sha in [("APPROVED", "older"), ("DISMISSED", HEAD),
                            ("COMMENTED", HEAD), ("CHANGES_REQUESTED", HEAD)]:
             with self.subTest(state=state, sha=sha):
-                self.assertTrue(policy.missing_approvals(pr, 42, [review(1, policy.CODERABBIT_BOT, state, sha)]))
-        reviews = [review(2, policy.CODERABBIT_BOT, "CHANGES_REQUESTED"), review(1, policy.CODERABBIT_BOT)]
-        self.assertTrue(policy.missing_approvals(pr, 42, reviews))
-        reviews.extend([review(3, policy.CODERABBIT_BOT), review(4, policy.CODERABBIT_BOT, "COMMENTED")])
+                reviews = [record(), review(2, policy.OWNER, state, sha)]
+                self.assertEqual(policy.missing_approvals(pr, 42, reviews), {"JensKSP"})
+        reviews = [review(3, policy.OWNER, "CHANGES_REQUESTED"), review(2, policy.OWNER), record()]
+        reviews.extend([review(4, 456), dict(review(5, policy.OWNER), user=None)])
+        self.assertEqual(policy.missing_approvals(pr, 42, reviews), {"JensKSP"})
+        reviews.extend([review(6, policy.OWNER), review(7, policy.OWNER, "COMMENTED")])
         self.assertFalse(policy.missing_approvals(pr, 42, reviews))
 
     def test_independent_review_pairs(self):
         for driver, reviewer in [("codex", "claude"), ("claude", "codex"), ("other", "another")]:
             self.assertTrue(policy.agent_approved([record(driver=driver, reviewer=reviewer)], HEAD))
         for driver, reviewer in [("codex", "codex"), ("claude", "claude"), ("codex", "other"),
-                                 ("claude", "other"), ("other", "other"), ("other", "coderabbit")]:
+                                 ("claude", "other"), ("other", "other")]:
             self.assertFalse(policy.agent_approved([record(driver=driver, reviewer=reviewer)], HEAD))
 
     def test_untrusted_or_unbound_records_do_not_count(self):
@@ -74,14 +75,13 @@ class ApprovalPolicyTest(unittest.TestCase):
             with self.subTest(candidate=candidate):
                 self.assertFalse(policy.agent_approved([candidate], HEAD))
 
-    def test_latest_ai_record_and_optional_native_review(self):
+    def test_native_approvals_cannot_override_a_withdrawn_cli_approval(self):
         pr = pull_request(policy.OWNER)
         records = [record(2, decision="CHANGES_REQUESTED"), record()]
         self.assertEqual(policy.missing_approvals(pr, 42, records), {policy.AI_REVIEW})
-        native = review(3, policy.CODERABBIT_BOT)
-        self.assertFalse(policy.missing_approvals(pr, 42, records + [native]))
-        self.assertFalse(policy.missing_approvals(pr, 42, records + [record(4), review(5, policy.OWNER, "COMMENTED")]))
-        self.assertFalse(policy.missing_approvals(pr, 42, [record(), dict(native, state="CHANGES_REQUESTED")]))
+        records.extend([review(3, policy.OWNER), review(4, policy.ACTIONS_BOT)])
+        self.assertEqual(policy.missing_approvals(pr, 42, records), {policy.AI_REVIEW})
+        self.assertFalse(policy.missing_approvals(pr, 42, records + [record(5), review(6, policy.OWNER, "COMMENTED")]))
 
     def test_auto_merge_is_pinned_to_the_reviewed_head(self):
         pr = dict(pull_request(policy.OWNER), number=75, draft=False, auto_merge=None, state="open",
