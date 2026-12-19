@@ -4,6 +4,7 @@ from collections import Counter
 from pathlib import Path
 import re
 import sys
+import unicodedata
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -12,6 +13,21 @@ LOCALES = {"en": "values", "de": "values-de", "es": "values-es", "fr": "values-f
            "ja": "values-ja", "zh-Hans": "values-zh", "ko": "values-ko", "fil": "values-fil",
            "sv": "values-sv", "pt-BR": "values-pt-rBR", "id": "values-in"}
 FORMAT = re.compile(r"%(?:(\d+)\$)?[-#+ 0,(<]*\d*(?:\.\d+)?([tT][a-zA-Z]|[a-zA-Z%])")
+
+
+def fold(text):
+    """Drop case and accents, so that "bávaro" and "Bavaro" compare equal."""
+    return "".join(c for c in unicodedata.normalize("NFKD", text.casefold()) if not unicodedata.combining(c))
+
+
+# The robot can guess any drawing name, so none of them may mention Bavaria.
+# The Latin stems cover Bavarian, bávaro, Baviera, bavarois, Bavière, bayerisch, Bayern, bayrisch and bayersk.
+BAVARIA = tuple(map(fold, ("bavar", "bavier", "bayer", "bayr", "bajuwar", "バイエルン", "ババリア", "バヴァリア",
+                           "바이에른", "바바리아", "巴伐利亚", "巴伐利亞", "拜恩", "拜仁")))
+
+
+def mentions_bavaria(name):
+    return any(word in fold(name) for word in BAVARIA)
 
 
 def read_resources(directory):
@@ -73,6 +89,8 @@ def check():
         for key in sorted(reference.keys() & local.keys()):
             if arguments(local[key]) != arguments(reference[key]):
                 errors.append(f"{locale}: incompatible format arguments in {key}")
+        errors.extend(f"{locale}: {key} mentions Bavaria: {name}" for key, name in local.items()
+                      if key.startswith("doodle_names[") and mentions_bavaria(name))
         print(f"{locale}: {len(local)} resource values, including {len(ids)} drawing names expected")
     if errors:
         raise ValueError("\n".join(errors))

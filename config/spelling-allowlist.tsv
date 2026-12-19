@@ -42,6 +42,7 @@ en	MORFOLOGIK_RULE_EN_US	Boules	*
 en	MORFOLOGIK_RULE_EN_US	Djembe	*
 en	MORFOLOGIK_RULE_EN_US	Doner	*
 en	MORFOLOGIK_RULE_EN_US	Groucho	*
+en	MORFOLOGIK_RULE_EN_US	Haferl	*
 en	MORFOLOGIK_RULE_EN_US	Handcar	*
 en	MORFOLOGIK_RULE_EN_US	Jieneng	*
 en	MORFOLOGIK_RULE_EN_US	KritzelGuess	*
@@ -75,6 +76,7 @@ es	MORFOLOGIK_RULE_ES	Chieh	*
 es	MORFOLOGIK_RULE_ES	Compostador	*
 es	MORFOLOGIK_RULE_ES	Cuatrimoto	*
 es	MORFOLOGIK_RULE_ES	Estupa	*
+es	MORFOLOGIK_RULE_ES	Haferl	*
 es	MORFOLOGIK_RULE_ES	Jens	*
 es	MORFOLOGIK_RULE_ES	Jieneng	*
 es	MORFOLOGIK_RULE_ES	Krampus	*
@@ -107,6 +109,7 @@ es	MORFOLOGIK_RULE_ES	torii	*
 es	SE_CREO2	martillo	doodle_names[657]
 es	SUBJUNTIVO_PASADO	 torre	doodle_names[635]
 fr	FR_SPELLING_RULE	Chieh	*
+fr	FR_SPELLING_RULE	Haferl	*
 fr	FR_SPELLING_RULE	Jieneng	*
 fr	FR_SPELLING_RULE	Krampus	*
 fr	FR_SPELLING_RULE	KritzelGuess	*
@@ -137,6 +140,7 @@ sv	HUNSPELL_RULE	Astrolabium	*
 sv	HUNSPELL_RULE	Bikaka	*
 sv	HUNSPELL_RULE	Demogissning	*
 sv	HUNSPELL_RULE	Demoläge	*
+sv	HUNSPELL_RULE	Haferlmugg	*
 sv	HUNSPELL_RULE	demoläge	*
 sv	HUNSPELL_RULE	Demoläget	*
 sv	HUNSPELL_RULE	Demoresultat	*
@@ -260,6 +264,7 @@ pt-BR	MORFOLOGIK_RULE_PT_BR	Codex	creation_tools_notice
 pt-BR	MORFOLOGIK_RULE_PT_BR	Codex	about_made_with
 pt-BR	MORFOLOGIK_RULE_PT_BR	Composteira	doodle_names[527]
 pt-BR	MORFOLOGIK_RULE_PT_BR	Font	font_license_notice
+pt-BR	MORFOLOGIK_RULE_PT_BR	Haferl	doodle_names[795]
 pt-BR	MORFOLOGIK_RULE_PT_BR	Jens	*
 pt-BR	MORFOLOGIK_RULE_PT_BR	KritzelGuess	*
 pt-BR	MORFOLOGIK_RULE_PT_BR	Köhler	*

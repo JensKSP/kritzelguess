@@ -38,7 +38,7 @@
     <item>Robot</item><item>Tablette de chocolat</item><item>Ballon de basket</item><item>Borne d’incendie</item>
     <item>Épée</item><item>Hamburger</item><item>Four</item><item>Pince</item>
     <item>Téléphone</item><item>Veste</item><item>Train</item><item>Panier de basket</item>
-    <item>Violon</item><item>Télescope</item><item>Couverture</item><item>Culotte de cuir bavaroise</item>
+    <item>Violon</item><item>Télescope</item><item>Couverture</item><item>Short en cuir à bretelles</item>
     <item>Casque</item><item>Feu de camp</item><item>Dauphin</item><item>Mûre</item>
     <item>Bouilloire électrique</item><item>Banc</item><item>Scie</item><item>Ordinateur portable</item>
     <item>Manteau</item><item>Gratte-ciel</item><item>Raquette de tennis</item><item>Violoncelle</item>
@@ -102,8 +102,8 @@
     <item>Edelweiss</item><item>Jumelles</item><item>Plume d’écriture</item><item>Sapin</item>
     <item>Gorille</item><item>Tramway</item><item>Aqueduc</item><item>Presse-purée à manche</item>
     <item>Étau</item><item>Piano à queue</item><item>Toupie</item><item>Machine à coudre</item>
-    <item>Cacahuète</item><item>Peignoir</item><item>Dague de chasse bavaroise</item><item>Griffon</item>
-    <item>Wolpertinger bavarois</item><item>Boussole</item><item>Homard</item><item>Pick-up</item>
+    <item>Cacahuète</item><item>Peignoir</item><item>Dague de chasse</item><item>Griffon</item>
+    <item>Wolpertinger</item><item>Boussole</item><item>Homard</item><item>Pick-up</item>
     <item>Batteur électrique</item><item>Tronçonneuse</item><item>Raquette de badminton</item><item>Toupie à doigts</item>
     <item>Ventilateur de plafond</item><item>Asperge</item><item>Kimono</item><item>Règle à calcul</item>
     <item>Phénix</item><item>Masque de carnaval</item><item>Palmier</item><item>Mille-pattes</item>
@@ -159,7 +159,7 @@
     <item>Poulet en caoutchouc</item><item>Croix sommitale</item><item>Hameçon</item><item>Récif corallien</item>
     <item>Moufette</item><item>Bateau à moteur</item><item>Silo</item><item>Pistolet à cartouche</item>
     <item>Barre fixe</item><item>Maracas</item><item>Boule à neige</item><item>Guimauve sur un bâton</item>
-    <item>Trépied photo</item><item>Façade bavaroise peinte</item><item>Terrarium</item><item>Grue à tour</item>
+    <item>Trépied photo</item><item>Maison peinte</item><item>Terrarium</item><item>Grue à tour</item>
     <item>Observatoire</item><item>Poche à douille</item><item>Barres parallèles</item><item>Gong</item>
     <item>Teckel à tête oscillante</item><item>Humidificateur</item><item>Lunettes à faux nez</item><item>Épuisette</item>
     <item>Pic</item><item>Gondole vénitienne</item><item>Planétarium</item><item>Emporte-pièce à biscuits</item>
@@ -199,7 +199,7 @@
     <item>Grande Muraille de Chine</item><item>Joconde</item><item>Balle de baseball</item><item>Ordinateur de bureau</item>
     <item>Diamant</item><item>Palet de hockey</item><item>Piscine</item><item>Fusil</item>
     <item>Chaîne stéréo</item><item>Puce électronique</item><item>Panneau stop</item><item>Réverbère</item>
-    <item>Toboggan aquatique</item><item>Chapeau traditionnel bavarois</item><item>Noix de cajou</item><item>Tasse bavaroise</item>
+    <item>Toboggan aquatique</item><item>Chapeau à plume</item><item>Noix de cajou</item><item>Tasse Haferl</item>
     <item>Chalet météo</item><item>Amande</item><item>Tablier</item><item>Os</item>
     <item>Marque-page</item><item>Boule de bowling</item><item>Bouton</item><item>Sucre d’orge</item>
     <item>Chenille</item><item>Baguettes</item><item>Pince à linge</item><item>Pièce de monnaie</item>
