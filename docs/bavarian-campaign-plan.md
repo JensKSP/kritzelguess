@@ -29,7 +29,7 @@ draw are Bavarian. Think of farmhouses with flower balconies, blue and white
 bunting, lederhosen and a maypole. The journey never mentions Bavaria or any real
 town, river, lake, mountain or castle. This covers labels, robot lines, prompt
 names and picture descriptions in every language. Bavaria must not appear in the
-robot's [wrong guesses](#names-that-mention-bavaria) either. The stops are simply called
+robot's [wrong guesses](#names-without-bavaria) either. The stops are simply called
 Farm, Village or Lake. **Picture journey** is a working title.
 
 **Proposed scope.** One local journey for Player 1, offline, untimed, with
@@ -222,19 +222,16 @@ stops for that, because the filled places alone cannot tell. Town and village
 are similar. The town needs its market square, and the city its trams, cranes and
 tall buildings, to look different.
 
-### Names that mention Bavaria
+### Names without Bavaria
 
 The robot can guess any of the 950 words, so a name can appear in the journey
-even if no scene asks for it. A misread hat could become “Bavarian hat”. Eight
-words mention Bavaria in at least one language, with 44 names in ten languages.
-They are `lederhosen`, `bavarian_hat`, `haferl`,
-`bavarian_painted_house_facade`, `bavarian_whip`, `schuhplattler_dancer`,
-`wolpertinger` and `traditional_hunting_dagger`.
+even if no scene asks for it. A misread hat could have become “Bavarian hat”.
+Eight words mentioned Bavaria in at least one language. Since
+[#87](https://github.com/JensKSP/kritzelguess/pull/87) they have neutral names in
+the whole app. A name may still hint at the region, as in “Haferl mug”.
+`tools/check_translations.py` rejects any drawing name that mentions Bavaria.
 
-Give them neutral names in the whole app before the farm pilot. Separate names for
-the journey would need a second list in every language and could confuse players who
-know the other one. Keep the catalog IDs and the model data unchanged. Landmarks
-such as the Eiffel Tower can stay. They appear only as a wrong guess.
+Landmarks such as the Eiffel Tower can stay. They appear only as a wrong guess.
 
 ### Evidence for this selection
 
@@ -372,7 +369,7 @@ privacy information before release.
 | 2. Storyboard the farm | Phone and tablet sketches of Home, map, empty farm, drawing, the robot's three choices, finishing, preview, first stamp and full farm | Can the player find the next action without reading a paragraph? Does Home still fit? Do all nine drawings have room? |
 | 3. Test the idea on paper | Walk through a win, a drawing the robot cannot guess, an early guess, leaving halfway and replacing a drawing. Collect about ten paper sketches by children for each farm word and score them. | Are the help choices and **Finish my drawing** clear? Which farm words need replacing? Decide whether to build a pilot. |
 | 4. Settle the artwork | Name who draws the scenes, map and stamps, with license and credit. Draw the farm with its painted items, the gaps and one stamp. Redraw the weak farm examples. | Does the style suit children's line drawings? Can children tell painted items from things to draw? Estimate the other five scenes from the farm. |
-| 5. Prepare the code | A shared drawing session taken out of `GameViewModel` with no change for players. Neutral names for the eight words that mention Bavaria. | All existing games and Practice behave as before. Only one engine is loaded. No name in any language mentions Bavaria. |
+| 5. Prepare the code | A shared drawing session taken out of `GameViewModel` with no change for players. The [neutral names](#names-without-bavaria) are done. | All existing games and Practice behave as before. Only one engine is loaded. No name in any language mentions Bavaria. |
 | 6. Build one playable stop | One farm, nine prompts, one stamp and a map with a visible next destination | Verify the entire loop on Android before producing another location. |
 | 7. Try it with players | Observe first-time and returning players, including younger children with a grown-up | Revise the prompts and controls. Decide whether the scene is rewarding enough to justify the remaining artwork. |
 | 8. Finish the first release | Add the other five stops, two or three at a time in the order of the map. | Review each location on phone and tablet, including prompts, example pictures, translations, art credits, storage and offline use. |
