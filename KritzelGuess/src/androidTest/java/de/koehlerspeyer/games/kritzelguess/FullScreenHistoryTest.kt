@@ -5,7 +5,6 @@
  */
 package de.koehlerspeyer.games.kritzelguess
 
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
@@ -19,7 +18,6 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.swipe
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.koehlerspeyer.games.kritzelguess.data.DoodleNames
@@ -58,7 +56,9 @@ class FullScreenHistoryTest {
             .onNodeWithTag("fullscreen_guess")
             .assertIsDisplayed()
             .assertTextEquals(compose.activity.getString(R.string.no_guess_yet))
-        compose.onNodeWithTag("drawing_canvas").performTouchInput { click(Offset(x = width * .2f, y = height * .7f)) }
+        compose.awaitDrawingPrompt()
+        // An apple resembles several easy and medium words but no difficult one, so it cannot end this round.
+        assertTrue(LocalReferenceTrace.draw(vm, "apple") {} > 0)
         compose.waitUntil(10_000) { vm.state.value.guessHistory.isNotEmpty() }
         val first = vm.state.value.guessHistory.first()
         assertTrue(first.elapsedMilliseconds >= 5000)
@@ -72,13 +72,9 @@ class FullScreenHistoryTest {
             .onNodeWithText(compose.activity.getString(R.string.time_value, first.elapsedMilliseconds / 1000.0))
             .assertIsDisplayed()
         compose.onNodeWithText(compose.activity.getString(R.string.close_history)).performClick()
-        compose.onNodeWithTag("drawing_canvas").performTouchInput {
-            swipe(
-                start = Offset(x = width * .1f, y = height * .7f),
-                end = Offset(x = width * .8f, y = height * .7f),
-                durationMillis = 300,
-            )
-        }
+        val strokes = vm.document.snapshot().strokes.size
+        compose.onNodeWithTag("drawing_canvas").performTouchInput { click(center) }
+        compose.runOnIdle { assertEquals(strokes + 1, vm.document.snapshot().strokes.size) }
         compose.waitUntil(10_000) { vm.state.value.guessHistory.size >= 2 }
         compose.onNodeWithText(compose.activity.getString(R.string.skip)).performClick()
         compose.onNodeWithTag("result_history").performClick()
