@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -145,13 +146,25 @@ private fun CompactResultHeader(state: GameState, result: RoundResult, secondsLe
 }
 
 // Keep the default height within the drawing tools. At larger font sizes the panel scrolls, so allow wrapping.
+// The tight mode gives both lines exactly their line height. By default the font's taller ascent and descent stay above
+// the first and below the last line, and at some screen densities their rounding made the result outgrow the tools.
+// The top alignment takes that space from above the text, so its descenders keep their distance to the buttons.
 @Composable
 private fun CompactRemark(text: String) {
     val style = MaterialTheme.typography.bodyMedium
     Text(
         text = text,
         modifier = Modifier.testTag("robot_remark"),
-        style = style.copy(lineHeight = 16.sp),
+        style =
+            style.copy(
+                lineHeight = 16.sp,
+                lineHeightStyle =
+                    LineHeightStyle(
+                        alignment = LineHeightStyle.Alignment.Top,
+                        trim = LineHeightStyle.Trim.Both,
+                        mode = LineHeightStyle.Mode.Tight,
+                    ),
+            ),
         maxLines = if (LocalDensity.current.fontScale > 1f) Int.MAX_VALUE else 2,
         overflow = TextOverflow.Ellipsis,
         autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = style.fontSize),
