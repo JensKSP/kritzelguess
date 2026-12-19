@@ -13,6 +13,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import de.koehlerspeyer.games.kritzelguess.drawing.DrawingDocument
@@ -40,7 +42,10 @@ internal fun CampaignRoute(
     CampaignVoice(state)
     // Like the game, the pictures and the paper get the whole screen.
     if (state.screen != CampaignScreen.Map && state.screen != CampaignScreen.Passport) ImmersiveGame()
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+    Surface(
+        modifier = Modifier.fillMaxSize().semantics { testTagsAsResourceId = true },
+        color = MaterialTheme.colorScheme.background,
+    ) {
         val celebration = state.celebration
         when {
             // Reading the saved journey takes a moment. An empty map would look as if it were lost.
