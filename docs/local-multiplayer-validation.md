@@ -215,19 +215,13 @@ position did not establish an unreachable control. See the [UI review record](lo
 for screenshots, exact scope and the earlier 14-image and 12-image audits. The earlier quota-limited attempt
 performed zero Reads and is not counted.
 
-All CI checks on published **`8e93d817b78d685c6772b78e277dddec2c888f8a`** passed: Android,
-translations/spelling, three CodeQL analyses and aggregate, Gitleaks and commit messages. A current-head
-manual CodeRabbit full review was requested once; it [skipped because 187 selected files exceed its 100-file
-limit](https://github.com/JensKSP/kritzelguess/pull/20#issuecomment-7524362646). The reviews API contained no
-reviews, and PR approval policy remained pending "Waiting for CodeRabbit". The PR was ready for review at the
-user's request; merge protections remained in place. This is an external review blocker, not approval. Every subsequent head requires successful CI and an actual
-current-head **APPROVED** review; earlier green CI does not approve later commits. Verify the commit SHA on
-GitHub before merging and retain the existing protections.
+Android, translations/spelling, three CodeQL analyses and their aggregate, Gitleaks and commit messages
+passed on **`8e93d817b78d685c6772b78e277dddec2c888f8a`**. At the time of this validation the requested
+review was skipped because the 187 selected files exceeded the 100-file limit. GitHub showed no submitted
+reviews and the approval check remained pending. See the [current review requirements](../CONTRIBUTING.md#approvals-and-merging).
 
 Remaining limits are scoped separately from the completed normal matrix:
 
-- Final-head CI and an actual current-head CodeRabbit **APPROVED** review are required on GitHub.
-  The provider file limit currently prevents that review.
 - No WAN-disabled/router-isolation or Bluetooth-only pressure proof. Runners keep
   Wi-Fi available for ADB and record `internetDisabledByRunner=false`.
 - The writing detector is a NoOp implementation; these runs do not establish OCR

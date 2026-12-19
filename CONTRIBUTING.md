@@ -42,7 +42,9 @@ Both CI workflows explicitly run Detekt. CodeQL scans Java/Kotlin, Python and Gi
 
 ## Pull requests
 
-Open a focused pull request against `main`, explain what changed and list the tests you ran. For UI changes, include a screenshot if it helps reviewers. Gitleaks scans the commit history and the current source tree. GitHub Actions also checks formatting, source size, static analysis, unit tests and the debug build. CodeRabbit can provide an optional review. Maintainers handle security reports [privately](SECURITY.md).
+Open a focused pull request against `main`, explain what changed and list the tests you ran. For UI changes, include a screenshot if it helps reviewers. Gitleaks scans the commit history and the current source tree. GitHub Actions also checks formatting, source size, static analysis, unit tests and the debug build. Maintainers handle security reports [privately](SECURITY.md).
+
+When an agent opens a PR, it must ask whether the user wants to merge it personally or have the agent merge it once the work is complete, the independent review is approved and all required checks pass. Until the maintainer authorizes the agent to merge, the agent must leave the PR open and withhold any approval that would trigger an automatic merge.
 
 ## Commit messages
 
@@ -52,7 +54,7 @@ The **Commit messages** PR check validates the title and every new non-merge com
 
 ## Approvals and merging
 
-Every PR to `main` needs the Android, Gitleaks, language, CodeQL and commit checks plus `PR approval policy`. An independent AI reviews the current head commit. When Codex drives the PR, Claude reviews it. When Claude drives, Codex reviews. Other agents may ask a different AI to review. A native **APPROVED** review by the official CodeRabbit account on the current commit also satisfies the AI requirement. A skipped CodeRabbit run has no effect on a valid independent approval.
+Every PR to `main` needs the Android, Gitleaks, language, CodeQL and commit checks plus `PR approval policy`. The policy requires a recorded independent AI approval of the current head commit. When Codex drives the PR, Claude reviews it. When Claude drives, Codex reviews. Other agents may ask a different AI to review.
 
 ### Recording a CLI review
 
@@ -69,7 +71,7 @@ test -n "$REPORT" && test "$REVIEWED_SHA" = "$(gh pr view "$PR" --repo "$repo" -
 $REPORT"
 ```
 
-The latest matching CLI record on that commit controls the CLI decision. To withdraw a CLI approval, submit a new review using `CHANGES_REQUESTED` in the first line and explain why. A push invalidates the previous approval. A CodeRabbit decision can only come from its own GitHub account. Address feedback and resolve review threads before merging.
+The latest matching CLI record on that commit controls the decision. To withdraw an approval, submit a new review using `CHANGES_REQUESTED` in the first line and explain why. A push invalidates the previous approval. Address feedback and resolve review threads before merging.
 
 External contributors also need JensKSP’s separate native **APPROVED** review on the same commit before manual merge. GitHub auto-merges eligible, up-to-date PRs authored by JensKSP, Dependabot or GitHub Actions when all requirements pass. Bot PRs must originate in this repository. Drafts remain drafts. Third-party bots follow the contributor path.
 
