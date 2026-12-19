@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="campaign_title">Bilderreise</string>
+    <string name="campaign_stop_farm">Bauernhof</string>
+    <string name="campaign_stop_village">Dorf</string>
+    <string name="campaign_stop_clothes">Tracht</string>
+    <string name="campaign_stop_forest">Wald</string>
+    <string name="campaign_stop_lake">See</string>
+    <string name="campaign_stop_castle">Märchenschloss</string>
+    <!-- Robot lines. The voice reads them aloud, so they stay short. They never claim that the robot recognized a placed picture. -->
+    <string name="campaign_first_stop">Komm mit auf den Bauernhof!</string>
+    <string name="campaign_farm_discover">Wer wohnt auf dieser Wiese?</string>
+    <string name="campaign_farm_explore">Hilfst du mir am Morgen auf dem Hof?</string>
+    <string name="campaign_farm_master">Wo schlafen heute Nacht alle?</string>
+    <string name="campaign_farm_finished">Schau, wie viel auf deinem Hof los ist!</string>
+    <string name="campaign_hear_again">Noch mal anhören</string>
+    <!-- The map -->
+    <string name="campaign_continue">Weiter</string>
+    <string name="campaign_map">Karte</string>
+    <string name="campaign_coming_later">Kommt später</string>
+    <string name="campaign_locked">Noch verschlossen</string>
+    <string name="campaign_unlocked_by">Erst: %1$s</string>
+    <string name="campaign_clear">Reise löschen</string>
+    <string name="campaign_clear_title">Reise von vorn beginnen?</string>
+    <string name="campaign_clear_deleted">Alle Bilder und Stempel deiner Reise werden gelöscht.</string>
+    <string name="campaign_clear_kept">Deine Punkte, Abzeichen, Bildersammlung und andere gespeicherte Spiele bleiben.</string>
+    <string name="campaign_clear_confirm">Löschen</string>
+    <!-- The passport and its stamps -->
+    <string name="campaign_passport">Stempelheft</string>
+    <string name="campaign_stamp_count">Stempel: %1$d von %2$d</string>
+    <string name="campaign_stamp_none">Noch kein Stempel</string>
+    <string name="campaign_stamp_step">Schritt %1$d von %2$d</string>
+    <string name="campaign_stamp_finished">Fertig</string>
+    <!-- A stop's picture and the things to draw for it -->
+    <string name="campaign_place_missing">Fehlt noch</string>
+    <string name="campaign_place_started">Angefangen</string>
+    <string name="campaign_place_done">Fertig</string>
+    <string name="campaign_engine_loading">Der Roboter wacht gerade auf…</string>
+    <string name="campaign_engine_unavailable">Der Roboter kann gerade keine Bilder anschauen. Deshalb kannst du nichts Neues zeichnen. Deine Bilder sind noch da.</string>
+    <!-- Drawing. The choices stay short enough for three buttons side by side on a phone. -->
+    <string name="campaign_help">Hilfe</string>
+    <string name="campaign_help_stuck">Ich erkenne es noch nicht.</string>
+    <string name="campaign_help_question">Wie kann ich dir helfen?</string>
+    <string name="campaign_help_keep">Weiter zeichnen</string>
+    <string name="campaign_help_example">Vorlage zeigen</string>
+    <string name="campaign_help_use">Mein Bild nehmen</string>
+    <string name="campaign_guessed">Ich hab’s: %1$s!</string>
+    <string name="campaign_finish_drawing">Fertig zeichnen</string>
+    <string name="campaign_farm_see">Auf der Wiese ansehen</string>
+    <!-- Placing the drawing in the picture -->
+    <string name="campaign_preview_question">Gefällt es dir hier?</string>
+    <string name="campaign_place_it">Ja, hierhin</string>
+    <string name="campaign_draw_again">Noch mal zeichnen</string>
+    <string name="campaign_saving">Wird gespeichert…</string>
+    <string name="campaign_save_failed">Das Speichern hat nicht geklappt. Ist auf dem Gerät noch Platz?</string>
+    <!-- After the last drawing of a stage -->
+    <string name="campaign_stamp_earned">Du hast einen Stempel!</string>
+    <string name="campaign_stamp_grown">Dein Stempel ist noch schöner!</string>
+    <string name="campaign_stop_finished">Das ganze Bild ist fertig!</string>
+    <string name="campaign_new_places">Das kannst du jetzt zeichnen</string>
+    <string name="campaign_next_stop">Nächster Halt</string>
+    <string name="campaign_travel_on">Weiterreisen</string>
+    <string name="campaign_keep_here">Hier weiter zeichnen</string>
+    <string name="campaign_see_picture">Mein Bild ansehen</string>
+</resources>

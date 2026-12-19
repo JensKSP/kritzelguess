@@ -36,6 +36,8 @@ class BadgeCeremonyTest {
         assertEquals(CeremonyStage.NONE, lastResult.ceremonyStage)
         assertEquals(CeremonyStage.RESULTS, summary.ceremonyStage)
         assertEquals(CeremonyStage.NONE, summary.copy(route = AppRoute.Profile).ceremonyStage)
+        // Badges wait until the player leaves the picture journey.
+        assertEquals(CeremonyStage.NONE, summary.copy(route = AppRoute.Journey).ceremonyStage)
         assertEquals(CeremonyStage.NONE, summary.copy(isNetworkGame = true).ceremonyStage)
         // Play Again keeps the results while the next game loads, and a failed load shows its error over them.
         assertEquals(CeremonyStage.NONE, summary.copy(isLoading = true).ceremonyStage)

@@ -28,7 +28,10 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** Help, About and the profile page are pages of Home: leaving one ends no game and keeps the loaded model. */
+/**
+ * Help, About, the profile page and the picture journey are pages of Home: leaving one ends no game and keeps the
+ * loaded model.
+ */
 @OptIn(ExperimentalCoroutinesApi::class)
 class PageRouteTest {
     @Test
@@ -78,7 +81,7 @@ class PageRouteTest {
             store.put("game", vm)
             runCurrent()
             assertFalse(vm.state.value.isLoading)
-            listOf(AppRoute.Help, AppRoute.About, AppRoute.Profile).forEach { page ->
+            listOf(AppRoute.Help, AppRoute.About, AppRoute.Profile, AppRoute.Journey).forEach { page ->
                 vm.openPage(page)
                 assertEquals(page, vm.state.value.route)
                 vm.home()

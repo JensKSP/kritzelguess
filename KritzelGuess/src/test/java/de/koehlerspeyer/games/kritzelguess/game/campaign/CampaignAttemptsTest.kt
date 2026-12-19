@@ -24,7 +24,8 @@ class CampaignAttemptsTest {
     private fun running(place: CampaignPlace = RABBIT, unfinished: UnfinishedDrawing? = null) =
         rules.setRunning(rules.start(place, roundId = 1, unfinished), isRunning = true, now = 0)
 
-    private fun CampaignTurn.drawn(now: Long): CampaignTurn = rules.penUp(rules.penDown(this, now), strokeCount + 1, now)
+    private fun CampaignTurn.drawn(now: Long): CampaignTurn =
+        rules.penUp(rules.penDown(this, now), strokeCount + 1, now)
 
     private fun CampaignTurn.answered(request: AnalysisRequest, result: AnalysisResult, now: Long): CampaignTurn =
         rules.analysis(turn = this, request = request, result = result, now = now)

@@ -1,0 +1,284 @@
+/*
+ * Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+ * SPDX-License-Identifier: MIT
+ * See LICENSE in the project root for the full license text.
+ */
+package de.koehlerspeyer.games.kritzelguess.ui.campaign
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import de.koehlerspeyer.games.kritzelguess.R
+import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignActions
+import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignEngine
+import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignPlace
+import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignProgress
+import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignStop
+import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignUiState
+import de.koehlerspeyer.games.kritzelguess.game.campaign.openStages
+import de.koehlerspeyer.games.kritzelguess.game.campaign.placesIn
+import de.koehlerspeyer.games.kritzelguess.ui.SuccessGreen
+import de.koehlerspeyer.games.kritzelguess.ui.doodleName
+import de.koehlerspeyer.games.kritzelguess.ui.inkBorder
+import de.koehlerspeyer.games.kritzelguess.ui.syllableBreaks
+
+private val SidePanelWidth = 300.dp
+private val ShortHeight = 480.dp
+private val ShapeSize = 48.dp
+private val MarkSize = 22.dp
+private val CardMaxWidth = 150.dp
+private const val CARDS_IN_ROW = 3
+
+// A fourth card peeks in, so a child sees that there is more to the side.
+private const val PEEK = .3f
+
+/**
+ * A stop's picture as large as the screen allows, the robot's request above it and the things to draw below it, so
+ * nobody has to hit a small part of the picture.
+ */
+@Composable
+internal fun CampaignStopScreen(
+    stop: CampaignStop,
+    state: CampaignUiState,
+    actions: CampaignActions,
+    onBack: () -> Unit,
+) {
+    var viewedPlaceId by rememberSaveable(stop.id) { mutableStateOf<String?>(null) }
+    val isReady = state.engine == CampaignEngine.Ready
+    val open = { placeId: String ->
+        if (placeId in state.progress.placed) viewedPlaceId = placeId else if (isReady) actions.draw(placeId)
+    }
+    val next = state.progress.nextPlace(stop)
+    val name = stopName(stop.id)
+    val picture: @Composable (Modifier) -> Unit = { modifier ->
+        val shape = MaterialTheme.shapes.large
+        Surface(modifier, shape = shape, border = inkBorder()) {
+            CampaignSceneView(
+                picture = CampaignPicture(stop = stop, progress = state.progress, highlightedPlaceId = next?.id),
+                modifier = Modifier.fillMaxSize().clip(shape),
+                onPlace = open,
+            )
+        }
+    }
+    val prompts = PromptCards(stop = stop, state = state, nextPlaceId = next?.id, onPlace = open)
+    BoxWithConstraints(Modifier.fillMaxSize().semantics { paneTitle = name }.testTag("journey_scene")) {
+        // A phone on its side keeps the next three things in view. Finished ones follow to the side.
+        val isShort = maxHeight < ShortHeight
+        if (maxWidth > maxHeight) {
+            Row(Modifier.fillMaxSize().padding(JourneyGap), horizontalArrangement = Arrangement.spacedBy(JourneyGap)) {
+                picture(Modifier.weight(1f).fillMaxHeight())
+                Column(
+                    Modifier.width(SidePanelWidth).fillMaxHeight().verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(JourneyGap),
+                ) {
+                    StopRequest(stop, state, actions, onBack)
+                    if (isShort) PromptRow(prompts) else PromptGrid(prompts)
+                }
+            }
+        } else {
+            PictureColumn(
+                above = { StopRequest(stop, state, actions, onBack) },
+                below = { PromptRow(prompts) },
+                modifier = Modifier.fillMaxSize().padding(JourneyGap),
+            ) {
+                picture(Modifier)
+            }
+        }
+    }
+    val viewed = viewedPlaceId?.let { id -> state.progress.placed[id]?.let { id to it } } ?: return
+    PlacedDrawingDialog(
+        drawing = viewed.second,
+        isRedrawn = viewed.first in state.progress.unfinished,
+        onDraw = {
+                viewedPlaceId = null
+                actions.draw(viewed.first)
+            }
+                .takeIf { isReady },
+        onClose = { viewedPlaceId = null },
+    )
+}
+
+// What the robot asks for. Without the robot nobody can draw, so it explains that instead.
+@Composable
+private fun StopRequest(stop: CampaignStop, state: CampaignUiState, actions: CampaignActions, onBack: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(JourneyGap)) {
+        Row(
+            verticalAlignment =
+                if (state.engine == CampaignEngine.Unavailable) Alignment.Top else Alignment.CenterVertically,
+        ) {
+            JourneyBackButton(onBack)
+            if (state.engine == CampaignEngine.Unavailable) {
+                EngineNotice(state.engine, actions::retryEngine, Modifier.weight(1f))
+            } else {
+                RobotSays(
+                    text = stopRequest(state.progress.currentStage(stop)),
+                    modifier = Modifier.weight(1f).testTag("journey_request"),
+                )
+            }
+        }
+        if (state.engine == CampaignEngine.Loading) EngineNotice(state.engine, actions::retryEngine)
+    }
+}
+
+/** The things to draw at a stop, each with its shape, its name and whether it is in the picture yet. */
+private class PromptCards(
+    private val stop: CampaignStop,
+    private val state: CampaignUiState,
+    private val nextPlaceId: String?,
+    val onPlace: (String) -> Unit,
+) {
+    /** The places of the current request come first, then the finished ones. */
+    val places: List<CampaignPlace>
+        get() {
+            val progress = state.progress
+            val current = progress.currentStage(stop)
+            return progress.openStages(stop).sortedByDescending { it == current }.flatMap { stop.placesIn(it) }
+        }
+
+    val progress: CampaignProgress
+        get() = state.progress
+
+    /** A finished drawing can always be looked at. A new one needs the robot. */
+    fun isEnabled(place: CampaignPlace) = place.id in progress.placed || state.engine == CampaignEngine.Ready
+
+    fun isNext(place: CampaignPlace) = place.id == nextPlaceId
+}
+
+// The current three fill a phone's width. Finished ones follow to the side and can be tapped in the picture as well.
+@Composable
+private fun PromptRow(cards: PromptCards) {
+    val places = cards.places
+    BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        val shown = if (places.size > CARDS_IN_ROW) CARDS_IN_ROW + PEEK else CARDS_IN_ROW.toFloat()
+        val width = ((maxWidth - JourneyGap * (CARDS_IN_ROW - 1)) / shown).coerceAtMost(CardMaxWidth)
+        Row(
+            Modifier.horizontalScroll(rememberScrollState()).height(IntrinsicSize.Max),
+            horizontalArrangement = Arrangement.spacedBy(JourneyGap),
+        ) {
+            places.forEach { PromptCard(cards, it, Modifier.width(width).fillMaxHeight()) }
+        }
+    }
+}
+
+@Composable
+private fun PromptGrid(cards: PromptCards) {
+    Column(verticalArrangement = Arrangement.spacedBy(JourneyGap)) {
+        cards.places.chunked(CARDS_IN_ROW).forEach { row ->
+            Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(JourneyGap)) {
+                row.forEach { PromptCard(cards, it, Modifier.weight(1f).fillMaxHeight()) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PromptCard(cards: PromptCards, place: CampaignPlace, modifier: Modifier) {
+    val isDone = place.id in cards.progress.placed
+    val isStarted = place.id in cards.progress.unfinished
+    val isNext = cards.isNext(place)
+    val status =
+        stringResource(
+            when {
+                isDone -> R.string.campaign_place_done
+                isStarted -> R.string.campaign_place_started
+                else -> R.string.campaign_place_missing
+            },
+        )
+    Surface(
+        onClick = { cards.onPlace(place.id) },
+        enabled = cards.isEnabled(place),
+        modifier =
+            modifier
+                .semantics {
+                    role = Role.Button
+                    stateDescription = status
+                }
+                .testTag("journey_prompt_${place.id}"),
+        shape = MaterialTheme.shapes.medium,
+        color =
+            when {
+                isNext -> MaterialTheme.colorScheme.secondaryContainer
+                isDone -> MaterialTheme.colorScheme.tertiaryContainer
+                else -> MaterialTheme.colorScheme.surface
+            },
+        border = inkBorder(if (isNext) 3.dp else 1.5.dp),
+    ) {
+        Column(
+            Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
+        ) {
+            Box {
+                ShapeTile(place.promptId, size = ShapeSize)
+                if (isDone || isStarted) PlaceMark(isDone, Modifier.align(Alignment.BottomEnd))
+            }
+            Text(
+                text = doodleName(place.promptId),
+                style = MaterialTheme.typography.labelLarge.syllableBreaks(),
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+// A check for a drawing in the picture, a pencil for one left halfway.
+@Composable
+private fun PlaceMark(isDone: Boolean, modifier: Modifier) {
+    Surface(
+        modifier = modifier.offset(x = 6.dp, y = 4.dp).size(MarkSize),
+        shape = CircleShape,
+        color = if (isDone) SuccessGreen else MaterialTheme.colorScheme.primary,
+        contentColor =
+            if (isDone) MaterialTheme.colorScheme.surfaceContainerLowest else MaterialTheme.colorScheme.onPrimary,
+        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.surface),
+    ) {
+        Icon(
+            imageVector = if (isDone) Icons.Rounded.Check else Icons.Rounded.Edit,
+            contentDescription = null,
+            modifier = Modifier.padding(3.dp),
+        )
+    }
+}

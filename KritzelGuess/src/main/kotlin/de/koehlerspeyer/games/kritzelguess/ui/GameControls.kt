@@ -81,11 +81,17 @@ internal fun DrawingTools(vm: GameViewModel, state: GameState, revision: Long, a
 }
 
 @Composable
-private fun RowScope.ToolButton(icon: ImageVector, label: String, enabled: Boolean, onClick: () -> Unit) {
+internal fun RowScope.ToolButton(
+    icon: ImageVector,
+    label: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     OutlinedButton(
         onClick = onClick,
         enabled = enabled,
-        modifier = Modifier.weight(1f).heightIn(min = 52.dp),
+        modifier = modifier.weight(1f).heightIn(min = 52.dp),
         shape = MaterialTheme.shapes.medium,
         contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp),
         border = toolBorder(enabled),

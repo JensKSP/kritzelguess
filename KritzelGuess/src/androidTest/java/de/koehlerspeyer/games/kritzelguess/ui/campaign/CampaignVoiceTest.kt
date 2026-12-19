@@ -1,0 +1,78 @@
+/*
+ * Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+ * SPDX-License-Identifier: MIT
+ * See LICENSE in the project root for the full license text.
+ */
+package de.koehlerspeyer.games.kritzelguess.ui.campaign
+
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performClick
+import de.koehlerspeyer.games.kritzelguess.R
+import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignStage
+import de.koehlerspeyer.games.kritzelguess.ui.FakePromptSpeaker
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+
+/** Reads each line when a child needs it, and not again whenever a bubble closes. */
+class CampaignVoiceTest {
+    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+
+    private val journey = FakeJourney()
+    private val speaker = FakePromptSpeaker()
+
+    @Before
+    fun show() {
+        journey.state = mapState(farmProgress(finished = 1))
+        compose.setContent { JourneyStage(journey, speaker = speaker) }
+    }
+
+    @Test
+    fun sceneAndPaperReadLinesOnce() {
+        compose.runOnIdle { assertTrue(speaker.readings.isEmpty()) }
+        val request = text(R.string.campaign_farm_discover) to 1
+        val word = "Cat" to 2
+        val scene = sceneState(farmProgress(finished = 2))
+        val paper = drawingState(farm.places[2], scene.progress)
+        compose.runOnIdle { journey.state = scene }
+        compose.runOnIdle { assertEquals(listOf(request), speaker.readings.toList()) }
+        compose.runOnIdle { journey.state = paper }
+        compose.runOnIdle { assertEquals(listOf(request, word), speaker.readings.toList()) }
+        val help = paper.copy(attempt = paper.attempt?.copy(isHelpShown = true, isStuck = true))
+        compose.runOnIdle { journey.state = help }
+        compose.runOnIdle {
+            assertEquals(3, speaker.readings.size)
+            assertTrue(speaker.readings.last().first.startsWith(text(R.string.campaign_help_stuck)))
+        }
+        // The same help again, the word behind it and the request back on the scene are known by now.
+        listOf(paper, help, paper, scene).forEach { next ->
+            compose.runOnIdle { journey.state = next }
+            compose.waitForIdle()
+        }
+        compose.runOnIdle { assertEquals(3, speaker.readings.size) }
+        compose.runOnIdle { journey.state = paper }
+        compose.runOnIdle { assertEquals(word, speaker.readings.last()) }
+    }
+
+    @Test
+    fun robotSaysItsGuessAndTheStamp() {
+        val guessed = drawingState { it.copy(guessedStrokes = 1, isSuccessShown = true) }
+        compose.runOnIdle { journey.state = guessed }
+        compose.runOnIdle {
+            assertEquals(compose.activity.getString(R.string.campaign_guessed, "Rabbit") to 1, speaker.readings.last())
+        }
+        compose.runOnIdle { journey.state = celebrationState(CampaignStage.Discover) }
+        compose.runOnIdle { assertEquals(text(R.string.campaign_stamp_earned) to 1, speaker.readings.last()) }
+        compose.runOnIdle { journey.state = sceneState() }
+        // The loudspeaker beside a line repeats it.
+        compose.runOnIdle { speaker.readings.clear() }
+        compose.onNodeWithContentDescription(text(R.string.campaign_hear_again)).performClick()
+        compose.runOnIdle { assertEquals(text(R.string.campaign_farm_discover) to 1, speaker.readings.single()) }
+    }
+
+    private fun text(id: Int) = compose.activity.getString(id)
+}

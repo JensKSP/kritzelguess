@@ -17,9 +17,11 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import de.koehlerspeyer.games.kritzelguess.BuildConfig
 import de.koehlerspeyer.games.kritzelguess.data.HighScoreEntry
 import de.koehlerspeyer.games.kritzelguess.game.AppRoute
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
+import de.koehlerspeyer.games.kritzelguess.ui.campaign.CampaignHost
 
 @Composable
 internal fun GameNavigationHost(
@@ -51,24 +53,7 @@ internal fun NavGraphBuilder.gameRoutes(
     preferences: State<HomePreferences>,
     actions: State<AppActions>,
 ) {
-    composable(AppRoute.Home.name) {
-        val viewModel by gameViewModel
-        val state by viewModel.state.collectAsStateWithLifecycle()
-        val currentActions by actions
-        HomeScreen(
-            state = state,
-            actions =
-                HomeActions(
-                    onPlay = currentActions.onPlay,
-                    onHelp = { viewModel.openPage(AppRoute.Help) },
-                    onAbout = { viewModel.openPage(AppRoute.About) },
-                    onHighScores = currentActions.onHighScores,
-                    onTogether = currentActions.onTogether,
-                    onProfile = { viewModel.openPage(AppRoute.Profile) },
-                ),
-            preferences = preferences.value,
-        )
-    }
+    homeRoute(gameViewModel, preferences, actions)
     composable(AppRoute.Help.name) {
         val viewModel by gameViewModel
         val state by viewModel.state.collectAsStateWithLifecycle()
@@ -95,6 +80,7 @@ internal fun NavGraphBuilder.gameRoutes(
             }
         }
     }
+    journeyRoute(gameViewModel)
     composable(AppRoute.Game.name) {
         val viewModel by gameViewModel
         val currentActions by actions
@@ -110,4 +96,35 @@ internal fun NavGraphBuilder.gameRoutes(
                 ),
         )
     }
+}
+
+private fun NavGraphBuilder.homeRoute(
+    gameViewModel: State<GameViewModel>,
+    preferences: State<HomePreferences>,
+    actions: State<AppActions>,
+) {
+    composable(AppRoute.Home.name) {
+        val viewModel by gameViewModel
+        val state by viewModel.state.collectAsStateWithLifecycle()
+        val currentActions by actions
+        HomeScreen(
+            state = state,
+            actions =
+                HomeActions(
+                    onPlay = currentActions.onPlay,
+                    onHelp = { viewModel.openPage(AppRoute.Help) },
+                    onAbout = { viewModel.openPage(AppRoute.About) },
+                    onHighScores = currentActions.onHighScores,
+                    onTogether = currentActions.onTogether,
+                    onProfile = { viewModel.openPage(AppRoute.Profile) },
+                    onJourney = { viewModel.openPage(AppRoute.Journey) }.takeIf { BuildConfig.DEBUG },
+                ),
+            preferences = preferences.value,
+        )
+    }
+}
+
+// A store release must not show a journey with a single finished stop. Home offers it only where this page exists.
+private fun NavGraphBuilder.journeyRoute(gameViewModel: State<GameViewModel>) {
+    if (BuildConfig.DEBUG) composable(AppRoute.Journey.name) { CampaignHost(gameViewModel.value) }
 }

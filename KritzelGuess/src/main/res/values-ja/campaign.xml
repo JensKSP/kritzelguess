@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="campaign_title">お絵かきの旅</string>
+    <string name="campaign_stop_farm">牧場</string>
+    <string name="campaign_stop_village">村</string>
+    <string name="campaign_stop_clothes">民族衣装</string>
+    <string name="campaign_stop_forest">森</string>
+    <string name="campaign_stop_lake">湖</string>
+    <string name="campaign_stop_castle">おとぎの城</string>
+    <!-- Robot lines. The voice reads them aloud, so they stay short. They never claim that the robot recognized a placed picture. -->
+    <string name="campaign_first_stop">牧場へ行こう！</string>
+    <string name="campaign_farm_discover">この草原にはだれが住んでいるのかな？</string>
+    <string name="campaign_farm_explore">朝のお仕事、手伝ってくれる？</string>
+    <string name="campaign_farm_master">みんな、どこで寝るのかな？</string>
+    <string name="campaign_farm_finished">見て！牧場がにぎやかになったね！</string>
+    <string name="campaign_hear_again">もう一度聞く</string>
+    <!-- The map -->
+    <string name="campaign_continue">つづきから</string>
+    <string name="campaign_map">地図</string>
+    <string name="campaign_coming_later">もうすぐ登場</string>
+    <string name="campaign_locked">まだ行けないよ</string>
+    <string name="campaign_unlocked_by">先に：%1$s</string>
+    <string name="campaign_clear">旅を消す</string>
+    <string name="campaign_clear_title">旅をはじめからやり直す？</string>
+    <string name="campaign_clear_deleted">この旅の絵とスタンプがすべて消えます。</string>
+    <string name="campaign_clear_kept">スコア、バッジ、絵のコレクション、ほかの保存したゲームは残ります。</string>
+    <string name="campaign_clear_confirm">消す</string>
+    <!-- The passport and its stamps -->
+    <string name="campaign_passport">スタンプ帳</string>
+    <string name="campaign_stamp_count">スタンプ：%1$d／%2$d</string>
+    <string name="campaign_stamp_none">スタンプはまだだよ</string>
+    <string name="campaign_stamp_step">ステップ%1$d／%2$d</string>
+    <string name="campaign_stamp_finished">完成</string>
+    <!-- A stop's picture and the things to draw for it -->
+    <string name="campaign_place_missing">まだ描いていないよ</string>
+    <string name="campaign_place_started">描いている途中</string>
+    <string name="campaign_place_done">できた</string>
+    <string name="campaign_engine_loading">ロボットが起きるところだよ…</string>
+    <string name="campaign_engine_unavailable">ロボットは今、絵を見られないよ。新しい絵は描けないけれど、これまでの絵は残っているよ。</string>
+    <!-- Drawing. The choices stay short enough for three buttons side by side on a phone. -->
+    <string name="campaign_help">ヘルプ</string>
+    <string name="campaign_help_stuck">まだ何の絵かわからないなあ。</string>
+    <string name="campaign_help_question">どうする？</string>
+    <string name="campaign_help_keep">つづきを描く</string>
+    <string name="campaign_help_example">お手本を見る</string>
+    <string name="campaign_help_use">この絵を使う</string>
+    <string name="campaign_guessed">わかった！%1$s！</string>
+    <string name="campaign_finish_drawing">最後まで描く</string>
+    <string name="campaign_farm_see">草原で見る</string>
+    <!-- Placing the drawing in the picture -->
+    <string name="campaign_preview_question">ここでいいかな？</string>
+    <string name="campaign_place_it">ここに置く</string>
+    <string name="campaign_draw_again">もう一度描く</string>
+    <string name="campaign_saving">保存中…</string>
+    <string name="campaign_save_failed">保存できなかったよ。端末に空きはあるかな？</string>
+    <!-- After the last drawing of a stage -->
+    <string name="campaign_stamp_earned">スタンプをもらったよ！</string>
+    <string name="campaign_stamp_grown">スタンプがもっとすてきになったよ！</string>
+    <string name="campaign_stop_finished">絵がぜんぶ完成したよ！</string>
+    <string name="campaign_new_places">次はこれを描けるよ</string>
+    <string name="campaign_next_stop">次の行き先</string>
+    <string name="campaign_travel_on">旅をつづける</string>
+    <string name="campaign_keep_here">ここでもっと描く</string>
+    <string name="campaign_see_picture">できた絵を見る</string>
+</resources>
