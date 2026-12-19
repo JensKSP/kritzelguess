@@ -58,10 +58,6 @@ Sources: [Nearby SDK diagnostics](https://developers.google.com/nearby/connectio
 and [Play Data safety guidance](https://support.google.com/googleplay/android-developer/answer/10787469).
 These are review notes, not submitted forms; final answers must reflect all distributed builds.
 
-The owner chose to retain Nearby initially with accurate diagnostic disclosures.
-Child-audience and privacy approval remain pending; this is not approval to submit
-unsupported Data safety or Families declarations.
-
 ## Target audience and content rating
 
 **Owner intends ages 4 and older, including children** (2026-12-09). This is a target audience decision, not an awarded content rating. Map the intended audience to Console age bands after verifying suitability, including the ages-5-and-under band. Do not select every age group merely because the game is broadly accessible. Prompts are available in eleven languages and the
@@ -71,22 +67,10 @@ The app has no ads or public social messaging. Optional local multiplayer shares
 player-created drawings and session labels with nearby lobby participants; account
 for this interaction and the SDK diagnostics when completing the audience forms.
 
-**Families policy, Bluetooth and location.** KritzelGuess is designed for ages
-four and older. Nearby multiplayer is intended for families, friends and
-schoolmates in the same place, ages 6+. Google Play Age Signals handles access;
-only a confirmed range entirely below six is blocked by age. Missing optional
-ages remain allowed unless a prior Google restriction is stored; malformed ranges
-offer Retry. This does not establish approval of the Nearby SDK.
-
-The Families policy requires Companion Device Manager when requesting Bluetooth,
-subject to its stated OS exception. The current Nearby integration requests
-Bluetooth directly and location on Android 12/12L. Its child-directed SDK use,
-diagnostics and discovery permissions remain publication blockers. Do not choose
-an artificial audience to bypass these requirements. Complete the target-audience
-and regional assessment before submitting; see [Google Play signals](age-check.md)
-and [privacy review](privacy/review.md).
-Source: [Families policies](https://support.google.com/googleplay/android-developer/answer/9893335),
-checked 2026-12-10.
+**Play together** is intended for ages six and older. Use the
+[current Nearby implementation](nearby-families-confirmation.md) for Bluetooth,
+Wi-Fi and location declarations. The [access decisions](age-check.md) describe
+how the app handles Google Play Age Signals and parental approval.
 
 Answer the IARC questionnaire from the actual content:
 

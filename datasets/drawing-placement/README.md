@@ -33,18 +33,22 @@ the small ordering differences do not change any target's rank.
 
 ## Reproduce
 
-Build the isolated QA app/tests and recapture all profiles using the commands in
-[the screenshot instructions](../../play-store/screenshots/README.md). Refresh
-`captures.json` from those actual capture records, including `drawingPlacement`.
-Use the same installed QA APK for this comparison:
+The [December 10 capture record](https://github.com/JensKSP/kritzelguess/blob/9af2e3d3b34649613496e447a31149440406b519/play-store/screenshots/captures.json)
+contains the original test geometry. For a new comparison, follow
+[the screenshot instructions](../../play-store/screenshots/README.md), keeping
+the matching QA app and test APKs installed until this check finishes. The store
+captures use `.media.qa` and the standalone reference runner uses `.qa`.
+Use the package recorded in the manifest on the selected emulator.
 
 ```bash
-adb -s emulator-5554 push play-store/screenshots/captures.json /data/local/tmp/kg-drawing-placement.json
-adb -s emulator-5554 shell run-as de.koehlerspeyer.games.kritzelguess.qa cp /data/local/tmp/kg-drawing-placement.json files/drawing-placement-captures.json
+manifest=play-store/screenshots/captures.json
+package=de.koehlerspeyer.games.kritzelguess.media.qa
+adb -s emulator-5554 push "$manifest" /data/local/tmp/kg-drawing-placement.json
+adb -s emulator-5554 shell run-as "$package" cp /data/local/tmp/kg-drawing-placement.json files/drawing-placement-captures.json
 adb -s emulator-5554 shell am instrument -w -r \
   -e class de.koehlerspeyer.games.kritzelguess.DrawingPlacementModelTest \
   -e placementRecognition 1 \
-  de.koehlerspeyer.games.kritzelguess.qa.test/de.koehlerspeyer.games.kritzelguess.KritzelGuessTestRunner
+  "$package.test/de.koehlerspeyer.games.kritzelguess.KritzelGuessTestRunner"
 ```
 
 The test compares every catalog entry before placement and at all three measured

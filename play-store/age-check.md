@@ -56,8 +56,8 @@ Existing `rules_version = 1` acceptance remains valid across rounds and restarts
 Google checks may need internet. The local match uses Nearby Connections with
 `P2P_STAR`; joining requires a locally discovered lobby and host approval. There
 is no remote matchmaking, lobby-code service or manual network-address entry.
-See [connection help](../docs/multiplayer.md) and the separate pending
-[Nearby release assessment](nearby-families-confirmation.md).
+See [connection help](../docs/multiplayer.md) and the
+[Nearby implementation decision](nearby-families-confirmation.md).
 
 ## Verification
 

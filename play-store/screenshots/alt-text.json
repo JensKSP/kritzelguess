@@ -1,18 +1,20 @@
 {
   "en-US": {
-    "01-home.png": "Home screen with Points challenge selected and Play together for nearby games.",
-    "02-pass-and-play.png": "Pass-and-play setup for four players sharing one Android device.",
-    "03-drawing.png": "An active drawing round with the sketch, remaining time and local model guess panel.",
-    "04-recognized.png": "Recognized drawing stays visible with the result and points in the controls area.",
-    "05-all-you-can-draw.png": "Home screen with All you can draw selected.",
-    "06-nearby-lobby.png": "Nearby lobby with nickname, player symbol, nearby discovery and connection help."
+    "01-home.png": "Points challenge is selected on Home. Hans’s profile shows a Bavarian hat.",
+    "02-pass-and-play.png": "Hans, Maria, Alex and Mia are ready to take turns on one device at Easy difficulty.",
+    "03-drawing.png": "Hans has drawn a smiling animal. The robot’s first guess is wrong and the clock is still ticking.",
+    "04-recognized.png": "The robot recognizes the sketch, awards points and jokes about its first guess. Next Player is available.",
+    "05-all-you-can-draw.png": "All you can draw is selected on Home. A red dot marks a new badge on Hans’s profile.",
+    "06-nearby-lobby.png": "Hans’s lobby is open. The game is searching for nearby lobbies.",
+    "07-collection.png": "The collection shows saved drawings, hints for untried prompts, a search field and filters for difficulty and wins."
   },
   "de-DE": {
-    "01-home.png": "Startseite mit gewählter Punkte-Challenge und Zugang zum lokalen Mehrspielermodus.",
-    "02-pass-and-play.png": "Vorbereitung für vier Spieler, die abwechselnd auf einem Android-Gerät zeichnen.",
-    "03-drawing.png": "Laufende Zeichenrunde mit Zeichnung, verbleibender Zeit und lokaler Bilderkennung.",
-    "04-recognized.png": "Die erkannte Zeichnung bleibt sichtbar; Ergebnis und Punkte stehen im Bedienbereich.",
-    "05-all-you-can-draw.png": "Startseite mit gewähltem Modus All you can draw.",
-    "06-nearby-lobby.png": "Lokale Lobby mit Spitzname, Spielsymbol, Suche nach Geräten in der Nähe und Verbindungshilfe."
+    "01-home.png": "Auf der Startseite ist die Punktechallenge ausgewählt. Hans hat einen Trachtenhut als Profilsymbol.",
+    "02-pass-and-play.png": "Hans, Maria, Alex und Mia spielen abwechselnd an einem Gerät. Der Schwierigkeitsgrad ist Leicht.",
+    "03-drawing.png": "Hans hat ein lächelndes Tier gezeichnet. Der erste Tipp des Roboters ist falsch und die Uhr läuft weiter.",
+    "04-recognized.png": "Der Roboter erkennt das Bild, vergibt Punkte und scherzt über seinen ersten Tipp. Jetzt ist der nächste Spieler dran.",
+    "05-all-you-can-draw.png": "Auf der Startseite ist All you can draw ausgewählt. Ein roter Punkt an Hans’ Profil zeigt ein neues Abzeichen an.",
+    "06-nearby-lobby.png": "Hans’ Lobby ist geöffnet. Das Spiel sucht nach weiteren Lobbys in der Nähe.",
+    "07-collection.png": "Die Sammlung zeigt eigene Bilder und Tipps zu neuen Motiven. Man kann nach Namen suchen und nach Schwierigkeit und Siegen filtern."
   }
 }
