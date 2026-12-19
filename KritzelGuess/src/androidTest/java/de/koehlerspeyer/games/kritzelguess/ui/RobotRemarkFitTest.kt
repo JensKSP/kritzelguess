@@ -6,13 +6,18 @@
 package de.koehlerspeyer.games.kritzelguess.ui
 
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.FontScale
@@ -20,11 +25,13 @@ import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.Locales
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.then
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelProvider
@@ -41,6 +48,7 @@ import de.koehlerspeyer.games.kritzelguess.game.GuessAttempt
 import de.koehlerspeyer.games.kritzelguess.game.RoundOutcome
 import de.koehlerspeyer.games.kritzelguess.game.RoundResult
 import de.koehlerspeyer.games.kritzelguess.ui.theme.KritzelGuessTheme
+import kotlin.math.roundToInt
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -79,6 +87,33 @@ class RobotRemarkFitTest {
             }
         assertTrue(problems.distinct().joinToString(separator = "\n", prefix = "\n"), problems.isEmpty())
     }
+
+    // Text heights round differently at every screen density, so a remark that just fits at one may not at another.
+    @Test
+    fun remarkFitsAtOtherDensities() {
+        compose.activity.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.Locales(LocaleList(locale))) {
+                DENSITIES.forEach { dpi ->
+                    // The test device may lack the pixels, so the screen keeps its size in dp and may reach past the
+                    // window.
+                    CompositionLocalProvider(LocalDensity provides Density(density = dpi / 160f, fontScale = 1f)) {
+                        Box(Modifier.requiredSize(PORTRAIT)) { Game() }
+                    }
+                }
+            }
+        }
+        val rooms = panelHeightsByDpi()
+        compose.runOnIdle { state = recognized(MANY_MISSES.take(2)) }
+        val lines = compose.onAllNodesWithTag("robot_remark").fetchSemanticsNodes().map { layout(it).lineCount }
+        assertEquals("A longer remark is needed to fill both lines", DENSITIES.map { 2 }, lines)
+        val taller = panelHeightsByDpi().filter { (dpi, height) -> height > rooms.getValue(dpi) }
+        assertEquals("The panel grows at these densities from $rooms", emptyMap<Int, Int>(), taller)
+    }
+
+    private fun panelHeightsByDpi(): Map<Int, Int> =
+        compose.onAllNodesWithTag("game_tools_panel").fetchSemanticsNodes().associate {
+            (it.layoutInfo.density.density * 160).roundToInt() to it.size.height
+        }
 
     @Test
     fun largeTextKeepsTheRemark() {
@@ -126,9 +161,10 @@ class RobotRemarkFitTest {
             .map { "$locale $panel: $it: ${remark.layoutInput.text}" }
     }
 
-    private fun layout(tag: String): TextLayoutResult {
+    private fun layout(tag: String): TextLayoutResult = layout(compose.onNodeWithTag(tag).fetchSemanticsNode())
+
+    private fun layout(node: SemanticsNode): TextLayoutResult {
         val layouts = mutableListOf<TextLayoutResult>()
-        val node = compose.onNodeWithTag(tag).fetchSemanticsNode()
         node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
         return layouts.single()
     }
@@ -142,29 +178,34 @@ class RobotRemarkFitTest {
                     DeviceConfigurationOverride.Locales(LocaleList(locale)) then
                     DeviceConfigurationOverride.FontScale(fontScale),
             ) {
-                val factory = AppContainer(compose.activity).viewModelFactory
-                val game = ViewModelProvider(compose.activity, factory)[GameViewModel::class.java]
-                val result =
-                    @Composable {
-                        // Include the time-dependent white sausage line even when this test runs before noon.
-                        CompositionLocalProvider(LocalRobotHour provides { 12 }) { Result(state) }
-                    }
-                KritzelGuessTheme {
-                    GamePlayContent(
-                        presentation =
-                            GamePresentation(
-                                state = state,
-                                viewModel = game,
-                                revision = 0,
-                                isShowPrompt = false,
-                                isShowWrongGuess = false,
-                            ),
-                        onExit = {},
-                        onHistory = {},
-                        extras = GamePlayExtras(result = result.takeIf { state.isTerminal }),
-                    )
-                }
+                Game()
             }
+        }
+    }
+
+    @Composable
+    private fun Game() {
+        val factory = AppContainer(compose.activity).viewModelFactory
+        val game = ViewModelProvider(compose.activity, factory)[GameViewModel::class.java]
+        val result =
+            @Composable {
+                // Include the time-dependent white sausage line even when this test runs before noon.
+                CompositionLocalProvider(LocalRobotHour provides { 12 }) { Result(state) }
+            }
+        KritzelGuessTheme {
+            GamePlayContent(
+                presentation =
+                    GamePresentation(
+                        state = state,
+                        viewModel = game,
+                        revision = 0,
+                        isShowPrompt = false,
+                        isShowWrongGuess = false,
+                    ),
+                onExit = {},
+                onHistory = {},
+                extras = GamePlayExtras(result = result.takeIf { state.isTerminal }),
+            )
         }
     }
 }
@@ -182,6 +223,9 @@ private fun Result(state: GameState) {
 
 private val PORTRAIT = DpSize(width = 360.dp, height = 780.dp)
 private val LANDSCAPE = DpSize(width = 780.dp, height = 360.dp)
+
+// Common phone densities in dpi, and some between them at which rounding leaves the remark the least room.
+private val DENSITIES = listOf(142, 192, 222, 242, 262, 295, 320, 412, 420, 480, 560)
 
 // Enough rounds that every result counts down to the next one.
 private val DRAWING = GameState(target = "cat", phase = GamePhase.Drawing, isDemo = false, totalRounds = 20)
