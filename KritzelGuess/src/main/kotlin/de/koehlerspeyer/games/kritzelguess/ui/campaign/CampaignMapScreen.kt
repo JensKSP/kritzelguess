@@ -44,6 +44,8 @@ import androidx.compose.ui.unit.dp
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignActions
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignProgress
+import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignUiState
+import de.koehlerspeyer.games.kritzelguess.game.campaign.isClearable
 import de.koehlerspeyer.games.kritzelguess.game.campaign.lastOpenStop
 import de.koehlerspeyer.games.kritzelguess.ui.DialogAction
 import de.koehlerspeyer.games.kritzelguess.ui.DialogButtons
@@ -63,7 +65,8 @@ private val WideHeader = 560.dp
 
 /** The picture map: the path with its six stops, the way on and the way to the stamps. */
 @Composable
-internal fun CampaignMapScreen(progress: CampaignProgress, actions: CampaignActions, onBack: () -> Unit) {
+internal fun CampaignMapScreen(state: CampaignUiState, actions: CampaignActions, onBack: () -> Unit) {
+    val progress = state.progress
     var isClearing by rememberSaveable { mutableStateOf(false) }
     BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp).testTag("journey_map")) {
         // A phone on its side has no height to spare, so the way on moves up beside the title.
@@ -74,7 +77,7 @@ internal fun CampaignMapScreen(progress: CampaignProgress, actions: CampaignActi
         ) {
             JourneyHeader(stringResource(R.string.campaign_title), onBack) {
                 if (isBeside) WayOn(progress, actions, Modifier.width(HeaderWayWidth))
-                if (progress.isStarted) ClearButton { isClearing = true }
+                if (state.isClearable) ClearButton { isClearing = true }
                 PassportButton(actions::openPassport)
             }
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {

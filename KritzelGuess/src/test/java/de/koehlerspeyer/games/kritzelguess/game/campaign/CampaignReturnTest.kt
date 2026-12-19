@@ -252,4 +252,15 @@ class CampaignReturnTest {
             journey.setResumed(false)
             assertNull(store.saved)
         }
+
+    @Test
+    fun oldFilesCanBeDeleted() {
+        val store = FakeStore().apply { hasOldFiles = true }
+        journeyTest(store) {
+            journey.open()
+            assertTrue(state.isClearable)
+            journey.clearJourney()
+            assertFalse(state.isClearable)
+        }
+    }
 }

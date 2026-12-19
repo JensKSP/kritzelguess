@@ -24,8 +24,10 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.test.espresso.Espresso.pressBack
+import de.koehlerspeyer.games.kritzelguess.drawing.StrokePoint
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignAttempt
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignEngine
 import org.junit.Assert.assertEquals
@@ -141,40 +143,72 @@ class CampaignDrawingTest {
 
     @Test
     fun drawingComesBackToItsPlace() {
-        listOf(PHONE_LANDSCAPE, PHONE, TABLET).forEach { size ->
-            compose.runOnIdle {
-                journey.document.reset()
-                journey.state = drawingState()
-                look = StageLook(size)
-            }
-            val paper = compose.onNodeWithTag("journey_paper")
+        val looks = listOf(PHONE_LANDSCAPE, PHONE, TABLET).map { StageLook(it) }
+        (looks + looks.map { it.copy(direction = LayoutDirection.Rtl) }).forEach { next ->
+            show(next)
             // All the way across the free paper, from edge to panel.
-            val side = compose.onAllNodesWithTag("journey_side_panel").fetchSemanticsNodes().firstOrNull()
-            val sheet = paper.fetchSemanticsNode().boundsInRoot
-            val end = minOf(a = sheet.right, b = if (side == null) sheet.right else side.boundsInRoot.left) - sheet.left
-            paper.performTouchInput {
-                swipe(start = Offset(x = EDGE, y = centerY), end = Offset(x = end - EDGE, y = centerY))
+            val (start, end) = freePaper()
+            compose.onNodeWithTag("journey_paper").performTouchInput {
+                swipe(start = Offset(x = start, y = centerY), end = Offset(x = end, y = centerY))
             }
             compose.runOnIdle { journey.state = previewState() }
             compose.runOnIdle { journey.state = drawingState() }
-            compose.onNodeWithTag("journey_paper").performTouchInput { click(Offset(x = EDGE, y = centerY)) }
+            compose.onNodeWithTag("journey_paper").performTouchInput { click(Offset(x = start, y = centerY)) }
             compose.runOnIdle {
                 val (line, dot) = journey.document.snapshot().strokes
-                assertEquals("$size", line.points.first().x, dot.points.first().x, 1f)
-                assertEquals("$size", line.points.first().y, dot.points.first().y, 1f)
+                assertEquals("$next", line.points.first().x, dot.points.first().x, 1f)
+                assertEquals("$next", line.points.first().y, dot.points.first().y, 1f)
             }
         }
+    }
+
+    @Test
+    fun emptiedPaperIsLikeNew() {
+        show(StageLook(PHONE_LANDSCAPE))
+        val paper = compose.onNodeWithTag("journey_paper")
+        paper.performTouchInput { click(center) }
+        // This line reaches behind the panel, so the paper comes back smaller.
+        compose.runOnIdle { journey.document.draw(listOf(listOf(-500f to 100f, 1500f to 900f))) }
+        compose.runOnIdle { journey.state = previewState() }
+        compose.runOnIdle { journey.state = drawingState() }
+        compose.onNodeWithTag("journey_paper").performTouchInput { click(Offset(x = EDGE, y = centerY)) }
+        val fresh = firstDot()
+        compose.runOnIdle { assertTrue(journey.document.clear()) }
+        compose.onNodeWithTag("journey_paper").performTouchInput { click(center) }
+        compose.runOnIdle {
+            val dot = firstDot()
+            assertEquals(fresh.x, dot.x, 1f)
+            assertEquals(fresh.y, dot.y, 1f)
+        }
+    }
+
+    private fun firstDot(): StrokePoint {
+        val stroke = journey.document.snapshot().strokes.first()
+        return stroke.points.single()
+    }
+
+    private fun show(next: StageLook) = compose.runOnIdle {
+        journey.document.reset()
+        journey.state = drawingState()
+        look = next
+    }
+
+    // Where the paper starts and ends beside the panel, with room for the whole brush.
+    private fun freePaper(): Pair<Float, Float> {
+        val sheet = compose.onNodeWithTag("journey_paper").fetchSemanticsNode().boundsInRoot
+        val panel = compose.onAllNodesWithTag("journey_side_panel").fetchSemanticsNodes().firstOrNull()?.boundsInRoot
+        val isPanelLeft = look.direction == LayoutDirection.Rtl
+        val start = panel?.takeIf { isPanelLeft }?.let { it.right - sheet.left } ?: 0f
+        val end = panel?.takeUnless { isPanelLeft }?.let { it.left - sheet.left } ?: sheet.width
+        // Beside a wide panel the paper ends before it.
+        return maxOf(a = start, b = 0f) + EDGE to minOf(a = end, b = sheet.width) - EDGE
     }
 
     @Test
     fun updatesNeverEndAStroke() {
         val sizes = listOf(PHONE, PHONE_LANDSCAPE, TABLET, DpSize(width = 320.dp, height = 280.dp))
         sizes.forEach { size ->
-            compose.runOnIdle {
-                journey.document.reset()
-                journey.state = drawingState()
-                look = StageLook(size)
-            }
+            show(StageLook(size))
             val paper = compose.onNodeWithTag("journey_paper")
             paper.performTouchInput { down(center) }
             // Along the edge, where the drawing would not stay if it were opened again.

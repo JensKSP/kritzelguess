@@ -10,6 +10,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,6 +40,9 @@ import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.ui.theme.Ink
 import de.koehlerspeyer.games.kritzelguess.ui.theme.Paper
 import de.koehlerspeyer.games.kritzelguess.ui.theme.PaperGrid
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
 
 private val GRID_SPACING = 22.dp
 
@@ -74,6 +78,16 @@ internal fun DrawingCanvas(
                 )
             }
         }
+    // Once the last stroke is gone, the paper is like a new sheet again.
+    LaunchedEffect(document) {
+        document.version
+            .map { document.isEmpty }
+            .distinctUntilChanged()
+            .filter { isEmpty -> isEmpty && viewport.screenWidth > 1f }
+            .collect {
+                fitPaper(IntSize(width = viewport.screenWidth.toInt(), height = viewport.screenHeight.toInt()))
+            }
+    }
     val description = stringResource(R.string.canvas_description)
     Canvas(
         modifier

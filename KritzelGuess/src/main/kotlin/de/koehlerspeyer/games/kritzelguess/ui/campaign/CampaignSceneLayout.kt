@@ -88,21 +88,6 @@ internal class SceneLayout(val arrangement: SceneArrangement, val size: Size) {
         }
 
     fun anchor(placeId: String) = arrangement.spots[placeId]?.anchor ?: InkAnchor.Ground
-
-    /** The [room] of a place, widened to at least [minimum] pixels for fingers and kept inside the picture. */
-    fun touchArea(room: Rect, minimum: Float): Rect {
-        val width = maxOf(a = room.width, b = minimum)
-        val height = maxOf(a = room.height, b = minimum)
-        return Rect(
-            offset =
-                Offset(
-                    // A picture smaller than the minimum keeps the area at its edge.
-                    x = (room.center.x - width / 2).coerceAtMost(size.width - width).coerceAtLeast(0f),
-                    y = (room.center.y - height / 2).coerceAtMost(size.height - height).coerceAtLeast(0f),
-                ),
-            size = Size(width = width, height = height),
-        )
-    }
 }
 
 /** The scene of [stopId], or null for a stop that is only a picture on the map so far. */

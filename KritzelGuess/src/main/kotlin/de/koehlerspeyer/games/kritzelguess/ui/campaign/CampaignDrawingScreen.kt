@@ -37,12 +37,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import de.koehlerspeyer.games.kritzelguess.drawing.DrawingBounds
@@ -90,12 +92,15 @@ private class CoveredPaper {
     var end = 0
     var bottom = 0
 
-    fun free(paper: IntSize) =
-        DrawingBounds(
+    fun free(paper: IntSize, direction: LayoutDirection): DrawingBounds {
+        val isEndLeft = direction == LayoutDirection.Rtl
+        return DrawingBounds(
+            left = if (isEndLeft) end.toFloat() else 0f,
             top = top.toFloat(),
-            right = (paper.width - end).toFloat(),
+            right = (if (isEndLeft) paper.width else paper.width - end).toFloat(),
             bottom = (paper.height - bottom).toFloat(),
         )
+    }
 }
 
 /** What the panels around the paper need. */
@@ -173,6 +178,7 @@ private fun SuccessHaptics(isSuccess: Boolean) {
 
 @Composable
 private fun JourneyPaper(model: PaperModel, covered: CoveredPaper, modifier: Modifier) {
+    val direction = LocalLayoutDirection.current
     Box(modifier.testTag("journey_paper")) {
         key(model.attempt.round.sessionId, model.attempt.round.roundId, model.attempt.place.id) {
             DrawingCanvas(
@@ -190,7 +196,7 @@ private fun JourneyPaper(model: PaperModel, covered: CoveredPaper, modifier: Mod
                         strokes = model.document.snapshot().strokes,
                         width = size.width.toFloat(),
                         height = size.height.toFloat(),
-                        free = covered.free(size),
+                        free = covered.free(size, direction),
                     )
                 },
             )

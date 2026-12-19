@@ -12,8 +12,11 @@ internal sealed interface CampaignLoad {
     /** The journey that was read, or null if that failed. */
     val progress: CampaignProgress?
 
-    /** The saved journey, or an empty one if there is none that this version can read. */
-    data class Loaded(override val progress: CampaignProgress) : CampaignLoad
+    /**
+     * The saved journey, or an empty one if there is none that this version can read. [hasOldFiles] tells whether such
+     * files were set aside.
+     */
+    data class Loaded(override val progress: CampaignProgress, val hasOldFiles: Boolean = false) : CampaignLoad
 
     /** The journey could not be read now. It may still be intact, so nothing may be written over it. */
     data object Failed : CampaignLoad {
@@ -49,11 +52,16 @@ internal class CampaignJournal(private val store: CampaignStore) {
     var progress = CampaignProgress()
         private set
 
+    /** The disk also holds files of a journey that this version cannot read. */
+    var hasOldFiles = false
+        private set
+
     suspend fun load(): Boolean = order.withLock {
-        val saved = store.load().progress
+        val saved = store.load() as? CampaignLoad.Loaded
         if (saved != null) {
             isRead = true
-            follow(saved)
+            hasOldFiles = saved.hasOldFiles
+            follow(saved.progress)
         }
         saved != null
     }
@@ -76,6 +84,7 @@ internal class CampaignJournal(private val store: CampaignStore) {
         store.clear().also { isCleared ->
             if (isCleared) {
                 unsaved.clear()
+                hasOldFiles = false
                 progress = CampaignProgress()
             }
         }

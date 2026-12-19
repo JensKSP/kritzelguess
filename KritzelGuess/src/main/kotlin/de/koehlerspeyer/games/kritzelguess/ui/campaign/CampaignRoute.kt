@@ -93,7 +93,7 @@ private fun CurrentScreen(
     onBack: () -> Unit,
 ) {
     when (val screen = state.screen) {
-        is CampaignScreen.Map -> CampaignMapScreen(state.progress, actions, onBack)
+        is CampaignScreen.Map -> CampaignMapScreen(state, actions, onBack)
         is CampaignScreen.Passport -> CampaignPassportScreen(state.progress, onBack)
         is CampaignScreen.Scene ->
             Route.stop(screen.stopId)?.let { stop ->

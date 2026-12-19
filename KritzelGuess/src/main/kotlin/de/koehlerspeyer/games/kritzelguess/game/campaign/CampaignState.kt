@@ -76,6 +76,8 @@ internal data class CampaignUiState(
     val isLoaded: Boolean = false,
     /** Reading it failed and is tried again. The journey may still be intact, so nothing replaces it. */
     val isUnreadable: Boolean = false,
+    /** Files of an earlier journey that this version cannot read are still there. The player can delete them. */
+    val hasOldFiles: Boolean = false,
     val progress: CampaignProgress = CampaignProgress(),
     val screen: CampaignScreen = CampaignScreen.Map,
     val attempt: CampaignAttempt? = null,
@@ -89,6 +91,9 @@ internal data class CampaignUiState(
 
 /** Without the robot no new drawing starts, but one that was begun stays within reach. */
 internal fun CampaignUiState.canDraw(placeId: String) = engine == CampaignEngine.Ready || placeId in progress.unfinished
+
+internal val CampaignUiState.isClearable
+    get() = progress.isStarted || hasOldFiles
 
 /** A finished drawing can always be looked at. */
 internal fun CampaignUiState.canOpen(placeId: String) = placeId in progress.placed || canDraw(placeId)

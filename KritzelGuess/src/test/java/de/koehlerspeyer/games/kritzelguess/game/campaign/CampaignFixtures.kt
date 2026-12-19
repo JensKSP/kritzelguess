@@ -87,6 +87,7 @@ internal class FakeStore(var saved: CampaignProgress? = null) : CampaignStore {
     var isWritable = true
     var isSlow = false
     var isClearable = true
+    var hasOldFiles = false
     private val waiting = ArrayDeque<CompletableDeferred<Unit>>()
 
     fun release() = waiting.removeFirst().complete(Unit)
@@ -96,7 +97,7 @@ internal class FakeStore(var saved: CampaignProgress? = null) : CampaignStore {
     }
 
     override suspend fun load(): CampaignLoad =
-        if (isReadable) CampaignLoad.Loaded(saved ?: CampaignProgress()) else CampaignLoad.Failed
+        if (isReadable) CampaignLoad.Loaded(saved ?: CampaignProgress(), hasOldFiles) else CampaignLoad.Failed
 
     override suspend fun update(change: (CampaignProgress) -> CampaignProgress): CampaignProgress? {
         turn()

@@ -40,10 +40,12 @@ internal class CampaignRepository(
     }
 
     private fun read(): CampaignLoad {
-        if (!file.baseFile.exists()) return CampaignLoad.Loaded(CampaignProgress())
-        val saved = CampaignCodec.decode(file.readBytes())
+        val isThere = file.baseFile.exists()
+        val saved = if (isThere) CampaignCodec.decode(file.readBytes()) else CampaignProgress()
         val isSafeToReplace = saved != null || setAside()
-        return if (isSafeToReplace) CampaignLoad.Loaded(saved ?: CampaignProgress()) else CampaignLoad.Failed
+        if (!isSafeToReplace) return CampaignLoad.Failed
+        val hasOldFiles = directory.list().orEmpty().any { it.startsWith(FILE_NAME) && it.endsWith(ASIDE) }
+        return CampaignLoad.Loaded(saved ?: CampaignProgress(), hasOldFiles)
     }
 
     // A file this version cannot read may hold a child's pictures, so it is kept beside the new one.

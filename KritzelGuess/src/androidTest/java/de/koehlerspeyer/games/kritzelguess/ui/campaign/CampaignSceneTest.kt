@@ -22,15 +22,18 @@ import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertWidthIsAtLeast
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toSize
 import androidx.test.platform.app.InstrumentationRegistry
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.data.DoodleNames
@@ -93,6 +96,24 @@ class CampaignSceneTest {
     }
 
     @Test
+    fun smallPictureKeepsPlacesApart() {
+        val size = DpSize(width = 240.dp, height = 200.dp)
+        showScene(isInteractive = true, size = size)
+        compose.runOnIdle { progress = progress(places.size) }
+        val pixels = compose.onNodeWithTag(SCENE).fetchSemanticsNode().size.toSize()
+        val layout = SceneLayout(FarmScene.arrangementFor(pixels), pixels)
+        places.forEach { place ->
+            val room = checkNotNull(layout.room(place.id)).deflate(2f)
+            val edges = listOf(room.center, room.topCenter, room.bottomCenter, room.centerLeft, room.centerRight)
+            edges.forEach { point ->
+                compose.runOnIdle { opened.clear() }
+                compose.onNodeWithTag(SCENE).performTouchInput { click(point) }
+                compose.runOnIdle { assertEquals("$point", listOf(place.id), opened) }
+            }
+        }
+    }
+
+    @Test
     fun sceneWithoutActionsIsAPicture() {
         showScene(isInteractive = false)
         val empty = context.getString(R.string.campaign_scene_farm_empty)
@@ -146,12 +167,12 @@ class CampaignSceneTest {
         }
     }
 
-    private fun showScene(isInteractive: Boolean) {
+    private fun showScene(isInteractive: Boolean, size: DpSize = PHONE) {
         compose.setContent {
             // The window of a small test device may not have room for a phone's full density.
             CompositionLocalProvider(LocalDensity provides Density(density = 1.5f)) {
                 KritzelGuessTheme {
-                    Box(Modifier.requiredSize(PHONE)) {
+                    Box(Modifier.requiredSize(size)) {
                         CampaignSceneView(
                             picture =
                                 CampaignPicture(
@@ -160,7 +181,7 @@ class CampaignSceneTest {
                                     preview = preview,
                                     highlightedPlaceId = places.first().id,
                                 ),
-                            modifier = Modifier.requiredSize(PHONE).testTag(SCENE),
+                            modifier = Modifier.requiredSize(size).testTag(SCENE),
                             onPlace = if (isInteractive) { id -> opened += id } else null,
                         )
                     }

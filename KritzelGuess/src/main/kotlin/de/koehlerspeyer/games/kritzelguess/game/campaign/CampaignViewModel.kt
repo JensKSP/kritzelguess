@@ -48,6 +48,8 @@ internal class CampaignViewModel(
     val document: DrawingDocument
         get() = paper.document
 
+    // What this window found on the paper or kept of it last. Only a change replaces the drawing in the journey.
+    private var keptDrawing: UnfinishedDrawing? = null
     private var isOpen = false
     private var loading: Job? = null
 
@@ -83,7 +85,14 @@ internal class CampaignViewModel(
                 mutableState.update { it.copy(isUnreadable = true) }
                 delay(LOAD_RETRY_MS)
             }
-            mutableState.update { it.copy(isLoaded = true, isUnreadable = false, progress = journal.progress) }
+            mutableState.update { current ->
+                current.copy(
+                    isLoaded = true,
+                    isUnreadable = false,
+                    hasOldFiles = journal.hasOldFiles,
+                    progress = journal.progress,
+                )
+            }
             restore(restored)
         }
     }
@@ -154,6 +163,8 @@ internal class CampaignViewModel(
         val place = drawnPlace ?: return
         paper.finish()
         val drawing = paper.unfinished()
+        if (drawing == keptDrawing) return
+        keptDrawing = drawing
         journal.update { it.withUnfinished(place, drawing) }
         mutableState.update { it.copy(progress = journal.progress) }
     }
@@ -196,6 +207,7 @@ internal class CampaignViewModel(
         journal.update { it.copy(lastStopId = CampaignRoute.stopOf(place).id, lastPlaceId = place.id) }
         show(CampaignScreen.Drawing(place.id))
         paper.open(place, journal.progress.unfinished[place.id])
+        keptDrawing = paper.unfinished()
     }
 
     override fun begin(x: Float, y: Float) = paper.begin(x, y)
@@ -228,7 +240,7 @@ internal class CampaignViewModel(
         val place = drawnPlace ?: return
         keepUnfinished()
         // Blank paper cannot fill a place.
-        val drawing = journal.progress.unfinished[place.id] ?: return
+        val drawing = paper.unfinished() ?: return
         val outcome = if (drawing.guessedStrokes == null) PlacementOutcome.Chosen else PlacementOutcome.Guessed
         paper.setHelpShown(false)
         paper.closeSuccess()
@@ -246,8 +258,13 @@ internal class CampaignViewModel(
         val preview = state.value.preview ?: return
         mutableState.update { it.copy(save = CampaignSave.Saving) }
         write {
-            val before = journal.progress
-            val isStored = journal.commit { it.withPlaced(preview.place, preview.drawing) }
+            var before = journal.progress
+            val isStored = journal.commit { saved ->
+                before = saved.withReachedStops()
+                // Another window may have deleted the journey, which closes the later places again.
+                val isOpen = before.openPlace(preview.place.id) != null
+                if (isOpen) saved.withPlaced(preview.place, preview.drawing) else saved
+            }
             finishPlacing(preview, before, isStored)
         }
     }
@@ -261,7 +278,7 @@ internal class CampaignViewModel(
             mutableState.update { it.copy(progress = journal.progress) }
         } else if (isStored) {
             paper.close()
-            show(CampaignScreen.Scene(CampaignRoute.stopOf(preview.place).id))
+            showScene(CampaignRoute.stopOf(preview.place).id)
             mutableState.update { it.copy(celebration = celebration(preview.place, before, journal.progress)) }
         }
     }
@@ -321,7 +338,9 @@ internal class CampaignViewModel(
         write {
             val isErased = journal.clear()
             val save = if (isErased) CampaignSave.Idle else CampaignSave.Failed
-            mutableState.update { it.copy(progress = journal.progress, save = save) }
+            mutableState.update {
+                it.copy(progress = journal.progress, hasOldFiles = journal.hasOldFiles, save = save)
+            }
         }
     }
 }

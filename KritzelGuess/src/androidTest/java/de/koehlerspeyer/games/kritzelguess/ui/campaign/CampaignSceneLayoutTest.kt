@@ -55,23 +55,6 @@ class CampaignSceneLayoutTest {
     }
 
     @Test
-    fun touchAreasAreLargeEnough() {
-        (LAYOUTS + SceneLayout(FarmScene.arrangementFor(TINY), TINY)).forEach { layout ->
-            places.forEach { id ->
-                val room = checkNotNull(layout.room(id))
-                val area = layout.touchArea(room, minimum = 48f)
-                assertTrue("$id at ${layout.size}: $area", area.width >= 48f && area.height >= 48f)
-                assertTrue("$id at ${layout.size}", area.contains(room.center))
-                assertTrue("$id at ${layout.size}: $area", area.left >= 0 && area.top >= 0)
-                assertTrue(
-                    "$id at ${layout.size}: $area",
-                    area.right <= layout.size.width && area.bottom <= layout.size.height,
-                )
-            }
-        }
-    }
-
-    @Test
     fun pictureRatioPicksArrangement() {
         val tall = FarmScene.arrangementFor(Size(width = 360f, height = 560f))
         val wide = FarmScene.arrangementFor(Size(width = 800f, height = 360f))
@@ -93,7 +76,6 @@ class CampaignSceneLayoutTest {
     }
 
     private companion object {
-        val TINY = Size(width = 240f, height = 200f)
         val LAYOUTS =
             listOf(
                     360f to 560f,

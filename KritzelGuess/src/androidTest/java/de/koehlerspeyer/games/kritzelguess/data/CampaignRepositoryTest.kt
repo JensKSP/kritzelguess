@@ -49,11 +49,11 @@ class CampaignRepositoryTest {
         val damaged = listOf("first", "second").map { it.encodeToByteArray() }
         for (bytes in damaged) {
             disk.file.writeBytes(bytes)
-            assertEquals(CampaignLoad.Loaded(CampaignProgress()), repository.load())
+            assertEquals(CampaignLoad.Loaded(CampaignProgress(), hasOldFiles = true), repository.load())
             assertFalse(disk.file.exists())
         }
         assertEquals(journey, repository.update { journey })
-        assertEquals(CampaignLoad.Loaded(journey), repository.load())
+        assertEquals(CampaignLoad.Loaded(journey, hasOldFiles = true), repository.load())
         damaged.forEachIndexed { index, bytes ->
             assertArrayEquals(bytes, File(context.filesDir, "${disk.file.name}.${index + 1}.unreadable").readBytes())
         }
@@ -91,6 +91,6 @@ class CampaignRepositoryTest {
         // A folder with something in it cannot be deleted like a file.
         assertTrue(File(context.filesDir, "${disk.file.name}.1.unreadable/blocker").mkdirs())
         assertFalse(repository.clear())
-        assertEquals(CampaignLoad.Loaded(journey), repository.load())
+        assertEquals(CampaignLoad.Loaded(journey, hasOldFiles = true), repository.load())
     }
 }

@@ -13,10 +13,12 @@ import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.FontScale
 import androidx.compose.ui.test.ForcedSize
+import androidx.compose.ui.test.LayoutDirection
 import androidx.compose.ui.test.Locales
 import androidx.compose.ui.test.then
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import de.koehlerspeyer.games.kritzelguess.ui.FakePromptSpeaker
@@ -35,6 +37,7 @@ internal data class StageLook(
     val locale: String = "en",
     val fontScale: Float = 1f,
     val isDark: Boolean = false,
+    val direction: LayoutDirection = LayoutDirection.Ltr,
 )
 
 /** A text of the app in the language of this look, whatever the device speaks. */
@@ -58,7 +61,8 @@ internal fun JourneyStage(
         DeviceConfigurationOverride.ForcedSize(look.size) then
             DeviceConfigurationOverride.FontScale(look.fontScale) then
             DeviceConfigurationOverride.DarkMode(look.isDark) then
-            DeviceConfigurationOverride.Locales(LocaleList(look.locale)),
+            DeviceConfigurationOverride.Locales(LocaleList(look.locale)) then
+            DeviceConfigurationOverride.LayoutDirection(look.direction),
     ) {
         CompositionLocalProvider(LocalPromptVoice provides PromptVoice(speaker)) {
             KritzelGuessTheme {

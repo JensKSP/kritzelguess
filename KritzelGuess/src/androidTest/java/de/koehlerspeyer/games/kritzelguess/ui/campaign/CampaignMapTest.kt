@@ -92,14 +92,25 @@ class CampaignMapTest {
     fun clearingAsksFirst() {
         compose.runOnIdle { journey.state = mapState(farmProgress(finished = 1)) }
         compose.onNodeWithTag("journey_clear_all").performClick()
-        compose.onNodeWithText(text(R.string.campaign_clear_deleted)).assertIsDisplayed()
-        compose.onNodeWithText(text(R.string.campaign_clear_kept)).assertIsDisplayed()
+        // The dialog is a window of its own, so it speaks the device's language.
+        listOf(R.string.campaign_clear_deleted, R.string.campaign_clear_kept).forEach {
+            compose.onNodeWithText(compose.activity.getString(it)).assertIsDisplayed()
+        }
         compose.onNodeWithTag("journey_clear_cancel").performClick()
         compose.onNodeWithTag("journey_clear_confirm").assertDoesNotExist()
         assertEquals(emptyList<String>(), journey.calls)
         compose.onNodeWithTag("journey_clear_all").performClick()
         compose.onNodeWithTag("journey_clear_confirm").performClick()
         compose.onNodeWithTag("journey_clear_confirm").assertDoesNotExist()
+        assertEquals(listOf("clearJourney"), journey.calls)
+    }
+
+    @Test
+    fun oldFilesCanBeDeleted() {
+        compose.runOnIdle { journey.state = mapState().copy(hasOldFiles = true) }
+        compose.onNodeWithTag("journey_first_stop").assertIsDisplayed()
+        compose.onNodeWithTag("journey_clear_all").performClick()
+        compose.onNodeWithTag("journey_clear_confirm").performClick()
         assertEquals(listOf("clearJourney"), journey.calls)
     }
 

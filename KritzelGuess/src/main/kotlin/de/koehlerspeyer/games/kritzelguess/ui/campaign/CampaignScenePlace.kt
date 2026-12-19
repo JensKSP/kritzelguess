@@ -47,7 +47,7 @@ import de.koehlerspeyer.games.kritzelguess.ui.theme.Paper
 
 /**
  * A drawing or a gap in the scene. [name] is what it shows in the player's language. With [onClick], its whole room is
- * a button of at least 48 dp. Nobody has to hit the lines.
+ * a button, so nobody has to hit the lines. Around a small room, Compose also takes touches that hit no other button.
  */
 @Composable
 internal fun ScenePlace(
@@ -59,7 +59,7 @@ internal fun ScenePlace(
 ) {
     val room = layout.room(content.place.id) ?: return
     val density = LocalDensity.current
-    val area = with(density) { layout.touchArea(room = room, minimum = TouchTarget.toPx()).roundToIntRect() }
+    val area = room.roundToIntRect()
     val missing = if (content.strokes == null) rememberPromptOutline(content.place.promptId) else null
     val button =
         if (onClick == null) {
@@ -163,7 +163,6 @@ private class ScenePath(private val path: Path, private val ink: PlacedInk) : St
     override fun line(x: Float, y: Float) = path.lineTo(x = ink.mapX(x), y = ink.mapY(y))
 }
 
-private val TouchTarget = 48.dp
 private val ThinnestLine = 2.2.dp
 
 // In units of the scene, where a small phone shows one unit as one dp.

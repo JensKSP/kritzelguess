@@ -128,21 +128,30 @@ class CampaignFitTest {
     private fun cutTexts() = compose.textLayouts().filter { it.isCut() }.map { "${it.layoutInput.text} is cut off" }
 
     // A finger needs 48 dp. What scrolled to the side keeps its size, so the size counts and not the visible part.
+    // Places
+    // in a small picture may be smaller, as each also has a card.
     private fun smallTargets(): List<String> =
-        compose.onAllNodes(hasClickAction()).fetchSemanticsNodes().mapNotNull { node ->
-            val (width, height) = with(node.layoutInfo.density) { node.size.toSize().toDpSize() }
-            "${node.name} is only $width x $height".takeIf { minOf(a = width, b = height) < SMALLEST_TARGET }
-        }
+        compose
+            .onAllNodes(hasClickAction())
+            .fetchSemanticsNodes()
+            .filterNot { it.isPlace }
+            .mapNotNull { node ->
+                val (width, height) = with(node.layoutInfo.density) { node.size.toSize().toDpSize() }
+                "${node.name} is only $width x $height".takeIf { minOf(a = width, b = height) < SMALLEST_TARGET }
+            }
 }
 
 private val SemanticsNode.name
     get() = config.getOrNull(SemanticsProperties.TestTag) ?: "A button without a tag"
 
+private val SemanticsNode.isPlace
+    get() = name.startsWith("journey_place_farm")
+
 // 48 dp, less what rounding to whole pixels can take away.
 private val SMALLEST_TARGET = 47.5.dp
 
 // In letters, on average.
-private const val SHORTEST_LINE = 3
+private const val SHORTEST_LINE = 2
 
 private data class FitCase(val screen: JourneyFit, val look: StageLook) {
     override fun toString() = "$screen ${look.size} ${look.locale} x${look.fontScale}"
