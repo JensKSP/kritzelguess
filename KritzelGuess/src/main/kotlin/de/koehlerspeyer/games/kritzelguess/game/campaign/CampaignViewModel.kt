@@ -162,15 +162,22 @@ internal class CampaignViewModel(
     private fun keepUnfinished() {
         val place = drawnPlace ?: return
         paper.finish()
+        val before = keptDrawing
         val drawing = paper.unfinished()
-        if (drawing == keptDrawing) return
+        if (drawing == before) return
         keptDrawing = drawing
-        journal.update { it.withUnfinished(place, drawing) }
+        journal.update { saved ->
+            // Another window may have deleted the journey, which closes the later places again, or drawn something new.
+            // What the robot guessed here belongs to the lines on this paper only.
+            val isOpen = saved.withReachedStops().openPlace(place.id) != null
+            val hasNewInk = drawing?.strokes != before?.strokes
+            val isSameInk = saved.unfinished[place.id]?.strokes == before?.strokes
+            if (isOpen && (hasNewInk || isSameInk)) saved.withUnfinished(place, drawing) else saved
+        }
         mutableState.update { it.copy(progress = journal.progress) }
     }
 
-    // A failed write of an unfinished drawing interrupts nobody. The next one includes it. The pictures of another
-    // window
+    // A failed write of an unfinished drawing interrupts nobody. The next one includes it. Pictures from another window
     // come along.
     private fun save() = write {
         if (journal.save()) mutableState.update { it.copy(progress = journal.progress) }

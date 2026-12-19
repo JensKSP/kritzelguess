@@ -39,6 +39,45 @@ class CampaignWindowsTest {
     }
 
     @Test
+    fun guessBelongsToItsLines() =
+        journeyTest(FakeStore(CampaignProgress().withUnfinished(RABBIT, otherDraft))) {
+            recognizer.guesses = listOf("rabbit")
+            openFarm()
+            journey.draw(RABBIT.id)
+            pass(3_000)
+            journey.setResumed(false)
+            assertEquals(mapOf(RABBIT.id to otherDraft.copy(guessedStrokes = 2)), checkNotNull(store.saved).unfinished)
+            journey.setResumed(true)
+            journey.back()
+            // This time the other window draws on before this one hears the guess.
+            val start = CampaignProgress().withUnfinished(RABBIT, otherDraft)
+            store.saved = start
+            journey.setResumed(false)
+            journey.setResumed(true)
+            journey.draw(RABBIT.id)
+            val better = otherDraft.copy(strokes = listOf(line(500f)))
+            store.saved = CampaignProgress().withUnfinished(RABBIT, better)
+            pass(3_000)
+            journey.back()
+            assertEquals(mapOf(RABBIT.id to better), checkNotNull(store.saved).unfinished)
+        }
+
+    @Test
+    fun closedPlaceTakesNoDraft() =
+        journeyTest(FakeStore(filled(RABBIT, PIG, CAT))) {
+            openFarm()
+            journey.draw(COW.id)
+            drawLine()
+            store.saved = null
+            journey.useMyDrawing()
+            assertTrue(store.saved?.unfinished.orEmpty().isEmpty())
+            journey.placeDrawing()
+            assertTrue(store.saved?.unfinished.orEmpty().isEmpty())
+            assertTrue(state.progress.unfinished.isEmpty())
+            assertEquals(FARM_SCENE, state.screen)
+        }
+
+    @Test
     fun deletedJourneyStaysDeleted() =
         journeyTest(FakeStore(filled(RABBIT, PIG, CAT))) {
             openFarm()

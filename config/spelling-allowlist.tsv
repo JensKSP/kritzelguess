@@ -66,7 +66,11 @@ en	MORFOLOGIK_RULE_EN_US	Xiaohui	*
 en	MORFOLOGIK_RULE_EN_US	Yu	*
 en	MORFOLOGIK_RULE_EN_US	Yuille	*
 en	MORFOLOGIK_RULE_EN_US	dripper	*
+en	YOUR	your	campaign_scene_place_drawn
+es	AUN	Aún	campaign_stamp_none
 es	DE_TILDE	de	about
+es	DE_TILDE	de	campaign_stamp_count
+es	DE_TILDE	de	campaign_stamp_step
 es	DE_TILDE	de	expected_doodle_description
 es	DE_TILDE	de	help_step_position
 es	DE_TILDE	de	mp_lobby_of

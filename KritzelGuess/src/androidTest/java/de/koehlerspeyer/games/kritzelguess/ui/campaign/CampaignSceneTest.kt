@@ -13,7 +13,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -22,6 +24,7 @@ import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertWidthIsAtLeast
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -32,6 +35,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import androidx.test.platform.app.InstrumentationRegistry
@@ -50,6 +54,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -61,6 +66,7 @@ class CampaignSceneTest {
     private val places = CampaignRoute.farm.places
     private var progress by mutableStateOf(CampaignProgress())
     private var preview by mutableStateOf<CampaignPreview?>(null)
+    private var direction by mutableStateOf(LayoutDirection.Ltr)
     private val opened = mutableListOf<String>()
 
     @Test
@@ -102,15 +108,35 @@ class CampaignSceneTest {
         compose.runOnIdle { progress = progress(places.size) }
         val pixels = compose.onNodeWithTag(SCENE).fetchSemanticsNode().size.toSize()
         val layout = SceneLayout(FarmScene.arrangementFor(pixels), pixels)
-        places.forEach { place ->
-            val room = checkNotNull(layout.room(place.id)).deflate(2f)
-            val edges = listOf(room.center, room.topCenter, room.bottomCenter, room.centerLeft, room.centerRight)
-            edges.forEach { point ->
-                compose.runOnIdle { opened.clear() }
-                compose.onNodeWithTag(SCENE).performTouchInput { click(point) }
-                compose.runOnIdle { assertEquals("$point", listOf(place.id), opened) }
+        LayoutDirection.entries.forEach { next ->
+            compose.runOnIdle { direction = next }
+            places.forEach { place ->
+                val room = checkNotNull(layout.room(place.id)).deflate(2f)
+                val edges = listOf(room.center, room.topCenter, room.bottomCenter, room.centerLeft, room.centerRight)
+                edges.forEach { point ->
+                    compose.runOnIdle { opened.clear() }
+                    compose.onNodeWithTag(SCENE).performTouchInput { click(point) }
+                    compose.runOnIdle { assertEquals("$next $point", listOf(place.id), opened) }
+                }
             }
         }
+    }
+
+    @Test
+    fun pictureIgnoresTheDirection() {
+        showScene(isInteractive = false)
+        compose.runOnIdle {
+            progress = progress(STAGE)
+            preview = CampaignPreview(places[STAGE], drawing(places[STAGE].promptId))
+        }
+        val pictures =
+            LayoutDirection.entries.map { next ->
+                compose.runOnIdle { direction = next }
+                val picture = compose.onNodeWithTag(SCENE).captureToImage()
+                picture.toPixelMap().buffer.toList()
+            }
+        assertEquals(1, pictures.distinct().size)
+        assertTrue(pictures.first().distinct().size > 2)
     }
 
     @Test
@@ -170,7 +196,10 @@ class CampaignSceneTest {
     private fun showScene(isInteractive: Boolean, size: DpSize = PHONE) {
         compose.setContent {
             // The window of a small test device may not have room for a phone's full density.
-            CompositionLocalProvider(LocalDensity provides Density(density = 1.5f)) {
+            CompositionLocalProvider(
+                LocalDensity provides Density(density = 1.5f),
+                LocalLayoutDirection provides direction,
+            ) {
                 KritzelGuessTheme {
                     Box(Modifier.requiredSize(size)) {
                         CampaignSceneView(

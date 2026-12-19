@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Size
@@ -46,7 +47,8 @@ internal fun SceneWithPlaces(
         } else {
             Modifier.semantics { isTraversalGroup = true }
         }
-    BoxWithConstraints(modifier.then(semantics).clipToBounds()) {
+    // A picture has its left side on the left in every language.
+    BoxWithConstraints(modifier.then(semantics).clipToBounds(), contentAlignment = AbsoluteAlignment.TopLeft) {
         val size = Size(width = constraints.maxWidth.toFloat(), height = constraints.maxHeight.toFloat())
         val layout = remember(design, size) { SceneLayout(design.arrangementFor(size), size) }
         SceneBackground(layout, Modifier.fillMaxSize())

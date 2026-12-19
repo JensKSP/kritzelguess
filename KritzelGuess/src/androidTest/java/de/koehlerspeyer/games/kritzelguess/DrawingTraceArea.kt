@@ -187,15 +187,16 @@ internal class DrawingTraceArea(
             val header = nodes[paper.panels.header]
             val tools = nodes[paper.panels.tools]
             val density = InstrumentationRegistry.getInstrumentation().targetContext.resources.displayMetrics.density
+            val free = canvas.beside(side)
             val content =
                 Rect(
-                    left = canvas.left,
+                    left = free.left,
                     top =
                         maxOf(
                             a = header?.bottom ?: canvas.top,
                             b = nodes["wrong_guess_overlay"]?.bottom ?: canvas.top,
                         ),
-                    right = minOf(a = canvas.right, b = side?.left ?: canvas.right),
+                    right = free.right,
                     bottom = minOf(a = canvas.bottom, b = tools?.top ?: canvas.bottom),
                 )
             val margin = MIN_MARGIN_DP * density
@@ -235,6 +236,14 @@ internal class DrawingTraceArea(
         private fun rectangle(rect: Rect): JSONArray = JSONArray(listOf(rect.left, rect.top, rect.right, rect.bottom))
     }
 }
+
+/** The part of this canvas beside the [panel], which stands on the left in layouts from right to left. */
+internal fun Rect.beside(panel: Rect?): Rect =
+    when {
+        panel == null -> this
+        panel.left - left < right - panel.right -> copy(left = maxOf(a = left, b = panel.right))
+        else -> copy(right = minOf(a = right, b = panel.left))
+    }
 
 /** Compose rules must advance the prompt animation before the accessibility-only measurement starts. */
 internal fun ComposeTestRule.awaitDrawingPrompt() {
