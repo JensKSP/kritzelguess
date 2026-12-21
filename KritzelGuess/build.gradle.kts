@@ -480,7 +480,7 @@ dependencies {
     implementation("com.google.android.gms:play-services-nearby:19.5.1")
     implementation("com.google.android.play:age-signals:0.0.6")
     constraints {
-        implementation("androidx.fragment:fragment:1.9.1") {
+        implementation("androidx.fragment:fragment:1.9.2") {
             because("Play services requests Fragment 1.1.0, which is deprecated in Google Play.")
         }
     }
