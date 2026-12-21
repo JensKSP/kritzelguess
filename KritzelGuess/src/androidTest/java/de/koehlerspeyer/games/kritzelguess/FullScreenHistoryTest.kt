@@ -6,7 +6,6 @@
 package de.koehlerspeyer.games.kritzelguess
 
 import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.click
@@ -24,7 +23,12 @@ import de.koehlerspeyer.games.kritzelguess.data.DoodleNames
 import de.koehlerspeyer.games.kritzelguess.game.GamePhase
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
 import de.koehlerspeyer.games.kritzelguess.game.GuessAttempt
+import de.koehlerspeyer.games.kritzelguess.game.MonotonicClock
+import de.koehlerspeyer.games.kritzelguess.game.RoundOutcome
+import de.koehlerspeyer.games.kritzelguess.ml.ClassifierFactory
+import java.util.concurrent.atomic.AtomicLong
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -36,7 +40,7 @@ class FullScreenHistoryTest {
     private val compose = createAndroidComposeRule<MainActivity>()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(DefaultPlaySettingsRule()).around(compose)
 
-    private fun showGameWithUnlikePrompts(): GameViewModel {
+    private fun showGameWithUnlikePrompts(clock: MonotonicClock): GameViewModel {
         val activity = compose.activity
         val game = compose.runOnIdle {
             val stock = ViewModelProvider(activity)[GameViewModel::class.java]
@@ -44,8 +48,9 @@ class FullScreenHistoryTest {
             // The game starts on Easy, which needs the cat. No part of the traced apple resembles the two Difficult
             // prompts, so recognition cannot end the round.
             val config = stock.config.copy(targetAllowlist = setOf("cat", "great_wall_of_china", "typewriter"))
-            val factory = AppContainer(activity.applicationContext, config).viewModelFactory
-            ViewModelProvider(activity, factory)["history", GameViewModel::class.java]
+            GameViewModel(config, clock, ClassifierFactory(activity.assets)::create).also {
+                activity.viewModelStore.put("history", it)
+            }
         }
         activity.useTestAgeChecker(game)
         return game
@@ -53,7 +58,9 @@ class FullScreenHistoryTest {
 
     @Test
     fun fullScreenHistory() {
-        val vm = showGameWithUnlikePrompts()
+        // On slow emulators, waiting for Compose to settle can consume the whole round before history opens.
+        val now = AtomicLong(0)
+        val vm = showGameWithUnlikePrompts(MonotonicClock(now::get))
         compose.waitUntil(10_000) { !vm.state.value.isLoading }
         compose.onNodeWithTag("play").performScrollTo().performClick()
         compose.onNodeWithTag("mode_difficult").performScrollTo().performClick()
@@ -64,8 +71,8 @@ class FullScreenHistoryTest {
         compose.onNodeWithTag("fullscreen_time").assertIsDisplayed()
         compose.onNodeWithTag("fullscreen_points").assertIsDisplayed()
         compose.runOnIdle {
-            assertTrue(vm.state.value.roundTimeLeftMs in 1L..30_000L)
-            assertTrue(vm.state.value.remainingScore in 1..vm.state.value.roundMaximumScore)
+            assertEquals(30_000L, vm.state.value.roundTimeLeftMs)
+            assertEquals(vm.state.value.roundMaximumScore, vm.state.value.remainingScore)
         }
         compose
             .onNodeWithTag("fullscreen_guess")
@@ -73,24 +80,17 @@ class FullScreenHistoryTest {
             .assertTextEquals(compose.activity.getString(R.string.no_guess_yet))
         compose.awaitDrawingPrompt()
         assertTrue(LocalReferenceTrace.draw(vm, "apple") {} > 0)
+        now.set(5000)
         compose.waitUntil(10_000) { vm.state.value.guessHistory.isNotEmpty() }
-        val first = vm.state.value.guessHistory.first()
-        assertTrue(first.elapsedMilliseconds >= 5000)
-        val shown = compose.onNodeWithTag("fullscreen_guess").fetchSemanticsNode().config[SemanticsProperties.Text]
-        val names = DoodleNames(compose.activity)
-        assertTrue(vm.state.value.guessHistory.any { names.displayName(it.label) == shown.single().text })
-        compose.onNodeWithText(compose.activity.getString(R.string.history_short)).performClick()
-        compose.waitUntil(5000) { compose.onAllNodesWithTag("guess_history_0").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithTag("guess_history_0").performScrollTo().assertIsDisplayed()
-        compose
-            .onNodeWithText(compose.activity.getString(R.string.time_value, first.elapsedMilliseconds / 1000.0))
-            .assertIsDisplayed()
-        compose.onNodeWithText(compose.activity.getString(R.string.close_history)).performClick()
-        val strokes = vm.document.snapshot().strokes.size
-        compose.waitForIdle()
+        val first = verifyLiveHistory(vm, now)
+        val strokes = compose.runOnIdle {
+            assertTrue(vm.state.value.isDrawingEnabled)
+            vm.document.snapshot().strokes.size
+        }
         val area = DrawingTraceArea.read(vm)
         compose.onNodeWithTag("drawing_canvas").performTouchInput { click(area.safe.center - area.canvas.topLeft) }
         compose.runOnIdle { assertEquals(strokes + 1, vm.document.snapshot().strokes.size) }
+        now.set(8000)
         compose.waitUntil(10_000) { vm.state.value.guessHistory.size >= 2 }
         compose.onNodeWithText(compose.activity.getString(R.string.skip)).performClick()
         compose.onNodeWithTag("result_history").performClick()
@@ -98,25 +98,38 @@ class FullScreenHistoryTest {
         compose.onNodeWithTag("guess_history_1").performScrollTo().assertIsDisplayed()
         compose.runOnIdle {
             val result = vm.state.value.roundResults.single()
-            assertRecordedHistory(result.guessHistory, first)
+            assertEquals(RoundOutcome.SKIPPED, result.outcome)
+            assertEquals(listOf(5000L, 8000L), result.guessHistory.map { it.elapsedMilliseconds })
+            assertEquals(first, result.guessHistory.first())
+            assertNotEquals(first.label, result.guessHistory.last().label)
         }
         compose.onNodeWithText(compose.activity.getString(R.string.close_history)).performClick()
         compose.onNodeWithText(compose.activity.getString(R.string.next_round)).performClick()
         compose.onNodeWithTag("fullscreen_time").assertIsDisplayed()
         compose.onNodeWithTag("fullscreen_guess").assertTextEquals(compose.activity.getString(R.string.no_guess_yet))
         compose.runOnIdle {
-            assertTrue(vm.state.value.roundTimeLeftMs in 1L..30_000L)
+            assertEquals(30_000L, vm.state.value.roundTimeLeftMs)
             assertTrue(vm.state.value.guessHistory.isEmpty())
         }
     }
 
-    private fun assertRecordedHistory(history: List<GuessAttempt>, first: GuessAttempt) {
-        assertTrue(history.size >= 2)
-        assertEquals(first, history.first())
-        assertEquals(history.size, history.distinctBy { it.label }.size)
-        history.zipWithNext().forEach { (earlier, later) ->
-            assertTrue(later.elapsedMilliseconds - earlier.elapsedMilliseconds >= 3000)
-        }
+    private fun verifyLiveHistory(vm: GameViewModel, now: AtomicLong): GuessAttempt {
+        val first = vm.state.value.guessHistory.single()
+        assertEquals(5000L, first.elapsedMilliseconds)
+        compose
+            .onNodeWithTag("fullscreen_guess")
+            .assertTextEquals(DoodleNames(compose.activity).displayName(first.label))
+        compose.onNodeWithText(compose.activity.getString(R.string.history_short)).performClick()
+        compose.waitUntil(5000) { compose.onAllNodesWithTag("guess_history_0").fetchSemanticsNodes().isNotEmpty() }
+        // History leaves the countdown running while the player reads the first guess.
+        now.set(6000)
+        compose.waitUntil(5000) { vm.state.value.roundTimeLeftMs == 24_000L }
+        compose.onNodeWithTag("guess_history_0").performScrollTo().assertIsDisplayed()
+        compose
+            .onNodeWithText(compose.activity.getString(R.string.time_value, first.elapsedMilliseconds / 1000.0))
+            .assertIsDisplayed()
+        compose.onNodeWithText(compose.activity.getString(R.string.close_history)).performClick()
+        return first
     }
 
     @Test
