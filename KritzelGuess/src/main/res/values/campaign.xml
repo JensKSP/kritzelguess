@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="campaign_title">Picture journey</string>
+    <string name="campaign_stop_farm">Farm</string>
+    <string name="campaign_stop_village">Village</string>
+    <string name="campaign_stop_clothes">Traditional clothes</string>
+    <string name="campaign_stop_forest">Forest</string>
+    <string name="campaign_stop_lake">Lake</string>
+    <string name="campaign_stop_castle">Fairy-tale castle</string>
+    <!-- Robot lines. The voice reads them aloud, so they stay short. They never claim that the robot recognized a placed picture. -->
+    <string name="campaign_first_stop">Let’s go to the farm!</string>
+    <string name="campaign_farm_discover">Who lives in this meadow?</string>
+    <string name="campaign_farm_explore">Can you help with the morning chores?</string>
+    <string name="campaign_farm_master">Where will everyone sleep?</string>
+    <string name="campaign_farm_finished">Look how lively your farm is!</string>
+    <string name="campaign_hear_again">Hear it again</string>
+    <!-- The map -->
+    <string name="campaign_continue">Continue</string>
+    <string name="campaign_map">Map</string>
+    <string name="campaign_coming_later">Coming later</string>
+    <string name="campaign_locked">Locked</string>
+    <string name="campaign_unlocked_by">First: %1$s</string>
+    <string name="campaign_clear">Clear journey</string>
+    <string name="campaign_clear_title">Start the journey over?</string>
+    <string name="campaign_clear_deleted">This deletes all the pictures and stamps of your journey.</string>
+    <string name="campaign_clear_kept">Your scores, badges, drawing collection and other saved games stay.</string>
+    <string name="campaign_clear_confirm">Delete</string>
+    <!-- The passport and its stamps -->
+    <string name="campaign_passport">Passport</string>
+    <string name="campaign_stamp_count">Stamps: %1$d of %2$d</string>
+    <string name="campaign_stamp_none">No stamp yet</string>
+    <string name="campaign_stamp_step">Step %1$d of %2$d</string>
+    <string name="campaign_stamp_finished">Finished</string>
+    <!-- A stop's picture and the things to draw for it -->
+    <string name="campaign_place_missing">Still missing</string>
+    <string name="campaign_place_started">Started</string>
+    <string name="campaign_place_done">Done</string>
+    <string name="campaign_engine_loading">The robot is waking up…</string>
+    <string name="campaign_engine_unavailable">The robot can’t look at drawings right now, so you can’t draw anything new. Your pictures are still here.</string>
+    <!-- Drawing. The choices stay short enough for three buttons side by side on a phone. -->
+    <string name="campaign_help">Help</string>
+    <string name="campaign_help_stuck">I can’t tell what it is yet.</string>
+    <string name="campaign_help_question">How can I help?</string>
+    <string name="campaign_help_keep">Keep drawing</string>
+    <string name="campaign_help_example">Show an example</string>
+    <string name="campaign_help_use">Use my drawing</string>
+    <string name="campaign_guessed">I’ve got it: %1$s!</string>
+    <string name="campaign_finish_drawing">Finish my drawing</string>
+    <string name="campaign_farm_see">See it in the meadow</string>
+    <!-- Placing the drawing in the picture -->
+    <string name="campaign_preview_question">Do you like it here?</string>
+    <string name="campaign_place_it">Place it</string>
+    <string name="campaign_draw_again">Draw again</string>
+    <string name="campaign_saving">Saving…</string>
+    <string name="campaign_save_failed">That didn’t save. Is there still room on this device?</string>
+    <string name="campaign_load_failed">I can’t open your journey right now. I’ll keep trying.</string>
+    <!-- After the last drawing of a stage -->
+    <string name="campaign_stamp_earned">You’ve earned a stamp!</string>
+    <string name="campaign_stamp_grown">Your stamp looks even better now!</string>
+    <string name="campaign_stop_finished">You’ve finished the whole picture!</string>
+    <string name="campaign_new_places">Now you can draw these</string>
+    <string name="campaign_next_stop">Next stop</string>
+    <string name="campaign_travel_on">Travel on</string>
+    <string name="campaign_keep_here">Keep drawing here</string>
+    <string name="campaign_see_picture">Look at my picture</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="campaign_scene_place_missing">%1$s, saknas fortfarande</string>
+    <string name="campaign_scene_place_drawn">%1$s, din teckning</string>
+    <string name="campaign_scene_farm_empty">Bondgården utan teckningar</string>
+    <string name="campaign_scene_farm_drawn">Bondgården med dina teckningar: %1$s</string>
+</resources>

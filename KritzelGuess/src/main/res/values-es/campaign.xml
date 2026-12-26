@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="campaign_title">Viaje de dibujos</string>
+    <string name="campaign_stop_farm">Granja</string>
+    <string name="campaign_stop_village">Pueblo</string>
+    <string name="campaign_stop_clothes">Trajes típicos</string>
+    <string name="campaign_stop_forest">Bosque</string>
+    <string name="campaign_stop_lake">Lago</string>
+    <string name="campaign_stop_castle">Castillo de cuento</string>
+    <!-- Robot lines. The voice reads them aloud, so they stay short. They never claim that the robot recognized a placed picture. -->
+    <string name="campaign_first_stop">¡Vamos a la granja!</string>
+    <string name="campaign_farm_discover">¿Quién vive en este prado?</string>
+    <string name="campaign_farm_explore">¿Me ayudas con las tareas de la mañana?</string>
+    <string name="campaign_farm_master">¿Dónde van a dormir todos?</string>
+    <string name="campaign_farm_finished">¡Mira cuánta vida hay en tu granja!</string>
+    <string name="campaign_hear_again">Volver a escuchar</string>
+    <!-- The map -->
+    <string name="campaign_continue">Seguir</string>
+    <string name="campaign_map">Mapa</string>
+    <string name="campaign_coming_later">Más adelante</string>
+    <string name="campaign_locked">Cerrado</string>
+    <string name="campaign_unlocked_by">Primero: %1$s</string>
+    <string name="campaign_clear">Borrar el viaje</string>
+    <string name="campaign_clear_title">¿Empezar el viaje de nuevo?</string>
+    <string name="campaign_clear_deleted">Se borrarán todos los dibujos y sellos de tu viaje.</string>
+    <string name="campaign_clear_kept">Tus puntos, insignias, colección de dibujos y otras partidas guardadas no se borran.</string>
+    <string name="campaign_clear_confirm">Borrar</string>
+    <!-- The passport and its stamps -->
+    <string name="campaign_passport">Pasaporte</string>
+    <string name="campaign_stamp_count">Sellos: %1$d de %2$d</string>
+    <string name="campaign_stamp_none">Aún sin sello</string>
+    <string name="campaign_stamp_step">Paso %1$d de %2$d</string>
+    <string name="campaign_stamp_finished">Completo</string>
+    <!-- A stop's picture and the things to draw for it -->
+    <string name="campaign_place_missing">Falta</string>
+    <string name="campaign_place_started">Empezado</string>
+    <string name="campaign_place_done">Listo</string>
+    <string name="campaign_engine_loading">El robot se está despertando…</string>
+    <string name="campaign_engine_unavailable">Ahora el robot no puede mirar dibujos, así que no puedes empezar uno nuevo. Tus dibujos siguen aquí.</string>
+    <!-- Drawing. The choices stay short enough for three buttons side by side on a phone. -->
+    <string name="campaign_help">Ayuda</string>
+    <string name="campaign_help_stuck">Todavía no sé qué es.</string>
+    <string name="campaign_help_question">¿Cómo te ayudo?</string>
+    <string name="campaign_help_keep">Seguir dibujando</string>
+    <string name="campaign_help_example">Ver un ejemplo</string>
+    <string name="campaign_help_use">Usar mi dibujo</string>
+    <string name="campaign_guessed">¡Ya lo sé: %1$s!</string>
+    <string name="campaign_finish_drawing">Terminar mi dibujo</string>
+    <string name="campaign_farm_see">Verlo en el prado</string>
+    <!-- Placing the drawing in the picture -->
+    <string name="campaign_preview_question">¿Te gusta aquí?</string>
+    <string name="campaign_place_it">Ponerlo aquí</string>
+    <string name="campaign_draw_again">Volver a dibujar</string>
+    <string name="campaign_saving">Guardando…</string>
+    <string name="campaign_save_failed">No se ha podido guardar. ¿Queda espacio en el dispositivo?</string>
+    <string name="campaign_load_failed">Ahora no puedo abrir tu viaje. Lo seguiré intentando.</string>
+    <!-- After the last drawing of a stage -->
+    <string name="campaign_stamp_earned">¡Has ganado un sello!</string>
+    <string name="campaign_stamp_grown">¡Tu sello es aún más bonito!</string>
+    <string name="campaign_stop_finished">¡Has terminado todo el cuadro!</string>
+    <string name="campaign_new_places">Ahora puedes dibujar esto</string>
+    <string name="campaign_next_stop">Próxima parada</string>
+    <string name="campaign_travel_on">Seguir el viaje</string>
+    <string name="campaign_keep_here">Seguir dibujando aquí</string>
+    <string name="campaign_see_picture">Ver mi cuadro</string>
+</resources>

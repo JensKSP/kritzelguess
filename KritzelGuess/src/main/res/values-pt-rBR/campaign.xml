@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="campaign_title">Viagem dos desenhos</string>
+    <string name="campaign_stop_farm">Fazenda</string>
+    <string name="campaign_stop_village">Vila</string>
+    <string name="campaign_stop_clothes">Roupas típicas</string>
+    <string name="campaign_stop_forest">Floresta</string>
+    <string name="campaign_stop_lake">Lago</string>
+    <string name="campaign_stop_castle">Castelo encantado</string>
+    <!-- Robot lines. The voice reads them aloud, so they stay short. They never claim that the robot recognized a placed picture. -->
+    <string name="campaign_first_stop">Vamos para a fazenda!</string>
+    <string name="campaign_farm_discover">Quem mora neste campo?</string>
+    <string name="campaign_farm_explore">Você me ajuda com as tarefas da manhã?</string>
+    <string name="campaign_farm_master">Onde todos vão dormir?</string>
+    <string name="campaign_farm_finished">Olha só quanta vida na sua fazenda!</string>
+    <string name="campaign_hear_again">Ouvir de novo</string>
+    <!-- The map -->
+    <string name="campaign_continue">Continuar</string>
+    <string name="campaign_map">Mapa</string>
+    <string name="campaign_coming_later">Em breve</string>
+    <string name="campaign_locked">Fechado</string>
+    <string name="campaign_unlocked_by">Primeiro: %1$s</string>
+    <string name="campaign_clear">Apagar a viagem</string>
+    <string name="campaign_clear_title">Começar a viagem de novo?</string>
+    <string name="campaign_clear_deleted">Todos os desenhos e carimbos da sua viagem serão apagados.</string>
+    <string name="campaign_clear_kept">Seus pontos, medalhas, coleção de desenhos e outros jogos salvos continuam.</string>
+    <string name="campaign_clear_confirm">Apagar</string>
+    <!-- The passport and its stamps -->
+    <string name="campaign_passport">Passaporte</string>
+    <string name="campaign_stamp_count">Carimbos: %1$d de %2$d</string>
+    <string name="campaign_stamp_none">Ainda sem carimbo</string>
+    <string name="campaign_stamp_step">Etapa %1$d de %2$d</string>
+    <string name="campaign_stamp_finished">Completo</string>
+    <!-- A stop's picture and the things to draw for it -->
+    <string name="campaign_place_missing">Falta</string>
+    <string name="campaign_place_started">Começado</string>
+    <string name="campaign_place_done">Pronto</string>
+    <string name="campaign_engine_loading">O robô está acordando…</string>
+    <string name="campaign_engine_unavailable">O robô não consegue ver desenhos agora, então não dá para começar um novo. Seus desenhos continuam aqui.</string>
+    <!-- Drawing. The choices stay short enough for three buttons side by side on a phone. -->
+    <string name="campaign_help">Ajuda</string>
+    <string name="campaign_help_stuck">Ainda não sei o que é.</string>
+    <string name="campaign_help_question">Como posso ajudar?</string>
+    <string name="campaign_help_keep">Continuar desenhando</string>
+    <string name="campaign_help_example">Ver um exemplo</string>
+    <string name="campaign_help_use">Usar meu desenho</string>
+    <string name="campaign_guessed">Já sei: %1$s!</string>
+    <string name="campaign_finish_drawing">Terminar meu desenho</string>
+    <string name="campaign_farm_see">Ver no campo</string>
+    <!-- Placing the drawing in the picture -->
+    <string name="campaign_preview_question">Ficou bom aqui?</string>
+    <string name="campaign_place_it">Colocar aqui</string>
+    <string name="campaign_draw_again">Desenhar de novo</string>
+    <string name="campaign_saving">Salvando…</string>
+    <string name="campaign_save_failed">Não deu para salvar. Ainda há espaço no aparelho?</string>
+    <string name="campaign_load_failed">Não consigo abrir sua viagem agora. Vou continuar tentando.</string>
+    <!-- After the last drawing of a stage -->
+    <string name="campaign_stamp_earned">Você ganhou um carimbo!</string>
+    <string name="campaign_stamp_grown">Seu carimbo ficou mais bonito!</string>
+    <string name="campaign_stop_finished">Você terminou o quadro todo!</string>
+    <string name="campaign_new_places">Agora você pode desenhar</string>
+    <string name="campaign_next_stop">Próxima parada</string>
+    <string name="campaign_travel_on">Seguir viagem</string>
+    <string name="campaign_keep_here">Continuar desenhando aqui</string>
+    <string name="campaign_see_picture">Ver meu quadro</string>
+</resources>

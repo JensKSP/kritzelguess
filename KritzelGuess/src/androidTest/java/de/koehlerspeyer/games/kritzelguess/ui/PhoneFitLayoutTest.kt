@@ -242,6 +242,9 @@ private enum class FitScreen(val content: @Composable () -> Unit) {
     LOBBY_SETTINGS({ SettingsDialog(MultiplayerSettings(), onSettings = {}, onDone = {}) }),
     HOME_POINTS({ FitHome(GameState(isLoading = false, isDemo = false)) }),
     HOME_NEW_BADGES({ FitHome(GameState(isLoading = false, isDemo = false), stats = NEW_BADGES) }),
+    // Debug builds offer the picture journey beside playing together, in the same row.
+    HOME_JOURNEY({ FitHome(GameState(isLoading = false, isDemo = false), stats = NEW_BADGES, onJourney = {}) }),
+    HOME_JOURNEY_STREAK({ FitHome(streak(GameMode.DIFFICULT), onJourney = {}) }),
     HOME_STREAK_EASY({ FitHome(streak(GameMode.EASY)) }),
     HOME_STREAK_MEDIUM({ FitHome(streak(GameMode.MEDIUM)) }),
     HOME_STREAK_DIFFICULT({ FitHome(streak(GameMode.DIFFICULT)) }),
@@ -288,10 +291,11 @@ private fun FitHome(
     stats: PlayerStats = PlayerStats(),
     timePercent: Int = 100,
     delay: Int = DEFAULT_AUTO_ADVANCE_SECONDS,
+    onJourney: (() -> Unit)? = null,
 ) {
     HomeScreen(
         state = state,
-        actions = HomeActions(onPlay = {}, onHelp = {}, onAbout = {}, onHighScores = {}),
+        actions = HomeActions(onPlay = {}, onHelp = {}, onAbout = {}, onHighScores = {}, onJourney = onJourney),
         preferences =
             HomePreferences(
                 onFormat = {},

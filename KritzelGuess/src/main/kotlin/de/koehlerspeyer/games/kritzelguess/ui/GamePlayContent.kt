@@ -66,7 +66,9 @@ internal fun GamePlayContent(
     onHistory: () -> Unit,
     extras: GamePlayExtras = GamePlayExtras(),
 ) {
-    KeyShortcutEffect { event -> drawingShortcut(event, presentation) }
+    KeyShortcutEffect { event ->
+        drawingShortcut(event, onUndo = presentation.viewModel::undo, onClear = presentation.viewModel::clear)
+    }
     BoxWithConstraints(Modifier.fillMaxSize().background(Paper).semantics { testTagsAsResourceId = true }) {
         val isLandscape = maxWidth > maxHeight
         val isExpandedLandscape = isLandscape && maxWidth >= 840.dp

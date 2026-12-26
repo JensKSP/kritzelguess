@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="campaign_title">Petualangan gambar</string>
+    <string name="campaign_stop_farm">Peternakan</string>
+    <string name="campaign_stop_village">Desa</string>
+    <string name="campaign_stop_clothes">Pakaian adat</string>
+    <string name="campaign_stop_forest">Hutan</string>
+    <string name="campaign_stop_lake">Danau</string>
+    <string name="campaign_stop_castle">Istana dongeng</string>
+    <!-- Robot lines. The voice reads them aloud, so they stay short. They never claim that the robot recognized a placed picture. -->
+    <string name="campaign_first_stop">Ayo ke peternakan!</string>
+    <string name="campaign_farm_discover">Siapa yang tinggal di padang rumput ini?</string>
+    <string name="campaign_farm_explore">Mau bantu pekerjaan pagi ini?</string>
+    <string name="campaign_farm_master">Semuanya akan tidur di mana?</string>
+    <string name="campaign_farm_finished">Lihat, peternakanmu ramai sekali!</string>
+    <string name="campaign_hear_again">Dengarkan lagi</string>
+    <!-- The map -->
+    <string name="campaign_continue">Lanjutkan</string>
+    <string name="campaign_map">Peta</string>
+    <string name="campaign_coming_later">Segera hadir</string>
+    <string name="campaign_locked">Terkunci</string>
+    <string name="campaign_unlocked_by">Pertama: %1$s</string>
+    <string name="campaign_clear">Hapus petualangan</string>
+    <string name="campaign_clear_title">Mulai petualangan dari awal?</string>
+    <string name="campaign_clear_deleted">Semua gambar dan stempel dari petualanganmu akan dihapus.</string>
+    <string name="campaign_clear_kept">Skor, lencana, koleksi gambar, dan permainan lain yang tersimpan tetap ada.</string>
+    <string name="campaign_clear_confirm">Hapus</string>
+    <!-- The passport and its stamps -->
+    <string name="campaign_passport">Paspor</string>
+    <string name="campaign_stamp_count">Stempel: %1$d dari %2$d</string>
+    <string name="campaign_stamp_none">Belum ada stempel</string>
+    <string name="campaign_stamp_step">Langkah %1$d dari %2$d</string>
+    <string name="campaign_stamp_finished">Selesai</string>
+    <!-- A stop's picture and the things to draw for it -->
+    <string name="campaign_place_missing">Belum ada</string>
+    <string name="campaign_place_started">Sudah dimulai</string>
+    <string name="campaign_place_done">Selesai</string>
+    <string name="campaign_engine_loading">Robot sedang bangun…</string>
+    <string name="campaign_engine_unavailable">Robot belum bisa melihat gambar sekarang, jadi kamu belum bisa menggambar yang baru. Gambarmu masih ada di sini.</string>
+    <!-- Drawing. The choices stay short enough for three buttons side by side on a phone. -->
+    <string name="campaign_help">Bantuan</string>
+    <string name="campaign_help_stuck">Aku belum tahu ini gambar apa.</string>
+    <string name="campaign_help_question">Mau kubantu bagaimana?</string>
+    <string name="campaign_help_keep">Lanjut menggambar</string>
+    <string name="campaign_help_example">Lihat contoh</string>
+    <string name="campaign_help_use">Pakai gambarku</string>
+    <string name="campaign_guessed">Aku tahu: %1$s!</string>
+    <string name="campaign_finish_drawing">Selesaikan gambarku</string>
+    <string name="campaign_farm_see">Lihat di padang rumput</string>
+    <!-- Placing the drawing in the picture -->
+    <string name="campaign_preview_question">Sudah bagus di sini?</string>
+    <string name="campaign_place_it">Taruh di sini</string>
+    <string name="campaign_draw_again">Gambar lagi</string>
+    <string name="campaign_saving">Menyimpan…</string>
+    <string name="campaign_save_failed">Gagal menyimpan. Apa masih ada ruang di perangkat ini?</string>
+    <string name="campaign_load_failed">Aku belum bisa membuka petualanganmu sekarang. Aku akan terus mencoba.</string>
+    <!-- After the last drawing of a stage -->
+    <string name="campaign_stamp_earned">Kamu dapat stempel!</string>
+    <string name="campaign_stamp_grown">Stempelmu makin bagus!</string>
+    <string name="campaign_stop_finished">Seluruh gambarmu sudah jadi!</string>
+    <string name="campaign_new_places">Sekarang kamu bisa menggambar ini</string>
+    <string name="campaign_next_stop">Perhentian berikutnya</string>
+    <string name="campaign_travel_on">Lanjutkan perjalanan</string>
+    <string name="campaign_keep_here">Lanjut menggambar di sini</string>
+    <string name="campaign_see_picture">Lihat gambarku</string>
+</resources>

@@ -50,8 +50,12 @@ private const val QUIET_WAVE_ALPHA = .25f
  * back button, so a small child can hit it, and its waves move while the word is read.
  */
 @Composable
-internal fun SpeakerButton(isSpeaking: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val description = stringResource(R.string.read_aloud_button)
+internal fun SpeakerButton(
+    isSpeaking: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    description: String = stringResource(R.string.read_aloud_button),
+) {
     Surface(
         onClick = onClick,
         modifier =

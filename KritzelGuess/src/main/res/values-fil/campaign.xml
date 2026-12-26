@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="campaign_title">Lakbay-Guhit</string>
+    <string name="campaign_stop_farm">Bukid</string>
+    <string name="campaign_stop_village">Nayon</string>
+    <string name="campaign_stop_clothes">Tradisyonal na damit</string>
+    <string name="campaign_stop_forest">Gubat</string>
+    <string name="campaign_stop_lake">Lawa</string>
+    <string name="campaign_stop_castle">Kastilyong engkantado</string>
+    <!-- Robot lines. The voice reads them aloud, so they stay short. They never claim that the robot recognized a placed picture. -->
+    <string name="campaign_first_stop">Tara sa bukid!</string>
+    <string name="campaign_farm_discover">Sino ang nakatira sa damuhang ito?</string>
+    <string name="campaign_farm_explore">Puwede mo ba akong tulungan sa umaga?</string>
+    <string name="campaign_farm_master">Saan matutulog ang lahat?</string>
+    <string name="campaign_farm_finished">Tingnan mo, ang sigla ng bukid mo!</string>
+    <string name="campaign_hear_again">Pakinggan ulit</string>
+    <!-- The map -->
+    <string name="campaign_continue">Magpatuloy</string>
+    <string name="campaign_map">Mapa</string>
+    <string name="campaign_coming_later">Abangan</string>
+    <string name="campaign_locked">Naka-lock</string>
+    <string name="campaign_unlocked_by">Unahin: %1$s</string>
+    <string name="campaign_clear">Burahin ang paglalakbay</string>
+    <string name="campaign_clear_title">Magsimula ulit sa umpisa?</string>
+    <string name="campaign_clear_deleted">Mabubura ang lahat ng larawan at tatak ng paglalakbay mo.</string>
+    <string name="campaign_clear_kept">Mananatili ang mga score, badge, koleksyon ng drowing at iba pang naka-save na laro mo.</string>
+    <string name="campaign_clear_confirm">Burahin</string>
+    <!-- The passport and its stamps -->
+    <string name="campaign_passport">Pasaporte</string>
+    <string name="campaign_stamp_count">Mga tatak: %1$d sa %2$d</string>
+    <string name="campaign_stamp_none">Wala pang tatak</string>
+    <string name="campaign_stamp_step">Hakbang %1$d sa %2$d</string>
+    <string name="campaign_stamp_finished">Kumpleto na</string>
+    <!-- A stop's picture and the things to draw for it -->
+    <string name="campaign_place_missing">Kulang pa</string>
+    <string name="campaign_place_started">Nasimulan na</string>
+    <string name="campaign_place_done">Tapos na</string>
+    <string name="campaign_engine_loading">Gumigising pa ang robot…</string>
+    <string name="campaign_engine_unavailable">Hindi makatingin ng drowing ang robot ngayon, kaya hindi ka pa makakaguhit ng bago. Nandito pa rin ang mga guhit mo.</string>
+    <!-- Drawing. The choices stay short enough for three buttons side by side on a phone. -->
+    <string name="campaign_help">Tulong</string>
+    <string name="campaign_help_stuck">Hindi ko pa alam kung ano ito.</string>
+    <string name="campaign_help_question">Paano kita matutulungan?</string>
+    <string name="campaign_help_keep">Ituloy ang guhit</string>
+    <string name="campaign_help_example">Ipakita ang halimbawa</string>
+    <string name="campaign_help_use">Gamitin ang guhit ko</string>
+    <string name="campaign_guessed">Alam ko na: %1$s!</string>
+    <string name="campaign_finish_drawing">Tapusin ang guhit ko</string>
+    <string name="campaign_farm_see">Tingnan sa damuhan</string>
+    <!-- Placing the drawing in the picture -->
+    <string name="campaign_preview_question">Gusto mo ba rito?</string>
+    <string name="campaign_place_it">Ilagay rito</string>
+    <string name="campaign_draw_again">Gumuhit muli</string>
+    <string name="campaign_saving">Sine-save…</string>
+    <string name="campaign_save_failed">Hindi na-save. May espasyo pa ba sa device na ito?</string>
+    <string name="campaign_load_failed">Hindi ko mabuksan ang paglalakbay mo ngayon. Susubukan ko pa rin.</string>
+    <!-- After the last drawing of a stage -->
+    <string name="campaign_stamp_earned">May tatak ka na!</string>
+    <string name="campaign_stamp_grown">Mas gumanda ang tatak mo!</string>
+    <string name="campaign_stop_finished">Natapos mo ang buong larawan!</string>
+    <string name="campaign_new_places">Puwede mo nang iguhit ang mga ito</string>
+    <string name="campaign_next_stop">Susunod na hinto</string>
+    <string name="campaign_travel_on">Maglakbay pa</string>
+    <string name="campaign_keep_here">Gumuhit pa rito</string>
+    <string name="campaign_see_picture">Tingnan ang larawan ko</string>
+</resources>

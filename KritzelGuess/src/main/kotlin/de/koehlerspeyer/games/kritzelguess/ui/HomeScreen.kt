@@ -24,10 +24,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -190,21 +188,12 @@ private fun HomeMenuButtons(
     preferences: HomePreferences,
 ) {
     PlayButtons(!state.isLoading && state.error == null, actions)
-    // Loden green, like the jackets at a village fair: the way to play with others.
-    Button(
-        onClick = actions.onTogether,
-        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("play_together"),
-        shape = MaterialTheme.shapes.medium,
-        colors =
-            ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.tertiary,
-                contentColor = MaterialTheme.colorScheme.onTertiary,
-            ),
-        border = inkBorder(),
-    ) {
-        Icon(Icons.Rounded.Groups, contentDescription = null, modifier = Modifier.size(20.dp))
-        Text(stringResource(R.string.mp_play_together), Modifier.padding(start = 8.dp))
-    }
+    // Like the profile: a pressed Play may still wait for the model, and the journey must not open over that game.
+    TogetherRow(
+        onJourney = actions.onJourney,
+        isJourneyEnabled = !state.isLoading,
+        onTogether = actions.onTogether,
+    )
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         MusicToggle(preferences, Modifier.weight(1f))
         optionsButton(Modifier.weight(1f))

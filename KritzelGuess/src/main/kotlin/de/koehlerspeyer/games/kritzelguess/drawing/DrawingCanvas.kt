@@ -10,10 +10,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
@@ -31,37 +34,50 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.ui.theme.Ink
 import de.koehlerspeyer.games.kritzelguess.ui.theme.Paper
 import de.koehlerspeyer.games.kritzelguess.ui.theme.PaperGrid
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.flow.onEach
 
 private val GRID_SPACING = 22.dp
 
+/**
+ * Decides which [visiblePart] of the paper a screen of a given size shows. When the [freeArea] changes because a panel
+ * over the paper grows, the paper fits again as soon as the pen lifts.
+ */
+internal data class PaperFit(val freeArea: () -> Any? = { null }, val visiblePart: (IntSize) -> DrawingBounds)
+
+/** A sheet of paper to draw on. */
 @Composable
 internal fun DrawingCanvas(
     document: DrawingDocument,
     enabled: Boolean,
     callbacks: DrawingCallbacks,
     modifier: Modifier = Modifier,
+    fit: PaperFit = PaperFit { document.bounds() },
 ) {
     val revision by document.version.collectAsStateWithLifecycle()
     var viewport by remember { mutableStateOf(ViewportTransform(1f, 1f, DrawingBounds())) }
-    val description = stringResource(R.string.canvas_description)
-    Canvas(
-        modifier
-            .clipToBounds()
-            .background(Paper)
-            .testTag("drawing_canvas")
-            .semantics { contentDescription = description }
-            .onSizeChanged { size ->
+    val currentFit by rememberUpdatedState(fit)
+    // A new viewport ends the stroke that is being drawn, so only a new size or document may change it at once.
+    val fitPaper =
+        remember(document) {
+            { size: IntSize ->
                 viewport =
                     ViewportTransform(
                         screenWidth = size.width.toFloat(),
                         screenHeight = size.height.toFloat(),
-                        bounds = document.bounds(),
+                        bounds = currentFit.visiblePart(size),
                     )
                 document.setViewportBounds(
                     DrawingBounds(
@@ -72,6 +88,29 @@ internal fun DrawingCanvas(
                     ),
                 )
             }
+        }
+    LaunchedEffect(document) {
+        // Once the last stroke is gone, the paper is like a new sheet again.
+        val emptied = document.version.map { document.isEmpty }.distinctUntilChanged().filter { it }
+        val covered = snapshotFlow {
+            currentFit.freeArea()
+        }
+            .drop(1)
+            .onEach { document.version.first { !document.hasActiveStroke } }
+        merge(emptied, covered)
+            .filter { viewport.screenWidth > 1f }
+            .collect {
+                fitPaper(IntSize(width = viewport.screenWidth.toInt(), height = viewport.screenHeight.toInt()))
+            }
+    }
+    val description = stringResource(R.string.canvas_description)
+    Canvas(
+        modifier
+            .clipToBounds()
+            .background(Paper)
+            .testTag("drawing_canvas")
+            .semantics { contentDescription = description }
+            .onSizeChanged(fitPaper)
             .pointerInput(enabled, viewport) {
                 if (enabled) collectDrawingGestures(viewport, callbacks)
             },
