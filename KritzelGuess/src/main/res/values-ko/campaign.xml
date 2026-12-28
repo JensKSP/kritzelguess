@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="campaign_title">그림 여행</string>
+    <string name="campaign_stop_farm">농장</string>
+    <string name="campaign_stop_village">마을</string>
+    <string name="campaign_stop_clothes">전통 의상</string>
+    <string name="campaign_stop_forest">숲</string>
+    <string name="campaign_stop_lake">호수</string>
+    <string name="campaign_stop_castle">동화 속 성</string>
+    <!-- Robot lines. They stay short, and pictures say the same. They never claim that the robot recognized a placed picture. -->
+    <string name="campaign_draw">여기에 무엇이 빠졌을까요? 그려 주면 내가 맞혀 볼게요!</string>
+    <string name="campaign_not_guessed">지난 그림은 아직 못 맞혔어요. 계속 그려 주세요!</string>
+    <string name="campaign_finished">와, 여기가 북적북적해졌어요!</string>
+    <!-- The map -->
+    <string name="campaign_continue">이어서 하기</string>
+    <string name="campaign_map">지도</string>
+    <string name="campaign_locked">잠겨 있어요</string>
+    <!-- How far a stop has come -->
+    <string name="campaign_pictures">그림: %1$d/%2$d</string>
+    <!-- A stop's picture and the things to draw for it -->
+    <string name="campaign_place_started">그리는 중</string>
+    <string name="campaign_engine_loading">로봇이 일어나고 있어요…</string>
+    <string name="campaign_engine_unavailable">로봇이 지금은 그림을 볼 수 없어서 새 그림을 그릴 수 없어요. 지금까지 그린 그림은 그대로 있어요.</string>
+    <!-- Drawing. The choices stay short enough for three buttons side by side on a phone. -->
+    <string name="campaign_help_stuck">아직 무엇인지 모르겠어요.</string>
+    <string name="campaign_help_keep">계속 그리기</string>
+    <string name="campaign_help_example">예시 보기</string>
+    <string name="campaign_help_use">내 그림 쓰기</string>
+    <string name="campaign_draw_hint">손가락으로 그려 보세요. 내가 맞혀 볼게요!</string>
+    <string name="campaign_watching">음, 무엇이 될까요?</string>
+    <string name="campaign_guess_question">%1$s?</string>
+    <string name="campaign_known">%1$s!</string>
+    <string name="campaign_guess_wrong">아니에요? 계속 그려 보세요!</string>
+    <string name="campaign_checking">다시 한번 볼게요…</string>
+    <string name="campaign_done">완성</string>
+    <string name="campaign_place_drawing">그림 속에 놓기</string>
+    <string name="campaign_guessed">알겠어요! %1$s!</string>
+    <!-- Placing the drawing in the picture -->
+    <string name="campaign_draw_again">다시 그리기</string>
+    <string name="campaign_save_failed">저장하지 못했어요. 기기에 빈 공간이 있나요?</string>
+    <string name="campaign_load_failed">지금은 여행을 열 수 없어요. 계속 해 볼게요.</string>
+    <!-- After the last drawing of a stop -->
+    <string name="campaign_stop_finished">그림을 모두 완성했어요!</string>
+    <string name="campaign_next_stop">다음 장소</string>
+    <string name="campaign_travel_on">계속 여행하기</string>
+    <string name="campaign_see_picture">내 그림 보기</string>
+</resources>

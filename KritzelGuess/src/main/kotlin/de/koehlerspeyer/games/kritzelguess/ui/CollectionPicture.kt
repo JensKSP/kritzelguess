@@ -8,15 +8,11 @@ package de.koehlerspeyer.games.kritzelguess.ui
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,7 +26,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.data.DrawingCollectionRepository
 
@@ -88,20 +83,7 @@ internal fun CollectionPictureDialog(
             ),
     ) {
         if (images.drawing != null && images.example != null) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
-                FilterChip(
-                    selected = !isExample,
-                    onClick = { isExample = false },
-                    label = { Text(stringResource(R.string.drawings_mine)) },
-                    modifier = Modifier.testTag("preview_mine"),
-                )
-                FilterChip(
-                    selected = isExample,
-                    onClick = { isExample = true },
-                    label = { Text(stringResource(R.string.drawings_example)) },
-                    modifier = Modifier.testTag("preview_example"),
-                )
-            }
+            OwnOrExample(isExample, tag = "preview") { isExample = it }
         }
         val isShowingExample = images.drawing == null || isExample && images.example != null
         if (isShowingExample) {

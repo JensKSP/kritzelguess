@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="campaign_scene_place_missing">%1$s, fehlt noch</string>
+    <string name="campaign_scene_clue">Hier fällt etwas auf</string>
+    <string name="campaign_robot_hello">Hallo sagen</string>
+    <string name="campaign_robot_answer">Der Roboter grüßt zurück</string>
+    <string name="campaign_scene_place_drawn">%1$s, deine Zeichnung</string>
+    <string name="campaign_scene_empty">%1$s, noch ohne Zeichnungen</string>
+    <string name="campaign_scene_drawn">%1$s mit deinen Zeichnungen: %2$s</string>
+</resources>

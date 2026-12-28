@@ -25,7 +25,7 @@ Bump `BUNDLE_VERSION` in `tools/expansion/family_catalog.py` when the encoder, t
 
 ## Export and verification
 
-The frozen family dataset contains the 19 ordered text rows, complete PNG/SVG artwork with sources and licenses, translations, and expected file hashes. Incoming prompts inherit the outgoing difficulty slots. Turkey, sewing needle and microchip have an editorial Difficult rating in this bundle.
+The frozen family dataset contains the 19 ordered text rows, complete PNG/SVG artwork with sources and licenses, translations, and expected file hashes. Incoming prompts inherit the outgoing difficulty slots. Turkey, sewing needle and microchip have an editorial Difficult rating in this bundle. The turkey was redrawn later. Its current picture is in `datasets/reference-artwork/corrections.zip`, which the family exporter and its check read too.
 
 `tools/expansion/export_game.py` rebuilds the historical baseline and then applies `family_catalog.py`. The family exporter removes replaced references, updates all nine locales and credits, and checks that every retained text row is unchanged. To reapply or verify the frozen overlay without the earlier model-research caches:
 

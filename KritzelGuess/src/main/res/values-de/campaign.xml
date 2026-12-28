@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="campaign_title">Bilderreise</string>
+    <string name="campaign_stop_farm">Bauernhof</string>
+    <string name="campaign_stop_village">Dorf</string>
+    <string name="campaign_stop_clothes">Tracht</string>
+    <string name="campaign_stop_forest">Wald</string>
+    <string name="campaign_stop_lake">See</string>
+    <string name="campaign_stop_castle">Märchenschloss</string>
+    <!-- Robot lines. They stay short, and pictures say the same. They never claim that the robot recognized a placed picture. -->
+    <string name="campaign_draw">Was fehlt hier? Male es, und ich rate!</string>
+    <string name="campaign_not_guessed">Dein letztes Bild habe ich noch nicht erraten. Zeichne weiter!</string>
+    <string name="campaign_finished">Schau, wie viel hier jetzt los ist!</string>
+    <!-- The map -->
+    <string name="campaign_continue">Weiter</string>
+    <string name="campaign_map">Karte</string>
+    <string name="campaign_locked">Noch verschlossen</string>
+    <!-- How far a stop has come -->
+    <string name="campaign_pictures">Bilder: %1$d von %2$d</string>
+    <!-- A stop's picture and the things to draw for it -->
+    <string name="campaign_place_started">Angefangen</string>
+    <string name="campaign_engine_loading">Der Roboter wacht gerade auf…</string>
+    <string name="campaign_engine_unavailable">Der Roboter kann gerade keine Bilder anschauen. Deshalb kannst du nichts Neues zeichnen. Deine Bilder sind noch da.</string>
+    <!-- Drawing. The choices stay short enough for three buttons side by side on a phone. -->
+    <string name="campaign_help_stuck">Ich erkenne es noch nicht.</string>
+    <string name="campaign_help_keep">Weiter zeichnen</string>
+    <string name="campaign_help_example">Vorlage zeigen</string>
+    <string name="campaign_help_use">Mein Bild nehmen</string>
+    <string name="campaign_draw_hint">Male mit dem Finger. Ich rate!</string>
+    <string name="campaign_watching">Hm, was wird das wohl?</string>
+    <string name="campaign_guess_question">%1$s?</string>
+    <string name="campaign_known">%1$s!</string>
+    <string name="campaign_guess_wrong">Nein? Zeichne weiter!</string>
+    <string name="campaign_checking">Ich schau noch mal genau hin…</string>
+    <string name="campaign_done">Fertig</string>
+    <string name="campaign_place_drawing">Ins Bild damit!</string>
+    <string name="campaign_guessed">Ich hab’s: %1$s!</string>
+    <!-- Placing the drawing in the picture -->
+    <string name="campaign_draw_again">Noch mal zeichnen</string>
+    <string name="campaign_save_failed">Das Speichern hat nicht geklappt. Ist auf dem Gerät noch Platz?</string>
+    <string name="campaign_load_failed">Ich kann deine Reise gerade nicht öffnen. Ich versuche es weiter.</string>
+    <!-- After the last drawing of a stop -->
+    <string name="campaign_stop_finished">Das ganze Bild ist fertig!</string>
+    <string name="campaign_next_stop">Nächster Halt</string>
+    <string name="campaign_travel_on">Weiterreisen</string>
+    <string name="campaign_see_picture">Mein Bild ansehen</string>
+</resources>

@@ -5,10 +5,10 @@
  */
 package de.koehlerspeyer.games.kritzelguess.game
 
-import de.koehlerspeyer.games.kritzelguess.drawing.DrawingDocument
 import de.koehlerspeyer.games.kritzelguess.drawing.startRecording
 import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
-import de.koehlerspeyer.games.kritzelguess.ml.InferenceCoordinator
+import de.koehlerspeyer.games.kritzelguess.ml.EngineStatus
+import de.koehlerspeyer.games.kritzelguess.ml.RecognitionEngine
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -17,10 +17,12 @@ import kotlinx.coroutines.flow.asStateFlow
 internal class NetworkRoundBridge(
     private val state: MutableStateFlow<GameState>,
     private val clock: MonotonicClock,
-    private val document: DrawingDocument,
+    private val paper: DrawingSession,
+    private val engine: RecognitionEngine,
     private val reducer: GameReducer,
     private val callbacks: NetworkRoundCallbacks,
 ) {
+    private val document = paper.document
     var isPreparing = false
         private set
 
@@ -60,11 +62,13 @@ internal class NetworkRoundBridge(
         isWarmupQueued = false
         callbacks.resetPending()
         val isReload =
-            callbacks.worker() == null || state.value.selectedModel != round.difficulty || state.value.error != null
+            engine.status.value == EngineStatus.Stopped ||
+                state.value.selectedModel != round.difficulty ||
+                state.value.error != null
         if (isReload) {
             callbacks.activate(round.difficulty)
         }
-        document.reset()
+        paper.reset()
         state.value = state.value.forNetworkRound(round).copy(isLoading = true)
         callbacks.synchronize()
         requestWarmup()
@@ -152,7 +156,7 @@ internal class NetworkRoundBridge(
         val now = clock.nowMs()
         if (isStartHidden && sharedStartMs != null && state.value.phase == GamePhase.Drawing) {
             callbacks.resetPending()
-            document.reset()
+            paper.reset()
             recordingStartedAtMs = null
             recordingPauseMs = 0
             state.value = state.value.beforeStart()
@@ -199,10 +203,9 @@ internal class NetworkRoundBridge(
         val isRequested = isPreparing && !isWarmupQueued
         val isAvailable = state.value.isNetworkGame && state.value.error == null
         if (!isRequested || !isAvailable) return
-        val coordinator = callbacks.worker() ?: return
         val roundId = state.value.roundId
-        isWarmupQueued = coordinator.warmUp {
-            if (callbacks.worker() === coordinator && state.value.isNetworkGame && state.value.roundId == roundId) {
+        isWarmupQueued = engine.warmUp {
+            if (state.value.isNetworkGame && state.value.roundId == roundId) {
                 isPreparing = false
                 isWarmupQueued = false
                 state.value = state.value.copy(isLoading = false)
@@ -213,7 +216,6 @@ internal class NetworkRoundBridge(
 }
 
 internal data class NetworkRoundCallbacks(
-    val worker: () -> InferenceCoordinator?,
     val activate: (DrawingDifficulty) -> Unit,
     val resetPending: () -> Unit,
     val accept: (GameState) -> Unit,

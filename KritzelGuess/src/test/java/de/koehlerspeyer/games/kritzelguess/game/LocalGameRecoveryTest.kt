@@ -8,6 +8,8 @@ package de.koehlerspeyer.games.kritzelguess.game
 import androidx.lifecycle.ViewModelStore
 import de.koehlerspeyer.games.kritzelguess.data.LabelCatalog
 import de.koehlerspeyer.games.kritzelguess.drawing.DrawingSnapshot
+import de.koehlerspeyer.games.kritzelguess.drawing.Stroke
+import de.koehlerspeyer.games.kritzelguess.drawing.StrokePoint
 import de.koehlerspeyer.games.kritzelguess.ml.AnalysisEngine
 import de.koehlerspeyer.games.kritzelguess.ml.AnalysisRequest
 import de.koehlerspeyer.games.kritzelguess.ml.AnalysisResult
@@ -284,6 +286,23 @@ class LocalGameRecoveryTest {
     }
 
     @Test
+    fun restoresHowFarUndoGoes() {
+        val line = Stroke(points = listOf(StrokePoint(x = 1f, y = 2f, timestampMs = 3)), width = 24f)
+        val erased = DrawingSnapshot(strokes = listOf(line, line), revision = 0, editEpoch = 0, penStrokes = 1)
+        val disk = MemoryCheckpoint()
+        disk.save(
+            state = GameState(route = AppRoute.Game, target = "cat"),
+            drawing = erased,
+            models = listOf(DrawingDifficulty.EASY),
+            timings = gameTimingProfiles(GameConfig()),
+        )
+        assertEquals(erased, disk.load()?.drawing)
+        // A game that version 1.3 saved, before there was an eraser.
+        disk.change { bytes -> bytes.copyOf(bytes.size - Int.SIZE_BYTES).also { it[Int.SIZE_BYTES - 1] = 1 } }
+        assertEquals(erased.copy(penStrokes = 2), disk.load()?.drawing)
+    }
+
+    @Test
     fun restoresFinalPlayerAwards() {
         val result =
             RoundResult(
@@ -326,6 +345,10 @@ private class MemoryCheckpoint : LocalGameSessionStore {
 
     override fun clear() {
         bytes = null
+    }
+
+    fun change(update: (ByteArray) -> ByteArray) {
+        bytes = bytes?.let(update)
     }
 
     override fun save(

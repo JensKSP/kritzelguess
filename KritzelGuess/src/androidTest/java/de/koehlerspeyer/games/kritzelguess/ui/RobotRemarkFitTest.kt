@@ -217,7 +217,7 @@ private fun Result(state: GameState) {
         autoAdvanceSeconds = 3,
         actions = RoundResultActions(onNext = {}, onExit = {}, onHistory = {}),
         drawing = { DrawingSnapshot(strokes = emptyList(), revision = 0, editEpoch = 0) },
-        isCompact = true,
+        look = RoundResultLook(isCompact = true),
     )
 }
 

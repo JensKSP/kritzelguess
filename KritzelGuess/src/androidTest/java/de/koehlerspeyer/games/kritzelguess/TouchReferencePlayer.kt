@@ -13,7 +13,6 @@ import androidx.test.platform.app.InstrumentationRegistry
 import de.koehlerspeyer.games.kritzelguess.drawing.DrawingDocument
 import de.koehlerspeyer.games.kritzelguess.drawing.DrawingSnapshot
 import de.koehlerspeyer.games.kritzelguess.drawing.Stroke
-import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
 import kotlin.math.roundToLong
 import org.json.JSONArray
 import org.json.JSONObject
@@ -30,14 +29,13 @@ internal fun TraceProgress.evidence(document: DrawingDocument): JSONObject =
 
 /** Real touchscreen input, one finger stroke at a time; model inference keeps running between frames. */
 internal class TouchReferencePlayer(
-    private val game: GameViewModel,
+    private val paper: TracedPaper,
     private val area: DrawingTraceArea,
     private val isTimed: Boolean = false,
 ) {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val density = instrumentation.targetContext.resources.displayMetrics.density
-    private val roundId = game.state.value.roundId
-    private val sessionId = game.state.value.sessionId
+    private val drawing = paper.openDrawing()
     private val startedAtMs = SystemClock.uptimeMillis()
     private val strokes = JSONArray()
     private var startedStrokes = 0
@@ -89,7 +87,7 @@ internal class TouchReferencePlayer(
             .put("completedStrokes", completedStrokes)
             .put("deliveredFrames", frames)
             .put("elapsedMs", elapsedMs())
-            .put("stopPhase", game.state.value.phase.name)
+            .put("stopPhase", paper.phase())
             .put("strokes", strokes)
 
     private fun drawStroke(stroke: Stroke, index: Int, onFrame: ((TraceProgress) -> Unit)?): Boolean {
@@ -143,10 +141,7 @@ internal class TouchReferencePlayer(
         }
     }
 
-    private fun isDrawingCurrent(): Boolean =
-        game.state.value.let {
-            it.isDrawingEnabled && it.roundId == roundId && it.sessionId == sessionId
-        }
+    private fun isDrawingCurrent(): Boolean = drawing != null && paper.openDrawing() == drawing
 
     private fun elapsedMs(): Long = SystemClock.uptimeMillis() - startedAtMs
 

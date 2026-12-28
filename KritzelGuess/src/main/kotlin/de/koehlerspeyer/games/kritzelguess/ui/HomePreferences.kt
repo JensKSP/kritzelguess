@@ -8,16 +8,23 @@ package de.koehlerspeyer.games.kritzelguess.ui
 import de.koehlerspeyer.games.kritzelguess.data.PlayerProfile
 import de.koehlerspeyer.games.kritzelguess.game.GameFormat
 import de.koehlerspeyer.games.kritzelguess.game.PlayerStats
+import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignProgress
 import de.koehlerspeyer.games.kritzelguess.multiplayer.PlayerSymbol
 
 internal data class HomeActions(
-    val onPlay: () -> Unit,
+    val onQuickGame: (QuickGame) -> Unit,
     val onHelp: () -> Unit,
     val onAbout: () -> Unit,
     val onHighScores: () -> Unit,
     val onTogether: () -> Unit = {},
     val onProfile: () -> Unit = {},
+    /** Deletes everything and starts the game as new. The options ask first. */
+    val onReset: () -> Unit = {},
+    val journey: HomeJourney = HomeJourney(),
 )
+
+/** The picture journey as Home shows it. */
+internal data class HomeJourney(val onOpen: () -> Unit = {}, val progress: CampaignProgress = CampaignProgress())
 
 internal data class HomePreferences(
     val timePercent: Int,

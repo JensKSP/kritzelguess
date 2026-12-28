@@ -45,6 +45,13 @@ See LICENSE in the project root for the full license text.
     <string name="badge_collector_rule">当ててもらえたお題の種類</string>
     <string name="badge_misunderstood_artist">孤高の芸術家</string>
     <string name="badge_misunderstood_artist_rule">時間切れになった絵</string>
+    <string name="badge_journey_one_star">はじめての星</string>
+    <string name="badge_journey_one_star_rule">お絵かきの旅で初めての星をもらおう。</string>
+    <string name="badge_journey_two_stars">二つ星</string>
+    <string name="badge_journey_two_stars_rule">お絵かきの旅の1か所で星を2つもらおう。</string>
+    <string name="badge_journey_three_stars">三つ星</string>
+    <string name="badge_journey_three_stars_rule">お絵かきの旅の1か所で星を3つとももらおう。</string>
+    <string name="badge_journey_place_rule">お絵かきの旅でこの場所を完成させよう。星がぜんぶそろうと、ピンが金色になるよ。</string>
     <string name="badge_first_doodle">はじめての落書き</string>
     <string name="badge_first_doodle_rule">初めて絵を当ててもらおう。</string>
     <string name="badge_first_win">初勝利</string>

@@ -59,7 +59,8 @@ internal data class PlayedGame(
     val isLastAfterFirstRound: Boolean = false,
 )
 
-internal data class RoundKey(val mode: PlayMode, val format: GameFormat, val difficulty: DrawingDifficulty)
+/** Which rounds count together. A picture of the journey belongs to no game and so has no [format]. */
+internal data class RoundKey(val mode: PlayMode, val format: GameFormat?, val difficulty: DrawingDifficulty)
 
 internal data class RoundTally(
     val rounds: Int = 0,
@@ -112,12 +113,22 @@ internal enum class StatsEvent {
  */
 internal data class BadgeLevel(val badge: Badge, val level: Int, val previous: Int = level - 1)
 
+/** The best of all of Player 1's picture journeys, so starting over costs nothing. Stops are given by their IDs. */
+internal data class JourneyTally(
+    /** The most stars at one place. */
+    val mostStars: Int = 0,
+    val finishedStops: Set<String> = emptySet(),
+    /** Finished stops with every star. */
+    val goldenStops: Set<String> = emptySet(),
+)
+
 /** Everything this device remembers about Player 1's games. Earned badge levels never decrease. */
 internal data class PlayerStats(
     val rounds: Map<RoundKey, RoundTally> = emptyMap(),
     val games: Map<GameKey, GameTally> = emptyMap(),
     val drawings: Map<String, DrawingTally> = emptyMap(),
     val events: Map<StatsEvent, Int> = emptyMap(),
+    val journey: JourneyTally = JourneyTally(),
     val badges: Map<Badge, Int> = emptyMap(),
     /** Newly earned levels, oldest first, until the ceremony shows them. */
     val unseen: List<BadgeLevel> = emptyList(),
@@ -129,7 +140,10 @@ internal val PlayedRound.isRecognized: Boolean
 
 /** Recognized before the second scheduled check could happen. */
 internal val PlayedRound.isLightning: Boolean
-    get() = isRecognized && elapsedMs < difficulty.defaultFirstGuessDelayMs + difficulty.defaultGuessIntervalMs
+    get() = isRecognized && difficulty.isLightning(elapsedMs)
+
+internal fun DrawingDifficulty.isLightning(elapsedMs: Long) =
+    elapsedMs < defaultFirstGuessDelayMs + defaultGuessIntervalMs
 
 internal val PlayedRound.isPhotoFinish: Boolean
     get() = isRecognized && timeLimitMs - elapsedMs <= PHOTO_FINISH_MS
@@ -175,7 +189,6 @@ internal fun PlayerStats.excluding(key: String): PlayerStats =
 private fun PlayerStats.withRound(game: PlayedGame, round: PlayedRound): PlayerStats {
     val key = RoundKey(mode = game.mode, format = game.format, difficulty = round.difficulty)
     val drawing = drawings[round.targetId] ?: DrawingTally(round.difficulty)
-    val isNemesisDefeated = round.isRecognized && drawing.drawn - drawing.recognized >= NEMESIS_MISSES
     return copy(
         rounds = rounds + (key to (rounds[key] ?: RoundTally()).counted(round)),
         drawings = drawings + (round.targetId to drawing.counted(round)),
@@ -183,9 +196,13 @@ private fun PlayerStats.withRound(game: PlayedGame, round: PlayedRound): PlayerS
             events
                 .counted(StatsEvent.LIGHTNING, round.isLightning)
                 .counted(StatsEvent.PHOTO_FINISH, round.isPhotoFinish)
-                .counted(StatsEvent.NEMESIS_DEFEATED, isNemesisDefeated),
+                .counted(StatsEvent.NEMESIS_DEFEATED, round.isRecognized && drawing.isNemesis),
     )
 }
+
+// The robot has not recognized it several times.
+internal val DrawingTally.isNemesis
+    get() = drawn - recognized >= NEMESIS_MISSES
 
 private fun RoundTally.counted(round: PlayedRound): RoundTally {
     val tally = copy(rounds = rounds + 1)
@@ -249,12 +266,12 @@ private fun GameTally.finished(game: PlayedGame): GameTally {
     }
 }
 
-private fun Map<StatsEvent, Int>.counted(event: StatsEvent, isHappened: Boolean): Map<StatsEvent, Int> =
+internal fun Map<StatsEvent, Int>.counted(event: StatsEvent, isHappened: Boolean): Map<StatsEvent, Int> =
     if (isHappened) this + (event to (this[event] ?: 0) + 1) else this
 
 // Raises every badge to the level the statistics now reach and queues each raise for the ceremony. A raise over a
 // level still unseen replaces it; the hat then last showed what came before that one.
-private fun PlayerStats.withEarnedBadges(): PlayerStats {
+internal fun PlayerStats.withEarnedBadges(): PlayerStats {
     val raised =
         Badge.entries.mapNotNull { badge ->
             val earned = badges.getOrDefault(badge, 0)

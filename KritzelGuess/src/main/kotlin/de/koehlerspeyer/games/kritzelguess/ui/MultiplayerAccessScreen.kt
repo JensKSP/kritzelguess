@@ -8,7 +8,7 @@ package de.koehlerspeyer.games.kritzelguess.ui
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material3.Button
@@ -24,7 +24,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import de.koehlerspeyer.games.kritzelguess.R
 
@@ -33,11 +32,11 @@ import de.koehlerspeyer.games.kritzelguess.R
 internal fun MultiplayerAccessScreen(step: GateStep, onDismiss: () -> Unit, onRetry: () -> Unit) {
     val copy = step.accessCopy()
     CountOpenDialog()
-    Dialog(
+    FullScreenDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
-        Surface(Modifier.fillMaxSize().testTag("multiplayer_access").safeDrawingPadding()) {
+        Surface(Modifier.fillMaxSize().testTag("multiplayer_access").windowInsetsPadding(gameInsets())) {
             MultiplayerMessagePane(
                 icon = Icons.Rounded.Lock,
                 title =

@@ -61,6 +61,20 @@ class DrawingTraceAreaTest {
     }
 
     @Test
+    fun panelMayStandOnEitherSide() {
+        val canvas = Rect(left = 0f, top = 0f, right = 1900f, bottom = 1000f)
+        assertEquals(canvas, canvas.beside(null))
+        val onTheRight = Rect(left = 1450f, top = 20f, right = 1880f, bottom = 980f)
+        val onTheLeft = Rect(left = 20f, top = 20f, right = 450f, bottom = 980f)
+        assertEquals(canvas.copy(right = 1450f), canvas.beside(onTheRight))
+        assertEquals(canvas.copy(left = 450f), canvas.beside(onTheLeft))
+        // Some canvases already end at the panel.
+        listOf(canvas.copy(right = 1440f) to onTheRight, canvas.copy(left = 460f) to onTheLeft).forEach { (it, panel) ->
+            assertEquals(it, it.beside(panel))
+        }
+    }
+
+    @Test
     fun dotKeepsBrushRadius() {
         val area =
             area(

@@ -16,6 +16,7 @@ import de.koehlerspeyer.games.kritzelguess.game.GamePhase
 import de.koehlerspeyer.games.kritzelguess.game.GameState
 import de.koehlerspeyer.games.kritzelguess.game.GuessAttempt
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Rule
 import org.junit.Test
 
@@ -33,6 +34,30 @@ class GameSoundEffectsTest {
         restoration.emulateSavedInstanceStateRestore()
         compose.waitForIdle()
         assertEquals(1, announcements)
+    }
+
+    // The journey goes on at once with a drawing that the player left.
+    @Test
+    fun reopenedDrawingStaysQuiet() {
+        var beeps = 0
+        var isShown = false
+        val guess = GuessAttempt(label = "dog", confidence = .4f, elapsedMilliseconds = 2_000)
+        val reopened =
+            GameState(
+                phase = GamePhase.Drawing,
+                isPaused = false,
+                isPractice = true,
+                guessAttempts = 1,
+                guessHistory = listOf(guess),
+            )
+        var state by mutableStateOf(reopened)
+        compose.setContent { isShown = rememberWrongGuessFlash(state, sound = { beeps++ }) }
+        compose.runOnIdle {
+            assertEquals(0, beeps)
+            assertFalse(isShown)
+            state = state.copy(guessAttempts = 2, guessHistory = state.guessHistory + guess)
+        }
+        compose.runOnIdle { assertEquals(1, beeps) }
     }
 
     @Test

@@ -45,6 +45,13 @@ See LICENSE in the project root for the full license text.
     <string name="badge_collector_rule">Verschiedene erkannte Begriffe</string>
     <string name="badge_misunderstood_artist">Verkanntes Genie</string>
     <string name="badge_misunderstood_artist_rule">Bilder, bei denen die Zeit abgelaufen ist</string>
+    <string name="badge_journey_one_star">Erster Stern</string>
+    <string name="badge_journey_one_star_rule">Hol dir auf der Bilderreise deinen ersten Stern.</string>
+    <string name="badge_journey_two_stars">Zwei Sterne</string>
+    <string name="badge_journey_two_stars_rule">Hol dir auf der Bilderreise an einem Platz zwei Sterne.</string>
+    <string name="badge_journey_three_stars">Drei Sterne</string>
+    <string name="badge_journey_three_stars_rule">Hol dir auf der Bilderreise an einem Platz alle drei Sterne.</string>
+    <string name="badge_journey_place_rule">Male diesen Ort auf der Bilderreise fertig. Mit allen Sternen wird die Nadel golden.</string>
     <string name="badge_first_doodle">Erste Kritzelei</string>
     <string name="badge_first_doodle_rule">Lass dein erstes Bild erkennen.</string>
     <string name="badge_first_win">Erster Sieg</string>

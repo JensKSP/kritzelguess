@@ -45,6 +45,13 @@ See LICENSE in the project root for the full license text.
     <string name="badge_collector_rule">Gambar berbeda yang dikenali</string>
     <string name="badge_misunderstood_artist">Seniman tak dipahami</string>
     <string name="badge_misunderstood_artist_rule">Gambar yang kehabisan waktu</string>
+    <string name="badge_journey_one_star">Bintang pertama</string>
+    <string name="badge_journey_one_star_rule">Raih bintang pertamamu di Petualangan gambar.</string>
+    <string name="badge_journey_two_stars">Dua bintang</string>
+    <string name="badge_journey_two_stars_rule">Raih dua bintang di satu tempat dalam Petualangan gambar.</string>
+    <string name="badge_journey_three_stars">Tiga bintang</string>
+    <string name="badge_journey_three_stars_rule">Raih ketiga bintang di satu tempat dalam Petualangan gambar.</string>
+    <string name="badge_journey_place_rule">Selesaikan tempat ini di Petualangan gambar. Dengan semua bintangnya, pinnya menjadi emas.</string>
     <string name="badge_first_doodle">Coretan pertama</string>
     <string name="badge_first_doodle_rule">Buat gambar pertamamu dikenali.</string>
     <string name="badge_first_win">Kemenangan pertama</string>

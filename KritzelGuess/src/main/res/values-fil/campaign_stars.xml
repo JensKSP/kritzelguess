@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="campaign_stars">Mga bituin: %1$d sa %2$d</string>
+    <string name="campaign_pictures_needed">Mga guhit para sa susunod na hinto: %1$d sa %2$d</string>
+</resources>

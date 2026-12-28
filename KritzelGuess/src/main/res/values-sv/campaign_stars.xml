@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="campaign_stars">Stjärnor: %1$d av %2$d</string>
+    <string name="campaign_pictures_needed">Teckningar till nästa stopp: %1$d av %2$d</string>
+</resources>

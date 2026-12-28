@@ -101,8 +101,10 @@ class LocalizationTest {
         originalLanguage = AppLanguage.selected(compose.activity)
         val languages = listOf("pt-BR" to "Jogar", "id" to "Main")
         val targets = if (originalLanguage == "pt-BR") languages.asReversed() else languages
-        compose.onNodeWithTag("options_button").performClick()
-        targets.forEach { (tag, play) -> selectAndVerify(target = tag, expected = play) }
+        targets.forEach { (tag, play) ->
+            compose.openOptions()
+            selectAndVerify(target = tag, expected = play)
+        }
     }
 
     private fun selectAndVerify(target: String, expected: String) {
@@ -111,8 +113,10 @@ class LocalizationTest {
         compose.waitUntil(10_000) {
             AppLanguage.selected(compose.activity) == target && compose.activity.getString(R.string.play) == expected
         }
-        compose.onNodeWithTag("play").assertTextEquals(expected)
+        // The options stay open in the new language, also after a restart of the activity.
         compose.activityRule.scenario.recreate()
+        compose.onNodeWithTag("language_setting").assertExists()
+        compose.tapPageBack()
         compose.onNodeWithTag("play").assertTextEquals(expected)
         assertEquals(target, AppLanguage.selected(compose.activity))
     }

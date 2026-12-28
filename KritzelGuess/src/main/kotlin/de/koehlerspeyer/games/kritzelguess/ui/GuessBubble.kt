@@ -6,21 +6,14 @@
 package de.koehlerspeyer.games.kritzelguess.ui
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,81 +37,36 @@ import de.koehlerspeyer.games.kritzelguess.game.GamePhase
 import de.koehlerspeyer.games.kritzelguess.game.GameState
 
 private const val MAX_EARLIER_GUESSES = 4
-internal val BubbleTail = 8.dp
 
 /**
- * The guesser's speech bubble: its latest guess with the confidence, and when it will look again. One row beside a
- * small robot avatar keeps the panel short, so the canvas gets the room.
+ * The robot beside the paper of a game: how to begin, and what it takes the drawing for. A tap shows all its guesses.
  */
 @Composable
-internal fun GuessPanel(state: GameState, onHistory: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().testTag("guess_panel"),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        GuesserAvatar()
-        GuessBubble(state, Modifier.weight(1f))
-        TextButton(
-            onClick = onHistory,
-            modifier = Modifier.heightIn(min = 48.dp),
-            contentPadding = PaddingValues(horizontal = 8.dp),
-        ) {
-            Text(stringResource(R.string.history_short))
-        }
-    }
-}
+internal fun GuessPanel(state: GameState, isBlank: Boolean, onHistory: () -> Unit) =
+    RobotBubble(words = robotWords(state, isBlank), round = state, isBlank = isBlank, onHistory = onHistory)
 
 @Composable
-private fun GuessBubble(state: GameState, modifier: Modifier) {
-    val latest = state.guessHistory.lastOrNull()
-    Surface(
-        modifier = modifier,
-        shape = SpeechBubbleShape(tail = BubbleTail, corner = 14.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = inkBorder(1.5.dp),
-    ) {
-        // Both lines always exist, so a new guess never changes the height of the tools underneath.
-        Column(Modifier.padding(start = BubbleTail + 10.dp, end = 12.dp, top = 6.dp, bottom = 6.dp)) {
-            Row(Modifier.heightIn(min = 24.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (latest == null) {
-                    GuessLine(stringResource(placeholder(state)), isGuess = false)
-                } else {
-                    GuessLine(doodleName(latest.label), isGuess = true)
-                    Text(confidenceText(latest.confidence), style = MaterialTheme.typography.labelLarge)
-                }
-            }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                latest?.let { ConfidenceBar(it.confidence, Modifier.width(56.dp)) }
-                if (!state.isPractice) GuessCountdown(state, Modifier.weight(1f))
-            }
-        }
+private fun robotWords(state: GameState, isBlank: Boolean): RobotWords {
+    val guess = state.guessHistory.lastOrNull()
+    return when {
+        state.isLoading -> RobotWords(stringResource(R.string.model_loading))
+        state.phase == GamePhase.WaitingToDraw -> RobotWords(stringResource(R.string.press_start_first))
+        guess != null && state.phase == GamePhase.Recognized ->
+            RobotWords(stringResource(R.string.campaign_guessed, doodleName(guess.label)))
+        isBlank -> RobotWords(stringResource(R.string.campaign_draw_hint))
+        guess == null ->
+            RobotWords(stringResource(if (state.isDemo) R.string.demo_no_model else R.string.campaign_watching))
+        else ->
+            RobotWords(
+                text = stringResource(R.string.campaign_guess_question, doodleName(guess.label)),
+                advice = stringResource(R.string.campaign_guess_wrong).takeIf { state.isDrawingEnabled },
+            )
     }
-}
-
-@Composable
-private fun RowScope.GuessLine(text: String, isGuess: Boolean) {
-    Text(
-        text = text,
-        modifier = Modifier.weight(1f).testTag("fullscreen_guess"),
-        style = if (isGuess) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyMedium,
-        color = if (isGuess) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-    )
 }
 
 @Composable
 private fun confidenceText(confidence: Float): String =
     stringResource(R.string.guess_percentage, (confidence * CONFIDENCE_PERCENT_SCALE).toInt())
-
-private fun placeholder(state: GameState): Int =
-    when {
-        state.isPractice && state.isLoading -> R.string.model_loading
-        state.phase == GamePhase.WaitingToDraw -> R.string.press_start_first
-        state.isDemo -> R.string.demo_no_model
-        else -> R.string.no_guess_yet
-    }
 
 @Composable
 private fun ConfidenceBar(confidence: Float, modifier: Modifier = Modifier) {
@@ -128,30 +76,6 @@ private fun ConfidenceBar(confidence: Float, modifier: Modifier = Modifier) {
         color = MaterialTheme.colorScheme.tertiary,
         // The default track is the mustard container, which would read as a second bar.
         trackColor = MaterialTheme.colorScheme.surfaceVariant,
-    )
-}
-
-@Composable
-private fun GuessCountdown(state: GameState, modifier: Modifier = Modifier) {
-    val remaining = (state.nextGuessAtMs - state.elapsedMilliseconds).coerceAtLeast(0)
-    val isCounting = !state.isLoading && remaining > 0
-    Text(
-        text =
-            when {
-                state.isLoading -> stringResource(R.string.model_loading)
-                remaining > 0 ->
-                    stringResource(
-                        if (state.guessAttempts == 0) R.string.first_guess_countdown else R.string.next_guess_countdown,
-                        remaining / MILLIS_PER_SECOND.toDouble(),
-                    )
-                else -> stringResource(R.string.waiting_new_ink)
-            },
-        modifier = modifier,
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        maxLines = 1,
-        // Long translations lose their start rather than the seconds, which are the part that changes.
-        overflow = if (isCounting) TextOverflow.StartEllipsis else TextOverflow.Ellipsis,
     )
 }
 

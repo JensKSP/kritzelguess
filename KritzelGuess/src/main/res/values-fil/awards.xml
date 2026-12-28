@@ -45,6 +45,13 @@ See LICENSE in the project root for the full license text.
     <string name="badge_collector_rule">Iba’t ibang drowing na nahulaan</string>
     <string name="badge_misunderstood_artist">Di-naunawaang artista</string>
     <string name="badge_misunderstood_artist_rule">Mga drowing na naubusan ng oras</string>
+    <string name="badge_journey_one_star">Unang bituin</string>
+    <string name="badge_journey_one_star_rule">Kunin ang una mong bituin sa Lakbay-Guhit.</string>
+    <string name="badge_journey_two_stars">Dalawang bituin</string>
+    <string name="badge_journey_two_stars_rule">Kumuha ng dalawang bituin sa iisang lugar sa Lakbay-Guhit.</string>
+    <string name="badge_journey_three_stars">Tatlong bituin</string>
+    <string name="badge_journey_three_stars_rule">Kunin ang lahat ng tatlong bituin sa iisang lugar sa Lakbay-Guhit.</string>
+    <string name="badge_journey_place_rule">Tapusin ang lugar na ito sa Lakbay-Guhit. Kapag nakuha ang lahat ng bituin nito, magiging ginto ang pin.</string>
     <string name="badge_first_doodle">Unang drowing</string>
     <string name="badge_first_doodle_rule">Ipahula ang una mong drowing.</string>
     <string name="badge_first_win">Unang panalo</string>

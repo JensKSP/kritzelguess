@@ -12,9 +12,9 @@ prohibited. The host can remove a player, and anyone can hide another player’s
 drawings. Nearby discovery does not verify identities or relationships, and
 drawings are not automatically moderated.
 
-For taking turns on one shared device, choose **Points challenge** and select
-the players after tapping **Play**. That does not need a connection to other
-devices. The steps below are for **Play together**, where everyone has a device.
+For taking turns on one shared device, tap **Quick game** on Home and choose
+**Take turns**. That does not need a connection to other devices. The steps
+below are for **Play together**, where everyone has a device.
 
 ## What connection do we need?
 

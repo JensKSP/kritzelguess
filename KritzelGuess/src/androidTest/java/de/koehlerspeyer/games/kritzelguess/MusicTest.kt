@@ -30,6 +30,7 @@ import de.koehlerspeyer.games.kritzelguess.game.RoundResult
 import de.koehlerspeyer.games.kritzelguess.ui.AudioFocusOwner
 import de.koehlerspeyer.games.kritzelguess.ui.GameMusicController
 import de.koehlerspeyer.games.kritzelguess.ui.MUSIC_RUSH_SPEED
+import de.koehlerspeyer.games.kritzelguess.ui.campaign.StopMusic
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
@@ -53,6 +54,7 @@ class MusicTest {
         listOf(
                 R.raw.menu_music,
                 R.raw.gameplay_music,
+                *StopMusic.values.toTypedArray(),
                 R.raw.round_success,
                 R.raw.round_failure,
                 R.raw.countdown_tick,
@@ -124,6 +126,69 @@ class MusicTest {
                 assertEquals(R.raw.gameplay_music, music.currentLoopResource)
                 music.update(state = drawing, enabled = false)
                 assertNull(music.currentLoopResource)
+                assertNull(music.currentCueResource)
+            }
+        }
+    }
+
+    @Test
+    fun journeyPlaceHasItsOwnLoop() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        compose.runOnIdle {
+            GameMusicController(context).use { music ->
+                val journey = GameState(route = AppRoute.Journey, isPaused = false)
+                music.update(state = journey, enabled = true)
+                assertEquals(R.raw.menu_music, music.currentLoopResource)
+                music.setJourneyLoop(R.raw.journey_farm)
+                assertEquals(R.raw.journey_farm, music.currentLoopResource)
+                music.setForeground(false)
+                assertNull(music.currentLoopResource)
+                music.setForeground(true)
+                assertEquals(R.raw.journey_farm, music.currentLoopResource)
+                music.update(state = journey, enabled = false)
+                assertNull(music.currentLoopResource)
+                music.update(state = journey, enabled = true)
+                // Outside the journey, its place has no say.
+                music.update(state = journey.copy(route = AppRoute.Home), enabled = true)
+                assertEquals(R.raw.menu_music, music.currentLoopResource)
+                music.update(state = journey, enabled = true)
+                music.setJourneyLoop(null)
+                assertEquals(R.raw.menu_music, music.currentLoopResource)
+            }
+        }
+    }
+
+    @Test
+    fun journeyCheerHoldsItsLoop() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        compose.runOnIdle {
+            GameMusicController(context).use { music ->
+                val journey = GameState(route = AppRoute.Journey, isPaused = false)
+                music.update(state = journey, enabled = true)
+                music.setJourneyLoop(R.raw.journey_farm)
+                music.cheerJourney(false)
+                assertEquals(R.raw.journey_farm, music.currentLoopResource)
+                music.cheerJourney(true)
+                assertEquals(R.raw.round_success, music.currentCueResource)
+                assertNull(music.currentLoopResource)
+                // The finished stop starts the sound again.
+                music.cheerJourney(true)
+                assertEquals(2L, music.cueStartCount)
+                assertNull(music.currentLoopResource)
+                // The robot's voice changes only the volume.
+                music.duckLoop(true)
+                music.duckLoop(false)
+                assertEquals(R.raw.round_success, music.currentCueResource)
+                music.cheerJourney(false)
+                assertNull(music.currentCueResource)
+                assertEquals(R.raw.journey_farm, music.currentLoopResource)
+                // Without music, the success is still heard.
+                music.update(state = journey, enabled = false)
+                music.cheerJourney(true)
+                assertEquals(R.raw.round_success, music.currentCueResource)
+                assertNull(music.currentLoopResource)
+                music.setForeground(false)
+                music.setForeground(true)
                 assertNull(music.currentCueResource)
             }
         }
@@ -237,6 +302,7 @@ class MusicTest {
             putBoolean("music_enabled", false)
         }
         compose.activityRule.scenario.recreate()
+        compose.openOptions()
         compose.onNodeWithTag("music_toggle").assertIsOff().performClick().assertIsOn()
         compose.activityRule.scenario.recreate()
         compose.onNodeWithTag("music_toggle").assertIsOn()

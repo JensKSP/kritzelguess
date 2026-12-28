@@ -45,6 +45,13 @@ See LICENSE in the project root for the full license text.
     <string name="badge_collector_rule">AI가 알아본 서로 다른 제시어</string>
     <string name="badge_misunderstood_artist">비운의 예술가</string>
     <string name="badge_misunderstood_artist_rule">시간이 다 된 그림</string>
+    <string name="badge_journey_one_star">첫 번째 별</string>
+    <string name="badge_journey_one_star_rule">그림 여행에서 첫 번째 별을 받아 보세요.</string>
+    <string name="badge_journey_two_stars">별 두 개</string>
+    <string name="badge_journey_two_stars_rule">그림 여행의 한 자리에서 별 2개를 받아 보세요.</string>
+    <string name="badge_journey_three_stars">별 세 개</string>
+    <string name="badge_journey_three_stars_rule">그림 여행의 한 자리에서 별 3개를 모두 받아 보세요.</string>
+    <string name="badge_journey_place_rule">그림 여행에서 이곳을 완성해 보세요. 별을 모두 모으면 핀이 금색으로 바뀌어요.</string>
     <string name="badge_first_doodle">첫 낙서</string>
     <string name="badge_first_doodle_rule">AI가 처음으로 그림을 알아보게 해 보세요.</string>
     <string name="badge_first_win">첫 승리</string>

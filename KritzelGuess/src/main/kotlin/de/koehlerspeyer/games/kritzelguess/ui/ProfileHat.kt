@@ -62,20 +62,20 @@ internal fun ProfileHat(standings: List<BadgeStanding>, modifier: Modifier = Mod
     }
 }
 
-// The hat is drawn in a 200 × 132 unit box; pins are 17 units wide, 18 apart, six to a row.
+// The hat is drawn in a 200 × 132 unit box. Pins are 15.6 units wide and 16.2 apart.
 private const val HAT_WIDTH = 200f
 private const val HAT_HEIGHT = 132f
-private const val PIN_UNITS = 17f
-private const val PIN_SPACING = 18f
-private const val PINS_PER_ROW = 6
+private const val PIN_UNITS = 15.6f
+private const val PIN_SPACING = 16.2f
 private const val CENTER_X = HAT_WIDTH / 2
 
-// Rows from the band up the crown. Within a row the middle slots fill first, alternating left and right.
-private val PIN_ROWS = listOf(100f, 74f, 54f, 36f)
+// How many pins fit at each height, from the band up the crown, which gets narrower at the top.
+private val PIN_ROWS = listOf(100f to 7, 78.6f to 7, 62.6f to 7, 46.6f to 7, 30.6f to 5)
 
-private val PIN_SLOTS: List<Offset> = PIN_ROWS.flatMap { y ->
-    val middle = (PINS_PER_ROW - 1) / 2f
-    (0 until PINS_PER_ROW).sortedWith(compareBy<Int> { abs(it - middle) }.thenBy { it }).map {
+// Within a row the middle slots fill first, alternating left and right.
+private val PIN_SLOTS: List<Offset> = PIN_ROWS.flatMap { (y, pins) ->
+    val middle = (pins - 1) / 2f
+    (0 until pins).sortedWith(compareBy<Int> { abs(it - middle) }.thenBy { it }).map {
         Offset(x = CENTER_X + (it - middle) * PIN_SPACING, y = y)
     }
 }

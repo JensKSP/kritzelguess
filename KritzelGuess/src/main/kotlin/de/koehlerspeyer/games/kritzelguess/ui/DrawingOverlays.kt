@@ -17,6 +17,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,27 +25,32 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.GamePhase
@@ -64,13 +70,31 @@ private const val PROMPT_TILT_DEGREES = -3f
 private val BannerShape = RoundedCornerShape(16.dp)
 private val PromptShape = RoundedCornerShape(28.dp)
 
+private data class CardLook(val shape: Shape, val color: Color, val contentColor: Color, val line: Dp)
+
+// A card over the paper that only shows something. A Surface would take the touches, and passing them on is not enough:
+// Compose ends a line that was begun on a card as soon as the card goes away.
 @Composable
-internal fun rememberWrongGuessFlash(state: GameState): Boolean {
-    var announcedAttempt by rememberSaveable(state.sessionId, state.roundId) { mutableIntStateOf(0) }
+private fun TouchlessCard(look: CardLook, modifier: Modifier, content: @Composable () -> Unit) {
+    Box(
+        modifier.border(BorderStroke(look.line, Ink), look.shape).background(look.color, look.shape).clip(look.shape),
+        propagateMinConstraints = true,
+    ) {
+        CompositionLocalProvider(LocalContentColor provides look.contentColor, content = content)
+    }
+}
+
+/** Whether the robot's latest wrong guess shows over the paper. It comes with [sound]. */
+@Composable
+internal fun rememberWrongGuessFlash(state: GameState, sound: () -> Unit = LocalWrongGuessSound.current): Boolean {
+    // Guesses from before this screen opened are no news.
+    var announcedAttempt by rememberSaveable(state.sessionId, state.roundId) { mutableIntStateOf(state.guessAttempts) }
     var isVisible by remember(key1 = state.sessionId, key2 = state.roundId) { mutableStateOf(false) }
-    val wrongGuessSound = LocalWrongGuessSound.current
+    val wrongGuessSound by rememberUpdatedState(sound)
     LaunchedEffect(keys = arrayOf<Any>(state.sessionId, state.roundId, state.phase, state.guessAttempts)) {
         isVisible = false
+        // The journey counts its attempts anew after Android has ended the app.
+        announcedAttempt = announcedAttempt.coerceAtMost(state.guessAttempts)
         if (state.phase == GamePhase.Drawing && state.guessAttempts > announcedAttempt) {
             announcedAttempt = state.guessAttempts
             // A restored drawing waits paused for Resume; its earlier guesses are not announced again.
@@ -89,7 +113,7 @@ internal fun rememberWrongGuessFlash(state: GameState): Boolean {
 internal fun WrongGuessFlash(isVisible: Boolean, label: String, modifier: Modifier = Modifier) {
     AnimatedVisibility(
         visible = isVisible,
-        modifier = modifier.passThroughPointerInput(),
+        modifier = modifier,
         enter =
             fadeIn(tween(BANNER_FADE_MS)) +
                 slideInVertically(tween(BANNER_SLIDE_MS)) { -it / BANNER_SLIDE_DIVISOR } +
@@ -99,12 +123,9 @@ internal fun WrongGuessFlash(isVisible: Boolean, label: String, modifier: Modifi
     ) {
         // A geranium-red speech sticker with only the wrong guess, quick to read while drawing. Its hard shadow stays
         // inside the banner's slot.
-        Surface(
+        TouchlessCard(
+            look = CardLook(shape = BannerShape, color = Geranienrot, contentColor = Color.White, line = 2.dp),
             modifier = Modifier.fillMaxWidth().comicShadow(BannerShape, Ink, 4.dp).testTag("wrong_guess_overlay"),
-            shape = BannerShape,
-            color = Geranienrot,
-            contentColor = Color.White,
-            border = BorderStroke(2.dp, Ink),
         ) {
             Row(
                 Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
@@ -132,16 +153,14 @@ internal fun PromptFlash(isVisible: Boolean, target: String, modifier: Modifier 
     val voice = LocalPromptVoice.current
     AnimatedVisibility(
         visible = isVisible,
-        modifier = modifier.padding(24.dp).passThroughPointerInput(),
+        modifier = modifier.padding(24.dp),
         enter = fadeIn() + scaleIn(initialScale = .82f),
         exit = fadeOut() + scaleOut(targetScale = 1.08f),
     ) {
         // The paper is light in both themes, so the flash is always a dark ink card, tilted like a
         // note slapped onto the page, with a mustard shadow instead of a soft elevation blur.
-        Surface(
-            shape = PromptShape,
-            color = Ink,
-            border = BorderStroke(3.dp, Ink),
+        TouchlessCard(
+            look = CardLook(shape = PromptShape, color = Ink, contentColor = Paper, line = 3.dp),
             modifier =
                 Modifier.widthIn(max = 560.dp)
                     .rotate(PROMPT_TILT_DEGREES)

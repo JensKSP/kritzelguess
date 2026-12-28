@@ -120,8 +120,13 @@ private class HelpMode(val guide: HelpGuide, val onMode: (isAllYouCanDraw: Boole
         get() = guide == streakGuide
 }
 
+/** The rules of both formats. */
 @Composable
-internal fun HowToPlayScreen(isDemo: Boolean, isAllYouCanDraw: Boolean, onBack: () -> Unit) {
+internal fun HowToPlayScreen(
+    isDemo: Boolean,
+    isAllYouCanDraw: Boolean,
+    onBack: () -> Unit,
+) {
     // Help opens on the selected mode's rules; the chips switch to the other mode without changing the game.
     var isShowingStreak by rememberSaveable { mutableStateOf(isAllYouCanDraw) }
     val mode = HelpMode(if (isShowingStreak) streakGuide else pointsGuide) { isShowingStreak = it }
@@ -383,7 +388,10 @@ private fun WideCard(step: HelpStep) {
                 StepSticker(step.number)
                 Text(stringResource(step.title), style = MaterialTheme.typography.titleLarge)
             }
-            Text(stringResource(step.body), style = MaterialTheme.typography.bodyLarge)
+            Text(
+                stringResource(step.body),
+                style = MaterialTheme.typography.bodyLarge,
+            )
         }
     }
 }

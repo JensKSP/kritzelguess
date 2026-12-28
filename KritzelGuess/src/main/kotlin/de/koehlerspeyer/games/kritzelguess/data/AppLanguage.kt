@@ -35,6 +35,13 @@ internal object AppLanguage {
         }
     }
 
+    /** Forgets the framework's choice. Android 12 keeps it in the app's own preferences. */
+    fun followDevice(context: Context) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            context.getSystemService(LocaleManager::class.java).applicationLocales = LocaleList.getEmptyLocaleList()
+        }
+    }
+
     fun localizedContext(base: Context): Context {
         val tag = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) "" else selected(base)
         return if (tag.isEmpty()) {

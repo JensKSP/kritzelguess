@@ -24,7 +24,6 @@ import androidx.compose.ui.test.FontScale
 import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.Locales
 import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
@@ -53,6 +52,7 @@ import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerSettings
 import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
 import de.koehlerspeyer.games.kritzelguess.multiplayer.LobbyRole
 import de.koehlerspeyer.games.kritzelguess.multiplayer.PlayerSymbol
+import de.koehlerspeyer.games.kritzelguess.ui.campaign.farmProgress
 import de.koehlerspeyer.games.kritzelguess.ui.theme.KritzelGuessTheme
 import java.util.Locale
 import org.junit.Assert.assertTrue
@@ -93,15 +93,19 @@ class PhoneFitLayoutTest {
                 .mapNotNull { case ->
                     shown = case
                     compose.waitForIdle()
-                    if (case.screen == FitScreen.HOME_OPTIONS || case.screen == FitScreen.HOME_OPTIONS_NO_VOICE) {
-                        compose.onNodeWithTag("options_button").performClick()
-                        compose.onNodeWithTag("close_options").assertIsDisplayed()
-                    }
                     val overflow = with(density) { scrollRange().toDp() }
-                    "$case scrolls by $overflow".takeIf { overflow > 0.dp }
+                    val problems =
+                        listOfNotNull("scrolls by $overflow".takeIf { overflow > 0.dp }) +
+                            if (case.screen.name.startsWith("HOME")) wordProblems(case.locale) else emptyList()
+                    problems.joinToString(prefix = "$case ").takeIf { problems.isNotEmpty() }
                 }
         assertTrue(overflows.joinToString(separator = "\n", prefix = "\n"), overflows.isEmpty())
     }
+
+    // Home is the first thing a child sees, so its words stay whole.
+    private fun wordProblems(language: String) =
+        compose.textLayouts().filter { it.isCut() }.map { "cuts ${it.layoutInput.text}" } +
+            compose.brokenWords(Locale.forLanguageTag(language)).map { "breaks a word after $it" }
 
     @Test
     fun lobbyHeadingsAreNeverCut() {
@@ -147,7 +151,7 @@ class PhoneFitLayoutTest {
         var isLoading by mutableStateOf(true)
         compose.setContent {
             KritzelGuessTheme {
-                FitSetup(GameFormat.ALL_YOU_CAN_DRAW, GameMode.EASY, isLoading = isLoading)
+                FitSetup(QuickGame.STREAK, GameMode.EASY, isLoading = isLoading)
             }
         }
         compose.onNodeWithTag("mode_difficult").performClick()
@@ -158,33 +162,28 @@ class PhoneFitLayoutTest {
     }
 
     @Test
-    fun tabletOptionsKeepWordsTogether() {
-        var width by mutableStateOf(848.dp)
-        var language by mutableStateOf("de")
-        var delay by mutableStateOf(DEFAULT_AUTO_ADVANCE_SECONDS)
+    fun widePagesFitInEveryLanguage() {
+        var case by mutableStateOf(WideCase("en", DpSize(width = 848.dp, height = 480.dp), HomePage.START))
+        lateinit var density: Density
         compose.setContent {
+            density = LocalDensity.current
             DeviceConfigurationOverride(
-                DeviceConfigurationOverride.ForcedSize(DpSize(width, 620.dp)) then
+                DeviceConfigurationOverride.ForcedSize(case.size) then
                     DeviceConfigurationOverride.FontScale(1f) then
-                    DeviceConfigurationOverride.Locales(LocaleList(language)),
+                    DeviceConfigurationOverride.Locales(LocaleList(case.locale)),
             ) {
-                KritzelGuessTheme { FitHome(GameState(isLoading = false), timePercent = 175, delay = delay) }
+                key(case) { FitHome(page = case.page, journey = LaterJourney, timePercent = 175) }
             }
         }
-        compose.onNodeWithTag("options_button").performClick()
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val problems =
             context.resources.getStringArray(R.array.supported_language_tags).flatMap { tag ->
-                listOf(848.dp, 1115.dp, 1280.dp).flatMap { size ->
-                    compose.runOnIdle {
-                        width = size
-                        language = tag
-                    }
-                    compose.onNodeWithTag("auto_advance_0").assertIsDisplayed()
-                    listOf(0, DEFAULT_AUTO_ADVANCE_SECONDS).flatMap { seconds ->
-                        compose.runOnIdle { delay = seconds }
-                        compose.brokenWords(Locale.forLanguageTag(tag)).map {
-                            "[$tag $size $seconds] $it breaks a word"
+                WIDE_SIZES.flatMap { size ->
+                    HomePage.entries.flatMap { page ->
+                        compose.runOnIdle { case = WideCase(tag, size, page) }
+                        val overflow = with(density) { scrollRange().toDp() }
+                        (listOfNotNull("scrolls by $overflow".takeIf { overflow > 0.dp }) + wordProblems(tag)).map {
+                            "$case $it"
                         }
                     }
                 }
@@ -208,6 +207,16 @@ private data class HeadingCase(val locale: String, val width: Dp, val fontScale:
         get() = width >= S25_VIEWPORT.width || fontScale <= 1f
 }
 
+// A small tablet, the Honor tablet and a desktop window.
+private val WIDE_SIZES =
+    listOf(
+        DpSize(width = 848.dp, height = 620.dp),
+        DpSize(width = 1115.dp, height = 660.dp),
+        DpSize(width = 1280.dp, height = 752.dp),
+    )
+
+private data class WideCase(val locale: String, val size: DpSize, val page: HomePage)
+
 private data class FitCase(val locale: String, val screen: FitScreen) {
     override fun toString() = "${screen.name.lowercase()} [$locale]"
 }
@@ -219,17 +228,18 @@ private enum class FitScreen(val content: @Composable () -> Unit) {
             ProfileSetupScreen(PlayerProfile(name = "", symbol = PlayerSymbol.HAT)) {}
         }
     }),
-    HOME_OPTIONS({ FitHome(GameState(isLoading = false, isDemo = false)) }),
+    HOME_OPTIONS({ FitHome(page = HomePage.OPTIONS, journey = LaterJourney) }),
+    HOME_OPTIONS_STORE({ FitHome(page = HomePage.OPTIONS) }),
     // Reading aloud is on, but the language has no voice: the options also offer a download.
     HOME_OPTIONS_NO_VOICE({
         CompositionLocalProvider(LocalPromptVoice provides PromptVoice(FakePromptSpeaker(VoiceStatus.MISSING))) {
-            FitHome(GameState(isLoading = false, isDemo = false))
+            FitHome(page = HomePage.OPTIONS, journey = LaterJourney)
         }
     }),
-    SETUP_POINTS({ FitSetup(GameFormat.POINTS_CHALLENGE, GameMode.INCREASING) }),
-    SETUP_STREAK({ FitSetup(GameFormat.ALL_YOU_CAN_DRAW, GameMode.DIFFICULT) }),
-    SETUP_GUESTS({ FitSetup(GameFormat.POINTS_CHALLENGE, GameMode.RANDOM, count = 2) }),
-    SETUP_FOUR({ FitSetup(GameFormat.POINTS_CHALLENGE, GameMode.INCREASING, count = 4) }),
+    SETUP_POINTS({ FitSetup(QuickGame.POINTS, GameMode.INCREASING) }),
+    SETUP_STREAK({ FitSetup(QuickGame.STREAK, GameMode.DIFFICULT) }),
+    SETUP_GUESTS({ FitSetup(QuickGame.TURNS, GameMode.RANDOM, count = 2) }),
+    SETUP_FOUR({ FitSetup(QuickGame.TURNS, GameMode.INCREASING, count = 4) }),
     STREAK_SCORES({
         HighScoresDialog(
             entries =
@@ -240,11 +250,29 @@ private enum class FitScreen(val content: @Composable () -> Unit) {
         )
     }),
     LOBBY_SETTINGS({ SettingsDialog(MultiplayerSettings(), onSettings = {}, onDone = {}) }),
-    HOME_POINTS({ FitHome(GameState(isLoading = false, isDemo = false)) }),
-    HOME_NEW_BADGES({ FitHome(GameState(isLoading = false, isDemo = false), stats = NEW_BADGES) }),
-    HOME_STREAK_EASY({ FitHome(streak(GameMode.EASY)) }),
-    HOME_STREAK_MEDIUM({ FitHome(streak(GameMode.MEDIUM)) }),
-    HOME_STREAK_DIFFICULT({ FitHome(streak(GameMode.DIFFICULT)) }),
+    HOME({ FitHome(stats = NEW_BADGES) }),
+    HOME_LATER({ FitHome(journey = LaterJourney) }),
+    HOME_LOADING({ FitHome(journey = LaterJourney, isLoading = true) }),
+    HOME_QUICK_GAMES({ FitHome(page = HomePage.QUICK_GAME) }),
+    HOME_QUICK_GAMES_LOADING({ FitHome(page = HomePage.QUICK_GAME, isLoading = true) }),
+    HOME_SCORES({
+        HighScoresDialog(
+            entries = HighScoreTable.starterEntries(List(HighScoreTable.MAX_ENTRIES) { "Mia" }),
+            legacyEntries = emptyList(),
+            formats = ScoreFormats(isEnabled = true, onFormat = {}),
+            onClose = {},
+        )
+    }),
+    HOME_STREAK_SCORES({
+        HighScoresDialog(
+            entries =
+                HighScoreTable.streakStarterEntries(List(HighScoreTable.MAX_ENTRIES) { "Mia" }, DrawingDifficulty.EASY),
+            legacyEntries = emptyList(),
+            streakMode = GameMode.EASY,
+            formats = ScoreFormats(isEnabled = true, onFormat = {}),
+            onClose = {},
+        )
+    }),
     HELP_POINTS({ HowToPlayScreen(isDemo = false, isAllYouCanDraw = false, onBack = {}) }),
     HELP_STREAK({ HowToPlayScreen(isDemo = false, isAllYouCanDraw = true, onBack = {}) }),
     ABOUT({ AboutScreen(onBack = {}) }),
@@ -261,18 +289,16 @@ private enum class FitScreen(val content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun FitSetup(format: GameFormat, mode: GameMode, count: Int = 1, isLoading: Boolean = false) {
+private fun FitSetup(game: QuickGame, mode: GameMode, count: Int = 1, isLoading: Boolean = false) {
+    val state = GameState(format = game.format, gameMode = mode, isLoading = isLoading)
     PlayerSetupDialog(
         initial = PlayerSetup(count),
         playerOne = PlayerProfile(name = "Maximilian", symbol = PlayerSymbol.STAG),
-        game = GameState(format = format, gameMode = mode, isLoading = isLoading).localGameChoice(timePercent = 25),
+        game = state.localGameChoice(timePercent = 25, game = game),
         onConfirm = { _, _ -> },
         onDismiss = {},
     )
 }
-
-private fun streak(mode: GameMode) =
-    GameState(isLoading = false, isDemo = false, format = GameFormat.ALL_YOU_CAN_DRAW, gameMode = mode)
 
 // Two unseen badges put the dot on Player 1's symbol; a long name fills the row beside it.
 private val NEW_BADGES =
@@ -282,27 +308,20 @@ private val NEW_BADGES =
             listOf(BadgeLevel(badge = Badge.FIRST_DOODLE, level = 1), BadgeLevel(badge = Badge.LIGHTNING, level = 1)),
     )
 
+private val LaterJourney = HomeJourney(progress = farmProgress(finished = 4))
+
 @Composable
 private fun FitHome(
-    state: GameState,
+    page: HomePage = HomePage.START,
+    journey: HomeJourney = HomeJourney(),
+    isLoading: Boolean = false,
     stats: PlayerStats = PlayerStats(),
     timePercent: Int = 100,
-    delay: Int = DEFAULT_AUTO_ADVANCE_SECONDS,
 ) {
-    HomeScreen(
-        state = state,
-        actions = HomeActions(onPlay = {}, onHelp = {}, onAbout = {}, onHighScores = {}),
-        preferences =
-            HomePreferences(
-                onFormat = {},
-                timePercent = timePercent,
-                onTimePercent = {},
-                isMusicEnabled = true,
-                onMusicEnabled = {},
-                autoAdvanceSeconds = delay,
-                onAutoAdvance = {},
-                profile = PlayerProfile(name = "Maximilian", symbol = PlayerSymbol.STAG),
-                stats = stats,
-            ),
+    HomeStage(
+        state = GameState(isLoading = isLoading, isDemo = false),
+        actions = HomeActions(onQuickGame = {}, onHelp = {}, onAbout = {}, onHighScores = {}, journey = journey),
+        preferences = homePreferences().copy(timePercent = timePercent, stats = stats),
+        firstPage = page,
     )
 }

@@ -10,6 +10,7 @@ import android.graphics.Bitmap
 import android.os.SystemClock
 import android.view.WindowManager
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasAnyDescendant
@@ -19,8 +20,6 @@ import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.espresso.Espresso.closeSoftKeyboard
@@ -32,6 +31,7 @@ import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
 import de.koehlerspeyer.games.kritzelguess.game.MAX_PLAYERS
 import de.koehlerspeyer.games.kritzelguess.game.PlayerSetup
 import de.koehlerspeyer.games.kritzelguess.multiplayer.PlayerSymbol
+import de.koehlerspeyer.games.kritzelguess.ui.QuickGame
 import de.koehlerspeyer.games.kritzelguess.ui.symbolLabel
 import java.io.File
 import org.json.JSONArray
@@ -66,7 +66,7 @@ class StoreScreenshotCaptureTest {
         }
         val initial = ViewModelProvider(compose.activity)[GameViewModel::class.java]
         compose.waitUntil(LOAD_TIMEOUT_MS) {
-            compose.onAllNodes(hasTestTag("play") and isEnabled()).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodes(hasTestTag("profile_button") and isEnabled()).fetchSemanticsNodes().isNotEmpty()
         }
         val sketch = CaptureDrawing.read(initial.config.brushWidth)
         val activity = compose.activity
@@ -124,7 +124,7 @@ class StoreScreenshotCaptureTest {
     }
 
     private fun preparePlayers(scene: CaptureScene?) {
-        click("play", scroll = true)
+        compose.openQuickGame(QuickGame.TURNS)
         click("player_count_4")
         if (scene != null) {
             compose.onNodeWithTag("player_profile").assert(hasText(scene.artist, substring = true))
@@ -133,15 +133,24 @@ class StoreScreenshotCaptureTest {
             }
         }
         capture("02-pass-and-play")
-        click("player_count_${scene?.playerCount ?: 1}", scroll = true)
-        closeSoftKeyboard()
-        click("confirm_players")
+        val count = scene?.playerCount ?: 1
+        if (count > 1) {
+            click("player_count_$count")
+            closeSoftKeyboard()
+            click("confirm_players")
+        } else {
+            closeSoftKeyboard()
+            text(R.string.cancel_player_setup)
+            compose.playAlone()
+        }
     }
 
     private fun captureOtherModes(scene: CaptureScene?) {
-        text(R.string.all_you_can_draw)
+        compose.openQuickGame(QuickGame.STREAK)
         capture("05-all-you-can-draw")
-        click("play_together", scroll = true)
+        text(R.string.cancel_player_setup)
+        compose.tapPageBack()
+        click("play_together")
         // The lobby opens under the profile set up before Home. The pill's text is its own node below the tagged
         // surface.
         val host = scene?.artist ?: compose.activity.getString(R.string.player_number, 1)
@@ -275,15 +284,13 @@ class StoreScreenshotCaptureTest {
             }
             .toMap()
 
-    private fun click(tag: String, scroll: Boolean = false) {
-        val node = compose.onNodeWithTag(tag)
-        if (scroll) node.performScrollTo()
-        node.performClick()
-        compose.waitForIdle()
-    }
+    // Scrolls only where the screen does.
+    private fun click(tag: String) = click(hasTestTag(tag))
 
-    private fun text(resource: Int) {
-        compose.onNodeWithText(compose.activity.getString(resource)).performScrollTo().performClick()
+    private fun text(resource: Int) = click(hasText(compose.activity.getString(resource)))
+
+    private fun click(button: SemanticsMatcher) {
+        compose.tapDialogButton(button)
         compose.waitForIdle()
     }
 

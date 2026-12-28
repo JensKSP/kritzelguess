@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="game_reset">Spiel zurücksetzen</string>
+    <string name="game_reset_title">Das ganze Spiel zurücksetzen?</string>
+    <string name="game_reset_deleted">Alles wird gelöscht: deine Reise, deine Bilder, die Abzeichen an deinem Hut, deine Punkte, dein Name und deine Einstellungen.</string>
+    <string name="game_reset_after">Danach startet das Spiel wie neu und fragt nach deinem Namen. Das lässt sich nicht rückgängig machen.</string>
+    <string name="game_reset_confirm">Alles löschen</string>
+</resources>

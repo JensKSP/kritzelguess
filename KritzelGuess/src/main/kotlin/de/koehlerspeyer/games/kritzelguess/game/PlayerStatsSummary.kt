@@ -103,7 +103,11 @@ private fun PlayerStats.recognitionTimes(filter: StatsFilter): List<RecognitionT
     val difficulties = filter.difficulty?.let { listOf(it) } ?: DrawingDifficulty.entries
     return difficulties.mapNotNull { difficulty ->
         val tallies =
-            rounds.filterKeys { it.matches(filter.copy(difficulty = difficulty)) }.values.filter { it.recognized > 0 }
+            // Pictures of the journey have no time limit and so no time that compares to the others.
+            rounds
+                .filterKeys { it.matches(filter.copy(difficulty = difficulty)) }
+                .values
+                .filter { it.fastestMs != null }
         val fastest = tallies.mapNotNull { it.fastestMs }.minOrNull()
         val slowest = tallies.mapNotNull { it.slowestMs }.maxOrNull()
         if (fastest == null || slowest == null) {

@@ -94,7 +94,7 @@ internal class GameReducer(private val config: GameConfig = GameConfig()) {
     fun tick(state: GameState, now: Long): GameState =
         when {
             state.phase != GamePhase.Drawing || state.isPaused -> state
-            state.isPractice -> attempt(state, now)
+            state.isPractice -> attempt(state.withWait(elapsed(state, now)), now)
             else -> attempt(updateBudget(state.copy(elapsedMilliseconds = elapsed(state, now)), now), now)
         }
 
@@ -256,3 +256,7 @@ internal fun GameReducer.practice(state: GameState, target: String?, now: Long):
         remainingScore = 0,
     )
 }
+
+// A bar shows how long the next guess still takes. Once it is due, only new ink changes anything.
+private fun GameState.withWait(elapsedMs: Long): GameState =
+    copy(elapsedMilliseconds = maxOf(a = elapsedMilliseconds, b = minOf(a = elapsedMs, b = nextGuessAtMs)))

@@ -13,8 +13,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -48,7 +48,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.BadgeCeremony
@@ -87,7 +86,7 @@ internal fun BadgeCeremonyDialog(
     val advance = {
         if (isFinished) onClose() else isSkipped = true
     }
-    Dialog(
+    FullScreenDialog(
         onDismissRequest = advance,
         properties =
             DialogProperties(
@@ -217,7 +216,10 @@ internal fun CeremonyScreen(scene: CeremonyScene, onTap: () -> Unit, onSkip: () 
             .pointerInput(Unit) { detectTapGestures { currentOnTap() } }
             .testTag("badge_ceremony"),
     ) {
-        Box(Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier.fillMaxSize().windowInsetsPadding(gameInsets()).padding(16.dp),
+            contentAlignment = Alignment.Center,
+        ) {
             StickerCard(Modifier.widthIn(max = CARD_MAX_WIDTH).heightIn(max = CARD_MAX_HEIGHT)) {
                 CeremonyCard(scene = scene, flight = flight, onSkip = onSkip, onClose = onClose)
             }

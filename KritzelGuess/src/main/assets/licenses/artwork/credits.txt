@@ -65,8 +65,8 @@ Paweł Kuna · MIT
 https://github.com/tabler/tabler-icons
 
 Anker / anchor [anchor]
-Paweł Kuna · MIT
-https://github.com/tabler/tabler-icons
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
 
 Engel / angel [angel]
 Jens Köhler / KritzelGuess · MIT
@@ -81,8 +81,8 @@ Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
 https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/ankle.svg
 
 Ameise / ant [ant]
-delapouite · CC-BY-3.0
-https://game-icons.net/1x1/delapouite/ant.html
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
 
 Ameisenbär / anteater [anteater]
 caro-asercion · CC-BY-3.0
@@ -101,8 +101,8 @@ Paweł Kuna · MIT
 https://github.com/tabler/tabler-icons
 
 Schürze / apron [apron]
-Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
-https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/apron.svg
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
 
 Aquarium / aquarium [aquarium]
 delapouite · CC-BY-3.0
@@ -225,8 +225,8 @@ Paweł Kuna · MIT
 https://github.com/tabler/tabler-icons
 
 Bademantel / bathrobe [bathrobe]
-lorc · CC-BY-3.0
-https://game-icons.net/1x1/lorc/robe.html
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
 
 Badewanne / bathtub [bathtub]
 delapouite · CC-BY-3.0
@@ -261,8 +261,8 @@ Lucide Contributors · ISC
 https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/lucide.json#beaker
 
 Sitzsack / beanbag [beanbag]
-Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
-https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/beanbag.svg
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
 
 Mütze / beanie [beanie]
 KritzelGuess contributors · MIT
@@ -281,8 +281,8 @@ Jens Köhler / KritzelGuess · MIT
 KritzelGuess original vector drawing
 
 Biene / bee [bee]
-lorc · CC-BY-3.0
-https://game-icons.net/1x1/lorc/bee.html
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
 
 Bienenstock / beehive [beehive]
 Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
@@ -297,8 +297,8 @@ delapouite · CC-BY-3.0
 https://game-icons.net/1x1/delapouite/bell-pepper.html
 
 Parkbank / bench [bench]
-delapouite · CC-BY-3.0
-https://game-icons.net/1x1/delapouite/park-bench.html
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
 
 Schraubstock / bench vise [bench_vise]
 Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
@@ -321,8 +321,8 @@ quoting · CC-BY-3.0
 https://game-icons.net/1x1/quoting/biplane.html
 
 Vogeltränke / bird bath [bird_bath]
-Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
-https://github.com/mulberrysymbols/mulberry-symbols
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
 
 Vogelkäfig / bird cage [bird_cage]
 delapouite · CC-BY-3.0
@@ -377,8 +377,8 @@ OpenMoji · CC-BY-SA-4.0
 https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/openmoji.json#boomerang
 
 Stiefel / boot [boot]
-lorc · CC-BY-3.0
-https://game-icons.net/1x1/lorc/boots.html
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
 
 Flasche / bottle [bottle]
 Paweł Kuna · MIT
@@ -409,8 +409,8 @@ delapouite · CC-BY-3.0
 https://game-icons.net/1x1/delapouite/bowling-pin.html
 
 Halsfliege / bowtie [bowtie]
-delapouite · CC-BY-3.0
-https://game-icons.net/1x1/delapouite/bow-tie.html
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
 
 Küchenreibe / box grater [box_grater]
 Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
@@ -465,8 +465,8 @@ Paweł Kuna · MIT
 https://github.com/tabler/tabler-icons
 
 Schmetterling / butterfly [butterfly]
-Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
-https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/butterfly.svg
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
 
 Knopf / button [button]
 Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
@@ -529,8 +529,8 @@ Lucide Contributors · ISC
 https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/lucide.json#candy-cane
 
 Kanu / canoe [canoe]
-Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
-https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/canoe.svg
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
 
 Feldflasche / canteen bottle [canteen_bottle]
 KritzelGuess contributors · MIT
@@ -601,8 +601,8 @@ KritzelGuess contributors · MIT
 KritzelGuess original vector drawing
 
 Raupe / caterpillar [caterpillar]
-Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
-https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/caterpillar.svg
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
 
 Rohrkolben / cattail [cattail]
 KritzelGuess contributors · MIT
@@ -697,8 +697,8 @@ Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
 https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/chick.svg
 
 Huhn / chicken [chicken]
-delapouite · CC-BY-3.0
-https://game-icons.net/1x1/delapouite/chicken.html
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
 
 Hühnerstall / chicken coop [chicken_coop]
 Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
@@ -725,8 +725,8 @@ OpenMoji · CC-BY-SA-4.0
 https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/openmoji.json#chopsticks
 
 Kirche / church [church]
-Lucide Contributors · ISC
-https://github.com/lucide-icons/lucide
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
 
 Zimtschnecke / cinnamon roll [cinnamon_roll]
 KritzelGuess contributors · MIT
@@ -773,8 +773,8 @@ Paweł Kuna · MIT
 https://github.com/tabler/tabler-icons
 
 Kleeblatt / clover [clover]
-Paweł Kuna · MIT
-https://github.com/tabler/tabler-icons
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
 
 Clownsschuh / clown shoe [clown_shoe]
 KritzelGuess contributors · MIT
@@ -885,8 +885,8 @@ Dave Gandy · CC-BY-4.0
 https://github.com/FortAwesome/Font-Awesome
 
 Kuh / cow [cow]
-delapouite · CC-BY-3.0
-https://game-icons.net/1x1/delapouite/cow.html
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
 
 Kuhglocke / cowbell [cowbell]
 KritzelGuess contributors · MIT
@@ -933,8 +933,8 @@ Jens Köhler / KritzelGuess · MIT
 KritzelGuess original vector drawing
 
 Lockenstab / curling iron [curling_iron]
-Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
-https://github.com/mulberrysymbols/mulberry-symbols
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
 
 Curlingstein / curling stone [curling_stone]
 delapouite · CC-BY-3.0
@@ -949,8 +949,8 @@ KritzelGuess contributors · MIT
 KritzelGuess original vector drawing
 
 Hirsch / deer [deer]
-Paweł Kuna · MIT
-https://github.com/tabler/tabler-icons
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
 
 Zahnspange / dental braces [dental_braces]
 KritzelGuess contributors · MIT
@@ -965,8 +965,8 @@ Jens Köhler / KritzelGuess · MIT
 KritzelGuess original vector drawing
 
 Diamant / diamond [diamond_gem]
-Paweł Kuna · MIT
-https://github.com/tabler/tabler-icons
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
 
 Windel / diaper [diaper]
 Paweł Kuna · MIT
@@ -1041,8 +1041,8 @@ Lucide Contributors · ISC
 https://github.com/lucide-icons/lucide
 
 Tür / door [door]
-Paweł Kuna · MIT
-https://github.com/tabler/tabler-icons
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
 
 Kontrabass / double bass [double_bass]
 KritzelGuess contributors · MIT
@@ -1057,8 +1057,8 @@ KritzelGuess contributors · MIT
 KritzelGuess original vector drawing
 
 Libelle / dragonfly [dragonfly]
-lorc · CC-BY-3.0
-https://game-icons.net/1x1/lorc/dragonfly.html
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
 
 Schublade / drawer [drawer]
 Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
@@ -1069,8 +1069,8 @@ Lucide Contributors · ISC
 https://github.com/lucide-icons/lucide
 
 Kleid / dress [dress]
-skoll · CC-BY-3.0
-https://game-icons.net/1x1/skoll/dress.html
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
 
 Bohrmaschine / drill [drill]
 Lucide Contributors · ISC
@@ -1093,8 +1093,8 @@ KritzelGuess contributors · MIT
 KritzelGuess original vector drawing
 
 Ente / duck [duck]
-delapouite · CC-BY-3.0
-https://game-icons.net/1x1/delapouite/duck.html
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
 
 Hantel / dumbbell [dumbbell]
 Paweł Kuna · MIT
@@ -1121,8 +1121,8 @@ caro-asercion · CC-BY-3.0
 https://game-icons.net/1x1/caro-asercion/easel.html
 
 Osterei / easter egg [easter_egg]
-delapouite · CC-BY-3.0
-https://game-icons.net/1x1/delapouite/easter-egg.html
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
 
 Edelweiß / edelweiss [edelweiss]
 KritzelGuess contributors · MIT
@@ -1133,8 +1133,8 @@ delapouite · CC-BY-3.0
 https://game-icons.net/1x1/delapouite/eel.html
 
 Eierbecher / egg cup [egg_cup]
-Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
-https://github.com/mulberrysymbols/mulberry-symbols
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
 
 Eierschneider / egg slicer [egg_slicer]
 KritzelGuess contributors · MIT
@@ -1325,12 +1325,12 @@ Paweł Kuna · MIT
 https://github.com/tabler/tabler-icons
 
 Fuchs / fox [fox]
-caro-asercion · CC-BY-3.0
-https://game-icons.net/1x1/caro-asercion/fox.html
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
 
-Gefriertruhe / freezer [freezer]
-Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
-https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/freezer.svg
+Gefrierschrank / freezer [freezer]
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
 
 Pommes / french fries [french_fries]
 delapouite · CC-BY-3.0
@@ -1449,8 +1449,8 @@ KritzelGuess contributors · MIT
 KritzelGuess original vector drawing
 
 Ziege / goat [goat]
-skoll · CC-BY-3.0
-https://game-icons.net/1x1/skoll/goat.html
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
 
 Schutzbrille / goggles [goggles]
 OpenMoji · CC-BY-SA-4.0
@@ -1597,8 +1597,8 @@ lorc · CC-BY-3.0
 https://game-icons.net/1x1/lorc/harpoon-trident.html
 
 Hut / hat [hat]
-lorc · CC-BY-3.0
-https://game-icons.net/1x1/lorc/top-hat.html
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
 
 Kopfhörer / headphones [headphones]
 Paweł Kuna · MIT
@@ -1613,8 +1613,8 @@ Paweł Kuna · MIT
 https://github.com/tabler/tabler-icons
 
 Igel / hedgehog [hedgehog]
-caro-asercion · CC-BY-3.0
-https://game-icons.net/1x1/caro-asercion/hedgehog.html
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
 
 Hubschrauber / helicopter [helicopter]
 Jens Köhler / KritzelGuess · MIT
@@ -1665,8 +1665,8 @@ KritzelGuess contributors · MIT
 KritzelGuess original vector drawing
 
 Pferd / horse [horse]
-Paweł Kuna · MIT
-https://github.com/tabler/tabler-icons
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
 
 Hufeisen / horseshoe [horseshoe]
 Paweł Kuna · MIT
@@ -1769,8 +1769,8 @@ delapouite · CC-BY-3.0
 https://game-icons.net/1x1/delapouite/incubator.html
 
 Inhalator / inhaler [inhaler]
-Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
-https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/inhaler.svg
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
 
 Sofortbildkamera / instant camera [instant_camera]
 KritzelGuess contributors · MIT
@@ -1793,8 +1793,8 @@ Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
 https://github.com/mulberrysymbols/mulberry-symbols
 
 Jacke / jacket [jacket]
-Paweł Kuna · MIT
-https://github.com/tabler/tabler-icons
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
 
 Presslufthammer / jackhammer [jackhammer]
 KritzelGuess contributors · MIT
@@ -1837,8 +1837,8 @@ delapouite · CC-BY-3.0
 https://game-icons.net/1x1/delapouite/ketchup.html
 
 Schlüssel / key [key]
-Paweł Kuna · MIT
-https://github.com/tabler/tabler-icons
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
 
 Tastatur / keyboard [keyboard]
 Jens Köhler / KritzelGuess · MIT
@@ -1857,8 +1857,8 @@ KritzelGuess contributors · MIT
 KritzelGuess original vector drawing
 
 Papierdrachen / kite [kite]
-delapouite · CC-BY-3.0
-https://game-icons.net/1x1/delapouite/kite.html
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
 
 Kiwi-Vogel / kiwi bird [kiwi_bird]
 delapouite · CC-BY-3.0
@@ -2493,8 +2493,8 @@ KritzelGuess contributors · MIT
 KritzelGuess original vector drawing
 
 Teller / plate [plate]
-Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
-https://github.com/mulberrysymbols/mulberry-symbols
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
 
 Schnabeltier / platypus [platypus]
 KritzelGuess contributors · MIT
@@ -2573,8 +2573,8 @@ caro-asercion · CC-BY-3.0
 https://game-icons.net/1x1/caro-asercion/pressure-cooker.html
 
 Brezel / pretzel [pretzel]
-delapouite · CC-BY-3.0
-https://game-icons.net/1x1/delapouite/pretzel.html
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
 
 Drucker / printer [printer]
 Paweł Kuna · MIT
@@ -2613,8 +2613,8 @@ delapouite · CC-BY-3.0
 https://game-icons.net/1x1/delapouite/pulley-hook.html
 
 Kürbis / pumpkin [pumpkin]
-delapouite · CC-BY-3.0
-https://game-icons.net/1x1/delapouite/pumpkin.html
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
 
 Puzzleteil / puzzle piece [puzzle_piece]
 Dave Gandy · CC-BY-4.0
@@ -2897,8 +2897,8 @@ KritzelGuess contributors · MIT
 KritzelGuess original vector drawing
 
 Nähmaschine / sewing machine [sewing_machine]
-caro-asercion · CC-BY-3.0
-https://game-icons.net/1x1/caro-asercion/sewing-machine.html
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
 
 Nähnadel / sewing needle [sewing_needle]
 lorc · CC-BY-3.0
@@ -2917,8 +2917,8 @@ OpenMoji · CC-BY-SA-4.0
 https://github.com/hfg-gmuend/openmoji
 
 Schaf / sheep [sheep]
-delapouite · CC-BY-3.0
-https://game-icons.net/1x1/delapouite/sheep.html
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
 
 Schiffsschraube / ship propeller [ship_propeller]
 delapouite · CC-BY-3.0
@@ -2945,8 +2945,8 @@ Paweł Kuna · MIT
 https://github.com/tabler/tabler-icons
 
 Shorts / shorts [shorts]
-delapouite · CC-BY-3.0
-https://game-icons.net/1x1/delapouite/shorts.html
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
 
 Schaufel / shovel [shovel]
 Jens Köhler / KritzelGuess · MIT
@@ -2969,8 +2969,8 @@ caro-asercion · CC-BY-3.0
 https://game-icons.net/1x1/caro-asercion/sink.html
 
 Skateboard / skateboard [skateboard]
-Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
-https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/skateboard.svg
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
 
 Ski / skis [skis]
 delapouite · CC-BY-3.0
@@ -3001,16 +3001,16 @@ Lucide Contributors · ISC
 https://github.com/lucide-icons/lucide
 
 Smiley / smiley face [smiley_face]
-Paweł Kuna · MIT
-https://github.com/tabler/tabler-icons
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
 
 Schnecke / snail [snail]
 Paweł Kuna · MIT
 https://github.com/tabler/tabler-icons
 
 Schlange / snake [snake]
-lorc · CC-BY-3.0
-https://game-icons.net/1x1/lorc/snake.html
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
 
 Turnschuh / sneaker [sneaker]
 OpenMoji · CC-BY-SA-4.0
@@ -3093,8 +3093,8 @@ Paweł Kuna · MIT
 https://github.com/tabler/tabler-icons
 
 Spinnennetz / spider web [spider_web]
-lorc · CC-BY-3.0
-https://game-icons.net/1x1/lorc/spider-web.html
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
 
 Kreisel / spinning top [spinning_top]
 skoll · CC-BY-3.0
@@ -3153,8 +3153,8 @@ Paweł Kuna · MIT
 https://github.com/tabler/tabler-icons
 
 Seestern / starfish [starfish]
-Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
-https://github.com/mulberrysymbols/mulberry-symbols
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
 
 Dampfmaschine / steam engine [steam_engine]
 KritzelGuess contributors · MIT
@@ -3245,8 +3245,8 @@ delapouite · CC-BY-3.0
 https://game-icons.net/1x1/delapouite/sunflower.html
 
 Surfbrett / surfboard [surfboard]
-delapouite · CC-BY-3.0
-https://game-icons.net/1x1/delapouite/surf-board.html
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
 
 Hängebrücke / suspension bridge [suspension_bridge]
 delapouite · CC-BY-3.0
@@ -3273,8 +3273,8 @@ Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
 https://github.com/mulberrysymbols/mulberry-symbols
 
 Schwert / sword [sword]
-Lucide Contributors · ISC
-https://github.com/iconify/icon-sets/tree/57cb0e3173ca6bde52b55d3cc97cf1473fda374e/json/lucide.json#sword
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
 
 Schwertfisch / swordfish [swordfish]
 KritzelGuess contributors · MIT
@@ -3401,8 +3401,8 @@ Jens Köhler / KritzelGuess · MIT
 KritzelGuess original vector drawing
 
 Zahnpastatube / toothpaste [toothpaste]
-Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
-https://github.com/mulberrysymbols/mulberry-symbols
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
 
 Torii-Tor / torii gate [torii]
 Paweł Kuna · MIT
@@ -3513,12 +3513,12 @@ caro-asercion · CC-BY-3.0
 https://game-icons.net/1x1/caro-asercion/tuba.html
 
 Truthahn / turkey [turkey]
-OpenMoji · CC-BY-SA-4.0
-https://github.com/hfg-gmuend/openmoji
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
 
 Schildkröte / turtle [turtle]
-Lucide Contributors · ISC
-https://github.com/lucide-icons/lucide
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
 
 Tutu / tutu [tutu]
 KritzelGuess contributors · MIT
@@ -3537,8 +3537,8 @@ KritzelGuess contributors · MIT
 KritzelGuess original vector drawing
 
 Regenschirm / umbrella [umbrella]
-Paweł Kuna · MIT
-https://github.com/tabler/tabler-icons
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
 
 Schirmständer / umbrella stand [umbrella_stand]
 KritzelGuess contributors · MIT
@@ -3769,8 +3769,8 @@ KritzelGuess contributors · MIT
 KritzelGuess original vector drawing
 
 Wurm / worm [worm]
-Lucide Contributors · ISC
-https://github.com/lucide-icons/lucide
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing
 
 Bonbon / wrapped candy [wrapped_candy]
 lorc · CC-BY-3.0
@@ -3797,5 +3797,5 @@ OpenMoji · CC-BY-SA-4.0
 https://github.com/hfg-gmuend/openmoji
 
 Joghurtbecher / yogurt [yogurt]
-Steve Lee / Mulberry Symbols · CC-BY-SA-4.0
-https://github.com/mulberrysymbols/mulberry-symbols/blob/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN/yogurt.svg
+KritzelGuess contributors · MIT
+KritzelGuess original vector drawing

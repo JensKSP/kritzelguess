@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="game_reset">Atur ulang permainan</string>
+    <string name="game_reset_title">Atur ulang seluruh permainan?</string>
+    <string name="game_reset_deleted">Semuanya akan dihapus: petualanganmu, gambarmu, lencana di topimu, skormu, namamu, dan pengaturanmu.</string>
+    <string name="game_reset_after">Setelah itu, permainan dimulai seperti baru dan menanyakan namamu. Ini tidak bisa dibatalkan.</string>
+    <string name="game_reset_confirm">Hapus semua</string>
+</resources>

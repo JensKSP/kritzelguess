@@ -1,7 +1,7 @@
 # KritzelGuess player guide
 
-[Install](#install-the-game) · [First round](#your-first-round) ·
-[Scoring](#points-challenge) · [Streaks](#all-you-can-draw) ·
+[Install](#install-the-game) · [Picture journey](#picture-journey) ·
+[First round](#your-first-round) · [Scoring](#points-challenge) · [Streaks](#all-you-can-draw) ·
 [Nearby play](#play-together) · [Profile](#your-profile) ·
 [Speech](#language-and-speech) · [Help](#troubleshooting)
 
@@ -23,38 +23,90 @@ The game includes its drawing model and all 950 prompts. Solo and shared-device
 games work offline and are suitable for ages 4+. For ages 6+ with a device per
 player, see [Play together](#play-together).
 
+## Picture journey
+
+Tap **Play** on Home to open the map. The journey leads through six places: the farm, the
+village, the tailor's shop, the forest, the lake and the fairy-tale castle. The robot
+starts at the farm. Everything you draw moves into the picture of its place, and the signs
+on the map count your drawings and stars.
+
+You choose how hard it gets:
+
+1. Tap a yellow shape in the picture. The blue pencil marks the next one. A card
+   shows three drawings for this spot: an easy one for one star, a medium one for two
+   and a difficult one for three. The game proposes medium. Tap another picture if you
+   like, then tap the pencil.
+2. An easy drawing has no clock. For the other two you have 60 seconds, which start with
+   your first line and stop as soon as the robot knows your drawing. Each drawing has its
+   own time, and the clock waits while you are away. You can look at the example of an
+   easy drawing whenever you like. For the other two it takes the place of the clock at
+   the end: once the robot knows your drawing or the time is up.
+3. Once the robot knows your drawing, the stars are yours. Put it in its place, or keep
+   drawing and make it as beautiful as you like.
+4. Is the time up? Your drawing stays. Keep drawing without a clock for one star, or draw
+   again with the whole time for all the stars.
+
+<p align="center">
+  <img src="../play-store/screenshots/phone/04-journey-choice.png" width="38%" alt="A card offers three drawings for the barn roof: a cat for one star, an owl for two and an eagle for three. The two harder ones show a clock.">
+  <img src="../play-store/screenshots/phone/05-journey-recognized.png" width="38%" alt="The robot recognizes the pig for two stars. One button keeps drawing, the other puts the pig on the farm.">
+</p>
+
+The hardest drawing that the robot knew counts for the stars of a spot. Tap a drawing in
+the picture to draw another one there.
+
+Wrong guesses cost nothing, and one star is enough to go on. A picture is finished
+once all six spots are filled. Then the next place opens, and you can return to the others
+whenever you like. If the robot is stuck, **Use my drawing** puts your picture in place
+without a star. Draw it again whenever you like to earn the stars.
+
+Tap the robot in a picture to say hello. It answers in a different way each time.
+Flags, smoke, trees and waves move a little in the pictures and on the map.
+
+Your hat gets a pin for your first star, for the first time you earn two and three
+stars in one place and for each finished picture. That last pin turns gold once you
+have every star of the picture. Drawings that the robot knows also count in your
+statistics, for your other pins and in your collection.
+
+Look closely: something in every picture is not quite as it should be. Tap it to find one
+more drawing. It is an extra without a clock or stars. And one of your drawings may bring
+a surprise.
+
 ## Your first round
 
-1. On Home, choose **Points challenge** and tap **Play**.
-2. Choose a difficulty, pick **1** player and tap **Next**.
+1. On Home, tap **Quick game** and choose **Points challenge**.
+2. Choose a difficulty and tap **Next**.
 3. Tap **Start** to reveal the word and start the clock. Draw a picture with
    your finger. Leave out letters and words.
-4. Keep sketching as the guesses appear. If the word is “apron,” start with
-   the outline, then add a neck loop and ties. Wrong guesses cost no extra points.
+4. Keep sketching as the guesses appear. If the word is “backpack,” start with
+   the outline, then add a pocket and a handle. Wrong guesses cost no extra points.
 5. After a correct guess, the next round starts in three seconds by default.
    Tap **Next Round** to continue sooner. After three rounds, choose **View Summary**
    to see your total. **Play Again** brings back your choices.
+6. Curious how others draw it? After each round, switch between **My drawing** and
+   **Example**. While you look at the example, the next round waits for you.
 
 <p align="center">
-  <img src="images/drawing-round.png" width="38%" alt="The first guess for an apron is Triangle instrument. The timer shows 56.7 seconds left.">
-  <img src="images/round-result.png" width="38%" alt="The completed apron earns 584 points. History and Next Round are available.">
+  <img src="images/drawing-round.png" width="38%" alt="The first guess for a backpack is Hockey stick. The timer shows 56.6 seconds left.">
+  <img src="images/round-result.png" width="38%" alt="The recognized backpack earns 794 points. Stay here and Next Round are available.">
 </p>
 
-*The first guess was a musical instrument. By the end of the round, the game
-recognized the apron.* [How these examples were captured](../play-store/screenshots/README.md)
+*The first guess was a hockey stick. Nine seconds later, the game recognized the
+backpack.* [How these examples were captured](../play-store/screenshots/README.md)
 
 ### Drawing controls
 
 | Tap | What happens |
 | --- | --- |
-| **Undo** | Removes the last completed stroke. Lift your finger first. |
+| **Undo** | Takes back the last stroke, or what you rubbed out last. Lift your finger first. |
+| **Eraser** | Your finger now rubs out lines instead of drawing. Tap again to go on drawing. |
 | **Clear** | Erases the drawing. The clock keeps running. |
-| **History** | Lists guesses and when they appeared. The clock keeps running here too. |
+| **The robot’s bubble** | Lists its guesses and when they appeared. The clock keeps running here too. |
 | **Skip** | Scores zero in Points challenge or ends a solo streak. |
 | **Stay here** | Cancels the countdown to the next round when automatic advance is on. |
 
-In **Options**, **After a recognized drawing** lets you choose a delay of
-**3 s** (the default) or **5 s**. Choose **Off** to advance manually.
+The gear on Home opens the **Options**. There, **After a recognized drawing** lets
+you choose a delay of **3 s** (the default) or **5 s**. Choose **Off** to advance
+manually.
 
 The game waits at least three seconds between guesses and only guesses what
 your drawing resembles. When it has no good match left, it waits for your next
@@ -68,12 +120,9 @@ time and scores. **End Game** discards the unfinished game.
 
 ## Points challenge
 
-Play alone or pass a single device between up to four people. Your profile is
-Player 1. After tapping **Play**, choose the difficulty and player count, enter
-any guest nicknames and tap **Next**. After a turn, tap **Next Player** and pass
-the device to the person shown. Their clock waits until they tap **Start**.
+Under **Quick game**, choose **Points challenge** to play alone.
 
-Each player draws three objects. By default, **Increasing** takes each player
+You draw three objects. By default, **Increasing** takes you
 through Easy, Medium and Difficult. You can also pick one level for all three
 rounds or **Random** for all three levels in shuffled order. The game remembers
 the last difficulty you confirmed for each format.
@@ -99,17 +148,26 @@ the starting score from 1,000 to 500. Get the right guess with half the time
 left and you earn 250 points. Shorter rounds give no bonus.
 
 Each player's three-round total competes for the same local top ten across all
-levels. Find qualifying nicknames and scores under **High Scores**.
+levels. Find qualifying nicknames and scores under **Quick game → High Scores**.
 **Previous scores** appears only if this device has scores saved under the
 earlier rules.
 
+### Take turns
+
+Two to four people can play the Points challenge on a single device. Under
+**Quick game**, choose **Take turns**. Your profile is Player 1. Choose the
+difficulty and player count, enter any guest nicknames and tap **Next**. After a
+turn, tap **Next Player** and pass the device to the person shown. Their clock
+waits until they tap **Start**. The game remembers your group for the next time.
+
 ## All you can draw
 
-On Home, select **All you can draw** and tap **Play**. Choose a level and tap **Next**.
+Under **Quick game**, choose **All you can draw**. Pick a level and tap **Next**.
 Tap **Start** for your first prompt. Each correct guess adds one point to
 your streak. Keep playing at the same level until you skip or time runs out.
-Open **High Scores** to browse the top ten for each level. Switching lists
-leaves the difficulty of your next game unchanged.
+Open **Quick game → High Scores** and switch to **All you can draw** to browse the
+top ten for each level. Switching levels leaves the difficulty of your next game
+unchanged.
 
 ## Play together
 
@@ -123,7 +181,7 @@ Play only with people you know who are present. Keep drawings appropriate for
 children. You can hide another player's drawings, and the host can remove a player.
 
 1. Install the same current app version on every device. Each needs Google Play services.
-   Turn on Bluetooth and Wi-Fi, then open **Play together**. Allow nearby access
+   Turn on Bluetooth and Wi-Fi, then tap **Play together** on Home. Allow nearby access
    when prompted. On Android 12 and 12L, also enable Location and allow precise
    location access.
 2. One player keeps their lobby open as host. The others select it under
@@ -176,26 +234,32 @@ Practice leaves your saved drawings, scores, statistics and badges unchanged.
 To send your own sketch to another app, tap the share icon on a round result
 when available. **Share drawing** opens Android's sharing options for a picture
 of the drawing and its result. Google Play may require verification or approval.
-See **About → Privacy policy** for the copy included with the game or read the
+See **Options → About and privacy** for the copy included with the game or read the
 [current policy online](https://koehler-speyer.de/fredsgames/kritzelguess/privacy/).
 
 ## Language and speech
 
 KritzelGuess starts in the device language when supported. Choose a language
-in **Options** or use Android's per-app language settings on Android 13 and later.
+in **Options**, behind the gear on Home, or use Android's per-app language settings on Android 13 and later.
 The game supports English, German, Spanish, French, Japanese, Simplified Chinese,
 Korean, Filipino, Swedish, Brazilian Portuguese and Indonesian.
 
 With **Read the word aloud** enabled and an offline voice installed, the game
 reads the prompt twice at the start of the round. Tap the speaker by the prompt
-to hear it again. The speaker switch in **Options** turns reading on or off.
+to hear it again. **Read the word aloud** in **Options** turns reading on or off.
+
+## Start again as new
+
+**Reset the game** in **Options** deletes everything after asking once: the journey, your
+drawings, badges, scores, statistics, player name and options. The game then opens
+as on the first day and asks for a name and a symbol. You cannot undo this.
 
 ## Troubleshooting
 
 | Problem | Try this |
 | --- | --- |
 | **Recognition unavailable** | Close other apps and tap **Retry**. |
-| I can't hear the prompt | Check the speaker switch in **Options**. If the selected language needs an offline voice, tap **Install voice** to open the speech engine's downloads. |
+| I can't hear the prompt | Check **Read the word aloud** in **Options**. If the selected language needs an offline voice, tap **Install voice** to open the speech engine's downloads. |
 | I can't find my friend's lobby | Check the app versions, Bluetooth, Wi-Fi and permissions on both devices. Move closer and reopen the lobby. See [Connection & help](multiplayer.md#permissions-and-troubleshooting) in the app, even offline. |
 | Our nearby match paused | Keep the host's app open and bring the devices closer. Detecting a silent connection can take about 12 seconds. Active players then have 20 seconds to reconnect. If the host stays offline, the match ends. Losing a spectator does not pause play. |
 

@@ -13,7 +13,6 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
@@ -29,9 +28,7 @@ class DrawingFlowTest {
     fun realRoundsReplayAndSkip() {
         val vm = ViewModelProvider(compose.activity)[GameViewModel::class.java]
         compose.waitUntil(10_000) { !vm.state.value.isLoading }
-        compose.onNodeWithText("Play").performScrollTo().performClick()
-        compose.onNodeWithTag("player_count_1").performClick()
-        compose.onNodeWithTag("confirm_players").performClick()
+        compose.playAlone()
         compose.onNodeWithTag("target").assertContentDescriptionEquals("Hidden until Start")
         compose.onNodeWithTag("start_round").performClick()
         val difficulties = listOf(R.string.mode_easy, R.string.mode_medium, R.string.mode_difficult)
@@ -47,8 +44,7 @@ class DrawingFlowTest {
             compose.onNodeWithText(if (round == 2) "View Summary" else "Next Round").performClick()
         }
         compose.onNodeWithText("Play Again").performClick()
-        compose.onNodeWithTag("player_count_1").performClick()
-        compose.onNodeWithTag("confirm_players").performClick()
+        compose.onNodeWithTag("confirm_difficulty").performClick()
         compose.waitUntil(10_000) { vm.state.value.isRoundStartEnabled }
         compose.onNodeWithTag("start_round").performClick()
         compose.onNodeWithText("Skip").performClick()
@@ -58,11 +54,8 @@ class DrawingFlowTest {
     @Test
     fun drawingPromptFlashesAfterStart() {
         val vm = ViewModelProvider(compose.activity)[GameViewModel::class.java]
-        // Play shows while the game loads but stays disabled until it is ready, so a click before then opens nothing.
         compose.waitUntil(10_000) { !vm.state.value.isLoading }
-        compose.onNodeWithText("Play").performScrollTo().performClick()
-        compose.onNodeWithTag("player_count_1").performClick()
-        compose.onNodeWithTag("confirm_players").performClick()
+        compose.playAlone()
         compose.waitUntil(10_000) { compose.onAllNodesWithTag("start_round").fetchSemanticsNodes().isNotEmpty() }
         compose.mainClock.autoAdvance = false
         compose.onNodeWithTag("start_round").performClick()

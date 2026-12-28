@@ -21,7 +21,6 @@ import de.koehlerspeyer.games.kritzelguess.game.GameState
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerMatchPhase
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerMatchState
 
-private const val EVENT_VOLUME = .58f
 private const val WRONG_GUESS_VOLUME = 80
 private const val WRONG_GUESS_DURATION_MS = 140
 
@@ -51,21 +50,20 @@ internal class GameMusicController(
     private var isClosed = false
     private var desiredLoop: Int? = null
     private var sceneLoop: Int? = null
+    private var journeyLoop: Int? = null
     private var cueRound: Pair<String, Int>? = null
     private var lastRequest: MusicRequest? = null
     private var tone: ToneGenerator? = null
     private var loop: MediaPlayer? = null
     private var loopResource: Int? = null
-    private var cue: MediaPlayer? = null
-    // Compose follows it, so a badge ceremony can wait until the result cue has ended.
-    private var cueResource: Int? by mutableStateOf(null)
+    private val cue = CuePlayer(::create)
     private var isDefeatCue = false
+    private var isJourneyCheer = false
     private var isLoopHeld = false
     private var observedResult = ""
     private var watchedSession: Long? = null
     private var backgroundMarker: String? = null
     private var observedDefeat = ""
-    private var cueStarts = 0L
     private var wrongGuessStarts = 0L
     private val ticks = CountdownTickPlayer(appContext)
     private var tickStarts = 0L
@@ -97,14 +95,14 @@ internal class GameMusicController(
         get() = loop?.isPlaying == true
 
     internal val currentCueResource: Int?
-        get() = cueResource
+        get() = cue.resource
 
     /** A call rings or runs, or another app has paused the game's sounds for a moment, as for an announcement. */
     internal val isInterrupted: Boolean
         get() = isInCall || focus.isPaused
 
     internal val cueStartCount: Long
-        get() = cueStarts
+        get() = cue.startCount
 
     internal val wrongGuessStartCount: Long
         get() = wrongGuessStarts
@@ -153,7 +151,7 @@ internal class GameMusicController(
         desiredLoop = null
         stopLoop()
         playCue(R.raw.round_failure)
-        isDefeatCue = cue != null
+        isDefeatCue = cue.isPlaying
     }
 
     fun update(
@@ -174,14 +172,41 @@ internal class GameMusicController(
         apply(request = request, isReplay = false)
     }
 
-    /** The loop dips while the prompt is read aloud and rises again afterwards. */
-    fun duckLoop(ducked: Boolean) = loopVolume.duck(ducked)
+    /** The loop dips while the prompt is read aloud and rises again afterwards. So does the journey's cheer. */
+    fun duckLoop(ducked: Boolean) {
+        loopVolume.duck(ducked)
+        cue.duck(ducked)
+    }
 
     /** Near its round's deadline the gameplay loop plays faster, now and whenever it starts again, as after a pause. */
     fun setRushed(rushed: Boolean) {
         if (isRushed == rushed) return
         isRushed = rushed
         syncLoopSpeed()
+    }
+
+    /** A place of the picture journey has its own loop, heard while the journey is open. Null is the menu's again. */
+    fun setJourneyLoop(@RawRes resource: Int?) {
+        if (journeyLoop == resource) return
+        journeyLoop = resource
+        if (isClosed || !isActiveOwner()) return
+        lastRequest?.let { request -> apply(request = request, isReplay = true) }
+    }
+
+    /**
+     * The journey celebrates with the cue of a recognized drawing. The place's loop waits until the cue has ended or
+     * the player goes on.
+     */
+    fun cheerJourney(isCheering: Boolean) {
+        if (isClosed || !isActiveOwner()) return
+        if (!isCheering && !isJourneyCheer) return
+        stopCue()
+        if (isCheering) {
+            holdCurrentLoop()
+            playCue(R.raw.round_success, isUnderVoice = true)
+            isJourneyCheer = cue.isPlaying
+        }
+        lastRequest?.let { request -> apply(request = request, isReplay = true) }
     }
 
     private fun apply(request: MusicRequest, isReplay: Boolean) {
@@ -221,7 +246,7 @@ internal class GameMusicController(
         if (resource == null) {
             stopLoop()
             releaseIdleFocus()
-        } else if (isLoopHeld) {
+        } else if (isLoopHeld || isJourneyCheer) {
             holdCurrentLoop()
         } else {
             playLoop(resource)
@@ -276,7 +301,8 @@ internal class GameMusicController(
             if (request.isDefeated) {
                 null
             } else {
-                gameMusicTrack(state = request.state, isLoopAllowed = true, sharedRound = shared)?.resourceId
+                journeyLoop?.takeIf { shared == null && request.state.route == AppRoute.Journey }
+                    ?: gameMusicTrack(state = request.state, isLoopAllowed = true, sharedRound = shared)?.resourceId
             }
         // Moving on to another loop's scene ends the previous result cue, also where that loop is muted or the
         // host plays it. A shared phase change within the same scene keeps the cue.
@@ -334,7 +360,7 @@ internal class GameMusicController(
     /** A countdown tick is a game sound that yields: it never plays over a result or defeat cue or the beep. */
     fun countdownTick(isHigh: Boolean) {
         val isBeeping = SystemClock.uptimeMillis() < beepEndsAtMs
-        if (!canPlayGameSound() || cue != null || isBeeping) return
+        if (!canPlayGameSound() || cue.isPlaying || isBeeping) return
         if (ticks.play(isHigh)) tickStarts++
     }
 
@@ -379,7 +405,7 @@ internal class GameMusicController(
         }
     }
 
-    private fun playCue(@RawRes resource: Int) {
+    private fun playCue(@RawRes resource: Int, isUnderVoice: Boolean = false) {
         ticks.stop()
         if (!canPlayGameSound()) {
             // A stopped loop may have left its focus for this cue.
@@ -387,21 +413,13 @@ internal class GameMusicController(
             return
         }
         stopCue()
-        cue =
-            create(resource).also { player ->
-                cueResource = resource
-                cueStarts++
-                player.setVolume(EVENT_VOLUME, EVENT_VOLUME)
-                player.setOnCompletionListener { completed ->
-                    completed.release()
-                    if (cue === completed) {
-                        cue = null
-                        cueResource = null
-                        releaseIdleFocus()
-                    }
-                }
-                player.start()
+        cue.play(resource, isUnderVoice) {
+            releaseIdleFocus()
+            if (isJourneyCheer) {
+                isJourneyCheer = false
+                lastRequest?.let { request -> apply(request = request, isReplay = true) }
             }
+        }
     }
 
     private fun create(@RawRes resource: Int): MediaPlayer =
@@ -415,10 +433,6 @@ internal class GameMusicController(
                         loop = null
                         loopResource = null
                     }
-                    if (cue === failed) {
-                        cue = null
-                        cueResource = null
-                    }
                     true
                 }
             }
@@ -431,15 +445,14 @@ internal class GameMusicController(
     }
 
     private fun stopCue() {
-        cue?.stopAndRelease()
-        cue = null
-        cueResource = null
+        cue.stop()
         isDefeatCue = false
+        isJourneyCheer = false
         cueRound = null
     }
 
     private fun releaseIdleFocus() {
-        if (loop == null && cue == null && !focus.isPaused) focus.end()
+        if (loop == null && !cue.isPlaying && !focus.isPaused) focus.end()
     }
 
     private fun stopAll(releaseFocus: Boolean = true) {

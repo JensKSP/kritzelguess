@@ -45,6 +45,13 @@ See LICENSE in the project root for the full license text.
     <string name="badge_collector_rule">Desenhos diferentes reconhecidos</string>
     <string name="badge_misunderstood_artist">Gênio incompreendido</string>
     <string name="badge_misunderstood_artist_rule">Desenhos em que o tempo acabou</string>
+    <string name="badge_journey_one_star">Primeira estrela</string>
+    <string name="badge_journey_one_star_rule">Ganhe sua primeira estrela na Viagem dos desenhos.</string>
+    <string name="badge_journey_two_stars">Duas estrelas</string>
+    <string name="badge_journey_two_stars_rule">Ganhe duas estrelas no mesmo lugar da Viagem dos desenhos.</string>
+    <string name="badge_journey_three_stars">Três estrelas</string>
+    <string name="badge_journey_three_stars_rule">Ganhe as três estrelas no mesmo lugar da Viagem dos desenhos.</string>
+    <string name="badge_journey_place_rule">Complete este lugar na Viagem dos desenhos. Com todas as estrelas, o broche fica dourado.</string>
     <string name="badge_first_doodle">Primeiro rabisco</string>
     <string name="badge_first_doodle_rule">Faça o jogo reconhecer seu primeiro desenho.</string>
     <string name="badge_first_win">Primeira vitória</string>

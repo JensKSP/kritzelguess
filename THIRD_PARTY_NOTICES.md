@@ -71,6 +71,23 @@ ceremony's animation follows are in `music-previews/2026-12-13/badge-ceremony-me
 The WAV renders, masters and the other candidates are not part of the
 repository.
 
+The six loops of the picture journey were generated locally with ACE-Step 1.5
+XL SFT on 2026-12-19 (farm) and 2026-12-26 (the other places):
+
+| App resource | Seed | Music | Loop |
+| --- | --- | --- | --- |
+| `journey_farm.ogg` | 261219012 | G major, 112 BPM, 4/4 | 16 bars, 34.28 s |
+| `journey_village.ogg` | 261226101 | C major, 116 BPM, 4/4 | 12 bars, 24.82 s |
+| `journey_clothes.ogg` | 261226201 | F major, 138 BPM, 3/4 | 24 bars, 30.96 s |
+| `journey_forest.ogg` | 261226301 | D major, 100 BPM, 4/4 | 16 bars, 38.41 s |
+| `journey_lake.ogg` | 261226401 | A major, 104 BPM, 4/4 | 16 bars, 36.92 s |
+| `journey_castle.ogg` | 261226512 | B flat major, 132 BPM, 3/4 | 24 bars, 32.73 s |
+
+Each loop is a whole number of bars with a 100 ms wrap crossfade and a linear
+gain to about −17 LUFS, like the menu music. Captions, seeds and render settings
+are in `music-previews/2026-12-26/journey/`. The WAV renders are not part of the
+repository.
+
 ## Fonts and build tooling
 
 Quicksand is Copyright 2011 The Quicksand Project Authors; Noto Sans is credited

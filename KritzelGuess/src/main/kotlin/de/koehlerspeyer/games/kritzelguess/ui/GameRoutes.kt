@@ -5,7 +5,10 @@
  */
 package de.koehlerspeyer.games.kritzelguess.ui
 
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.activity.compose.LocalActivity
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
@@ -17,9 +20,12 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import de.koehlerspeyer.games.kritzelguess.data.GameReset
 import de.koehlerspeyer.games.kritzelguess.data.HighScoreEntry
 import de.koehlerspeyer.games.kritzelguess.game.AppRoute
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
+import de.koehlerspeyer.games.kritzelguess.ui.campaign.CampaignHost
+import de.koehlerspeyer.games.kritzelguess.ui.campaign.WithHomeJourney
 
 @Composable
 internal fun GameNavigationHost(
@@ -35,7 +41,7 @@ internal fun GameNavigationHost(
     val currentHighScores = rememberUpdatedState(highScores)
     val currentPreferences = rememberUpdatedState(preferences)
     val currentActions = rememberUpdatedState(actions)
-    NavHost(nav, startDestination = AppRoute.Home.name, modifier = Modifier.safeDrawingPadding()) {
+    NavHost(nav, startDestination = AppRoute.Home.name) {
         gameRoutes(
             gameViewModel = currentViewModel,
             highScores = currentHighScores,
@@ -51,31 +57,18 @@ internal fun NavGraphBuilder.gameRoutes(
     preferences: State<HomePreferences>,
     actions: State<AppActions>,
 ) {
-    composable(AppRoute.Home.name) {
+    homeRoute(gameViewModel, preferences, actions)
+    page(AppRoute.Help) {
         val viewModel by gameViewModel
         val state by viewModel.state.collectAsStateWithLifecycle()
-        val currentActions by actions
-        HomeScreen(
-            state = state,
-            actions =
-                HomeActions(
-                    onPlay = currentActions.onPlay,
-                    onHelp = { viewModel.openPage(AppRoute.Help) },
-                    onAbout = { viewModel.openPage(AppRoute.About) },
-                    onHighScores = currentActions.onHighScores,
-                    onTogether = currentActions.onTogether,
-                    onProfile = { viewModel.openPage(AppRoute.Profile) },
-                ),
-            preferences = preferences.value,
+        HowToPlayScreen(
+            isDemo = state.isDemo,
+            isAllYouCanDraw = state.isAllYouCanDraw,
+            onBack = viewModel::home,
         )
     }
-    composable(AppRoute.Help.name) {
-        val viewModel by gameViewModel
-        val state by viewModel.state.collectAsStateWithLifecycle()
-        HowToPlayScreen(isDemo = state.isDemo, isAllYouCanDraw = state.isAllYouCanDraw, onBack = viewModel::home)
-    }
-    composable(AppRoute.About.name) { AboutScreen(gameViewModel.value::home) }
-    composable(AppRoute.Profile.name) {
+    page(AppRoute.About) { AboutScreen(gameViewModel.value::home) }
+    page(AppRoute.Profile) {
         val viewModel by gameViewModel
         val state by viewModel.state.collectAsStateWithLifecycle()
         val profile = rememberSaveableStateHolder()
@@ -95,14 +88,15 @@ internal fun NavGraphBuilder.gameRoutes(
             }
         }
     }
-    composable(AppRoute.Game.name) {
+    journeyRoute(gameViewModel)
+    page(AppRoute.Game) {
         val viewModel by gameViewModel
         val currentActions by actions
         GameScreen(
             viewModel = viewModel,
             highScores = highScores.value,
             autoAdvanceSeconds = preferences.value.autoAdvanceSeconds,
-            onReplay = currentActions.onPlay,
+            onReplay = currentActions.onReplay,
             navigation =
                 GameNavigation(
                     onExit = currentActions.onExit,
@@ -110,4 +104,44 @@ internal fun NavGraphBuilder.gameRoutes(
                 ),
         )
     }
+}
+
+// Every page keeps clear of the system bars and the camera. Only the journey paints behind them.
+private fun NavGraphBuilder.page(route: AppRoute, content: @Composable () -> Unit) =
+    composable(route.name) { Box(Modifier.fillMaxSize().windowInsetsPadding(gameInsets())) { content() } }
+
+private fun NavGraphBuilder.homeRoute(
+    gameViewModel: State<GameViewModel>,
+    preferences: State<HomePreferences>,
+    actions: State<AppActions>,
+) {
+    page(AppRoute.Home) {
+        val viewModel by gameViewModel
+        val state by viewModel.state.collectAsStateWithLifecycle()
+        val currentActions by actions
+        val openJourney = { viewModel.openPage(AppRoute.Journey) }
+        val activity = LocalActivity.current
+        WithHomeJourney(viewModel, openJourney) { journey ->
+            HomeScreen(
+                state = state,
+                pages = currentActions.homePages,
+                actions =
+                    HomeActions(
+                        onQuickGame = currentActions.onQuickGame,
+                        onHelp = { viewModel.openPage(AppRoute.Help) },
+                        onAbout = { viewModel.openPage(AppRoute.About) },
+                        onHighScores = currentActions.onHighScores,
+                        onTogether = currentActions.onTogether,
+                        onProfile = { viewModel.openPage(AppRoute.Profile) },
+                        onReset = { activity?.let(GameReset::restartAsNew) },
+                        journey = journey,
+                    ),
+                preferences = preferences.value,
+            )
+        }
+    }
+}
+
+private fun NavGraphBuilder.journeyRoute(gameViewModel: State<GameViewModel>) {
+    composable(AppRoute.Journey.name) { CampaignHost(gameViewModel.value) }
 }

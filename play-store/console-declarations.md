@@ -44,7 +44,8 @@ Use the wording currently shown by Play Console; do not guess an age rating.
 - App-private storage contains nicknames, scores, finalized game details and
   preferences, including the chosen nearby symbol. A suspended local game also
   saves its drawing, recognition history, results and remaining time until the
-  game is ended. The nickname and symbol are
+  game is ended. The picture journey stores its drawings and stars. **Options** can
+  delete all of this and reset the game. The nickname and symbol are
   advertised nearby as the player's lobby. Replay data is temporary session data. Other users of the device
   can see saved player names and results through the game UI.
 - Android cloud backup/device transfer remain excluded. Local deletion: Android
@@ -89,7 +90,13 @@ Answer the IARC questionnaire from the actual content:
 
 ## App access / reviewer instructions
 
-On the first start, enter a nickname and pick a symbol. Choose a format on the home screen. In Points challenge, tap Play, choose one to four players and confirm the other players’ nicknames. Each player gets three timed drawings. Scores from all difficulties share one local top ten. In All you can draw, choose a difficulty on the home screen and tap Play; the game starts with your nickname. Each correct guess extends the streak. A skip or timeout ends it. Each difficulty has its own local top ten.
+On the first start, enter a nickname and pick a symbol. The home screen leads to three parts of the game.
+
+**Play** opens the picture journey, a map with six places. The farm is open from the start. Tap a yellow shape in its picture, choose an easy, medium or difficult object and draw it. Easy drawings have no clock; the others give you 60 seconds from the first line. A recognized drawing earns one to three stars and appears in the picture. Six filled spots open the next place.
+
+**Quick game** offers the timed formats. In Points challenge, choose a difficulty and draw three objects. Take turns is the same game for two to four people on one device. Scores from all difficulties share one local top ten. In All you can draw, choose a difficulty. Each correct guess extends the streak. A skip or timeout ends it. Each difficulty has its own local top ten.
+
+**Play together** is the game with nearby devices described next.
 
 For nearby play, choose Play together on each device. If Google Play reports
 an age range entirely below six, or requires verification or approval, an
@@ -102,7 +109,7 @@ guests and choose match settings. Guests mark Ready; the host starts a common-ob
 match. Each device performs its own recognition; results and drawing replays are
 shared locally. No account or internet is required to play.
 
-Tap Start to reveal the object, then draw it without letters. How to Play opens the guide for the selected format. Both formats use the bundled ViTamin-S model offline. The difficulty determines the drawing prompts. Each sketch is compared with all 950 objects. The privacy policy, model notice and artwork credits are available offline under About.
+In a quick game, tap Start to reveal the object, then draw it without letters. How to Play opens the guide for the selected format. All parts of the game use the bundled ViTamin-S model offline. The difficulty determines the drawing prompts. Each sketch is compared with all 950 objects. The privacy policy, model notice and artwork credits are available offline under About.
 
 ## Owner information
 

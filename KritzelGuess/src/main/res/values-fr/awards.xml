@@ -45,6 +45,13 @@ See LICENSE in the project root for the full license text.
     <string name="badge_collector_rule">Dessins différents reconnus</string>
     <string name="badge_misunderstood_artist">Génie incompris</string>
     <string name="badge_misunderstood_artist_rule">Dessins pour lesquels le temps s’est écoulé</string>
+    <string name="badge_journey_one_star">Première étoile</string>
+    <string name="badge_journey_one_star_rule">Gagne ta première étoile dans le voyage en images.</string>
+    <string name="badge_journey_two_stars">Deux étoiles</string>
+    <string name="badge_journey_two_stars_rule">Gagne deux étoiles au même endroit dans le voyage en images.</string>
+    <string name="badge_journey_three_stars">Trois étoiles</string>
+    <string name="badge_journey_three_stars_rule">Gagne les trois étoiles au même endroit dans le voyage en images.</string>
+    <string name="badge_journey_place_rule">Termine ce lieu du voyage en images. Avec toutes ses étoiles, l’épinglette devient dorée.</string>
     <string name="badge_first_doodle">Premier gribouillis</string>
     <string name="badge_first_doodle_rule">Fais reconnaître ton premier dessin.</string>
     <string name="badge_first_win">Première victoire</string>

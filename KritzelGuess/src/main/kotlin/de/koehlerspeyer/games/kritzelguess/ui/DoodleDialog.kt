@@ -41,7 +41,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 
 /** How a [DoodleDialog] may be closed without one of its buttons. */
@@ -101,7 +100,7 @@ internal fun DoodleDialog(
 ) {
     val isWide = parts.maxWidth > DialogWidth
     CountOpenDialog()
-    Dialog(
+    FullScreenDialog(
         onDismissRequest = onDismiss,
         properties =
             DialogProperties(

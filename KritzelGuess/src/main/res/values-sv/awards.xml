@@ -45,6 +45,13 @@ See LICENSE in the project root for the full license text.
     <string name="badge_collector_rule">Olika motiv som kändes igen</string>
     <string name="badge_misunderstood_artist">Missförstått geni</string>
     <string name="badge_misunderstood_artist_rule">Teckningar där tiden tog slut</string>
+    <string name="badge_journey_one_star">Första stjärnan</string>
+    <string name="badge_journey_one_star_rule">Få din första stjärna på Bildresan.</string>
+    <string name="badge_journey_two_stars">Två stjärnor</string>
+    <string name="badge_journey_two_stars_rule">Få två stjärnor på samma plats på Bildresan.</string>
+    <string name="badge_journey_three_stars">Tre stjärnor</string>
+    <string name="badge_journey_three_stars_rule">Få alla tre stjärnorna på samma plats på Bildresan.</string>
+    <string name="badge_journey_place_rule">Gör klart den här platsen på Bildresan. Med alla dess stjärnor blir nålen guldfärgad.</string>
     <string name="badge_first_doodle">Första klottret</string>
     <string name="badge_first_doodle_rule">Få din första teckning igenkänd.</string>
     <string name="badge_first_win">Första vinsten</string>

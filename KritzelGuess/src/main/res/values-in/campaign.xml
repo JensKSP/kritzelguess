@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="campaign_title">Petualangan gambar</string>
+    <string name="campaign_stop_farm">Peternakan</string>
+    <string name="campaign_stop_village">Desa</string>
+    <string name="campaign_stop_clothes">Pakaian adat</string>
+    <string name="campaign_stop_forest">Hutan</string>
+    <string name="campaign_stop_lake">Danau</string>
+    <string name="campaign_stop_castle">Istana dongeng</string>
+    <!-- Robot lines. They stay short, and pictures say the same. They never claim that the robot recognized a placed picture. -->
+    <string name="campaign_draw">Apa yang kurang di sini? Gambar, nanti kutebak!</string>
+    <string name="campaign_not_guessed">Gambar terakhirmu belum bisa kutebak. Lanjutkan, ya!</string>
+    <string name="campaign_finished">Lihat, di sini sekarang ramai sekali!</string>
+    <!-- The map -->
+    <string name="campaign_continue">Lanjutkan</string>
+    <string name="campaign_map">Peta</string>
+    <string name="campaign_locked">Terkunci</string>
+    <!-- How far a stop has come -->
+    <string name="campaign_pictures">Gambar: %1$d dari %2$d</string>
+    <!-- A stop's picture and the things to draw for it -->
+    <string name="campaign_place_started">Sudah dimulai</string>
+    <string name="campaign_engine_loading">Robot sedang bangun…</string>
+    <string name="campaign_engine_unavailable">Robot belum bisa melihat gambar sekarang, jadi kamu belum bisa menggambar yang baru. Gambarmu masih ada di sini.</string>
+    <!-- Drawing. The choices stay short enough for three buttons side by side on a phone. -->
+    <string name="campaign_help_stuck">Aku belum tahu ini gambar apa.</string>
+    <string name="campaign_help_keep">Lanjut menggambar</string>
+    <string name="campaign_help_example">Lihat contoh</string>
+    <string name="campaign_help_use">Pakai gambarku</string>
+    <string name="campaign_draw_hint">Gambar dengan jarimu. Aku yang menebak!</string>
+    <string name="campaign_watching">Hmm, gambar apa, ya?</string>
+    <string name="campaign_guess_question">%1$s?</string>
+    <string name="campaign_known">%1$s!</string>
+    <string name="campaign_guess_wrong">Bukan? Lanjut menggambar!</string>
+    <string name="campaign_checking">Kulihat sekali lagi…</string>
+    <string name="campaign_done">Selesai</string>
+    <string name="campaign_place_drawing">Taruh di gambar</string>
+    <string name="campaign_guessed">Aku tahu: %1$s!</string>
+    <!-- Placing the drawing in the picture -->
+    <string name="campaign_draw_again">Gambar lagi</string>
+    <string name="campaign_save_failed">Gagal menyimpan. Apa masih ada ruang di perangkat ini?</string>
+    <string name="campaign_load_failed">Aku belum bisa membuka petualanganmu sekarang. Aku akan terus mencoba.</string>
+    <!-- After the last drawing of a stop -->
+    <string name="campaign_stop_finished">Seluruh gambarmu sudah jadi!</string>
+    <string name="campaign_next_stop">Perhentian berikutnya</string>
+    <string name="campaign_travel_on">Lanjutkan perjalanan</string>
+    <string name="campaign_see_picture">Lihat gambarku</string>
+</resources>

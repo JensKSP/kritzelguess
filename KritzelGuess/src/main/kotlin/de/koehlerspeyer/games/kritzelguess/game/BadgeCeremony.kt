@@ -11,10 +11,14 @@ internal const val CEREMONY_SHOWN_PINS = 3
 /** A tap anywhere skips only after this, so the tap that opened the results cannot skip the ceremony as well. */
 internal const val CEREMONY_TAP_SKIP_AFTER_MS = 1_000L
 
-/** Where a ceremony may run: on Home, which replays missed ones, or on the final results of a game that just ended. */
+/**
+ * Where a ceremony may run: on Home, which replays missed ones, on the final results of a game that just ended, or
+ * between two drawings of the picture journey.
+ */
 internal enum class CeremonyStage {
     HOME,
     RESULTS,
+    JOURNEY,
     NONE,
 }
 
@@ -118,14 +122,16 @@ internal fun mustEndCeremony(
 
 /**
  * A local game shows its ceremony on its final results, never during a round. Demo games count nothing, so their
- * results show none either. Home replays ceremonies that a game ended early, Back or a closed app left unseen. Neither
- * shows one while a game is loading, as after Play Again, or while its loading error shows.
+ * results show none either. Home replays ceremonies that a game ended early, Back or a closed app left unseen. The
+ * picture journey holds its ceremonies back itself until a new drawing has landed. None shows while a game is loading,
+ * as after Play Again, or while its loading error shows.
  */
 internal val GameState.ceremonyStage: CeremonyStage
     get() =
         when {
             isNetworkGame || isLoading || error != null -> CeremonyStage.NONE
             route == AppRoute.Home -> CeremonyStage.HOME
+            route == AppRoute.Journey -> CeremonyStage.JOURNEY
             route == AppRoute.Game && phase == GamePhase.GameComplete && !isDemo -> CeremonyStage.RESULTS
             else -> CeremonyStage.NONE
         }

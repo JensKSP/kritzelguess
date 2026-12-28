@@ -14,7 +14,13 @@ internal data class StrokePoint(val x: Float, val y: Float, val timestampMs: Lon
 
 internal data class Stroke(val points: List<StrokePoint>, val width: Float)
 
-internal data class DrawingSnapshot(val strokes: List<Stroke>, val revision: Long, val editEpoch: Long) {
+internal data class DrawingSnapshot(
+    val strokes: List<Stroke>,
+    val revision: Long,
+    val editEpoch: Long,
+    /** How many of the last strokes undo can take back one by one. What came before, the eraser has changed since. */
+    val penStrokes: Int = strokes.size,
+) {
     val isEmpty
         get() = strokes.all { it.points.isEmpty() }
 }
@@ -24,6 +30,23 @@ internal data class DrawingSnapshot(val strokes: List<Stroke>, val revision: Lon
 internal class DrawingDocument(private val brushWidth: Float = 24f) {
     private val completed = mutableListOf<Stroke>()
     private val active = mutableListOf<StrokePoint>()
+
+    // One entry for each thing that undo takes back: null for a stroke, or the strokes from before the eraser came.
+    private val steps = mutableListOf<List<Stroke>?>()
+    private var rub: Rub? = null
+
+    private val mutableInkReturns = MutableStateFlow(0)
+    /** Counts how often undo has brought ink back to blank paper. The screen may not show the place where it was. */
+    val inkReturns = mutableInkReturns.asStateFlow()
+
+    /** The finger rubs out instead of drawing. */
+    var isEraser = false
+        private set
+
+    /** Where the eraser is on the paper now. */
+    val eraserSpot
+        get() = rub?.spot
+
     private val mutableVersion = MutableStateFlow(0L)
     val version = mutableVersion.asStateFlow()
     // UI notifications include stroke completion; inference revisions only track ink/invalidation.
@@ -35,54 +58,127 @@ internal class DrawingDocument(private val brushWidth: Float = 24f) {
 
     internal val replayCapture = DrawingReplayCapture(brushWidth) { changed(inkChanged = false) }
 
+    /** The pen or the eraser is on the paper. */
     val hasActiveStroke
-        get() = active.isNotEmpty()
+        get() = active.isNotEmpty() || rub != null
 
     val isEmpty
         get() = completed.isEmpty() && active.isEmpty()
 
+    /** The finished strokes. The stroke under the pen does not count yet. */
+    val strokeCount
+        get() = completed.size
+
+    /** There is something to take back, as soon as the pen lifts. */
+    val hasSteps
+        get() = steps.isNotEmpty()
+
     val isUndoAvailable
-        get() = completed.isNotEmpty() && !hasActiveStroke
+        get() = hasSteps && !hasActiveStroke
 
     private fun changed(inkChanged: Boolean = true) {
         if (inkChanged) revision++
         mutableVersion.value++
     }
 
-    fun begin(x: Float, y: Float, time: Long): Boolean {
-        if (hasActiveStroke || !x.isFinite() || !y.isFinite()) return false
-        active.add(StrokePoint(x = x, y = y, timestampMs = time))
-        replayCapture.recorder?.begin(x = x, y = y)
-        changed()
-        return true
+    /** Switches between the pen and the eraser. Blank paper has nothing to rub out. */
+    fun selectEraser(isSelected: Boolean) {
+        if (hasActiveStroke) return
+        isEraser = isSelected && !isEmpty
+        changed(inkChanged = false)
     }
 
-    fun append(x: Float, y: Float, time: Long): Boolean {
-        val previous = active.lastOrNull()
-        if (previous == null || !x.isFinite() || !y.isFinite()) return false
-        return if (previous.x == x && previous.y == y) {
-            false
+    /** Puts down the pen or the eraser. Returns true if that changes the ink. */
+    fun begin(x: Float, y: Float, time: Long): Boolean {
+        if (hasActiveStroke || !x.isFinite() || !y.isFinite()) return false
+        return if (isEraser) {
+            rubTo(PaperSpot(x = x, y = y), before = completed.toList())
         } else {
             active.add(StrokePoint(x = x, y = y, timestampMs = time))
-            replayCapture.recorder?.point(x = x, y = y)
+            replayCapture.recorder?.begin(x = x, y = y)
             changed()
             true
         }
     }
 
+    private fun rubTo(spot: PaperSpot, before: List<Stroke>): Boolean {
+        val from = rub?.spot ?: spot
+        val rest = completed.rubbed(from = from, to = spot)
+        val isChanged = rest != completed
+        rub = Rub(before, spot)
+        if (isChanged) {
+            completed.clear()
+            completed.addAll(rest)
+            replayCapture.recorder?.run { erased.changed(before = before, rest = rest, from = from, to = spot) }
+            invalidate()
+        } else {
+            // Only the eraser itself has moved.
+            changed(inkChanged = false)
+        }
+        return isChanged
+    }
+
+    /** Returns true if the pen or the eraser has changed the ink on its way there. */
+    fun append(x: Float, y: Float, time: Long): Boolean {
+        if (!x.isFinite() || !y.isFinite()) return false
+        val current = rub
+        return if (current == null) draw(x, y, time) else rubTo(PaperSpot(x = x, y = y), current.before)
+    }
+
+    private fun draw(x: Float, y: Float, time: Long): Boolean {
+        val previous = active.lastOrNull()
+        val isNew = previous != null && (previous.x != x || previous.y != y)
+        if (isNew) {
+            active.add(StrokePoint(x = x, y = y, timestampMs = time))
+            replayCapture.recorder?.point(x = x, y = y)
+            changed()
+        }
+        return isNew
+    }
+
     /** Cancellation preserves ink, including a tap. */
     fun finish() {
         if (!hasActiveStroke) return
+        val before = rub?.before
+        if (before != null) {
+            finishRub(before)
+            return
+        }
         completed.add(Stroke(active.toList(), brushWidth))
+        steps += null
         active.clear()
         replayCapture.recorder?.end()
         changed(inkChanged = false)
     }
 
+    private fun finishRub(before: List<Stroke>) {
+        rub = null
+        if (before != completed) {
+            steps += before
+            replayCapture.recorder?.run {
+                replace(old = before, new = completed.toList(), atMs = erased.lifted())
+            }
+        }
+        // Whoever has rubbed out everything wants to draw again.
+        if (isEmpty) isEraser = false
+        changed(inkChanged = false)
+    }
+
+    /** Takes back the last stroke, or brings back what the eraser has rubbed out last. */
     fun undo(): Boolean {
         if (!isUndoAvailable) return false
-        completed.removeAt(completed.lastIndex)
-        replayCapture.recorder?.undo()
+        val before = steps.removeAt(steps.lastIndex)
+        if (before == null) {
+            completed.removeAt(completed.lastIndex)
+            replayCapture.recorder?.undo()
+        } else {
+            val isBlank = isEmpty
+            replayCapture.recorder?.replace(old = completed.toList(), new = before)
+            completed.clear()
+            completed.addAll(before)
+            if (isBlank) mutableInkReturns.value++
+        }
+        if (isEmpty) isEraser = false
         invalidate()
         return true
     }
@@ -90,6 +186,8 @@ internal class DrawingDocument(private val brushWidth: Float = 24f) {
     fun clear(): Boolean {
         if (hasActiveStroke) return false
         completed.clear()
+        steps.clear()
+        isEraser = false
         replayCapture.recorder?.clear()
         invalidate()
         return true
@@ -99,13 +197,20 @@ internal class DrawingDocument(private val brushWidth: Float = 24f) {
         stopRecording()
         active.clear()
         completed.clear()
+        steps.clear()
+        rub = null
+        isEraser = false
         invalidate()
     }
 
-    /** Recovered ink is completed; pending inference and pointer gestures never cross a process restart. */
+    /**
+     * Recovered ink is completed; pending inference and pointer gestures never cross a process restart. Undo goes back
+     * to the last use of the eraser, because the ink from before it is not kept.
+     */
     fun restore(snapshot: DrawingSnapshot) {
         reset()
         completed.addAll(snapshot.strokes)
+        repeat(snapshot.penStrokes) { steps += null }
         invalidate()
     }
 
@@ -116,7 +221,7 @@ internal class DrawingDocument(private val brushWidth: Float = 24f) {
 
     fun forEachStroke(block: (List<StrokePoint>, Float) -> Unit) {
         completed.forEach { block(it.points, it.width) }
-        if (hasActiveStroke) block(active, brushWidth)
+        if (active.isNotEmpty()) block(active, brushWidth)
     }
 
     fun bounds(): DrawingBounds = drawingBounds { block -> forEachStroke(block) }
@@ -124,7 +229,17 @@ internal class DrawingDocument(private val brushWidth: Float = 24f) {
     fun snapshot(): DrawingSnapshot {
         val strokes = mutableListOf<Stroke>()
         forEachStroke { points, width -> strokes.add(Stroke(points.toList(), width)) }
-        return DrawingSnapshot(strokes.toList(), revision, editEpoch)
+        return DrawingSnapshot(
+            strokes = strokes.toList(),
+            revision = revision,
+            editEpoch = editEpoch,
+            penStrokes = penStrokes(),
+        )
+    }
+
+    private fun penStrokes(): Int {
+        val finished = if (rub == null) steps.asReversed().takeWhile { it == null }.size else 0
+        return finished + if (active.isEmpty()) 0 else 1
     }
 }
 

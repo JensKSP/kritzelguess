@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="game_reset">Återställ spelet</string>
+    <string name="game_reset_title">Återställa hela spelet?</string>
+    <string name="game_reset_deleted">Allt raderas: din resa, dina teckningar, märkena på din hatt, dina poäng, ditt namn och dina inställningar.</string>
+    <string name="game_reset_after">Sedan startar spelet som nytt och frågar efter ditt namn. Det går inte att ångra.</string>
+    <string name="game_reset_confirm">Radera allt</string>
+</resources>

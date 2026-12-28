@@ -79,7 +79,8 @@ Kept per play mode × format × game mode:
 
 ## 6. Badges
 
-**Confirmed** 24 badges and 46 pins. Names are working titles.
+**Confirmed** 33 badges and 61 pins. Names are working titles. The 24 badges for games
+came first. The nine for the picture journey followed on 2026-12-25 and 2026-12-26.
 
 ### Bronze, silver and gold
 
@@ -115,8 +116,24 @@ Kept per play mode × format × game mode:
 | Difficult Collection | all 500 Difficult drawings recognized at least once |
 | Master Collector | all 950 drawings recognized at least once |
 
+### Picture journey
+
+| Badge | Condition |
+|---|---|
+| First Star | first star on the journey |
+| Two Stars | two stars in one place |
+| Three Stars | all three stars in one place |
+| Farm, Village, Traditional clothes, Forest, Lake, Fairy-tale castle | every resident of that place drawn; the pin turns gold with all 18 stars |
+
+The hat has 33 slots, one for each badge. A new place needs another slot.
+
 Rule details:
 
+- A spot on the journey has up to three stars. An easy drawing earns one, a medium one two
+  and a difficult one three. A drawing that was not recognized in time earns one.
+  **Use my drawing** fills the spot without a star.
+- Journey badges count when a drawing arrives in the picture. Starting the journey over
+  takes no pin away.
 - "First possible check" means recognized before the second scheduled check:
   elapsed time below the difficulty's first delay plus one interval (6 / 7 / 8 s).
 - Misunderstood Artist counts only rounds that ran out of time, not skips or writing.
@@ -154,6 +171,8 @@ Implementation details (phase 3):
   a new pin, at whatever level it reached.
 - A further pin is sketched and named first; the notes of `badge_hit.mp3` (the answering
   phrase) then colour, lift and land it.
+- On the journey a ceremony waits until the new drawing has landed and its surprise is over.
+  It never runs over the paper or the celebration of a finished stop.
 - A tap anywhere skips to the end after 1 s; a Skip button skips at once, and Back skips too.
   The end lists the pins, shows them all on the hat and offers Continue.
 - The ceremony marks its levels as seen when it reaches its end. Leaving the result screen or

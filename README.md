@@ -18,26 +18,34 @@ entirely on your device. You can play offline.
 
 | Players | Choose on Home | Goal |
 | --- | --- | --- |
-| 1–4 sharing a device | [Points challenge](docs/player-guide.md#points-challenge) | Take turns. Each player gets three drawings. Faster guesses earn more points. |
-| 1 | [All you can draw](docs/player-guide.md#all-you-can-draw) | Keep a streak going until you skip or run out of time. |
+| 1 | Play → [Picture journey](docs/player-guide.md#picture-journey) | Fill six places, from the farm to the fairy-tale castle, with your own drawings. You choose how hard each drawing is. |
 | 2–4 with separate devices | [Play together](docs/player-guide.md#play-together) | Race to draw the same object, then watch each other's replays. |
+| 1 | Quick game → [Points challenge](docs/player-guide.md#points-challenge) | Draw three pictures. Faster guesses earn more points. |
+| 2–4 sharing a device | Quick game → [Take turns](docs/player-guide.md#take-turns) | Pass the device around. Everyone plays the Points challenge. |
+| 1 | Quick game → [All you can draw](docs/player-guide.md#all-you-can-draw) | Keep a streak going until you skip or run out of time. |
 
 For a first game, install the APK ending in `-universal.apk` from the
 [latest stable release](https://github.com/JensKSP/kritzelguess/releases/latest)
-on **Android 12 or later**. Pick a nickname and a symbol, choose **Points challenge**
-and tap **Play**. Confirm the players, then tap **Start** to reveal the first word.
+on **Android 12 or later**. Pick a nickname and a symbol, then tap **Play** to start the
+journey at the farm. For a game for points, tap **Quick game** instead.
 
 The game supports **11 languages** and can [read prompts aloud](docs/player-guide.md#language-and-speech).
 Solo and shared-device games are for ages 4+. Nearby play is for ages 6+ with
 people you know in the same place. Opening a nearby lobby makes your nickname
 and symbol visible to other devices. [Connection and privacy details](docs/player-guide.md#play-together)
 
-![Landscape tablet showing a spoon recognized for 896 points with 53.8 seconds left.](docs/images/tablet-landscape.png)
+![The finished farm on a tablet: a cat on the barn, a pig in its sty, a chicken in the coop, and a pumpkin, a tractor and a horse in front, with 13 of 18 stars.](play-store/screenshots/tablet/01-journey-farm.png)
+
+<p align="center">
+  <img src="play-store/screenshots/phone/03-journey-map.png" width="30%" alt="The map of the picture journey. The farm is finished and the way to the village is open.">
+  <img src="play-store/screenshots/phone/04-journey-choice.png" width="30%" alt="A card offers three drawings for the barn roof: a cat for one star, an owl for two and an eagle for three.">
+  <img src="play-store/screenshots/phone/05-journey-recognized.png" width="30%" alt="The robot recognizes the drawing of a pig, which earns two stars.">
+</p>
 
 The screenshots show the English game running on Android emulators. The model
 recognized reference drawings traced into the game.
 
-[Phone screenshots](play-store/screenshots/phone/) ·
+[All phone screenshots](play-store/screenshots/phone/) ·
 [Capture details](play-store/screenshots/README.md) ·
 [Verify an APK](play-store/github-releases.md#verify-a-download) ·
 [All releases and nightlies](https://github.com/JensKSP/kritzelguess/releases)
@@ -54,7 +62,7 @@ compares the resulting 384-dimensional vector with the text vectors for all
 every answer. All languages share the same model and answer IDs.
 
 How well does that work? The [current reference results](datasets/family-catalog/desktop-results.json)
-put the right answer first for 625 of the 950 finished examples and in the top
+put the right answer first for 641 of the 950 finished examples and in the top
 five for all 950. Freehand sketches are harder. An
 [earlier catalog study](datasets/catalog-950/top5/README.md#held-out-evaluation)
 found a top-five match for 98 of 234 held-out phone drawings. Neither test

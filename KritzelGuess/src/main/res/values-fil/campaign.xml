@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="campaign_title">Lakbay-Guhit</string>
+    <string name="campaign_stop_farm">Bukid</string>
+    <string name="campaign_stop_village">Nayon</string>
+    <string name="campaign_stop_clothes">Tradisyonal na damit</string>
+    <string name="campaign_stop_forest">Gubat</string>
+    <string name="campaign_stop_lake">Lawa</string>
+    <string name="campaign_stop_castle">Kastilyong engkantado</string>
+    <!-- Robot lines. They stay short, and pictures say the same. They never claim that the robot recognized a placed picture. -->
+    <string name="campaign_draw">Ano ang kulang dito? Iguhit mo at huhulaan ko!</string>
+    <string name="campaign_not_guessed">Hindi ko pa nahuhulaan ang huling guhit mo. Ituloy mo pa!</string>
+    <string name="campaign_finished">Tingnan mo, ang sigla na rito!</string>
+    <!-- The map -->
+    <string name="campaign_continue">Magpatuloy</string>
+    <string name="campaign_map">Mapa</string>
+    <string name="campaign_locked">Naka-lock</string>
+    <!-- How far a stop has come -->
+    <string name="campaign_pictures">Mga guhit: %1$d sa %2$d</string>
+    <!-- A stop's picture and the things to draw for it -->
+    <string name="campaign_place_started">Nasimulan na</string>
+    <string name="campaign_engine_loading">Gumigising pa ang robot…</string>
+    <string name="campaign_engine_unavailable">Hindi makatingin ng drowing ang robot ngayon, kaya hindi ka pa makakaguhit ng bago. Nandito pa rin ang mga guhit mo.</string>
+    <!-- Drawing. The choices stay short enough for three buttons side by side on a phone. -->
+    <string name="campaign_help_stuck">Hindi ko pa alam kung ano ito.</string>
+    <string name="campaign_help_keep">Ituloy ang guhit</string>
+    <string name="campaign_help_example">Ipakita ang halimbawa</string>
+    <string name="campaign_help_use">Gamitin ang guhit ko</string>
+    <string name="campaign_draw_hint">Gumuhit gamit ang daliri. Huhulaan ko!</string>
+    <string name="campaign_watching">Hmm, ano kaya ito?</string>
+    <string name="campaign_guess_question">%1$s?</string>
+    <string name="campaign_known">%1$s!</string>
+    <string name="campaign_guess_wrong">Hindi? Ituloy mo pa!</string>
+    <string name="campaign_checking">Titingnan ko ulit…</string>
+    <string name="campaign_done">Tapos na</string>
+    <string name="campaign_place_drawing">Ilagay sa larawan</string>
+    <string name="campaign_guessed">Alam ko na: %1$s!</string>
+    <!-- Placing the drawing in the picture -->
+    <string name="campaign_draw_again">Gumuhit muli</string>
+    <string name="campaign_save_failed">Hindi na-save. May espasyo pa ba sa device na ito?</string>
+    <string name="campaign_load_failed">Hindi ko mabuksan ang paglalakbay mo ngayon. Susubukan ko pa rin.</string>
+    <!-- After the last drawing of a stop -->
+    <string name="campaign_stop_finished">Natapos mo ang buong larawan!</string>
+    <string name="campaign_next_stop">Susunod na hinto</string>
+    <string name="campaign_travel_on">Maglakbay pa</string>
+    <string name="campaign_see_picture">Tingnan ang larawan ko</string>
+</resources>

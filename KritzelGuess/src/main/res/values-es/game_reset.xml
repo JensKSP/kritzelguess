@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="game_reset">Reiniciar el juego</string>
+    <string name="game_reset_title">¿Reiniciar todo el juego?</string>
+    <string name="game_reset_deleted">Se borrará todo: tu viaje, tus dibujos, las insignias de tu sombrero, tus puntos, tu nombre y tus opciones.</string>
+    <string name="game_reset_after">Después, el juego empezará como nuevo y te preguntará tu nombre. Esto no se puede deshacer.</string>
+    <string name="game_reset_confirm">Borrar todo</string>
+</resources>

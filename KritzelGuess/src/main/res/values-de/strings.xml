@@ -8,6 +8,12 @@ See LICENSE in the project root for the full license text.
     <string name="canvas_description">Zeichenfläche. Zeichne den gesuchten Gegenstand mit dem Finger.</string>
     <string name="home_greeting">Servus!</string>
     <string name="play">Spielen</string>
+    <string name="quick_game">Schnelles Spiel</string>
+    <string name="quick_points_hint">Drei Bilder. Je schneller der Roboter richtig rät, desto mehr Punkte.</string>
+    <string name="quick_turns">Abwechselnd</string>
+    <string name="quick_turns_hint">Punktechallenge für 2 bis 4 Spieler auf diesem Gerät.</string>
+    <string name="quick_streak_hint">Male weiter, bis der Roboter ein Bild nicht errät.</string>
+    <string name="together_hint">Alle malen auf ihrem eigenen Gerät.</string>
     <string name="player_setup_hint">Nutzt nur Spitznamen. Sie bleiben auf diesem Gerät gespeichert.</string>
     <string name="player_count">Spielerzahl</string>
     <string name="player_number">Spieler %1$d</string>
@@ -39,7 +45,7 @@ See LICENSE in the project root for the full license text.
     <string name="model_loading">Wird geladen…</string>
     <string name="help_intro">In der Punktechallenge spielen ein bis vier Personen abwechselnd auf einem Gerät. Je schneller die App dein Bild erkennt, desto mehr Punkte bekommst du.</string>
     <string name="help_setup_title">Spieler auswählen</string>
-    <string name="help_setup">Wähle Punktechallenge und tippe auf Spielen. Wähle die Schwierigkeit und 1–4 Spieler. Bei „Steigernd“ spielt ihr nacheinander auf Einfach, Mittel und Schwierig. In den Optionen passt du die Zeichenzeit für alle Stufen an.</string>
+    <string name="help_setup">Tippe auf Schnelles Spiel. Allein wählst du Punktechallenge, zu zweit bis viert Abwechselnd. Wähle dann die Schwierigkeit. Bei „Steigernd“ spielt ihr nacheinander auf Einfach, Mittel und Schwierig. In den Optionen passt du die Zeichenzeit für alle Stufen an.</string>
     <string name="help_draw_title">Leg los mit dem Stift</string>
     <string name="help_draw">Tippe auf Start, um den Begriff aufzudecken und die Uhr zu starten. Zeichne Bilder, keine Wörter oder Buchstaben. Ergänze Details, während die KI rät. Mit Rückgängig oder Löschen änderst du dein Bild; Überspringen gibt null Punkte und führt weiter.</string>
     <string name="help_points_title">Schlag die Uhr</string>
@@ -59,13 +65,13 @@ See LICENSE in the project root for the full license text.
     <string name="total_points">GESAMTPUNKTE</string>
     <string name="undo">Rückgängig</string>
     <string name="clear">Löschen</string>
+    <string name="eraser">Radierer</string>
     <string name="skip">Überspringen</string>
     <string name="dialog_leave_kicker">Pfiat di, scho?</string>
     <string name="local_winner_cheer">Sauber, %1$s!</string>
     <string name="ready_title">Bereit?</string>
     <string name="start_hint">Drücke Start, wenn du bereit bist.</string>
     <string name="start_round">Start</string>
-    <string name="prompt_hidden_label">NÄCHSTER BEGRIFF</string>
     <string name="prompt_hidden">Verdeckt bis zum Start</string>
     <string name="press_start_first">Drücke Start, um den Begriff zu sehen.</string>
     <string name="demo_no_model">Keine Tipps: Echte Modell-Dateien fehlen.</string>
@@ -105,6 +111,9 @@ See LICENSE in the project root for the full license text.
     <string name="result_caption">RUNDE GESCHAFFT</string>
     <string name="summary_caption">SPIEL BEENDET</string>
     <string name="options">Optionen</string>
+    <string name="options_sound">Ton und Sprache</string>
+    <string name="options_more">Mehr</string>
+    <string name="about_privacy">Über die App und Datenschutz</string>
     <string name="music">Musik</string>
     <string name="game_mode_setting">Schwierigkeit</string>
     <string name="points_challenge">Punktechallenge</string>
@@ -113,7 +122,7 @@ See LICENSE in the project root for the full license text.
     <string name="streak_leaderboard">All you can draw · %1$s. Es zählt die Anzahl der in Folge erkannten Begriffe.</string>
     <string name="no_scores_yet">Noch keine Ergebnisse.</string>
     <string name="streak_help_setup_title">Wähle deine Stufe</string>
-    <string name="streak_help_setup">Wähle All you can draw und tippe auf Spielen. Wähle dann Einfach, Mittel oder Schwierig. Die Stufe gilt für die ganze Serie.</string>
+    <string name="streak_help_setup">Tippe auf Schnelles Spiel und wähle All you can draw. Wähle dann Einfach, Mittel oder Schwierig. Die Stufe gilt für die ganze Serie.</string>
     <string name="streak_help_draw">Tippe auf Start, um den Begriff aufzudecken und die Uhr zu starten. Zeichne Bilder, keine Wörter oder Buchstaben, und ergänze Details, während die KI rät. In den Optionen änderst du die Zeichenzeit für alle Stufen.</string>
     <string name="streak_help_streak_title">Bleib in Serie</string>
     <string name="streak_help_streak">Jedes erkannte Bild bringt einen Punkt, danach geht es gleich mit dem nächsten Begriff weiter. Es gibt kein Rundenlimit: Zeichne so viele, wie du schaffst.</string>
@@ -129,9 +138,6 @@ See LICENSE in the project root for the full license text.
     <string name="mode_difficult_description">Alle 500 Begriffe · %1$s</string>
     <string name="mode_increasing_description">150 → 300 → 500 Begriffe · %1$s</string>
     <string name="mode_random_description">Alle drei Schwierigkeitsstufen in zufälliger Reihenfolge · %1$s</string>
-    <string name="first_guess_countdown">Erster Tipp in %1$.1f s</string>
-    <string name="next_guess_countdown">Nächster Tipp in %1$.1f s</string>
-    <string name="waiting_new_ink">Bereit für deinen nächsten Strich</string>
     <string name="round_duration_setting">Zeichenzeit: %1$d %%</string>
     <string name="auto_advance_setting">Nach einer erkannten Zeichnung</string>
     <string name="off">Aus</string>

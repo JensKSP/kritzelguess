@@ -9,6 +9,7 @@ import android.app.Activity
 import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -175,7 +176,8 @@ private fun MultiplayerViewModel.currentDefeatKey(): String? =
 /**
  * [isAudioBusy] reads as Compose state while a round-result or defeat cue plays, a call runs or another app has paused
  * the game's sounds for a moment; [isInterrupted] only for the call or the other app. [holdLoop] pauses the loop for a
- * badge ceremony, and [duckLoop] lowers it while the prompt is read aloud.
+ * badge ceremony, and [duckLoop] lowers it while the prompt is read aloud. [journey] plays the sounds of the picture
+ * journey.
  */
 internal data class GameAudioActions(
     val onConnectionDefeat: (String) -> Unit,
@@ -184,6 +186,7 @@ internal data class GameAudioActions(
     val isAudioBusy: () -> Boolean = { false },
     val isInterrupted: () -> Boolean = { false },
     val duckLoop: (Boolean) -> Unit = {},
+    val journey: JourneySounds = JourneySounds(),
 ) {
     constructor(
         music: GameMusicController,
@@ -194,10 +197,29 @@ internal data class GameAudioActions(
         isAudioBusy = { music.currentCueResource != null || music.isInterrupted },
         isInterrupted = { music.isInterrupted },
         duckLoop = music::duckLoop,
+        journey =
+            JourneySounds(
+                setLoop = music::setJourneyLoop,
+                cheer = music::cheerJourney,
+                tick = music::countdownTick,
+            ),
     )
 }
 
 internal val LocalWrongGuessSound = staticCompositionLocalOf<() -> Unit> { {} }
+
+/**
+ * [setLoop] plays the loop of a place in the picture journey, or the menu's with null. [cheer] starts and ends the
+ * sound of a success. [tick] sounds in the last seconds for a drawing, a little higher in the end.
+ */
+@Immutable
+internal data class JourneySounds(
+    val setLoop: (Int?) -> Unit = {},
+    val cheer: (Boolean) -> Unit = {},
+    val tick: (Boolean) -> Unit = {},
+)
+
+internal val LocalJourneySounds = staticCompositionLocalOf { JourneySounds() }
 
 internal data class GameScores(val current: List<HighScoreEntry>, val legacy: List<HighScoreEntry>)
 

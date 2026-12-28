@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="campaign_title">画画之旅</string>
+    <string name="campaign_stop_farm">农场</string>
+    <string name="campaign_stop_village">村庄</string>
+    <string name="campaign_stop_clothes">传统服装</string>
+    <string name="campaign_stop_forest">森林</string>
+    <string name="campaign_stop_lake">湖泊</string>
+    <string name="campaign_stop_castle">童话城堡</string>
+    <!-- Robot lines. They stay short, and pictures say the same. They never claim that the robot recognized a placed picture. -->
+    <string name="campaign_draw">这里少了什么？画出来，我来猜！</string>
+    <string name="campaign_not_guessed">上一幅画我还没猜出来，继续画吧！</string>
+    <string name="campaign_finished">看，这里现在多热闹！</string>
+    <!-- The map -->
+    <string name="campaign_continue">继续</string>
+    <string name="campaign_map">地图</string>
+    <string name="campaign_locked">还没开放</string>
+    <!-- How far a stop has come -->
+    <string name="campaign_pictures">画：%1$d/%2$d</string>
+    <!-- A stop's picture and the things to draw for it -->
+    <string name="campaign_place_started">画了一半</string>
+    <string name="campaign_engine_loading">机器人正在醒来…</string>
+    <string name="campaign_engine_unavailable">机器人现在看不了画，所以还不能画新的。你画好的图画都还在。</string>
+    <!-- Drawing. The choices stay short enough for three buttons side by side on a phone. -->
+    <string name="campaign_help_stuck">我还看不出这是什么。</string>
+    <string name="campaign_help_keep">继续画</string>
+    <string name="campaign_help_example">看看示例</string>
+    <string name="campaign_help_use">用我的画</string>
+    <string name="campaign_draw_hint">用手指画吧，我来猜！</string>
+    <string name="campaign_watching">嗯，这会是什么呢？</string>
+    <string name="campaign_guess_question">%1$s？</string>
+    <string name="campaign_known">%1$s！</string>
+    <string name="campaign_guess_wrong">不对？继续画吧！</string>
+    <string name="campaign_checking">我再仔细看看……</string>
+    <string name="campaign_done">画好了</string>
+    <string name="campaign_place_drawing">放到图画里</string>
+    <string name="campaign_guessed">我知道了：%1$s！</string>
+    <!-- Placing the drawing in the picture -->
+    <string name="campaign_draw_again">再画一次</string>
+    <string name="campaign_save_failed">没能保存。设备上还有空间吗？</string>
+    <string name="campaign_load_failed">现在打不开你的旅程。我会继续试试。</string>
+    <!-- After the last drawing of a stop -->
+    <string name="campaign_stop_finished">整幅图画都完成了！</string>
+    <string name="campaign_next_stop">下一站</string>
+    <string name="campaign_travel_on">继续旅行</string>
+    <string name="campaign_see_picture">看看我的图画</string>
+</resources>

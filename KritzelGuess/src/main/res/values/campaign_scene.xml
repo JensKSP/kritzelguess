@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="campaign_scene_place_missing">%1$s, still missing</string>
+    <string name="campaign_scene_clue">Something looks different here</string>
+    <string name="campaign_robot_hello">Say hello</string>
+    <string name="campaign_robot_answer">The robot says hello back</string>
+    <string name="campaign_scene_place_drawn">%1$s, your drawing</string>
+    <string name="campaign_scene_empty">%1$s, no drawings yet</string>
+    <string name="campaign_scene_drawn">%1$s with your drawings: %2$s</string>
+</resources>

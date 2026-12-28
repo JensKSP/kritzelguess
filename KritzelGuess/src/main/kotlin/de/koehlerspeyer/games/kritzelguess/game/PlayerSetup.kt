@@ -8,6 +8,9 @@ package de.koehlerspeyer.games.kritzelguess.game
 import java.text.BreakIterator
 
 internal const val MAX_PLAYERS = 4
+
+/** Taking turns on one device needs somebody to take turns with. */
+internal const val MIN_TURN_PLAYERS = 2
 internal const val MAX_GUESTS = MAX_PLAYERS - 1
 internal const val MAX_PLAYER_NAME_LENGTH = 16
 

@@ -45,6 +45,13 @@ See LICENSE in the project root for the full license text.
     <string name="badge_collector_rule">Different drawings recognized</string>
     <string name="badge_misunderstood_artist">Misunderstood Artist</string>
     <string name="badge_misunderstood_artist_rule">Drawings that ran out of time</string>
+    <string name="badge_journey_one_star">First Star</string>
+    <string name="badge_journey_one_star_rule">Earn your first star on the picture journey.</string>
+    <string name="badge_journey_two_stars">Two Stars</string>
+    <string name="badge_journey_two_stars_rule">Earn two stars in one place on the picture journey.</string>
+    <string name="badge_journey_three_stars">Three Stars</string>
+    <string name="badge_journey_three_stars_rule">Earn all three stars in one place on the picture journey.</string>
+    <string name="badge_journey_place_rule">Finish this place on the picture journey. With all its stars, this pin turns gold.</string>
     <string name="badge_first_doodle">First Doodle</string>
     <string name="badge_first_doodle_rule">Get your first drawing recognized.</string>
     <string name="badge_first_win">First Win</string>

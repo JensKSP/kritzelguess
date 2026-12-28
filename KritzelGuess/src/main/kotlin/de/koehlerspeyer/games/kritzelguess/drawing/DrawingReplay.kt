@@ -55,9 +55,22 @@ internal class DrawingReplayRecorder(
     private var points = 0
     private var estimatedBytes = REPLAY_HEADER_BYTES
     private var lastTimeMs = 0L
-    private var isIncomplete = false
+
+    // When the recording ran out of room.
+    private var incompleteAtMs: Long? = null
     private var isLocked = false
     private var finished: DrawingReplay? = null
+
+    // The moment of a change that is recorded later.
+    private var changedAtMs: Long? = null
+
+    private val nowMs: Long
+        get() = changedAtMs ?: relative(clock())
+
+    private val isIncomplete: Boolean
+        get() = incompleteAtMs != null
+
+    val erased = ErasedInkHistory(clock)
 
     val isFinished: Boolean
         get() = finished != null
@@ -76,7 +89,7 @@ internal class DrawingReplayRecorder(
                 abs(x) > DrawingReplayLimits.MAX_COORDINATE - LOGICAL_SIZE ||
                 abs(y) > DrawingReplayLimits.MAX_COORDINATE - LOGICAL_SIZE
         ) {
-            isIncomplete = true
+            incompleteAtMs = incompleteAtMs ?: nowMs
         }
         if (isIncomplete || isLocked) return
         points++
@@ -88,15 +101,14 @@ internal class DrawingReplayRecorder(
                 right = maxOf(a = bounds.right, b = x + margin),
                 bottom = maxOf(a = bounds.bottom, b = y + margin),
             )
-        append(event = DrawingReplayEvent(type = type, timeMs = relative(clock()), strokeId = activeId, x = x, y = y))
+        append(event = DrawingReplayEvent(type = type, timeMs = nowMs, strokeId = activeId, x = x, y = y))
     }
 
     fun end() {
         if (isIncomplete || isLocked) return
         if (activeId == 0) return
         append(
-            event =
-                DrawingReplayEvent(type = DrawingReplayEventType.END, timeMs = relative(clock()), strokeId = activeId),
+            event = DrawingReplayEvent(type = DrawingReplayEventType.END, timeMs = nowMs, strokeId = activeId),
         )
         completed += activeId
         activeId = 0
@@ -106,26 +118,48 @@ internal class DrawingReplayRecorder(
         if (isIncomplete || isLocked) return
         val id = completed.removeLastOrNull() ?: return
         append(
-            event = DrawingReplayEvent(type = DrawingReplayEventType.UNDO, timeMs = relative(clock()), strokeId = id),
+            event = DrawingReplayEvent(type = DrawingReplayEventType.UNDO, timeMs = nowMs, strokeId = id),
         )
+    }
+
+    /**
+     * The eraser has turned the [old] strokes into the [new] ones, or undo the other way round. The replay takes back
+     * and redraws them in one moment with the events it always had, so devices with an older version can show it. The
+     * moment is [atMs], but never before the last event.
+     */
+    fun replace(old: List<Stroke>, new: List<Stroke>, atMs: Long = clock()) {
+        changedAtMs = (atMs - startedAtMs).coerceAtLeast(events.lastOrNull()?.timeMs ?: 0)
+        val kept = old.zip(new).takeWhile { (before, after) -> before === after }.size
+        repeat(old.size - kept) { undo() }
+        new.drop(kept).forEach { stroke ->
+            stroke.points.forEachIndexed { index, point ->
+                if (index == 0) begin(x = point.x, y = point.y) else point(x = point.x, y = point.y)
+            }
+            end()
+        }
+        changedAtMs = null
     }
 
     fun clear() {
         if (isIncomplete || isLocked) return
-        append(event = DrawingReplayEvent(type = DrawingReplayEventType.CLEAR, timeMs = relative(clock())))
+        append(event = DrawingReplayEvent(type = DrawingReplayEventType.CLEAR, timeMs = nowMs))
         completed.clear()
         activeId = 0
     }
 
-    fun snapshot(endedAtMs: Long = clock()): DrawingReplay =
-        finished
+    fun snapshot(endedAtMs: Long = clock()): DrawingReplay {
+        val end = DrawingReplayLimits.MAX_DURATION_MS
+        val isInTime = events.lastOrNull()?.let { it.timeMs > end } != true
+        return finished
             ?: DrawingReplay(
                 bounds = bounds,
                 brushWidth = brushWidth,
-                durationMs = relative(endedAtMs),
-                events = events.toList(),
+                durationMs = relative(endedAtMs).coerceAtMost(end),
+                events =
+                    if (isInTime) events.toList() else events.map { it.copy(timeMs = minOf(a = it.timeMs, b = end)) },
                 isIncomplete = isIncomplete,
             )
+    }
 
     fun finish(endedAtMs: Long): DrawingReplay {
         finished?.let {
@@ -136,6 +170,15 @@ internal class DrawingReplayRecorder(
         // A terminal callback may finish its stroke after the shared deadline. The replay still
         // stops at the deadline, rather than turning callback delivery delay into drawing time.
         while (events.lastOrNull()?.let { it.timeMs > duration } == true) events.removeAt(events.lastIndex)
+        incompleteAtMs = incompleteAtMs?.takeIf { it <= duration }
+        points = events.count { it.type == DrawingReplayEventType.BEGIN || it.type == DrawingReplayEventType.POINT }
+        estimatedBytes = REPLAY_HEADER_BYTES + events.size * MAX_EVENT_BYTES
+        erased.cutAt(startedAtMs + duration)?.let { ink ->
+            completed.clear()
+            completed += events.finishedStrokes()
+            replace(old = ink.before, new = ink.rest, atMs = ink.changedAtMs)
+        }
+        erased.forget()
         lastTimeMs = duration
         append(event = DrawingReplayEvent(type = DrawingReplayEventType.LOCK, timeMs = duration))
         isLocked = true
@@ -149,10 +192,9 @@ internal class DrawingReplayRecorder(
             .also { finished = it }
     }
 
+    // It may pass the longest duration, so that finish can tell what came too late.
     private fun relative(time: Long): Long {
-        val relative =
-            (time - startedAtMs).coerceIn(minimumValue = 0L, maximumValue = DrawingReplayLimits.MAX_DURATION_MS)
-        lastTimeMs = maxOf(a = lastTimeMs, b = relative)
+        lastTimeMs = maxOf(a = lastTimeMs, b = time - startedAtMs)
         return lastTimeMs
     }
 
@@ -163,7 +205,7 @@ internal class DrawingReplayRecorder(
             events.size >= DrawingReplayLimits.MAX_EVENTS ||
                 estimatedBytes + MAX_EVENT_BYTES > DrawingReplayLimits.MAX_BYTES
         ) {
-            isIncomplete = true
+            incompleteAtMs = event.timeMs
             return
         }
         events += event
@@ -175,6 +217,19 @@ internal class DrawingReplayRecorder(
         const val MAX_EVENT_BYTES = 19
     }
 }
+
+// The strokes that these events leave on the paper.
+private fun List<DrawingReplayEvent>.finishedStrokes(): List<Int> =
+    fold(emptyList()) { ids, event ->
+        when (event.type) {
+            DrawingReplayEventType.END -> ids + event.strokeId
+            DrawingReplayEventType.UNDO -> ids - event.strokeId
+            DrawingReplayEventType.CLEAR -> emptyList()
+            DrawingReplayEventType.BEGIN,
+            DrawingReplayEventType.POINT,
+            DrawingReplayEventType.LOCK -> ids
+        }
+    }
 
 internal data class ReplayStroke(val id: Int, val points: MutableList<DrawingReplayEvent>)
 

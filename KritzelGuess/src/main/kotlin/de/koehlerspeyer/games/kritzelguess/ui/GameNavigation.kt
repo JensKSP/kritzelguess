@@ -22,10 +22,12 @@ internal data class HistoryActions(
 )
 
 internal data class AppActions(
-    val onPlay: () -> Unit,
+    val onQuickGame: (QuickGame) -> Unit,
+    val onReplay: () -> Unit,
     val onHighScores: () -> Unit,
     val onExit: () -> Unit,
     val onTogether: () -> Unit = {},
     // Saves Player 1's edit and reports whether it was saved; a refused edit keeps the dialog open.
     val onProfileSave: (ProfileDraft) -> Boolean = { false },
+    val homePages: HomePages = HomePages(),
 )

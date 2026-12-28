@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="campaign_scene_place_missing">%1$s、まだ描いていません</string>
+    <string name="campaign_scene_clue">ここだけ何かが違います</string>
+    <string name="campaign_robot_hello">あいさつする</string>
+    <string name="campaign_robot_answer">ロボットもあいさつしてくれたよ</string>
+    <string name="campaign_scene_place_drawn">%1$s、あなたの絵</string>
+    <string name="campaign_scene_empty">%1$s、まだ絵がありません</string>
+    <string name="campaign_scene_drawn">%1$sとあなたの絵：%2$s</string>
+</resources>

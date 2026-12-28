@@ -5,17 +5,21 @@
  */
 package de.koehlerspeyer.games.kritzelguess
 
+import android.graphics.Bitmap
 import android.os.SystemClock
 import androidx.activity.compose.setContent
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -39,8 +43,10 @@ import de.koehlerspeyer.games.kritzelguess.ml.WritingDetection
 import de.koehlerspeyer.games.kritzelguess.ui.GameNavigation
 import de.koehlerspeyer.games.kritzelguess.ui.GameScreen
 import de.koehlerspeyer.games.kritzelguess.ui.theme.KritzelGuessTheme
+import java.io.File
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -64,7 +70,7 @@ class RecognitionJourneyTest {
         val before = panelBounds()
         val area = DrawingTraceArea.read(game)
         val drawing = area.fit(testDrawing())
-        val player = TouchReferencePlayer(game = game, area = area)
+        val player = TouchReferencePlayer(paper = game.tracedPaper(), area = area)
         var hasSeenPartialStroke = false
         val started =
             player.play(
@@ -94,8 +100,28 @@ class RecognitionJourneyTest {
             timings.getJSONObject(1).getLong("downMs") - timings.getJSONObject(0).getLong("upMs") >=
                 TouchReferencePlayer.PEN_LIFT_MS,
         )
+        exampleFitsBetweenThePanels(before)
         compose.runOnIdle { game.home() }
-        compose.waitUntil(5000) { visibleSystemBars() == 2 }
+        compose.waitForIdle()
+        assertEquals("The game stays in full screen", 0, visibleSystemBars())
+    }
+
+    // One tap shows the example over the finished drawing, and another one the drawing again.
+    private fun exampleFitsBetweenThePanels(panels: List<Rect>) {
+        compose.onNodeWithTag("round_example").performClick()
+        compose.waitUntil(5000) { compose.onAllNodes(hasTestTag("expected_doodle")).fetchSemanticsNodes().isNotEmpty() }
+        compose.waitForIdle()
+        val example = compose.onNodeWithTag("expected_doodle").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        assertTrue("$example is too small", example.width >= 120 * compose.density.density)
+        // The first one is the paper itself.
+        panels.drop(1).forEach { assertFalse("$example covers $it", example.overlaps(it)) }
+        assertEquals(panels, panelBounds())
+        val picture = compose.onRoot().captureToImage().asAndroidBitmap()
+        File(compose.activity.getExternalFilesDir("test-screenshots"), "round-example.png").outputStream().use {
+            picture.compress(Bitmap.CompressFormat.PNG, 100, it)
+        }
+        compose.onNodeWithTag("round_mine").performClick()
+        compose.onNodeWithTag("expected_doodle").assertDoesNotExist()
     }
 
     private fun showGame(): GameViewModel {

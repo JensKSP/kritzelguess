@@ -7,6 +7,8 @@ package de.koehlerspeyer.games.kritzelguess
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasAnySibling
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -50,6 +52,11 @@ class PracticeFlowTest {
         assertTrue(LocalReferenceTrace.draw(game, "cat") {} > 0)
         compose.waitUntil(30_000) { game.state.value.phase == GamePhase.Recognized }
         assertTrue(game.state.value.roundResults.isEmpty())
+        // The tools that it replaces stay unplaced in the tree and have a robot of their own.
+        val besideTheResult = hasAnyAncestor(hasTestTag("robot") and hasAnySibling(hasTestTag("practice_again")))
+        compose
+            .onNode(hasTestTag("robot_line") and besideTheResult)
+            .assertTextContains(compose.activity.getString(R.string.campaign_guessed, name))
         compose.onNodeWithTag("practice_again").performScrollTo().performClick()
         compose.runOnIdle {
             assertTrue(game.document.isEmpty)
@@ -73,7 +80,7 @@ class PracticeFlowTest {
     }
 
     private fun openPractice(name: String) {
-        compose.onNodeWithTag("profile_button").performScrollTo().performClick()
+        compose.onNodeWithTag("profile_button").performClick()
         compose.openProfileTab("drawings")
         compose.scrollToOnTab("drawings_button").performClick()
         awaitTag("collection_search")

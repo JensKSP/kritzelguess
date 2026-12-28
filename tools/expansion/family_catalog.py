@@ -16,8 +16,10 @@ from xml.sax.saxutils import escape
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "datasets/family-catalog"
+CORRECTIONS = ROOT / "datasets/reference-artwork/corrections.zip"
 MAIN = ROOT / "KritzelGuess/src/main"
 MODEL = MAIN / "assets/ml"
+CREDITS = MAIN / "assets/licenses/artwork/credits.txt"
 STRIDE = 384 * 4
 COUNTS = {"easy": 150, "medium": 300, "hard": 500}
 BUNDLE_VERSION = "2.0.0"
@@ -63,6 +65,24 @@ def frozen():
         row = struct.unpack("<384f", vectors[offset:offset + STRIDE])
         assert abs(sum(v * v for v in row) - 1) < 1e-5
     return selection, vectors
+
+
+def corrections():
+    """Drawings that replaced a reference after the final selection, as PNG and credit without its title by ID."""
+    with zipfile.ZipFile(CORRECTIONS) as archive:
+        return {
+            row["candidate_id"]: (
+                archive.read(f"inputs/{row['candidate_id']}.png"),
+                f"{row['author']} · {row['license']}\n{row['source']}",
+            )
+            for row in json.loads(archive.read("index.json"))
+        }
+
+
+def read_credits():
+    prefix, entries = CREDITS.read_text(encoding="utf-8").split("\n\n", 1)
+    blocks = entries.strip().split("\n\n")
+    return prefix, {re.search(r"\[([^]]+)\]", block.splitlines()[0]).group(1): block for block in blocks}
 
 
 def items(path):
@@ -119,20 +139,19 @@ def export():
             assert sha(data) == row["png_sha256"]
             (folder / f"{row['id']}.png").write_bytes(data)
             (folder / f"{row['old_id']}.png").unlink(missing_ok=True)
-    credits = MAIN / "assets/licenses/artwork/credits.txt"
-    prefix, entries = credits.read_text(encoding="utf-8").split("\n\n", 1)
-    notices = {}
-    for block in entries.strip().split("\n\n"):
-        key = re.search(r"\[([^]]+)\]", block.splitlines()[0]).group(1)
-        notices[key] = block
+    prefix, notices = read_credits()
     for row in changes:
         notices.pop(row["old_id"], None)
         notices[row["id"]] = (
             f"{row['german_term']} / {row['model_term']} [{row['id']}]\n"
             f"{row['author']} · {row['license']}\n{row['source']}"
         )
+    # The corrections come last, because they replace drawings of both exports.
+    for key, (data, credit) in corrections().items():
+        (folder / f"{key}.png").write_bytes(data)
+        notices[key] = f"{notices[key].splitlines()[0]}\n{credit}"
     assert set(notices) == set(ids)
-    write_text(credits, prefix + "\n\n" + "\n\n".join(notices[k] for k in sorted(notices)) + "\n")
+    write_text(CREDITS, prefix + "\n\n" + "\n\n".join(notices[k] for k in sorted(notices)) + "\n")
     write_text(MODEL / "manifest.json", json.dumps(model_manifest(), indent=2) + "\n")
     check()
 
@@ -171,9 +190,17 @@ def check():
                 assert labels[ids.index(key)] == names[locale]
     pictures = MAIN / "assets/references"
     assert {p.stem for p in pictures.glob("*.png")} == set(ids)
+    redrawn = corrections()
     for row in changes:
-        assert sha((pictures / f"{row['id']}.png").read_bytes()) == row["png_sha256"]
-    print("Family catalog: 19 replacements, 931 unchanged text rows, 950 references, nine locales verified")
+        if row["id"] not in redrawn:
+            assert sha((pictures / f"{row['id']}.png").read_bytes()) == row["png_sha256"], row["id"]
+    _, notices = read_credits()
+    assert set(notices) == set(ids)
+    for key, (data, credit) in redrawn.items():
+        assert (pictures / f"{key}.png").read_bytes() == data, key
+        assert notices[key].split("\n", 1)[1] == credit, key
+    print(f"Family catalog: 19 replacements, 931 unchanged text rows, 950 references with {len(redrawn)} corrections, "
+          "nine locales verified")
 
 
 if __name__ == "__main__":

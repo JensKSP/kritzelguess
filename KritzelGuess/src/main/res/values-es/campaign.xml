@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="campaign_title">Viaje de dibujos</string>
+    <string name="campaign_stop_farm">Granja</string>
+    <string name="campaign_stop_village">Pueblo</string>
+    <string name="campaign_stop_clothes">Trajes típicos</string>
+    <string name="campaign_stop_forest">Bosque</string>
+    <string name="campaign_stop_lake">Lago</string>
+    <string name="campaign_stop_castle">Castillo de cuento</string>
+    <!-- Robot lines. They stay short, and pictures say the same. They never claim that the robot recognized a placed picture. -->
+    <string name="campaign_draw">¿Qué falta aquí? ¡Dibújalo y yo lo adivino!</string>
+    <string name="campaign_not_guessed">Aún no he adivinado tu último dibujo. ¡Sigue dibujando!</string>
+    <string name="campaign_finished">¡Mira cuánta vida hay aquí ahora!</string>
+    <!-- The map -->
+    <string name="campaign_continue">Seguir</string>
+    <string name="campaign_map">Mapa</string>
+    <string name="campaign_locked">Cerrado</string>
+    <!-- How far a stop has come -->
+    <string name="campaign_pictures">Dibujos: %1$d de %2$d</string>
+    <!-- A stop's picture and the things to draw for it -->
+    <string name="campaign_place_started">Empezado</string>
+    <string name="campaign_engine_loading">El robot se está despertando…</string>
+    <string name="campaign_engine_unavailable">Ahora el robot no puede mirar dibujos, así que no puedes empezar uno nuevo. Tus dibujos siguen aquí.</string>
+    <!-- Drawing. The choices stay short enough for three buttons side by side on a phone. -->
+    <string name="campaign_help_stuck">Todavía no sé qué es.</string>
+    <string name="campaign_help_keep">Seguir dibujando</string>
+    <string name="campaign_help_example">Ver un ejemplo</string>
+    <string name="campaign_help_use">Usar mi dibujo</string>
+    <string name="campaign_draw_hint">Dibuja con el dedo. ¡Yo adivino!</string>
+    <string name="campaign_watching">Mmm, ¿qué será?</string>
+    <string name="campaign_guess_question">¿%1$s?</string>
+    <string name="campaign_known">¡%1$s!</string>
+    <string name="campaign_guess_wrong">¿No? ¡Sigue dibujando!</string>
+    <string name="campaign_checking">Voy a mirar otra vez…</string>
+    <string name="campaign_done">Listo</string>
+    <string name="campaign_place_drawing">Ponerlo en el cuadro</string>
+    <string name="campaign_guessed">¡Ya lo sé: %1$s!</string>
+    <!-- Placing the drawing in the picture -->
+    <string name="campaign_draw_again">Volver a dibujar</string>
+    <string name="campaign_save_failed">No se ha podido guardar. ¿Queda espacio en el dispositivo?</string>
+    <string name="campaign_load_failed">Ahora no puedo abrir tu viaje. Lo seguiré intentando.</string>
+    <!-- After the last drawing of a stop -->
+    <string name="campaign_stop_finished">¡Has terminado todo el cuadro!</string>
+    <string name="campaign_next_stop">Próxima parada</string>
+    <string name="campaign_travel_on">Seguir el viaje</string>
+    <string name="campaign_see_picture">Ver mi cuadro</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="game_reset">Reset the game</string>
+    <string name="game_reset_title">Reset the whole game?</string>
+    <string name="game_reset_deleted">This deletes everything: your journey, your drawings, the badges on your hat, your scores, your name and your options.</string>
+    <string name="game_reset_after">After that, the game starts as if it were new and asks for your name. You cannot undo this.</string>
+    <string name="game_reset_confirm">Delete everything</string>
+</resources>
