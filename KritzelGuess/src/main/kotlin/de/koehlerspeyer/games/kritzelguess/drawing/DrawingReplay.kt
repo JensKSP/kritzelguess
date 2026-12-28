@@ -147,15 +147,19 @@ internal class DrawingReplayRecorder(
         activeId = 0
     }
 
-    fun snapshot(endedAtMs: Long = clock()): DrawingReplay =
-        finished
+    fun snapshot(endedAtMs: Long = clock()): DrawingReplay {
+        val end = DrawingReplayLimits.MAX_DURATION_MS
+        val isInTime = events.lastOrNull()?.let { it.timeMs > end } != true
+        return finished
             ?: DrawingReplay(
                 bounds = bounds,
                 brushWidth = brushWidth,
-                durationMs = relative(endedAtMs).coerceAtMost(DrawingReplayLimits.MAX_DURATION_MS),
-                events = events.map { it.copy(timeMs = it.timeMs.coerceAtMost(DrawingReplayLimits.MAX_DURATION_MS)) },
+                durationMs = relative(endedAtMs).coerceAtMost(end),
+                events =
+                    if (isInTime) events.toList() else events.map { it.copy(timeMs = minOf(a = it.timeMs, b = end)) },
                 isIncomplete = isIncomplete,
             )
+    }
 
     fun finish(endedAtMs: Long): DrawingReplay {
         finished?.let {

@@ -42,8 +42,15 @@ class GameSoundEffectsTest {
         var beeps = 0
         var isShown = false
         val guess = GuessAttempt(label = "dog", confidence = .4f, elapsedMilliseconds = 2_000)
-        var state by
-            mutableStateOf(GameState(phase = GamePhase.Drawing, guessAttempts = 1, guessHistory = listOf(guess)))
+        val reopened =
+            GameState(
+                phase = GamePhase.Drawing,
+                isPaused = false,
+                isPractice = true,
+                guessAttempts = 1,
+                guessHistory = listOf(guess),
+            )
+        var state by mutableStateOf(reopened)
         compose.setContent { isShown = rememberWrongGuessFlash(state, sound = { beeps++ }) }
         compose.runOnIdle {
             assertEquals(0, beeps)

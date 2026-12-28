@@ -109,7 +109,7 @@ internal class DrawingDocument(private val brushWidth: Float = 24f) {
         if (isChanged) {
             completed.clear()
             completed.addAll(rest)
-            replayCapture.recorder?.run { erased.changed(before = before, from = from, to = spot) }
+            replayCapture.recorder?.run { erased.changed(before = before, rest = rest, from = from, to = spot) }
             invalidate()
         } else {
             // Only the eraser itself has moved.

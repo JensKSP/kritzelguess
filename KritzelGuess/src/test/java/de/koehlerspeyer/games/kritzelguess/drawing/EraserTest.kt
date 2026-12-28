@@ -215,6 +215,34 @@ class EraserTest {
         assertSameInk(rubbed, player)
     }
 
+    // A replay ends right before the eraser lifts, or long before.
+    @Test
+    fun longRubEndsAtAnyMoment() {
+        listOf(3, 64, 150, 299).forEach { lastMove ->
+            document.reset()
+            document.startRecording(now) { now }
+            stroke(0f to 100f, 450f to 130f, 900f to 100f)
+            document.selectEraser(true)
+            document.begin(x = 0f, y = 100f, time = now)
+            var inTime = emptyList<Stroke>()
+            var end = now
+            repeat(300) { move ->
+                now += STEP_MS
+                document.append(x = 3f * move, y = 100f, time = now)
+                if (move == lastMove) {
+                    inTime = document.snapshot().strokes
+                    end = now
+                }
+            }
+            now += STEP_MS
+            document.append(x = 900f, y = 100f, time = now)
+            document.finish()
+            val player = DrawingReplayPlayer(requireNotNull(document.finishRecording(end)))
+            player.advanceTo(end)
+            assertSameInk(inTime, player)
+        }
+    }
+
     // The longest round. What comes later has no time in the recording.
     @Test
     fun replayEndsWithTheLongestRound() {
