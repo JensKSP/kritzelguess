@@ -215,10 +215,10 @@ class EraserTest {
         assertSameInk(rubbed, player)
     }
 
-    // A replay ends right before the eraser lifts, or long before.
+    // A replay ends right before the eraser lifts, soon after one of the last two marks, or long before.
     @Test
     fun longRubEndsAtAnyMoment() {
-        listOf(3, 64, 150, 299).forEach { lastMove ->
+        listOf(3, 64, 150, 210, 270, 299).forEach { lastMove ->
             document.reset()
             document.startRecording(now) { now }
             stroke(0f to 100f, 450f to 130f, 900f to 100f)
