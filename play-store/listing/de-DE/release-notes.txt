@@ -1,6 +1,6 @@
-KritzelGuess 1.3.0
-• Dein Profil sammelt zu jedem Begriff dein letztes erkanntes Bild. Suche nach Namen oder zeige nur erkannte Begriffe.
-• Übe jeden Begriff ohne Zeitdruck.
-• Passe die Zeichenzeit an: 25 bis 200 %.
-• Nach der Runde scherzt der Roboter über seine eigenen Tipps.
-• Die Lobby von Zusammen spielen passt auf einen Handybildschirm und markiert inkompatible Versionen. Alle brauchen Version 1.3.0.
+KritzelGuess 1.4.0
+• Neu: die Bilderreise. Zeichne dich durch sechs Orte, vom Bauernhof bis zum Märchenschloss. Deine Bilder ziehen dort ein.
+• Einfach, Mittel oder Schwierig: Hole bis zu drei Sterne pro Platz.
+• In jedem Ort warten ein verstecktes Motiv und eine Überraschung.
+• Neu: Radierer, mehr Platz zum Zeichnen und viele neue Beispielbilder.
+• Punktechallenge und All you can draw findest du unter „Schnelles Spiel“.
