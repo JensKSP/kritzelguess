@@ -50,7 +50,14 @@ internal class CampaignPaper(
         if (unfinished == null) {
             session.reset()
         } else {
-            session.restore(DrawingSnapshot(unfinished.strokes, revision = 0, editEpoch = 0))
+            session.restore(
+                DrawingSnapshot(
+                    strokes = unfinished.strokes,
+                    revision = 0,
+                    editEpoch = 0,
+                    penStrokes = unfinished.penStrokes,
+                ),
+            )
         }
         update(rules.start(place = place, roundId = ++attemptId, unfinished = unfinished))
         isShown = true
@@ -93,19 +100,23 @@ internal class CampaignPaper(
         isEngineReady = ready
         if (ready) session.forgetSamples()
         syncRunning()
+        // Without the robot nobody takes another look, so its choices show at once.
+        if (!ready && attempt?.isChecking == true) change { turn, _ -> turn.withHelp(isShown = true) }
     }
 
     /** The drawing as the journey keeps it, or null for blank paper. */
     fun unfinished(): UnfinishedDrawing? {
         val current = attempt
         if (current == null || document.isEmpty) return null
+        val drawing = document.snapshot()
         return UnfinishedDrawing(
             promptId = current.place.promptId,
-            strokes = document.snapshot().strokesToKeep(),
+            strokes = drawing.strokesToKeep(),
             guessedStrokes = current.guessedStrokes,
             // Once the robot knows the drawing, it has nothing left to guess.
             guesses = if (current.isGuessed) emptyList() else current.round.guessHistory,
             usedMs = current.usedMs,
+            penStrokes = drawing.penStrokes,
         )
     }
 

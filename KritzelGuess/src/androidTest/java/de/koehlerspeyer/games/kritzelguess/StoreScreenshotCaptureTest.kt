@@ -10,6 +10,7 @@ import android.graphics.Bitmap
 import android.os.SystemClock
 import android.view.WindowManager
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasAnyDescendant
@@ -19,8 +20,6 @@ import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.espresso.Espresso.closeSoftKeyboard
@@ -136,7 +135,7 @@ class StoreScreenshotCaptureTest {
         capture("02-pass-and-play")
         val count = scene?.playerCount ?: 1
         if (count > 1) {
-            click("player_count_$count", scroll = true)
+            click("player_count_$count")
             closeSoftKeyboard()
             click("confirm_players")
         } else {
@@ -151,7 +150,7 @@ class StoreScreenshotCaptureTest {
         capture("05-all-you-can-draw")
         text(R.string.cancel_player_setup)
         compose.tapPageBack()
-        click("play_together", scroll = true)
+        click("play_together")
         // The lobby opens under the profile set up before Home. The pill's text is its own node below the tagged
         // surface.
         val host = scene?.artist ?: compose.activity.getString(R.string.player_number, 1)
@@ -285,15 +284,13 @@ class StoreScreenshotCaptureTest {
             }
             .toMap()
 
-    private fun click(tag: String, scroll: Boolean = false) {
-        val node = compose.onNodeWithTag(tag)
-        if (scroll) node.performScrollTo()
-        node.performClick()
-        compose.waitForIdle()
-    }
+    // Scrolls only where the screen does.
+    private fun click(tag: String) = click(hasTestTag(tag))
 
-    private fun text(resource: Int) {
-        compose.onNodeWithText(compose.activity.getString(resource)).performScrollTo().performClick()
+    private fun text(resource: Int) = click(hasText(compose.activity.getString(resource)))
+
+    private fun click(button: SemanticsMatcher) {
+        compose.tapDialogButton(button)
         compose.waitForIdle()
     }
 

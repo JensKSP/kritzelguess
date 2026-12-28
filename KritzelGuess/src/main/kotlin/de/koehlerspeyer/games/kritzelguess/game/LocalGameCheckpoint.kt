@@ -37,7 +37,10 @@ internal interface LocalGameSessionStore {
 /** Versioned, bounded format. Worker tokens and uptime-based start times are never restored. */
 @Suppress("TooManyFunctions") // One disk format keeps paired readers, writers and bounds together.
 internal object LocalGameCheckpointCodec {
-    private const val VERSION = 1
+    private const val VERSION = 2
+
+    // Before there was an eraser, undo could take back every stroke.
+    private const val WITHOUT_ERASER = 1
     private const val MAX_ROUNDS = 10_000
     private const val MAX_GUESSES = 950
     private const val MAX_STROKES = 20_000
@@ -62,7 +65,8 @@ internal object LocalGameCheckpointCodec {
 
     fun read(data: DataInputStream): LocalGameCheckpoint =
         with(data) {
-            require(readInt() == VERSION)
+            val version = readInt()
+            require(version in WITHOUT_ERASER..VERSION)
             val state = readState()
             val models = List(count(DrawingDifficulty.entries.size)) { DrawingDifficulty.entries[readInt()] }
             require(models.isNotEmpty())
@@ -70,7 +74,7 @@ internal object LocalGameCheckpointCodec {
                 DrawingDifficulty.entries.associateWith {
                     ModelTiming(firstDelayMs = nonnegativeLong(), intervalMs = positiveLong(), durationMs = duration())
                 }
-            LocalGameCheckpoint(state = state, drawing = readDrawing(), roundModels = models, timings = timings)
+            LocalGameCheckpoint(state = state, drawing = readDrawing(version), roundModels = models, timings = timings)
         }
 
     private fun DataOutputStream.writeState(state: GameState) =
@@ -180,9 +184,10 @@ internal object LocalGameCheckpointCodec {
                 writeLong(point.timestampMs)
             }
         }
+        writeInt(drawing.penStrokes)
     }
 
-    private fun DataInputStream.readDrawing(): DrawingSnapshot {
+    private fun DataInputStream.readDrawing(version: Int): DrawingSnapshot {
         var pointsLeft = MAX_POINTS
         val strokes =
             List(count(MAX_STROKES)) { _ ->
@@ -191,7 +196,8 @@ internal object LocalGameCheckpointCodec {
                 pointsLeft -= points.size
                 Stroke(points, width)
             }
-        return DrawingSnapshot(strokes, 0, 0)
+        val penStrokes = if (version == WITHOUT_ERASER) strokes.size else count(strokes.size)
+        return DrawingSnapshot(strokes = strokes, revision = 0, editEpoch = 0, penStrokes = penStrokes)
     }
 
     private fun DataInputStream.nonnegativeLong() = readLong().also { require(it >= 0) }

@@ -45,8 +45,15 @@ internal fun leaderboardExplanation(state: GameState): String =
         stringResource(R.string.high_score_explanation)
     }
 
+/** Lets the player switch between the scores of both games. */
+internal data class ScoreFormats(
+    /** A game that is loading starts in the format that was chosen for it. */
+    val isEnabled: Boolean,
+    val onFormat: (GameFormat) -> Unit,
+)
+
 /**
- * Wide windows show ranks 1–5 and 6–10 side by side. With [onFormat] the player can switch between the scores of the
+ * Wide windows show ranks 1–5 and 6–10 side by side. With [formats] the player can switch between the scores of the
  * Points challenge and All you can draw.
  */
 @Composable
@@ -54,10 +61,11 @@ internal fun HighScoresDialog(
     entries: List<HighScoreEntry>,
     legacyEntries: List<HighScoreEntry>,
     streakMode: GameMode? = null,
-    onFormat: ((GameFormat) -> Unit)? = null,
+    formats: ScoreFormats? = null,
     onClose: () -> Unit,
 ) {
-    var isShowLegacy by rememberSaveable { mutableStateOf(false) }
+    // The other game starts with its current scores.
+    var isShowLegacy by rememberSaveable(streakMode) { mutableStateOf(false) }
     var selected by rememberSaveable(streakMode) { mutableStateOf(streakMode) }
     val context = LocalContext.current
     val displayedEntries =
@@ -80,7 +88,7 @@ internal fun HighScoresDialog(
                 maxWidth = if (isWide) 800.dp else DialogWidth,
             ),
     ) {
-        if (onFormat != null) ScoreFormatChips(streakMode, onFormat)
+        if (formats != null) ScoreFormatChips(streakMode, formats)
         if (legacyEntries.isNotEmpty()) {
             ScoreTableSelector(isShowLegacy) { isShowLegacy = it }
         }
@@ -90,9 +98,9 @@ internal fun HighScoresDialog(
 }
 
 @Composable
-private fun ScoreFormatChips(streakMode: GameMode?, onFormat: (GameFormat) -> Unit) {
+private fun ScoreFormatChips(streakMode: GameMode?, formats: ScoreFormats) {
     val shown = if (streakMode == null) GameFormat.POINTS_CHALLENGE else GameFormat.ALL_YOU_CAN_DRAW
-    FormatChips(shown, onFormat)
+    FormatChips(shown, isEnabled = formats.isEnabled, onFormat = formats.onFormat)
 }
 
 // All you can draw keeps one table for each difficulty. The Points challenge has one for all.

@@ -33,19 +33,24 @@ internal fun List<Stroke>.rubbed(from: PaperSpot, to: PaperSpot): List<Stroke> {
 }
 
 private fun Stroke.without(spot: PaperSpot): List<Stroke> {
-    val gaps = points.zipWithNext { start, end -> gap(start, end, spot) }
+    if (points.isBeside(spot)) return listOf(this)
+    val shown = points.asDrawn()
+    val gaps = shown.zipWithNext { start, end -> gap(start, end, spot) }
     return when {
         points.size == 1 && points.single().isUnder(spot) -> emptyList()
         gaps.all { it == null } -> listOf(this)
-        else -> split(gaps, spot).filter { it.isWorthKeeping() }.map { copy(points = it) }
+        else -> shown.split(gaps, spot).filter { it.isWorthKeeping() }.map { copy(points = it) }
     }
 }
 
-private fun Stroke.split(gaps: List<ClosedFloatingPointRange<Float>?>, spot: PaperSpot): List<List<StrokePoint>> {
-    val parts = mutableListOf(points.take(1).filterNot { it.isUnder(spot) }.toMutableList())
+private fun List<StrokePoint>.split(
+    gaps: List<ClosedFloatingPointRange<Float>?>,
+    spot: PaperSpot,
+): List<List<StrokePoint>> {
+    val parts = mutableListOf(take(1).filterNot { it.isUnder(spot) }.toMutableList())
     gaps.forEachIndexed { index, gap ->
-        val start = points[index]
-        val end = points[index + 1]
+        val start = this[index]
+        val end = this[index + 1]
         if (gap == null) {
             parts.last() += end
         } else {
@@ -56,6 +61,13 @@ private fun Stroke.split(gaps: List<ClosedFloatingPointRange<Float>?>, spot: Pap
     }
     return parts
 }
+
+// Most strokes lie far away. The curve never leaves the area of its points, so this needs no closer look.
+private fun List<StrokePoint>.isBeside(spot: PaperSpot): Boolean =
+    all { it.x >= spot.x + ERASER_RADIUS } ||
+        all { it.x <= spot.x - ERASER_RADIUS } ||
+        all { it.y >= spot.y + ERASER_RADIUS } ||
+        all { it.y <= spot.y - ERASER_RADIUS }
 
 private fun StrokePoint.isUnder(spot: PaperSpot) = hypot(x = x - spot.x, y = y - spot.y) < ERASER_RADIUS
 
@@ -73,13 +85,6 @@ private fun gap(start: StrokePoint, end: StrokePoint, spot: PaperSpot): ClosedFl
     val last = ((-b + sqrt(root)) / a).coerceAtMost(1f)
     return if (first < last) first..last else null
 }
-
-private fun between(start: StrokePoint, end: StrokePoint, share: Float) =
-    StrokePoint(
-        x = start.x + (end.x - start.x) * share,
-        y = start.y + (end.y - start.y) * share,
-        timestampMs = start.timestampMs + ((end.timestampMs - start.timestampMs) * share).toLong(),
-    )
 
 // A crumb of a line would look like a dot that nobody has drawn.
 private fun List<StrokePoint>.isWorthKeeping(): Boolean =

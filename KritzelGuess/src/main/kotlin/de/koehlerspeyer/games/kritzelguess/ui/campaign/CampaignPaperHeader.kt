@@ -66,8 +66,7 @@ internal fun PaperHeader(model: PaperModel, isTiny: Boolean, modifier: Modifier 
 }
 
 // What the drawing on the paper is worth, below its word: the difficulty with its stars. Beside it is the example or
-// the
-// clock.
+// the clock.
 @Composable
 private fun LevelGoal(model: PaperModel) {
     val attempt = model.attempt

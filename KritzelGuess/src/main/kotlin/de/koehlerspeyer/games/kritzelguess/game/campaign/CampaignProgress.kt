@@ -5,6 +5,7 @@
  */
 package de.koehlerspeyer.games.kritzelguess.game.campaign
 
+import de.koehlerspeyer.games.kritzelguess.drawing.DrawingSnapshot
 import de.koehlerspeyer.games.kritzelguess.drawing.Stroke
 import de.koehlerspeyer.games.kritzelguess.game.GuessAttempt
 import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
@@ -39,6 +40,8 @@ internal data class UnfinishedDrawing(
     val guesses: List<GuessAttempt> = emptyList(),
     /** What the player has used of the time for it. */
     val usedMs: Long = 0,
+    /** How many of the last strokes undo can take back, as in [DrawingSnapshot]. */
+    val penStrokes: Int = strokes.size,
 )
 
 /**

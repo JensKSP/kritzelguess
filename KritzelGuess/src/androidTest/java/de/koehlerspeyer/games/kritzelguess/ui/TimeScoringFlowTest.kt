@@ -6,7 +6,11 @@
 package de.koehlerspeyer.games.kritzelguess.ui
 
 import androidx.activity.compose.setContent
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -23,6 +27,7 @@ import de.koehlerspeyer.games.kritzelguess.data.HighScoreTable
 import de.koehlerspeyer.games.kritzelguess.data.LabelCatalog
 import de.koehlerspeyer.games.kritzelguess.data.PlayPreferences
 import de.koehlerspeyer.games.kritzelguess.game.GameConfig
+import de.koehlerspeyer.games.kritzelguess.game.GameFormat
 import de.koehlerspeyer.games.kritzelguess.game.GameMode
 import de.koehlerspeyer.games.kritzelguess.game.GamePhase
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
@@ -225,5 +230,39 @@ class TimeScoringFlowTest {
         compose.onNodeWithText("New champion").assertDoesNotExist()
         compose.onNodeWithText("Current scores").performClick()
         compose.onNodeWithText("New champion").assertIsDisplayed()
+    }
+
+    // Only the Points challenge has scores from before the time counted.
+    @Test
+    fun otherGameShowsItsOwnScores() {
+        var mode by mutableStateOf<GameMode?>(null)
+        var isLoading by mutableStateOf(false)
+        compose.runOnIdle {
+            compose.activity.setContent {
+                KritzelGuessTheme {
+                    HighScoresDialog(
+                        entries = listOf(HighScoreEntry(if (mode == null) "Points champion" else "Streak champion", 9)),
+                        legacyEntries = listOfNotNull(HighScoreEntry("Old champion", 4300).takeIf { mode == null }),
+                        streakMode = mode,
+                        formats =
+                            ScoreFormats(isEnabled = !isLoading) {
+                                mode = GameMode.EASY.takeIf { _ -> it == GameFormat.ALL_YOU_CAN_DRAW }
+                            },
+                        onClose = {},
+                    )
+                }
+            }
+        }
+        compose.onNodeWithText("Previous scores").performClick()
+        compose.onNodeWithText("Old champion").assertIsDisplayed()
+        compose.onNodeWithTag("format_all_you_can_draw").performClick()
+        compose.onNodeWithText("Streak champion").assertIsDisplayed()
+        // A game that is loading keeps the format it was started with.
+        compose.runOnIdle { isLoading = true }
+        compose.onNodeWithTag("format_points_challenge").assertIsNotEnabled().performClick()
+        compose.onNodeWithText("Streak champion").assertIsDisplayed()
+        compose.runOnIdle { isLoading = false }
+        compose.onNodeWithTag("format_points_challenge").performClick()
+        compose.onNodeWithText("Points champion").assertIsDisplayed()
     }
 }

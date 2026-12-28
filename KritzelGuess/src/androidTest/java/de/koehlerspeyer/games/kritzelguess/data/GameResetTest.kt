@@ -5,7 +5,10 @@
  */
 package de.koehlerspeyer.games.kritzelguess.data
 
+import android.app.LocaleManager
 import android.content.Context
+import android.os.Build
+import android.os.LocaleList
 import androidx.core.content.edit
 import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
@@ -25,10 +28,20 @@ class GameResetTest {
     private val shared = File(context.cacheDir, "shared/drawing.png")
     private val files = listOf(journey, collected, shared)
 
+    // The language belongs to the whole app, not to one of its storage areas.
+    private val language =
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            null
+        } else {
+            context.getSystemService(LocaleManager::class.java)
+        }
+    private var chosen: LocaleList? = null
+
     private fun preferences(name: String) = context.getSharedPreferences(name, Context.MODE_PRIVATE)
 
     @Before
     fun play() {
+        chosen = language?.applicationLocales
         files.forEach { file ->
             checkNotNull(file.parentFile).mkdirs()
             file.writeText("drawing")
@@ -45,6 +58,7 @@ class GameResetTest {
         GameReset.request(context)
         GameReset.finishRequested(context)
         context.deleteSharedPreferences(PlayTogetherAccessRepository.PREFERENCES)
+        chosen?.let { language?.applicationLocales = it }
     }
 
     @Test
@@ -56,6 +70,18 @@ class GameResetTest {
         // A child cannot get around Google's restriction this way.
         val access = preferences(PlayTogetherAccessRepository.PREFERENCES).all
         assertEquals(mapOf("google_blocked" to true), access)
+    }
+
+    // Android would bring a file back that it had put aside to write a new one.
+    @Test
+    fun interruptedWritesStayAway() {
+        val folder = File(context.dataDir, "shared_prefs")
+        val aside = File(folder, "profile_old.xml.bak")
+        aside.writeText("<map><string name=\"name\">Lena</string></map>")
+        GameReset.request(context)
+        GameReset.finishRequested(context)
+        assertEquals(emptyMap<String, Any>(), preferences("profile_old").all)
+        assertFalse(aside.exists())
     }
 
     @Test

@@ -264,6 +264,31 @@ class CampaignAttemptsTest {
         assertTrue(drawn.answered(question, right, 4_000).attempt.isGuessed)
     }
 
+    // The answer comes between the end of the time and the next tick, which would show it.
+    @Test
+    fun answersAfterTheTimeNeverCount() {
+        val drawn = running(PUMPKIN).drawn(0)
+        val late = drawn.answered(drawn.question(59_000), result(listOf("pumpkin")), now = 60_000)
+        assertEquals(drawn, late)
+        assertTrue(rules.tick(late, 60_050).attempt.isTimeUp)
+        val inTime = drawn.answered(drawn.question(59_000), result(listOf("pumpkin")), now = 59_999)
+        assertTrue(inTime.attempt.isGuessed)
+    }
+
+    @Test
+    fun guessesGoOnWhereTheyStopped() {
+        val earlier = listOf(GuessAttempt("dog", .4f, 3_000), GuessAttempt("ant", .1f, 9_000))
+        val unfinished = UnfinishedDrawing(CARROT.promptId, strokes = listOf(line()), guesses = earlier)
+        var turn = running(unfinished = unfinished)
+        assertEquals(2, turn.attempt.round.guessAttempts)
+        turn = rules.tick(turn.analyzed(100, "bird"), 2_999)
+        assertEquals(2, turn.spoken().size)
+        turn = rules.tick(turn, 3_000)
+        assertEquals(listOf("dog" to 3_000L, "ant" to 9_000L, "bird" to 12_000L), turn.spoken())
+        // The robot is stuck as long after its last guess as in a new drawing.
+        assertFalse(rules.tick(turn, 4_900).attempt.isStuck)
+    }
+
     @Test
     fun unfinishedSuccessContinues() {
         val strokes = listOf(line(1f), line(2f), line(3f))

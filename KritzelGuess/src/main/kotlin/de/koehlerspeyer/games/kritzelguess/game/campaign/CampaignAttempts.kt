@@ -66,18 +66,26 @@ internal class CampaignAttempts(config: GameConfig) {
                 guessIntervalMs = pace.defaultGuessIntervalMs,
                 isDemo = false,
             )
+        val known = unfinished?.takeIf { it.promptId == place.promptId }
+        val guesses = known?.guesses.orEmpty()
+        // The clock goes on from the last guess, so the history stays in order.
+        val elapsedMs = guesses.lastOrNull()?.elapsedMilliseconds ?: 0
         val round =
             reducer
                 .practice(opening, place.promptId, now = 0)
-                .copy(roundId = roundId, nextGuessAtMs = opening.firstGuessDelayMs)
-        val known = unfinished?.takeIf { it.promptId == place.promptId }
+                .copy(
+                    roundId = roundId,
+                    accumulatedMs = elapsedMs,
+                    elapsedMilliseconds = elapsedMs,
+                    nextGuessAtMs = elapsedMs + opening.firstGuessDelayMs,
+                )
         val guessedStrokes = known?.guessedStrokes
         val attempt =
             CampaignAttempt(
                     place = place,
                     round =
                         if (guessedStrokes == null) {
-                            round.copy(guessHistory = known?.guesses.orEmpty())
+                            round.copy(guessHistory = guesses, guessAttempts = guesses.size)
                         } else {
                             RoundTransitions.finish(round, RoundOutcome.RECOGNIZED, now = 0)
                         },
@@ -85,7 +93,11 @@ internal class CampaignAttempts(config: GameConfig) {
                     isChoosing = unfinished == null,
                 )
                 .withClock(usedMs = known?.usedMs ?: 0)
-        return CampaignTurn(attempt, strokeCount = unfinished?.strokes.orEmpty().size)
+        return CampaignTurn(
+            attempt = attempt,
+            strokeCount = unfinished?.strokes.orEmpty().size,
+            inkChangedAtMs = elapsedMs,
+        )
     }
 
     /**
@@ -141,9 +153,12 @@ internal class CampaignAttempts(config: GameConfig) {
         }
     }
 
-    /** Writing on the paper ends a scored round. Here it is only a drawing the robot cannot guess. */
+    /**
+     * Writing on the paper ends a scored round. Here it is only a drawing the robot cannot guess. An answer after the
+     * time comes too late, also when the next [tick] has yet to say so.
+     */
     fun analysis(turn: CampaignTurn, request: AnalysisRequest, result: AnalysisResult, now: Long): CampaignTurn {
-        if (!turn.isGuessing) return turn
+        if (!turn.isGuessing || turn.isTimeOver(now)) return turn
         val drawingOnly = result.copy(writing = WritingDetection.Unavailable)
         val round =
             reducer.applyAnalysis(state = turn.attempt.round, request = request, result = drawingOnly, now = now)

@@ -19,6 +19,9 @@ internal object GameReset {
     private const val NOTE = "reset-requested"
     private const val PREFERENCES_ENDING = ".xml"
 
+    // Android moves the old file here while it writes a new one, and brings it back if the writing was interrupted.
+    private const val BACKUP_ENDING = ".bak"
+
     fun restartAsNew(activity: Activity) {
         request(activity)
         activity.startActivity(Intent.makeRestartActivityTask(activity.componentName))
@@ -37,9 +40,12 @@ internal object GameReset {
         listOf(context.filesDir, context.cacheDir).forEach { directory ->
             directory.listFiles().orEmpty().forEach { it.deleteRecursively() }
         }
-        val names = File(context.dataDir, "shared_prefs").list().orEmpty().filter { it.endsWith(PREFERENCES_ENDING) }
-        names
+        val files = File(context.dataDir, "shared_prefs").list().orEmpty().asSequence()
+        files
+            .map { it.removeSuffix(BACKUP_ENDING) }
+            .filter { it.endsWith(PREFERENCES_ENDING) }
             .map { it.removeSuffix(PREFERENCES_ENDING) }
+            .distinct()
             .filter { it != PlayTogetherAccessRepository.PREFERENCES }
             .forEach(context::deleteSharedPreferences)
         PlayTogetherAccessRepository.forgetRules(context)

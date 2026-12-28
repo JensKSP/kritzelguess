@@ -46,7 +46,7 @@ import androidx.compose.ui.unit.dp
 import de.koehlerspeyer.games.kritzelguess.ui.theme.Ink
 
 // In a small part of a split screen, the panels leave next to nothing of the paper. A long word without any width would
-// take the text layout more memory than the device has. The robot says the same in its panel.
+// take the text layout more memory than the device has. There the choice opens over the panels.
 private val CardMinWidth = 200.dp
 private val CardMinHeight = 240.dp
 
@@ -63,8 +63,10 @@ internal fun StartHint(model: PaperModel, modifier: Modifier) {
     LaunchedEffect(isBlank) { if (!isBlank) hasDrawn = true }
     val isReady = isBlank && attempt.round.isDrawingEnabled && !attempt.isExampleShown
     BoxWithConstraints(modifier.testTag("journey_start_hint"), contentAlignment = Alignment.Center) {
-        val isShown = isReady && maxWidth >= CardMinWidth && maxHeight >= CardMinHeight
+        val hasRoom = maxWidth >= CardMinWidth && maxHeight >= CardMinHeight
+        val isShown = isReady && hasRoom
         ChoiceCard(model, isShown = isShown && attempt.isChoosing)
+        if (isReady && !hasRoom && attempt.isChoosing) ChoiceDialog(model)
         FingerHint(isShown = isShown && !attempt.isChoosing && !hasDrawn)
     }
 }

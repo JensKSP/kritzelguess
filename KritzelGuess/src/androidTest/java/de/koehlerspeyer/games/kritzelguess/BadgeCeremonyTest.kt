@@ -55,7 +55,7 @@ import org.junit.rules.RuleChain
 class BadgeCeremonyTest {
     private val compose = createAndroidComposeRule<MainActivity>()
 
-    @get:Rule val rules: RuleChain = RuleChain.outerRule(JourneyAside()).around(compose)
+    @get:Rule val rules: RuleChain = RuleChain.outerRule(EmptyJourney()).around(compose)
 
     private lateinit var previous: PlayerStats
 

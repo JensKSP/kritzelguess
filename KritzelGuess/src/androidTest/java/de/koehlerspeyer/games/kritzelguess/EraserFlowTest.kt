@@ -19,7 +19,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
 import androidx.lifecycle.ViewModelProvider
-import de.koehlerspeyer.games.kritzelguess.drawing.DrawingDocument
+import de.koehlerspeyer.games.kritzelguess.drawing.ERASER_RADIUS
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignRoute
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignViewModel
@@ -44,7 +44,8 @@ class EraserFlowTest {
         compose.onNodeWithTag("start_round").performClick()
         compose.waitUntil(ENGINE_MS) { game.state.value.isDrawingEnabled }
         compose.awaitDrawingPrompt()
-        rubsOutTheMiddle(eraser = "eraser", undo = hasText(compose.activity.getString(R.string.undo))) { game.document }
+        val undo = hasText(compose.activity.getString(R.string.undo))
+        rubsOutTheMiddle(eraser = "eraser", undo = undo, paper = game.tracedPaper())
     }
 
     @Test
@@ -57,38 +58,39 @@ class EraserFlowTest {
             compose.onNodeWithTag(tag).performClick()
         }
         val journey = ViewModelProvider(compose.activity)[CampaignViewModel::class.java]
-        rubsOutTheMiddle(eraser = "journey_eraser", undo = hasTestTag("journey_undo")) { journey.document }
+        val paper = journey.tracedPaper(game.config.brushWidth)
+        rubsOutTheMiddle(eraser = "journey_eraser", undo = hasTestTag("journey_undo"), paper = paper)
     }
 
-    private fun rubsOutTheMiddle(eraser: String, undo: SemanticsMatcher, document: () -> DrawingDocument) {
-        fun strokes() = compose.runOnIdle { document().snapshot().strokes.size }
-        across(Offset(x = REACH, y = 0f))
+    private fun rubsOutTheMiddle(eraser: String, undo: SemanticsMatcher, paper: TracedPaper) {
+        fun strokes() = compose.runOnIdle { paper.document.snapshot().strokes.size }
+        // The eraser is wider than the brush, and both keep clear of the panels.
+        val area = DrawingTraceArea.read(paper)
+        val free = area.safe.inflate(-ERASER_RADIUS * area.viewport.scale).translate(-area.canvas.topLeft)
+        val line = free.centerLeft to free.centerRight
+        val rub = free.topCenter to free.bottomCenter
+        swipe(line)
         assertEquals(1, strokes())
         compose.onNodeWithTag(eraser).assertIsNotSelected().performClick()
         compose.onNodeWithTag(eraser).assertIsSelected()
-        across(Offset(x = 0f, y = REACH))
+        swipe(rub)
         assertEquals("Both ends of the line stay", 2, strokes())
         compose.onNode(undo).assertIsEnabled().performClick()
         assertEquals(1, strokes())
         // Back to the pen, the same move draws a second line across the first.
         compose.onNodeWithTag(eraser).performClick()
         compose.onNodeWithTag(eraser).assertIsNotSelected()
-        across(Offset(x = 0f, y = REACH))
+        swipe(rub)
         assertEquals(2, strokes())
         repeat(2) { compose.onNode(undo).performClick() }
         assertEquals(0, strokes())
     }
 
-    private fun across(reach: Offset) {
-        compose.onNodeWithTag("drawing_canvas").performTouchInput {
-            swipe(start = center - reach, end = center + reach)
-        }
+    private fun swipe(way: Pair<Offset, Offset>) {
+        compose.onNodeWithTag("drawing_canvas").performTouchInput { swipe(start = way.first, end = way.second) }
     }
 
     private companion object {
         const val ENGINE_MS = 20_000L
-
-        // Far enough for two clear ends and well inside the free paper.
-        const val REACH = 140f
     }
 }

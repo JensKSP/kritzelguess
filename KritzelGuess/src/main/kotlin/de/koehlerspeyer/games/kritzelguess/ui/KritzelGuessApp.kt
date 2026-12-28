@@ -165,7 +165,7 @@ private fun HighScoresOverlay(
             legacyEntries = scores.legacy,
             streakMode = state.gameMode.takeIf { state.isAllYouCanDraw },
             // The results of a game show its own scores. Home has those of both games.
-            onFormat = onFormat.takeIf { state.route == AppRoute.Home },
+            formats = ScoreFormats(!state.isLoading, onFormat).takeIf { state.route == AppRoute.Home },
             onClose = onDismiss,
         )
     }

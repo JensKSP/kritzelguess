@@ -51,6 +51,18 @@ class PracticeTest {
         assertEquals(0, recognized.totalScore)
     }
 
+    // The bar over the robot shows how long its next guess still takes, also while the pen rests.
+    @Test
+    fun waitRunsWithoutNewInk() {
+        val drawing = reducer.drawingChanged(reducer.practice(profile, "cat", 0), 100)
+        val guessed = analyze(drawing, "dog", 200)
+        val waiting = reducer.tick(guessed, 1_000)
+        assertEquals(1_000L, waiting.elapsedMilliseconds)
+        val due = reducer.tick(waiting, guessed.nextGuessAtMs + 5_000)
+        assertEquals(guessed.nextGuessAtMs, due.elapsedMilliseconds)
+        assertEquals("nothing moves until there is new ink", due, reducer.tick(due, guessed.nextGuessAtMs + 9_000))
+    }
+
     private fun analyze(state: GameState, label: String, now: Long) =
         reducer.analysis(
             state = state,

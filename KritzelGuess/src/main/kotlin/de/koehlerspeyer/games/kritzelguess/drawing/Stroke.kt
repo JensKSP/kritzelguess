@@ -14,7 +14,13 @@ internal data class StrokePoint(val x: Float, val y: Float, val timestampMs: Lon
 
 internal data class Stroke(val points: List<StrokePoint>, val width: Float)
 
-internal data class DrawingSnapshot(val strokes: List<Stroke>, val revision: Long, val editEpoch: Long) {
+internal data class DrawingSnapshot(
+    val strokes: List<Stroke>,
+    val revision: Long,
+    val editEpoch: Long,
+    /** How many of the last strokes undo can take back one by one. What came before, the eraser has changed since. */
+    val penStrokes: Int = strokes.size,
+) {
     val isEmpty
         get() = strokes.all { it.points.isEmpty() }
 }
@@ -28,6 +34,10 @@ internal class DrawingDocument(private val brushWidth: Float = 24f) {
     // One entry for each thing that undo takes back: null for a stroke, or the strokes from before the eraser came.
     private val steps = mutableListOf<List<Stroke>?>()
     private var rub: Rub? = null
+
+    private val mutableInkReturns = MutableStateFlow(0)
+    /** Counts how often undo has brought ink back to blank paper. The screen may not show the place where it was. */
+    val inkReturns = mutableInkReturns.asStateFlow()
 
     /** The finger rubs out instead of drawing. */
     var isEraser = false
@@ -98,6 +108,7 @@ internal class DrawingDocument(private val brushWidth: Float = 24f) {
         if (isChanged) {
             completed.clear()
             completed.addAll(rest)
+            replayCapture.recorder?.run { erased.changed(rest) }
             invalidate()
         } else {
             // Only the eraser itself has moved.
@@ -143,7 +154,10 @@ internal class DrawingDocument(private val brushWidth: Float = 24f) {
         rub = null
         if (before != completed) {
             steps += before
-            replayCapture.recorder?.replace(old = before, new = completed.toList())
+            replayCapture.recorder?.run {
+                val rest = erased.lifted(before)
+                replace(old = before, new = rest.strokes, atMs = rest.changedAtMs)
+            }
         }
         // Whoever has rubbed out everything wants to draw again.
         if (isEmpty) isEraser = false
@@ -158,9 +172,11 @@ internal class DrawingDocument(private val brushWidth: Float = 24f) {
             completed.removeAt(completed.lastIndex)
             replayCapture.recorder?.undo()
         } else {
+            val isBlank = isEmpty
             replayCapture.recorder?.replace(old = completed.toList(), new = before)
             completed.clear()
             completed.addAll(before)
+            if (isBlank) mutableInkReturns.value++
         }
         if (isEmpty) isEraser = false
         invalidate()
@@ -187,11 +203,14 @@ internal class DrawingDocument(private val brushWidth: Float = 24f) {
         invalidate()
     }
 
-    /** Recovered ink is completed; pending inference and pointer gestures never cross a process restart. */
+    /**
+     * Recovered ink is completed; pending inference and pointer gestures never cross a process restart. Undo goes back
+     * to the last use of the eraser, because the ink from before it is not kept.
+     */
     fun restore(snapshot: DrawingSnapshot) {
         reset()
         completed.addAll(snapshot.strokes)
-        repeat(snapshot.strokes.size) { steps += null }
+        repeat(snapshot.penStrokes) { steps += null }
         invalidate()
     }
 
@@ -210,7 +229,17 @@ internal class DrawingDocument(private val brushWidth: Float = 24f) {
     fun snapshot(): DrawingSnapshot {
         val strokes = mutableListOf<Stroke>()
         forEachStroke { points, width -> strokes.add(Stroke(points.toList(), width)) }
-        return DrawingSnapshot(strokes.toList(), revision, editEpoch)
+        return DrawingSnapshot(
+            strokes = strokes.toList(),
+            revision = revision,
+            editEpoch = editEpoch,
+            penStrokes = penStrokes(),
+        )
+    }
+
+    private fun penStrokes(): Int {
+        val finished = if (rub == null) steps.asReversed().takeWhile { it == null }.size else 0
+        return finished + if (active.isEmpty()) 0 else 1
     }
 }
 

@@ -151,6 +151,7 @@ private data class FitCase(val screen: JourneyFit, val look: StageLook) {
     override fun toString() = "$screen ${look.size} ${look.locale} x${look.fontScale}"
 }
 
+private val choice = listOf("journey_level_1", "journey_level_2", "journey_level_3", "journey_start")
 private val prompts = farm.places.map { "journey_place_${it.id}" }
 
 private enum class JourneyFit(val state: CampaignUiState, val buttons: List<String>) {
@@ -176,9 +177,9 @@ private enum class JourneyFit(val state: CampaignUiState, val buttons: List<Stri
         listOf("journey_back", "journey_engine_retry"),
     ),
     SCENE_LANDED(landedState(finished = 5), prompts),
-    PAPER_CHOOSING(choosing(DrawingDifficulty.MEDIUM), listOf("journey_back", "journey_undo")),
-    PAPER_CHOOSING_LONG(choosing("village_blue_stall"), listOf("journey_back")),
-    PAPER_CHOOSING_WORDS(choosing("castle_gate"), listOf("journey_back")),
+    PAPER_CHOOSING(choosing(DrawingDifficulty.MEDIUM), choice),
+    PAPER_CHOOSING_LONG(choosing("village_blue_stall"), choice),
+    PAPER_CHOOSING_WORDS(choosing("castle_gate"), choice),
     PAPER_EXTRA(extra(), listOf("journey_back", "journey_example_tile", "journey_undo")),
     PAPER_BLANK(drawingState(snail), listOf("journey_back", "journey_undo")),
     PAPER_BLANK_EASY(
@@ -218,7 +219,9 @@ private enum class JourneyFit(val state: CampaignUiState, val buttons: List<Stri
     CELEBRATION(celebrationState(), listOf("journey_keep_here", "journey_to_map")),
 }
 
-private val blankPapers =
+// These show the choice or the finger, so nothing is drawn on them. The set comes after the screens, whose states are
+// created together with this file.
+private val blankPapers by lazy {
     setOf(
         JourneyFit.PAPER_BLANK,
         JourneyFit.PAPER_BLANK_EASY,
@@ -227,6 +230,7 @@ private val blankPapers =
         JourneyFit.PAPER_CHOOSING_WORDS,
         JourneyFit.PAPER_EXTRA,
     )
+}
 
 private val longGuess = listOf(GuessAttempt("the_great_wall_of_china", .07f, 3_000))
 

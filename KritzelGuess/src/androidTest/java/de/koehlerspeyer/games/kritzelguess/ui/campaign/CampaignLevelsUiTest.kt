@@ -17,6 +17,7 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -30,6 +31,7 @@ import de.koehlerspeyer.games.kritzelguess.game.campaign.MAX_STARS
 import de.koehlerspeyer.games.kritzelguess.game.campaign.atLevel
 import de.koehlerspeyer.games.kritzelguess.game.campaign.stars
 import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
+import de.koehlerspeyer.games.kritzelguess.tapDialogButton
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -64,6 +66,21 @@ class CampaignLevelsUiTest {
         }
         compose.onNodeWithTag("journey_start").performClick()
         assertEquals(DrawingDifficulty.entries.map { "chooseLevel $it" } + "startDrawing", journey.calls)
+    }
+
+    // Beside or between the panels there is no room for the card.
+    @Test
+    fun smallWindowsOfferTheSameChoice() {
+        listOf(DpSize(width = 520.dp, height = 320.dp), DpSize(width = 360.dp, height = 440.dp)).forEach { size ->
+            compose.runOnIdle { look = StageLook(size) }
+            DrawingDifficulty.entries.forEach { compose.tapDialogButton(hasTestTag("journey_level_${it.stars}")) }
+            compose.tapDialogButton(hasTestTag("journey_start"))
+            val expected = DrawingDifficulty.entries.map { "chooseLevel $it" } + "startDrawing"
+            assertEquals("$size", expected, journey.calls)
+            journey.calls.clear()
+        }
+        change { it.copy(isChoosing = false) }
+        compose.onNodeWithTag("journey_start").assertDoesNotExist()
     }
 
     @Test

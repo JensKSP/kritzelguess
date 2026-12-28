@@ -45,6 +45,10 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.campaign.stars
+import de.koehlerspeyer.games.kritzelguess.ui.DialogCloseButton
+import de.koehlerspeyer.games.kritzelguess.ui.DialogParts
+import de.koehlerspeyer.games.kritzelguess.ui.Dismissal
+import de.koehlerspeyer.games.kritzelguess.ui.DoodleDialog
 import de.koehlerspeyer.games.kritzelguess.ui.comicShadow
 import de.koehlerspeyer.games.kritzelguess.ui.doodleName
 import de.koehlerspeyer.games.kritzelguess.ui.syllableBreaks
@@ -66,15 +70,46 @@ internal fun BoxScope.ChoiceCard(model: PaperModel, isShown: Boolean) {
     ) {
         Box(Modifier.shrinkToFit().padding(CardMargin), contentAlignment = Alignment.TopCenter) {
             CardFrame(Modifier.padding(bottom = StartButtonSize / 2)) {
-                if (place.isExtra) {
-                    ExtraPicture(place.promptId, size = ExtraSize)
-                } else {
-                    LevelChoices(place, model.state.progress.stars(place), onChoose = model.actions::chooseLevel)
-                }
+                Choices(model)
                 WordOnCard(place.promptId)
             }
             StartButton(isShown, model.actions::startDrawing, Modifier.align(Alignment.BottomCenter))
         }
+    }
+}
+
+/** The same choice for a window without room for the card. It scrolls, and only its buttons end it. */
+@Composable
+internal fun ChoiceDialog(model: PaperModel) {
+    val start = model.actions::startDrawing
+    DoodleDialog(
+        title = doodleName(model.attempt.place.promptId),
+        onDismiss = start,
+        parts =
+            DialogParts(
+                alignment = Alignment.CenterHorizontally,
+                dismissal = Dismissal.BackOnly,
+                buttons = {
+                    DialogCloseButton(
+                        stringResource(R.string.profile_welcome_confirm),
+                        start,
+                        Modifier.testTag("journey_start"),
+                    )
+                },
+            ),
+    ) {
+        Choices(model)
+    }
+}
+
+// An extra has only one drawing.
+@Composable
+private fun Choices(model: PaperModel) {
+    val place = model.attempt.place
+    if (place.isExtra) {
+        ExtraPicture(place.promptId, size = ExtraSize)
+    } else {
+        LevelChoices(place, model.state.progress.stars(place), onChoose = model.actions::chooseLevel)
     }
 }
 

@@ -5,8 +5,10 @@
  */
 package de.koehlerspeyer.games.kritzelguess.drawing
 
+import kotlin.math.hypot
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -74,6 +76,70 @@ class EraserTest {
         assertFalse(document.undo())
     }
 
+    // The ink rounds the corner between points that are far apart, so it lies beside them.
+    @Test
+    fun rubsWhereTheInkIs() {
+        fun corner() = stroke(100f to 100f, 580f to 100f, 580f to 580f)
+        corner()
+        rub(520f to 160f)
+        assertEquals(2, document.strokeCount)
+        document.reset()
+        corner()
+        rub(580f to 100f)
+        assertEquals("no ink reaches the point itself", 1, document.strokeCount)
+    }
+
+    @Test
+    fun keepsTheShapeOfTheCurve() {
+        val corner = listOf(100f to 100f, 580f to 100f, 580f to 580f).map { (x, y) -> StrokePoint(x, y, 0) }
+        val drawn = corner.asDrawn()
+        assertEquals(corner.first(), drawn.first())
+        assertEquals(corner.last(), drawn.last())
+        // The curve passes here, halfway around the corner. A straight line has no other way between two points.
+        val (x, y) = 520f to 160f
+        val detour =
+            drawn.zipWithNext().minOf { (start, end) ->
+                hypot(x = start.x - x, y = start.y - y) + hypot(x = end.x - x, y = end.y - y) -
+                    hypot(x = end.x - start.x, y = end.y - start.y)
+            }
+        assertTrue("$detour", detour < 1f)
+        assertSame("close points follow the ink already", drawn, drawn.asDrawn())
+        val straight = List(5) { StrokePoint(x = it * 300f, y = 0f, timestampMs = 0) }
+        assertSame(straight, straight.asDrawn())
+    }
+
+    @Test
+    fun undoReportsInkOnBlankPaper() {
+        line(y = 100f)
+        line(y = 500f)
+        rub(300f to 50f, 300f to 150f)
+        document.undo()
+        assertEquals("the paper was not blank", 0, document.inkReturns.value)
+        rub(50f to 100f, 550f to 100f)
+        rub(50f to 500f, 550f to 500f)
+        assertTrue(document.isEmpty)
+        document.undo()
+        assertEquals(1, document.inkReturns.value)
+        assertEquals(1, document.strokeCount)
+    }
+
+    @Test
+    fun reopenedDrawingKeepsItsUndo() {
+        line(y = 100f)
+        line(y = 500f)
+        assertEquals(2, document.snapshot().penStrokes)
+        rub(300f to 50f, 300f to 150f)
+        assertEquals(0, document.snapshot().penStrokes)
+        line(y = 700f)
+        val saved = document.snapshot()
+        assertEquals(1, saved.penStrokes)
+        val reopened = DrawingDocument().apply { restore(saved) }
+        assertTrue(reopened.undo())
+        assertEquals(saved.strokes.dropLast(1), reopened.snapshot().strokes)
+        assertFalse("a part of a line is no step", reopened.undo())
+        assertEquals(3, reopened.strokeCount)
+    }
+
     @Test
     fun blankPaperKeepsThePen() {
         document.selectEraser(true)
@@ -106,6 +172,47 @@ class EraserTest {
         assertSameInk(restored, player)
         player.advanceTo(now)
         assertSameInk(document.snapshot().strokes, player)
+    }
+
+    // The time of a shared round ends while the eraser is still on the paper.
+    @Test
+    fun replayKeepsWhatWasErasedInTime() {
+        document.startRecording(now) { now }
+        line(y = 100f)
+        line(y = 500f)
+        document.selectEraser(true)
+        document.begin(x = 300f, y = 50f, time = now)
+        now += STEP_MS
+        document.append(x = 300f, y = 150f, time = now)
+        val inTime = document.snapshot().strokes
+        val end = now + STEP_MS
+        now = end + STEP_MS
+        document.append(x = 300f, y = 550f, time = now)
+        assertEquals(4, document.strokeCount)
+        now += STEP_MS
+        document.finish()
+        val replay = requireNotNull(document.finishRecording(end))
+        assertEquals(end, replay.durationMs)
+        val player = DrawingReplayPlayer(DrawingReplayCodec.decode(DrawingReplayCodec.encode(replay)))
+        player.advanceTo(end)
+        assertSameInk(inTime, player)
+    }
+
+    @Test
+    fun replayErasesBeforeTheLift() {
+        document.startRecording(now) { now }
+        line(y = 100f)
+        document.selectEraser(true)
+        document.begin(x = 300f, y = 100f, time = now)
+        val rubbedAt = now
+        val rubbed = document.snapshot().strokes
+        // The finger rests far beyond the end.
+        now += 5_000
+        document.finish()
+        val replay = requireNotNull(document.finishRecording(rubbedAt + STEP_MS))
+        val player = DrawingReplayPlayer(replay)
+        player.advanceTo(rubbedAt)
+        assertSameInk(rubbed, player)
     }
 
     private fun assertSameInk(expected: List<Stroke>, player: DrawingReplayPlayer) {

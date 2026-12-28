@@ -64,6 +64,23 @@ class CampaignReturnTest {
     }
 
     @Test
+    fun undoStopsAtTheEraser() = journeyTest {
+        openFarm()
+        journey.draw(PUMPKIN.id)
+        listOf(200f, 400f, 600f).forEach { drawLine(it) }
+        journey.toggleEraser()
+        drawLine(600f)
+        journey.toggleEraser()
+        drawLine(800f)
+        assertEquals(3, journey.document.strokeCount)
+        journey.back()
+        journey.draw(PUMPKIN.id)
+        journey.undo()
+        assertEquals(2, journey.document.strokeCount)
+        assertFalse(journey.document.isUndoAvailable)
+    }
+
+    @Test
     fun openingTwiceChangesNothing() = journeyTest {
         openFarm()
         journey.draw(PUMPKIN.id)

@@ -44,6 +44,7 @@ class CampaignCodecTest {
                             strokes = listOf(line(1f), line(2f)),
                             guessedStrokes = 1,
                             usedMs = 41_250,
+                            penStrokes = 0,
                         ),
                     OWL.id to
                         UnfinishedDrawing(
@@ -260,6 +261,29 @@ class CampaignCodecTest {
         assertEquals(listOf(3, 1, 2), journey.placed.values.map { it.stars })
         assertEquals(DrawingDifficulty.HARD, journey.level)
         assertEquals(UnfinishedDrawing(promptId = "cow", strokes = ink, usedMs = 41_250), journey.unfinished[COW.id])
+    }
+
+    // As the test build saved it that did not know how far undo can go.
+    @Test
+    fun journeysWithoutUndoStillOpen() {
+        fun saved(version: Int, penStrokes: Int? = null) = file {
+            journey(version = version, level = 1) {
+                writeInt(0)
+                writeInt(1)
+                drawing(OWL) {
+                    writeInt(0)
+                    writeInt(0)
+                    writeLong(5_000)
+                }
+                penStrokes?.let { writeInt(it) }
+            }
+        }
+        val owl = UnfinishedDrawing(promptId = "owl", strokes = ink, usedMs = 5_000)
+        val expected = mapOf(OWL.id to owl)
+        assertEquals(expected, CampaignCodec.decode(saved(version = 6))?.unfinished)
+        val erased = CampaignCodec.decode(saved(version = 7, penStrokes = 0))
+        assertEquals(expected.mapValues { it.value.copy(penStrokes = 0) }, erased?.unfinished)
+        assertNull(CampaignCodec.decode(saved(version = 7, penStrokes = 2)))
     }
 
     @Test

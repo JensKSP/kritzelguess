@@ -26,7 +26,7 @@ import de.koehlerspeyer.games.kritzelguess.game.GameFormat
 
 /** Switches between the two formats, for example for their high scores. */
 @Composable
-internal fun FormatChips(shown: GameFormat, onFormat: (GameFormat) -> Unit) {
+internal fun FormatChips(shown: GameFormat, isEnabled: Boolean = true, onFormat: (GameFormat) -> Unit) {
     val labels = GameFormat.entries.associateWith { stringResource(formatName(it)) }
     val style = MaterialTheme.typography.labelLarge
     val measurer = rememberTextMeasurer()
@@ -35,6 +35,7 @@ internal fun FormatChips(shown: GameFormat, onFormat: (GameFormat) -> Unit) {
         FilterChip(
             selected = shown == format,
             onClick = { onFormat(format) },
+            enabled = isEnabled,
             label = {
                 Text(
                     text = labels.getValue(format),

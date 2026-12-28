@@ -259,7 +259,7 @@ private enum class FitScreen(val content: @Composable () -> Unit) {
         HighScoresDialog(
             entries = HighScoreTable.starterEntries(List(HighScoreTable.MAX_ENTRIES) { "Mia" }),
             legacyEntries = emptyList(),
-            onFormat = {},
+            formats = ScoreFormats(isEnabled = true, onFormat = {}),
             onClose = {},
         )
     }),
@@ -269,7 +269,7 @@ private enum class FitScreen(val content: @Composable () -> Unit) {
                 HighScoreTable.streakStarterEntries(List(HighScoreTable.MAX_ENTRIES) { "Mia" }, DrawingDifficulty.EASY),
             legacyEntries = emptyList(),
             streakMode = GameMode.EASY,
-            onFormat = {},
+            formats = ScoreFormats(isEnabled = true, onFormat = {}),
             onClose = {},
         )
     }),

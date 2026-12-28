@@ -225,6 +225,21 @@ class CampaignDrawingTest {
     }
 
     @Test
+    fun lostRobotEndsTheCheck() = journeyTest {
+        recognizer.isAnswering = false
+        openFarm()
+        journey.draw(PUMPKIN.id)
+        drawLine()
+        journey.finishDrawing()
+        assertTrue(attempt.isChecking)
+        recognizer.status.value = EngineStatus.Failed(IllegalStateException("lost"))
+        assertFalse(attempt.isChecking)
+        assertTrue(attempt.isHelpShown)
+        journey.useMyDrawing()
+        assertEquals(PlacementOutcome.Chosen, state.progress.placed.getValue(PUMPKIN.id).outcome)
+    }
+
+    @Test
     fun robotWaitsWhileTheAppIsAway() = journeyTest {
         recognizer.guesses = listOf("dog")
         openFarm()

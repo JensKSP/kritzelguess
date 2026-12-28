@@ -96,7 +96,8 @@ internal fun DrawingCanvas(
             currentFit.freeArea()
         }
             .drop(1)
-        merge(emptied, covered)
+        // Undo may bring back ink that this view of the new sheet does not show.
+        merge(emptied, covered, document.inkReturns.drop(1))
             .onEach { document.version.first { !document.hasActiveStroke } }
             .filter { viewport.screenWidth > 1f }
             .collect {

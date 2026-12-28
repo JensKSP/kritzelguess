@@ -26,7 +26,7 @@ import java.util.zip.GZIPOutputStream
  */
 @Suppress("TooManyFunctions") // One disk format keeps paired readers, writers and bounds together.
 internal object CampaignCodec {
-    const val VERSION = 6
+    const val VERSION = 7
 
     // The first format, before a drawing could earn stars.
     private const val WITHOUT_STARS = 1
@@ -42,6 +42,9 @@ internal object CampaignCodec {
 
     // From here on, every place has three levels, and their stars say it all.
     private const val ONLY_LEVELS = 6
+
+    // From here on, a drawing knows what undo can take back.
+    private const val WITH_UNDO = 7
     const val MAX_PLACES = 1000
     const val MAX_STOPS = 100
 
@@ -79,6 +82,7 @@ internal object CampaignCodec {
                 data.writeGuesses(drawing.guesses)
                 data.writeLong(drawing.usedMs)
                 data.writeStrokes(drawing.strokes)
+                data.writeCount(count = drawing.penStrokes, max = drawing.strokes.size)
             }
         }
         return bytes.toByteArray()
@@ -163,6 +167,7 @@ internal object CampaignCodec {
             guessedStrokes = guessedStrokes.takeIf { it > 0 },
             guesses = guesses,
             usedMs = usedMs,
+            penStrokes = if (version < WITH_UNDO) strokes.size else readCount(strokes.size),
         )
     }
 
