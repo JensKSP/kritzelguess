@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="game_reset">Réinitialiser le jeu</string>
+    <string name="game_reset_title">Réinitialiser tout le jeu&#160;?</string>
+    <string name="game_reset_deleted">Tout sera effacé&#160;: ton voyage, tes dessins, les badges de ton chapeau, tes scores, ton nom et tes options.</string>
+    <string name="game_reset_after">Ensuite, le jeu redémarre comme neuf et te demande ton nom. Tu ne pourras pas revenir en arrière.</string>
+    <string name="game_reset_confirm">Tout effacer</string>
+</resources>

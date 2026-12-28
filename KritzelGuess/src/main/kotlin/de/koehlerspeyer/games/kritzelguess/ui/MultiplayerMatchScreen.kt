@@ -64,7 +64,6 @@ internal fun MultiplayerMatchScreen(
     onLeave: () -> Unit,
     isLeaveConfirming: Boolean = false,
 ) {
-    ImmersiveGame()
     val match = checkNotNull(ui.match)
     val now by
         produceState(SystemClock.elapsedRealtime()) {

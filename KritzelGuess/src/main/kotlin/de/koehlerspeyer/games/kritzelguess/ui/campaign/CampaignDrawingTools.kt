@@ -22,12 +22,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.Landscape
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -55,46 +54,52 @@ import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.drawing.DrawingDocument
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignAttempt
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignEngine
-import de.koehlerspeyer.games.kritzelguess.ui.GuessPanel
+import de.koehlerspeyer.games.kritzelguess.ui.EraserButton
+import de.koehlerspeyer.games.kritzelguess.ui.InkPicture
 import de.koehlerspeyer.games.kritzelguess.ui.ToolButton
+import de.koehlerspeyer.games.kritzelguess.ui.ToolFace
 import de.koehlerspeyer.games.kritzelguess.ui.comicShadow
-import de.koehlerspeyer.games.kritzelguess.ui.doodleName
 import de.koehlerspeyer.games.kritzelguess.ui.inkBorder
+import de.koehlerspeyer.games.kritzelguess.ui.phraseBreaks
 import de.koehlerspeyer.games.kritzelguess.ui.theme.LocalDoodlePalette
 
 private val ChoicePictureSize = 36.dp
-private const val SEE_WEIGHT = 1.4f
+private const val MAIN_WEIGHT = 1.4f
 
-/** Everything the tools' place shows during one drawing, in the order in which [PaperTools] lists its panels. */
+/** Everything the tools' place shows while the player draws, in the order in which [PaperTools] lists its panels. */
 private enum class PaperPanelKind {
     Tools,
     Finishing,
-    HelpAsked,
-    HelpStuck,
-    HelpGuessed,
-    Success,
+    Help,
+    HelpWithExample,
+    TimeUp,
 }
 
 private fun panelFor(attempt: CampaignAttempt) =
     when {
-        attempt.isSuccessShown -> PaperPanelKind.Success
-        attempt.isHelpShown && attempt.isGuessed -> PaperPanelKind.HelpGuessed
-        attempt.isHelpShown && attempt.isStuck -> PaperPanelKind.HelpStuck
-        attempt.isHelpShown -> PaperPanelKind.HelpAsked
         attempt.isGuessed -> PaperPanelKind.Finishing
+        attempt.isTimeUpShown -> PaperPanelKind.TimeUp
+        attempt.isHelpShown && attempt.isExampleAllowed -> PaperPanelKind.HelpWithExample
+        attempt.isHelpShown -> PaperPanelKind.Help
         else -> PaperPanelKind.Tools
     }
 
 /**
  * The drawing tools, or the robot's help or praise in their place. Beyond [maxHeight] they scroll, as with large text.
- * Without a limit the panel around them scrolls.
+ * Without a limit the panel around them scrolls. [isShort] keeps the praise small.
  */
 @Composable
-internal fun PaperTools(model: PaperModel, maxHeight: Dp? = null) {
+internal fun PaperTools(model: PaperModel, isShort: Boolean, maxHeight: Dp? = null) {
     val shown = panelFor(model.attempt)
     val example = examplePicture(model.attempt.place.promptId, isThumbnail = true)
     val scroll = rememberScrollState()
-    LaunchedEffect(shown) { scroll.scrollTo(0) }
+    LaunchedEffect(shown, model.attempt.isSuccessShown) { scroll.scrollTo(0) }
+    val modifier = if (maxHeight == null) Modifier else Modifier.heightIn(max = maxHeight).verticalScroll(scroll)
+    // The pen is up when the robot announces its success. So the panel may grow, and the paper fits itself above it.
+    if (model.attempt.isSuccessShown) {
+        SuccessPanel(model, isShort, modifier.padding(PanelPadding))
+        return
+    }
     SteadyPanels(
         shown = shown.ordinal,
         panels =
@@ -103,19 +108,15 @@ internal fun PaperTools(model: PaperModel, maxHeight: Dp? = null) {
                     when (kind) {
                         PaperPanelKind.Tools,
                         PaperPanelKind.Finishing -> ToolsPanel(model, isGuessed = kind == PaperPanelKind.Finishing)
-                        PaperPanelKind.HelpAsked,
-                        PaperPanelKind.HelpStuck,
-                        PaperPanelKind.HelpGuessed -> HelpPanel(model, kind.helpTexts(), example)
-                        PaperPanelKind.Success -> SuccessPanel(model)
+                        PaperPanelKind.Help -> HelpPanel(model)
+                        PaperPanelKind.HelpWithExample -> HelpPanel(model) { ExampleChoice(model, example) }
+                        PaperPanelKind.TimeUp -> TimeUpPanel(model)
                     }
                 }
             },
-        modifier = if (maxHeight == null) Modifier else Modifier.heightIn(max = maxHeight).verticalScroll(scroll),
+        modifier = modifier,
     )
 }
-
-private fun PaperPanelKind.helpTexts() =
-    HelpTexts(isStuck = this == PaperPanelKind.HelpStuck, isGuessed = this == PaperPanelKind.HelpGuessed)
 
 // Shows one of the panels in the room that the tallest one needs. The paper beside them keeps its size whichever shows,
 // so nothing jumps under the child's finger.
@@ -145,109 +146,113 @@ private val PanelPadding = PaddingValues(start = 8.dp, top = 8.dp, end = 12.dp, 
 @Composable
 private fun ToolsPanel(model: PaperModel, isGuessed: Boolean) {
     val attempt = model.attempt
-    val engine = model.state.engine
-    // A new drawing waits for the robot. One that it has guessed goes on meanwhile.
-    val isWaiting = engine == CampaignEngine.Loading && !attempt.isGuessed
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (isWaiting || engine == CampaignEngine.Unavailable) {
-            EngineNotice(engine, model.actions::retryEngine)
-        } else {
-            // A drawing guessed on an earlier visit comes back without the robot's guesses.
-            val guess = attempt.place.promptId.takeIf { attempt.isGuessed }
-            GuessPanel(attempt.round, model.onHistory, earlierGuess = guess)
-        }
+        val ink = rememberPaperInk(model.document, attempt)
+        RobotOrNotice(model, ink.isBlank)
         Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            val ink = rememberPaperInk(model.document, attempt)
             ToolButton(
-                icon = Icons.AutoMirrored.Rounded.Undo,
-                label = stringResource(R.string.undo),
+                face = ToolFace(Icons.AutoMirrored.Rounded.Undo, stringResource(R.string.undo), isLabelShown = false),
                 enabled = ink.isUndoAvailable,
                 onClick = model.actions::undo,
                 modifier = Modifier.fillMaxHeight().testTag("journey_undo"),
             )
             // The robot's success stands, so a guessed drawing can only grow.
             if (!isGuessed) {
+                EraserButton(
+                    isSelected = ink.isErasing,
+                    enabled = ink.isClearAvailable,
+                    onClick = model.actions::toggleEraser,
+                    modifier = Modifier.fillMaxHeight().testTag("journey_eraser"),
+                    isLabelShown = false,
+                )
                 ToolButton(
-                    icon = Icons.Rounded.DeleteOutline,
-                    label = stringResource(R.string.clear),
+                    face = ToolFace(Icons.Rounded.DeleteOutline, stringResource(R.string.clear), isLabelShown = false),
                     enabled = ink.isClearAvailable,
                     onClick = model.actions::clear,
                     modifier = Modifier.fillMaxHeight().testTag("journey_clear"),
                 )
             }
-            ToolButton(
-                icon = Icons.AutoMirrored.Rounded.HelpOutline,
-                label = stringResource(R.string.campaign_help),
-                enabled = true,
-                onClick = model.actions::openHelp,
-                modifier = Modifier.fillMaxHeight().testTag("journey_help"),
-            )
-            if (isGuessed) SeeSceneTool(model)
+            if (isGuessed) {
+                MainTool(placeOnScene(model), ButtonDefaults.buttonColors())
+            } else {
+                // While the robot looks again, there is nothing to press.
+                val isReady = !ink.isBlank && !attempt.isChecking && model.state.engine != CampaignEngine.Loading
+                val colors =
+                    ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.tertiary,
+                        contentColor = MaterialTheme.colorScheme.onTertiary,
+                    )
+                MainTool(finishDrawing(model, isReady), colors)
+            }
         }
     }
 }
 
-// As wide as the longest word needs, with its picture above the words like the tools beside it.
+// Only a picture, like the tools beside it.
 @Composable
-private fun RowScope.SeeSceneTool(model: PaperModel) {
-    val action = seeInScene(model)
+private fun RowScope.MainTool(action: JourneyAction, colors: ButtonColors) {
     val shape = MaterialTheme.shapes.medium
     Button(
         onClick = action.onClick,
+        enabled = action.isEnabled,
         modifier =
-            Modifier.weight(SEE_WEIGHT)
+            Modifier.weight(MAIN_WEIGHT)
+                .fillMaxHeight()
                 .heightIn(min = 52.dp)
-                .comicShadow(shape, LocalDoodlePalette.current.shadow, 3.dp)
+                .comicShadow(
+                    shape = shape,
+                    color = LocalDoodlePalette.current.shadow,
+                    offset = 3.dp,
+                    visible = action.isEnabled,
+                )
                 .testTag(action.tag),
         shape = shape,
+        colors = colors,
         contentPadding = PaddingValues(horizontal = 6.dp, vertical = 6.dp),
-        border = inkBorder(),
+        border = if (action.isEnabled) inkBorder() else null,
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(action.icon, contentDescription = null, modifier = Modifier.size(20.dp))
-            Text(
-                text = action.label,
-                style = MaterialTheme.typography.labelMedium.phraseBreaks(),
-                textAlign = TextAlign.Center,
-            )
+        if (action.picture == null) {
+            Icon(action.icon, contentDescription = action.label, modifier = Modifier.size(30.dp))
+        } else {
+            ActionPicture(action, height = 36.dp)
         }
     }
 }
 
-private data class PaperInk(val isUndoAvailable: Boolean, val isClearAvailable: Boolean, val isUsable: Boolean)
+internal data class PaperInk(
+    val isBlank: Boolean,
+    val isUndoAvailable: Boolean,
+    val isClearAvailable: Boolean,
+    val isErasing: Boolean,
+)
 
+/**
+ * What is on the paper and so what can be done with it. A line under the pen changes nothing, because the paper ignores
+ * the tools until it is finished. The buttons would only blink with every line.
+ */
 @Composable
-private fun rememberPaperInk(document: DrawingDocument, attempt: CampaignAttempt): PaperInk {
+internal fun rememberPaperInk(document: DrawingDocument, attempt: CampaignAttempt): PaperInk {
     val version by document.version.collectAsStateWithLifecycle()
     return remember(document, attempt, version) {
-        val isPenUp = !document.hasActiveStroke
-        val drawnBeforeGuess = attempt.guessedStrokes ?: 0
+        val drawnBeforeGuess = attempt.guessedStrokes ?: -1
         var strokes = 0
         document.forEachStroke { _, _ -> strokes++ }
         PaperInk(
-            isUndoAvailable = isPenUp && attempt.isPaperOpen && strokes > drawnBeforeGuess,
-            isClearAvailable = isPenUp && attempt.isPaperOpen && strokes > 0,
-            isUsable = isPenUp && strokes > 0,
+            isBlank = strokes == 0,
+            isUndoAvailable = attempt.isPaperOpen && document.hasSteps && strokes > drawnBeforeGuess,
+            isClearAvailable = attempt.isPaperOpen && strokes > 0,
+            isErasing = document.isEraser,
         )
     }
 }
 
 @Composable
-private fun seeInScene(model: PaperModel) =
-    JourneyAction(
-        icon = Icons.Rounded.Landscape,
-        label = stringResource(R.string.campaign_farm_see),
-        tag = "journey_see_scene",
-        onClick = model.actions::seeInScene,
-    )
-
-@Composable
-private fun HelpPanel(model: PaperModel, texts: HelpTexts, example: Bitmap?) {
+private fun HelpPanel(model: PaperModel, exampleChoice: @Composable RowScope.() -> Unit = {}) {
     Column(
         Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }.testTag("journey_help_bubble"),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        RobotSays(text = texts.line(), spoken = texts.speech())
+        RobotSays(stringResource(R.string.campaign_help_stuck))
         Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             val ink = rememberPaperInk(model.document, model.attempt)
             HelpChoice(
@@ -257,19 +262,13 @@ private fun HelpPanel(model: PaperModel, texts: HelpTexts, example: Bitmap?) {
             ) {
                 Icon(Icons.Rounded.Edit, contentDescription = null, modifier = Modifier.size(ChoicePictureSize))
             }
+            exampleChoice()
+            // The button shows the child's own drawing.
             HelpChoice(
-                label = stringResource(R.string.campaign_help_example),
-                tag = "journey_help_example",
-                onClick = { model.actions.showExample(true) },
-            ) {
-                ExampleImage(example, Modifier.size(ChoicePictureSize))
-            }
-            // The button shows the child's own drawing. A guessed one goes to the picture the usual way.
-            HelpChoice(
-                label = stringResource(texts.lastChoice),
+                label = stringResource(R.string.campaign_help_use),
                 tag = "journey_help_use",
-                onClick = if (texts.isGuessed) model.actions::seeInScene else model.actions::useMyDrawing,
-                isEnabled = ink.isUsable && (texts.isGuessed || !model.state.isDemo),
+                onClick = model.actions::useMyDrawing,
+                isEnabled = !ink.isBlank && !model.state.isDemo,
             ) {
                 InkPicture(Modifier.size(ChoicePictureSize)) { model.document.snapshot() }
             }
@@ -278,7 +277,19 @@ private fun HelpPanel(model: PaperModel, texts: HelpTexts, example: Bitmap?) {
 }
 
 @Composable
-private fun RowScope.HelpChoice(
+private fun RowScope.ExampleChoice(model: PaperModel, example: Bitmap?) {
+    HelpChoice(
+        label = stringResource(R.string.campaign_help_example),
+        tag = "journey_help_example",
+        onClick = { model.actions.showExample(true) },
+    ) {
+        ExampleImage(example, Modifier.size(ChoicePictureSize))
+    }
+}
+
+/** One of the ways on that the robot offers. */
+@Composable
+internal fun RowScope.HelpChoice(
     label: String,
     tag: String,
     onClick: () -> Unit,
@@ -300,36 +311,6 @@ private fun RowScope.HelpChoice(
                 style = MaterialTheme.typography.labelMedium.phraseBreaks(),
                 textAlign = TextAlign.Center,
             )
-        }
-    }
-}
-
-@Composable
-private fun SuccessPanel(model: PaperModel) {
-    Column(
-        Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }.testTag("journey_success_bubble"),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        RobotSays(
-            text = stringResource(R.string.campaign_guessed, doodleName(model.attempt.place.promptId)),
-            look =
-                BubbleLook(
-                    container = MaterialTheme.colorScheme.secondaryContainer,
-                    style = MaterialTheme.typography.titleMedium,
-                ),
-        )
-        EarnedStars(model.attempt, Modifier.align(Alignment.CenterHorizontally))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            JourneySideButton(
-                JourneyAction(
-                    icon = Icons.Rounded.Edit,
-                    label = stringResource(R.string.campaign_finish_drawing),
-                    tag = "journey_finish_drawing",
-                    onClick = model.actions::keepDrawing,
-                ),
-                Modifier.weight(1f),
-            )
-            JourneyMainButton(seeInScene(model), Modifier.weight(1f))
         }
     }
 }

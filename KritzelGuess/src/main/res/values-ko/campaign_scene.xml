@@ -3,7 +3,10 @@
 SPDX-License-Identifier: MIT -->
 <resources>
     <string name="campaign_scene_place_missing">%1$s, 아직 없음</string>
+    <string name="campaign_scene_clue">여기만 뭔가 달라요</string>
+    <string name="campaign_robot_hello">인사하기</string>
+    <string name="campaign_robot_answer">로봇도 인사해요</string>
     <string name="campaign_scene_place_drawn">%1$s, 내 그림</string>
-    <string name="campaign_scene_farm_empty">그림이 없는 농장</string>
-    <string name="campaign_scene_farm_drawn">내 그림이 있는 농장: %1$s</string>
+    <string name="campaign_scene_empty">%1$s, 아직 그림이 없어요</string>
+    <string name="campaign_scene_drawn">%1$s, 내가 그린 그림: %2$s</string>
 </resources>

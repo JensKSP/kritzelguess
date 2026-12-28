@@ -14,7 +14,6 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -29,6 +28,7 @@ import de.koehlerspeyer.games.kritzelguess.game.GamePhase
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
 import de.koehlerspeyer.games.kritzelguess.game.RoundOutcome
 import de.koehlerspeyer.games.kritzelguess.game.drawingTimeMs
+import de.koehlerspeyer.games.kritzelguess.ui.QuickGame
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -97,15 +97,17 @@ class LocalSoloAcceptanceTest {
         assertFalse(model().state.value.isDemo)
         assertNull(model().state.value.error)
         journal.screenshot("home")
-        text(if (config.isSurvival) R.string.all_you_can_draw else R.string.points_challenge, scroll = true)
-        text(R.string.how_to_play, scroll = true)
+        compose.openQuickGames()
+        journal.screenshot("quick_games")
+        click("how_to_play")
         journal.screenshot("help")
         text(R.string.back)
+        compose.tapPageBack()
         journal.publish("home_help")
     }
 
     private fun configureOptions() {
-        text(R.string.options, scroll = true)
+        compose.openOptions()
         compose.onNodeWithTag("mode_easy").assertDoesNotExist()
         val level = model().state.value.selectedModel
         duration(200f)
@@ -116,8 +118,7 @@ class LocalSoloAcceptanceTest {
         click("auto_advance_0", scroll = true)
         journal.screenshot("settings_25_percent")
         duration(100f)
-        val close = compose.onAllNodesWithTag("close_options").fetchSemanticsNodes()
-        if (close.isNotEmpty()) click("close_options") else text(R.string.options, scroll = true)
+        compose.tapPageBack()
         journal.publish("options_boundaries")
     }
 
@@ -131,18 +132,15 @@ class LocalSoloAcceptanceTest {
     private fun startGame() {
         // The solo player is Player 1, named on the profile page that opens from Home.
         compose.editProfile(config.playerName)
-        awaitEnabled("play")
-        click("play", scroll = true)
+        compose.openQuickGame(if (config.isSurvival) QuickGame.STREAK else QuickGame.POINTS)
         val modeTag = "mode_${config.mode.name.lowercase()}"
         awaitEnabled(modeTag)
         if (config.isSurvival) {
             compose.onNodeWithTag("mode_random").assertDoesNotExist()
             compose.onNodeWithTag("mode_increasing").assertDoesNotExist()
-        } else {
-            click("player_count_1", scroll = true)
         }
         click(modeTag, scroll = true)
-        click(if (config.isSurvival) "confirm_difficulty" else "confirm_players")
+        click("confirm_difficulty")
         await("ready to start") { model().state.value.isRoundStartEnabled }
         assertEquals(config.mode, model().state.value.gameMode)
         assertEquals(1, model().state.value.players.size)
@@ -248,14 +246,15 @@ class LocalSoloAcceptanceTest {
         journal.publish("summary")
         checkHighScore()
         text(R.string.play_again, scroll = true)
-        click(if (config.isSurvival) "confirm_difficulty" else "confirm_players")
+        click("confirm_difficulty")
         await("play again ready") { model().state.value.isRoundStartEnabled }
         assertTrue(model().state.value.roundResults.isEmpty())
         assertEquals(1, model().state.value.currentRound)
         journal.screenshot("play_again")
         journal.publish("play_again")
         InstrumentationRegistry.getInstrumentation().runOnMainSync { model().home() }
-        text(R.string.high_scores, scroll = true)
+        compose.openQuickGames()
+        click("high_scores", scroll = true)
         journal.screenshot("high_scores")
         text(R.string.close)
     }

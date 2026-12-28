@@ -32,7 +32,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.data.OpenSourceNotice
 import de.koehlerspeyer.games.kritzelguess.data.loadOpenSourceNotices
@@ -63,7 +62,7 @@ private fun LicenseBrowser(dispatcher: CoroutineDispatcher = Dispatchers.IO, onC
         }
     var selected by remember { mutableStateOf<OpenSourceNotice?>(null) }
     CountOpenDialog()
-    Dialog(onDismissRequest = onClose) {
+    FullScreenDialog(onDismissRequest = onClose) {
         Surface(
             shape = MaterialTheme.shapes.extraLarge,
             modifier = Modifier.fillMaxWidth().fillMaxHeight(LICENSE_DIALOG_HEIGHT),

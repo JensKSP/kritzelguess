@@ -48,7 +48,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.drawing.DrawingSnapshot
 import de.koehlerspeyer.games.kritzelguess.game.GameState
@@ -62,6 +61,9 @@ private const val SUCCESS_TILT_DEGREES = -8f
 
 internal data class ResultCountdown(val secondsLeft: Int, val onCancel: () -> Unit)
 
+/** [isCompact] shows the result in the drawing tools' place. Meanwhile the example may cover the paper. */
+internal data class RoundResultLook(val isCompact: Boolean = false, val isExampleShown: Boolean = false)
+
 internal data class RoundResultActions(val onNext: () -> Unit, val onExit: () -> Unit, val onHistory: () -> Unit)
 
 @Composable
@@ -70,7 +72,7 @@ internal fun RoundResultContent(
     autoAdvanceSeconds: Int,
     actions: RoundResultActions,
     drawing: () -> DrawingSnapshot,
-    isCompact: Boolean = false,
+    look: RoundResultLook = RoundResultLook(),
 ) {
     val result = state.roundResults.last()
     val isRecognized = result.outcome == RoundOutcome.RECOGNIZED
@@ -88,6 +90,8 @@ internal fun RoundResultContent(
             actions.onNext()
         }
     }
+    // Whoever looks at the example takes the time for it.
+    LaunchedEffect(look.isExampleShown) { if (look.isExampleShown) isAutoAdvance = false }
     val share = rememberRoundShare(state = state, result = result, drawing = drawing)
     // The share sheet takes a while, so the next round must not start behind it.
     val onShare = {
@@ -96,21 +100,22 @@ internal fun RoundResultContent(
     }
     // One dialog at a time: the age check never ends up below this card, also after the Activity is recreated.
     if (share.isPending) return
-    if (isCompact) {
+    val countdown = if (isAutoAdvance) ResultCountdown(secondsLeft) { isAutoAdvance = false } else null
+    if (look.isCompact) {
         CompactRoundResult(
             state = state,
             result = result,
-            countdown = if (isAutoAdvance) ResultCountdown(secondsLeft) { isAutoAdvance = false } else null,
+            countdown = countdown,
             actions = actions,
             onShare = onShare.takeIf { share.isOffered },
         )
     } else {
         RoundResultDialog(
             state = state,
-            secondsLeft = secondsLeft.takeIf { isAutoAdvance },
-            onCancelAuto = { isAutoAdvance = false },
+            countdown = countdown,
             actions = actions,
             onShare = onShare.takeIf { share.isOffered },
+            drawing = drawing,
         )
     }
 }
@@ -118,17 +123,17 @@ internal fun RoundResultContent(
 @Composable
 private fun RoundResultDialog(
     state: GameState,
-    secondsLeft: Int?,
-    onCancelAuto: () -> Unit,
+    countdown: ResultCountdown?,
     actions: RoundResultActions,
     onShare: (() -> Unit)?,
+    drawing: () -> DrawingSnapshot,
 ) {
     val result = state.roundResults.last()
     var isShown by remember(result) { mutableStateOf(false) }
     LaunchedEffect(result) { isShown = true }
     val scale by animateFloatAsState(if (isShown) 1f else .85f, spring(), label = "success")
     CountOpenDialog()
-    Dialog(onDismissRequest = actions.onExit) {
+    FullScreenDialog(onDismissRequest = actions.onExit) {
         Surface(
             shape = RoundedCornerShape(28.dp),
             border = inkBorder(),
@@ -140,7 +145,7 @@ private fun RoundResultDialog(
         ) {
             BoxWithConstraints {
                 // Short windows, such as tablets in landscape, get a smaller example so the card does not scroll.
-                val isShortWindow = maxHeight < 640.dp
+                val pictureSize = if (maxHeight < 640.dp) 88.dp else 132.dp
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     RautenBand()
                     Column(
@@ -148,10 +153,8 @@ private fun RoundResultDialog(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        RoundResultTitle(state, result, isShortWindow)
-                        RobotRemark(roundRemark(state))
-                        RoundResultScore(state, result)
-                        if (secondsLeft != null) AutoAdvanceCountdown(secondsLeft, onCancelAuto)
+                        RoundOutcomeParts(state = state, result = result, pictureSize = pictureSize, drawing = drawing)
+                        countdown?.let { AutoAdvanceCountdown(it.secondsLeft, it.onCancel) }
                         RoundResultNavigation(
                             state = state,
                             actions = actions,
@@ -165,7 +168,16 @@ private fun RoundResultDialog(
 }
 
 @Composable
-private fun RoundResultTitle(state: GameState, result: RoundResult, isShortWindow: Boolean) {
+private fun RoundOutcomeParts(state: GameState, result: RoundResult, pictureSize: Dp, drawing: () -> DrawingSnapshot) {
+    RoundResultTitle(state, result)
+    // Whoever lost the round gets to see one way to draw the object, and what they drew.
+    if (result.outcome != RoundOutcome.RECOGNIZED) RoundPictures(result.target, pictureSize, drawing)
+    RobotRemark(roundRemark(state))
+    RoundResultScore(state, result)
+}
+
+@Composable
+private fun RoundResultTitle(state: GameState, result: RoundResult) {
     val isRecognized = result.outcome == RoundOutcome.RECOGNIZED
     Text(
         stringResource(
@@ -199,10 +211,6 @@ private fun RoundResultTitle(state: GameState, result: RoundResult, isShortWindo
         style = MaterialTheme.typography.titleLarge.syllableBreaks(),
         textAlign = TextAlign.Center,
     )
-    // Whoever ran out of time or gave up gets to see one way to draw the object.
-    if (result.outcome == RoundOutcome.TIMED_OUT || result.outcome == RoundOutcome.SKIPPED) {
-        ExpectedDoodle(result.target, size = if (isShortWindow) 88.dp else 120.dp)
-    }
 }
 
 @Composable

@@ -5,22 +5,14 @@
  */
 package de.koehlerspeyer.games.kritzelguess.ui.campaign
 
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.style.Hyphens
-import androidx.compose.ui.text.style.LineBreak
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.sp
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignPlace
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignProgress
-import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignStage
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignStop
 import de.koehlerspeyer.games.kritzelguess.game.campaign.isComplete
-import de.koehlerspeyer.games.kritzelguess.game.campaign.openStages
-import de.koehlerspeyer.games.kritzelguess.game.campaign.placesIn
-import de.koehlerspeyer.games.kritzelguess.ui.wordFittingStyle
 
 @Composable
 internal fun stopName(stopId: String): String =
@@ -36,52 +28,26 @@ internal fun stopName(stopId: String): String =
         },
     )
 
-/**
- * What the robot asks for at a stop, or what it says at night and once the whole picture is finished. Only the farm has
- * lines.
- */
-@Composable
-internal fun stopRequest(stage: CampaignStage?, isNight: Boolean): String {
-    val line =
-        when (stage) {
-            CampaignStage.Discover -> R.string.campaign_farm_discover
-            CampaignStage.Explore -> R.string.campaign_farm_explore
-            CampaignStage.Master -> R.string.campaign_farm_master
-            null -> R.string.campaign_farm_finished
-        }
-    return stringResource(if (isNight) R.string.campaign_night else line)
+/** What the robot says at a stop. The lines fit every place. */
+internal enum class StopLine(@param:StringRes val text: Int) {
+    Draw(R.string.campaign_draw),
+
+    /** The player left the last drawing before the robot knew it, so it is not in the picture yet. */
+    NotGuessed(R.string.campaign_not_guessed),
+    Finished(R.string.campaign_finished),
 }
 
-/** How far a stop's stamp has come, in words that make sense without the picture. */
-@Composable
-internal fun stampProgress(details: Int): String =
-    when (details) {
-        0 -> stringResource(R.string.campaign_stamp_none)
-        CampaignStage.entries.size -> stringResource(R.string.campaign_stamp_finished)
-        else -> stringResource(R.string.campaign_stamp_step, details, CampaignStage.entries.size)
+internal fun CampaignProgress.stopLine(stop: CampaignStop): StopLine {
+    val last = unfinished[lastPlaceId]?.takeIf { stop.everyPlace.any { place -> place.id == lastPlaceId } }
+    return when {
+        last != null && last.guessedStrokes == null -> StopLine.NotGuessed
+        isComplete(stop) -> StopLine.Finished
+        else -> StopLine.Draw
     }
+}
 
-/** The first open stage that still has empty places, or null once the whole picture is finished. */
-internal fun CampaignProgress.currentStage(stop: CampaignStop): CampaignStage? =
-    openStages(stop).firstOrNull { !isComplete(stop, it) }
-
-/** The empty place to draw next: an unfinished drawing first, then the order of the route. */
+/** What to draw next. An unfinished drawing goes before the order of the route. */
 internal fun CampaignProgress.nextPlace(stop: CampaignStop): CampaignPlace? {
-    val missing = currentStage(stop)?.let { stop.placesIn(it) }.orEmpty().filter { it.id !in placed }
+    val missing = stop.places.filter { it.id !in placed }
     return missing.firstOrNull { it.id in unfinished } ?: missing.firstOrNull()
 }
-
-private val NameMinSize = 12.sp
-
-/**
- * The name [text] of a thing to draw, in a card with [width] for it. It shrinks before a word breaks. A word that is
- * still too long breaks as late as it can, so a German compound is cut between its parts.
- */
-@Composable
-internal fun TextStyle.fittingName(text: String, width: Dp): TextStyle =
-    wordFittingStyle(
-        text = text,
-        style = copy(hyphens = Hyphens.Auto, lineBreak = LineBreak.Simple),
-        width = width,
-        smallest = NameMinSize,
-    )

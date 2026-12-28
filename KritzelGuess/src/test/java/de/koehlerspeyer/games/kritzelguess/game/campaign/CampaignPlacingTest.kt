@@ -12,226 +12,205 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** From the preview into the scene: one save for everything, and nothing shown that was not saved. */
+/** From the paper into the scene: one save for everything, and nothing shown that was not saved. */
 class CampaignPlacingTest {
-    private fun CampaignHarness.preview(place: CampaignPlace, x: Float = 100f) {
+    private fun CampaignHarness.sketch(place: CampaignPlace, x: Float = 100f) {
         journey.draw(place.id)
         drawLine(x)
-        journey.useMyDrawing()
     }
 
-    private fun CampaignHarness.previewGuessed(place: CampaignPlace) {
+    private fun CampaignHarness.guess(place: CampaignPlace) {
         recognizer.guesses = listOf(place.promptId)
-        journey.draw(place.id)
-        drawLine()
+        sketch(place)
         pass(3_000)
-        journey.seeInScene()
     }
+
+    private fun CampaignHarness.savedX(place: CampaignPlace) =
+        checkNotNull(store.saved).placed.getValue(place.id).strokes[0].points[0].x
 
     @Test
     fun placedAsFinished() = journeyTest {
-        recognizer.guesses = listOf("rabbit")
+        recognizer.guesses = listOf("pumpkin")
         openFarm()
-        journey.draw(RABBIT.id)
+        journey.draw(PUMPKIN.id)
         drawLine()
-        journey.seeInScene()
-        assertEquals(CampaignScreen.Drawing(RABBIT.id), state.screen)
+        journey.placeDrawing()
+        assertEquals(CampaignScreen.Drawing(PUMPKIN.id), state.screen)
         pass(3_000)
         journey.keepDrawing()
         drawLine(300f)
-        journey.seeInScene()
-        val preview = checkNotNull(state.preview)
-        assertEquals(RABBIT, preview.place)
-        assertEquals(PlacementOutcome.Guessed, preview.drawing.outcome)
-        assertEquals(MAX_STARS, preview.drawing.stars)
-        assertEquals(2, preview.drawing.strokes.size)
-        assertTrue(preview.drawing.strokes.all { stroke -> stroke.points.all { it.timestampMs == 0L } })
-        assertTrue(state.progress.placed.isEmpty())
         val writes = store.writes.size
         journey.placeDrawing()
         // The picture, the removed unfinished drawing and the position arrive in one write.
         assertEquals(writes + 1, store.writes.size)
         val saved = checkNotNull(store.saved)
-        assertEquals(preview.drawing, saved.placed[RABBIT.id])
+        val placed = saved.placed.getValue(PUMPKIN.id)
+        assertEquals(PlacementOutcome.Guessed, placed.outcome)
+        assertEquals(2, placed.stars)
+        assertEquals(2, placed.strokes.size)
+        assertTrue(placed.strokes.all { stroke -> stroke.points.all { it.timestampMs == 0L } })
         assertTrue(saved.unfinished.isEmpty())
-        assertEquals("farm" to RABBIT.id, saved.lastStopId to saved.lastPlaceId)
+        assertEquals("farm" to PUMPKIN.id, saved.lastStopId to saved.lastPlaceId)
         assertEquals(saved, state.progress)
         assertEquals(FARM_SCENE, state.screen)
-        assertNull(state.preview)
+        assertEquals(PUMPKIN.id, state.landedPlaceId)
         assertNull(state.attempt)
         assertNull(state.celebration)
         assertTrue(journey.document.isEmpty)
+        // It has landed once the player goes on.
+        journey.draw(PIG.id)
+        assertNull(state.landedPlaceId)
+        journey.back()
+        assertNull(state.landedPlaceId)
     }
 
     @Test
     fun unlockFollowsTheSave() =
-        journeyTest(FakeStore(filled(RABBIT, PIG))) {
+        journeyTest(FakeStore(ALMOST_DONE)) {
             openFarm()
-            journey.draw(COW.id)
-            assertEquals(FARM_SCENE, state.screen)
-            previewGuessed(CAT)
+            guess(WHEELBARROW)
             store.isSlow = true
             journey.placeDrawing()
             assertEquals(CampaignSave.Saving, state.save)
-            assertEquals(CampaignScreen.Preview(CAT.id), state.screen)
+            assertEquals(CampaignScreen.Drawing(WHEELBARROW.id), state.screen)
+            assertFalse(attempt.isPaperOpen)
             assertEquals(setOf("farm"), state.progress.openedStops)
             assertNull(state.celebration)
-            // Impatient taps neither save twice nor leave the preview.
+            // Impatient taps neither save twice nor leave the paper.
             journey.placeDrawing()
+            journey.useMyDrawing()
             journey.retrySave()
-            journey.drawAgain()
             journey.openMap()
-            journey.clearJourney()
             assertTrue(journey.back())
-            assertEquals(CampaignScreen.Preview(CAT.id), state.screen)
+            assertEquals(CampaignScreen.Drawing(WHEELBARROW.id), state.screen)
             val writes = store.writes.size
             store.release()
             assertEquals(writes + 1, store.writes.size)
             assertEquals(CampaignSave.Idle, state.save)
             assertEquals(setOf("farm", "village"), checkNotNull(store.saved).openedStops)
             val village = checkNotNull(CampaignRoute.stop("village"))
-            assertEquals(CampaignCelebration(CampaignRoute.farm, CampaignStage.Discover, village), state.celebration)
+            assertEquals(CampaignCelebration(CampaignRoute.farm, opened = village), state.celebration)
+            assertEquals(WHEELBARROW.id, state.landedPlaceId)
             journey.closeCelebration()
             assertNull(state.celebration)
-            // The village has no scene yet.
-            journey.openStop("village")
+            // The road leads no further than the next stop.
+            journey.openStop("clothes")
             assertEquals(FARM_SCENE, state.screen)
-            journey.draw(COW.id)
-            assertEquals(CampaignScreen.Drawing(COW.id), state.screen)
+            journey.openStop("village")
+            assertEquals(CampaignScreen.Scene("village"), state.screen)
         }
 
     @Test
     fun failedSaveCanBeRepeated() =
-        journeyTest(FakeStore(filled(RABBIT, PIG))) {
+        journeyTest(FakeStore(ALMOST_DONE)) {
             openFarm()
-            preview(CAT)
-            val preview = state.preview
+            sketch(WHEELBARROW, x = 700f)
             store.isWritable = false
-            journey.placeDrawing()
+            journey.useMyDrawing()
             assertEquals(CampaignSave.Failed, state.save)
-            assertEquals(preview, state.preview)
-            assertEquals(CampaignScreen.Preview(CAT.id), state.screen)
-            assertFalse(CAT.id in state.progress.placed)
+            assertEquals(CampaignScreen.Drawing(WHEELBARROW.id), state.screen)
+            assertFalse(attempt.isPaperOpen)
+            assertFalse(WHEELBARROW.id in state.progress.placed)
             assertNull(state.celebration)
             journey.retrySave()
             assertEquals(CampaignSave.Failed, state.save)
             store.isWritable = true
             // Only the two answers to the failure are open.
-            journey.placeDrawing()
+            journey.useMyDrawing()
             assertEquals(CampaignSave.Failed, state.save)
             journey.retrySave()
             assertEquals(CampaignSave.Idle, state.save)
-            assertEquals(preview?.drawing, checkNotNull(store.saved).placed[CAT.id])
+            assertEquals(700f, savedX(WHEELBARROW))
             assertNotNull(state.celebration)
         }
 
     @Test
     fun cancelledSaveKeepsOldPicture() =
-        journeyTest(FakeStore(filled(RABBIT))) {
-            val old = filled(RABBIT).placed[RABBIT.id]
+        journeyTest(FakeStore(filled(PUMPKIN))) {
+            val old = filled(PUMPKIN).placed[PUMPKIN.id]
             openFarm()
-            preview(RABBIT, x = 700f)
+            sketch(PUMPKIN, x = 700f)
             store.isWritable = false
-            journey.placeDrawing()
+            journey.useMyDrawing()
             journey.cancelSave()
             assertEquals(CampaignSave.Idle, state.save)
-            assertEquals(CampaignScreen.Preview(RABBIT.id), state.screen)
-            assertNotNull(state.preview)
-            assertEquals(old, state.progress.placed[RABBIT.id])
-            assertEquals(old, checkNotNull(store.saved).placed[RABBIT.id])
-            // The new drawing is still there for another try.
-            assertTrue(journey.back())
-            assertEquals(CampaignScreen.Drawing(RABBIT.id), state.screen)
+            assertEquals(old, state.progress.placed[PUMPKIN.id])
+            assertEquals(old, checkNotNull(store.saved).placed[PUMPKIN.id])
+            // The new drawing is still on its open paper for another try.
+            assertEquals(CampaignScreen.Drawing(PUMPKIN.id), state.screen)
+            assertTrue(attempt.isPaperOpen)
             assertEquals(1, journey.document.strokeCount)
             store.isWritable = true
             journey.useMyDrawing()
-            journey.placeDrawing()
-            assertEquals(700f, checkNotNull(store.saved).placed.getValue(RABBIT.id).strokes[0].points[0].x)
+            assertEquals(700f, savedX(PUMPKIN))
         }
 
     @Test
     fun redrawDoesNotCelebrate() =
-        journeyTest(FakeStore(filled(RABBIT, PIG, CAT))) {
-            val old = filled(CAT).placed[CAT.id]
+        journeyTest(FakeStore(ALMOST_DONE.withPlaced(WHEELBARROW, placed(WHEELBARROW)))) {
+            val old = filled(WHEELBARROW).placed[WHEELBARROW.id]
             openFarm()
-            preview(CAT, x = 700f)
-            assertEquals(old, state.progress.placed[CAT.id])
-            journey.drawAgain()
-            assertEquals(CampaignScreen.Drawing(CAT.id), state.screen)
+            journey.draw(WHEELBARROW.id)
             assertTrue(journey.document.isEmpty)
             assertFalse(attempt.isGuessed)
-            assertNull(state.preview)
-            assertTrue(state.progress.unfinished.isEmpty())
-            assertEquals(old, state.progress.placed[CAT.id])
-            drawLine(800f)
+            drawLine(700f)
+            // Until the player puts the new drawing into the picture, the old one stays.
+            journey.back()
+            assertEquals(old, state.progress.placed[WHEELBARROW.id])
+            journey.draw(WHEELBARROW.id)
             journey.useMyDrawing()
-            journey.placeDrawing()
-            assertEquals(800f, state.progress.placed.getValue(CAT.id).strokes[0].points[0].x)
-            assertEquals(3, state.progress.placed.size)
+            assertEquals(700f, savedX(WHEELBARROW))
+            assertTrue(state.progress.isComplete(CampaignRoute.farm))
+            assertEquals(WHEELBARROW.id, state.landedPlaceId)
             assertNull(state.celebration)
         }
 
     @Test
-    fun drawAgainForgetsTheSuccess() = journeyTest {
-        recognizer.guesses = listOf("rabbit")
-        openFarm()
-        journey.draw(RABBIT.id)
-        drawLine()
-        pass(3_000)
-        journey.seeInScene()
-        journey.drawAgain()
-        assertFalse(attempt.isGuessed)
-        drawLine()
-        pass(2_950)
-        assertFalse(attempt.isGuessed)
-        pass(50)
-        assertTrue(attempt.isGuessed)
-    }
-
-    @Test
     fun saveFinishesAfterLeaving() =
-        journeyTest(FakeStore(filled(RABBIT, PIG))) {
+        journeyTest(FakeStore(ALMOST_DONE)) {
             openFarm()
-            preview(CAT)
+            sketch(WHEELBARROW)
             store.isSlow = true
-            journey.placeDrawing()
+            journey.useMyDrawing()
             journey.leave()
             assertEquals(CampaignScreen.Map, state.screen)
+            store.isSlow = false
             store.release()
-            assertEquals(setOf(RABBIT.id, PIG.id, CAT.id), checkNotNull(store.saved).placed.keys)
+            assertTrue(checkNotNull(store.saved).isComplete(CampaignRoute.farm))
             assertTrue(checkNotNull(store.saved).unfinished.isEmpty())
             assertEquals(CampaignSave.Idle, state.save)
             assertNull(state.celebration)
+            assertNull(state.landedPlaceId)
             journey.open()
             assertEquals(CampaignScreen.Map, state.screen)
-            assertEquals(1, state.progress.stampDetails(CampaignRoute.farm))
+            assertTrue(state.progress.isComplete(CampaignRoute.farm))
         }
 
     @Test
     fun failureAfterLeavingKeepsInk() = journeyTest {
         openFarm()
-        preview(RABBIT)
+        sketch(PUMPKIN)
         store.isSlow = true
         store.isWritable = false
-        journey.placeDrawing()
+        journey.useMyDrawing()
         journey.leave()
         store.isSlow = false
         store.release()
         assertEquals(CampaignSave.Idle, state.save)
         assertTrue(state.progress.placed.isEmpty())
-        assertTrue(RABBIT.id in state.progress.unfinished)
+        assertTrue(PUMPKIN.id in state.progress.unfinished)
     }
 
     @Test
     fun backgroundWritesNothingOlder() = journeyTest {
         openFarm()
-        preview(RABBIT)
+        sketch(PUMPKIN)
         store.isSlow = true
-        journey.placeDrawing()
+        journey.useMyDrawing()
         journey.setResumed(false)
         store.isSlow = false
         store.release()
-        assertEquals(setOf(RABBIT.id), checkNotNull(store.saved).placed.keys)
+        assertEquals(setOf(PUMPKIN.id), checkNotNull(store.saved).placed.keys)
         assertTrue(checkNotNull(store.saved).unfinished.isEmpty())
     }
 }

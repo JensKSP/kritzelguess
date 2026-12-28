@@ -13,8 +13,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -41,7 +41,7 @@ private val SETUP_MAX_WIDTH = 480.dp
 internal fun ProfileSetupScreen(initial: PlayerProfile, onConfirm: (ProfileDraft) -> Unit) {
     val draft = rememberProfileDraft(initial)
     FillingScrollColumn(
-        Modifier.fillMaxSize().safeDrawingPadding().testTag("profile_setup"),
+        Modifier.fillMaxSize().windowInsetsPadding(gameInsets()).testTag("profile_setup"),
         contentPadding = PaddingValues(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
     ) {

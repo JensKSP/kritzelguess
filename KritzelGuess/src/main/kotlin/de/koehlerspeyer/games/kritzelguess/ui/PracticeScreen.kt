@@ -31,12 +31,17 @@ import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
 /** Reuse the game's paper and guess bubble. The player already chose the prompt in the collection. */
 @Composable
 internal fun PracticeScreen(state: GameState, viewModel: GameViewModel) {
-    ImmersiveGame()
     val revision by viewModel.document.version.collectAsStateWithLifecycle()
     var isHistoryOpen by rememberSaveable(state.roundId) { mutableStateOf(false) }
     val result: (@Composable () -> Unit)? =
         if (state.isTerminal) {
-            { PracticeResult(state) { viewModel.practice(state.target) } }
+            {
+                PracticeResult(
+                    state = state,
+                    onHistory = { isHistoryOpen = true },
+                    onRepeat = { viewModel.practice(state.target) },
+                )
+            }
         } else {
             null
         }
@@ -57,14 +62,14 @@ internal fun PracticeScreen(state: GameState, viewModel: GameViewModel) {
 }
 
 @Composable
-private fun PracticeResult(state: GameState, onRepeat: () -> Unit) {
+private fun PracticeResult(state: GameState, onHistory: () -> Unit, onRepeat: () -> Unit) {
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         if (state.phase == GamePhase.Recognized) {
-            Text(stringResource(R.string.recognized), style = MaterialTheme.typography.titleLarge)
+            GuessPanel(state = state, isBlank = false, onHistory = onHistory)
         }
         Button(
             onClick = onRepeat,

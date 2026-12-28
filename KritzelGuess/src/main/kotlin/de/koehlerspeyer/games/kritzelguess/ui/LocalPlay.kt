@@ -10,7 +10,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
@@ -19,7 +19,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.data.PlayPreferences
 import de.koehlerspeyer.games.kritzelguess.data.PlayerRepository
-import de.koehlerspeyer.games.kritzelguess.game.GameFormat
 import de.koehlerspeyer.games.kritzelguess.game.GameMode
 import de.koehlerspeyer.games.kritzelguess.game.GameState
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
@@ -27,35 +26,39 @@ import de.koehlerspeyer.games.kritzelguess.game.PlayerSetup
 import de.koehlerspeyer.games.kritzelguess.game.lineup
 
 internal data class LocalGameChoice(
-    val format: GameFormat,
+    val game: QuickGame,
     val mode: GameMode,
     val timePercent: Int,
     val isReady: Boolean,
 )
 
-internal fun GameState.localGameChoice(timePercent: Int, mode: GameMode = gameMode) =
-    LocalGameChoice(format = format, mode = mode, timePercent = timePercent, isReady = !isLoading && error == null)
+internal fun GameState.localGameChoice(timePercent: Int, mode: GameMode = gameMode, game: QuickGame = quickGame) =
+    LocalGameChoice(game = game, mode = mode, timePercent = timePercent, isReady = !isLoading && error == null)
 
-/** Both local formats ask for difficulty before starting, including on Play Again. */
+/** Every quick game asks for the difficulty before it starts, including on Play Again. */
 @Stable
-internal class LocalPlay(isSettingUp: Boolean = false) {
-    var isSettingUp by mutableStateOf(isSettingUp)
+internal class LocalPlay(setup: QuickGame? = null) {
+    /** The game that is being set up. */
+    var setup by mutableStateOf(setup)
 
-    fun start(gameViewModel: GameViewModel, profile: ProfileState) {
+    val isSettingUp
+        get() = setup != null
+
+    fun start(game: QuickGame, gameViewModel: GameViewModel, profile: ProfileState) {
         if (!profile.isConfirmed) {
             // After an update restored a game, its Play Again leads Home, where the profile page asks first; the
             // restored game itself always finishes.
             gameViewModel.home()
         } else {
-            isSettingUp = true
+            setup = game
         }
     }
 
     companion object {
         val Saver =
-            listSaver<LocalPlay, Boolean>(
-                save = { listOf(it.isSettingUp) },
-                restore = { LocalPlay(isSettingUp = it[0]) },
+            Saver<LocalPlay, String>(
+                save = { it.setup?.name.orEmpty() },
+                restore = { name -> LocalPlay(QuickGame.entries.find { it.name == name }) },
             )
     }
 }
@@ -69,25 +72,25 @@ internal fun LocalPlayDialogs(
     gameViewModel: GameViewModel,
     timePercent: Int,
 ) {
-    if (!localPlay.isSettingUp) return
+    val game = localPlay.setup ?: return
     val context = LocalContext.current
     val repository = remember(context) { PlayerRepository(context) }
     val state by gameViewModel.state.collectAsStateWithLifecycle()
     val preferences = remember(context) { PlayPreferences(context) }
     // A previous game's checkpoint can predate the most recently confirmed replay.
     val mode = remember(preferences, state.format) { preferences.savedMode(state.format) } ?: state.gameMode
-    val saved = remember(repository) { if (state.isAllYouCanDraw) PlayerSetup() else repository.load() }
+    val saved = remember(repository, game) { if (game == QuickGame.TURNS) repository.load() else PlayerSetup() }
     val fallbackName = stringResource(R.string.player_number, 1)
     PlayerSetupDialog(
         initial = saved,
         playerOne = profile.profile,
-        game = state.localGameChoice(timePercent, mode),
+        game = state.localGameChoice(timePercent = timePercent, mode = mode, game = game),
         onConfirm = { setup, selected ->
-            if (!state.isAllYouCanDraw) repository.save(setup)
+            if (game == QuickGame.TURNS) repository.save(setup)
             preferences.saveMode(state.format, selected)
-            localPlay.isSettingUp = false
+            localPlay.setup = null
             gameViewModel.playAgain(setup.lineup(profile.currentName(fallbackName)), selected)
         },
-        onDismiss = { localPlay.isSettingUp = false },
+        onDismiss = { localPlay.setup = null },
     )
 }

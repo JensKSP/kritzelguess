@@ -8,6 +8,7 @@ package de.koehlerspeyer.games.kritzelguess.game.campaign
 import de.koehlerspeyer.games.kritzelguess.drawing.Stroke
 import de.koehlerspeyer.games.kritzelguess.drawing.StrokePoint
 import de.koehlerspeyer.games.kritzelguess.game.GuessAttempt
+import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
 import java.io.BufferedInputStream
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
@@ -18,14 +19,29 @@ import java.util.zip.GZIPInputStream
 import java.util.zip.GZIPOutputStream
 
 /**
- * Versioned, bounded format of the saved journey. Journeys from before the stars are still read: each drawing the robot
- * guessed then has one star. Stops, places and prompts are written by their IDs. Places this version does not know are
- * read and written like the others, so they survive until a version that knows them returns.
+ * Versioned, bounded format of the saved journey. Older journeys are still read: a drawing from before the player could
+ * choose, which the robot knew, has the stars of its level by now. Stops, places and prompts are written by their IDs.
+ * Places this version does not know are read and written like the others, so they survive until a version that knows
+ * them returns.
  */
 @Suppress("TooManyFunctions") // One disk format keeps paired readers, writers and bounds together.
 internal object CampaignCodec {
-    const val VERSION = 2
+    const val VERSION = 6
+
+    // The first format, before a drawing could earn stars.
     private const val WITHOUT_STARS = 1
+
+    // Each stop had a day that ended.
+    private const val WITH_DAYLIGHT = 2
+
+    // The details inside a drawing had a star of their own.
+    private val WithDetails = 4..5
+
+    // From here on, the player chooses between an easy drawing and a difficult one.
+    private const val WITH_LEVELS = 5
+
+    // From here on, every place has three levels, and their stars say it all.
+    private const val ONLY_LEVELS = 6
     const val MAX_PLACES = 1000
     const val MAX_STOPS = 100
 
@@ -46,6 +62,7 @@ internal object CampaignCodec {
             progress.openedStops.forEach { data.writeId(it) }
             data.writeOptionalId(progress.lastStopId)
             data.writeOptionalId(progress.lastPlaceId)
+            data.writeInt(progress.level.stars)
             data.writeCount(count = progress.placed.size, max = MAX_PLACES)
             progress.placed.forEach { (placeId, drawing) ->
                 data.writeId(placeId)
@@ -59,15 +76,9 @@ internal object CampaignCodec {
                 data.writeId(placeId)
                 data.writeId(drawing.promptId)
                 data.writeInt(drawing.guessedStrokes ?: 0)
-                data.writeInt(drawing.stars)
-                data.writeBoolean(drawing.isLate)
                 data.writeGuesses(drawing.guesses)
+                data.writeLong(drawing.usedMs)
                 data.writeStrokes(drawing.strokes)
-            }
-            data.writeCount(count = progress.daylightUsed.size, max = MAX_STOPS)
-            progress.daylightUsed.forEach { (stopId, usedMs) ->
-                data.writeId(stopId)
-                data.writeLong(usedMs)
             }
         }
         return bytes.toByteArray()
@@ -87,56 +98,81 @@ internal object CampaignCodec {
 
     private fun DataInputStream.readJourney(): CampaignProgress {
         val version = readInt().also { require(it in WITHOUT_STARS..VERSION) }
+        val progress =
+            CampaignProgress(
+                routeRevision = readInt().also { require(it > 0) },
+                openedStops = List(readCount(MAX_STOPS)) { readId() }.toSet(),
+                lastStopId = readOptionalId(),
+                lastPlaceId = readOptionalId(),
+                level = if (version < WITH_LEVELS) DrawingDifficulty.MEDIUM else readLevel(),
+                placed = List(readCount(MAX_PLACES)) { readPlace(version) }.toMap(),
+                unfinished = List(readCount(MAX_PLACES)) { readId() to readUnfinished(version) }.toMap(),
+            )
+        if (version == WITH_DAYLIGHT) skipDaylight()
         // Reading up to the end also checks that the file is complete.
-        return readProgress(hasStars = version > WITHOUT_STARS).also { require(read() == -1) }
+        return progress.also { require(read() == -1) }
     }
 
-    private fun DataInputStream.readProgress(hasStars: Boolean) =
-        CampaignProgress(
-            routeRevision = readInt().also { require(it > 0) },
-            openedStops = List(readCount(MAX_STOPS)) { readId() }.toSet(),
-            lastStopId = readOptionalId(),
-            lastPlaceId = readOptionalId(),
-            placed = List(readCount(MAX_PLACES)) { readId() to readPlaced(hasStars) }.toMap(),
-            unfinished = List(readCount(MAX_PLACES)) { readId() to readUnfinished(hasStars) }.toMap(),
-            daylightUsed =
-                if (hasStars) List(readCount(MAX_STOPS)) { readId() to readDaylight() }.toMap() else emptyMap(),
-        )
+    private fun DataInputStream.readLevel(): DrawingDifficulty {
+        val stars = readInt()
+        return requireNotNull(DrawingDifficulty.entries.find { it.stars == stars })
+    }
 
-    private fun DataInputStream.readPlaced(hasStars: Boolean): PlacedDrawing {
+    private fun DataInputStream.readPlace(version: Int): Pair<String, PlacedDrawing> {
+        val placeId = readId()
+        return placeId to readPlaced(placeId, version)
+    }
+
+    private fun DataInputStream.readPlaced(placeId: String, version: Int): PlacedDrawing {
         val promptId = readId()
         val isGuessed = readBoolean()
-        val stars = readStars(hasStars, isGuessed)
+        val isKnown =
+            when (version) {
+                WITHOUT_STARS -> isGuessed
+                WITH_DAYLIGHT -> readStars() > 0
+                in ONLY_LEVELS..VERSION -> false
+                else -> readBoolean()
+            }
+        if (version in WithDetails) readBoolean()
+        val stars = if (version < WITH_LEVELS) 0 else readStars()
+        // The place may have had no choice yet when the drawing was saved, or asked for something else.
+        val levelStars = CampaignRoute.place(placeId)?.showing(promptId)?.run { level.stars } ?: 1
         return PlacedDrawing(
             promptId = promptId,
             strokes = readStrokes(),
             outcome = if (isGuessed) PlacementOutcome.Guessed else PlacementOutcome.Chosen,
-            stars = stars,
+            stars = if (isKnown && stars == 0) levelStars else stars,
         )
     }
 
-    private fun DataInputStream.readUnfinished(hasStars: Boolean): UnfinishedDrawing {
+    private fun DataInputStream.readUnfinished(version: Int): UnfinishedDrawing {
         val promptId = readId()
         val guessedStrokes = readInt()
-        val stars = readStars(hasStars, isGuessed = guessedStrokes > 0)
-        val isLate = hasStars && readBoolean()
-        val guesses = if (hasStars) readGuesses() else emptyList()
+        if (version == WITH_DAYLIGHT) {
+            readStars()
+            // Whether the sun had set.
+            readBoolean()
+        }
+        val guesses = if (version == WITHOUT_STARS) emptyList() else readGuesses()
+        val usedMs = if (version < WITH_LEVELS) 0 else readLong().also { require(it >= 0) }
         val strokes = readStrokes()
         require(guessedStrokes in 0..strokes.size)
         return UnfinishedDrawing(
             promptId = promptId,
             strokes = strokes,
             guessedStrokes = guessedStrokes.takeIf { it > 0 },
-            stars = stars,
             guesses = guesses,
-            isLate = isLate,
+            usedMs = usedMs,
         )
     }
 
-    private fun DataInputStream.readStars(hasStars: Boolean, isGuessed: Boolean) =
-        if (hasStars) readInt().also { require(it in 0..MAX_STARS) } else if (isGuessed) 1 else 0
+    private fun DataInputStream.readStars() = readInt().also { require(it in 0..MAX_STARS) }
 
-    private fun DataInputStream.readDaylight() = readLong().also { require(it >= 0) }
+    private fun DataInputStream.skipDaylight() =
+        repeat(readCount(MAX_STOPS)) {
+            readId()
+            require(readLong() >= 0)
+        }
 
     private fun DataOutputStream.writeGuesses(guesses: List<GuessAttempt>) {
         writeCount(count = guesses.size, max = MAX_GUESSES)

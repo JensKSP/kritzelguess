@@ -3,7 +3,10 @@
 SPDX-License-Identifier: MIT -->
 <resources>
     <string name="campaign_scene_place_missing">%1$s，还没画</string>
+    <string name="campaign_scene_clue">这里有点不一样</string>
+    <string name="campaign_robot_hello">打个招呼</string>
+    <string name="campaign_robot_answer">机器人也向你问好</string>
     <string name="campaign_scene_place_drawn">%1$s，你的画</string>
-    <string name="campaign_scene_farm_empty">还没有画的农场</string>
-    <string name="campaign_scene_farm_drawn">有你的画的农场：%1$s</string>
+    <string name="campaign_scene_empty">%1$s，还没有画</string>
+    <string name="campaign_scene_drawn">%1$s和你的画：%2$s</string>
 </resources>

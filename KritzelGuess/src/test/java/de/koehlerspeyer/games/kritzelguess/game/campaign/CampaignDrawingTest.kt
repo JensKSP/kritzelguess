@@ -5,6 +5,7 @@
  */
 package de.koehlerspeyer.games.kritzelguess.game.campaign
 
+import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
 import de.koehlerspeyer.games.kritzelguess.ml.EngineStatus
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -16,9 +17,9 @@ import org.junit.Test
 class CampaignDrawingTest {
     @Test
     fun guessLeavesThePaperOpen() = journeyTest {
-        recognizer.guesses = listOf("rabbit")
+        recognizer.guesses = listOf("pumpkin")
         openFarm()
-        journey.draw(RABBIT.id)
+        journey.draw(PUMPKIN.id)
         drawLine()
         pass(2_999)
         assertFalse(attempt.isGuessed)
@@ -26,6 +27,11 @@ class CampaignDrawingTest {
         assertEquals(1, attempt.guessedStrokes)
         assertTrue(attempt.isSuccessShown)
         val questions = recognizer.requests.size
+        // Whoever is still drawing cannot miss it.
+        drawLine(300f)
+        journey.undo()
+        assertTrue(attempt.isSuccessShown)
+        assertEquals(1, journey.document.strokeCount)
         journey.keepDrawing()
         assertFalse(attempt.isSuccessShown)
         drawLine(300f)
@@ -45,9 +51,9 @@ class CampaignDrawingTest {
 
     @Test
     fun heldGuessKeepsTheLine() = journeyTest {
-        recognizer.guesses = listOf("rabbit")
+        recognizer.guesses = listOf("pumpkin")
         openFarm()
-        journey.draw(RABBIT.id)
+        journey.draw(PUMPKIN.id)
         drawLine()
         journey.begin(300f, 300f)
         pass(4_000)
@@ -62,13 +68,13 @@ class CampaignDrawingTest {
         assertEquals(2, attempt.guessedStrokes)
         val strokes = journey.document.snapshot().strokes
         assertEquals(listOf(2, 3), strokes.map { it.points.size })
-        assertEquals("rabbit", attempt.round.guesses.single().label)
+        assertEquals("pumpkin", attempt.round.guesses.single().label)
     }
 
     @Test
     fun undoAndClearBeforeTheGuess() = journeyTest {
         openFarm()
-        journey.draw(RABBIT.id)
+        journey.draw(PUMPKIN.id)
         assertFalse(attempt.isUndoAvailable(journey.document))
         drawLine()
         drawLine(300f)
@@ -82,16 +88,41 @@ class CampaignDrawingTest {
     }
 
     @Test
-    fun lateAnswersAreIgnored() = journeyTest {
-        recognizer.guesses = listOf("rabbit")
+    fun eraserMakesAnotherDrawing() = journeyTest {
+        recognizer.guesses = listOf("pumpkin")
         recognizer.isAnswering = false
         openFarm()
-        journey.draw(RABBIT.id)
-        val drawAgain = {
-            journey.useMyDrawing()
-            journey.drawAgain()
-        }
-        for (erase in listOf(journey::undo, journey::clear, drawAgain)) {
+        journey.draw(PUMPKIN.id)
+        journey.toggleEraser()
+        assertFalse("blank paper has nothing to rub out", journey.document.isEraser)
+        drawLine()
+        drawLine(300f)
+        pass(5_000)
+        assertTrue(recognizer.isBusy)
+        journey.toggleEraser()
+        drawLine(300f)
+        assertEquals(1, journey.document.strokeCount)
+        // The robot had looked at the drawing from before.
+        recognizer.answer()
+        assertFalse(attempt.isGuessed)
+        journey.undo()
+        assertEquals(2, journey.document.strokeCount)
+        recognizer.isAnswering = true
+        pass(5_000)
+        assertTrue(attempt.isGuessed)
+        assertFalse(journey.document.isEraser)
+        journey.keepDrawing()
+        journey.toggleEraser()
+        assertFalse("a guessed drawing can only grow", journey.document.isEraser)
+    }
+
+    @Test
+    fun lateAnswersAreIgnored() = journeyTest {
+        recognizer.guesses = listOf("pumpkin")
+        recognizer.isAnswering = false
+        openFarm()
+        journey.draw(PUMPKIN.id)
+        for (erase in listOf(journey::undo, journey::clear)) {
             drawLine()
             pass(5_000)
             assertTrue(recognizer.isBusy)
@@ -116,7 +147,7 @@ class CampaignDrawingTest {
     @Test
     fun stuckRobotOffersHelpOnce() = journeyTest {
         openFarm()
-        journey.draw(RABBIT.id)
+        journey.draw(PUMPKIN.id)
         drawLine()
         pass(4_950)
         assertFalse(attempt.isStuck)
@@ -140,28 +171,64 @@ class CampaignDrawingTest {
     }
 
     @Test
-    fun helpWorksOnBlankPaper() = journeyTest {
+    fun blankPaperOffersTheExample() = journeyTest {
         openFarm()
-        journey.draw(RABBIT.id)
-        journey.openHelp()
-        assertTrue(attempt.isHelpShown)
-        assertFalse(attempt.isStuck)
+        journey.draw(PUMPKIN.id)
+        journey.chooseLevel(DrawingDifficulty.EASY)
+        journey.startDrawing()
+        // There is nothing to look at yet.
+        journey.finishDrawing()
+        assertFalse(attempt.isChecking)
+        assertFalse(attempt.isHelpShown)
         journey.showExample(true)
         assertTrue(attempt.isExampleShown)
         journey.showExample(false)
         assertFalse(attempt.isExampleShown)
         // Blank paper cannot fill a place.
         journey.useMyDrawing()
-        assertEquals(CampaignScreen.Drawing(RABBIT.id), state.screen)
-        journey.closeHelp()
+        assertEquals(CampaignScreen.Drawing(PUMPKIN.id), state.screen)
+        assertTrue(state.progress.placed.isEmpty())
+    }
+
+    @Test
+    fun doneBringsTheAnswerSooner() = journeyTest {
+        recognizer.guesses = listOf("dog", "pumpkin")
+        openFarm()
+        journey.draw(PUMPKIN.id)
+        drawLine()
+        pass(100)
+        journey.finishDrawing()
+        assertTrue(attempt.isChecking)
+        pass(CHECK_INTERVAL_MS)
+        assertEquals("dog", attempt.round.guessHistory.last().label)
+        assertFalse(attempt.isGuessed)
+        pass(CHECK_INTERVAL_MS)
+        assertTrue(attempt.isGuessed)
+        assertFalse(attempt.isChecking)
+        assertTrue(attempt.isSuccessShown)
+        // The robot knows it already, so there is nothing left to ask.
+        journey.keepDrawing()
+        journey.finishDrawing()
         assertFalse(attempt.isHelpShown)
+    }
+
+    @Test
+    fun doneWithoutRobotOffersHelp() = journeyTest {
+        openFarm()
+        journey.draw(PUMPKIN.id)
+        drawLine()
+        recognizer.status.value = EngineStatus.Failed(IllegalStateException("lost"))
+        journey.finishDrawing()
+        assertTrue(attempt.isHelpShown)
+        journey.useMyDrawing()
+        assertEquals(PlacementOutcome.Chosen, state.progress.placed.getValue(PUMPKIN.id).outcome)
     }
 
     @Test
     fun robotWaitsWhileTheAppIsAway() = journeyTest {
         recognizer.guesses = listOf("dog")
         openFarm()
-        journey.draw(RABBIT.id)
+        journey.draw(PUMPKIN.id)
         drawLine()
         pass(2_000)
         journey.setResumed(false)
@@ -178,25 +245,27 @@ class CampaignDrawingTest {
 
     @Test
     fun leavingTheAppLiftsThePen() = journeyTest {
-        recognizer.guesses = listOf("rabbit")
+        recognizer.guesses = listOf("pumpkin")
         openFarm()
-        journey.draw(RABBIT.id)
+        journey.draw(PUMPKIN.id)
         journey.begin(100f, 100f)
         pass(4_000)
         assertFalse(attempt.isGuessed)
         journey.setResumed(false)
         assertFalse(attempt.isPaperOpen)
         assertEquals(1, attempt.guessedStrokes)
-        assertEquals(1, store.saved?.unfinished?.get(RABBIT.id)?.guessedStrokes)
+        assertEquals(1, store.saved?.unfinished?.get(PUMPKIN.id)?.guessedStrokes)
         journey.setResumed(true)
-        assertTrue(attempt.isPaperOpen)
+        // The cheer waits for the player's return.
         assertTrue(attempt.isSuccessShown)
+        journey.keepDrawing()
+        assertTrue(attempt.isPaperOpen)
     }
 
     @Test
     fun lostEngineKeepsTheDrawing() = journeyTest {
         openFarm()
-        journey.draw(RABBIT.id)
+        journey.draw(PUMPKIN.id)
         journey.begin(100f, 100f)
         recognizer.status.value = EngineStatus.Failed(IllegalStateException("lost"))
         assertEquals(CampaignEngine.Unavailable, state.engine)
@@ -211,45 +280,45 @@ class CampaignDrawingTest {
         assertEquals(CampaignEngine.Loading, state.engine)
         pass(60_000)
         assertFalse(attempt.isStuck)
-        recognizer.guesses = listOf("rabbit")
+        recognizer.guesses = listOf("pumpkin")
         recognizer.status.value = engineReady()
         assertTrue(attempt.isPaperOpen)
         pass(3_000)
         assertTrue(attempt.isGuessed)
         // A recognized drawing can be finished and placed without the engine.
         recognizer.status.value = EngineStatus.Failed(IllegalStateException("lost again"))
+        journey.keepDrawing()
         drawLine(300f)
         assertEquals(2, journey.document.strokeCount)
-        journey.seeInScene()
         journey.placeDrawing()
-        val placed = state.progress.placed.getValue(RABBIT.id)
+        val placed = state.progress.placed.getValue(PUMPKIN.id)
         assertEquals(2, placed.strokes.size)
     }
 
     @Test
     fun nothingStartsWithoutEngine() =
-        journeyTest(FakeStore(filled(RABBIT))) {
+        journeyTest(FakeStore(filled(PUMPKIN))) {
             recognizer.status.value = EngineStatus.Failed(IllegalStateException("missing"))
             openFarm()
             journey.draw(PIG.id)
-            journey.draw(RABBIT.id)
+            journey.draw(PUMPKIN.id)
             assertEquals(FARM_SCENE, state.screen)
             assertNull(state.attempt)
-            assertEquals(setOf(RABBIT.id), state.progress.placed.keys)
+            assertEquals(setOf(PUMPKIN.id), state.progress.placed.keys)
         }
 
     @Test
     fun demoNeverEarnsProgress() = journeyTest {
-        recognizer.guesses = listOf("rabbit")
+        recognizer.guesses = listOf("pumpkin")
         recognizer.status.value = engineReady(isDemo = true)
         openFarm()
         assertEquals(CampaignEngine.Unavailable, state.engine)
-        journey.draw(RABBIT.id)
+        journey.draw(PUMPKIN.id)
         assertEquals(FARM_SCENE, state.screen)
         // The demo takes over while the real engine still owes an answer.
         recognizer.status.value = engineReady()
         recognizer.isAnswering = false
-        journey.draw(RABBIT.id)
+        journey.draw(PUMPKIN.id)
         drawLine()
         pass(5_000)
         recognizer.status.value = engineReady(isDemo = true)
@@ -257,7 +326,7 @@ class CampaignDrawingTest {
         pass(60_000)
         assertFalse(attempt.isGuessed)
         journey.useMyDrawing()
-        assertEquals(CampaignScreen.Drawing(RABBIT.id), state.screen)
+        assertEquals(CampaignScreen.Drawing(PUMPKIN.id), state.screen)
         assertTrue(state.progress.placed.isEmpty())
     }
 
@@ -266,16 +335,16 @@ class CampaignDrawingTest {
         // Each step ends only if nothing is scheduled any more.
         openFarm()
         idle()
-        journey.draw(RABBIT.id)
+        journey.draw(PUMPKIN.id)
         drawLine()
         journey.useMyDrawing()
-        assertEquals(CampaignScreen.Preview(RABBIT.id), state.screen)
+        assertEquals(FARM_SCENE, state.screen)
         idle()
-        journey.back()
+        journey.draw(PUMPKIN.id)
         journey.setResumed(false)
         idle()
         journey.setResumed(true)
-        recognizer.guesses = listOf("rabbit")
+        recognizer.guesses = listOf("pumpkin")
         drawLine()
         pass(3_000)
         assertTrue(attempt.isGuessed)

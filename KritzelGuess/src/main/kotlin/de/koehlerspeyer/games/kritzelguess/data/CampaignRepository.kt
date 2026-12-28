@@ -44,8 +44,7 @@ internal class CampaignRepository(
         val saved = if (isThere) CampaignCodec.decode(file.readBytes()) else CampaignProgress()
         val isSafeToReplace = saved != null || setAside()
         if (!isSafeToReplace) return CampaignLoad.Failed
-        val hasOldFiles = directory.list().orEmpty().any { it.startsWith(FILE_NAME) && it.endsWith(ASIDE) }
-        return CampaignLoad.Loaded(saved ?: CampaignProgress(), hasOldFiles)
+        return CampaignLoad.Loaded(saved ?: CampaignProgress())
     }
 
     // A file this version cannot read may hold a child's pictures, so it is kept beside the new one.
@@ -72,12 +71,6 @@ internal class CampaignRepository(
         }
         // AtomicFile only logs a failed replacement of the old file.
         return file.readBytes().contentEquals(bytes)
-    }
-
-    // The journey itself goes last. If anything else cannot be deleted, it is still there.
-    override suspend fun clear(): Boolean = access {
-        val files = directory.listFiles { _, name -> name.startsWith(FILE_NAME) }
-        files != null && files.sortedBy { it == file.baseFile }.all { it.delete() }
     }
 
     private companion object {

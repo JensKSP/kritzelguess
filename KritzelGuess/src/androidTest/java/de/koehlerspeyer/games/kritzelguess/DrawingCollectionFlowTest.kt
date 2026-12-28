@@ -14,7 +14,6 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.lifecycle.ViewModelProvider
 import de.koehlerspeyer.games.kritzelguess.data.DrawingCollectionRepository
@@ -44,7 +43,7 @@ class DrawingCollectionFlowTest {
         // Return to the ordinary activity and its own ViewModel for the profile and recreation checks.
         compose.activityRule.scenario.recreate()
 
-        compose.onNodeWithTag("profile_button").performScrollTo().performClick()
+        compose.onNodeWithTag("profile_button").performClick()
         compose.openProfileTab("drawings")
         compose.scrollToOnTab("drawings_button").performClick()
         awaitTag("drawing_sun")

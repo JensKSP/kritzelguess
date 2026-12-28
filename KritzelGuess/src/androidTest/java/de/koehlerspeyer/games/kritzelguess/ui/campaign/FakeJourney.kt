@@ -18,20 +18,23 @@ import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignAttempt
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignCelebration
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignEngine
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignPlace
-import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignPreview
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignProgress
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignRoute
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignScreen
-import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignStage
+import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignStop
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignUiState
-import de.koehlerspeyer.games.kritzelguess.game.campaign.DAY_MS
-import de.koehlerspeyer.games.kritzelguess.game.campaign.MAX_STARS
 import de.koehlerspeyer.games.kritzelguess.game.campaign.PlacedDrawing
 import de.koehlerspeyer.games.kritzelguess.game.campaign.PlacementOutcome
-import de.koehlerspeyer.games.kritzelguess.game.campaign.placesIn
-import de.koehlerspeyer.games.kritzelguess.game.campaign.withDaylight
+import de.koehlerspeyer.games.kritzelguess.game.campaign.atLevel
+import de.koehlerspeyer.games.kritzelguess.game.campaign.stars
+import de.koehlerspeyer.games.kritzelguess.game.campaign.withClock
+import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
 
 internal val farm = CampaignRoute.farm
+
+/** Another stop, with the same rules as the farm. */
+internal val forest = checkNotNull(CampaignRoute.stop("forest"))
+internal val snail = forest.places[1]
 
 /** A journey whose state each test sets itself. It only writes down what the screens ask for. */
 internal class FakeJourney : CampaignActions {
@@ -41,11 +44,13 @@ internal class FakeJourney : CampaignActions {
 
     override fun openMap() = note("openMap")
 
-    override fun openPassport() = note("openPassport")
-
     override fun openStop(stopId: String) = note("openStop $stopId")
 
     override fun draw(placeId: String) = note("draw $placeId")
+
+    override fun chooseLevel(level: DrawingDifficulty) = note("chooseLevel $level")
+
+    override fun startDrawing() = note("startDrawing")
 
     override fun begin(x: Float, y: Float) {
         document.begin(x, y, 0)
@@ -61,7 +66,9 @@ internal class FakeJourney : CampaignActions {
 
     override fun clear() = note("clear")
 
-    override fun openHelp() = note("openHelp")
+    override fun toggleEraser() = note("toggleEraser")
+
+    override fun finishDrawing() = note("finishDrawing")
 
     override fun closeHelp() = note("closeHelp")
 
@@ -71,13 +78,7 @@ internal class FakeJourney : CampaignActions {
 
     override fun keepDrawing() = note("keepDrawing")
 
-    override fun seeInScene() = note("seeInScene")
-
     override fun placeDrawing() = note("placeDrawing")
-
-    override fun drawAgain() = note("drawAgain")
-
-    override fun startNewDay() = note("startNewDay")
 
     override fun back(): Boolean {
         note("back")
@@ -93,29 +94,40 @@ internal class FakeJourney : CampaignActions {
 
     override fun closeCelebration() = note("closeCelebration")
 
-    override fun clearJourney() = note("clearJourney")
-
     private fun note(call: String) {
         calls += call
     }
 }
 
 /** A journey on which the first [finished] places of the farm are filled, each with two stars. */
-internal fun farmProgress(finished: Int): CampaignProgress {
-    val isStampEarned = finished >= farm.placesIn(CampaignStage.Discover).size
-    return CampaignProgress(
-        placed = farm.places.take(finished).associate { it.id to placedDrawing(it) },
-        openedStops = setOfNotNull("farm", "village".takeIf { isStampEarned }),
-        lastStopId = "farm".takeIf { finished > 0 },
+internal fun farmProgress(finished: Int): CampaignProgress = farmProgress(farm.places.take(finished))
+
+/** A journey with the drawings for [places] of the farm, all recognized. */
+internal fun farmProgress(places: List<CampaignPlace>): CampaignProgress =
+    CampaignProgress(
+        placed = places.associate { it.id to placedDrawing(it) },
+        openedStops = setOfNotNull("farm", "village".takeIf { places.containsAll(farm.places) }),
+        lastStopId = "farm".takeIf { places.isNotEmpty() },
     )
-}
+
+/** The difficult drawing at every place of the farm: all the stars there are. */
+internal fun farmWithEveryStar(): CampaignProgress =
+    farmProgress(farm.places.map { it.atLevel(DrawingDifficulty.HARD) })
+
+/** A journey that has reached [stop], with the drawings for [places] there, all recognized. */
+internal fun progressAt(stop: CampaignStop, places: List<CampaignPlace> = emptyList()): CampaignProgress =
+    CampaignProgress(
+        placed = places.associate { it.id to placedDrawing(it) },
+        openedStops = setOf(farm.id, stop.id),
+        lastStopId = stop.id,
+    )
 
 internal fun placedDrawing(place: CampaignPlace) =
     PlacedDrawing(
         promptId = place.promptId,
         strokes = inkOf(house),
         outcome = PlacementOutcome.Guessed,
-        stars = 2,
+        stars = place.level.stars,
     )
 
 internal fun mapState(progress: CampaignProgress = CampaignProgress()) =
@@ -124,7 +136,8 @@ internal fun mapState(progress: CampaignProgress = CampaignProgress()) =
 internal fun sceneState(
     progress: CampaignProgress = CampaignProgress(),
     engine: CampaignEngine = CampaignEngine.Ready,
-) = CampaignUiState(isLoaded = true, progress = progress, screen = CampaignScreen.Scene("farm"), engine = engine)
+    stop: CampaignStop = farm,
+) = CampaignUiState(isLoaded = true, progress = progress, screen = CampaignScreen.Scene(stop.id), engine = engine)
 
 /** The paper for [place]. [change] sets what the robot shows. */
 internal fun drawingState(
@@ -136,36 +149,18 @@ internal fun drawingState(
         isLoaded = true,
         progress = progress,
         screen = CampaignScreen.Drawing(place.id),
-        attempt = change(CampaignAttempt(place, practiceRound(place.promptId))),
+        attempt = change(CampaignAttempt(place, practiceRound(place.promptId)).withClock(usedMs = 0)),
         engine = CampaignEngine.Ready,
     )
 
-internal fun previewState(finished: Int = 2): CampaignUiState {
-    val place = farm.places[finished]
-    return CampaignUiState(
-        isLoaded = true,
-        progress = farmProgress(finished),
-        screen = CampaignScreen.Preview(place.id),
-        preview = CampaignPreview(place, placedDrawing(place)),
-        engine = CampaignEngine.Ready,
-    )
-}
+/** The farm right after the last of [finished] drawings has been put into it. */
+internal fun landedState(finished: Int = 3) =
+    sceneState(farmProgress(finished)).copy(landedPlaceId = farm.places[finished - 1].id)
 
-internal fun celebrationState(stage: CampaignStage): CampaignUiState {
-    val finished = farm.places.count { it.stage <= stage }
-    val village = CampaignRoute.stops[1].takeIf { stage == CampaignStage.Discover }
-    return sceneState(farmProgress(finished)).copy(celebration = CampaignCelebration(farm, stage, village))
-}
-
-/** Two drawings with all their stars open the next stop before the stage is finished. */
-internal fun openedWayState(): CampaignUiState {
-    val placed = farm.places.take(2).associate { it.id to placedDrawing(it).copy(stars = MAX_STARS) }
-    val progress = farmProgress(finished = 2).copy(placed = placed, openedStops = setOf("farm", "village"))
-    return sceneState(progress).copy(celebration = CampaignCelebration(farm, stage = null, CampaignRoute.stops[1]))
-}
-
-/** The farm once the sun has set. */
-internal fun nightState(finished: Int = 1) = sceneState(farmProgress(finished).withDaylight(farm, DAY_MS))
+/** The farm with its last picture in place, which opens the next stop. */
+internal fun celebrationState() =
+    sceneState(farmProgress(farm.places.size))
+        .copy(celebration = CampaignCelebration(farm, opened = CampaignRoute.stops[1]))
 
 internal fun practiceRound(target: String) =
     GameState(

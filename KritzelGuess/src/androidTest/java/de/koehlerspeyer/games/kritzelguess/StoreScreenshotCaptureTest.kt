@@ -32,6 +32,7 @@ import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
 import de.koehlerspeyer.games.kritzelguess.game.MAX_PLAYERS
 import de.koehlerspeyer.games.kritzelguess.game.PlayerSetup
 import de.koehlerspeyer.games.kritzelguess.multiplayer.PlayerSymbol
+import de.koehlerspeyer.games.kritzelguess.ui.QuickGame
 import de.koehlerspeyer.games.kritzelguess.ui.symbolLabel
 import java.io.File
 import org.json.JSONArray
@@ -66,7 +67,7 @@ class StoreScreenshotCaptureTest {
         }
         val initial = ViewModelProvider(compose.activity)[GameViewModel::class.java]
         compose.waitUntil(LOAD_TIMEOUT_MS) {
-            compose.onAllNodes(hasTestTag("play") and isEnabled()).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodes(hasTestTag("profile_button") and isEnabled()).fetchSemanticsNodes().isNotEmpty()
         }
         val sketch = CaptureDrawing.read(initial.config.brushWidth)
         val activity = compose.activity
@@ -124,7 +125,7 @@ class StoreScreenshotCaptureTest {
     }
 
     private fun preparePlayers(scene: CaptureScene?) {
-        click("play", scroll = true)
+        compose.openQuickGame(QuickGame.TURNS)
         click("player_count_4")
         if (scene != null) {
             compose.onNodeWithTag("player_profile").assert(hasText(scene.artist, substring = true))
@@ -133,14 +134,23 @@ class StoreScreenshotCaptureTest {
             }
         }
         capture("02-pass-and-play")
-        click("player_count_${scene?.playerCount ?: 1}", scroll = true)
-        closeSoftKeyboard()
-        click("confirm_players")
+        val count = scene?.playerCount ?: 1
+        if (count > 1) {
+            click("player_count_$count", scroll = true)
+            closeSoftKeyboard()
+            click("confirm_players")
+        } else {
+            closeSoftKeyboard()
+            text(R.string.cancel_player_setup)
+            compose.playAlone()
+        }
     }
 
     private fun captureOtherModes(scene: CaptureScene?) {
-        text(R.string.all_you_can_draw)
+        compose.openQuickGame(QuickGame.STREAK)
         capture("05-all-you-can-draw")
+        text(R.string.cancel_player_setup)
+        compose.tapPageBack()
         click("play_together", scroll = true)
         // The lobby opens under the profile set up before Home. The pill's text is its own node below the tagged
         // surface.

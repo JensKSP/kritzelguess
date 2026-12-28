@@ -118,12 +118,9 @@ class FamilyRecognitionTest {
         val id = item.getString("id")
         val kind = item.getString("kind")
         val path = item.getString("path")
-        val bytes =
-            if (kind == "reference") {
-                context.assets.open("references/$id.png").use { it.readBytes() }
-            } else {
-                images.getValue(path)
-            }
+        // The desktop ranks belong to these frozen pictures. The shipped ones may be redrawn later, and
+        // BundledRecognitionTest covers them.
+        val bytes = images.getValue(path)
         val bitmap = requireNotNull(BitmapFactory.decodeByteArray(bytes, 0, bytes.size))
         val labels =
             try {

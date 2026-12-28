@@ -10,6 +10,7 @@ import de.koehlerspeyer.games.kritzelguess.game.DrawingSession
 import de.koehlerspeyer.games.kritzelguess.game.GameConfig
 import de.koehlerspeyer.games.kritzelguess.game.MonotonicClock
 import de.koehlerspeyer.games.kritzelguess.game.gameTicker
+import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
 import de.koehlerspeyer.games.kritzelguess.ml.Recognizer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -35,7 +36,6 @@ internal class CampaignPaper(
     private var isShown = false
     private var isResumed = false
     private var isEngineReady = false
-    private var reportedDaylightMs = 0L
     val document = session.document
 
     val attempt
@@ -46,26 +46,26 @@ internal class CampaignPaper(
         get() = isShown && isResumed && (isEngineReady || attempt?.isGuessed == true)
 
     /** Puts down blank paper or the place's unfinished drawing. Late answers about an earlier one never match it. */
-    fun open(place: CampaignPlace, unfinished: UnfinishedDrawing?, daylightUsedMs: Long) {
+    fun open(place: CampaignPlace, unfinished: UnfinishedDrawing?) {
         if (unfinished == null) {
             session.reset()
         } else {
             session.restore(DrawingSnapshot(unfinished.strokes, revision = 0, editEpoch = 0))
         }
-        reportedDaylightMs = daylightUsedMs
-        update(
-            rules.start(
-                place = place,
-                roundId = ++attemptId,
-                unfinished = unfinished,
-                daylightUsedMs = daylightUsedMs,
-            ),
-        )
+        update(rules.start(place = place, roundId = ++attemptId, unfinished = unfinished))
         isShown = true
         syncRunning()
     }
 
-    /** Stops the robot without touching the drawing, for example while the preview shows. */
+    /** Blank paper for a drawing of another [level]. Only once its time is over, a drawing gives way to it. */
+    fun choose(level: DrawingDifficulty) {
+        val current = attempt?.takeIf { isShown } ?: return
+        if (document.isEmpty || current.isTimeUpShown) open(current.place.atLevel(level), unfinished = null)
+    }
+
+    fun start() = change { turn, _ -> turn.copy(attempt = turn.attempt.copy(isChoosing = false)) }
+
+    /** Stops the robot and closes the paper without touching the drawing, as while it is saved. */
     fun hide() {
         isShown = false
         syncRunning()
@@ -103,54 +103,68 @@ internal class CampaignPaper(
             promptId = current.place.promptId,
             strokes = document.snapshot().strokesToKeep(),
             guessedStrokes = current.guessedStrokes,
-            stars = current.stars,
-            // Once the robot knows the drawing, its stars say all that matters.
+            // Once the robot knows the drawing, it has nothing left to guess.
             guesses = if (current.isGuessed) emptyList() else current.round.guessHistory,
-            isLate = current.isLate,
+            usedMs = current.usedMs,
         )
-    }
-
-    /** The daylight used since the paper was opened or since the last call. */
-    fun takeDaylight(): Long {
-        val used = turn?.daylightUsedMs ?: return 0
-        return (used - reportedDaylightMs).also { reportedDaylightMs = used }
     }
 
     fun begin(x: Float, y: Float) {
         val isOpen = attempt?.isPaperOpen == true && document.strokeCount < MAX_STROKES
-        if (isOpen && document.begin(x, y, clock.nowMs())) change(rules::penDown)
+        if (isOpen && document.begin(x, y, clock.nowMs())) {
+            if (document.isEraser) inkRemoved() else change(rules::penDown)
+        }
     }
 
     fun point(x: Float, y: Float) {
-        if (attempt?.isPaperOpen == true && document.append(x, y, clock.nowMs())) change(rules::inkAdded)
+        if (attempt?.isPaperOpen == true && document.append(x, y, clock.nowMs())) {
+            if (document.isEraser) inkRemoved() else change(rules::inkAdded)
+        }
     }
 
     fun finish() {
         if (!document.hasActiveStroke) return
+        val isRub = document.isEraser
         document.finish()
-        change { turn, now -> rules.penUp(turn, document.strokeCount, now) }
+        if (!isRub) change { turn, now -> rules.penUp(turn, document.strokeCount, now) }
     }
 
     fun undo() {
         if (attempt?.isUndoAvailable(document) == true && document.undo()) inkRemoved()
     }
 
+    /** The robot's success stands, so nobody rubs out a guessed drawing. */
+    fun toggleEraser() {
+        val isUnguessed = attempt?.run { isPaperOpen && !isGuessed } == true
+        if (isUnguessed) document.selectEraser(!document.isEraser)
+    }
+
+    /** Blank paper is a new start with the whole time and a new choice. */
     fun clear() {
-        val current = attempt ?: return
-        if (current.isPaperOpen && !current.isGuessed && document.clear()) inkRemoved()
+        val current = attempt?.takeIf { it.isPaperOpen && !it.isGuessed } ?: return
+        if (!document.isEmpty && !document.hasActiveStroke) open(current.place, unfinished = null)
     }
 
     private fun inkRemoved() = change { turn, now -> rules.inkRemoved(turn, document.strokeCount, now) }
 
-    fun setHelpShown(isHelpShown: Boolean) = change { turn, _ ->
-        if (!isShown || turn.attempt.isHelpShown == isHelpShown) turn else turn.withHelp(isHelpShown)
+    /** The robot takes another look. While it cannot, its choices show at once. */
+    fun check() {
+        if (isShown) change { turn, now -> turn.withCheck(now) }
     }
+
+    fun closeHelp() = change { turn, _ -> if (turn.attempt.isHelpShown) turn.withHelp(isShown = false) else turn }
 
     fun setExampleShown(isExampleShown: Boolean) = change { turn, _ ->
-        if (isShown) turn.copy(attempt = turn.attempt.copy(isExampleShown = isExampleShown)) else turn
+        val isAnswered = isShown && (turn.attempt.isExampleAllowed || !isExampleShown)
+        if (isAnswered) turn.copy(attempt = turn.attempt.copy(isExampleShown = isExampleShown)) else turn
     }
 
-    fun closeSuccess() = change { turn, _ -> turn.copy(attempt = turn.attempt.copy(isSuccessShown = false)) }
+    /** Goes on after the success or without a clock. */
+    fun goOn() {
+        // The robot has not looked at the drawing since the time was over.
+        if (attempt?.isTimeUpShown == true) document.invalidate()
+        change { turn, _ -> turn.copy(attempt = turn.attempt.copy(isSuccessShown = false, isTimeUpShown = false)) }
+    }
 
     private fun change(step: (CampaignTurn, Long) -> CampaignTurn) {
         turn?.let { update(step(it, clock.nowMs())) }
@@ -160,6 +174,7 @@ internal class CampaignPaper(
         val round = next.attempt.round.copy(drawingRevision = document.revision, editEpoch = document.editEpoch)
         val attempt = next.attempt.copy(round = round)
         turn = next.copy(attempt = attempt)
+        if (attempt.isGuessed && document.isEraser) document.selectEraser(false)
         syncTicker()
         publish(attempt)
     }
@@ -183,6 +198,8 @@ internal class CampaignPaper(
     }
 
     private fun tick() {
+        // Lifting the pen can announce a held guess, which still counts.
+        if (turn?.isTimeOver(clock.nowMs()) == true) finish()
         change(rules::tick)
         val current = turn?.takeIf { it.isGuessing && !document.isEmpty } ?: return
         session.sample(current.attempt.round, clock.nowMs()) { request, result ->

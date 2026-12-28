@@ -7,6 +7,12 @@ See LICENSE in the project root for the full license text.
     <string name="canvas_description">Kanvas gambar. Gambarlah objek dengan jari.</string>
     <string name="home_greeting">Halo!</string>
     <string name="play">Main</string>
+    <string name="quick_game">Main cepat</string>
+    <string name="quick_points_hint">Tiga gambar. Makin cepat robot menebak, makin banyak poinnya.</string>
+    <string name="quick_turns">Bergiliran</string>
+    <string name="quick_turns_hint">Tantangan poin untuk 2 sampai 4 pemain di perangkat ini.</string>
+    <string name="quick_streak_hint">Terus menggambar sampai ada yang tidak tertebak robot.</string>
+    <string name="together_hint">Semua menggambar di perangkat masing-masing.</string>
     <string name="player_setup_hint">Gunakan nama panggilan saja. Nama disimpan di perangkat ini.</string>
     <string name="player_count">Jumlah pemain</string>
     <string name="player_number">Pemain %1$d</string>
@@ -38,7 +44,7 @@ See LICENSE in the project root for the full license text.
     <string name="model_loading">Memuat…</string>
     <string name="help_intro">Di Tantangan poin, kamu bisa bermain sendiri atau bergiliran dalam kelompok hingga empat pemain di satu perangkat. Makin cepat gambarmu dikenali, makin banyak poin yang kamu dapat.</string>
     <string name="help_setup_title">Pilih pemain</string>
-    <string name="help_setup">Pilih Tantangan poin dan ketuk Main. Pilih tingkat kesulitan dan 1–4 pemain. Secara bawaan, tingkat kesulitan naik dari Mudah ke Sedang lalu Sulit. Atur waktu untuk semua tingkat di Opsi.</string>
+    <string name="help_setup">Ketuk Main cepat. Pilih Tantangan poin untuk bermain sendiri, atau Bergiliran untuk 2–4 pemain. Lalu pilih tingkat kesulitan. Secara bawaan, tingkat kesulitan naik dari Mudah ke Sedang lalu Sulit. Atur waktu untuk semua tingkat di Opsi.</string>
     <string name="help_draw_title">Saatnya menggambar</string>
     <string name="help_draw">Ketuk Mulai untuk melihat objek dan memulai hitung mundur. Buat gambar tanpa kata atau huruf. Tambahkan detail selagi AI menebak. Gunakan Urungkan atau Bersihkan untuk mengubah gambar. Ketuk Lewati untuk lanjut tanpa mendapat poin.</string>
     <string name="help_points_title">Berpacu dengan waktu</string>
@@ -58,13 +64,13 @@ See LICENSE in the project root for the full license text.
     <string name="total_points">TOTAL POIN</string>
     <string name="undo">Urungkan</string>
     <string name="clear">Bersihkan</string>
+    <string name="eraser">Penghapus</string>
     <string name="skip">Lewati</string>
     <string name="dialog_leave_kicker">Pfiat di, secepat ini?</string>
     <string name="local_winner_cheer">Sauber, %1$s!</string>
     <string name="ready_title">Siap?</string>
     <string name="start_hint">Ketuk Mulai jika sudah siap.</string>
     <string name="start_round">Mulai</string>
-    <string name="prompt_hidden_label">OBJEK BERIKUTNYA</string>
     <string name="prompt_hidden">Tersembunyi sampai ronde dimulai</string>
     <string name="press_start_first">Ketuk Mulai untuk melihat objek.</string>
     <string name="demo_no_model">Belum ada tebakan karena model pengenalan belum terpasang.</string>
@@ -104,6 +110,9 @@ See LICENSE in the project root for the full license text.
     <string name="result_caption">RONDE SELESAI</string>
     <string name="summary_caption">PERMAINAN SELESAI</string>
     <string name="options">Opsi</string>
+    <string name="options_sound">Suara dan bahasa</string>
+    <string name="options_more">Lainnya</string>
+    <string name="about_privacy">Tentang dan privasi</string>
     <string name="music">Musik</string>
     <string name="game_mode_setting">Tingkat kesulitan</string>
     <string name="points_challenge">Tantangan poin</string>
@@ -112,7 +121,7 @@ See LICENSE in the project root for the full license text.
     <string name="streak_leaderboard">All you can draw · %1$s. Peringkat ditentukan oleh jumlah gambar yang dikenali berturut-turut.</string>
     <string name="no_scores_yet">Belum ada skor.</string>
     <string name="streak_help_setup_title">Pilih tingkat kesulitan</string>
-    <string name="streak_help_setup">Pilih All you can draw, ketuk Main, lalu pilih Mudah, Sedang, atau Sulit. Tingkat kesulitan tetap sama sepanjang permainan.</string>
+    <string name="streak_help_setup">Ketuk Main cepat, pilih All you can draw, lalu pilih Mudah, Sedang, atau Sulit. Tingkat kesulitan tetap sama sepanjang permainan.</string>
     <string name="streak_help_draw">Ketuk Mulai untuk melihat objek dan memulai hitung mundur. Buat gambar tanpa kata atau huruf. Terus tambahkan detail selagi AI menebak. Atur waktu untuk semua tingkat di Opsi.</string>
     <string name="streak_help_streak_title">Pertahankan rangkaianmu</string>
     <string name="streak_help_streak">Setiap gambar yang dikenali bernilai satu poin. Objek berikutnya langsung muncul. Tidak ada batas ronde, jadi gambarlah sebanyak mungkin.</string>
@@ -128,9 +137,6 @@ See LICENSE in the project root for the full license text.
     <string name="mode_difficult_description">Semua 500 gambar · %1$s</string>
     <string name="mode_increasing_description">150 → 300 → 500 gambar · %1$s</string>
     <string name="mode_random_description">Tiga tingkat kesulitan diacak setiap permainan · %1$s</string>
-    <string name="first_guess_countdown">Tebakan pertama dalam %1$.1f dtk</string>
-    <string name="next_guess_countdown">Tebakan berikutnya dalam %1$.1f dtk</string>
-    <string name="waiting_new_ink">Menunggu goresan berikutnya</string>
     <string name="round_duration_setting">Waktu menggambar: %1$d%%</string>
     <string name="auto_advance_setting">Setelah gambar dikenali</string>
     <string name="off">Nonaktif</string>

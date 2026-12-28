@@ -7,12 +7,14 @@ package de.koehlerspeyer.games.kritzelguess.ui.campaign
 
 import de.koehlerspeyer.games.kritzelguess.drawing.Stroke
 import de.koehlerspeyer.games.kritzelguess.drawing.StrokePoint
-import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignPreview
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignProgress
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignRoute
 import de.koehlerspeyer.games.kritzelguess.game.campaign.PlacedDrawing
 import de.koehlerspeyer.games.kritzelguess.game.campaign.PlacementOutcome
+import de.koehlerspeyer.games.kritzelguess.game.campaign.RABBIT
 import de.koehlerspeyer.games.kritzelguess.game.campaign.UnfinishedDrawing
+import de.koehlerspeyer.games.kritzelguess.game.campaign.atLevel
+import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -23,21 +25,20 @@ class CampaignScenePlacesTest {
     private val places = CampaignRoute.farm.places
 
     @Test
-    fun placesAppearWithTheirStage() {
-        listOf(0 to 3, 2 to 3, 3 to 6, 5 to 6, 6 to 9, 9 to 9).forEach { (drawn, visible) ->
+    fun everyGapShows() {
+        for (drawn in 0..places.size) {
             val shown = shown(drawn)
-            assertEquals("after $drawn drawings", places.take(visible), shown.map { it.place })
+            assertEquals("after $drawn drawings", places, shown.map { it.place })
             assertEquals("after $drawn drawings", drawn, shown.count { it.strokes != null })
         }
     }
 
     @Test
-    fun previewReplacesSavedDrawing() {
-        val preview = CampaignPreview(places[1], drawing(places[1].promptId, x = 700f))
-        val shown = shown(drawn = 2, preview = preview, highlightedPlaceId = places[2].id)
-        assertSame(preview.drawing.strokes, shown[1].strokes)
+    fun newDrawingLandsAndNextGapWaits() {
+        val shown = shown(drawn = 2, landedPlaceId = places[1].id, highlightedPlaceId = places[2].id)
+        assertEquals(listOf(places[1]), shown.filter { it.isLanding }.map { it.place })
         assertNull(shown[2].strokes)
-        assertEquals(listOf(false, false, true), shown.map { it.isHighlighted })
+        assertEquals(listOf(places[2]), shown.filter { it.isHighlighted }.map { it.place })
     }
 
     @Test
@@ -46,7 +47,44 @@ class CampaignScenePlacesTest {
         val sketch = UnfinishedDrawing(started.promptId, drawing(started.promptId, x = 300f).strokes)
         val shown = shown(progress(drawn = 1).copy(unfinished = mapOf(started.id to sketch)))
         assertSame(sketch.strokes, shown[2].strokes)
-        assertEquals(listOf(false, false, true), shown.map { it.isUnfinished })
+        assertEquals(listOf(started), shown.filter { it.isUnfinished }.map { it.place })
+    }
+
+    @Test
+    fun everyDrawingShowsAsItself() {
+        val (bed, sty, roof) = places
+        val goat = sty.atLevel(DrawingDifficulty.HARD)
+        val progress =
+            CampaignProgress(
+                placed = mapOf(bed.id to drawing(RABBIT.promptId, x = 100f)),
+                unfinished = mapOf(sty.id to UnfinishedDrawing(goat.promptId, line(100f))),
+                level = DrawingDifficulty.EASY,
+            )
+        // The last level shapes only the gaps that are still open.
+        val expected = listOf(RABBIT, goat, roof.atLevel(DrawingDifficulty.EASY))
+        assertEquals(expected, shown(progress).take(3).map { it.place })
+        assertEquals("cat", expected.last().promptId)
+    }
+
+    @Test
+    fun hiddenExtraShowsOnceItIsDrawn() {
+        val ladder = checkNotNull(CampaignRoute.farm.hidden)
+        val found = progress(drawn = 1).run { copy(placed = placed + (ladder.id to drawing("ladder", x = 100f))) }
+        assertEquals(places + ladder, shown(found).map { it.place })
+        val sketch = UnfinishedDrawing("ladder", drawing("ladder", x = 300f).strokes)
+        val begun = shown(CampaignProgress(unfinished = mapOf(ladder.id to sketch))).last()
+        assertEquals(ladder to true, begun.place to begun.isUnfinished)
+    }
+
+    @Test
+    fun starsAndClosedPlacesShow() {
+        val drawn = places.first()
+        val progress = CampaignProgress(placed = mapOf(drawn.id to drawing(drawn.promptId, x = 100f).copy(stars = 3)))
+        val closed = places.drop(1).map { it.id }.toSet()
+        val shown =
+            CampaignPicture(stop = CampaignRoute.farm, progress = progress, closedPlaceIds = closed).visiblePlaces()
+        assertEquals(listOf(3, 0, 0, 0, 0, 0), shown.map { it.stars })
+        assertEquals(listOf(drawn), shown.filter { it.isEnabled }.map { it.place })
     }
 
     @Test
@@ -62,11 +100,11 @@ class CampaignScenePlacesTest {
     private fun shown(progress: CampaignProgress) =
         CampaignPicture(stop = CampaignRoute.farm, progress = progress).visiblePlaces()
 
-    private fun shown(drawn: Int, preview: CampaignPreview? = null, highlightedPlaceId: String? = null) =
+    private fun shown(drawn: Int, landedPlaceId: String? = null, highlightedPlaceId: String? = null) =
         CampaignPicture(
                 stop = CampaignRoute.farm,
                 progress = progress(drawn),
-                preview = preview,
+                landedPlaceId = landedPlaceId,
                 highlightedPlaceId = highlightedPlaceId,
             )
             .visiblePlaces()
@@ -74,10 +112,9 @@ class CampaignScenePlacesTest {
     private fun progress(drawn: Int) =
         CampaignProgress(placed = places.take(drawn).associate { it.id to drawing(it.promptId, x = 100f) })
 
+    private fun line(x: Float) =
+        listOf(Stroke(points = listOf(StrokePoint(x = x, y = 100f, timestampMs = 0)), width = 24f))
+
     private fun drawing(promptId: String, x: Float) =
-        PlacedDrawing(
-            promptId = promptId,
-            strokes = listOf(Stroke(points = listOf(StrokePoint(x = x, y = 100f, timestampMs = 0)), width = 24f)),
-            outcome = PlacementOutcome.Guessed,
-        )
+        PlacedDrawing(promptId = promptId, strokes = line(x), outcome = PlacementOutcome.Guessed)
 }

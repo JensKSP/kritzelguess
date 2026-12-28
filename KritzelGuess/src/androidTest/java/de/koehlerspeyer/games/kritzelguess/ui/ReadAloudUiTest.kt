@@ -8,20 +8,15 @@ package de.koehlerspeyer.games.kritzelguess.ui
 import android.content.ContextWrapper
 import android.content.Intent
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsOn
-import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
@@ -35,9 +30,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-
-// Stress the stacked voice controls even below the usual panel width.
-private val NARROW_COLUMN = 144.dp
 
 class ReadAloudUiTest {
     @get:Rule val compose = createComposeRule()
@@ -150,19 +142,6 @@ class ReadAloudUiTest {
         // After the last round's result, the summary keeps the round, and the word read again from it stops.
         compose.runOnIdle { state = state.copy(phase = GamePhase.GameComplete) }
         compose.runOnIdle { assertTrue(speaker.stops > stops) }
-    }
-
-    @Test
-    fun aNarrowColumnStacksTheSwitch() {
-        compose.setContent {
-            KritzelGuessTheme {
-                Column(Modifier.width(NARROW_COLUMN)) {
-                    LanguageAndVoiceSettings(preferences(isOn = true) {}, isStacked = true)
-                }
-            }
-        }
-        compose.onNodeWithTag("language_setting").assertWidthIsEqualTo(NARROW_COLUMN)
-        compose.onNodeWithTag("read_aloud_toggle").assertIsOn()
     }
 
     private fun preferences(isOn: Boolean, onChange: (Boolean) -> Unit) =

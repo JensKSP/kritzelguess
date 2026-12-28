@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="game_reset">Redefinir o jogo</string>
+    <string name="game_reset_title">Redefinir o jogo inteiro?</string>
+    <string name="game_reset_deleted">Tudo será apagado: sua viagem, seus desenhos, as medalhas do seu chapéu, seus pontos, seu nome e suas opções.</string>
+    <string name="game_reset_after">Depois, o jogo começa como novo e pergunta seu nome. Não dá para desfazer.</string>
+    <string name="game_reset_confirm">Apagar tudo</string>
+</resources>

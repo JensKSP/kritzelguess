@@ -40,6 +40,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import de.koehlerspeyer.games.kritzelguess.drawing.DrawingBounds
 import de.koehlerspeyer.games.kritzelguess.drawing.DrawingCallbacks
 import de.koehlerspeyer.games.kritzelguess.drawing.DrawingCanvas
 import de.koehlerspeyer.games.kritzelguess.game.GamePhase
@@ -55,6 +56,7 @@ private data class GameLayout(val isLandscape: Boolean, val isExpandedLandscape:
 internal data class GamePlayExtras(
     val isSkipAllowed: Boolean = true,
     val result: (@Composable () -> Unit)? = null,
+    val example: RoundExample? = null,
     val status: (@Composable () -> Unit)? = null,
 )
 
@@ -82,6 +84,12 @@ internal fun GamePlayContent(
             }
         GameCanvas(presentation, layout, playArea)
         if (isLandscape) {
+            extras.example?.let { example ->
+                RoundExampleOverlay(
+                    example,
+                    Modifier.matchParentSize().padding(12.dp).padding(end = panelWidth + 12.dp),
+                )
+            }
             LandscapePanel(
                 presentation = presentation,
                 actions = PanelActions(onExit, onHistory, extras),
@@ -119,6 +127,9 @@ private fun GameCanvas(presentation: GamePresentation, layout: GameLayout, modif
             presentation.state.target,
             Modifier.align(Alignment.Center),
         )
+        SuccessShine(presentation.state.phase == GamePhase.Recognized, Modifier.matchParentSize()) { paper ->
+            DrawingBounds(left = 0f, top = 0f, right = paper.width.toFloat(), bottom = paper.height.toFloat())
+        }
         // The end padding centers the stamp in the paper left free beside a floating landscape panel.
         SauberStamp(
             presentation.state.phase == GamePhase.Recognized,
@@ -149,8 +160,8 @@ private data class PanelActions(val onExit: () -> Unit, val onHistory: () -> Uni
 
 @Composable
 private fun LandscapePanel(presentation: GamePresentation, actions: PanelActions, modifier: Modifier) {
-    // The panel never grows into the canvas: status and guesses on top, the drawing tools
-    // pinned to the bottom edge where the hand rests.
+    // The panel never grows into the canvas: the word and the status on top, the robot and the drawing tools pinned to
+    // the bottom edge where the hand rests.
     Surface(
         modifier = modifier.comicShadow(PanelShape, LocalDoodlePalette.current.shadow).testTag("game_side_panel"),
         shape = PanelShape,
@@ -164,9 +175,6 @@ private fun LandscapePanel(presentation: GamePresentation, actions: PanelActions
         ) {
             GameHeader(presentation.state, actions.onExit, promptMaxLines = 2)
             actions.extras.status?.invoke()
-            if (actions.extras.result == null) {
-                GuessPanel(presentation.state, actions.onHistory)
-            }
             // Earlier guesses get only the room left above the tools, which stay pinned to the bottom.
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 if (actions.extras.result == null) {
@@ -177,6 +185,7 @@ private fun LandscapePanel(presentation: GamePresentation, actions: PanelActions
             if (actions.extras.result != null) {
                 actions.extras.result.invoke()
             } else {
+                GuessPanel(presentation.state, isPaperBlank(presentation), actions.onHistory)
                 DrawingTools(
                     vm = presentation.viewModel,
                     state = presentation.state,
@@ -189,19 +198,9 @@ private fun LandscapePanel(presentation: GamePresentation, actions: PanelActions
 }
 
 @Composable
-private fun BoxScope.PortraitPanels(presentation: GamePresentation, actions: PanelActions) {
-    var headerHeight by remember { mutableIntStateOf(0) }
-    val headerOffset = with(LocalDensity.current) { headerHeight.toDp() } + 18.dp
-    val guessLabel = latestGuessLabel(presentation)
+private fun PortraitHeader(presentation: GamePresentation, actions: PanelActions, modifier: Modifier) {
     Surface(
-        modifier =
-            Modifier.align(Alignment.TopCenter)
-                .padding(12.dp)
-                .widthIn(max = 600.dp)
-                .fillMaxWidth()
-                .onSizeChanged { size -> headerHeight = size.height }
-                .comicShadow(PanelShape, LocalDoodlePalette.current.shadow)
-                .testTag("game_header_panel"),
+        modifier = modifier.comicShadow(PanelShape, LocalDoodlePalette.current.shadow).testTag("game_header_panel"),
         shape = PanelShape,
         color = MaterialTheme.colorScheme.surface,
         border = inkBorder(),
@@ -212,7 +211,22 @@ private fun BoxScope.PortraitPanels(presentation: GamePresentation, actions: Pan
             DemoNotice(presentation.state.isDemo)
         }
     }
-    // Keep the banner beside the canvas in hit testing so new strokes pass through it.
+}
+
+@Composable
+private fun BoxScope.PortraitPanels(presentation: GamePresentation, actions: PanelActions) {
+    var headerHeight by remember { mutableIntStateOf(0) }
+    var toolsHeight by remember { mutableIntStateOf(0) }
+    val headerOffset = with(LocalDensity.current) { headerHeight.toDp() } + 18.dp
+    val toolsOffset = with(LocalDensity.current) { toolsHeight.toDp() } + 18.dp
+    val guessLabel = latestGuessLabel(presentation)
+    PortraitHeader(
+        presentation,
+        actions,
+        Modifier.align(Alignment.TopCenter).padding(12.dp).widthIn(max = 600.dp).fillMaxWidth().onSizeChanged { size ->
+            headerHeight = size.height
+        },
+    )
     WrongGuessFlash(
         presentation.isShowWrongGuess,
         guessLabel,
@@ -222,12 +236,19 @@ private fun BoxScope.PortraitPanels(presentation: GamePresentation, actions: Pan
             .widthIn(max = 360.dp)
             .fillMaxWidth(),
     )
+    actions.extras.example?.let { example ->
+        RoundExampleOverlay(
+            example,
+            Modifier.matchParentSize().padding(horizontal = 12.dp).padding(top = headerOffset, bottom = toolsOffset),
+        )
+    }
     Surface(
         modifier =
             Modifier.align(Alignment.BottomCenter)
                 .padding(12.dp)
                 .widthIn(max = 600.dp)
                 .fillMaxWidth()
+                .onSizeChanged { size -> toolsHeight = size.height }
                 .comicShadow(PanelShape, LocalDoodlePalette.current.shadow)
                 .testTag("game_tools_panel"),
         shape = PanelShape,
@@ -237,7 +258,7 @@ private fun BoxScope.PortraitPanels(presentation: GamePresentation, actions: Pan
         Column(Modifier.padding(8.dp)) {
             StableDrawingControls(result = actions.extras.result) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    GuessPanel(presentation.state, actions.onHistory)
+                    GuessPanel(presentation.state, isPaperBlank(presentation), actions.onHistory)
                     DrawingTools(
                         vm = presentation.viewModel,
                         state = presentation.state,
@@ -249,6 +270,11 @@ private fun BoxScope.PortraitPanels(presentation: GamePresentation, actions: Pan
         }
     }
 }
+
+// Every change of the paper comes with a new revision.
+@Composable
+private fun isPaperBlank(presentation: GamePresentation): Boolean =
+    remember(presentation.viewModel, presentation.revision) { presentation.viewModel.document.isEmpty }
 
 @Composable
 private fun latestGuessLabel(presentation: GamePresentation): String =

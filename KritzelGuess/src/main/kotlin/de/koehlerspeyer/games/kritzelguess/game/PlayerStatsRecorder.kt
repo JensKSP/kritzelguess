@@ -23,6 +23,20 @@ internal class PlayerStatsRecorder(private val store: PlayerStatsStore) {
         return after.unseen.filterNot { it in previouslyUnseen }
     }
 
+    /**
+     * Adds what the picture journey has reached and the [latest] picture that the robot has recognized there. Of [all]
+     * its pictures, it also adds those that never counted, from a version that kept the journey apart, and returns
+     * them.
+     */
+    fun record(journey: JourneyTally, all: List<JourneyPicture>, latest: JourneyPicture?): List<JourneyPicture> {
+        val before = store.load()
+        val counted = latest?.let(before::record) ?: before
+        val missed = all.filterNot { it.promptId in counted.recognizedIds }
+        val after = missed.fold(counted) { stats, picture -> stats.record(picture) }.record(journey)
+        if (after != before) store.save(after)
+        return missed
+    }
+
     /** Marks the levels a ceremony has shown as seen; looking at the profile page does not. */
     fun markSeen(levels: Collection<BadgeLevel>) {
         val before = store.load()

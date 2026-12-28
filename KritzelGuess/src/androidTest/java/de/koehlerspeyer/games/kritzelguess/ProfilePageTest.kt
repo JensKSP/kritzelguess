@@ -30,6 +30,7 @@ import de.koehlerspeyer.games.kritzelguess.data.DoodleNames
 import de.koehlerspeyer.games.kritzelguess.data.LabelCatalog
 import de.koehlerspeyer.games.kritzelguess.data.PlayerStatsRepository
 import de.koehlerspeyer.games.kritzelguess.game.AppRoute
+import de.koehlerspeyer.games.kritzelguess.game.Badge
 import de.koehlerspeyer.games.kritzelguess.game.GameFormat
 import de.koehlerspeyer.games.kritzelguess.game.GameMode
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
@@ -93,9 +94,11 @@ class ProfilePageTest {
     @Test
     fun newBadgesStayNewWhenSeen() {
         compose.waitUntil(LOAD_TIMEOUT_MS) { exists("new_badges_dot") }
-        compose.onNodeWithTag("profile_button").performScrollTo().performClick()
+        compose.onNodeWithTag("profile_button").performClick()
         compose.onNodeWithTag("profile_page").assertIsDisplayed()
-        compose.onNodeWithTag("profile_badge_count").assertTextContains(text(R.string.profile_badge_count, 2, 24))
+        compose
+            .onNodeWithTag("profile_badge_count")
+            .assertTextContains(text(R.string.profile_badge_count, 2, Badge.entries.size))
         compose.onNodeWithTag(testTag = "hat_pin_first_doodle", useUnmergedTree = true).assertExists()
         compose.onNodeWithTag(testTag = "hat_pin_lightning", useUnmergedTree = true).assertExists()
         compose.onNodeWithTag(testTag = "hat_pin_regular", useUnmergedTree = true).assertDoesNotExist()
@@ -122,7 +125,7 @@ class ProfilePageTest {
 
     @Test
     fun statisticsFollowTheFilters() {
-        compose.onNodeWithTag("profile_button").performScrollTo().performClick()
+        compose.onNodeWithTag("profile_button").performClick()
         compose.openProfileTab("statistics")
         compose.scrollToOnTab("stat_games").assertTextContains("1")
         compose.onNodeWithTag("stat_rounds").assertTextContains("2")
@@ -162,7 +165,7 @@ class ProfilePageTest {
     @Test
     fun collectionPreviewsEveryPrompt() {
         val names = DoodleNames(compose.activity)
-        compose.onNodeWithTag("profile_button").performScrollTo().performClick()
+        compose.onNodeWithTag("profile_button").performClick()
         compose.openProfileTab("drawings")
         compose.scrollToOnTab("collection_easy").assertTextContains(text(R.string.badge_progress, 1, 150))
         compose.scrollToOnTab("drawings_button").performClick()
@@ -256,7 +259,7 @@ class ProfilePageTest {
     }
 
     private fun openCollection() {
-        compose.onNodeWithTag("profile_button").performScrollTo().performClick()
+        compose.onNodeWithTag("profile_button").performClick()
         compose.openProfileTab("drawings")
         compose.scrollToOnTab("drawings_button").performClick()
     }

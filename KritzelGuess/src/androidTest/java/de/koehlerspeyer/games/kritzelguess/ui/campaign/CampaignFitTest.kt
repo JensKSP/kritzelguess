@@ -25,13 +25,16 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
+import de.koehlerspeyer.games.kritzelguess.game.GuessAttempt
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignAttempt
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignEngine
+import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignRoute
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignSave
-import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignScreen
-import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignStage
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignUiState
-import de.koehlerspeyer.games.kritzelguess.game.campaign.placesIn
+import de.koehlerspeyer.games.kritzelguess.game.campaign.UnfinishedDrawing
+import de.koehlerspeyer.games.kritzelguess.game.campaign.atLevel
+import de.koehlerspeyer.games.kritzelguess.game.campaign.withUnfinished
+import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
 import de.koehlerspeyer.games.kritzelguess.ui.isCut
 import de.koehlerspeyer.games.kritzelguess.ui.textLayouts
 import org.junit.Assert.assertTrue
@@ -79,7 +82,7 @@ class CampaignFitTest {
         val found = cases.flatMap { next ->
             compose.runOnIdle {
                 journey.document.reset()
-                journey.document.draw(house)
+                if (next.screen !in blankPapers) journey.document.draw(house)
                 journey.state = next.screen.state
                 case = next
             }
@@ -128,24 +131,15 @@ class CampaignFitTest {
     private fun cutTexts() = compose.textLayouts().filter { it.isCut() }.map { "${it.layoutInput.text} is cut off" }
 
     // A finger needs 48 dp. What scrolled to the side keeps its size, so the size counts and not the visible part.
-    // Places
-    // in a small picture may be smaller, as each also has a card.
     private fun smallTargets(): List<String> =
-        compose
-            .onAllNodes(hasClickAction())
-            .fetchSemanticsNodes()
-            .filterNot { it.isPlace }
-            .mapNotNull { node ->
-                val (width, height) = with(node.layoutInfo.density) { node.size.toSize().toDpSize() }
-                "${node.name} is only $width x $height".takeIf { minOf(a = width, b = height) < SMALLEST_TARGET }
-            }
+        compose.onAllNodes(hasClickAction()).fetchSemanticsNodes().mapNotNull { node ->
+            val (width, height) = with(node.layoutInfo.density) { node.size.toSize().toDpSize() }
+            "${node.name} is only $width x $height".takeIf { minOf(a = width, b = height) < SMALLEST_TARGET }
+        }
 }
 
 private val SemanticsNode.name
     get() = config.getOrNull(SemanticsProperties.TestTag) ?: "A button without a tag"
-
-private val SemanticsNode.isPlace
-    get() = name.startsWith("journey_place_farm")
 
 // 48 dp, less what rounding to whole pixels can take away.
 private val SMALLEST_TARGET = 47.5.dp
@@ -157,52 +151,113 @@ private data class FitCase(val screen: JourneyFit, val look: StageLook) {
     override fun toString() = "$screen ${look.size} ${look.locale} x${look.fontScale}"
 }
 
+private val prompts = farm.places.map { "journey_place_${it.id}" }
+
 private enum class JourneyFit(val state: CampaignUiState, val buttons: List<String>) {
-    MAP_FIRST(mapState(), listOf("journey_back", "journey_stop_farm", "journey_stop_castle", "journey_passport")),
-    MAP_LATER(
-        mapState(farmProgress(finished = 4)),
-        listOf("journey_continue", "journey_stop_farm", "journey_clear_all"),
+    MAP_FIRST(
+        mapState(),
+        listOf("journey_back", "journey_stop_farm", "journey_continue"),
     ),
-    MAP_FINISHED(mapState(farmProgress(finished = 9)), listOf("journey_continue", "journey_stop_village")),
-    PASSPORT(mapState(farmProgress(finished = 6)).copy(screen = CampaignScreen.Passport), listOf("journey_back")),
-    SCENE_FIRST(sceneState(), farm.placesIn(CampaignStage.Discover).map { "journey_prompt_${it.id}" }),
-    SCENE_LATER(
-        sceneState(farmProgress(finished = 7)),
-        farm.placesIn(CampaignStage.Master).map { "journey_prompt_${it.id}" },
-    ),
-    SCENE_NIGHT(
-        nightState(finished = 4),
-        listOf("journey_back", "journey_new_day") +
-            farm.placesIn(CampaignStage.Explore).map { "journey_prompt_${it.id}" },
-    ),
+    MAP_LATER(mapState(farmProgress(finished = 4)), listOf("journey_continue", "journey_stop_farm")),
+    MAP_FINISHED(mapState(farmProgress(farm.places.size)), listOf("journey_continue", "journey_stop_farm")),
+    SCENE_FIRST(sceneState(), prompts),
+    SCENE_LATER(leftEarly(), prompts),
+    SCENE_FINISHED(sceneState(farmProgress(farm.places.size)), prompts),
+    SCENE_HAPPY(sceneState(farmWithEveryStar()), prompts),
+    SCENE_VILLAGE(half("village"), places("village")),
+    SCENE_CLOTHES(half("clothes"), places("clothes")),
+    SCENE_FOREST(half("forest"), places("forest")),
+    SCENE_LAKE(half("lake"), places("lake")),
+    SCENE_CASTLE(half("castle"), places("castle")),
+    SCENE_FOUND(found("village"), places("village")),
     SCENE_LOADING(sceneState(engine = CampaignEngine.Loading), listOf("journey_back", "journey_engine_notice")),
     SCENE_UNAVAILABLE(
         sceneState(farmProgress(finished = 2), CampaignEngine.Unavailable),
         listOf("journey_back", "journey_engine_retry"),
     ),
-    PAPER(drawingState(), listOf("journey_back", "journey_undo", "journey_clear", "journey_help")),
-    PAPER_LONG_WORD(drawingState(farm.places[7]), listOf("journey_help")),
+    SCENE_LANDED(landedState(finished = 5), prompts),
+    PAPER_CHOOSING(choosing(DrawingDifficulty.MEDIUM), listOf("journey_back", "journey_undo")),
+    PAPER_CHOOSING_LONG(choosing("village_blue_stall"), listOf("journey_back")),
+    PAPER_CHOOSING_WORDS(choosing("castle_gate"), listOf("journey_back")),
+    PAPER_EXTRA(extra(), listOf("journey_back", "journey_example_tile", "journey_undo")),
+    PAPER_BLANK(drawingState(snail), listOf("journey_back", "journey_undo")),
+    PAPER_BLANK_EASY(
+        drawingState(snail.atLevel(DrawingDifficulty.EASY)),
+        listOf("journey_back", "journey_example_tile", "journey_undo"),
+    ),
+    PAPER(drawingState(), listOf("journey_back", "journey_undo", "journey_clear", "journey_done")),
+    PAPER_TIME_UP(
+        paper { it.copy(isTimeUp = true, isTimeUpShown = true) },
+        listOf("journey_time_keep", "journey_time_again", "journey_example_tile"),
+    ),
+    PAPER_LONG_WORD(drawingState(farm.places.last()), listOf("journey_done")),
+    PAPER_GUESS(paper { it.copy(round = it.round.copy(guessHistory = longGuess)) }, listOf("journey_done")),
+    PAPER_CHECKING(
+        paper { it.copy(round = it.round.copy(guessHistory = longGuess), isChecking = true) },
+        listOf("journey_undo"),
+    ),
     PAPER_HELP(
         paper { it.copy(isHelpShown = true, isStuck = true) },
+        listOf("journey_help_keep", "journey_help_use"),
+    ),
+    PAPER_HELP_EASY(
+        drawingState(farm.places.last().atLevel(DrawingDifficulty.EASY)) {
+            it.copy(isHelpShown = true, isStuck = true)
+        },
         listOf("journey_help_keep", "journey_help_example", "journey_help_use"),
     ),
     PAPER_SUCCESS(
         paper { it.copy(guessedStrokes = 3, isSuccessShown = true) },
-        listOf("journey_finish_drawing", "journey_see_scene"),
+        listOf("journey_keep_drawing", "journey_place_it"),
     ),
-    PAPER_FINISHING(
-        paper { it.copy(guessedStrokes = 3) },
-        listOf("journey_undo", "journey_help", "journey_see_scene"),
-    ),
-    PREVIEW(previewState(), listOf("journey_place_it", "journey_draw_again", "journey_back")),
-    PREVIEW_FAILED(
-        previewState().copy(save = CampaignSave.Failed),
+    PAPER_FINISHING(paper { it.copy(guessedStrokes = 3) }, listOf("journey_undo", "journey_place_it")),
+    PAPER_FAILED(
+        drawingState().copy(save = CampaignSave.Failed),
         listOf("journey_save_retry", "journey_save_cancel"),
     ),
-    STAMP(celebrationState(CampaignStage.Discover), listOf("journey_keep_here", "journey_to_map")),
-    STAMP_GROWN(celebrationState(CampaignStage.Explore), listOf("journey_keep_here", "journey_to_map")),
-    STAMP_FINISHED(celebrationState(CampaignStage.Master), listOf("journey_keep_here", "journey_to_map")),
-    WAY_OPEN(openedWayState(), listOf("journey_keep_here", "journey_to_map")),
+    CELEBRATION(celebrationState(), listOf("journey_keep_here", "journey_to_map")),
 }
 
-private fun paper(change: (CampaignAttempt) -> CampaignAttempt) = drawingState(farm.places[7], change = change)
+private val blankPapers =
+    setOf(
+        JourneyFit.PAPER_BLANK,
+        JourneyFit.PAPER_BLANK_EASY,
+        JourneyFit.PAPER_CHOOSING,
+        JourneyFit.PAPER_CHOOSING_LONG,
+        JourneyFit.PAPER_CHOOSING_WORDS,
+        JourneyFit.PAPER_EXTRA,
+    )
+
+private val longGuess = listOf(GuessAttempt("the_great_wall_of_china", .07f, 3_000))
+
+private fun paper(change: (CampaignAttempt) -> CampaignAttempt) = drawingState(farm.places.last(), change = change)
+
+// The chosen drawing has the longest name of the farm.
+private fun choosing(level: DrawingDifficulty) =
+    drawingState(farm.places.last().atLevel(level)) { it.copy(isChoosing = true) }
+
+// The names there have several words, or one that is longer than any on the farm.
+private fun choosing(placeId: String) =
+    drawingState(checkNotNull(CampaignRoute.place(placeId)).atLevel(DrawingDifficulty.HARD)) {
+        it.copy(isChoosing = true)
+    }
+
+private fun stop(id: String) = checkNotNull(CampaignRoute.stop(id))
+
+// With the spot that hides the extra.
+private fun places(stopId: String) = stop(stopId).everyPlace.map { "journey_place_${it.id}" }
+
+// Stars and pencils at once.
+private fun half(stopId: String) = stop(stopId).let { sceneState(progressAt(it, it.places.take(3)), stop = it) }
+
+// With the hidden extra in the picture.
+private fun found(stopId: String) = stop(stopId).let { sceneState(progressAt(it, it.everyPlace), stop = it) }
+
+private fun extra() = drawingState(checkNotNull(farm.hidden)) { it.copy(isChoosing = true) }
+
+// The robot's longest line: the player left the paper before it had guessed the drawing.
+private fun leftEarly(): CampaignUiState {
+    val place = farm.places[4]
+    val sketch = UnfinishedDrawing(place.promptId, placedDrawing(place).strokes)
+    return sceneState(farmProgress(finished = 4).withUnfinished(place, sketch))
+}

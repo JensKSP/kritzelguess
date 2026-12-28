@@ -8,6 +8,12 @@ See LICENSE in the project root for the full license text.
     <string name="canvas_description">그림판. 손가락으로 제시어를 그려 보세요.</string>
     <string name="home_greeting">안녕하세요!</string>
     <string name="play">플레이</string>
+    <string name="quick_game">빠른 게임</string>
+    <string name="quick_points_hint">그림 세 장. 로봇이 빨리 맞힐수록 점수가 높아요.</string>
+    <string name="quick_turns">번갈아 하기</string>
+    <string name="quick_turns_hint">이 기기로 2~4명이 하는 점수 챌린지예요.</string>
+    <string name="quick_streak_hint">로봇이 못 맞힐 때까지 계속 그려요.</string>
+    <string name="together_hint">각자 자기 기기에서 그려요.</string>
     <string name="player_setup_hint">닉네임만 사용하세요. 이 기기에만 저장돼요.</string>
     <string name="player_count">플레이어 수</string>
     <string name="player_number">플레이어 %1$d</string>
@@ -39,7 +45,7 @@ See LICENSE in the project root for the full license text.
     <string name="model_loading">불러오는 중…</string>
     <string name="help_intro">점수 챌린지는 혼자서, 또는 최대 4명이 기기 하나로 번갈아 플레이해요. AI가 그림을 빨리 알아볼수록 점수가 높아요.</string>
     <string name="help_setup_title">플레이어 고르기</string>
-    <string name="help_setup">점수 챌린지를 고르고 플레이를 누르세요. 난이도와 인원수(1~4명)를 고르세요. 점점 어렵게 모드에서는 쉬움, 보통, 어려움 순으로 진행해요. 옵션에서 모든 난이도의 시간을 조절할 수 있어요.</string>
+    <string name="help_setup">빠른 게임을 누르세요. 혼자면 점수 챌린지를, 2~4명이면 번갈아 하기를 고르세요. 그다음 난이도를 고르세요. 점점 어렵게 모드에서는 쉬움, 보통, 어려움 순으로 진행해요. 옵션에서 모든 난이도의 시간을 조절할 수 있어요.</string>
     <string name="help_draw_title">슥슥 그려 봐요</string>
     <string name="help_draw">시작을 누르면 제시어가 공개되고 시계가 돌아가요. 글자나 단어 말고 그림으로 그리세요. AI가 추측하는 동안 디테일을 계속 더해 보세요. 실행 취소나 지우기로 그림을 고치고, 건너뛰기를 누르면 0점으로 다음으로 넘어가요.</string>
     <string name="help_points_title">시간과의 승부</string>
@@ -59,13 +65,13 @@ See LICENSE in the project root for the full license text.
     <string name="total_points">총점</string>
     <string name="undo">실행 취소</string>
     <string name="clear">지우기</string>
+    <string name="eraser">지우개</string>
     <string name="skip">건너뛰기</string>
     <string name="dialog_leave_kicker">벌써 Pfiat di?</string>
     <string name="local_winner_cheer">Sauber, %1$s!</string>
     <string name="ready_title">준비됐나요?</string>
     <string name="start_hint">준비되면 시작을 누르세요.</string>
     <string name="start_round">시작</string>
-    <string name="prompt_hidden_label">다음 제시어</string>
     <string name="prompt_hidden">시작 전까지 비밀</string>
     <string name="press_start_first">시작을 누르면 제시어가 보여요.</string>
     <string name="demo_no_model">추측 없음: 실제 모델 파일이 설치되지 않았어요.</string>
@@ -105,6 +111,9 @@ See LICENSE in the project root for the full license text.
     <string name="result_caption">라운드 완료</string>
     <string name="summary_caption">게임 완료</string>
     <string name="options">옵션</string>
+    <string name="options_sound">소리와 언어</string>
+    <string name="options_more">더 보기</string>
+    <string name="about_privacy">앱 정보와 개인정보</string>
     <string name="music">음악</string>
     <string name="game_mode_setting">난이도</string>
     <string name="points_challenge">점수 챌린지</string>
@@ -113,7 +122,7 @@ See LICENSE in the project root for the full license text.
     <string name="streak_leaderboard">All you can draw · %1$s. 연속으로 인식된 그림 수로 순위를 매겨요.</string>
     <string name="no_scores_yet">아직 기록이 없어요.</string>
     <string name="streak_help_setup_title">레벨 고르기</string>
-    <string name="streak_help_setup">All you can draw를 고르고 플레이를 누른 다음 쉬움, 보통, 어려움 중에서 고르세요. 난이도는 도전이 끝날 때까지 바뀌지 않아요.</string>
+    <string name="streak_help_setup">빠른 게임을 누르고 All you can draw를 고른 다음 쉬움, 보통, 어려움 중에서 고르세요. 난이도는 도전이 끝날 때까지 바뀌지 않아요.</string>
     <string name="streak_help_draw">시작을 누르면 제시어가 공개되고 시계가 돌아가요. 글자나 단어 말고 그림으로 그리고, AI가 추측하는 동안 디테일을 계속 더해 보세요. 옵션에서 모든 난이도의 시간을 조절할 수 있어요.</string>
     <string name="streak_help_streak_title">연속 기록을 이어 가요</string>
     <string name="streak_help_streak">그림이 인식될 때마다 1점을 얻고, 바로 다음 제시어가 나와요. 라운드 제한은 없어요. 그릴 수 있는 만큼 그려 보세요!</string>
@@ -129,9 +138,6 @@ See LICENSE in the project root for the full license text.
     <string name="mode_difficult_description">제시어 500개 전체 · %1$s</string>
     <string name="mode_increasing_description">제시어 150 → 300 → 500개 · %1$s</string>
     <string name="mode_random_description">게임마다 세 난이도를 랜덤 순서로 · %1$s</string>
-    <string name="first_guess_countdown">첫 추측까지 %1$.1f초</string>
-    <string name="next_guess_countdown">다음 추측까지 %1$.1f초</string>
-    <string name="waiting_new_ink">다음 획을 기다리고 있어요</string>
     <string name="round_duration_setting">그리기 시간: %1$d%%</string>
     <string name="auto_advance_setting">그림이 인식된 후</string>
     <string name="off">끔</string>

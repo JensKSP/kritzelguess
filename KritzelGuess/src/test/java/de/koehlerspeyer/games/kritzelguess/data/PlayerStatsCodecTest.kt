@@ -8,11 +8,14 @@ package de.koehlerspeyer.games.kritzelguess.data
 import de.koehlerspeyer.games.kritzelguess.game.Badge
 import de.koehlerspeyer.games.kritzelguess.game.BadgeLevel
 import de.koehlerspeyer.games.kritzelguess.game.GameFormat
+import de.koehlerspeyer.games.kritzelguess.game.JourneyPicture
+import de.koehlerspeyer.games.kritzelguess.game.JourneyTally
 import de.koehlerspeyer.games.kritzelguess.game.PlayerStats
 import de.koehlerspeyer.games.kritzelguess.game.StatsOutcome
 import de.koehlerspeyer.games.kritzelguess.game.playedGame
 import de.koehlerspeyer.games.kritzelguess.game.playedRound
 import de.koehlerspeyer.games.kritzelguess.game.ranked
+import de.koehlerspeyer.games.kritzelguess.game.record
 import de.koehlerspeyer.games.kritzelguess.game.recordAll
 import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
 import org.junit.Assert.assertEquals
@@ -41,6 +44,8 @@ class PlayerStatsCodecTest {
                 ),
             )
             .let { it.copy(recordedKeys = it.recordedKeys + "match:with spaces") }
+            .record(JourneyPicture(promptId = "rabbit", difficulty = DrawingDifficulty.EASY, drawnMs = 4_200))
+            .record(JourneyTally(mostStars = 2, finishedStops = setOf("farm", "lake"), goldenStops = setOf("farm")))
 
     @Test
     fun roundTripKeepsEverything() {
@@ -66,6 +71,8 @@ class PlayerStatsCodecTest {
                 "e LIGHTNING many",
                 "r SOLO POINTS_CHALLENGE EASY 1 1",
                 "d EASY 1 1 -",
+                "s many",
+                "f",
                 "u LIGHTNING 0",
                 "u LIGHTNING 4",
                 "u FIRST_DOODLE 2",

@@ -8,7 +8,6 @@ package de.koehlerspeyer.games.kritzelguess
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -21,6 +20,7 @@ import de.koehlerspeyer.games.kritzelguess.game.GameMode
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerSettings
 import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
+import de.koehlerspeyer.games.kritzelguess.ui.QuickGame
 import java.text.NumberFormat
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -52,11 +52,10 @@ class LocalGameSetupTest {
         val locale = compose.activity.resources.configuration.locales[0]
         val seconds = NumberFormat.getNumberInstance(locale).format(11.25)
         compose.onNodeWithText(compose.activity.getString(R.string.drawing_seconds, seconds)).assertExists()
-        if (compose.onAllNodesWithTag("close_options").fetchSemanticsNodes().isNotEmpty()) tap("close_options")
-        tap("play")
+        compose.tapPageBack()
+        compose.openQuickGame(QuickGame.POINTS)
         tap("mode_increasing")
-        tap("player_count_1")
-        tap("confirm_players")
+        tap("confirm_difficulty")
         compose.waitUntil(10_000) { game().state.value.isRoundStartEnabled }
         tap("start_round")
         listOf(15_000L, 11_250L, 7_500L).forEachIndexed { index, duration ->
@@ -69,7 +68,7 @@ class LocalGameSetupTest {
         compose.onNodeWithText(compose.activity.getString(R.string.play_again)).performScrollTo().performClick()
         compose.onNodeWithTag("mode_increasing").assertIsSelected()
         tap("mode_medium")
-        tap("confirm_players")
+        tap("confirm_difficulty")
         compose.waitUntil(10_000) { game().state.value.isRoundStartEnabled }
         assertEquals(11_250L, game().state.value.roundDurationMs)
         assertEquals(GameMode.MEDIUM, game().state.value.gameMode)
@@ -78,25 +77,29 @@ class LocalGameSetupTest {
     @Test
     fun separateModesSurviveRestart() {
         compose.waitUntil(10_000) { !game().state.value.isLoading }
-        tap("play")
+        compose.openQuickGame(QuickGame.TURNS)
         tap("mode_random")
         tap("confirm_players")
         compose.waitUntil(10_000) { game().state.value.isRoundStartEnabled }
         compose.runOnIdle { game().home() }
-        compose.onNodeWithText(compose.activity.getString(R.string.all_you_can_draw)).performScrollTo().performClick()
-        compose.waitUntil(10_000) { !game().state.value.isLoading }
-        tap("play")
+        compose.openQuickGame(QuickGame.STREAK)
         tap("mode_difficult")
         compose.activityRule.scenario.recreate()
         compose.onNodeWithTag("mode_difficult").assertIsSelected()
         tap("confirm_difficulty")
         compose.waitUntil(10_000) { game().state.value.isRoundStartEnabled }
         compose.runOnIdle { game().home() }
+        compose.openQuickGames()
         tap("high_scores")
         tap("mode_easy")
         compose.onNodeWithTag("mode_easy").assertIsSelected()
+        // Home has the scores of both games. Only All you can draw keeps them by difficulty.
+        tap("format_points_challenge")
+        compose.onNodeWithTag("mode_easy").assertDoesNotExist()
+        tap("format_all_you_can_draw")
+        compose.onNodeWithTag("mode_difficult").assertIsSelected()
         compose.onNodeWithText(compose.activity.getString(R.string.close)).performClick()
-        tap("play")
+        compose.openQuickGame(QuickGame.STREAK)
         compose.onNodeWithTag("mode_difficult").assertIsSelected()
         tap("mode_medium")
         compose.onNodeWithText(compose.activity.getString(R.string.cancel_player_setup)).performClick()
@@ -130,7 +133,7 @@ class LocalGameSetupTest {
             game().home()
             assertEquals(GameMode.EASY, game().state.value.gameMode)
         }
-        tap("play")
+        compose.openQuickGame(QuickGame.STREAK)
         compose.onNodeWithTag("mode_difficult").assertIsSelected()
     }
 

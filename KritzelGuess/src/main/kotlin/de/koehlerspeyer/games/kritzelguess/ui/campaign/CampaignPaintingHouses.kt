@@ -5,6 +5,7 @@
  */
 package de.koehlerspeyer.games.kritzelguess.ui.campaign
 
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import de.koehlerspeyer.games.kritzelguess.ui.DoodleLayer
 import de.koehlerspeyer.games.kritzelguess.ui.theme.Geranienrot
@@ -17,26 +18,30 @@ import de.koehlerspeyer.games.kritzelguess.ui.theme.Senf
 /** The farmhouse: white walls, a wooden gable and a balcony full of geraniums. */
 internal val Farmhouse by lazy {
     CampaignPainting(
-        listOf(
-            box(x = -42f, y = -30f, width = 84f, height = 30f, color = Color(0xFFFBF1DC)),
-            area("M-42,-30 V-50 L0,-76 L42,-50 V-30 Z", Wood),
-            line("M-42,-40 H42 M-30,-50 H30 M-16,-60 H16", width = 1f, color = WoodJoint),
-        ) +
-            window(x = -28f, y = -24f) +
-            window(x = 19f, y = -24f) +
-            area("M-7,0 V-19 Q-7,-21 -5,-21 H5 Q7,-21 7,-19 V0 Z", Holzbraun) +
-            window(x = -20f, y = -50f, width = 8f, height = 9f) +
-            window(x = 12f, y = -50f, width = 8f, height = 9f) +
-            area("M-52,-45 L0,-82 L52,-45 L47,-38 L0,-71 L-47,-38 Z", Holzbraun) +
-            box(x = -40f, y = -37f, width = 80f, height = 5f, color = Holzbraun) +
-            List(GERANIUMS) { flower ->
-                disc(
-                    x = -36f + flower * 8f,
-                    y = -38.5f,
-                    radius = 3f,
-                    color = if (flower % 2 == 0) Color(0xFFF3C1C9) else Geranienrot,
-                )
-            },
+        layers =
+            listOf(
+                box(x = 19f, y = -84f, width = 11f, height = 26f, color = Chimney),
+                box(x = 17f, y = -87f, width = 15f, height = 5f, color = Holzbraun),
+                box(x = -42f, y = -30f, width = 84f, height = 30f, color = Plaster),
+                area("M-42,-30 V-50 L0,-76 L42,-50 V-30 Z", Wood),
+                line("M-42,-40 H42 M-30,-50 H30 M-16,-60 H16", width = 1f, color = WoodJoint),
+            ) +
+                window(x = -28f, y = -24f) +
+                window(x = 19f, y = -24f) +
+                area("M-7,0 V-19 Q-7,-21 -5,-21 H5 Q7,-21 7,-19 V0 Z", Holzbraun) +
+                window(x = -20f, y = -50f, width = 8f, height = 9f) +
+                window(x = 12f, y = -50f, width = 8f, height = 9f) +
+                area("M-52,-45 L0,-82 L52,-45 L47,-38 L0,-71 L-47,-38 Z", Holzbraun) +
+                box(x = -40f, y = -37f, width = 80f, height = 5f, color = Holzbraun) +
+                List(GERANIUMS) { flower ->
+                    disc(
+                        x = -36f + flower * 8f,
+                        y = -38.5f,
+                        radius = 3f,
+                        color = if (flower % 2 == 0) Color(0xFFF3C1C9) else Geranienrot,
+                    )
+                },
+        lively = listOf(smoke(top = Offset(x = 24.5f, y = -87f))),
     )
 }
 
@@ -53,6 +58,17 @@ internal fun villageHouse(wall: Color, roof: Color) =
             window(x = -32f, y = -29f, width = 12f, height = 14f) +
             window(x = 20f, y = -29f, width = 12f, height = 14f) +
             area("M-10,0 V-25 Q-10,-28 -7,-28 H7 Q10,-28 10,-25 V0 Z", Holzbraun),
+    )
+
+/** The same house with a smoking chimney behind its roof. */
+internal fun warmHouse(wall: Color, roof: Color) =
+    CampaignPainting(
+        layers =
+            listOf(
+                box(x = 17f, y = -116f, width = 12f, height = 34f, color = Chimney),
+                box(x = 15f, y = -119f, width = 16f, height = 5f, color = roof),
+            ) + villageHouse(wall, roof).layers,
+        lively = listOf(smoke(top = Offset(x = 23f, y = -119f))),
     )
 
 /** The fairy-tale castle with four towers of different heights. */
@@ -103,7 +119,7 @@ internal val Sailboat by lazy {
     )
 }
 
-private fun window(
+internal fun window(
     x: Float,
     y: Float,
     width: Float = 9f,
@@ -117,7 +133,7 @@ private fun window(
         line("M${x + width / 2},$y v$height M$x,${y + height / 2} h$width", width = 1.3f, color = Paper),
     )
 
-private fun tower(x: Float, base: Float, width: Float, height: Float, roof: Float): List<DoodleLayer> {
+internal fun tower(x: Float, base: Float, width: Float, height: Float, roof: Float): List<DoodleLayer> {
     val eaves = base - height
     return listOf(
         box(x = x, y = eaves, width = width, height = height, color = TowerWall),
@@ -127,10 +143,13 @@ private fun tower(x: Float, base: Float, width: Float, height: Float, roof: Floa
 }
 
 internal val RoofRed = Color(0xFFB5563C)
-private val Glass = Color(0xFFBFDDF0)
-private val TowerWall = Color(0xFFF6F1E6)
-private val CastleWall = Color(0xFFEFE7D6)
-private val CastleRoof = Color(0xFF5E86AE)
+internal val RoofShade = Color(0xFF9A4631)
+internal val Plaster = Color(0xFFFBF1DC)
+internal val Chimney = Color(0xFFA98C78)
+internal val Glass = Color(0xFFBFDDF0)
+internal val TowerWall = Color(0xFFF6F1E6)
+internal val CastleWall = Color(0xFFEFE7D6)
+internal val CastleRoof = Color(0xFF5E86AE)
 private const val GERANIUMS = 10
 private const val EAVES = 3f
 private const val SHUTTER = 3.5f

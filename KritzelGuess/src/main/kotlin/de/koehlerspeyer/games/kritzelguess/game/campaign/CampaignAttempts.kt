@@ -32,18 +32,16 @@ internal data class CampaignTurn(
     /** The finished strokes on the paper. */
     val strokeCount: Int = 0,
     val inkChangedAtMs: Long = 0,
+    /** When the first line began on blank paper, or null if this paper was not blank. */
+    val firstLineAtMs: Long? = null,
     /** The round after a correct guess that came due while the pen was down. It is announced when the pen lifts. */
     val heldGuess: GameState? = null,
     /** The player closed the help. Only a changed drawing brings it back by itself. */
     val isHelpDeclined: Boolean = false,
-    /** How much of the stop's day is gone. */
-    val daylightUsedMs: Long = 0,
-    /** Up to when the round's clock has been taken from the day. */
-    val daylightCountedAtMs: Long = 0,
 ) {
     /** The robot still looks at the drawing and may guess. */
     val isGuessing
-        get() = attempt.round.isDrawingEnabled && heldGuess == null
+        get() = attempt.round.isDrawingEnabled && heldGuess == null && !attempt.isTimeUpShown
 }
 
 /**
@@ -55,20 +53,15 @@ internal class CampaignAttempts(config: GameConfig) {
 
     /**
      * Opens the paper with the clock stopped. An [unfinished] drawing continues, also when the robot has guessed it
-     * already. If the place asks for another object by now, the robot has to guess the drawing again. [daylightUsedMs]
-     * is how much of the stop's day is gone.
+     * already. If the place asks for another object by now, the robot has to guess the drawing again. On blank paper,
+     * the player first chooses what to draw.
      */
-    fun start(
-        place: CampaignPlace,
-        roundId: Long,
-        unfinished: UnfinishedDrawing? = null,
-        daylightUsedMs: Long = 0,
-    ): CampaignTurn {
-        // Every stage starts as gently as Easy, because these pictures are worth keeping.
+    fun start(place: CampaignPlace, roundId: Long, unfinished: UnfinishedDrawing? = null): CampaignTurn {
+        // Every drawing starts as gently as Easy, because these pictures are worth keeping.
         val pace = DrawingDifficulty.EASY
         val opening =
             GameState(
-                selectedModel = place.stage.pool,
+                selectedModel = place.pool,
                 firstGuessDelayMs = pace.defaultFirstGuessDelayMs,
                 guessIntervalMs = pace.defaultGuessIntervalMs,
                 isDemo = false,
@@ -81,23 +74,18 @@ internal class CampaignAttempts(config: GameConfig) {
         val guessedStrokes = known?.guessedStrokes
         val attempt =
             CampaignAttempt(
-                place = place,
-                round =
-                    if (guessedStrokes == null) {
-                        round.copy(guessHistory = known?.guesses.orEmpty())
-                    } else {
-                        RoundTransitions.finish(round, RoundOutcome.RECOGNIZED, now = 0)
-                    },
-                guessedStrokes = guessedStrokes,
-                daylightUsedMs = inSeconds(daylightUsedMs),
-                isLate = daylightUsedMs >= DAY_MS || known?.isLate == true,
-                stars = known?.stars ?: 0,
-            )
-        return CampaignTurn(
-            attempt,
-            strokeCount = unfinished?.strokes.orEmpty().size,
-            daylightUsedMs = daylightUsedMs,
-        )
+                    place = place,
+                    round =
+                        if (guessedStrokes == null) {
+                            round.copy(guessHistory = known?.guesses.orEmpty())
+                        } else {
+                            RoundTransitions.finish(round, RoundOutcome.RECOGNIZED, now = 0)
+                        },
+                    guessedStrokes = guessedStrokes,
+                    isChoosing = unfinished == null,
+                )
+                .withClock(usedMs = known?.usedMs ?: 0)
+        return CampaignTurn(attempt, strokeCount = unfinished?.strokes.orEmpty().size)
     }
 
     /**
@@ -109,8 +97,11 @@ internal class CampaignAttempts(config: GameConfig) {
         return turn.copy(attempt = turn.attempt.copy(round = round))
     }
 
-    fun penDown(turn: CampaignTurn, now: Long): CampaignTurn =
-        inkAdded(turn.copy(attempt = turn.attempt.copy(isPenDown = true, isSuccessShown = false)), now)
+    fun penDown(turn: CampaignTurn, now: Long): CampaignTurn {
+        val started = if (turn.strokeCount == 0) turn.withFirstLine(now) else turn
+        val drawing = started.attempt.withRunningClock(now).copy(isPenDown = true, isChoosing = false)
+        return inkAdded(started.copy(attempt = drawing), now)
+    }
 
     fun inkAdded(turn: CampaignTurn, now: Long): CampaignTurn =
         inkChanged(turn, reducer.drawingChanged(turn.attempt.round, now), now)
@@ -129,20 +120,25 @@ internal class CampaignAttempts(config: GameConfig) {
     /** Undo or clear took ink away. Guesses about the old drawing no longer count. */
     fun inkRemoved(turn: CampaignTurn, strokeCount: Int, now: Long): CampaignTurn {
         val changed = inkChanged(turn, reducer.edit(turn.attempt.round, now), now).copy(strokeCount = strokeCount)
-        return if (strokeCount == 0) changed.withFreshChances() else changed
+        return if (strokeCount == 0) changed.withoutGuesses() else changed
     }
 
     private fun inkChanged(turn: CampaignTurn, round: GameState, now: Long) =
         turn.copy(
-            attempt = turn.attempt.copy(round = round, isStuck = false, isHelpShown = false),
+            attempt = turn.attempt.copy(round = round, isStuck = false, isHelpShown = false, isChecking = false),
             inkChangedAtMs = RoundTransitions.elapsed(round, now),
             isHelpDeclined = false,
         )
 
+    /** As in the games, a guess that is not due before the time ends comes too late. */
     fun tick(turn: CampaignTurn, now: Long): CampaignTurn {
         if (!turn.isGuessing) return turn
-        val later = turn.withDaylight(now)
-        return guessed(later, reducer.tick(later.attempt.round, now), now)
+        val timed = turn.withTimeLeft(now)
+        return if (turn.isTimeOver(now)) {
+            timed.withTimeUp()
+        } else {
+            guessed(timed, reducer.tick(timed.attempt.round, now), now)
+        }
     }
 
     /** Writing on the paper ends a scored round. Here it is only a drawing the robot cannot guess. */
@@ -157,7 +153,7 @@ internal class CampaignAttempts(config: GameConfig) {
     private fun guessed(turn: CampaignTurn, round: GameState, now: Long): CampaignTurn =
         when {
             round.phase != GamePhase.Recognized ->
-                turn.copy(attempt = turn.attempt.copy(round = round)).withStuckRobot(now)
+                turn.copy(attempt = turn.attempt.copy(round = turn.paced(round, now))).withStuckRobot(now)
             turn.attempt.isPenDown -> turn.copy(heldGuess = round)
             else -> announce(turn, round)
         }
@@ -170,55 +166,42 @@ internal class CampaignAttempts(config: GameConfig) {
                 turn.attempt.copy(
                     round = guessed.copy(drawingRevision = current.drawingRevision, editEpoch = current.editEpoch),
                     guessedStrokes = turn.strokeCount,
+                    drawnMs = turn.firstLineAtMs?.let { guessed.guessHistory.last().elapsedMilliseconds - it },
                     isSuccessShown = true,
                     isStuck = false,
+                    isChecking = false,
                     isHelpShown = false,
                     isExampleShown = false,
-                    stars = starsFor(turn.attempt.isLate, guesses = guessed.guessHistory.size),
                 ),
             heldGuess = null,
         )
     }
 }
 
-// The sun moves only while the player draws. It waits for the first line, and while help or an example shows.
-private fun CampaignTurn.withDaylight(now: Long): CampaignTurn {
-    val elapsed = RoundTransitions.elapsed(attempt.round, now)
-    val isDrawing = (strokeCount > 0 || attempt.isPenDown) && !attempt.isHelpShown && !attempt.isExampleShown
-    val spent = if (isDrawing) elapsed - daylightCountedAtMs else 0
-    val used = (daylightUsedMs + spent).coerceAtMost(DAY_MS)
-    val isSunset = used >= DAY_MS && daylightUsedMs < DAY_MS
+// The time before the first guess starts with the first line. Otherwise whoever reads the card at leisure would pay for
+// it with a wrong guess about half a line.
+private fun CampaignTurn.withFirstLine(now: Long): CampaignTurn {
+    val round = attempt.round
+    val startedAtMs = RoundTransitions.elapsed(round, now)
+    val nextGuessAtMs = round.nextGuessAtMs.coerceAtLeast(startedAtMs + round.firstGuessDelayMs)
     return copy(
-        attempt =
-            attempt.copy(
-                daylightUsedMs = inSeconds(used),
-                isLate = attempt.isLate || isSunset,
-                hasSunJustSet = attempt.hasSunJustSet || isSunset,
-            ),
-        daylightUsedMs = used,
-        daylightCountedAtMs = elapsed,
+        attempt = attempt.copy(round = round.copy(nextGuessAtMs = nextGuessAtMs)),
+        firstLineAtMs = startedAtMs,
     )
 }
 
-private fun inSeconds(ms: Long) = ms - ms % MS_PER_SECOND
-
-private const val MS_PER_SECOND = 1_000L
-
-// Blank paper is a new drawing, so the robot's earlier guesses and an earlier sunset no longer count against it.
-private fun CampaignTurn.withFreshChances(): CampaignTurn =
+// Blank paper is a new drawing, so the robot may say every word again.
+private fun CampaignTurn.withoutGuesses(): CampaignTurn =
     copy(
-        attempt =
-            attempt.copy(
-                round = attempt.round.copy(guessHistory = emptyList(), guessAttempts = 0),
-                isLate = daylightUsedMs >= DAY_MS,
-            ),
+        attempt = attempt.copy(round = attempt.round.copy(guessHistory = emptyList(), guessAttempts = 0)),
     )
 
 private fun CampaignTurn.withStuckRobot(now: Long): CampaignTurn =
     if (attempt.isStuck || !isRobotStuck(now)) {
         this
     } else {
-        copy(attempt = attempt.copy(isStuck = true, isHelpShown = attempt.isHelpShown || !isHelpDeclined))
+        val isHelpShown = attempt.isHelpShown || !isHelpDeclined
+        copy(attempt = attempt.copy(isStuck = true, isHelpShown = isHelpShown, isChecking = false))
     }
 
 // Blank paper is never analyzed, so it never makes the robot stuck.
@@ -226,7 +209,8 @@ private fun CampaignTurn.isRobotStuck(now: Long): Boolean {
     val round = attempt.round
     val isAnalyzed = round.lastAcceptedRevision == round.drawingRevision
     val elapsed = RoundTransitions.elapsed(round, now)
-    val isQuiet = !attempt.isPenDown && elapsed - inkChangedAtMs >= STUCK_AFTER_MS
+    // A player who is done draws nothing more.
+    val isQuiet = !attempt.isPenDown && (attempt.isChecking || elapsed - inkChangedAtMs >= STUCK_AFTER_MS)
     // The help takes the place of the robot's last guess, so that guess first gets its time.
     val isLastGuessRead = elapsed >= round.nextGuessAtMs
     return isGuessing && isAnalyzed && isQuiet && isLastGuessRead && !hasUnspokenGuess(round)
@@ -240,12 +224,12 @@ private fun hasUnspokenGuess(round: GameState) =
 
 internal fun CampaignTurn.withHelp(isShown: Boolean): CampaignTurn =
     copy(
-        attempt = attempt.copy(isHelpShown = isShown, isSuccessShown = attempt.isSuccessShown && !isShown),
+        attempt = attempt.copy(isHelpShown = isShown, isChecking = false),
         isHelpDeclined = !isShown,
     )
 
 /** After the robot's correct guess, undo takes back only the lines added since. */
 internal fun CampaignAttempt.isUndoAvailable(document: DrawingDocument): Boolean {
-    val finalStrokes = guessedStrokes ?: 0
+    val finalStrokes = guessedStrokes ?: -1
     return isPaperOpen && document.isUndoAvailable && document.strokeCount > finalStrokes
 }

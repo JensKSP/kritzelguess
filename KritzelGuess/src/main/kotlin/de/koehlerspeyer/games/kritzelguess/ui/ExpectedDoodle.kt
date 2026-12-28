@@ -38,6 +38,7 @@ import kotlinx.coroutines.withContext
 internal fun ExpectedDoodle(
     target: String,
     size: Dp = 120.dp,
+    isCaptionShown: Boolean = true,
     ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) {
     val assets = LocalContext.current.assets
@@ -65,7 +66,9 @@ internal fun ExpectedDoodle(
                 stringResource(R.string.expected_doodle_description, humanizeLabel(target)),
                 Modifier.size(size).clip(RoundedCornerShape(16.dp)).background(Color.White).testTag("expected_doodle"),
             )
-            Text(stringResource(R.string.expected_doodle_caption), style = MaterialTheme.typography.labelMedium)
+            if (isCaptionShown) {
+                Text(stringResource(R.string.expected_doodle_caption), style = MaterialTheme.typography.labelMedium)
+            }
         }
     }
 }

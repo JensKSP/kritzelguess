@@ -15,12 +15,12 @@ import org.junit.Test
 /** Leaving and coming back, also after the process was killed, and starting over. */
 class CampaignReturnTest {
     private val draft = UnfinishedDrawing("pig", listOf(line(1f), line(2f), line(3f)), guessedStrokes = 2)
-    private val visited = filled(RABBIT).withUnfinished(PIG, draft)
+    private val visited = filled(PUMPKIN).withUnfinished(PIG, draft)
 
     @Test
     fun backKeepsOneDrawingPerPlace() = journeyTest {
         openFarm()
-        journey.draw(RABBIT.id)
+        journey.draw(PUMPKIN.id)
         drawLine(100f)
         assertTrue(journey.back())
         assertEquals(FARM_SCENE, state.screen)
@@ -31,8 +31,8 @@ class CampaignReturnTest {
         drawLine(300f)
         journey.back()
         val unfinished = checkNotNull(store.saved).unfinished
-        assertEquals(listOf(1, 2), listOf(RABBIT, PIG).map { unfinished.getValue(it.id).strokes.size })
-        journey.draw(RABBIT.id)
+        assertEquals(listOf(1, 2), listOf(PUMPKIN, PIG).map { unfinished.getValue(it.id).strokes.size })
+        journey.draw(PUMPKIN.id)
         assertEquals(1, journey.document.strokeCount)
         // Emptied paper removes the drawing.
         journey.clear()
@@ -41,23 +41,20 @@ class CampaignReturnTest {
         assertTrue(journey.back())
         assertEquals(CampaignScreen.Map, state.screen)
         assertFalse(journey.back())
-        journey.openPassport()
-        assertEquals(CampaignScreen.Passport, state.screen)
-        assertTrue(journey.back())
-        assertEquals(CampaignScreen.Map, state.screen)
     }
 
     @Test
     fun reopenedSuccessStaysASuccess() = journeyTest {
-        recognizer.guesses = listOf("rabbit")
+        recognizer.guesses = listOf("pumpkin")
         openFarm()
-        journey.draw(RABBIT.id)
+        journey.draw(PUMPKIN.id)
         drawLine()
         pass(3_000)
-        drawLine(300f)
-        journey.back()
+        // The journey was closed while the robot celebrated.
+        journey.leave()
+        openFarm()
         recognizer.guesses = listOf("dog")
-        journey.draw(RABBIT.id)
+        journey.draw(PUMPKIN.id)
         pass(60_000)
         assertEquals(1, attempt.guessedStrokes)
         assertTrue(attempt.round.guessHistory.isEmpty())
@@ -69,11 +66,11 @@ class CampaignReturnTest {
     @Test
     fun openingTwiceChangesNothing() = journeyTest {
         openFarm()
-        journey.draw(RABBIT.id)
+        journey.draw(PUMPKIN.id)
         drawLine()
         val before = state
         journey.open()
-        journey.open(CampaignScreen.Passport)
+        journey.open(FARM_SCENE)
         assertEquals(before, state)
         journey.leave()
         assertEquals(CampaignScreen.Map, state.screen)
@@ -108,20 +105,16 @@ class CampaignReturnTest {
     fun everyScreenReturns() {
         restored(null, CampaignScreen.Map)
         restored(CampaignScreen.Map, CampaignScreen.Map)
-        restored(CampaignScreen.Passport, CampaignScreen.Passport)
         restored(FARM_SCENE, FARM_SCENE)
         restored(CampaignScreen.Drawing(PIG.id), CampaignScreen.Drawing(PIG.id))
-        restored(CampaignScreen.Drawing(RABBIT.id), CampaignScreen.Drawing(RABBIT.id))
-        restored(CampaignScreen.Preview(PIG.id), CampaignScreen.Drawing(PIG.id))
+        restored(CampaignScreen.Drawing(PUMPKIN.id), CampaignScreen.Drawing(PUMPKIN.id))
+        restored(CampaignScreen.Drawing(COW.id), CampaignScreen.Drawing(COW.id))
     }
 
     @Test
     fun impossibleScreensFallBack() {
-        // The previewed rabbit was placed before the process ended.
-        restored(CampaignScreen.Preview(RABBIT.id), FARM_SCENE)
         restored(CampaignScreen.Scene("village"), CampaignScreen.Map)
         restored(CampaignScreen.Scene("atlantis"), CampaignScreen.Map)
-        restored(CampaignScreen.Drawing(COW.id), CampaignScreen.Map)
         restored(CampaignScreen.Drawing("atlantis_gate"), CampaignScreen.Map)
     }
 
@@ -140,7 +133,7 @@ class CampaignReturnTest {
 
     @Test
     fun restoredDrawingWaitsForEngine() =
-        journeyTest(FakeStore(filled(RABBIT).withUnfinished(PIG, draft.copy(guessedStrokes = null)))) {
+        journeyTest(FakeStore(filled(PUMPKIN).withUnfinished(PIG, draft.copy(guessedStrokes = null)))) {
             recognizer.status.value = EngineStatus.Loading
             journey.setResumed(true)
             journey.open(CampaignScreen.Drawing(PIG.id))
@@ -161,11 +154,10 @@ class CampaignReturnTest {
         journeyTest(FakeStore(visited)) {
             recognizer.status.value = EngineStatus.Failed(IllegalStateException("lost"))
             openFarm()
-            journey.draw(CAT.id)
+            journey.draw(OWL.id)
             assertEquals(FARM_SCENE, state.screen)
             journey.draw(PIG.id)
             assertTrue(attempt.isPaperOpen)
-            journey.seeInScene()
             journey.placeDrawing()
             assertEquals(PlacementOutcome.Guessed, checkNotNull(store.saved).placed.getValue(PIG.id).outcome)
         }
@@ -178,9 +170,8 @@ class CampaignReturnTest {
             assertFalse(state.isLoaded)
             assertTrue(state.isUnreadable)
             assertEquals(CampaignScreen.Map, state.screen)
-            journey.draw(RABBIT.id)
-            journey.openPassport()
-            journey.clearJourney()
+            journey.draw(PUMPKIN.id)
+            journey.openStop("farm")
             journey.setResumed(false)
             assertFalse(journey.back())
             assertTrue(store.writes.isEmpty())
@@ -194,14 +185,37 @@ class CampaignReturnTest {
         }
 
     @Test
-    fun leavingStopsTheReading() =
+    fun openingAgainReadsAtOnce() =
         journeyTest(FakeStore(visited)) {
             store.isReadable = false
             journey.open()
             journey.leave()
-            idle()
             store.isReadable = true
             journey.open(FARM_SCENE)
+            assertEquals(FARM_SCENE, state.screen)
+            assertEquals(visited, state.progress)
+        }
+
+    @Test
+    fun homeReadsWithoutTheEngine() =
+        journeyTest(FakeStore(visited)) {
+            recognizer.status.value = EngineStatus.Stopped
+            journey.load()
+            idle()
+            assertEquals(visited, state.progress)
+            assertEquals(0, engineRequests)
+            journey.open()
+            assertEquals(1, engineRequests)
+            assertEquals(CampaignScreen.Map, state.screen)
+        }
+
+    @Test
+    fun homeLoadsTheRestoredScreen() =
+        journeyTest(FakeStore(visited)) {
+            // Home starts to read, and the player is faster.
+            journey.load()
+            journey.open(FARM_SCENE)
+            idle()
             assertEquals(FARM_SCENE, state.screen)
             assertEquals(visited, state.progress)
         }
@@ -210,20 +224,20 @@ class CampaignReturnTest {
     fun failedDraftIsWrittenLater() = journeyTest {
         openFarm()
         store.isWritable = false
-        journey.draw(RABBIT.id)
+        journey.draw(PUMPKIN.id)
         drawLine()
         journey.back()
         assertEquals(CampaignSave.Idle, state.save)
-        assertEquals(setOf(RABBIT.id), state.progress.unfinished.keys)
+        assertEquals(setOf(PUMPKIN.id), state.progress.unfinished.keys)
         store.isWritable = true
         journey.setResumed(false)
-        assertEquals(setOf(RABBIT.id), checkNotNull(store.saved).unfinished.keys)
+        assertEquals(setOf(PUMPKIN.id), checkNotNull(store.saved).unfinished.keys)
     }
 
     @Test
     fun backgroundSaveFinishes() = journeyTest {
         openFarm()
-        journey.draw(RABBIT.id)
+        journey.draw(PUMPKIN.id)
         drawLine()
         store.isSlow = true
         journey.setResumed(false)
@@ -231,36 +245,6 @@ class CampaignReturnTest {
         close()
         store.isSlow = false
         store.release()
-        assertEquals(setOf(RABBIT.id), checkNotNull(store.saved).unfinished.keys)
-    }
-
-    @Test
-    fun clearingStartsOver() =
-        journeyTest(FakeStore(visited)) {
-            openFarm()
-            store.isClearable = false
-            journey.clearJourney()
-            assertEquals(CampaignSave.Failed, state.save)
-            assertEquals(visited.placed, state.progress.placed)
-            store.isClearable = true
-            journey.retrySave()
-            assertEquals(CampaignSave.Idle, state.save)
-            assertEquals(CampaignScreen.Map, state.screen)
-            assertEquals(CampaignProgress(), state.progress)
-            assertNull(store.saved)
-            // Nothing left over writes the old journey again.
-            journey.setResumed(false)
-            assertNull(store.saved)
-        }
-
-    @Test
-    fun oldFilesCanBeDeleted() {
-        val store = FakeStore().apply { hasOldFiles = true }
-        journeyTest(store) {
-            journey.open()
-            assertTrue(state.isClearable)
-            journey.clearJourney()
-            assertFalse(state.isClearable)
-        }
+        assertEquals(setOf(PUMPKIN.id), checkNotNull(store.saved).unfinished.keys)
     }
 }

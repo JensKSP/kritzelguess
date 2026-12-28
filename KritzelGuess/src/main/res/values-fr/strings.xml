@@ -8,6 +8,12 @@ See LICENSE in the project root for the full license text.
     <string name="canvas_description">Zone de dessin. Dessine l’objet avec ton doigt.</string>
     <string name="home_greeting">Servus !</string>
     <string name="play">Jouer</string>
+    <string name="quick_game">Partie rapide</string>
+    <string name="quick_points_hint">Trois dessins. Plus le robot devine vite, plus tu gagnes de points.</string>
+    <string name="quick_turns">À tour de rôle</string>
+    <string name="quick_turns_hint">Défi de points pour 2 à 4 joueurs sur cet appareil.</string>
+    <string name="quick_streak_hint">Continue de dessiner tant que le robot devine.</string>
+    <string name="together_hint">Chacun dessine sur son propre appareil.</string>
     <string name="player_setup_hint">Utilisez seulement des pseudos. Ils restent sur cet appareil.</string>
     <string name="player_count">Nombre de joueurs</string>
     <string name="player_number">Joueur %1$d</string>
@@ -39,7 +45,7 @@ See LICENSE in the project root for the full license text.
     <string name="model_loading">Chargement…</string>
     <string name="help_intro">Dans le Défi de points, joue en solo ou à tour de rôle avec quatre joueurs maximum sur un appareil. Plus ton dessin est reconnu vite, plus tu gagnes de points.</string>
     <string name="help_setup_title">Choisis les joueurs</string>
-    <string name="help_setup">Choisis Défi de points et appuie sur Jouer. Choisis la difficulté et le nombre de joueurs, de 1 à 4. En mode Progressif, tu passes de Facile à Moyen puis à Difficile. Dans Options, tu peux régler le temps pour tous les niveaux.</string>
+    <string name="help_setup">Appuie sur Partie rapide. Choisis Défi de points pour jouer en solo, ou À tour de rôle pour 2 à 4 joueurs. Choisis ensuite la difficulté. En mode Progressif, tu passes de Facile à Moyen puis à Difficile. Dans Options, tu peux régler le temps pour tous les niveaux.</string>
     <string name="help_draw_title">À tes crayons !</string>
     <string name="help_draw">Appuie sur Commencer pour révéler le sujet et lancer le chrono. Dessine sans mots ni lettres. Ajoute des détails pendant que l’IA cherche. Utilise Annuler ou Effacer, ou Passer pour continuer avec zéro point.</string>
     <string name="help_points_title">Bats le chrono</string>
@@ -59,13 +65,13 @@ See LICENSE in the project root for the full license text.
     <string name="total_points">TOTAL DES POINTS</string>
     <string name="undo">Annuler</string>
     <string name="clear">Effacer</string>
+    <string name="eraser">Gomme</string>
     <string name="skip">Passer</string>
     <string name="dialog_leave_kicker">Pfiat di, déjà ?</string>
     <string name="local_winner_cheer">Sauber, %1$s !</string>
     <string name="ready_title">Prêt ?</string>
     <string name="start_hint">Appuie sur Commencer quand tu es prêt.</string>
     <string name="start_round">Commencer</string>
-    <string name="prompt_hidden_label">SUJET SUIVANT</string>
     <string name="prompt_hidden">Caché jusqu’au départ</string>
     <string name="press_start_first">Appuie sur Commencer pour voir le sujet.</string>
     <string name="demo_no_model">Pas de réponse : les modèles réels ne sont pas installés.</string>
@@ -105,6 +111,9 @@ See LICENSE in the project root for the full license text.
     <string name="result_caption">MANCHE TERMINÉE</string>
     <string name="summary_caption">PARTIE TERMINÉE</string>
     <string name="options">Options</string>
+    <string name="options_sound">Son et langue</string>
+    <string name="options_more">Plus</string>
+    <string name="about_privacy">À propos et confidentialité</string>
     <string name="music">Musique</string>
     <string name="game_mode_setting">Difficulté</string>
     <string name="points_challenge">Défi de points</string>
@@ -113,7 +122,7 @@ See LICENSE in the project root for the full license text.
     <string name="streak_leaderboard">All you can draw · %1$s. Le classement compte les dessins reconnus à la suite.</string>
     <string name="no_scores_yet">Aucun score pour le moment.</string>
     <string name="streak_help_setup_title">Choisis ton niveau</string>
-    <string name="streak_help_setup">Choisis All you can draw, appuie sur Jouer et sélectionne Facile, Moyen ou Difficile. Le niveau reste le même pendant toute la série.</string>
+    <string name="streak_help_setup">Appuie sur Partie rapide, choisis All you can draw et sélectionne Facile, Moyen ou Difficile. Le niveau reste le même pendant toute la série.</string>
     <string name="streak_help_draw">Appuie sur Commencer pour révéler le sujet et lancer le chrono. Dessine sans mots ni lettres et ajoute des détails pendant que l’IA cherche. Tu peux régler le temps pour tous les niveaux dans Options.</string>
     <string name="streak_help_streak_title">Garde la série</string>
     <string name="streak_help_streak">Chaque dessin reconnu rapporte un point, puis le sujet suivant arrive aussitôt. Il n’y a pas de limite de manches : dessine-en autant que possible.</string>
@@ -129,9 +138,6 @@ See LICENSE in the project root for the full license text.
     <string name="mode_difficult_description">Les 500 sujets · %1$s</string>
     <string name="mode_increasing_description">150 → 300 → 500 sujets · %1$s</string>
     <string name="mode_random_description">Les trois niveaux dans un ordre aléatoire à chaque partie · %1$s</string>
-    <string name="first_guess_countdown">Première réponse dans %1$.1f s</string>
-    <string name="next_guess_countdown">Prochaine réponse dans %1$.1f s</string>
-    <string name="waiting_new_ink">Prêt pour ton prochain trait</string>
     <string name="round_duration_setting">Temps de dessin : %1$d %%</string>
     <string name="auto_advance_setting">Après un dessin reconnu</string>
     <string name="off">Désactivé</string>

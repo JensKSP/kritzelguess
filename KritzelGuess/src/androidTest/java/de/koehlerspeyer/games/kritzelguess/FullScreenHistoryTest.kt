@@ -10,6 +10,9 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -24,6 +27,7 @@ import de.koehlerspeyer.games.kritzelguess.data.DoodleNames
 import de.koehlerspeyer.games.kritzelguess.game.GamePhase
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
 import de.koehlerspeyer.games.kritzelguess.game.GuessAttempt
+import de.koehlerspeyer.games.kritzelguess.ui.QuickGame
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -55,10 +59,9 @@ class FullScreenHistoryTest {
     fun fullScreenHistory() {
         val vm = showGameWithUnlikePrompts()
         compose.waitUntil(10_000) { !vm.state.value.isLoading }
-        compose.onNodeWithTag("play").performScrollTo().performClick()
+        compose.openQuickGame(QuickGame.POINTS)
         compose.onNodeWithTag("mode_difficult").performScrollTo().performClick()
-        compose.onNodeWithTag("player_count_1").performClick()
-        compose.onNodeWithTag("confirm_players").performClick()
+        compose.onNodeWithTag("confirm_difficulty").performClick()
         compose.waitUntil(10_000) { vm.state.value.isRoundStartEnabled }
         compose.onNodeWithTag("start_round").performClick()
         compose.onNodeWithTag("fullscreen_time").assertIsDisplayed()
@@ -68,23 +71,21 @@ class FullScreenHistoryTest {
             assertTrue(vm.state.value.remainingScore in 1..vm.state.value.roundMaximumScore)
         }
         compose
-            .onNodeWithTag("fullscreen_guess")
+            .onNodeWithTag("robot_words")
             .assertIsDisplayed()
-            .assertTextEquals(compose.activity.getString(R.string.no_guess_yet))
+            .assertTextEquals(compose.activity.getString(R.string.campaign_draw_hint))
         compose.awaitDrawingPrompt()
         assertTrue(LocalReferenceTrace.draw(vm, "apple") {} > 0)
         compose.waitUntil(10_000) { vm.state.value.guessHistory.isNotEmpty() }
         val first = vm.state.value.guessHistory.first()
         assertTrue(first.elapsedMilliseconds >= 5000)
-        val shown = compose.onNodeWithTag("fullscreen_guess").fetchSemanticsNode().config[SemanticsProperties.Text]
-        val names = DoodleNames(compose.activity)
-        assertTrue(vm.state.value.guessHistory.any { names.displayName(it.label) == shown.single().text })
-        compose.onNodeWithText(compose.activity.getString(R.string.history_short)).performClick()
+        assertRobotAsks(vm)
+        compose.onNodeWithTag("robot_line").performClick()
         compose.waitUntil(5000) { compose.onAllNodesWithTag("guess_history_0").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("guess_history_0").performScrollTo().assertIsDisplayed()
-        compose
-            .onNodeWithText(compose.activity.getString(R.string.time_value, first.elapsedMilliseconds / 1000.0))
-            .assertIsDisplayed()
+        // Only in its row, as the running clock may show the same time.
+        val time = compose.activity.getString(R.string.time_value, first.elapsedMilliseconds / 1000.0)
+        compose.onNode(hasText(time) and hasAnyAncestor(hasTestTag("guess_history_0"))).assertIsDisplayed()
         compose.onNodeWithText(compose.activity.getString(R.string.close_history)).performClick()
         val strokes = vm.document.snapshot().strokes.size
         compose.waitForIdle()
@@ -103,11 +104,24 @@ class FullScreenHistoryTest {
         compose.onNodeWithText(compose.activity.getString(R.string.close_history)).performClick()
         compose.onNodeWithText(compose.activity.getString(R.string.next_round)).performClick()
         compose.onNodeWithTag("fullscreen_time").assertIsDisplayed()
-        compose.onNodeWithTag("fullscreen_guess").assertTextEquals(compose.activity.getString(R.string.no_guess_yet))
+        compose.onNodeWithTag("robot_words").assertTextEquals(compose.activity.getString(R.string.campaign_draw_hint))
         compose.runOnIdle {
             assertTrue(vm.state.value.roundTimeLeftMs in 1L..30_000L)
             assertTrue(vm.state.value.guessHistory.isEmpty())
         }
+    }
+
+    // With a guess in it, the bubble is a button and takes in its words.
+    private fun assertRobotAsks(vm: GameViewModel) {
+        val words = compose.onNodeWithTag("robot_words", useUnmergedTree = true).fetchSemanticsNode()
+        val shown = words.config[SemanticsProperties.Text].single().text
+        val names = DoodleNames(compose.activity)
+        // Read after the bubble, as the robot may guess again in between.
+        val guesses = vm.state.value.guessHistory
+        val questions = guesses.map {
+            compose.activity.getString(R.string.campaign_guess_question, names.displayName(it.label))
+        }
+        assertTrue(shown, shown in questions)
     }
 
     private fun assertRecordedHistory(history: List<GuessAttempt>, first: GuessAttempt) {
@@ -123,21 +137,17 @@ class FullScreenHistoryTest {
     fun homeTimingAffectsRounds() {
         val vm = ViewModelProvider(compose.activity)[GameViewModel::class.java]
         compose.waitUntil(10_000) { !vm.state.value.isLoading }
-        compose.onNodeWithText(compose.activity.getString(R.string.options)).performScrollTo().performClick()
+        compose.openOptions()
         compose.onNodeWithTag("first_guess_delay").assertDoesNotExist()
         compose.onNodeWithTag("guess_interval").assertDoesNotExist()
         compose.onNodeWithTag("round_duration").performScrollTo().performSemanticsAction(SemanticsActions.SetProgress) {
             it(200f)
         }
         compose.onNodeWithTag("mode_difficult").assertDoesNotExist()
-        // Phones show the options as a dialog; wide screens keep them beside the buttons.
-        if (compose.onAllNodesWithTag("close_options").fetchSemanticsNodes().isNotEmpty()) {
-            compose.onNodeWithTag("close_options").performClick()
-        }
-        compose.onNodeWithTag("play").performScrollTo().performClick()
+        compose.tapPageBack()
+        compose.openQuickGame(QuickGame.POINTS)
         compose.onNodeWithTag("mode_difficult").performClick()
-        compose.onNodeWithTag("player_count_1").performClick()
-        compose.onNodeWithTag("confirm_players").performClick()
+        compose.onNodeWithTag("confirm_difficulty").performClick()
         compose.waitUntil(10_000) { vm.state.value.isRoundStartEnabled }
         compose.onNodeWithTag("start_round").performClick()
         compose.runOnIdle {

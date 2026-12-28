@@ -9,7 +9,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import de.koehlerspeyer.games.kritzelguess.drawing.DrawingDocument
 import de.koehlerspeyer.games.kritzelguess.game.GameConfig
+import de.koehlerspeyer.games.kritzelguess.game.JourneyPicture
 import de.koehlerspeyer.games.kritzelguess.game.MonotonicClock
+import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
 import de.koehlerspeyer.games.kritzelguess.ml.EngineStatus
 import de.koehlerspeyer.games.kritzelguess.ml.Recognizer
 import kotlinx.coroutines.CoroutineStart
@@ -33,6 +35,8 @@ internal class CampaignViewModel(
     store: CampaignStore,
     clock: MonotonicClock,
     config: GameConfig,
+    /** Hears of the journey once it is read and after each saved picture, for the statistics and the collection. */
+    private val onNews: suspend (JourneyNews) -> Unit = {},
 ) : ViewModel(), CampaignActions {
     private val mutableState = MutableStateFlow(CampaignUiState())
     val state: StateFlow<CampaignUiState> = mutableState.asStateFlow()
@@ -57,7 +61,12 @@ internal class CampaignViewModel(
     private val isReady
         get() = state.value.isLoaded && state.value.save != CampaignSave.Saving
 
-    // The place whose paper shows. The preview keeps the attempt for the way back, but its drawing no longer changes.
+    // The drawing on its way into the picture, until it is saved or the player leaves the paper.
+    private var placing: Placement? = null
+
+    // The picture from this paper could not be saved.
+    private var isUnsaved = false
+
     private val drawnPlace
         get() = state.value.run { attempt?.place.takeIf { screen is CampaignScreen.Drawing } }
 
@@ -70,15 +79,22 @@ internal class CampaignViewModel(
         paper.setEngineReady(status.forJourney() == CampaignEngine.Ready)
     }
 
+    /** Reads the saved journey for Home, which shows it and can delete it. The engine stays as it is. */
+    fun load() {
+        if (!state.value.isLoaded && loading?.isActive != true) read()
+    }
+
     /** Shows the map, or the [restored] screen if the process was killed there. Does nothing while already open. */
     fun open(restored: CampaignScreen? = null) {
         if (isOpen) return
         isOpen = true
         if (recognizer.status.value == EngineStatus.Stopped) requireEngine()
-        if (state.value.isLoaded) {
-            restore(restored)
-            return
-        }
+        // The player waits, so a journey that could not be read so far is tried again at once.
+        if (state.value.isLoaded) restore(restored) else read { if (isOpen) restore(restored) }
+    }
+
+    private fun read(onRead: () -> Unit = {}) {
+        loading?.cancel()
         loading = viewModelScope.launch {
             // A journey that cannot be read now may still be intact, so it is never replaced by an empty one.
             while (!journal.load()) {
@@ -89,18 +105,17 @@ internal class CampaignViewModel(
                 current.copy(
                     isLoaded = true,
                     isUnreadable = false,
-                    hasOldFiles = journal.hasOldFiles,
                     progress = journal.progress,
                 )
             }
-            restore(restored)
+            onRead()
+            write { onNews(JourneyNews(journal.progress)) }
         }
     }
 
     /** Keeps an unfinished drawing and stops looking at it. A picture that is being saved is still saved. */
     fun leave() {
         isOpen = false
-        loading?.cancel()
         if (state.value.isLoaded) moveTo(CampaignScreen.Map)
     }
 
@@ -114,19 +129,17 @@ internal class CampaignViewModel(
         when (screen) {
             null,
             CampaignScreen.Map -> show(CampaignScreen.Map)
-            CampaignScreen.Passport -> show(CampaignScreen.Passport)
+
             is CampaignScreen.Scene -> showScene(screen.stopId)
-            is CampaignScreen.Drawing -> restoreDrawing(screen.placeId, isBlankAllowed = true)
-            // Without an unfinished drawing, the previewed one was already placed.
-            is CampaignScreen.Preview -> restoreDrawing(screen.placeId, isBlankAllowed = false)
+            is CampaignScreen.Drawing -> restoreDrawing(screen.placeId)
         }
     }
 
-    private fun restoreDrawing(placeId: String, isBlankAllowed: Boolean) {
+    private fun restoreDrawing(placeId: String) {
         val place = journal.progress.openPlace(placeId)
         if (place == null) {
             show(CampaignScreen.Map)
-        } else if (canOpen(place) && (isBlankAllowed || place.id in journal.progress.unfinished)) {
+        } else if (canOpen(place)) {
             openPaper(place)
         } else {
             showScene(CampaignRoute.stopOf(place).id)
@@ -138,12 +151,13 @@ internal class CampaignViewModel(
         show(if (stop == null) CampaignScreen.Map else CampaignScreen.Scene(stop.id))
     }
 
-    private fun show(screen: CampaignScreen, preview: CampaignPreview? = null) {
+    private fun show(screen: CampaignScreen) {
+        placing = null
         mutableState.update { current ->
             current.copy(
                 progress = journal.progress,
                 screen = screen,
-                preview = preview,
+                landedPlaceId = null,
                 celebration = null,
                 save = if (current.save == CampaignSave.Failed) CampaignSave.Idle else current.save,
             )
@@ -162,14 +176,12 @@ internal class CampaignViewModel(
     private fun keepUnfinished() {
         val place = drawnPlace ?: return
         paper.finish()
-        val spent = paper.takeDaylight()
-        if (spent > 0) journal.update { it.withDaylight(CampaignRoute.stopOf(place), spent) }
         val before = keptDrawing
         val drawing = paper.unfinished()
         if (drawing == before) return
         keptDrawing = drawing
         journal.update { saved ->
-            // Another window may have deleted the journey, which closes the later places again, or drawn something new.
+            // Another window may have deleted the journey, which closes the later stops again, or drawn something new.
             // What the robot guessed here belongs to the lines on this paper only, and so does clearing them.
             val isOpen = saved.withReachedStops().openPlace(place.id) != null
             val hasNewInk = drawing != null && drawing.strokes != before?.strokes
@@ -188,7 +200,7 @@ internal class CampaignViewModel(
         }
     }
 
-    // If another window deleted the journey, the later places are closed again and can keep no drawing.
+    // If another window deleted the journey, the later stops are closed again and can keep no drawing.
     private fun leaveClosedPlace() {
         val place = state.value.attempt?.place ?: return
         if (journal.progress.openPlace(place.id) != null) return
@@ -205,10 +217,6 @@ internal class CampaignViewModel(
         if (isReady) moveTo(CampaignScreen.Map)
     }
 
-    override fun openPassport() {
-        if (isReady) moveTo(CampaignScreen.Passport)
-    }
-
     override fun openStop(stopId: String) {
         if (isReady && journal.progress.openStop(stopId) != null) moveTo(CampaignScreen.Scene(stopId))
     }
@@ -223,14 +231,22 @@ internal class CampaignViewModel(
     private fun canOpen(place: CampaignPlace) =
         state.value.engine != CampaignEngine.Unavailable || place.id in journal.progress.unfinished
 
-    private fun openPaper(
-        place: CampaignPlace,
-        drawing: UnfinishedDrawing? = journal.progress.unfinished[place.id],
-    ) {
+    private fun openPaper(place: CampaignPlace) {
+        val drawing = journal.progress.unfinished[place.id]
+        isUnsaved = false
         journal.update { it.copy(lastStopId = CampaignRoute.stopOf(place).id, lastPlaceId = place.id) }
         show(CampaignScreen.Drawing(place.id))
-        paper.open(place, drawing, journal.progress.daylightUsedMs(CampaignRoute.stopOf(place)))
+        paper.open(journal.progress.chosen(place, drawing?.promptId), drawing)
         keptDrawing = paper.unfinished()
+    }
+
+    override fun chooseLevel(level: DrawingDifficulty) = paper.choose(level)
+
+    override fun startDrawing() {
+        val place = paper.attempt?.place ?: return
+        // Whoever draws a hidden extra has not chosen a level.
+        if (!place.isExtra) journal.update { it.copy(level = place.level) }
+        paper.start()
     }
 
     override fun begin(x: Float, y: Float) = paper.begin(x, y)
@@ -243,90 +259,83 @@ internal class CampaignViewModel(
 
     override fun clear() = paper.clear()
 
-    override fun openHelp() = paper.setHelpShown(true)
+    override fun toggleEraser() = paper.toggleEraser()
 
-    override fun closeHelp() = paper.setHelpShown(false)
+    override fun finishDrawing() = paper.check()
+
+    override fun closeHelp() = paper.closeHelp()
 
     override fun showExample(isShown: Boolean) = paper.setExampleShown(isShown)
 
-    override fun keepDrawing() = paper.closeSuccess()
+    override fun keepDrawing() = paper.goOn()
 
     override fun useMyDrawing() {
-        if (!state.value.isDemo) showPreview()
+        if (!state.value.isDemo) placeOnScene()
     }
 
-    override fun seeInScene() {
-        if (state.value.attempt?.isGuessed == true) showPreview()
+    override fun placeDrawing() {
+        if (state.value.attempt?.isGuessed == true) placeOnScene()
     }
 
-    private fun showPreview() {
-        val place = drawnPlace ?: return
+    private fun placeOnScene() {
+        val place = drawnPlace?.takeIf { isReady && state.value.save == CampaignSave.Idle } ?: return
         keepUnfinished()
         // Blank paper cannot fill a place.
         val drawing = paper.unfinished() ?: return
-        val outcome = if (drawing.guessedStrokes == null) PlacementOutcome.Chosen else PlacementOutcome.Guessed
-        paper.setHelpShown(false)
-        paper.closeSuccess()
-        paper.hide()
+        val isGuessed = drawing.guessedStrokes != null
         val placed =
             PlacedDrawing(
                 promptId = drawing.promptId,
                 strokes = drawing.strokes,
-                outcome = outcome,
-                stars = drawing.stars,
+                outcome = if (isGuessed) PlacementOutcome.Guessed else PlacementOutcome.Chosen,
+                stars = state.value.attempt?.stars ?: 0,
             )
-        show(CampaignScreen.Preview(place.id), CampaignPreview(place, placed))
-        save()
+        val news = JourneyPicture(place.promptId, place.pool, drawnMs = state.value.attempt?.drawnMs)
+        paper.hide()
+        savePlacement(Placement(place = place, drawing = placed, news = news.takeIf { isGuessed }))
     }
 
-    override fun placeDrawing() {
-        if (isReady && state.value.save == CampaignSave.Idle) savePreview()
-    }
-
-    private fun savePreview() {
-        val preview = state.value.preview ?: return
+    private fun savePlacement(placement: Placement) {
+        placing = placement
         mutableState.update { it.copy(save = CampaignSave.Saving) }
         write {
             var before = journal.progress
             val isStored = journal.commit { saved ->
+                // Another window may have finished the picture, or deleted the journey, which closes the later stops.
                 before = saved.withReachedStops()
-                // Another window may have deleted the journey, which closes the later places again.
-                val isOpen = before.openPlace(preview.place.id) != null
-                if (isOpen) saved.withPlaced(preview.place, preview.drawing) else saved
+                val isOpen = before.openPlace(placement.place.id) != null
+                if (isOpen) saved.withPlaced(placement.place, placement.drawing) else saved
             }
-            finishPlacing(preview, before, isStored)
+            finishPlacing(placement, before.takeIf { isStored })
+            if (isStored) onNews(JourneyNews(journal.progress, placement.place, placement.news))
         }
     }
 
-    private fun finishPlacing(preview: CampaignPreview, before: CampaignProgress, isStored: Boolean) {
+    // [before] is the journey without this picture, or null if it could not be saved.
+    private fun finishPlacing(placement: Placement, before: CampaignProgress?) {
         // The player may have left the journey meanwhile. Then the scene shows the picture on the next visit.
-        val isPreviewShown = state.value.preview === preview
-        val save = if (isStored || !isPreviewShown) CampaignSave.Idle else CampaignSave.Failed
+        val isWaiting = placing === placement
+        val save = if (before != null || !isWaiting) CampaignSave.Idle else CampaignSave.Failed
         mutableState.update { it.copy(save = save) }
-        if (!isPreviewShown) {
+        if (!isWaiting) {
             mutableState.update { it.copy(progress = journal.progress) }
-        } else if (isStored) {
+        } else if (before != null) {
             paper.close()
-            showScene(CampaignRoute.stopOf(preview.place).id)
-            mutableState.update { it.copy(celebration = celebration(preview.place, before, journal.progress)) }
+            showLanding(placement.place, before)
+        } else {
+            isUnsaved = true
         }
     }
 
-    override fun drawAgain() {
-        val (place, drawing) = state.value.preview ?: return
-        if (!isReady || state.value.engine == CampaignEngine.Unavailable) return
-        journal.update { it.withoutDraft(place, drawing.strokes) }
-        // Blank, even if another window has begun a newer drawing here. That one stays until something new is drawn.
-        openPaper(place, drawing = null)
-        save()
-    }
-
-    override fun startNewDay() {
-        val stop = (state.value.screen as? CampaignScreen.Scene)?.let { CampaignRoute.stop(it.stopId) } ?: return
-        if (!isReady || !journal.progress.isNight(stop)) return
-        journal.update { it.withNewDay(stop) }
-        mutableState.update { it.copy(progress = journal.progress) }
-        save()
+    // The scene with what has just come into it.
+    private fun showLanding(place: CampaignPlace, before: CampaignProgress) {
+        showScene(CampaignRoute.stopOf(place).id)
+        mutableState.update { current ->
+            current.copy(
+                landedPlaceId = place.id.takeIf { it in journal.progress.placed },
+                celebration = celebration(place, before = before, after = journal.progress),
+            )
+        }
     }
 
     override fun back(): Boolean {
@@ -334,29 +343,34 @@ internal class CampaignViewModel(
         if (isReady) {
             when (screen) {
                 CampaignScreen.Map -> Unit
-                CampaignScreen.Passport,
                 is CampaignScreen.Scene -> moveTo(CampaignScreen.Map)
-                is CampaignScreen.Drawing -> drawnPlace?.let(::returnToScene)
-                is CampaignScreen.Preview -> returnToPaper(screen)
+                is CampaignScreen.Drawing -> state.value.attempt?.let(::returnToScene)
             }
         }
         return screen != CampaignScreen.Map
     }
 
-    private fun returnToScene(place: CampaignPlace) = moveTo(CampaignScreen.Scene(CampaignRoute.stopOf(place).id))
-
-    private fun returnToPaper(preview: CampaignScreen.Preview) {
-        show(CampaignScreen.Drawing(preview.placeId))
-        paper.show()
+    // What the robot knows belongs into the picture. If the device has no room for that, the drawing waits on its paper
+    // as before, and nobody is stuck here.
+    private fun returnToScene(attempt: CampaignAttempt) {
+        val inPicture = journal.progress.placed[attempt.place.id]?.strokes
+        if (attempt.isGuessed && !isUnsaved && document.snapshot().strokesToKeep() != inPicture) {
+            placeOnScene()
+        } else {
+            moveTo(CampaignScreen.Scene(CampaignRoute.stopOf(attempt.place).id))
+        }
     }
 
     override fun retrySave() {
-        if (state.value.save != CampaignSave.Failed) return
-        if (state.value.preview == null) eraseJourney() else savePreview()
+        if (state.value.save == CampaignSave.Failed) placing?.let(::savePlacement)
     }
 
+    /** A drawing that could not be saved stays on its paper for another try. */
     override fun cancelSave() {
-        if (state.value.save == CampaignSave.Failed) mutableState.update { it.copy(save = CampaignSave.Idle) }
+        if (state.value.save != CampaignSave.Failed) return
+        mutableState.update { it.copy(save = CampaignSave.Idle) }
+        if (placing != null) paper.show()
+        placing = null
     }
 
     override fun retryEngine() {
@@ -364,24 +378,14 @@ internal class CampaignViewModel(
     }
 
     override fun closeCelebration() = mutableState.update { it.copy(celebration = null) }
-
-    override fun clearJourney() {
-        if (!isReady) return
-        moveTo(CampaignScreen.Map)
-        eraseJourney()
-    }
-
-    private fun eraseJourney() {
-        mutableState.update { it.copy(save = CampaignSave.Saving) }
-        write {
-            val isErased = journal.clear()
-            val save = if (isErased) CampaignSave.Idle else CampaignSave.Failed
-            mutableState.update {
-                it.copy(progress = journal.progress, hasOldFiles = journal.hasOldFiles, save = save)
-            }
-        }
-    }
 }
+
+private data class Placement(
+    val place: CampaignPlace,
+    val drawing: PlacedDrawing,
+    /** Null for a drawing that the robot does not know. */
+    val news: JourneyPicture?,
+)
 
 private val EngineStatus.isDemo
     get() = this is EngineStatus.Ready && info.isDemo

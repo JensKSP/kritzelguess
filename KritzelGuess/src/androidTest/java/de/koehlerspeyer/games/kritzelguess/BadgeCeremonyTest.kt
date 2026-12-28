@@ -46,13 +46,16 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.RuleChain
 
 /**
  * The badge ceremony on the real app: after a local game it waits on the final results until the result cue has ended,
  * and Home replays one that was missed. Both mark the shown levels as seen.
  */
 class BadgeCeremonyTest {
-    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+    private val compose = createAndroidComposeRule<MainActivity>()
+
+    @get:Rule val rules: RuleChain = RuleChain.outerRule(JourneyAside()).around(compose)
 
     private lateinit var previous: PlayerStats
 

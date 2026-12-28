@@ -152,7 +152,7 @@ class SoloAutoAdvanceTest {
             if (seconds == 0) context.getString(R.string.off) else context.getString(R.string.seconds_short, seconds),
         )
         assertEquals(seconds, preferences.getInt(DELAY_KEY, -1))
-        clickLabel(context.getString(R.string.close))
+        clickLabel(context.getString(R.string.back))
     }
 
     private fun startGame() {

@@ -2,12 +2,6 @@
 <!-- Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
 SPDX-License-Identifier: MIT -->
 <resources>
-    <string name="campaign_night">Il fait nuit&#160;! Un dessin ne rapporte plus qu’une étoile.</string>
-    <string name="campaign_new_day">Nouveau jour</string>
-    <string name="campaign_sunset">Il fait nuit&#160;! Tu peux encore gagner une étoile.</string>
-    <string name="campaign_daylight">Lumière du jour restante</string>
     <string name="campaign_stars">Étoiles&#160;: %1$d sur %2$d</string>
-    <string name="campaign_stars_in_reach">Étoiles que tu peux encore gagner&#160;: %1$d</string>
-    <string name="campaign_stars_needed">Étoiles pour la prochaine étape&#160;: %1$d sur %2$d</string>
-    <string name="campaign_way_open">Tes étoiles ouvrent la prochaine étape&#160;!</string>
+    <string name="campaign_pictures_needed">Dessins pour la prochaine étape&#160;: %1$d sur %2$d</string>
 </resources>

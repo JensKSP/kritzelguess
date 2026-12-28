@@ -5,48 +5,38 @@
  */
 package de.koehlerspeyer.games.kritzelguess.game.campaign
 
+import de.koehlerspeyer.games.kritzelguess.game.JourneyTally
 import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
 
-/** The most stars one place can earn. */
-internal const val MAX_STARS = 3
-
-/** The robot may need this many guesses, the correct one included, for the third star. */
-internal const val GUESSES_FOR_ALL_STARS = 5
-
-/** A day lasts as long as an Easy round for each of a stage's three drawings. Only drawing takes time from it. */
-internal val DAY_MS = 3 * DrawingDifficulty.EASY.defaultRoundDurationMs
-
-// The second star of each drawing stands for daylight, so this is a first stage that the robot knew before sunset.
-private const val STARS_BEFORE_SUNSET = 2
-
-/**
- * What a drawing earns when the robot guesses it: one star for that, a second before sunset and a third if the robot
- * also needed only a few guesses. A drawing the robot never guessed earns none.
- */
-internal fun starsFor(isLate: Boolean, guesses: Int) =
-    when {
-        isLate -> 1
-        guesses > GUESSES_FOR_ALL_STARS -> STARS_BEFORE_SUNSET
-        else -> MAX_STARS
-    }
-
-/** The stars that open the next stop. They may come from any of this stop's places. */
-internal val CampaignStop.starsToTravel
-    get() = placesIn(CampaignStage.Discover).size * STARS_BEFORE_SUNSET
+/** The most stars at one place. */
+internal val MAX_STARS = DrawingDifficulty.entries.size
 
 internal val CampaignStop.maxStars
     get() = places.size * MAX_STARS
 
-internal fun CampaignProgress.stars(stop: CampaignStop) = stop.places.sumOf { placed[it.id]?.stars ?: 0 }
+/** The stars at [place]. The hardest drawing that the robot has recognized there counts. */
+internal fun CampaignProgress.stars(place: CampaignPlace): Int = placed[place.id]?.stars ?: 0
 
-internal fun CampaignProgress.daylightUsedMs(stop: CampaignStop) = daylightUsed[stop.id] ?: 0
+internal fun CampaignProgress.stars(stop: CampaignStop): Int = stop.places.sumOf { stars(it) }
 
-internal fun CampaignProgress.isNight(stop: CampaignStop) = daylightUsedMs(stop) >= DAY_MS
+/** What the journey has earned for the player's hat. */
+internal fun CampaignProgress.tally(): JourneyTally {
+    val finished = CampaignRoute.stops.filter { isComplete(it) }
+    return JourneyTally(
+        mostStars = CampaignRoute.stops.flatMap { it.places }.maxOf { stars(it) },
+        finishedStops = finished.map { it.id }.toSet(),
+        goldenStops = finished.filter { stars(it) == it.maxStars }.map { it.id }.toSet(),
+    )
+}
 
-/** Moves the sun at [stop] on by [spentMs]. It stays down once it has set. */
-internal fun CampaignProgress.withDaylight(stop: CampaignStop, spentMs: Long): CampaignProgress =
-    copy(daylightUsed = daylightUsed + (stop.id to (daylightUsedMs(stop) + spentMs).coerceAtMost(DAY_MS)))
+/** What the drawing on the paper can still earn at its level. Once the time is over, that is one star. */
+internal val CampaignAttempt.worth: Int
+    get() = if (isTimeUp) 1 else place.level.stars
 
-/** The sun rises again. Pictures, stars and unfinished drawings stay. */
-internal fun CampaignProgress.withNewDay(stop: CampaignStop): CampaignProgress =
-    copy(daylightUsed = daylightUsed - stop.id)
+/** What the drawing on the paper earns. Without the robot's correct guess that is nothing yet. */
+internal val CampaignAttempt.stars: Int
+    get() = if (isGuessed) worth else 0
+
+/** The stars of a place as its paper shows them: those in the picture or those of this drawing, if it has more. */
+internal fun CampaignProgress.paperStars(attempt: CampaignAttempt): Int =
+    maxOf(a = stars(attempt.place), b = attempt.stars)

@@ -8,7 +8,7 @@ package de.koehlerspeyer.games.kritzelguess.ui
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material3.MaterialTheme
@@ -16,6 +16,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,6 +30,7 @@ import androidx.navigation.compose.rememberNavController
 import de.koehlerspeyer.games.kritzelguess.BuildConfig
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.AppRoute
+import de.koehlerspeyer.games.kritzelguess.game.GameFormat
 import de.koehlerspeyer.games.kritzelguess.game.GameState
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
 
@@ -49,6 +51,9 @@ private fun AppContent(gameViewModel: GameViewModel) {
     val localPlay = rememberLocalPlay()
     val scores = rememberGameScores(state)
     var isShowHighScores by rememberSaveable { mutableStateOf(false) }
+    var homePage by rememberSaveable { mutableStateOf(HomePage.START) }
+    // After a game, Home starts over with its first page.
+    LaunchedEffect(state.route) { if (state.route == AppRoute.Game) homePage = HomePage.START }
     val multiplayerEntry = rememberMultiplayerEntry(profile.isConfirmed)
     val isShowMultiplayer = multiplayerEntry.isVisible
     val nav = rememberNavController()
@@ -70,7 +75,7 @@ private fun AppContent(gameViewModel: GameViewModel) {
     KeepScreenOnEffect(!isShowMultiplayer && state.isCanvasOpen && !state.isResumeHeld)
     CompositionLocalProvider(
         LocalWrongGuessSound provides audio.onWrongGuess,
-        LocalJourneyLoop provides audio.setJourneyLoop,
+        LocalJourneySounds provides audio.journey,
         LocalPromptVoice provides promptVoice,
     ) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -86,11 +91,16 @@ private fun AppContent(gameViewModel: GameViewModel) {
                     preferences = preferences,
                     actions =
                         AppActions(
-                            onPlay = { localPlay.start(gameViewModel, profile) },
+                            onQuickGame = { game ->
+                                preferences.onFormat(game.format)
+                                localPlay.start(game, gameViewModel, profile)
+                            },
+                            onReplay = { localPlay.start(state.quickGame, gameViewModel, profile) },
                             onHighScores = { isShowHighScores = true },
                             onExit = { isConfirm = true },
                             onTogether = multiplayerEntry.request,
                             onProfileSave = profile::save,
+                            homePages = HomePages(current = homePage, onOpen = { homePage = it }),
                         ),
                 )
             }
@@ -108,7 +118,7 @@ private fun AppContent(gameViewModel: GameViewModel) {
         gameViewModel = gameViewModel,
         timePercent = preferences.timePercent,
     )
-    HighScoresOverlay(scores = scores, state = state, isShown = isShowHighScores) {
+    HighScoresOverlay(scores = scores, state = state, isShown = isShowHighScores, onFormat = preferences.onFormat) {
         isShowHighScores = false
     }
     BadgeCeremonyHost(
@@ -136,7 +146,7 @@ private fun MultiplayerContent(
     onConnectionDefeat: (String) -> Unit,
     onExit: () -> Unit,
 ) {
-    Surface(Modifier.fillMaxSize().safeDrawingPadding()) {
+    Surface(Modifier.fillMaxSize().windowInsetsPadding(gameInsets())) {
         MultiplayerRoute(gameViewModel, onConnectionDefeat, onExit)
     }
 }
@@ -146,6 +156,7 @@ private fun HighScoresOverlay(
     scores: GameScores,
     state: GameState,
     isShown: Boolean,
+    onFormat: (GameFormat) -> Unit,
     onDismiss: () -> Unit,
 ) {
     if (isShown) {
@@ -153,9 +164,10 @@ private fun HighScoresOverlay(
             entries = scores.current,
             legacyEntries = scores.legacy,
             streakMode = state.gameMode.takeIf { state.isAllYouCanDraw },
-        ) {
-            onDismiss()
-        }
+            // The results of a game show its own scores. Home has those of both games.
+            onFormat = onFormat.takeIf { state.route == AppRoute.Home },
+            onClose = onDismiss,
+        )
     }
 }
 

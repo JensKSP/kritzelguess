@@ -16,6 +16,7 @@ from xml.sax.saxutils import escape
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "datasets/family-catalog"
+CORRECTIONS = ROOT / "datasets/reference-artwork/corrections.zip"
 MAIN = ROOT / "KritzelGuess/src/main"
 MODEL = MAIN / "assets/ml"
 STRIDE = 384 * 4
@@ -63,6 +64,13 @@ def frozen():
         row = struct.unpack("<384f", vectors[offset:offset + STRIDE])
         assert abs(sum(v * v for v in row) - 1) < 1e-5
     return selection, vectors
+
+
+def corrections():
+    """Drawings that replaced a reference after this family was frozen, as index row and PNG by ID."""
+    with zipfile.ZipFile(CORRECTIONS) as archive:
+        rows = json.loads(archive.read("index.json"))
+        return {row["candidate_id"]: (row, archive.read(f"inputs/{row['candidate_id']}.png")) for row in rows}
 
 
 def items(path):
@@ -113,11 +121,12 @@ def export():
         path = MAIN / f"res/{locale}/doodles.xml"
         replace_items(path, {ids.index(key): names[locale] for key, names in translations.items() if locale in names})
     folder = MAIN / "assets/references"
+    redrawn = corrections()
     with zipfile.ZipFile(DATA / "artwork.zip") as archive:
         for row in changes:
             data = archive.read(f"inputs/{row['id']}.png")
             assert sha(data) == row["png_sha256"]
-            (folder / f"{row['id']}.png").write_bytes(data)
+            (folder / f"{row['id']}.png").write_bytes(redrawn[row["id"]][1] if row["id"] in redrawn else data)
             (folder / f"{row['old_id']}.png").unlink(missing_ok=True)
     credits = MAIN / "assets/licenses/artwork/credits.txt"
     prefix, entries = credits.read_text(encoding="utf-8").split("\n\n", 1)
@@ -127,9 +136,10 @@ def export():
         notices[key] = block
     for row in changes:
         notices.pop(row["old_id"], None)
+        artwork = redrawn[row["id"]][0] if row["id"] in redrawn else row
         notices[row["id"]] = (
             f"{row['german_term']} / {row['model_term']} [{row['id']}]\n"
-            f"{row['author']} · {row['license']}\n{row['source']}"
+            f"{artwork['author']} · {artwork['license']}\n{artwork['source']}"
         )
     assert set(notices) == set(ids)
     write_text(credits, prefix + "\n\n" + "\n\n".join(notices[k] for k in sorted(notices)) + "\n")
@@ -171,8 +181,10 @@ def check():
                 assert labels[ids.index(key)] == names[locale]
     pictures = MAIN / "assets/references"
     assert {p.stem for p in pictures.glob("*.png")} == set(ids)
+    redrawn = corrections()
     for row in changes:
-        assert sha((pictures / f"{row['id']}.png").read_bytes()) == row["png_sha256"]
+        expected = sha(redrawn[row["id"]][1]) if row["id"] in redrawn else row["png_sha256"]
+        assert sha((pictures / f"{row['id']}.png").read_bytes()) == expected, row["id"]
     print("Family catalog: 19 replacements, 931 unchanged text rows, 950 references, nine locales verified")
 
 

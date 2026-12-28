@@ -15,8 +15,6 @@ class EmptyJourney : ExternalResource() {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     val file = File(context.filesDir, "picture-journey.gz")
 
-    fun files() = context.filesDir.listFiles { _, name -> name.startsWith(file.name) }.orEmpty().toList()
-
     // A failed assumption here also skips after().
     override fun before() {
         assumeTrue("Journey tests delete the saved journey", context.packageName.endsWith(".qa"))
@@ -27,5 +25,10 @@ class EmptyJourney : ExternalResource() {
         clear()
     }
 
-    private fun clear() = files().forEach { it.deleteRecursively() }
+    private fun clear() {
+        context.filesDir
+            .listFiles { _, name -> name.startsWith(file.name) }
+            .orEmpty()
+            .forEach { it.deleteRecursively() }
+    }
 }

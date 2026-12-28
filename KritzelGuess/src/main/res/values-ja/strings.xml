@@ -8,6 +8,12 @@ See LICENSE in the project root for the full license text.
     <string name="canvas_description">お絵かきエリア。指でお題のものを描いてください。</string>
     <string name="home_greeting">Servus！</string>
     <string name="play">あそぶ</string>
+    <string name="quick_game">クイックゲーム</string>
+    <string name="quick_points_hint">絵は3枚。ロボットが早く当てるほど、高得点になるよ。</string>
+    <string name="quick_turns">交代であそぶ</string>
+    <string name="quick_turns_hint">この端末1台で、2～4人のポイントチャレンジ。</string>
+    <string name="quick_streak_hint">ロボットが当てられなくなるまで描きつづけよう。</string>
+    <string name="together_hint">みんなが自分の端末で描くよ。</string>
     <string name="player_setup_hint">本名ではなくニックネームを使ってね。この端末にのみ保存されます。</string>
     <string name="player_count">プレイヤー数</string>
     <string name="player_number">プレイヤー%1$d</string>
@@ -39,7 +45,7 @@ See LICENSE in the project root for the full license text.
     <string name="model_loading">読み込み中…</string>
     <string name="help_intro">ポイントチャレンジは1人でも、最大4人で1台を交代しても遊べます。絵を早く当ててもらうほど、高得点になります。</string>
     <string name="help_setup_title">プレイヤーを選ぼう</string>
-    <string name="help_setup">「ポイントチャレンジ」を選び、「あそぶ」を押して難易度と人数（1～4人）を選びます。「だんだん難しく」では、かんたん、ふつう、むずかしいの順で遊びます。設定で全難易度の制限時間を調整できます。</string>
+    <string name="help_setup">「クイックゲーム」を押します。1人なら「ポイントチャレンジ」、2～4人なら「交代であそぶ」を選び、難易度を選びます。「だんだん難しく」では、かんたん、ふつう、むずかしいの順で遊びます。設定で全難易度の制限時間を調整できます。</string>
     <string name="help_draw_title">さあ、描こう</string>
     <string name="help_draw">「スタート」でお題と時計が表示されます。文字ではなく絵を描いてね。AIの予想を見ながら描き足そう。「元に戻す」「消す」で修正でき、「スキップ」で0点のまま次へ進めます。</string>
     <string name="help_points_title">時間との勝負</string>
@@ -59,13 +65,13 @@ See LICENSE in the project root for the full license text.
     <string name="total_points">合計得点</string>
     <string name="undo">元に戻す</string>
     <string name="clear">消す</string>
+    <string name="eraser">消しゴム</string>
     <string name="skip">スキップ</string>
     <string name="dialog_leave_kicker">もう Pfiat di？</string>
     <string name="local_winner_cheer">Sauber、%1$s！</string>
     <string name="ready_title">準備はいい？</string>
     <string name="start_hint">準備できたらスタートを押してね。</string>
     <string name="start_round">スタート</string>
-    <string name="prompt_hidden_label">次のお題</string>
     <string name="prompt_hidden">スタートまで秘密</string>
     <string name="press_start_first">スタートを押すとお題が出るよ。</string>
     <string name="demo_no_model">実モデルがないため予想できません。</string>
@@ -105,6 +111,9 @@ See LICENSE in the project root for the full license text.
     <string name="result_caption">ラウンド終了</string>
     <string name="summary_caption">ゲーム終了</string>
     <string name="options">設定</string>
+    <string name="options_sound">音と言語</string>
+    <string name="options_more">その他</string>
+    <string name="about_privacy">このアプリとプライバシー</string>
     <string name="music">音楽</string>
     <string name="game_mode_setting">難易度</string>
     <string name="points_challenge">ポイントチャレンジ</string>
@@ -113,7 +122,7 @@ See LICENSE in the project root for the full license text.
     <string name="streak_leaderboard">All you can draw · %1$s。連続で正解したお題の数を競います。</string>
     <string name="no_scores_yet">まだ記録はありません。</string>
     <string name="streak_help_setup_title">レベルを選ぼう</string>
-    <string name="streak_help_setup">「All you can draw」を選び、「あそぶ」を押してから「かんたん」「ふつう」「むずかしい」のいずれかを選びます。難易度は最後まで同じです。</string>
+    <string name="streak_help_setup">「クイックゲーム」を押して「All you can draw」を選び、「かんたん」「ふつう」「むずかしい」のいずれかを選びます。難易度は最後まで同じです。</string>
     <string name="streak_help_draw">「スタート」でお題と時計が表示されます。文字ではなく絵を描き、AIの予想を見ながら描き足そう。設定で全難易度の制限時間を調整できます。</string>
     <string name="streak_help_streak_title">連続正解を目指そう</string>
     <string name="streak_help_streak">絵が当たるたびに1点。すぐに次のお題が出ます。ラウンド数の制限はないので、描けるだけ描こう。</string>
@@ -129,9 +138,6 @@ See LICENSE in the project root for the full license text.
     <string name="mode_difficult_description">全500種類・%1$s</string>
     <string name="mode_increasing_description">お題150→300→500種類・%1$s</string>
     <string name="mode_random_description">毎ゲーム、3つの難易度をランダムな順番でプレイ・%1$s</string>
-    <string name="first_guess_countdown">最初の予想まで%1$.1f秒</string>
-    <string name="next_guess_countdown">次の予想まで%1$.1f秒</string>
-    <string name="waiting_new_ink">次の線を待っているよ</string>
     <string name="round_duration_setting">描ける時間：%1$d%%</string>
     <string name="auto_advance_setting">正解したあとの動作</string>
     <string name="off">オフ</string>

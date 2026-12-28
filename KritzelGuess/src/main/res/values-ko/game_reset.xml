@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="game_reset">게임 초기화</string>
+    <string name="game_reset_title">게임 전체를 초기화할까요?</string>
+    <string name="game_reset_deleted">여행, 그림, 모자의 배지, 점수, 이름, 설정이 모두 지워져요.</string>
+    <string name="game_reset_after">그다음 게임이 처음 켰을 때처럼 시작되고 이름을 물어봐요. 되돌릴 수 없어요.</string>
+    <string name="game_reset_confirm">모두 지우기</string>
+</resources>

@@ -6,6 +6,7 @@
 package de.koehlerspeyer.games.kritzelguess.ui.campaign
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.CompositionLocalProvider
@@ -43,7 +44,6 @@ import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.data.DoodleNames
 import de.koehlerspeyer.games.kritzelguess.drawing.Stroke
 import de.koehlerspeyer.games.kritzelguess.drawing.StrokePoint
-import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignPreview
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignProgress
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignRoute
 import de.koehlerspeyer.games.kritzelguess.game.campaign.PlacedDrawing
@@ -65,29 +65,24 @@ class CampaignSceneTest {
     private val names = DoodleNames(context)
     private val places = CampaignRoute.farm.places
     private var progress by mutableStateOf(CampaignProgress())
-    private var preview by mutableStateOf<CampaignPreview?>(null)
     private var direction by mutableStateOf(LayoutDirection.Ltr)
     private val opened = mutableListOf<String>()
 
     @Test
-    fun openStagesShowTheirButtons() {
+    fun everyPlaceIsAButton() {
         showScene(isInteractive = true)
-        listOf(0, 1, 3, 6, 9).forEach { drawn ->
+        listOf(0, 1, places.size).forEach { drawn ->
             compose.runOnIdle { progress = progress(drawn) }
-            val visible = if (drawn == places.size) places.size else (drawn / STAGE + 1) * STAGE
             places.forEachIndexed { index, place ->
-                val button = compose.onNodeWithTag("journey_place_${place.id}")
-                if (index < visible) {
-                    button
+                val button =
+                    compose
+                        .onNodeWithTag("journey_place_${place.id}")
                         .assertContentDescriptionEquals(description(place.promptId, isDrawn = index < drawn))
                         .assertWidthIsAtLeast(48.dp)
                         .assertHeightIsAtLeast(48.dp)
-                    val semantics = button.fetchSemanticsNode().config
-                    assertEquals(Role.Button, semantics[SemanticsProperties.Role])
-                    assertEquals(index.toFloat(), semantics[SemanticsProperties.TraversalIndex])
-                } else {
-                    button.assertDoesNotExist()
-                }
+                val semantics = button.fetchSemanticsNode().config
+                assertEquals(Role.Button, semantics[SemanticsProperties.Role])
+                assertEquals(index.toFloat(), semantics[SemanticsProperties.TraversalIndex])
             }
         }
     }
@@ -95,10 +90,9 @@ class CampaignSceneTest {
     @Test
     fun wholeRoomOpensItsPlace() {
         showScene(isInteractive = true)
-        compose.runOnIdle { progress = progress(STAGE) }
-        val visible = places.take(2 * STAGE)
-        visible.forEach { compose.onNodeWithTag("journey_place_${it.id}").performClick() }
-        compose.runOnIdle { assertEquals(visible.map { it.id }, opened) }
+        compose.runOnIdle { progress = progress(drawn = 3) }
+        places.forEach { compose.onNodeWithTag("journey_place_${it.id}").performClick() }
+        compose.runOnIdle { assertEquals(places.map { it.id }, opened) }
     }
 
     @Test
@@ -127,10 +121,7 @@ class CampaignSceneTest {
         // The shapes of the gaps are read in the background. Both pictures need them from the start.
         runBlocking { places.forEach { loadPromptOutline(context.assets, it.promptId) } }
         showScene(isInteractive = false)
-        compose.runOnIdle {
-            progress = progress(STAGE)
-            preview = CampaignPreview(places[STAGE], drawing(places[STAGE].promptId))
-        }
+        compose.runOnIdle { progress = progress(drawn = 4) }
         val pictures =
             LayoutDirection.entries.map { next ->
                 compose.runOnIdle { direction = next }
@@ -144,14 +135,18 @@ class CampaignSceneTest {
     @Test
     fun sceneWithoutActionsIsAPicture() {
         showScene(isInteractive = false)
-        val empty = context.getString(R.string.campaign_scene_farm_empty)
+        val empty = context.getString(R.string.campaign_scene_empty, context.getString(R.string.campaign_stop_farm))
         compose.onNodeWithTag(SCENE).assertContentDescriptionEquals(empty)
         compose.onAllNodes(hasClickAction()).assertCountEquals(0)
 
-        // A drawing that is only shown for approval is part of the picture, too.
-        compose.runOnIdle { preview = CampaignPreview(places.first(), drawing(places.first().promptId)) }
-        val withRabbit = context.getString(R.string.campaign_scene_farm_drawn, names.displayName("rabbit"))
-        compose.onNode(hasContentDescription(withRabbit)).assertExists()
+        compose.runOnIdle { progress = progress(drawn = 1) }
+        val withPumpkin =
+            context.getString(
+                R.string.campaign_scene_drawn,
+                context.getString(R.string.campaign_stop_farm),
+                names.displayName("pumpkin"),
+            )
+        compose.onNode(hasContentDescription(withPumpkin)).assertExists()
         compose.onAllNodesWithTag("journey_place_${places.first().id}").assertCountEquals(0)
         val role = compose.onNodeWithTag(SCENE).fetchSemanticsNode().config.getOrNull(SemanticsProperties.Role)
         assertEquals(Role.Image, role)
@@ -168,14 +163,14 @@ class CampaignSceneTest {
     @Test
     fun everyStopHasATopicPicture() {
         assertEquals(CampaignRoute.stops.map { it.id }.toSet(), TopicPictures.keys)
-        // All pictures, stamps and shapes must also draw in a space without any room.
+        // All pictures, pins and shapes must also draw in a space without any room.
         compose.setContent {
             KritzelGuessTheme {
                 Box {
                     CampaignRoute.stops.forEach { stop ->
                         listOf(0.dp, 48.dp).forEach { size ->
                             StopPicture(stop.id, Modifier.size(size))
-                            (0..STAGE).forEach { CampaignStamp(stop.id, details = it, modifier = Modifier.size(size)) }
+                            StopPin(stop, CampaignProgress(), size)
                             PromptShape("chicken_coop", Modifier.size(size))
                         }
                         CampaignSceneView(CampaignPicture(stop, CampaignProgress()), Modifier.size(0.dp))
@@ -209,11 +204,15 @@ class CampaignSceneTest {
                                 CampaignPicture(
                                     stop = CampaignRoute.farm,
                                     progress = progress,
-                                    preview = preview,
                                     highlightedPlaceId = places.first().id,
                                 ),
                             modifier = Modifier.requiredSize(size).testTag(SCENE),
-                            onPlace = if (isInteractive) { id -> opened += id } else null,
+                            play =
+                                if (isInteractive) {
+                                    ScenePlay(robotWords = "", insets = WindowInsets(), onPlace = { opened += it })
+                                } else {
+                                    null
+                                },
                         )
                     }
                 }
@@ -242,7 +241,6 @@ class CampaignSceneTest {
 
     private companion object {
         const val SCENE = "scene"
-        const val STAGE = 3
         val PHONE = DpSize(width = 360.dp, height = 480.dp)
     }
 }

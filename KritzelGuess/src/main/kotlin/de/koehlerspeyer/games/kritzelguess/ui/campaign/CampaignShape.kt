@@ -65,14 +65,13 @@ internal fun DrawScope.drawGap(outline: PromptOutline, room: Rect, unit: Float, 
     val dashes = PathEffect.dashPathEffect(floatArrayOf(DASH * unit, DASH_SPACE * unit)).takeUnless { isHighlighted }
     val color = if (isHighlighted) Geranienrot else Holzbraun
     val shape = outline.fit(room.deflate(line / 2))
-    drawPath(shape.area, if (isHighlighted) HighlightFill else Butter)
+    if (isHighlighted) GLOW.forEach { drawPath(shape, Glow, style = roundPen(it * unit)) }
+    drawPath(shape, if (isHighlighted) HighlightFill else Butter)
     drawPath(
-        path = shape.edge,
+        path = shape,
         color = color,
         style = Stroke(width = line, cap = StrokeCap.Round, join = StrokeJoin.Round, pathEffect = dashes),
     )
-    // A hatch is too small for dashes or a thick edge.
-    shape.openings.forEach { drawPath(it, color, style = Stroke(GAP_LINE * unit)) }
 }
 
 private fun Bitmap.trace(promptId: String): PromptOutline? {
@@ -83,15 +82,18 @@ private fun Bitmap.trace(promptId: String): PromptOutline? {
     }
 }
 
-// An outline takes 2 to 3 KB. This keeps the nine shapes of a scene and the prompts around it.
+// This keeps the shapes of a scene and the choices at its places.
 private val outlines = LruCache<String, PromptOutline>(32)
 
+// Three wide strokes on top of each other fade out to the edge.
+private val Glow = Color(0x66FFF8CD)
 private val HighlightFill = Color(0xFFFFEFA8)
 private const val CHANNEL_MASK = 0xFF
 private const val INK_THRESHOLD = 128
 
 // In units of the scene, where a small phone shows one unit as one dp.
 private const val GAP_LINE = 1.6f
-private const val HIGHLIGHT_LINE = 4.5f
+private const val HIGHLIGHT_LINE = 3.2f
+private val GLOW = listOf(26f, 19f, 12f)
 private const val DASH = 6f
 private const val DASH_SPACE = 5f

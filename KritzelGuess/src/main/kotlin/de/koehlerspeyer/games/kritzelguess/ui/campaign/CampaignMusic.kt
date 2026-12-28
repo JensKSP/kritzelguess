@@ -8,32 +8,63 @@ package de.koehlerspeyer.games.kritzelguess.ui.campaign
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignRoute
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignScreen
-import de.koehlerspeyer.games.kritzelguess.ui.LocalJourneyLoop
+import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignUiState
+import de.koehlerspeyer.games.kritzelguess.ui.LocalJourneySounds
 
-/** Each stop's own loop. A stop needs one as soon as it can be played. */
-internal val StopMusic = mapOf(CampaignRoute.farm.id to R.raw.journey_farm)
+/** Each stop's own loop. */
+internal val StopMusic =
+    mapOf(
+        "farm" to R.raw.journey_farm,
+        "village" to R.raw.journey_village,
+        "clothes" to R.raw.journey_clothes,
+        "forest" to R.raw.journey_forest,
+        "lake" to R.raw.journey_lake,
+        "castle" to R.raw.journey_castle,
+    )
 
-/** Plays a stop's music in its picture and on the paper for it. The map and the passport keep the menu's music. */
+/**
+ * Plays a stop's music in its picture and on the paper for it. The map keeps the menu's music. A success plays its own
+ * sound once, also when Android recreates the screen meanwhile.
+ */
 @Composable
-internal fun JourneyMusicEffect(screen: CampaignScreen) {
-    val play = LocalJourneyLoop.current
-    val loop = screen.musicStopId?.let(StopMusic::get)
-    LaunchedEffect(play, loop) { play(loop) }
-    DisposableEffect(play) { onDispose { play(null) } }
+internal fun JourneyMusicEffect(state: CampaignUiState) {
+    val sounds = LocalJourneySounds.current
+    val loop = state.screen.musicStopId?.let(StopMusic::get)
+    LaunchedEffect(sounds.setLoop, loop) { sounds.setLoop(loop) }
+    val success = state.success
+    var cheered by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(sounds.cheer, success) {
+        if (success != cheered) sounds.cheer(success != null)
+        cheered = success
+    }
+    DisposableEffect(sounds) {
+        onDispose {
+            sounds.cheer(false)
+            sounds.setLoop(null)
+        }
+    }
 }
+
+/** Tells one success from the next, or null while there is nothing to celebrate. */
+internal val CampaignUiState.success: String?
+    get() =
+        celebration?.let { "stop:${it.stop.id}" }
+            ?: attempt?.takeIf { it.isSuccessShown }?.let { "round:${it.round.roundId}" }
 
 /** The stop that a screen belongs to, if it belongs to one. */
 internal val CampaignScreen.musicStopId: String?
     get() =
         when (this) {
-            CampaignScreen.Map,
-            CampaignScreen.Passport -> null
+            CampaignScreen.Map -> null
             is CampaignScreen.Scene -> stopId
             is CampaignScreen.Drawing -> stopOf(placeId)
-            is CampaignScreen.Preview -> stopOf(placeId)
         }
 
 private fun stopOf(placeId: String) = CampaignRoute.place(placeId)?.let { CampaignRoute.stopOf(it).id }

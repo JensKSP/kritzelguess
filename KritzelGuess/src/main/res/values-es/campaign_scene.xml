@@ -3,7 +3,10 @@
 SPDX-License-Identifier: MIT -->
 <resources>
     <string name="campaign_scene_place_missing">%1$s, falta por dibujar</string>
+    <string name="campaign_scene_clue">Aquí hay algo distinto</string>
+    <string name="campaign_robot_hello">Saludar</string>
+    <string name="campaign_robot_answer">El robot te devuelve el saludo</string>
     <string name="campaign_scene_place_drawn">%1$s, tu dibujo</string>
-    <string name="campaign_scene_farm_empty">La granja sin dibujos</string>
-    <string name="campaign_scene_farm_drawn">La granja con tus dibujos: %1$s</string>
+    <string name="campaign_scene_empty">%1$s, todavía sin dibujos</string>
+    <string name="campaign_scene_drawn">%1$s con tus dibujos: %2$s</string>
 </resources>

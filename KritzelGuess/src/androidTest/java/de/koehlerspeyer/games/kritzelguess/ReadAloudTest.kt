@@ -9,7 +9,6 @@ import android.content.Context
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -80,10 +79,10 @@ class ReadAloudTest {
     fun turnedOffStaysSilent() {
         compose.waitUntil(UI_TIMEOUT_MS) { !vm.state.value.isLoading }
         val speaker = FakePromptSpeaker.latest
-        compose.onNodeWithTag("options_button").performClick()
+        compose.openOptions()
         compose.onNodeWithTag("read_aloud_toggle").performScrollTo().assertIsOn().performClick()
         compose.onNodeWithTag("read_aloud_toggle").assertIsOff()
-        closeOptions()
+        compose.tapPageBack()
         compose.waitForIdle()
         assertTrue(speaker.isClosed)
         val speakers = FakePromptSpeaker.created.size
@@ -115,9 +114,7 @@ class ReadAloudTest {
 
     private fun openRound() {
         compose.waitUntil(UI_TIMEOUT_MS) { !vm.state.value.isLoading }
-        compose.onNodeWithText(compose.activity.getString(R.string.play)).performScrollTo().performClick()
-        compose.onNodeWithTag("player_count_1").performClick()
-        compose.onNodeWithTag("confirm_players").performClick()
+        compose.playAlone()
         compose.waitUntil(UI_TIMEOUT_MS) { vm.state.value.isRoundStartEnabled }
         // Before Start the word is hidden, and so is its speaker.
         compose.onNodeWithTag("speak_prompt").assertDoesNotExist()
@@ -126,12 +123,6 @@ class ReadAloudTest {
     private fun pressStart() {
         compose.onNodeWithTag("start_round").performClick()
         compose.waitUntil(UI_TIMEOUT_MS) { vm.state.value.isDrawingEnabled }
-    }
-
-    private fun closeOptions() {
-        // Phones show the options as a dialog, wide screens as a panel that the same button closes.
-        val isDialog = compose.onAllNodesWithTag("close_options").fetchSemanticsNodes().isNotEmpty()
-        compose.onNodeWithTag(if (isDialog) "close_options" else "options_button").performClick()
     }
 
     private fun word(): String = DoodleNames(compose.activity).displayName(vm.state.value.target)

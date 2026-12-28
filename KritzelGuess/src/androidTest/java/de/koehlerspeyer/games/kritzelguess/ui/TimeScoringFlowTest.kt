@@ -34,6 +34,7 @@ import de.koehlerspeyer.games.kritzelguess.ml.ClassifierInfo
 import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
 import de.koehlerspeyer.games.kritzelguess.ml.Prediction
 import de.koehlerspeyer.games.kritzelguess.ml.WritingDetection
+import de.koehlerspeyer.games.kritzelguess.openQuickGame
 import de.koehlerspeyer.games.kritzelguess.ui.theme.KritzelGuessTheme
 import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.AtomicReference
@@ -121,10 +122,7 @@ class TimeScoringFlowTest {
         val pointsScores = HighScoreRepository(compose.activity).load()
         val streakScores = HighScoreRepository(compose.activity, medium)
         val before = streakScores.load()
-        compose.onNodeWithText("All you can draw").performScrollTo().performClick()
-        compose.onNodeWithTag("mode_medium").assertDoesNotExist()
-        compose.waitUntil(10_000) { !vm.state.value.isLoading }
-        compose.onNodeWithTag("play").performScrollTo().performClick()
+        compose.openQuickGame(QuickGame.STREAK)
         compose.onNodeWithTag("mode_increasing").assertDoesNotExist()
         compose.onNodeWithTag("mode_medium").performScrollTo().performClick()
         compose.onNodeWithTag("player_count_1").assertDoesNotExist()

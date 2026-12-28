@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="game_reset">重置游戏</string>
+    <string name="game_reset_title">要重置整个游戏吗？</string>
+    <string name="game_reset_deleted">所有内容都会被删除：你的旅程、图画、帽子上的徽章、分数、名字和设置。</string>
+    <string name="game_reset_after">之后游戏会像第一次打开时一样重新开始，并询问你的名字。此操作无法撤销。</string>
+    <string name="game_reset_confirm">全部删除</string>
+</resources>

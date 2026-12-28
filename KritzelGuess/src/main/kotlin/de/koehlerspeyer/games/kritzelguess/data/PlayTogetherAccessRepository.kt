@@ -36,5 +36,10 @@ internal class PlayTogetherAccessRepository(context: Context) {
 
         // Existing acceptance stays valid across wording updates; never ask again for a new round or app launch.
         private const val RULES_VERSION = 1
+
+        /** For a new start of the game. Google's restriction stays, so a reset is no way around it. */
+        fun forgetRules(context: Context) {
+            context.getSharedPreferences(PREFERENCES, 0).edit(commit = true) { remove(KEY_RULES) }
+        }
     }
 }

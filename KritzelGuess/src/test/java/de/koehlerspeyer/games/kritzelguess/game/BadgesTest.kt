@@ -15,11 +15,27 @@ import org.junit.Test
 class BadgesTest {
     @Test
     fun matchesAgreedBadgeList() {
-        assertEquals(24, Badge.entries.size)
+        assertEquals(33, Badge.entries.size)
         assertEquals(11, Badge.entries.count { it.isLevelled })
-        assertEquals(46, Badge.entries.sumOf { it.goals.size })
+        assertEquals(61, Badge.entries.sumOf { it.goals.size })
         assertEquals(setOf(Badge.COMEBACK, Badge.NEMESIS_DEFEATED), Badge.entries.filter { it.isSecret }.toSet())
         assertTrue(Badge.entries.all { it.goals == it.goals.sorted() && it.goals.distinct() == it.goals })
+    }
+
+    @Test
+    fun journeyEarnsStarsAndStops() {
+        val two = PlayerStats().record(JourneyTally(mostStars = 2))
+        assertEquals(mapOf(Badge.JOURNEY_ONE_STAR to 1, Badge.JOURNEY_TWO_STARS to 1), two.badges)
+        assertEquals(listOf(Badge.JOURNEY_ONE_STAR, Badge.JOURNEY_TWO_STARS), two.unseen.map { it.badge })
+        val farm = two.record(JourneyTally(mostStars = 1, finishedStops = setOf("farm")))
+        assertEquals(1, farm.badges[Badge.JOURNEY_FARM])
+        val golden = JourneyTally(mostStars = 3, finishedStops = setOf("farm"), goldenStops = setOf("farm"))
+        val shown = farm.seen(farm.unseen).record(golden)
+        val expected = listOf(BadgeLevel(Badge.JOURNEY_THREE_STARS, 1), BadgeLevel(Badge.JOURNEY_FARM, 2))
+        assertEquals(expected, shown.unseen)
+        assertFalse(Badge.JOURNEY_FARM.isLevelled)
+        // A journey that starts over takes nothing away.
+        assertEquals(shown, shown.record(JourneyTally()))
     }
 
     @Test

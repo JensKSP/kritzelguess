@@ -110,6 +110,21 @@ internal class DrawingReplayRecorder(
         )
     }
 
+    /**
+     * The eraser has turned the [old] strokes into the [new] ones, or undo the other way round. The replay takes back
+     * and redraws them in one moment with the events it always had, so devices with an older version can show it.
+     */
+    fun replace(old: List<Stroke>, new: List<Stroke>) {
+        val kept = old.zip(new).takeWhile { (before, after) -> before === after }.size
+        repeat(old.size - kept) { undo() }
+        new.drop(kept).forEach { stroke ->
+            stroke.points.forEachIndexed { index, point ->
+                if (index == 0) begin(x = point.x, y = point.y) else point(x = point.x, y = point.y)
+            }
+            end()
+        }
+    }
+
     fun clear() {
         if (isIncomplete || isLocked) return
         append(event = DrawingReplayEvent(type = DrawingReplayEventType.CLEAR, timeMs = relative(clock())))

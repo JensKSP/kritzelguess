@@ -225,7 +225,7 @@ internal val BadgeStanding.levelLabel: Int
     get() =
         when {
             !isEarned -> R.string.badge_not_earned
-            !badge.isLevelled -> R.string.badge_earned
+            !badge.isLevelled -> if (level > 1) R.string.badge_gold else R.string.badge_earned
             level == 1 -> R.string.badge_bronze
             level == 2 -> R.string.badge_silver
             else -> R.string.badge_gold

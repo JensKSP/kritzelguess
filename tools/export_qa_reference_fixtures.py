@@ -26,6 +26,7 @@ EDITABLE = "datasets/reference-artwork/editable-sources.zip"
 REVISIONS = ("datasets/catalog-950/neue-referenzen.zip", "datasets/catalog-950/top5/zeichnungen.zip")
 CORAL = "datasets/expansion-pilot/catalog-screen/korallenriff.svg"
 FAMILY = "datasets/family-catalog/artwork.zip"
+CORRECTIONS = "datasets/reference-artwork/corrections.zip"
 OUTPUT = ROOT / "KritzelGuess/src/androidTest/assets/reference-fixtures.json.gz"
 
 
@@ -37,7 +38,7 @@ def build():
     ids = (ROOT / "KritzelGuess/src/main/assets/ml/ids.txt").read_text().splitlines()
     base = {r["candidate_id"]: r for r in json.loads(gzip.decompress((ROOT / BASE).read_bytes()))["items"]}
     revisions = {}
-    for path in (*REVISIONS, FAMILY):
+    for path in (*REVISIONS, FAMILY, CORRECTIONS):  # The newest drawing of an ID counts.
         with zipfile.ZipFile(ROOT / path) as archive:
             for row in json.loads(archive.read("index.json")):
                 if path == FAMILY:
@@ -81,8 +82,8 @@ def build():
             entries[key] = item
     counts = {kind: sum(item["kind"] == kind for item in entries.values()) for kind in ("original_vectors", "source_raster")}
     assert len(entries) == 950 and set(entries) == set(ids)
-    assert counts == {"original_vectors": 763, "source_raster": 187}, counts
-    sources = {path: digest((ROOT / path).read_bytes()) for path in (BASE, EDITABLE, *REVISIONS, CORAL, FAMILY)}
+    assert counts == {"original_vectors": 717, "source_raster": 233}, counts
+    sources = {path: digest((ROOT / path).read_bytes()) for path in (BASE, EDITABLE, *REVISIONS, CORAL, FAMILY, CORRECTIONS)}
     result = dict(schema=1, counts=counts, sourceArchives=sources, entries=entries,
                   rasterReconstruction="Zhang-Suen thinning, nonredundant pixel graph and subpixel source-intensity ridges")
     payload = json.dumps(result, ensure_ascii=False, separators=(",", ":")).encode()

@@ -30,7 +30,8 @@ import de.koehlerspeyer.games.kritzelguess.ui.theme.Ink
 import de.koehlerspeyer.games.kritzelguess.ui.theme.LocalDoodlePalette
 import de.koehlerspeyer.games.kritzelguess.ui.theme.Paper
 
-// The finish of a hat pin: bronze, silver and gold for levelled badges, blue-and-white enamel for one-time badges.
+// The finish of a hat pin: bronze, silver and gold for levelled badges, blue-and-white enamel for one-time badges and
+// gold again for one that turns gold.
 private enum class PinFinish(val rim: Color, val face: Color) {
     BRONZE(rim = BronzeRim, face = BronzeFace),
     SILVER(rim = SilverRim, face = SilverFace),
@@ -50,7 +51,7 @@ private val BadgeStanding.finish: PinFinish?
     get() =
         when {
             !isEarned -> null
-            !badge.isLevelled -> PinFinish.ENAMEL
+            !badge.isLevelled -> if (level > 1) PinFinish.GOLD else PinFinish.ENAMEL
             else -> LEVEL_FINISHES[(level - 1).coerceIn(minimumValue = 0, maximumValue = LEVEL_FINISHES.lastIndex)]
         }
 

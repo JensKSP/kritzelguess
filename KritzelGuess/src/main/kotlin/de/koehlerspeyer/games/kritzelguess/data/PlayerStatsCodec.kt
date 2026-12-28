@@ -12,6 +12,7 @@ import de.koehlerspeyer.games.kritzelguess.game.GameFormat
 import de.koehlerspeyer.games.kritzelguess.game.GameKey
 import de.koehlerspeyer.games.kritzelguess.game.GameMode
 import de.koehlerspeyer.games.kritzelguess.game.GameTally
+import de.koehlerspeyer.games.kritzelguess.game.JourneyTally
 import de.koehlerspeyer.games.kritzelguess.game.PlayMode
 import de.koehlerspeyer.games.kritzelguess.game.PlayerStats
 import de.koehlerspeyer.games.kritzelguess.game.RoundKey
@@ -20,9 +21,9 @@ import de.koehlerspeyer.games.kritzelguess.game.StatsEvent
 import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
 
 /**
- * Plain-text form of [PlayerStats]: a version header, then one space-separated line per tally, event, badge, unseen
- * badge level and recorded game key. Free text (drawing IDs, keys) ends its line. Unknown or damaged lines are skipped,
- * so a future field never erases the rest.
+ * Plain-text form of [PlayerStats]: a version header, then one space-separated line per tally, event, journey result,
+ * badge, unseen badge level and recorded game key. Free text (drawing IDs, keys) ends its line. Unknown or damaged
+ * lines are skipped, so a future field never erases the rest.
  */
 internal object PlayerStatsCodec {
     private const val HEADER = "kritzelguess-player-stats 1"
@@ -30,6 +31,9 @@ internal object PlayerStatsCodec {
     private const val GAME = "g"
     private const val DRAWING = "d"
     private const val EVENT = "e"
+    private const val STARS = "s"
+    private const val FINISHED_STOP = "f"
+    private const val GOLDEN_STOP = "a"
     private const val BADGE = "b"
     private const val UNSEEN = "u"
     private const val KEY = "k"
@@ -44,6 +48,9 @@ internal object PlayerStatsCodec {
                 add(line(DRAWING, tally.difficulty, tally.drawn, tally.recognized, tally.fastestMs, id))
             }
         stats.events.forEach { (event, count) -> add(line(EVENT, event, count)) }
+        stats.journey.mostStars.takeIf { it > 0 }?.let { add(line(STARS, it)) }
+        stats.journey.finishedStops.forEach { add(line(FINISHED_STOP, it)) }
+        stats.journey.goldenStops.forEach { add(line(GOLDEN_STOP, it)) }
         stats.badges.forEach { (badge, level) -> add(line(BADGE, badge, level)) }
         stats.unseen.forEach { add(line(UNSEEN, it.badge, it.level, it.previous)) }
         stats.recordedKeys.filter { it.isSingleLine }.forEach { add(line(KEY, it)) }
@@ -65,6 +72,9 @@ internal object PlayerStatsCodec {
             GAME -> reader.keep(games, reader.gameKey(), reader.gameTally())
             DRAWING -> reader.keepDrawing(drawings)
             EVENT -> reader.keep(events, reader.enum(StatsEvent.entries), reader.int())
+            STARS -> reader.keep(mostStars, reader.int())
+            FINISHED_STOP -> reader.keep(finishedStops, reader.rest())
+            GOLDEN_STOP -> reader.keep(goldenStops, reader.rest())
             BADGE -> reader.keep(badges, reader.enum(Badge.entries), reader.int())
             UNSEEN -> reader.keepUnseen(unseen)
             KEY -> reader.keep(recordedKeys, reader.rest())
@@ -120,7 +130,7 @@ internal const val NONE = "-"
 internal val String.isSingleLine: Boolean
     get() = isNotEmpty() && none { it == '\n' || it == '\r' }
 
-private fun FieldReader.roundKey() = RoundKey(enum(PlayMode.entries), enum(GameFormat.entries), difficulty())
+private fun FieldReader.roundKey() = RoundKey(enum(PlayMode.entries), optionalEnum(GameFormat.entries), difficulty())
 
 private fun FieldReader.roundTally() =
     RoundTally(
@@ -184,6 +194,9 @@ private class DecodedStats {
     val games = mutableMapOf<GameKey, GameTally>()
     val drawings = mutableMapOf<String, DrawingTally>()
     val events = mutableMapOf<StatsEvent, Int>()
+    val mostStars = mutableListOf<Int>()
+    val finishedStops = mutableListOf<String>()
+    val goldenStops = mutableListOf<String>()
     val badges = mutableMapOf<Badge, Int>()
     val unseen = mutableListOf<BadgeLevel>()
     val recordedKeys = mutableListOf<String>()
@@ -194,6 +207,12 @@ private class DecodedStats {
             games = games.toMap(),
             drawings = drawings.toMap(),
             events = events.toMap(),
+            journey =
+                JourneyTally(
+                    mostStars = mostStars.maxOrNull() ?: 0,
+                    finishedStops = finishedStops.toSet(),
+                    goldenStops = goldenStops.toSet(),
+                ),
             badges = badges.toMap(),
             unseen = unseen.toList(),
             recordedKeys = recordedKeys.toList(),
@@ -219,6 +238,9 @@ internal class FieldReader(line: String) {
 
     fun <T : Enum<T>> enum(entries: List<T>): T =
         take()?.let { name -> entries.firstOrNull { it.name == name } } ?: invalid(entries.first())
+
+    fun <T : Enum<T>> optionalEnum(entries: List<T>): T? =
+        take().let { name -> if (name == NONE) null else entries.firstOrNull { it.name == name } ?: invalid(null) }
 
     /** The remaining text, which may contain spaces. */
     fun rest(): String = fields.drop(next).joinToString(separator = " ").also { if (it.isEmpty()) isValid = false }

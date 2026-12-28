@@ -8,6 +8,12 @@ See LICENSE in the project root for the full license text.
     <string name="canvas_description">Rityta. Rita motivet med fingret.</string>
     <string name="home_greeting">Hej!</string>
     <string name="play">Spela</string>
+    <string name="quick_game">Snabbspel</string>
+    <string name="quick_points_hint">Tre teckningar. Ju snabbare roboten gissar rätt, desto fler poäng.</string>
+    <string name="quick_turns">Turas om</string>
+    <string name="quick_turns_hint">Poängutmaning för 2 till 4 spelare på den här enheten.</string>
+    <string name="quick_streak_hint">Fortsätt rita tills roboten missar en teckning.</string>
+    <string name="together_hint">Alla ritar på sin egen enhet.</string>
     <string name="player_setup_hint">Använd bara smeknamn. De sparas på den här enheten.</string>
     <string name="player_count">Antal spelare</string>
     <string name="player_number">Spelare %1$d</string>
@@ -39,7 +45,7 @@ See LICENSE in the project root for the full license text.
     <string name="model_loading">Laddar…</string>
     <string name="help_intro">I Poängutmaning spelar du ensam eller turas om med upp till fyra spelare på en enhet. Ju snabbare din teckning känns igen, desto fler poäng får du.</string>
     <string name="help_setup_title">Välj spelare</string>
-    <string name="help_setup">Välj Poängutmaning och tryck på Spela. Välj svårighetsgrad och 1–4 spelare. Med Stigande spelar du först på Lätt, sedan Medel och till sist Svår. Under Alternativ kan du ändra tiden för alla nivåer.</string>
+    <string name="help_setup">Tryck på Snabbspel. Välj Poängutmaning om du spelar ensam eller Turas om för 2–4 spelare. Välj sedan svårighetsgrad. Med Stigande spelar du först på Lätt, sedan Medel och till sist Svår. Under Alternativ kan du ändra tiden för alla nivåer.</string>
     <string name="help_draw_title">Fram med pennan</string>
     <string name="help_draw">Tryck på Starta för att visa motivet och starta klockan. Rita en bild – inga ord eller bokstäver. Lägg till detaljer medan AI:n gissar. Med Ångra eller Rensa ändrar du skissen. Hoppa över ger noll poäng och går vidare.</string>
     <string name="help_points_title">Slå klockan</string>
@@ -59,13 +65,13 @@ See LICENSE in the project root for the full license text.
     <string name="total_points">TOTALPOÄNG</string>
     <string name="undo">Ångra</string>
     <string name="clear">Rensa</string>
+    <string name="eraser">Suddgummi</string>
     <string name="skip">Hoppa över</string>
     <string name="dialog_leave_kicker">Pfiat di redan?</string>
     <string name="local_winner_cheer">Sauber, %1$s!</string>
     <string name="ready_title">Redo?</string>
     <string name="start_hint">Tryck på Starta när du är redo.</string>
     <string name="start_round">Starta</string>
-    <string name="prompt_hidden_label">NÄSTA MOTIV</string>
     <string name="prompt_hidden">Dolt tills du startar</string>
     <string name="press_start_first">Tryck på Starta för att se motivet.</string>
     <string name="demo_no_model">Inga gissningar: riktiga modellfiler är inte installerade.</string>
@@ -105,6 +111,9 @@ See LICENSE in the project root for the full license text.
     <string name="result_caption">RUNDAN KLAR</string>
     <string name="summary_caption">SPELOMGÅNGEN KLAR</string>
     <string name="options">Alternativ</string>
+    <string name="options_sound">Ljud och språk</string>
+    <string name="options_more">Mer</string>
+    <string name="about_privacy">Om appen och integritet</string>
     <string name="music">Musik</string>
     <string name="game_mode_setting">Svårighet</string>
     <string name="points_challenge">Poängutmaning</string>
@@ -113,7 +122,7 @@ See LICENSE in the project root for the full license text.
     <string name="streak_leaderboard">All you can draw · %1$s. Sorteras efter antal teckningar som känts igen i rad.</string>
     <string name="no_scores_yet">Inga resultat än.</string>
     <string name="streak_help_setup_title">Välj din nivå</string>
-    <string name="streak_help_setup">Välj All you can draw, tryck på Spela och välj Lätt, Medel eller Svår. Svårigheten är densamma under hela sviten.</string>
+    <string name="streak_help_setup">Tryck på Snabbspel, välj All you can draw och sedan Lätt, Medel eller Svår. Svårigheten är densamma under hela sviten.</string>
     <string name="streak_help_draw">Tryck på Starta för att visa motivet och starta klockan. Rita en bild – inga ord eller bokstäver – och lägg till detaljer medan AI:n gissar. Under Alternativ kan du ändra tiden för alla nivåer.</string>
     <string name="streak_help_streak_title">Håll sviten vid liv</string>
     <string name="streak_help_streak">Varje igenkänd teckning ger en poäng, och nästa motiv kommer direkt. Det finns ingen rundgräns: rita så många du kan.</string>
@@ -129,9 +138,6 @@ See LICENSE in the project root for the full license text.
     <string name="mode_difficult_description">Alla 500 motiv · %1$s</string>
     <string name="mode_increasing_description">150 → 300 → 500 motiv · %1$s</string>
     <string name="mode_random_description">De tre svårigheterna i slumpad ordning varje spel · %1$s</string>
-    <string name="first_guess_countdown">Första försök om %1$.1f s</string>
-    <string name="next_guess_countdown">Nästa försök om %1$.1f s</string>
-    <string name="waiting_new_ink">Redo för nästa penndrag</string>
     <string name="round_duration_setting">Rittid: %1$d %%</string>
     <string name="auto_advance_setting">Efter en igenkänd teckning</string>
     <string name="off">Av</string>

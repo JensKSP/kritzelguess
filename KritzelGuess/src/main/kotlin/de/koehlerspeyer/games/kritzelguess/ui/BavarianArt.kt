@@ -52,7 +52,8 @@ private const val POLE_WIDTH = 32f
 private const val POLE_HEIGHT = 100f
 
 // Maypole timer: the bar takes the middle of the strip, the fir tree on the end is as wide as the strip is tall.
-private val TimerHeight = 18.dp
+/** The height of the [MaypoleTimer]. */
+internal val TimerHeight = 18.dp
 private const val BAR_TOP = .22f
 private const val BAR_SHARE = .56f
 private const val STRIPE_SLANT = .7f
@@ -198,8 +199,15 @@ private fun dot(x: Float, y: Float, r: Float): String {
 }
 
 private val Robot: List<DoodleLayer> by lazy {
+    listOf(DoodleLayer(dot(x = 24f, y = 24f, r = 22.5f), fill = Senf, pen = DoodlePen(1.6f))) + RobotHead
+}
+
+// The head without the sticker behind it.
+private val RobotHead: List<DoodleLayer> by lazy { RobotFace + RobotHat }
+
+/** The face below the hat. */
+internal val RobotFace: List<DoodleLayer> by lazy {
     listOf(
-        DoodleLayer(dot(x = 24f, y = 24f, r = 22.5f), fill = Senf, pen = DoodlePen(1.6f)),
         DoodleLayer(
             "M13,22 H35 Q37,22 37,24 V35 Q37,38 34,38 H14 Q11,38 11,35 V24 Q11,22 13,22 Z",
             fill = Color.White,
@@ -208,6 +216,12 @@ private val Robot: List<DoodleLayer> by lazy {
         DoodleLayer(dot(x = 19f, y = 29f, r = 2.2f), fill = Ink, pen = null),
         DoodleLayer(dot(x = 29f, y = 29f, r = 2.2f), fill = Ink, pen = null),
         DoodleLayer("M20.5,33.5 Q24,36 27.5,33.5", pen = DoodlePen(1.3f)),
+    )
+}
+
+/** The hat with its tuft. */
+internal val RobotHat: List<DoodleLayer> by lazy {
+    listOf(
         DoodleLayer("M28.6,12.5 Q30,6.5 33.5,3.4", pen = DoodlePen(1.6f, Tuft)),
         DoodleLayer("M29.2,12.6 Q32.5,7.5 37,5.8", pen = DoodlePen(1.6f, Tuft)),
         DoodleLayer("M28.2,12.4 Q28.6,7 31,4", pen = DoodlePen(1.6f, Tuft)),

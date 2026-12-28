@@ -49,7 +49,7 @@ internal class TopicItem(val painting: CampaignPainting, val size: Float, val x:
 /** The topic pictures by the ID of their stop. */
 internal val TopicPictures: Map<String, TopicPicture> by lazy {
     mapOf(
-        "farm" to TopicPicture(listOf(TopicItem(Farmhouse, size = 100f), TopicItem(AppleTree, x = 62f, size = 60f))),
+        "farm" to TopicPicture(listOf(TopicItem(Farmhouse, size = 100f), TopicItem(LeafyTree, x = 62f, size = 60f))),
         "village" to
             TopicPicture(
                 listOf(

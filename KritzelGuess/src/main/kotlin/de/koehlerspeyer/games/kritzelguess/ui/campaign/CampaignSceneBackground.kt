@@ -5,44 +5,48 @@
  */
 package de.koehlerspeyer.games.kritzelguess.ui.campaign
 
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.scale
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.vector.PathParser
 import de.koehlerspeyer.games.kritzelguess.ui.polygon
 import de.koehlerspeyer.games.kritzelguess.ui.theme.RautenWeiss
 
-/**
- * The painted part of a scene. It keeps its own offscreen layer, so it is painted once for each size and then only
- * copied to the screen, however often a drawing or a highlight above it changes. [usedDaylight] is the part of the day
- * that is over.
- */
+/** The painted part of a scene, with a little wind while it is [isLively]. */
 @Composable
-internal fun SceneBackground(layout: SceneLayout, usedDaylight: Float, modifier: Modifier = Modifier) {
-    val light = remember(usedDaylight) { SceneLight(usedDaylight) }
-    Spacer(
-        modifier
-            .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-            .drawBehind {
-                drawLand(layout, light)
-                layout.arrangement.items.forEach { drawItem(it, layout) }
-                with(light) {
-                    drawTint()
-                    if (isNight) drawNightSky(layout.unit)
-                }
-            },
-    )
+internal fun SceneBackground(layout: SceneLayout, isLively: Boolean, modifier: Modifier = Modifier) {
+    val parts = remember(layout) { layout.parts() }
+    LivelyPicture(parts = parts, size = layout.size, isLively = isLively, modifier = modifier)
 }
 
-private fun DrawScope.drawItem(item: SceneItem, layout: SceneLayout) =
+/** The land and everything that stands in it, from the back to the front. */
+internal fun SceneLayout.parts(): List<PicturePart> {
+    val ground =
+        arrangement.land?.let { land ->
+            PicturePart(listOf(Rect(offset = Offset.Zero, size = size))) { drawLand(land, this@parts) }
+        }
+    val items =
+        arrangement.items.flatMap { item ->
+            PlacedPainting(
+                    painting = item.painting,
+                    ground = point(x = item.x, y = item.ground),
+                    size = item.size * unit,
+                    isMirrored = item.isMirrored,
+                )
+                .parts(delay = item.x * WIND_CROSSES)
+        }
+    return listOfNotNull(ground) + items
+}
+
+/** Draws one painting of the scenery. */
+internal fun DrawScope.drawItem(item: SceneItem, layout: SceneLayout) =
     paint(
         painting = item.painting,
         ground = layout.point(x = item.x, y = item.ground),
@@ -50,19 +54,43 @@ private fun DrawScope.drawItem(item: SceneItem, layout: SceneLayout) =
         isMirrored = item.isMirrored,
     )
 
-private fun DrawScope.drawLand(layout: SceneLayout, light: SceneLight) {
-    val land = layout.arrangement.land
-    drawRect(light.sky)
-    if (!light.isNight) drawItem(land.sun.copy(ground = light.sunGround(land.sun.ground)), layout)
-    land.peaks.forEachIndexed { index, peak ->
-        drawPath(slope(peak, layout, MOUNTAIN), if (index % 2 == 0) NearMountain else FarMountain)
+private fun DrawScope.drawLand(land: SceneLand, layout: SceneLayout) {
+    val foot = layout.point(x = 0f, y = MOUNTAIN_FOOT).y
+    drawRect(Brush.verticalGradient(listOf(SkyTop, SkyFoot), startY = 0f, endY = foot))
+    land.peaks.forEach { peak ->
+        drawPath(slope(peak, layout, MOUNTAIN), Mountain)
+        drawPath(slope(peak, layout, SHADE), MountainShade)
+        drawPath(slope(peak, layout, SNOW), RautenWeiss)
     }
-    land.peaks.forEach { drawPath(slope(it, layout, SNOW), RautenWeiss) }
-    scale(scaleX = size.width / LAND_UNITS, scaleY = size.height / LAND_UNITS, pivot = Offset.Zero) {
-        listOf(land.hill to Hill, land.meadow to Meadow, land.path to Trail).forEach { (path, color) ->
-            drawPath(PathParser().parsePathString(path).toPath(), color)
-        }
-    }
+    drawHill(land.hill, layout, FarGrassEdge to FarGrass)
+    drawHill(land.meadow, layout, NearGrassEdge to NearGrass)
+    land.road?.let { drawRoad(it, layout) }
+}
+
+// A hill has a sunny edge.
+private fun DrawScope.drawHill(path: String, layout: SceneLayout, colors: Pair<Color, Color>) {
+    val free = layout.free
+    val hill = PathParser().parsePathString(path).toPath()
+    hill.transform(
+        Matrix().apply {
+            translate(x = free.left, y = free.top)
+            scale(x = free.width / LAND_UNITS, y = free.height / LAND_UNITS)
+        },
+    )
+    drawPath(hill, colors.first)
+    translate(top = HILL_EDGE * layout.unit) { drawPath(hill, colors.second) }
+}
+
+private fun DrawScope.drawRoad(points: String, layout: SceneLayout) {
+    val way =
+        wayPoints(points)
+            .map { point ->
+                val middle = layout.point(x = point.x / LAND_UNITS, y = point.y / LAND_UNITS)
+                WayPoint(x = middle.x, y = middle.y, width = point.width * layout.unit)
+            }
+            .smooth()
+    drawPath(way.ribbon(grow = layout.unit * ROAD_EDGE), RoadEdge)
+    drawPath(way.ribbon(), QuietTrail)
 }
 
 // Follows the mountain's two slopes. The points are shares of its half width and of its height.
@@ -72,20 +100,23 @@ private fun slope(peak: ScenePeak, layout: SceneLayout, points: List<Offset>) =
     )
 
 private val MOUNTAIN = listOf(Offset(x = 0f, y = 0f), Offset(x = 1f, y = 1f), Offset(x = -1f, y = 1f))
+private val SHADE =
+    listOf(
+        Offset(x = 0f, y = 0f),
+        Offset(x = 1f, y = 1f),
+        Offset(x = .1f, y = 1f),
+        Offset(x = .16f, y = .45f),
+        Offset(x = -.02f, y = .27f),
+    )
 private val SNOW =
     listOf(
         Offset(x = 0f, y = 0f),
-        Offset(x = .2f, y = .2f),
-        Offset(x = .06f, y = .16f),
-        Offset(x = -.01f, y = .23f),
-        Offset(x = -.08f, y = .17f),
-        Offset(x = -.22f, y = .22f),
+        Offset(x = .25f, y = .25f),
+        Offset(x = .1f, y = .19f),
+        Offset(x = .01f, y = .28f),
+        Offset(x = -.09f, y = .18f),
+        Offset(x = -.24f, y = .24f),
     )
 
 private const val MOUNTAIN_FOOT = .5f
-
-private val NearMountain = Color(0xFFA9C0D6)
-private val FarMountain = Color(0xFFB4C8DB)
-private val Hill = Color(0xFFB7CF90)
-private val Meadow = Color(0xFFA7C47C)
-private val Trail = Color(0xFFEBD9AE)
+private const val HILL_EDGE = 9f

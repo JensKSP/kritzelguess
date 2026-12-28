@@ -8,14 +8,15 @@ package de.koehlerspeyer.games.kritzelguess
 import android.app.Application
 import android.content.Context
 import android.system.Os
+import de.koehlerspeyer.games.kritzelguess.data.GameReset
 import de.koehlerspeyer.games.kritzelguess.data.MatchRoundsRepository
 import de.koehlerspeyer.games.kritzelguess.data.PlayerStatsRepository
 import de.koehlerspeyer.games.kritzelguess.game.PlayerStatsRecorder
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.recordPendingMatch
 
 /**
- * Disables inference telemetry before providers or Activities can initialize ONNX Runtime, and records a nearby match
- * that a closed app left unrecorded.
+ * Disables inference telemetry before providers or Activities can initialize ONNX Runtime, finishes a requested reset
+ * and records a nearby match that a closed app left unrecorded.
  */
 class KritzelGuessApplication : Application() {
     override fun attachBaseContext(base: Context) {
@@ -25,6 +26,7 @@ class KritzelGuessApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        GameReset.finishRequested(this)
         recordPendingMatch(MatchRoundsRepository(this), PlayerStatsRecorder(PlayerStatsRepository(this)))
     }
 }

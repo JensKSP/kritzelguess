@@ -293,9 +293,16 @@ internal class GameViewModel(
         if (state.value.isDrawingEnabled && document.append(x, y, clock.nowMs())) changed()
     }
 
+    // Less ink is another drawing, as after undo. What the robot thought of the old one no longer counts.
     private fun changed() {
-        mutableState.value = reducer.drawingChanged(state.value, clock.nowMs())
+        val now = clock.nowMs()
+        mutableState.value =
+            if (document.isEraser) reducer.edit(state.value, now) else reducer.drawingChanged(state.value, now)
         syncDocument()
+    }
+
+    fun toggleEraser() {
+        if (state.value.isDrawingEnabled) document.selectEraser(!document.isEraser)
     }
 
     fun finish() {

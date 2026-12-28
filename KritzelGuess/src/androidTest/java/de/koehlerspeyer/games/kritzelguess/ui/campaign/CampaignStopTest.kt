@@ -10,20 +10,19 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasStateDescription
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignEngine
-import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignStage
+import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignRoute
 import de.koehlerspeyer.games.kritzelguess.game.campaign.MAX_STARS
 import de.koehlerspeyer.games.kritzelguess.game.campaign.UnfinishedDrawing
-import de.koehlerspeyer.games.kritzelguess.game.campaign.placesIn
+import de.koehlerspeyer.games.kritzelguess.game.campaign.atLevel
+import de.koehlerspeyer.games.kritzelguess.game.campaign.maxStars
+import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
@@ -42,49 +41,37 @@ class CampaignStopTest {
     }
 
     @Test
-    fun firstStageAsksForThreeThings() {
-        compose.onNodeWithTag("journey_request").assert(hasAnyText(R.string.campaign_farm_discover))
-        val (open, closed) = farm.places.partition { it.stage == CampaignStage.Discover }
-        open.forEach { place ->
-            compose
-                .onNodeWithTag("journey_prompt_${place.id}")
-                .assertIsDisplayed()
-                .assertIsEnabled()
-                .assert(hasStateDescription(text(R.string.campaign_place_missing)))
+    fun farmAsksForEveryPicture() {
+        compose.onNodeWithTag("journey_request").assert(says(R.string.campaign_draw))
+        farm.places.forEach { place ->
+            compose.onNodeWithTag("journey_place_${place.id}").assertIsDisplayed().assertIsEnabled()
         }
-        closed.forEach { compose.onNodeWithTag("journey_prompt_${it.id}").assertDoesNotExist() }
-        compose.onNodeWithTag("journey_prompt_${open[1].id}").performClick()
-        assertEquals(listOf("draw ${open[1].id}"), journey.calls)
+        compose.onNodeWithTag("journey_place_${farm.places[4].id}").performClick()
+        assertEquals(listOf("draw ${farm.places[4].id}"), journey.calls)
     }
 
     @Test
-    fun nextStageComesFirst() {
-        compose.runOnIdle { journey.state = sceneState(farmProgress(finished = 3)) }
-        compose.onNodeWithTag("journey_request").assert(hasAnyText(R.string.campaign_farm_explore))
-        farm.placesIn(CampaignStage.Explore).forEach {
-            compose.onNodeWithTag("journey_prompt_${it.id}").assertIsDisplayed()
-        }
-        farm.placesIn(CampaignStage.Discover).forEach { place ->
+    fun finishedFarmAsksForNothing() {
+        compose.runOnIdle { journey.state = sceneState(farmWithEveryStar()) }
+        compose.onNodeWithTag("journey_request").assert(says(R.string.campaign_finished))
+        farm.places.forEach { place ->
             compose
-                .onNodeWithTag("journey_prompt_${place.id}")
-                .performScrollTo()
+                .onNodeWithTag("journey_place_${place.id}")
                 .assertIsDisplayed()
-                .assert(hasStateDescription(text(R.string.campaign_place_done)))
+                .assert(hasStateDescription(StageLook().text(R.string.campaign_stars, MAX_STARS, MAX_STARS)))
         }
-        compose.runOnIdle { journey.state = sceneState(farmProgress(finished = 9)) }
-        compose.onNodeWithTag("journey_request").assert(hasAnyText(R.string.campaign_farm_finished))
     }
 
     @Test
     fun filledPlaceShowsItsDrawing() {
         val place = farm.places.first()
         compose.runOnIdle { journey.state = sceneState(farmProgress(finished = 1)) }
-        compose.onNodeWithTag("journey_prompt_${place.id}").performClick()
+        compose.onNodeWithTag("journey_place_${place.id}").performClick()
         compose.onNodeWithTag("journey_placed_drawing").assertIsDisplayed()
         compose.onNodeWithTag("journey_close_drawing").performClick()
         compose.onNodeWithTag("journey_placed_drawing").assertDoesNotExist()
         assertEquals(emptyList<String>(), journey.calls)
-        compose.onNodeWithTag("journey_prompt_${place.id}").performClick()
+        compose.onNodeWithTag("journey_place_${place.id}").performClick()
         compose.onNodeWithTag("journey_draw_again").performClick()
         compose.onNodeWithTag("journey_placed_drawing").assertDoesNotExist()
         assertEquals(listOf("draw ${place.id}"), journey.calls)
@@ -94,9 +81,13 @@ class CampaignStopTest {
     fun unfinishedDrawingContinues() {
         val place = farm.places[2]
         val unfinished = mapOf(place.id to UnfinishedDrawing(place.promptId, placedDrawing(place).strokes))
-        compose.runOnIdle { journey.state = sceneState(farmProgress(finished = 1).copy(unfinished = unfinished)) }
+        compose.runOnIdle {
+            journey.state = sceneState(farmProgress(finished = 1).copy(unfinished = unfinished, lastPlaceId = place.id))
+        }
+        // Whoever leaves before the robot has guessed hears that it still waits for more.
+        compose.onNodeWithTag("journey_request").assert(says(R.string.campaign_not_guessed))
         compose
-            .onNodeWithTag("journey_prompt_${place.id}")
+            .onNodeWithTag("journey_place_${place.id}")
             .assert(hasStateDescription(text(R.string.campaign_place_started)))
             .performClick()
         assertEquals(listOf("draw ${place.id}"), journey.calls)
@@ -110,12 +101,9 @@ class CampaignStopTest {
         compose.runOnIdle { journey.state = sceneState(farmProgress(finished = 1), CampaignEngine.Unavailable) }
         compose.onNodeWithTag("journey_engine_retry").assertIsDisplayed().performClick()
         assertEquals(listOf("retryEngine"), journey.calls)
-        listOf("prompt", "place").forEach { part ->
-            compose.onNodeWithTag("journey_${part}_${farm.places[0].id}").assertIsEnabled()
-            compose.onNodeWithTag("journey_${part}_${farm.places[1].id}").assertIsNotEnabled()
-        }
+        compose.onNodeWithTag("journey_place_${farm.places[1].id}").assertIsNotEnabled()
         // A finished drawing can still be looked at, but not drawn again.
-        compose.onNodeWithTag("journey_prompt_${farm.places[0].id}").assertIsEnabled().performClick()
+        compose.onNodeWithTag("journey_place_${farm.places[0].id}").assertIsEnabled().performClick()
         compose.onNodeWithTag("journey_draw_again").assertIsNotEnabled()
         compose.onNodeWithTag("journey_close_drawing").performClick()
         compose.runOnIdle { journey.state = sceneState(farmProgress(finished = 1)) }
@@ -128,41 +116,62 @@ class CampaignStopTest {
         val unfinished = begun.associate { it.id to UnfinishedDrawing(it.promptId, placedDrawing(it).strokes) }
         val progress = farmProgress(finished = 1).copy(unfinished = unfinished)
         compose.runOnIdle { journey.state = sceneState(progress, CampaignEngine.Unavailable) }
-        compose.onNodeWithTag("journey_prompt_${begun[1].id}").assertIsEnabled().performClick()
-        // The better rabbit is only half done. It goes on from the rabbit in the picture.
-        compose.onNodeWithTag("journey_prompt_${begun[0].id}").performClick()
+        compose.onNodeWithTag("journey_place_${begun[1].id}").assertIsEnabled().performClick()
+        // The better pumpkin is only half done. It goes on from the pumpkin in the picture.
+        compose.onNodeWithTag("journey_place_${begun[0].id}").performClick()
         compose.onNodeWithTag("journey_draw_again").assertIsEnabled().performClick()
         assertEquals(listOf("draw ${begun[1].id}", "draw ${begun[0].id}"), journey.calls)
     }
 
     @Test
-    fun cardsShowTheStars() {
+    fun placesShowTheirStars() {
         compose.runOnIdle { journey.state = sceneState(farmProgress(finished = 2)) }
-        val twoOfThree = StageLook().text(R.string.campaign_stars, 2, MAX_STARS)
-        farm.places.take(2).forEach {
-            compose.onNodeWithTag("journey_prompt_${it.id}").assert(hasContentDescription(twoOfThree))
-        }
-        compose.onNodeWithTag("journey_prompt_${farm.places[2].id}").assert(!hasContentDescription(twoOfThree))
-        val needed = StageLook().text(R.string.campaign_stars_needed, 4, 6)
-        compose.onNodeWithTag("journey_star_goal").assertIsDisplayed().assert(hasContentDescription(needed))
-        // Once the way is open, the sign counts all the stars of the farm.
-        compose.runOnIdle { journey.state = sceneState(farmProgress(finished = 3)) }
-        val all = StageLook().text(R.string.campaign_stars, 6, 27)
-        compose.onNodeWithTag("journey_star_goal").assert(hasContentDescription(all))
+        val twoOfThree = hasStateDescription(StageLook().text(R.string.campaign_stars, 2, MAX_STARS))
+        farm.places.take(2).forEach { compose.onNodeWithTag("journey_place_${it.id}").assert(twoOfThree) }
+        compose.onNodeWithTag("journey_place_${farm.places[2].id}").assert(!twoOfThree)
+        val pictures = StageLook().text(R.string.campaign_pictures, 2, farm.places.size)
+        val stars = StageLook().text(R.string.campaign_stars, 4, farm.maxStars)
+        compose.onNodeWithTag("journey_goal").assertIsDisplayed().assert(hasContentDescription("$pictures, $stars"))
     }
 
     @Test
-    fun nightOffersANewDay() {
-        compose.onNodeWithTag("journey_new_day").assertDoesNotExist()
-        compose.runOnIdle { journey.state = nightState() }
-        compose.onNodeWithTag("journey_request").assert(hasAnyText(R.string.campaign_night))
-        // Drawing on at night is allowed as well.
-        compose.onNodeWithTag("journey_prompt_${farm.places[1].id}").assertIsEnabled().performClick()
-        compose.onNodeWithTag("journey_new_day").assertIsDisplayed().performClick()
-        assertEquals(listOf("draw ${farm.places[1].id}", "startNewDay"), journey.calls)
+    fun gapsShowTheProposedLevel() {
+        val pumpkin = farm.places.first()
+        compose.runOnIdle { journey.state = sceneState(farmProgress(listOf(pumpkin.atLevel(DrawingDifficulty.HARD)))) }
+        // The one that is there keeps its name, whichever level comes next.
+        compose.onNodeWithTag("journey_place_${pumpkin.id}").assert(hasContentDescription("Rabbit", substring = true))
+        listOf(DrawingDifficulty.EASY to "Bucket", DrawingDifficulty.HARD to "Goat").forEach { (level, name) ->
+            compose.runOnIdle { journey.state = journey.state.run { copy(progress = progress.copy(level = level)) } }
+            compose
+                .onNodeWithTag("journey_place_${farm.places[1].id}")
+                .assert(hasContentDescription(name, substring = true))
+        }
     }
 
-    private fun hasAnyText(id: Int) = hasAnyDescendant(hasText(text(id)))
+    @Test
+    fun everyStopPlaysLikeTheFarm() {
+        CampaignRoute.stops.drop(1).forEach { stop ->
+            journey.calls.clear()
+            compose.runOnIdle { journey.state = sceneState(progressAt(stop), stop = stop) }
+            compose.onNodeWithTag("journey_request").assert(says(R.string.campaign_draw))
+            stop.places.forEach { place ->
+                compose.onNodeWithTag("journey_place_${place.id}").assertIsDisplayed().assertIsEnabled().performClick()
+            }
+            assertEquals(stop.places.map { "draw ${it.id}" }, journey.calls)
+            val hard = stop.places.map { it.atLevel(DrawingDifficulty.HARD) }
+            compose.runOnIdle { journey.state = sceneState(progressAt(stop, hard), stop = stop) }
+            compose.onNodeWithTag("journey_request").assert(says(R.string.campaign_finished))
+            hard.forEach { place ->
+                val stars = StageLook().text(R.string.campaign_stars, MAX_STARS, MAX_STARS)
+                compose
+                    .onNodeWithTag("journey_place_${place.id}")
+                    .assertIsDisplayed()
+                    .assert(hasStateDescription(stars))
+            }
+        }
+    }
+
+    private fun says(id: Int) = hasContentDescription(text(id))
 
     private fun text(id: Int) = StageLook().text(id)
 }

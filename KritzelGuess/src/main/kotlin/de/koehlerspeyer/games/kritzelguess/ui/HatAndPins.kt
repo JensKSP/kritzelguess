@@ -19,6 +19,9 @@ import kotlin.math.roundToInt
 
 private val WIDE_BADGES_MIN_WIDTH = 720.dp
 private val HAT_MAX_WIDTH = 240.dp
+
+// A hat without pins leaves more room for the note under it, so everything fits on a phone.
+private val BARE_HAT_MAX_WIDTH = 184.dp
 private const val HAT_SHARE = .4f
 private val HAT_GAP_BESIDE = 32.dp
 private val HAT_GAP_ABOVE = 12.dp
@@ -83,7 +86,8 @@ private fun MeasureScope.hatBeside(shapes: HatShapes, constraints: Constraints):
 private fun MeasureScope.hatAbove(shapes: HatShapes, constraints: Constraints): MeasureResult {
     val width = constraints.maxWidth
     val gap = HAT_GAP_ABOVE.roundToPx()
-    val hatWidth = minOf(a = HAT_MAX_WIDTH.roundToPx(), b = width)
+    val widest = if (shapes.note == null) HAT_MAX_WIDTH else BARE_HAT_MAX_WIDTH
+    val hatWidth = minOf(a = widest.roundToPx(), b = width)
     val free = constraints.copy(minHeight = 0)
     val column = hatColumn(shapes = shapes, free = free, hatWidth = hatWidth, noteWidth = width)
     val left =

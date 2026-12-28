@@ -2,12 +2,6 @@
 <!-- Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
 SPDX-License-Identifier: MIT -->
 <resources>
-    <string name="campaign_night">Gabi na! Isang bituin na lang ang makukuha ng guhit.</string>
-    <string name="campaign_new_day">Bagong araw</string>
-    <string name="campaign_sunset">Gabi na! Makakakuha ka pa ng isang bituin.</string>
-    <string name="campaign_daylight">Natitirang liwanag ng araw</string>
     <string name="campaign_stars">Mga bituin: %1$d sa %2$d</string>
-    <string name="campaign_stars_in_reach">Mga bituing makukuha mo pa: %1$d</string>
-    <string name="campaign_stars_needed">Mga bituin para sa susunod na hinto: %1$d sa %2$d</string>
-    <string name="campaign_way_open">Binuksan ng mga bituin mo ang susunod na hinto!</string>
+    <string name="campaign_pictures_needed">Mga guhit para sa susunod na hinto: %1$d sa %2$d</string>
 </resources>

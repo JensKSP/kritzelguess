@@ -45,6 +45,13 @@ See LICENSE in the project root for the full license text.
     <string name="badge_collector_rule">Dibujos distintos reconocidos</string>
     <string name="badge_misunderstood_artist">Arte incomprendido</string>
     <string name="badge_misunderstood_artist_rule">Dibujos que se quedaron sin tiempo</string>
+    <string name="badge_journey_one_star">Primera estrella</string>
+    <string name="badge_journey_one_star_rule">Consigue tu primera estrella en el viaje de dibujos.</string>
+    <string name="badge_journey_two_stars">Dos estrellas</string>
+    <string name="badge_journey_two_stars_rule">Consigue dos estrellas en un mismo lugar del viaje de dibujos.</string>
+    <string name="badge_journey_three_stars">Tres estrellas</string>
+    <string name="badge_journey_three_stars_rule">Consigue las tres estrellas en un mismo lugar del viaje de dibujos.</string>
+    <string name="badge_journey_place_rule">Completa este lugar del viaje de dibujos. Con todas sus estrellas, el pin se vuelve dorado.</string>
     <string name="badge_first_doodle">Primer garabato</string>
     <string name="badge_first_doodle_rule">Consigue que reconozcan tu primer dibujo.</string>
     <string name="badge_first_win">Primera victoria</string>

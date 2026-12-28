@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="game_reset">I-reset ang laro</string>
+    <string name="game_reset_title">I-reset ang buong laro?</string>
+    <string name="game_reset_deleted">Mabubura ang lahat: ang paglalakbay mo, mga drowing, mga badge sa sombrero, mga score, pangalan at mga opsyon mo.</string>
+    <string name="game_reset_after">Pagkatapos, magsisimula ang laro na parang bago at itatanong ang pangalan mo. Hindi na ito maibabalik.</string>
+    <string name="game_reset_confirm">Burahin lahat</string>
+</resources>

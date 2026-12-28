@@ -3,7 +3,10 @@
 SPDX-License-Identifier: MIT -->
 <resources>
     <string name="campaign_scene_place_missing">%1$s, saknas fortfarande</string>
+    <string name="campaign_scene_clue">Något är annorlunda här</string>
+    <string name="campaign_robot_hello">Säg hej</string>
+    <string name="campaign_robot_answer">Roboten hälsar tillbaka</string>
     <string name="campaign_scene_place_drawn">%1$s, din teckning</string>
-    <string name="campaign_scene_farm_empty">Bondgården utan teckningar</string>
-    <string name="campaign_scene_farm_drawn">Bondgården med dina teckningar: %1$s</string>
+    <string name="campaign_scene_empty">%1$s, inga teckningar än</string>
+    <string name="campaign_scene_drawn">%1$s med dina teckningar: %2$s</string>
 </resources>

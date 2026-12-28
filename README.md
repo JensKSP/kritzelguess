@@ -17,14 +17,16 @@ entirely on your device. You can play offline.
 
 | Players | Choose on Home | Goal |
 | --- | --- | --- |
-| 1–4 sharing a device | [Points challenge](docs/player-guide.md#points-challenge) | Take turns. Each player gets three drawings. Faster guesses earn more points. |
-| 1 | [All you can draw](docs/player-guide.md#all-you-can-draw) | Keep a streak going until you skip or run out of time. |
+| 1 | Play → [Picture journey](docs/player-guide.md#picture-journey) | Fill six places, from the farm to the fairy-tale castle, with your own drawings. You choose how hard each drawing is. |
 | 2–4 with separate devices | [Play together](docs/player-guide.md#play-together) | Race to draw the same object, then watch each other's replays. |
+| 1 | Quick game → [Points challenge](docs/player-guide.md#points-challenge) | Draw three pictures. Faster guesses earn more points. |
+| 2–4 sharing a device | Quick game → [Take turns](docs/player-guide.md#take-turns) | Pass the device around. Everyone plays the Points challenge. |
+| 1 | Quick game → [All you can draw](docs/player-guide.md#all-you-can-draw) | Keep a streak going until you skip or run out of time. |
 
 For a first game, install the APK ending in `-universal.apk` from the
 [latest stable release](https://github.com/JensKSP/kritzelguess/releases/latest)
-on **Android 12 or later**. Pick a nickname and a symbol, choose **Points challenge**
-and tap **Play**. Confirm the players, then tap **Start** to reveal the first word.
+on **Android 12 or later**. Pick a nickname and a symbol, then tap **Play** to start the
+journey at the farm. For a game for points, tap **Quick game** instead.
 
 The game supports **11 languages** and can [read prompts aloud](docs/player-guide.md#language-and-speech).
 Solo and shared-device games are for ages 4+. Nearby play is for ages 6+ with
@@ -53,7 +55,7 @@ compares the resulting 384-dimensional vector with the text vectors for all
 every answer. All languages share the same model and answer IDs.
 
 How well does that work? The [current reference results](datasets/family-catalog/desktop-results.json)
-put the right answer first for 625 of the 950 finished examples and in the top
+put the right answer first for 641 of the 950 finished examples and in the top
 five for all 950. Freehand sketches are harder. An
 [earlier catalog study](datasets/catalog-950/top5/README.md#held-out-evaluation)
 found a top-five match for 98 of 234 held-out phone drawings. Neither test

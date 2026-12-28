@@ -8,151 +8,221 @@ package de.koehlerspeyer.games.kritzelguess.ui.campaign
 import androidx.compose.ui.geometry.Size
 
 /**
- * The farm: a farmhouse, apple trees, firs, sheep, hay, a fence, a path and a puddle below the mountains. It never
- * shows a painted version of what the player still has to draw. The path leads past all nine places.
+ * The farm: a farmhouse, a barn, a sty, a coop, a vegetable bed and a pasture below the mountains. Every drawing has
+ * its home here, whichever one the player chooses, and the scenery never shows a painted version of any of them.
  */
 internal val FarmScene by lazy { SceneDesign(wide = WideFarm.arrangement(), tall = TallFarm.arrangement()) }
 
-/** For a phone held upright: three rows of drawings below the house. */
+/** For a phone held upright: the barn behind the house, then the sty and the coop, and three drawings in front. */
 private object TallFarm {
+    private val barn = SceneItem(painting = Barn, x = .71f, ground = .477f, size = 150f)
+    private val sty = SceneItem(painting = PigSty, x = .225f, ground = .685f, size = 142f)
+    private val coop = SceneItem(painting = ChickenCoop, x = .79f, ground = .68f, size = 126f)
+    private val bed = SceneItem(painting = VegetableBed, x = .18f, ground = .905f, size = 104f)
+    private val onBed = bed.home(width = 98f, height = 106f)
+    private val inSty = sty.home(width = 108f, height = 78f, floor = STY_FLOOR)
+    private val onRoof = barn.home(width = 100f, height = 90f, floor = BARN_RIDGE)
+    private val onPasture = SceneSpot(x = .84f, ground = .905f, width = 112f, height = 90f)
+    private val inCoop = coop.home(width = 78f, height = 70f, floor = COOP_FLOOR)
+    private val onTrack = SceneSpot(x = .515f, ground = .905f, width = 100f, height = 86f)
+
     fun arrangement() =
         SceneArrangement(
-            design = Size(width = 360f, height = 560f),
+            design = Size(width = 360f, height = 700f),
             land = land(),
             items = items(),
-            spots = spots(),
+            homes = homesInFront() + homesBehind(),
+            rest = SceneSpot(x = .35f, ground = .52f, width = 0f, height = 0f),
+            secret = secret(),
         )
 
     private fun land() =
         SceneLand(
-            sun = SceneItem(painting = Sun, x = .87f, ground = .075f, size = 40f),
-            peaks =
-                listOf(
-                    ScenePeak(x = .09f, top = .2f, width = .24f),
-                    ScenePeak(x = .35f, top = .15f, width = .3f),
-                    ScenePeak(x = .6f, top = .195f, width = .24f),
-                    ScenePeak(x = .84f, top = .165f, width = .3f),
-                ),
-            hill = "M0,305Q240,262 500,300Q760,330 1000,290V1000H0Z",
-            meadow = "M0,520Q250,470 560,512T1000,500V1000H0Z",
-            path =
-                "M397,340 C395,355 391,400 383,430 C375,460 356,488 347,520 C338,552 330,587 332,620 " +
-                    "C334,653 347,687 357,720 C367,753 388,788 392,820 C396,852 390,878 380,910 " +
-                    "C370,942 338,993 330,1010 L660,1010 C655,993 645,942 630,910 C615,878 594,852 568,820 " +
-                    "C542,788 500,753 473,720 C446,687 420,653 408,620 C396,587 400,552 403,520 " +
-                    "C406,488 422,460 427,430 C432,400 432,355 433,340 Z",
+            peaks = TallPeaks,
+            hill = "M-300,385H0Q240,342 500,382T1000,370H1300V1300H-300Z",
+            meadow = "M-300,488H0Q250,452 550,484T1000,470H1300V1300H-300Z",
+            road = "183,434,14 266,477,18 416,520,24 494,585,32 489,692,44 510,820,66 500,1100,104",
+        )
+
+    private fun secret() =
+        SceneSecret(
+            placeId = "farm_barn_door",
+            room = barn.hideout(x = 0f, y = -16f, size = Size(width = 56f, height = 50f)),
+            clue = barn.copy(painting = BarnDoorAjar),
+            found = barn.copy(painting = BarnDoorOpen),
         )
 
     private fun items() =
         listOf(
-            SceneItem(painting = Cloud, x = .2f, ground = .085f, size = 62f),
-            SceneItem(painting = Cloud, x = .6f, ground = .05f, size = 48f),
-            SceneItem(painting = Fir, x = .045f, ground = .33f, size = 42f),
-            SceneItem(painting = AppleTree, x = .165f, ground = .333f, size = 52f),
-            SceneItem(painting = Fence, x = .7f, ground = .333f, size = 40f),
-            SceneItem(painting = Fence, x = .838f, ground = .333f, size = 40f),
-            SceneItem(painting = Fir, x = .6f, ground = .334f, size = 40f),
-            SceneItem(painting = AppleTree, x = .755f, ground = .33f, size = 54f),
-            SceneItem(painting = Fir, x = .955f, ground = .326f, size = 46f),
-            SceneItem(painting = Farmhouse, x = .415f, ground = .345f, size = 94f),
-            SceneItem(painting = Sheep, x = .26f, ground = .732f, size = 38f),
-            SceneItem(painting = Sheep, x = .7f, ground = .734f, size = 34f, isMirrored = true),
-            SceneItem(painting = HayBale, x = .865f, ground = .768f, size = 46f),
-            SceneItem(painting = FeedPatch, x = .545f, ground = .646f, size = 62f),
-            SceneItem(painting = Puddle, x = .828f, ground = .972f, size = 110f),
+            SceneItem(painting = Cloud, x = .45f, ground = .13f, size = 48f),
+            SceneItem(painting = Cloud, x = .13f, ground = .155f, size = 42f),
+            SceneItem(painting = Fir, x = .04f, ground = .413f, size = 40f),
+            SceneItem(painting = LeafyTree, x = .4f, ground = .423f, size = 54f),
+            SceneItem(painting = Fir, x = .955f, ground = .423f, size = 44f),
+            SceneItem(painting = Farmhouse, x = .19f, ground = .431f, size = 96f),
+            barn,
+            SceneItem(painting = HayBale, x = .955f, ground = .493f, size = 32f),
+            sty,
+            coop,
+            SceneItem(painting = Flowers, x = .06f, ground = .975f, size = 95f),
+            bed,
         ) +
-            scatter(GrassTuft, "75,728 640,700 960,745 330,860 310,975 20,985 675,518 522,680 165,980 322,715") +
-            scatter(Flowers, "335,387 40,700 680,767")
+            scatter(
+                GrassTuft,
+                "55,535 600,560 430,770 960,740 600,745 330,985 700,985 965,985 30,765 455,640",
+                size = 95f,
+            )
 
-    private fun spots() =
+    private fun homesInFront() =
         mapOf(
-            "farm_front_left" to SceneSpot(x = .165f, ground = .95f, width = 100f, height = 118f),
-            "farm_front_right" to SceneSpot(x = .828f, ground = .96f, width = 114f, height = 102f),
-            "farm_front_center" to SceneSpot(x = .5f, ground = .92f, width = 106f, height = 106f),
-            "farm_left_pasture" to SceneSpot(x = .172f, ground = .68f, width = 108f, height = 84f),
-            "farm_feed_patch" to SceneSpot(x = .545f, ground = .64f, width = 78f, height = 76f),
-            "farm_track" to SceneSpot(x = .83f, ground = .694f, width = 112f, height = 92f),
-            "farm_back_left" to SceneSpot(x = .165f, ground = .512f, width = 100f, height = 90f),
-            "farm_back_center" to SceneSpot(x = .585f, ground = .495f, width = 102f, height = 84f),
-            "farm_back_right" to SceneSpot(x = .868f, ground = .512f, width = 78f, height = 98f),
+            "farm_vegetable_bed" to
+                SceneHome(
+                    drawing = onBed,
+                    sign = onBed.below(shift = 0f, drop = 30f),
+                    guide = onBed.below(shift = 62f, drop = 46f),
+                ),
+            "farm_track" to
+                SceneHome(
+                    drawing = onTrack,
+                    sign = onTrack.below(shift = 0f, drop = 24f),
+                    guide = onTrack.below(shift = 56f, drop = 46f),
+                ),
+            "farm_pasture" to
+                SceneHome(
+                    drawing = onPasture,
+                    sign = onPasture.below(shift = 0f, drop = 24f),
+                    guide = onPasture.below(shift = -56f, drop = 46f),
+                ),
+        )
+
+    private fun homesBehind() =
+        mapOf(
+            "farm_sty" to
+                SceneHome(
+                    drawing = inSty,
+                    sign = inSty.below(shift = 0f, drop = 26f),
+                    guide = inSty.below(shift = 66f, drop = 38f),
+                ),
+            "farm_coop" to
+                SceneHome(
+                    drawing = inCoop,
+                    sign = inCoop.below(shift = 0f, drop = 38f),
+                    guide = inCoop.below(shift = -58f, drop = 50f),
+                ),
+            "farm_barn_roof" to
+                SceneHome(
+                    drawing = onRoof,
+                    sign = onRoof.below(shift = 0f, drop = 19f),
+                    guide = onRoof.below(shift = -62f, drop = 108f),
+                ),
         )
 }
 
-/** For a tablet or a phone on its side: the rows interlock, which leaves the drawings more height. */
+/** For a tablet or a phone on its side: the sty and the coop frame the farm. */
 private object WideFarm {
+    private val barn = SceneItem(painting = Barn, x = .6f, ground = .57f, size = 180f)
+    private val sty = SceneItem(painting = PigSty, x = .115f, ground = .74f, size = 148f)
+    private val coop = SceneItem(painting = ChickenCoop, x = .875f, ground = .735f, size = 135f)
+    private val bed = SceneItem(painting = VegetableBed, x = .31f, ground = .86f, size = 108f)
+    private val onBed = bed.home(width = 100f, height = 106f)
+    private val inSty = sty.home(width = 110f, height = 82f, floor = STY_FLOOR)
+    private val onRoof = barn.home(width = 104f, height = 88f, floor = BARN_RIDGE)
+    private val onPasture = SceneSpot(x = .69f, ground = .86f, width = 120f, height = 96f)
+    private val inCoop = coop.home(width = 83f, height = 74f, floor = COOP_FLOOR)
+    private val onTrack = SceneSpot(x = .5f, ground = .86f, width = 116f, height = 94f)
+
     fun arrangement() =
         SceneArrangement(
             design = Size(width = 800f, height = 400f),
             land = land(),
             items = items(),
-            spots = spots(),
+            homes = homesInFront() + homesBehind(),
+            rest = SceneSpot(x = .39f, ground = .6f, width = 0f, height = 0f),
+            secret = secret(),
         )
 
     private fun land() =
         SceneLand(
-            sun = SceneItem(painting = Sun, x = .93f, ground = .11f, size = 48f),
-            peaks =
-                listOf(
-                    ScenePeak(x = .09f, top = .15f, width = .13f),
-                    ScenePeak(x = .27f, top = .07f, width = .17f),
-                    ScenePeak(x = .45f, top = .14f, width = .13f),
-                    ScenePeak(x = .63f, top = .09f, width = .16f),
-                    ScenePeak(x = .86f, top = .12f, width = .17f),
-                ),
-            hill = "M0,400Q200,320 460,400T1000,370V1000H0Z",
-            meadow = "M0,560Q250,480 560,545T1000,520V1000H0Z",
-            path =
-                "M287,475 C288,488 290,522 294,550 C298,578 301,610 310,640 C319,670 334,702 349,730 " +
-                    "C364,758 388,782 403,810 C418,838 436,867 442,900 C448,933 439,992 438,1010 L662,1010 " +
-                    "C655,992 640,933 618,900 C596,867 560,838 527,810 C494,782 450,758 421,730 " +
-                    "C392,702 367,670 350,640 C333,610 325,578 318,550 C311,522 309,488 307,475 Z",
+            peaks = WidePeaks,
+            hill = "M-300,410H0Q200,365 460,410T1000,390H1300V1300H-300Z",
+            meadow = "M-300,535H0Q250,495 560,530T1000,515H1300V1300H-300Z",
+            road = "300,498,16 330,565,22 400,650,32 470,770,48 500,880,64 505,1100,92",
+        )
+
+    private fun secret() =
+        SceneSecret(
+            placeId = "farm_barn_door",
+            room = barn.hideout(x = 0f, y = -16f, size = Size(width = 56f, height = 50f)),
+            clue = barn.copy(painting = BarnDoorAjar),
+            found = barn.copy(painting = BarnDoorOpen),
         )
 
     private fun items() =
         listOf(
-            SceneItem(painting = Cloud, x = .17f, ground = .13f, size = 80f),
-            SceneItem(painting = Cloud, x = .55f, ground = .08f, size = 64f),
-            SceneItem(painting = Cloud, x = .76f, ground = .2f, size = 50f),
-            SceneItem(painting = Fir, x = .013f, ground = .475f, size = 64f),
-            SceneItem(painting = Fir, x = .214f, ground = .465f, size = 44f),
-            SceneItem(painting = Farmhouse, x = .297f, ground = .482f, size = 124f),
-            SceneItem(painting = AppleTree, x = .415f, ground = .47f, size = 72f),
-            SceneItem(painting = Fence, x = .675f, ground = .487f, size = 62f),
-            SceneItem(painting = Fence, x = .94f, ground = .487f, size = 74f),
-            SceneItem(painting = Fir, x = .655f, ground = .482f, size = 58f),
-            SceneItem(painting = Fir, x = .7f, ground = .487f, size = 44f),
-            SceneItem(painting = AppleTree, x = .9f, ground = .47f, size = 72f),
-            SceneItem(painting = Fir, x = .977f, ground = .48f, size = 68f),
-            SceneItem(painting = Sheep, x = .655f, ground = .66f, size = 50f),
-            SceneItem(painting = Sheep, x = .735f, ground = .625f, size = 44f, isMirrored = true),
-            SceneItem(painting = HayBale, x = .215f, ground = .655f, size = 60f),
-            SceneItem(painting = FeedPatch, x = .415f, ground = .715f, size = 74f),
-            SceneItem(painting = Puddle, x = .735f, ground = .988f, size = 130f),
+            SceneItem(painting = Cloud, x = .37f, ground = .11f, size = 56f),
+            SceneItem(painting = Cloud, x = .75f, ground = .19f, size = 44f),
+            SceneItem(painting = Fir, x = .025f, ground = .475f, size = 60f),
+            SceneItem(painting = Fir, x = .185f, ground = .465f, size = 46f),
+            SceneItem(painting = Farmhouse, x = .3f, ground = .5f, size = 120f),
+            SceneItem(painting = LeafyTree, x = .435f, ground = .49f, size = 62f),
+            SceneItem(painting = Fir, x = .77f, ground = .49f, size = 60f),
+            SceneItem(painting = LeafyTree, x = .965f, ground = .485f, size = 66f),
+            barn,
+            SceneItem(painting = Fence, x = .755f, ground = .6f, size = 50f),
+            sty,
+            coop,
+            SceneItem(painting = HayBale, x = .82f, ground = .94f, size = 50f),
+            SceneItem(painting = Flowers, x = .2f, ground = .97f, size = 110f),
+            SceneItem(painting = Flowers, x = .9f, ground = .97f, size = 110f),
+            bed,
         ) +
             scatter(
                 GrassTuft,
-                "190,580 250,690 580,640 620,560 800,690 960,820 860,860 980,950 150,850 50,830 90,950 " +
-                    "170,970 360,900 640,740 825,930",
-            ) +
-            scatter(Flowers, "30,900 390,955 800,620 930,885 490,585")
+                "225,610 440,600 560,620 25,830 200,850 125,975 390,960 595,960 780,975 975,985 795,800 985,640",
+                size = PAINTING_UNITS,
+            )
 
-    private fun spots() =
+    private fun homesInFront() =
         mapOf(
-            "farm_front_left" to SceneSpot(x = .262f, ground = .975f, width = 104f, height = 110f),
-            "farm_front_right" to SceneSpot(x = .735f, ground = .975f, width = 124f, height = 102f),
-            "farm_front_center" to SceneSpot(x = .545f, ground = .955f, width = 112f, height = 108f),
-            "farm_left_pasture" to SceneSpot(x = .1f, ground = .765f, width = 120f, height = 94f),
-            "farm_feed_patch" to SceneSpot(x = .415f, ground = .705f, width = 84f, height = 80f),
-            "farm_track" to SceneSpot(x = .895f, ground = .78f, width = 126f, height = 98f),
-            "farm_back_left" to SceneSpot(x = .118f, ground = .515f, width = 112f, height = 102f),
-            "farm_back_center" to SceneSpot(x = .545f, ground = .505f, width = 112f, height = 94f),
-            "farm_back_right" to SceneSpot(x = .8f, ground = .515f, width = 84f, height = 108f),
+            "farm_vegetable_bed" to
+                SceneHome(
+                    drawing = onBed,
+                    sign = onBed.below(shift = 0f, drop = 29f),
+                    guide = onBed.below(shift = 72f, drop = 40f),
+                ),
+            "farm_track" to
+                SceneHome(
+                    drawing = onTrack,
+                    sign = onTrack.below(shift = 0f, drop = 25f),
+                    guide = onTrack.below(shift = 76f, drop = 40f),
+                ),
+            "farm_pasture" to
+                SceneHome(
+                    drawing = onPasture,
+                    sign = onPasture.below(shift = 0f, drop = 25f),
+                    guide = onPasture.below(shift = 80f, drop = 40f),
+                ),
+        )
+
+    private fun homesBehind() =
+        mapOf(
+            "farm_sty" to
+                SceneHome(
+                    drawing = inSty,
+                    sign = inSty.below(shift = 0f, drop = 26f),
+                    guide = inSty.below(shift = 92f, drop = 30f),
+                ),
+            "farm_coop" to
+                SceneHome(
+                    drawing = inCoop,
+                    sign = inCoop.below(shift = 0f, drop = 42f),
+                    guide = inCoop.below(shift = -78f, drop = 48f),
+                ),
+            "farm_barn_roof" to
+                SceneHome(
+                    drawing = onRoof,
+                    sign = onRoof.below(shift = 0f, drop = 24f),
+                    guide = onRoof.below(shift = -112f, drop = 126f),
+                ),
         )
 }
-
-// Small plants at points of the same 1000 by 1000 picture that describes the land.
-private fun scatter(plant: CampaignPainting, points: String) =
-    points.split(" ").map { point ->
-        val (x, ground) = point.split(",").map { it.toFloat() / LAND_UNITS }
-        SceneItem(painting = plant, x = x, ground = ground, size = PAINTING_UNITS)
-    }

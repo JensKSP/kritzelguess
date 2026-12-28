@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.PathParser
 import de.koehlerspeyer.games.kritzelguess.ui.theme.Ink
 
@@ -21,14 +22,26 @@ import de.koehlerspeyer.games.kritzelguess.ui.theme.Ink
  * One shape of a small doodle drawn in a 48-unit-wide box: an optional fill, then an optional outline. [copies] repeats
  * the shape around the centre of the box, turned by [turn] degrees first.
  */
-internal class DoodleLayer(
-    path: String,
+internal data class DoodleLayer(
+    val path: Path,
     val fill: Color? = null,
     val pen: DoodlePen? = DoodlePen(DOODLE_OUTLINE),
     val copies: Int = 1,
     val turn: Float = 0f,
 ) {
-    val path: Path = PathParser().parsePathString(path).toPath()
+    constructor(
+        path: String,
+        fill: Color? = null,
+        pen: DoodlePen? = DoodlePen(DOODLE_OUTLINE),
+        copies: Int = 1,
+        turn: Float = 0f,
+    ) : this(
+        path = PathParser().parsePathString(path).toPath(),
+        fill = fill,
+        pen = pen,
+        copies = copies,
+        turn = turn,
+    )
 }
 
 /** The outline of a layer; the gingerbread icing is piped in dots. */
@@ -36,20 +49,32 @@ internal data class DoodlePen(val width: Float, val color: Color = Ink, val isDo
 
 /** A limb, braid or rope: a coloured stroke with an ink edge on both sides. */
 internal fun limb(path: String, width: Float, color: Color): List<DoodleLayer> =
+    limb(PathParser().parsePathString(path).toPath(), width, color)
+
+/** The same for a limb that moves. */
+internal fun limb(path: Path, width: Float, color: Color): List<DoodleLayer> =
     listOf(
         DoodleLayer(path, pen = DoodlePen(width + LIMB_EDGE)),
         DoodleLayer(path, pen = DoodlePen(width, color)),
     )
 
-/** Draws [layer] in doodle units; the caller scales the canvas to fit. */
-internal fun DrawScope.drawLayer(layer: DoodleLayer) {
+/** Air between the viewer and something far away. Its [share] of the colours stays opaque, unlike a veil over them. */
+internal data class DoodleHaze(val color: Color = Color.White, val share: Float = 0f)
+
+private fun DoodleHaze.over(paint: Color) =
+    if (share == 0f) paint else lerp(start = paint, stop = color, fraction = share)
+
+/**
+ * Draws [layer] in doodle units; the caller scales the canvas to fit. The [haze] of a distance mixes into its colours.
+ */
+internal fun DrawScope.drawLayer(layer: DoodleLayer, haze: DoodleHaze = DoodleHaze()) {
     repeat(layer.copies) { copy ->
         rotate(degrees = layer.turn + copy * FULL_TURN / layer.copies, pivot = Offset(x = CENTER, y = CENTER)) {
-            layer.fill?.let { drawPath(layer.path, it) }
+            layer.fill?.let { drawPath(layer.path, haze.over(it)) }
             layer.pen?.let { pen ->
                 drawPath(
                     path = layer.path,
-                    color = pen.color,
+                    color = haze.over(pen.color),
                     style =
                         Stroke(
                             width = pen.width,

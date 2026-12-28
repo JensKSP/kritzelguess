@@ -7,7 +7,6 @@ package de.koehlerspeyer.games.kritzelguess
 
 import android.content.Context
 import android.content.pm.ActivityInfo
-import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.os.Bundle
 import android.view.KeyEvent
@@ -20,6 +19,8 @@ import de.koehlerspeyer.games.kritzelguess.data.AppLanguage
 import de.koehlerspeyer.games.kritzelguess.ui.KeyShortcuts
 import de.koehlerspeyer.games.kritzelguess.ui.KritzelGuessApp
 import de.koehlerspeyer.games.kritzelguess.ui.LocalKeyShortcuts
+import de.koehlerspeyer.games.kritzelguess.ui.hideSystemBars
+import de.koehlerspeyer.games.kritzelguess.ui.isDesktop
 import de.koehlerspeyer.games.kritzelguess.ui.theme.KritzelGuessTheme
 
 private const val TABLET_MIN_WIDTH_DP = 600
@@ -36,7 +37,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         updateOrientation(resources.configuration)
-        // Let Compose apply safeDrawingPadding once. The theme handles transparent bars before Android 15.
+        // Compose keeps the camera and the keyboard clear, see gameInsets. The theme handles transparent bars before
+        // Android 15.
         WindowCompat.setDecorFitsSystemWindows(window, false)
         val container = AppContainer(applicationContext)
         setContent {
@@ -44,6 +46,11 @@ class MainActivity : ComponentActivity() {
                 KritzelGuessTheme { KritzelGuessApp(viewModel(factory = container.viewModelFactory)) }
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        window.decorView.hideSystemBars()
     }
 
     // Keys reach these only when nothing on screen used them.
@@ -68,7 +75,6 @@ class MainActivity : ComponentActivity() {
 
     private fun updateOrientation(configuration: Configuration) {
         // Phones stay upright; Chromebook and desktop windows can be resized narrow and must never be rotated.
-        val isDesktop = packageManager.hasSystemFeature(PackageManager.FEATURE_PC)
         val isPortraitOnly = !isDesktop && configuration.smallestScreenWidthDp in 1 until TABLET_MIN_WIDTH_DP
         if (isPhone != isPortraitOnly) {
             isPhone = isPortraitOnly

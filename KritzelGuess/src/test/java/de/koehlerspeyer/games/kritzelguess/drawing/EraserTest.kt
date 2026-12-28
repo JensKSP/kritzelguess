@@ -1,0 +1,149 @@
+/*
+ * Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+ * SPDX-License-Identifier: MIT
+ * See LICENSE in the project root for the full license text.
+ */
+package de.koehlerspeyer.games.kritzelguess.drawing
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** The eraser on the paper: what it takes away, what undo brings back and what the replay shows of it. */
+class EraserTest {
+    private var now = 0L
+    private val document = DrawingDocument()
+
+    @Test
+    fun splitsTheLineItCrosses() {
+        line(y = 100f)
+        line(y = 500f)
+        val untouched = document.snapshot().strokes.last()
+        rub(300f to 50f, 300f to 150f)
+        val (left, right, other) = document.snapshot().strokes
+        assertEquals(100f, left.points.first().x)
+        assertEquals(300f - ERASER_RADIUS, left.points.last().x, EDGE_ACCURACY)
+        assertEquals(300f + ERASER_RADIUS, right.points.first().x, EDGE_ACCURACY)
+        assertEquals(500f, right.points.last().x)
+        assertEquals(untouched, other)
+    }
+
+    @Test
+    fun fastRubLeavesNothingBehind() {
+        line(y = 100f)
+        rub(50f to 100f, 550f to 100f)
+        assertTrue(document.isEmpty)
+        assertFalse("whoever has rubbed out everything draws again", document.isEraser)
+    }
+
+    @Test
+    fun takesDotsAndLeavesNoCrumbs() {
+        dot(x = 300f, y = 300f)
+        dot(x = 600f, y = 300f)
+        // The line sticks out by less than a crumb's length.
+        stroke(300f to 340f, 300f + ERASER_RADIUS + 2f to 300f)
+        rub(300f to 300f)
+        val rest = document.snapshot().strokes.single()
+        assertEquals(600f, rest.points.single().x)
+    }
+
+    @Test
+    fun besideTheInkNothingHappens() {
+        line(y = 100f)
+        val before = document.snapshot()
+        document.selectEraser(true)
+        assertFalse(document.begin(x = 300f, y = 400f, time = now))
+        assertEquals(PaperSpot(x = 300f, y = 400f), document.eraserSpot)
+        document.finish()
+        assertEquals(before, document.snapshot())
+        assertTrue(document.undo())
+        assertTrue("undo takes back the line, not the empty rub", document.isEmpty)
+    }
+
+    @Test
+    fun undoBringsBackOneWholeRub() {
+        line(y = 100f)
+        line(y = 200f)
+        val before = document.snapshot().strokes
+        rub(300f to 50f, 300f to 150f, 300f to 250f)
+        assertEquals(4, document.strokeCount)
+        assertTrue(document.undo())
+        assertEquals(before, document.snapshot().strokes)
+        repeat(2) { assertTrue(document.undo()) }
+        assertFalse(document.undo())
+    }
+
+    @Test
+    fun blankPaperKeepsThePen() {
+        document.selectEraser(true)
+        assertFalse(document.isEraser)
+        line(y = 100f)
+        document.selectEraser(true)
+        assertTrue(document.isEraser)
+        document.clear()
+        assertFalse(document.isEraser)
+        assertFalse(document.undo())
+    }
+
+    @Test
+    fun replayShowsTheErasedDrawing() {
+        document.startRecording(now) { now }
+        line(y = 100f)
+        line(y = 500f)
+        rub(300f to 50f, 300f to 150f)
+        val rubbed = document.snapshot().strokes
+        val rubbedAt = now
+        document.undo()
+        val restored = document.snapshot().strokes
+        now += STEP_MS
+        line(y = 700f)
+        val replay = requireNotNull(document.finishRecording(now))
+        val player = DrawingReplayPlayer(DrawingReplayCodec.decode(DrawingReplayCodec.encode(replay)))
+        player.advanceTo(rubbedAt - 1)
+        assertSameInk(rubbed, player)
+        player.advanceTo(rubbedAt)
+        assertSameInk(restored, player)
+        player.advanceTo(now)
+        assertSameInk(document.snapshot().strokes, player)
+    }
+
+    private fun assertSameInk(expected: List<Stroke>, player: DrawingReplayPlayer) {
+        val shown = player.visibleStrokes.map { stroke -> stroke.points.map { it.x to it.y } }
+        assertEquals(expected.size, shown.size)
+        expected.zip(shown).forEach { (stroke, points) ->
+            assertEquals(stroke.points.size, points.size)
+            stroke.points.zip(points).forEach { (point, replayed) ->
+                assertEquals(point.x, replayed.first, REPLAY_ACCURACY)
+                assertEquals(point.y, replayed.second, REPLAY_ACCURACY)
+            }
+        }
+    }
+
+    private fun line(y: Float) = stroke(100f to y, 300f to y, 500f to y)
+
+    private fun dot(x: Float, y: Float) = stroke(x to y)
+
+    private fun rub(vararg way: Pair<Float, Float>) {
+        document.selectEraser(true)
+        stroke(*way)
+        document.selectEraser(false)
+    }
+
+    private fun stroke(vararg way: Pair<Float, Float>) {
+        way.forEachIndexed { index, (x, y) ->
+            if (index == 0) document.begin(x, y, now) else document.append(x, y, now)
+            now += STEP_MS
+        }
+        document.finish()
+        now += STEP_MS
+    }
+
+    private companion object {
+        const val STEP_MS = 10L
+        const val REPLAY_ACCURACY = .1f
+
+        // The eraser moves on in small steps, so the edge it leaves is not perfectly straight.
+        const val EDGE_ACCURACY = 2f
+    }
+}

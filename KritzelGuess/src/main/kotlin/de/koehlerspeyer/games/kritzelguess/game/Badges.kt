@@ -13,11 +13,17 @@ private val fixedDifficultyModes = listOf(GameMode.EASY, GameMode.MEDIUM, GameMo
 
 private fun tiers(bronze: Int, silver: Int, gold: Int) = listOf(bronze, silver, gold)
 
+private const val TIERS = 3
+
 private fun once(goal: Int = 1) = listOf(goal)
+
+// 1 once the stop is finished and 2 with all its stars.
+private fun JourneyTally.levelOf(stopId: String) = listOf(finishedStops, goldenStops).count { stopId in it }
 
 /**
  * Badges and the values that earn them. Levelled badges have bronze, silver and gold goals; one-time badges have one
- * goal. A badge's level is the number of goals its value reaches.
+ * goal. The badge of a stop on the picture journey is a one-time badge that later turns gold. A badge's level is the
+ * number of goals its value reaches.
  */
 internal enum class Badge(
     val goals: List<Int>,
@@ -35,6 +41,15 @@ internal enum class Badge(
     DIFFICULT_EXPERT(tiers(bronze = 10, silver = 50, gold = 200), { it.recognizedOn(DrawingDifficulty.HARD) }),
     COLLECTOR(tiers(bronze = 25, silver = 100, gold = 400), { it.collected() }),
     MISUNDERSTOOD_ARTIST(tiers(bronze = 10, silver = 50, gold = 200), { it.timedOutRounds }),
+    JOURNEY_ONE_STAR(once(), { it.journey.mostStars }),
+    JOURNEY_TWO_STARS(once(goal = 2), { it.journey.mostStars }),
+    JOURNEY_THREE_STARS(once(goal = 3), { it.journey.mostStars }),
+    JOURNEY_FARM(listOf(1, 2), { it.journey.levelOf("farm") }),
+    JOURNEY_VILLAGE(listOf(1, 2), { it.journey.levelOf("village") }),
+    JOURNEY_CLOTHES(listOf(1, 2), { it.journey.levelOf("clothes") }),
+    JOURNEY_FOREST(listOf(1, 2), { it.journey.levelOf("forest") }),
+    JOURNEY_LAKE(listOf(1, 2), { it.journey.levelOf("lake") }),
+    JOURNEY_CASTLE(listOf(1, 2), { it.journey.levelOf("castle") }),
     FIRST_DOODLE(once(), { it.recognizedRounds }),
     FIRST_WIN(once(), { it.multiplayerWins }),
     FIRST_PERFECT_GAME(once(), { it.soloPerfectGames }),
@@ -50,7 +65,7 @@ internal enum class Badge(
     MASTER_COLLECTOR(once(goal = DrawingDifficulty.entries.sumOf { it.classCount }), { it.collected() });
 
     val isLevelled: Boolean
-        get() = goals.size > 1
+        get() = goals.size == TIERS
 
     /** The value the goals compare against, also usable as progress. */
     fun progress(stats: PlayerStats): Int = measure(stats)

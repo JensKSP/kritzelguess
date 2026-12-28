@@ -45,6 +45,13 @@ See LICENSE in the project root for the full license text.
     <string name="badge_collector_rule">被猜中过的不同题目</string>
     <string name="badge_misunderstood_artist">怀才不遇</string>
     <string name="badge_misunderstood_artist_rule">超时的画</string>
+    <string name="badge_journey_one_star">第一颗星</string>
+    <string name="badge_journey_one_star_rule">在画画之旅中获得你的第一颗星。</string>
+    <string name="badge_journey_two_stars">两颗星</string>
+    <string name="badge_journey_two_stars_rule">在画画之旅的同一个地方获得两颗星。</string>
+    <string name="badge_journey_three_stars">三颗星</string>
+    <string name="badge_journey_three_stars_rule">在画画之旅的同一个地方集齐三颗星。</string>
+    <string name="badge_journey_place_rule">在画画之旅中完成这个地方。集齐它的所有星星后，徽章会变成金色。</string>
     <string name="badge_first_doodle">第一幅涂鸦</string>
     <string name="badge_first_doodle_rule">让你的第一幅画被猜中。</string>
     <string name="badge_first_win">首胜</string>

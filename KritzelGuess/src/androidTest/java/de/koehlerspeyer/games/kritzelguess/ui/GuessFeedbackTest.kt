@@ -79,7 +79,7 @@ class GuessFeedbackTest {
         val prediction = AtomicReference("dog")
         val vm = prepareGame(landscape, now, prediction)
         val canvas = compose.onNodeWithTag("drawing_canvas")
-        val panel = compose.onNodeWithTag("guess_panel")
+        val panel = compose.onNodeWithTag("robot")
         val canvasBounds = canvas.fetchSemanticsNode().boundsInRoot
         val panelBounds = panel.fetchSemanticsNode().boundsInRoot
         val inkWidth = if (landscape) (panelBounds.left - canvasBounds.left) / 2 else canvasBounds.width
@@ -93,7 +93,7 @@ class GuessFeedbackTest {
         }
         compose.waitUntil(5000) { vm.state.value.guessAttempts == 1 }
         compose.mainClock.advanceTimeBy(400)
-        compose.onNodeWithTag("fullscreen_guess").assertTextEquals("Dog")
+        robotWords().assertTextEquals("Dog?")
         compose.onNodeWithTag("wrong_guess_label").assertTextEquals("Dog")
         compose.onNodeWithTag("wrong_guess_points").assertDoesNotExist()
         assertBannerAtEdge(landscape, canvasBounds, panelBounds)
@@ -109,7 +109,7 @@ class GuessFeedbackTest {
         canvas.performTouchInput { moveTo(Offset(x = inkWidth * .35f, y = height * .55f)) }
         compose.waitUntil(5000) { vm.state.value.guessAttempts == 2 }
         compose.mainClock.advanceTimeBy(400)
-        compose.onNodeWithTag("fullscreen_guess").assertTextEquals("The Great Wall of China")
+        robotWords().assertTextEquals("The Great Wall of China?")
         compose.onNodeWithTag("wrong_guess_label").assertTextEquals("The Great Wall of China")
         val bannerBounds = assertBannerAtEdge(landscape, canvasBounds, panelBounds)
         assertEquals(canvasBounds, canvas.fetchSemanticsNode().boundsInRoot)
@@ -133,6 +133,9 @@ class GuessFeedbackTest {
         assertEquals(canvasBounds, canvas.fetchSemanticsNode().boundsInRoot)
         assertEquals(panelBounds, panel.fetchSemanticsNode().boundsInRoot)
     }
+
+    // With a guess in it, the bubble is a button and takes in its words.
+    private fun robotWords() = compose.onNodeWithTag("robot_words", useUnmergedTree = true)
 
     private fun useLandscapeWindow() {
         // Large-screen Android versions may ignore orientation requests. The

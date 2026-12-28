@@ -8,61 +8,42 @@ SPDX-License-Identifier: MIT -->
     <string name="campaign_stop_clothes">Costumes traditionnels</string>
     <string name="campaign_stop_forest">Forêt</string>
     <string name="campaign_stop_lake">Lac</string>
-    <string name="campaign_stop_castle">Château de conte de fées</string>
-    <!-- Robot lines. The voice reads them aloud, so they stay short. They never claim that the robot recognized a placed picture. -->
-    <string name="campaign_first_stop">Viens, on va à la ferme&#160;!</string>
-    <string name="campaign_farm_discover">Qui habite dans ce pré&#160;? Dessine-les tous avant la nuit&#160;!</string>
-    <string name="campaign_farm_explore">Tu m’aides pour le travail du matin&#160;?</string>
-    <string name="campaign_farm_master">Où vont-ils tous dormir&#160;?</string>
-    <string name="campaign_farm_finished">Regarde comme ta ferme est animée&#160;!</string>
-    <string name="campaign_hear_again">Réécouter</string>
+    <string name="campaign_stop_castle">Château enchanté</string>
+    <!-- Robot lines. They stay short, and pictures say the same. They never claim that the robot recognized a placed picture. -->
+    <string name="campaign_draw">Que manque-t-il ici&#160;? Dessine-le et je devine&#160;!</string>
+    <string name="campaign_not_guessed">Je n’ai pas encore deviné ton dernier dessin. Continue&#160;!</string>
+    <string name="campaign_finished">Regarde comme c’est animé ici&#160;!</string>
     <!-- The map -->
     <string name="campaign_continue">Continuer</string>
     <string name="campaign_map">Carte</string>
-    <string name="campaign_coming_later">Bientôt</string>
     <string name="campaign_locked">Fermé</string>
-    <string name="campaign_unlocked_by">D’abord&#160;: %1$s</string>
-    <string name="campaign_clear">Effacer le voyage</string>
-    <string name="campaign_clear_title">Recommencer le voyage&#160;?</string>
-    <string name="campaign_clear_deleted">Tous les dessins, étoiles et tampons de ton voyage seront effacés.</string>
-    <string name="campaign_clear_kept">Tes scores, tes badges, ta collection de dessins et tes autres parties enregistrées restent.</string>
-    <string name="campaign_clear_confirm">Effacer</string>
-    <!-- The passport and its stamps -->
-    <string name="campaign_passport">Passeport</string>
-    <string name="campaign_stamp_count">Tampons&#160;: %1$d sur %2$d</string>
-    <string name="campaign_stamp_none">Pas encore de tampon</string>
-    <string name="campaign_stamp_step">Étape %1$d sur %2$d</string>
-    <string name="campaign_stamp_finished">Terminé</string>
+    <!-- How far a stop has come -->
+    <string name="campaign_pictures">Dessins&#160;: %1$d sur %2$d</string>
     <!-- A stop's picture and the things to draw for it -->
-    <string name="campaign_place_missing">Il manque encore</string>
     <string name="campaign_place_started">Commencé</string>
-    <string name="campaign_place_done">Fini</string>
     <string name="campaign_engine_loading">Le robot se réveille…</string>
     <string name="campaign_engine_unavailable">Le robot ne peut pas regarder de dessins pour le moment. Tu ne peux donc rien dessiner de nouveau. Tes dessins sont toujours là.</string>
     <!-- Drawing. The choices stay short enough for three buttons side by side on a phone. -->
-    <string name="campaign_help">Aide</string>
     <string name="campaign_help_stuck">Je ne vois pas encore ce que c’est.</string>
-    <string name="campaign_help_question">Comment je peux t’aider&#160;?</string>
     <string name="campaign_help_keep">Continuer à dessiner</string>
     <string name="campaign_help_example">Voir un modèle</string>
     <string name="campaign_help_use">Prendre mon dessin</string>
+    <string name="campaign_draw_hint">Dessine avec ton doigt. Je devine&#160;!</string>
+    <string name="campaign_watching">Hmm, qu’est-ce que ça va être&#160;?</string>
+    <string name="campaign_guess_question">%1$s&#160;?</string>
+    <string name="campaign_known">%1$s&#160;!</string>
+    <string name="campaign_guess_wrong">Non&#160;? Continue&#160;!</string>
+    <string name="campaign_checking">Je regarde encore une fois…</string>
+    <string name="campaign_done">Fini</string>
+    <string name="campaign_place_drawing">Le mettre dans le tableau</string>
     <string name="campaign_guessed">J’ai trouvé&#160;: %1$s&#160;!</string>
-    <string name="campaign_finish_drawing">Finir mon dessin</string>
-    <string name="campaign_farm_see">Le voir dans le pré</string>
     <!-- Placing the drawing in the picture -->
-    <string name="campaign_preview_question">Ça te plaît ici&#160;?</string>
-    <string name="campaign_place_it">Le mettre ici</string>
     <string name="campaign_draw_again">Redessiner</string>
-    <string name="campaign_saving">Enregistrement…</string>
     <string name="campaign_save_failed">L’enregistrement n’a pas marché. Reste-t-il de la place sur l’appareil&#160;?</string>
     <string name="campaign_load_failed">Je n’arrive pas à ouvrir ton voyage pour le moment. Je continue d’essayer.</string>
-    <!-- After the last drawing of a stage -->
-    <string name="campaign_stamp_earned">Tu as gagné un tampon&#160;!</string>
-    <string name="campaign_stamp_grown">Ton tampon est encore plus beau&#160;!</string>
+    <!-- After the last drawing of a stop -->
     <string name="campaign_stop_finished">Tout le tableau est fini&#160;!</string>
-    <string name="campaign_new_places">Maintenant, tu peux dessiner</string>
     <string name="campaign_next_stop">Prochaine étape</string>
     <string name="campaign_travel_on">Continuer le voyage</string>
-    <string name="campaign_keep_here">Continuer à dessiner ici</string>
     <string name="campaign_see_picture">Voir mon tableau</string>
 </resources>

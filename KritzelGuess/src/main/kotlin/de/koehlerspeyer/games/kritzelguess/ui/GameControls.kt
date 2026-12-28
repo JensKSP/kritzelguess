@@ -5,27 +5,20 @@
  */
 package de.koehlerspeyer.games.kritzelguess.ui
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,7 +30,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.testTag
@@ -54,59 +46,35 @@ internal fun DrawingTools(vm: GameViewModel, state: GameState, revision: Long, a
     val isEditable = state.isDrawingEnabled && !vm.document.hasActiveStroke
     val isUndoEnabled = isEditable && vm.document.isUndoAvailable
     val isClearEnabled = isEditable && !vm.document.isEmpty
-    // Three equal tools with the label under the icon, so longer translated labels
+    // Equal tools with the label under the icon, so longer translated labels
     // never squeeze their neighbours on a narrow phone.
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         ToolButton(
-            icon = Icons.AutoMirrored.Rounded.Undo,
-            label = stringResource(R.string.undo),
+            face = ToolFace(Icons.AutoMirrored.Rounded.Undo, stringResource(R.string.undo)),
             enabled = isUndoEnabled,
             onClick = vm::undo,
         )
+        EraserButton(
+            isSelected = vm.document.isEraser,
+            // It stays as it is while the finger rubs, instead of blinking with every touch.
+            enabled = state.isDrawingEnabled && !vm.document.isEmpty,
+            onClick = vm::toggleEraser,
+            modifier = Modifier.testTag("eraser"),
+        )
         ToolButton(
-            icon = Icons.Rounded.DeleteOutline,
-            label = stringResource(R.string.clear),
+            face = ToolFace(Icons.Rounded.DeleteOutline, stringResource(R.string.clear)),
             enabled = isClearEnabled,
             onClick = vm::clear,
         )
         if (allowSkip) {
             ToolButton(
-                icon = Icons.Rounded.SkipNext,
-                label = stringResource(R.string.skip),
+                face = ToolFace(Icons.Rounded.SkipNext, stringResource(R.string.skip)),
                 enabled = state.isDrawingEnabled,
                 onClick = vm::skip,
             )
         }
     }
 }
-
-@Composable
-internal fun RowScope.ToolButton(
-    icon: ImageVector,
-    label: String,
-    enabled: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    OutlinedButton(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = modifier.weight(1f).heightIn(min = 52.dp),
-        shape = MaterialTheme.shapes.medium,
-        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp),
-        border = toolBorder(enabled),
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
-            Text(text = label, style = MaterialTheme.typography.labelMedium, maxLines = 1, softWrap = false)
-        }
-    }
-}
-
-// Active tools get the comic ink outline; disabled ones keep Material's faded border.
-@Composable
-private fun toolBorder(enabled: Boolean): BorderStroke =
-    if (enabled) inkBorder(1.5.dp) else ButtonDefaults.outlinedButtonBorder(enabled = false)
 
 @Composable
 internal fun ReadyCard(state: GameState, viewModel: GameViewModel, modifier: Modifier = Modifier) {

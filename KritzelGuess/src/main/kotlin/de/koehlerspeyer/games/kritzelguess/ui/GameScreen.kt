@@ -27,10 +27,10 @@ internal fun GameScreen(
     onReplay: () -> Unit = { viewModel.playAgain() },
     navigation: GameNavigation,
 ) {
-    ImmersiveGame()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val revision by viewModel.document.version.collectAsStateWithLifecycle()
     var isHistoryOpen by rememberSaveable(state.sessionId, state.roundId) { mutableStateOf(false) }
+    var isExampleShown by rememberSaveable(state.sessionId, state.roundId) { mutableStateOf(false) }
     val isShowPrompt = rememberPromptFlash(state)
     val isShowWrongGuess = rememberWrongGuessFlash(state)
     val resultActions =
@@ -44,9 +44,7 @@ internal fun GameScreen(
         GameSummaryContent(
             state = state,
             highScores = highScores,
-            displayName = {
-                names.displayName(it)
-            },
+            displayName = names::displayName,
             navigation =
                 ResultsNavigation(
                     onReplay = onReplay,
@@ -73,6 +71,7 @@ internal fun GameScreen(
                 autoAdvanceSeconds = autoAdvanceSeconds,
                 actions = resultActions,
                 drawing = viewModel.document::snapshot,
+                example = RoundExample(state.target, isExampleShown) { isExampleShown = it },
             ),
     )
     if (state.isTerminal && state.phase != GamePhase.Recognized) {
@@ -94,8 +93,10 @@ private fun recognizedExtras(
     autoAdvanceSeconds: Int,
     actions: RoundResultActions,
     drawing: () -> DrawingSnapshot,
+    example: RoundExample,
 ): GamePlayExtras =
     GamePlayExtras(
+        example = example.takeIf { state.phase == GamePhase.Recognized },
         result =
             if (state.phase == GamePhase.Recognized) {
                 {
@@ -104,7 +105,7 @@ private fun recognizedExtras(
                         autoAdvanceSeconds = autoAdvanceSeconds,
                         actions = actions,
                         drawing = drawing,
-                        isCompact = true,
+                        look = RoundResultLook(isCompact = true, isExampleShown = example.isShown),
                     )
                 }
             } else {

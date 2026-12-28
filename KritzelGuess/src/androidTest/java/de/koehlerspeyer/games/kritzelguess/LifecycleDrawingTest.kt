@@ -19,7 +19,9 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import de.koehlerspeyer.games.kritzelguess.game.GameFormat
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
+import de.koehlerspeyer.games.kritzelguess.ui.QuickGame
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
@@ -36,9 +38,7 @@ class LifecycleDrawingTest {
 
     private fun play() {
         compose.waitUntil(10_000) { !viewModel().state.value.isLoading }
-        compose.onNodeWithTag("play").performScrollTo().performClick()
-        compose.onNodeWithTag("player_count_1").performClick()
-        compose.onNodeWithTag("confirm_players").performClick()
+        compose.playAlone()
         compose.waitUntil(10_000) { viewModel().state.value.isRoundStartEnabled }
         compose.onNodeWithTag("start_round").performClick()
         compose.onNodeWithTag("drawing_canvas").assertExists()
@@ -47,6 +47,7 @@ class LifecycleDrawingTest {
     @Test
     fun helpUndoAndResultLock() {
         val activity = compose.activity
+        compose.openOptions()
         compose.onNodeWithTag("about").performScrollTo().performClick()
         compose.onNodeWithTag("app_author").assertTextEquals(activity.getString(R.string.author))
         compose
@@ -56,17 +57,22 @@ class LifecycleDrawingTest {
         compose.onNodeWithText(activity.getString(R.string.oss_title)).assertExists()
         // Back is the first item on the About page, and the wide layout keeps it outside the scrolling column.
         compose.onNodeWithText(activity.getString(R.string.back)).performClick()
+        // About leads back to the options, and the options lead back to the first page.
+        compose.onNodeWithTag("music_toggle").assertExists()
+        compose.tapPageBack()
         for ((format, firstStep) in
             listOf(
-                R.string.all_you_can_draw to R.string.streak_help_setup,
-                R.string.points_challenge to R.string.help_setup,
+                GameFormat.ALL_YOU_CAN_DRAW to R.string.streak_help_setup,
+                GameFormat.POINTS_CHALLENGE to R.string.help_setup,
             )) {
+            compose.runOnIdle { viewModel().setFormat(format) }
             compose.waitUntil(10_000) { !viewModel().state.value.isLoading }
-            compose.onNodeWithText(activity.getString(format)).performClick()
-            compose.onNodeWithText(activity.getString(R.string.how_to_play)).performClick()
+            compose.openQuickGames()
+            compose.onNodeWithTag("how_to_play").performClick()
             compose.onNodeWithText(activity.getString(firstStep)).assertExists()
             val back = activity.getString(R.string.back)
             compose.onNode(hasContentDescription(back) or hasText(back)).performClick()
+            compose.onNodeWithTag(QuickGame.TURNS.tag).assertExists()
         }
         play()
         val model = viewModel()
@@ -145,7 +151,7 @@ class LifecycleDrawingTest {
         compose.onNodeWithTag("drawing_canvas").assertExists()
         compose.onNodeWithContentDescription("Leave game").performClick()
         compose.onNodeWithText("End Game").performClick()
-        compose.onNodeWithTag("play").assertExists()
+        compose.onNodeWithTag("quick_game").assertExists()
         compose.runOnIdle {
             assertTrue(model.document.isEmpty)
             assertTrue(model.state.value.roundResults.isEmpty())

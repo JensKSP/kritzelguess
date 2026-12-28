@@ -37,7 +37,7 @@ class CampaignJournalTest {
         assertEquals(listOf(setOf(PIG.id)), store.writes.map { it.unfinished.keys })
         assertTrue(journal.progress.placed.isEmpty())
         // This change arrives while the placement is being written.
-        journal.update { it.withUnfinished(CAT, draft.copy(promptId = "cat")) }
+        journal.update { it.withUnfinished(OWL, draft.copy(promptId = "owl")) }
         store.release()
         runCurrent()
         store.release()
@@ -45,17 +45,17 @@ class CampaignJournalTest {
         assertEquals(3, store.writes.size)
         assertEquals(journal.progress, store.saved)
         assertEquals(setOf(PIG.id), journal.progress.placed.keys)
-        assertEquals(setOf(CAT.id), journal.progress.unfinished.keys)
+        assertEquals(setOf(OWL.id), journal.progress.unfinished.keys)
     }
 
     @Test
     fun failedCommitChangesNothing() = runTest {
-        val store = FakeStore(filled(RABBIT))
+        val store = FakeStore(filled(PUMPKIN))
         val journal = CampaignJournal(store)
         journal.load()
         store.isWritable = false
         assertFalse(journal.commit { it.withPlaced(PIG, placed(PIG)) })
-        assertEquals(filled(RABBIT), journal.progress)
+        assertEquals(filled(PUMPKIN), journal.progress)
         store.isWritable = true
         assertTrue(journal.save())
         assertTrue(store.writes.isEmpty())
@@ -65,10 +65,10 @@ class CampaignJournalTest {
     fun windowsKeepEachOthersPictures() = runTest {
         val store = FakeStore()
         val (left, right) = List(2) { CampaignJournal(store).apply { load() } }
-        assertTrue(left.commit { it.withPlaced(RABBIT, placed(RABBIT)) })
-        right.update { it.withUnfinished(CAT, draft.copy(promptId = "cat")) }
+        assertTrue(left.commit { it.withPlaced(PUMPKIN, placed(PUMPKIN)) })
+        right.update { it.withUnfinished(OWL, draft.copy(promptId = "owl")) }
         assertTrue(right.commit { it.withPlaced(PIG, placed(PIG)) })
-        assertEquals(setOf(RABBIT.id, PIG.id), checkNotNull(store.saved).placed.keys)
+        assertEquals(setOf(PUMPKIN.id, PIG.id), checkNotNull(store.saved).placed.keys)
         assertEquals(store.saved, right.progress)
         // The other window learns about both with its next write, even if it has nothing new itself.
         assertTrue(left.save())
@@ -76,34 +76,24 @@ class CampaignJournalTest {
     }
 
     @Test
-    fun clearedJourneyStaysCleared() = runTest {
-        val store = FakeStore(filled(RABBIT, PIG))
-        val (left, right) = List(2) { CampaignJournal(store).apply { load() } }
-        assertTrue(left.clear())
-        assertTrue(right.commit { it.withPlaced(CAT, placed(CAT)) })
-        assertEquals(setOf(CAT.id), checkNotNull(store.saved).placed.keys)
-        assertEquals(setOf(CAT.id), right.progress.placed.keys)
-    }
-
-    @Test
     fun nothingIsWrittenBeforeReading() = runTest {
-        val store = FakeStore(filled(RABBIT))
+        val store = FakeStore(filled(PUMPKIN))
         store.isReadable = false
         val journal = CampaignJournal(store)
         assertFalse(journal.load())
         assertFalse(journal.save())
         assertFalse(journal.commit { it.withPlaced(PIG, placed(PIG)) })
-        assertEquals(filled(RABBIT), store.saved)
+        assertEquals(filled(PUMPKIN), store.saved)
     }
 
     @Test
     fun unknownPlacesSurvive() = runTest {
         val foreign = mapOf("harbor_pier" to placed(PIG).copy(promptId = "anchor"))
-        val saved = filled(RABBIT, PIG, CAT).run { copy(placed = placed + foreign, openedStops = setOf("harbor")) }
+        val saved = ALMOST_DONE.run { copy(placed = placed + foreign, openedStops = setOf("harbor")) }
         val store = FakeStore(saved.copy(routeRevision = CampaignRoute.REVISION + 1))
         val journal = CampaignJournal(store)
         journal.load()
-        journal.commit { it.withPlaced(COW, placed(COW)) }
+        journal.commit { it.withPlaced(WHEELBARROW, placed(WHEELBARROW)) }
         val written = checkNotNull(store.saved)
         assertEquals(foreign["harbor_pier"], written.placed["harbor_pier"])
         assertEquals(setOf("farm", "village", "harbor"), written.openedStops)

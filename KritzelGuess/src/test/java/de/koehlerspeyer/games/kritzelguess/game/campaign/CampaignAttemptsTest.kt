@@ -22,7 +22,7 @@ import org.junit.Test
 class CampaignAttemptsTest {
     private val rules = CampaignAttempts(GameConfig())
 
-    private fun running(place: CampaignPlace = RABBIT, unfinished: UnfinishedDrawing? = null) =
+    private fun running(place: CampaignPlace = CARROT, unfinished: UnfinishedDrawing? = null) =
         rules.setRunning(rules.start(place, roundId = 1, unfinished), isRunning = true, now = 0)
 
     private fun CampaignTurn.drawn(now: Long): CampaignTurn =
@@ -47,8 +47,8 @@ class CampaignAttemptsTest {
     private fun CampaignTurn.spoken() = attempt.round.guessHistory.map { it.label to it.elapsedMilliseconds }
 
     @Test
-    fun everyStageStartsLikeEasy() {
-        for (place in listOf(RABBIT, COW, CampaignRoute.farm.places.last())) {
+    fun everyPoolStartsLikeEasy() {
+        for (place in listOf(CARROT, COW, CampaignRoute.farm.places.last())) {
             var turn = running(place).drawn(0).analyzed(100, "dog", "bird")
             turn = rules.tick(turn, 2_999)
             assertTrue(turn.spoken().isEmpty())
@@ -66,7 +66,7 @@ class CampaignAttemptsTest {
     @Test
     fun weakMatchesAreNeverGuessed() {
         val drawn = running().drawn(0)
-        val weak = result(emptyList()).copy(predictions = listOf(Prediction("rabbit", .0199f)))
+        val weak = result(emptyList()).copy(predictions = listOf(Prediction("carrot", .0199f)))
         var turn = drawn.answered(drawn.question(100), weak, 100)
         for (now in 0L..60_000L step 50) turn = rules.tick(turn, now)
         assertTrue(turn.spoken().isEmpty())
@@ -75,13 +75,25 @@ class CampaignAttemptsTest {
     }
 
     @Test
+    fun firstGuessWaitsForTheFirstLine() {
+        // The player has read the card for ten seconds. The robot still gives the first lines their time.
+        val turn = running().drawn(10_000).analyzed(10_100, "carrot")
+        assertFalse(rules.tick(turn, 12_999).attempt.isGuessed)
+        assertTrue(rules.tick(turn, 13_000).attempt.isGuessed)
+        // The next lines do not put it off again.
+        assertTrue(rules.tick(turn.drawn(11_000).analyzed(11_100, "carrot"), 13_000).attempt.isGuessed)
+    }
+
+    @Test
     fun correctGuessWithLiftedPen() {
-        val waiting = running().drawn(0).drawn(50).analyzed(100, "rabbit")
+        val waiting = running().drawn(0).drawn(50).analyzed(100, "carrot")
         assertFalse(rules.tick(waiting, 2_999).attempt.isGuessed)
         val guessed = rules.tick(waiting, 3_000).attempt
         assertEquals(2, guessed.guessedStrokes)
+        // The paper waits until the player has answered the robot's cheer.
         assertTrue(guessed.isSuccessShown)
-        assertTrue(guessed.isPaperOpen)
+        assertFalse(guessed.isPaperOpen)
+        assertTrue(guessed.copy(isSuccessShown = false).isPaperOpen)
         assertEquals(GamePhase.Recognized, guessed.round.phase)
     }
 
@@ -89,7 +101,7 @@ class CampaignAttemptsTest {
     fun correctGuessWaitsForPen() {
         // The second line is still under the pen when the guess comes due.
         var turn = rules.penDown(running().drawn(0), 2_900)
-        turn = turn.analyzed(3_000, "rabbit")
+        turn = turn.analyzed(3_000, "carrot")
         assertFalse(turn.attempt.isGuessed)
         assertTrue(turn.attempt.isPenDown)
         assertTrue(turn.attempt.isPaperOpen)
@@ -104,24 +116,25 @@ class CampaignAttemptsTest {
         assertEquals(2, announced.guessedStrokes)
         assertTrue(announced.isSuccessShown)
         assertFalse(announced.isPenDown)
-        assertEquals("rabbit", announced.round.guesses.single().label)
+        assertEquals("carrot", announced.round.guesses.single().label)
         assertEquals(revision, announced.round.drawingRevision)
     }
 
     @Test
     fun wrongGuessesDoNotWaitForThePen() {
-        val turn = rules.penDown(running(), 100).analyzed(3_000, "dog")
+        val turn = rules.penDown(running(), 0).analyzed(3_000, "dog")
         assertEquals(listOf("dog" to 3_000L), turn.spoken())
     }
 
     @Test
     fun successIsFinal() {
-        var turn = running().drawn(0).analyzed(3_000, "rabbit")
+        var turn = running().drawn(0).analyzed(3_000, "carrot")
+        turn = turn.copy(attempt = turn.attempt.copy(isSuccessShown = false))
         turn = turn.drawn(4_000).analyzed(4_100, "dog")
         turn = rules.tick(turn, 60_000)
         assertEquals(1, turn.attempt.guessedStrokes)
-        assertEquals(listOf("rabbit" to 3_000L), turn.spoken())
-        // Drawing on closes the success bubble, and the robot never asks for help again.
+        assertEquals(listOf("carrot" to 3_000L), turn.spoken())
+        // The robot neither cheers twice nor asks for help again.
         assertFalse(turn.attempt.isSuccessShown)
         assertFalse(turn.attempt.isStuck)
         assertTrue(turn.attempt.isPaperOpen)
@@ -239,10 +252,10 @@ class CampaignAttemptsTest {
     fun lateAnswersNeverCount() {
         val drawn = running().drawn(0)
         val question = drawn.question(3_000)
-        val right = result(listOf("rabbit"))
+        val right = result(listOf("carrot"))
         val erased = rules.inkRemoved(drawn, strokeCount = 0, now = 3_100)
         val redrawn = erased.drawn(3_200)
-        val next = rules.setRunning(rules.start(RABBIT, roundId = 2), isRunning = true, now = 3_100).drawn(3_200)
+        val next = rules.setRunning(rules.start(CARROT, roundId = 2), isRunning = true, now = 3_100).drawn(3_200)
         val paused = rules.setRunning(drawn, isRunning = false, now = 3_100)
         for (turn in listOf(erased, redrawn, next, paused)) {
             assertEquals(turn, turn.answered(question, right, 4_000))
@@ -254,7 +267,7 @@ class CampaignAttemptsTest {
     @Test
     fun unfinishedSuccessContinues() {
         val strokes = listOf(line(1f), line(2f), line(3f))
-        val turn = running(unfinished = UnfinishedDrawing("rabbit", strokes, guessedStrokes = 2))
+        val turn = running(unfinished = UnfinishedDrawing("carrot", strokes, guessedStrokes = 2))
         assertEquals(2, turn.attempt.guessedStrokes)
         assertEquals(3, turn.strokeCount)
         assertTrue(turn.attempt.isPaperOpen)
@@ -272,78 +285,62 @@ class CampaignAttemptsTest {
         assertTrue(drawn.answered(drawn.question(3_000), writing, 3_000).attempt.isPaperOpen)
     }
 
-    // Ticks as often as the real clock, so the sun moves as on the paper.
-    private fun CampaignTurn.ticked(from: Long, to: Long): CampaignTurn =
-        (from..to step 50).fold(this) { turn, now -> rules.tick(turn, now) }
-
     @Test
-    fun sunWaitsForTheFirstLine() {
-        val blank = running().ticked(from = 0, to = 10_000)
-        assertEquals(0, blank.daylightUsedMs)
-        val drawing = blank.drawn(10_000).ticked(from = 10_050, to = 14_000)
-        assertEquals(4_000, drawing.daylightUsedMs)
-        // The help and the example cost no daylight either.
-        val helped = drawing.withHelp(isShown = true).ticked(from = 14_050, to = 20_000)
-        assertEquals(4_000, helped.daylightUsedMs)
-        val paused = rules.setRunning(helped.withHelp(isShown = false), isRunning = false, now = 20_000)
-        val back = rules.setRunning(paused.ticked(from = 20_050, to = 50_000), isRunning = true, now = 50_000)
-        assertEquals(5_000, back.ticked(from = 50_050, to = 51_000).daylightUsedMs)
+    fun blankPaperIsANewDrawing() {
+        val said = listOf(GuessAttempt("dog", .1f, 3_000), GuessAttempt("bird", .1f, 6_000))
+        val known = running(unfinished = UnfinishedDrawing("carrot", listOf(line()), guesses = said))
+        assertEquals(said, known.attempt.round.guessHistory)
+        val blank = rules.inkRemoved(known, strokeCount = 0, now = 100).attempt
+        assertEquals(emptyList<GuessAttempt>(), blank.round.guessHistory)
     }
 
     @Test
-    fun screensSeeWholeSeconds() {
-        val turn = running().drawn(0).ticked(from = 50, to = 1_950)
-        assertEquals(1_950, turn.daylightUsedMs)
-        assertEquals(1_000, turn.attempt.daylightUsedMs)
+    fun doneHurriesTheRobot() {
+        var turn = running().drawn(0).analyzed(100, "dog", "bird").withCheck(200)
+        assertTrue(turn.attempt.isChecking)
+        assertTrue(rules.tick(turn, 199 + CHECK_INTERVAL_MS).spoken().isEmpty())
+        for (step in 1..2) turn = rules.tick(turn, 200 + step * CHECK_INTERVAL_MS)
+        assertEquals(listOf("dog" to 1_000L, "bird" to 1_800L), turn.spoken())
+        // The last guess can be read before the choices take its place.
+        assertFalse(rules.tick(turn, 2_599).attempt.isHelpShown)
+        val stuck = rules.tick(turn, 2_600).attempt
+        assertTrue(stuck.isHelpShown)
+        assertFalse(stuck.isChecking)
     }
 
     @Test
-    fun starsForLightAndFewGuesses() {
-        assertEquals(3, rules.tick(running().drawn(0).analyzed(100, "rabbit"), 3_000).attempt.stars)
-        var turn = running().drawn(0).analyzed(100, "dog", "bird", "fish", "ant", "rabbit")
-        for (now in 3_000L..15_000L step 3_000) turn = rules.tick(turn, now)
-        assertEquals(3, turn.attempt.stars)
-        turn = running().drawn(0).analyzed(100, "dog", "bird", "fish", "ant", "owl", "rabbit")
-        for (now in 3_000L..15_000L step 3_000) turn = rules.tick(turn, now)
-        // The sixth guess is one too many, which the paper already shows.
-        assertEquals(2, turn.attempt.starsInReach)
-        turn = rules.tick(turn, 18_000)
-        assertTrue(turn.attempt.isGuessed)
-        assertEquals(2, turn.attempt.stars)
-        assertEquals(2, turn.attempt.starsInReach)
+    fun doneWaitsForTheAnswer() {
+        // The robot has not looked at the last line yet.
+        val turn = running().drawn(0).withCheck(100)
+        assertTrue(rules.tick(turn, 4_000).attempt.isChecking)
+        assertTrue(rules.tick(turn, 4_000).analyzed(4_100, "carrot").attempt.isGuessed)
+        assertTrue(rules.tick(turn, 4_000).analyzed(4_100).attempt.isHelpShown)
     }
 
     @Test
-    fun sunsetLeavesOneStar() {
-        val start = rules.start(RABBIT, roundId = 1, daylightUsedMs = DAY_MS - 1_000)
-        val evening = rules.setRunning(start, isRunning = true, now = 0).drawn(0)
-        assertEquals(3, evening.attempt.starsInReach)
-        val night = rules.tick(evening, 1_000)
-        assertTrue(night.attempt.isLate)
-        assertTrue(night.attempt.hasSunJustSet)
-        assertEquals(DAY_MS, night.daylightUsedMs)
-        assertEquals(1, night.attempt.starsInReach)
-        // The paper stays open, and the robot goes on guessing.
-        assertTrue(night.attempt.isPaperOpen)
-        assertEquals(1, rules.tick(night.analyzed(1_100, "rabbit"), 3_000).attempt.stars)
+    fun doneAsksAStuckRobotAtOnce() {
+        val closed = rules.tick(running().drawn(0).analyzed(100), 5_000).withHelp(isShown = false)
+        assertTrue(closed.withCheck(6_000).attempt.isHelpShown)
+        // Nothing to look at, a line that is not finished and a drawing that the robot knows.
+        val blank = running()
+        val drawing = rules.penDown(running().drawn(0), 100)
+        val known = running().drawn(0).analyzed(3_000, "carrot")
+        for (turn in listOf(blank, drawing, known)) assertEquals(turn, turn.withCheck(4_000))
     }
 
     @Test
-    fun nextMorningBringsNoLostStars() {
-        val sketch = listOf(line())
-        val late = running(unfinished = UnfinishedDrawing("rabbit", sketch, isLate = true))
-        assertEquals(1, late.attempt.starsInReach)
-        assertFalse(late.attempt.hasSunJustSet)
-        val said = List(GUESSES_FOR_ALL_STARS) { GuessAttempt("label $it", .1f, 3_000) }
-        val known = running(unfinished = UnfinishedDrawing("rabbit", sketch, guesses = said))
-        assertEquals(2, known.attempt.starsInReach)
-        // Blank paper in the new day is a new drawing.
-        for (turn in listOf(late, known)) {
-            assertEquals(3, rules.inkRemoved(turn, strokeCount = 0, now = 100).attempt.starsInReach)
-        }
-        val drawing = UnfinishedDrawing("rabbit", sketch)
-        val night = rules.start(place = RABBIT, roundId = 1, unfinished = drawing, daylightUsedMs = DAY_MS)
-        val blank = rules.inkRemoved(rules.setRunning(night, isRunning = true, now = 0), strokeCount = 0, now = 100)
-        assertEquals(1, blank.attempt.starsInReach)
+    fun newInkEndsTheCheck() {
+        val checking = running().drawn(0).analyzed(100, "dog").withCheck(200)
+        assertFalse(rules.penDown(checking, 300).attempt.isChecking)
+        assertFalse(rules.inkRemoved(checking, strokeCount = 0, now = 300).attempt.isChecking)
+    }
+
+    @Test
+    fun blankPaperForgetsGuesses() {
+        val sketch = UnfinishedDrawing("carrot", listOf(line()), guesses = listOf(GuessAttempt("dog", .1f, 3_000)))
+        val back = running(unfinished = sketch)
+        assertEquals(listOf("dog"), back.attempt.round.guessHistory.map { it.label })
+        val blank = rules.inkRemoved(back, strokeCount = 0, now = 100)
+        assertTrue(blank.attempt.round.guessHistory.isEmpty())
     }
 }

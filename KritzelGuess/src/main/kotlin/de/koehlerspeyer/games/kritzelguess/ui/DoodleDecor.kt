@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.LineBreak
@@ -43,6 +44,13 @@ private val RAUTEN_BAND_RULE = 2.dp
  * needs two lines.
  */
 internal fun TextStyle.syllableBreaks(): TextStyle = copy(hyphens = Hyphens.Auto, lineBreak = LineBreak.Heading)
+
+private const val LARGE_TEXT = 1.2f
+
+/** Breaks a phrase between its words. Only large text may have to break a long word, at a syllable. */
+@Composable
+internal fun TextStyle.phraseBreaks(): TextStyle =
+    if (LocalDensity.current.fontScale > LARGE_TEXT) syllableBreaks() else copy(lineBreak = LineBreak.Heading)
 
 /** The comic outline every sticker-style card shares: ink on paper, chalk on the slate. */
 @Composable

@@ -4,15 +4,14 @@
 
 Release dates are still open.
 
-### 1. Bavarian campaign
+### 1. Picture journey
 
-Turn a map of Bavaria into a playable journey. Players complete drawing
-challenges at each stop to unlock the next destination. For example, they
-might draw animals on a farm, tackle city scenes in Munich and finish with
-mountain challenges on the Zugspitze.
+The journey leads from a farm through a village, a tailor's shop, a forest and
+a lake to a fairy-tale castle. The player's drawings fill all six places. Next,
+watch children play it, replace the words that the robot often misses and
+decide on further places.
 
-The [campaign design draft](bavarian-campaign-plan.md) walks through the first
-farm visit, proposes a route and lists the decisions to make before implementation.
+[How the journey works and how to add a place](bavarian-campaign-plan.md)
 
 ### 2. Custom prompts with photos or drawings
 

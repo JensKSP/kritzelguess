@@ -45,12 +45,16 @@ internal fun leaderboardExplanation(state: GameState): String =
         stringResource(R.string.high_score_explanation)
     }
 
-/** Wide windows show ranks 1–5 and 6–10 side by side. */
+/**
+ * Wide windows show ranks 1–5 and 6–10 side by side. With [onFormat] the player can switch between the scores of the
+ * Points challenge and All you can draw.
+ */
 @Composable
 internal fun HighScoresDialog(
     entries: List<HighScoreEntry>,
     legacyEntries: List<HighScoreEntry>,
     streakMode: GameMode? = null,
+    onFormat: ((GameFormat) -> Unit)? = null,
     onClose: () -> Unit,
 ) {
     var isShowLegacy by rememberSaveable { mutableStateOf(false) }
@@ -76,17 +80,29 @@ internal fun HighScoresDialog(
                 maxWidth = if (isWide) 800.dp else DialogWidth,
             ),
     ) {
+        if (onFormat != null) ScoreFormatChips(streakMode, onFormat)
         if (legacyEntries.isNotEmpty()) {
             ScoreTableSelector(isShowLegacy) { isShowLegacy = it }
         }
-        val mode = selected
-        if (mode != null) {
-            DifficultySelector(GameFormat.ALL_YOU_CAN_DRAW, mode) { selected = it }
-        } else {
-            val text = if (isShowLegacy) R.string.legacy_score_explanation else R.string.high_score_explanation
-            Text(stringResource(text), style = MaterialTheme.typography.bodySmall)
-        }
+        ScoreTableNote(selected, isShowLegacy) { selected = it }
         ScoreRows(displayedEntries, isWide, isShort)
+    }
+}
+
+@Composable
+private fun ScoreFormatChips(streakMode: GameMode?, onFormat: (GameFormat) -> Unit) {
+    val shown = if (streakMode == null) GameFormat.POINTS_CHALLENGE else GameFormat.ALL_YOU_CAN_DRAW
+    FormatChips(shown, onFormat)
+}
+
+// All you can draw keeps one table for each difficulty. The Points challenge has one for all.
+@Composable
+private fun ScoreTableNote(mode: GameMode?, isShowLegacy: Boolean, onMode: (GameMode) -> Unit) {
+    if (mode != null) {
+        DifficultySelector(GameFormat.ALL_YOU_CAN_DRAW, mode, onMode)
+    } else {
+        val text = if (isShowLegacy) R.string.legacy_score_explanation else R.string.high_score_explanation
+        Text(stringResource(text), style = MaterialTheme.typography.bodySmall)
     }
 }
 
@@ -99,7 +115,7 @@ private fun ScoreRows(displayedEntries: List<HighScoreEntry>, isWide: Boolean, i
             entries = displayedEntries,
             compact = false,
             modifier = Modifier.fillMaxWidth(),
-            gap = if (isShort) 4.dp else 7.dp,
+            gap = if (isShort) 2.dp else 7.dp,
         )
     }
 }

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
+SPDX-License-Identifier: MIT -->
+<resources>
+    <string name="game_reset">ゲームをリセット</string>
+    <string name="game_reset_title">ゲームをすべてリセットする？</string>
+    <string name="game_reset_deleted">旅、絵、帽子のバッジ、スコア、名前、設定がすべて消えます。</string>
+    <string name="game_reset_after">そのあと、はじめて遊ぶときのように始まり、名前を聞かれます。元には戻せません。</string>
+    <string name="game_reset_confirm">すべて消す</string>
+</resources>

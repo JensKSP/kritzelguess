@@ -96,8 +96,8 @@ internal fun DrawingCanvas(
             currentFit.freeArea()
         }
             .drop(1)
-            .onEach { document.version.first { !document.hasActiveStroke } }
         merge(emptied, covered)
+            .onEach { document.version.first { !document.hasActiveStroke } }
             .filter { viewport.screenWidth > 1f }
             .collect {
                 fitPaper(IntSize(width = viewport.screenWidth.toInt(), height = viewport.screenHeight.toInt()))
@@ -119,8 +119,24 @@ internal fun DrawingCanvas(
         @Suppress("UNUSED_VARIABLE") val observedRevision = revision
         drawSquaredPaper()
         drawDocument(document, viewport)
+        document.eraserSpot?.let { drawEraser(it, viewport) }
     }
 }
+
+// Shows what the finger rubs out, which hides the lines under it.
+private fun DrawScope.drawEraser(spot: PaperSpot, viewport: ViewportTransform) {
+    val center =
+        Offset(
+            x = spot.x * viewport.scale + viewport.offsetX,
+            y = spot.y * viewport.scale + viewport.offsetY,
+        )
+    val radius = ERASER_RADIUS * viewport.scale
+    drawCircle(color = Paper.copy(alpha = ERASER_ALPHA), radius = radius, center = center)
+    drawCircle(color = Ink, radius = radius, center = center, style = DrawStroke(ERASER_EDGE.toPx()))
+}
+
+private const val ERASER_ALPHA = .8f
+private val ERASER_EDGE = 2.dp
 
 private suspend fun PointerInputScope.collectDrawingGestures(
     viewport: ViewportTransform,

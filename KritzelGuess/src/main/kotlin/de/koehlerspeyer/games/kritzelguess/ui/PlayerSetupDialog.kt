@@ -36,14 +36,17 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.data.PlayerProfile
-import de.koehlerspeyer.games.kritzelguess.game.GameFormat
 import de.koehlerspeyer.games.kritzelguess.game.GameMode
 import de.koehlerspeyer.games.kritzelguess.game.MAX_GUESTS
 import de.koehlerspeyer.games.kritzelguess.game.MAX_PLAYERS
+import de.koehlerspeyer.games.kritzelguess.game.MIN_TURN_PLAYERS
 import de.koehlerspeyer.games.kritzelguess.game.PlayerSetup
 import de.koehlerspeyer.games.kritzelguess.game.limitPlayerName
 
-/** Player 1 always plays under their profile; up to three guests take turns on the same device. */
+/**
+ * Asks for the difficulty and, to take turns, for the players. Player 1 always plays under their profile, and one to
+ * three guests join on the same device.
+ */
 @Composable
 internal fun PlayerSetupDialog(
     initial: PlayerSetup,
@@ -52,13 +55,15 @@ internal fun PlayerSetupDialog(
     onConfirm: (PlayerSetup, GameMode) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val isSolo = game.format == GameFormat.ALL_YOU_CAN_DRAW
+    val isSolo = game.game != QuickGame.TURNS
     val window = LocalWindowInfo.current.containerDpSize
     val isWide = !isSolo && window.isWideDialogWindow
     var mode by rememberSaveable { mutableStateOf(game.mode) }
     // Guests are players 2–4.
     val defaults = List(MAX_GUESTS) { stringResource(R.string.player_number, it + 2) }
-    var count by rememberSaveable { mutableIntStateOf(initial.count) }
+    var count by rememberSaveable {
+        mutableIntStateOf(if (isSolo) 1 else initial.count.coerceAtLeast(MIN_TURN_PLAYERS))
+    }
     val guests =
         List(MAX_GUESTS) { index ->
             rememberSaveable(stateSaver = TextFieldValue.Saver) {
@@ -67,7 +72,7 @@ internal fun PlayerSetupDialog(
         }
     val isComplete = guests.take(count - 1).all { it.value.text.isNotBlank() }
     DoodleDialog(
-        title = stringResource(formatName(game.format)),
+        title = stringResource(game.game.title),
         onDismiss = onDismiss,
         parts =
             DialogParts(
@@ -87,26 +92,34 @@ internal fun PlayerSetupDialog(
                 },
             ),
     ) {
+        val difficulty: @Composable (Modifier) -> Unit = { item ->
+            Column(item, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                DifficultySelector(game.game.format, mode) { mode = it }
+                ModeDescription(mode, game.timePercent)
+            }
+        }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            AdaptiveSetupGroup(isWide) { item ->
-                Column(item, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    DifficultySelector(game.format, mode) { mode = it }
-                    ModeDescription(mode, game.timePercent)
-                }
-                if (!isSolo) {
+            if (isSolo) {
+                difficulty(Modifier.fillMaxWidth())
+                SoloRules(game.game)
+            } else {
+                AdaptiveSetupGroup(isWide) { item ->
+                    difficulty(item)
                     Column(item, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         PlayerCount(count) { count = it }
                         PlayerOneRow(playerOne)
                     }
                 }
-            }
-            if (isSolo) {
-                Text(stringResource(R.string.streak_rules), style = MaterialTheme.typography.bodyMedium)
-            } else if (count > 1) {
                 GuestNames(count = count, guests = guests, isWide = isWide)
             }
         }
     }
+}
+
+@Composable
+private fun SoloRules(game: QuickGame) {
+    val rules = if (game == QuickGame.STREAK) R.string.streak_rules else game.hint
+    Text(stringResource(rules), style = MaterialTheme.typography.bodyMedium)
 }
 
 @Composable
@@ -142,7 +155,7 @@ private fun PlayerCount(count: Int, onCount: (Int) -> Unit) {
     Column {
         Text(stringResource(R.string.player_count), style = MaterialTheme.typography.titleSmall)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            for (number in 1..MAX_PLAYERS) {
+            for (number in MIN_TURN_PLAYERS..MAX_PLAYERS) {
                 FilterChip(
                     selected = count == number,
                     onClick = { onCount(number) },

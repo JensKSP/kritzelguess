@@ -8,6 +8,12 @@ See LICENSE in the project root for the full license text.
     <string name="canvas_description">Lienzo. Dibuja el objeto con el dedo.</string>
     <string name="home_greeting">¡Servus!</string>
     <string name="play">Jugar</string>
+    <string name="quick_game">Partida rápida</string>
+    <string name="quick_points_hint">Tres dibujos. Cuanto antes acierte el robot, más puntos.</string>
+    <string name="quick_turns">Por turnos</string>
+    <string name="quick_turns_hint">Reto de puntos para 2 a 4 jugadores en este dispositivo.</string>
+    <string name="quick_streak_hint">Sigue dibujando hasta que el robot no acierte uno.</string>
+    <string name="together_hint">Cada persona dibuja en su propio dispositivo.</string>
     <string name="player_setup_hint">Usad solo apodos. Se guardan en este dispositivo.</string>
     <string name="player_count">Número de jugadores</string>
     <string name="player_number">Jugador %1$d</string>
@@ -39,7 +45,7 @@ See LICENSE in the project root for the full license text.
     <string name="model_loading">Cargando…</string>
     <string name="help_intro">En el Reto de puntos puedes jugar a solas o por turnos con hasta cuatro personas en un dispositivo. Cuanto antes se reconozca tu dibujo, más puntos ganas.</string>
     <string name="help_setup_title">Elige a los jugadores</string>
-    <string name="help_setup">Elige Reto de puntos y pulsa Jugar. Selecciona la dificultad y de 1 a 4 jugadores. En Creciente pasas de Fácil a Medio y luego a Difícil. En Opciones puedes ajustar el tiempo de todos los niveles.</string>
+    <string name="help_setup">Pulsa Partida rápida. Elige Reto de puntos para jugar a solas o Por turnos para 2 a 4 jugadores. Luego selecciona la dificultad. En Creciente pasas de Fácil a Medio y luego a Difícil. En Opciones puedes ajustar el tiempo de todos los niveles.</string>
     <string name="help_draw_title">Empieza a dibujar</string>
     <string name="help_draw">Pulsa Empezar para ver el objeto y activar el reloj. Dibuja imágenes, sin palabras ni letras. Añade detalles mientras la IA adivina. Usa Deshacer o Borrar, o Saltar para pasar con cero puntos.</string>
     <string name="help_points_title">Gana al reloj</string>
@@ -59,13 +65,13 @@ See LICENSE in the project root for the full license text.
     <string name="total_points">PUNTOS TOTALES</string>
     <string name="undo">Deshacer</string>
     <string name="clear">Borrar</string>
+    <string name="eraser">Goma</string>
     <string name="skip">Saltar</string>
     <string name="dialog_leave_kicker">¿Pfiat di tan pronto?</string>
     <string name="local_winner_cheer">¡Sauber, %1$s!</string>
     <string name="ready_title">¿Listo?</string>
     <string name="start_hint">Pulsa Empezar cuando estés listo.</string>
     <string name="start_round">Empezar</string>
-    <string name="prompt_hidden_label">SIGUIENTE OBJETO</string>
     <string name="prompt_hidden">Oculto hasta empezar</string>
     <string name="press_start_first">Pulsa Empezar para ver el objeto.</string>
     <string name="demo_no_model">Sin respuestas: faltan los modelos reales.</string>
@@ -105,6 +111,9 @@ See LICENSE in the project root for the full license text.
     <string name="result_caption">RONDA TERMINADA</string>
     <string name="summary_caption">PARTIDA TERMINADA</string>
     <string name="options">Opciones</string>
+    <string name="options_sound">Sonido e idioma</string>
+    <string name="options_more">Más</string>
+    <string name="about_privacy">Información y privacidad</string>
     <string name="music">Música</string>
     <string name="game_mode_setting">Dificultad</string>
     <string name="points_challenge">Reto de puntos</string>
@@ -113,7 +122,7 @@ See LICENSE in the project root for the full license text.
     <string name="streak_leaderboard">All you can draw · %1$s. La clasificación cuenta los dibujos reconocidos seguidos.</string>
     <string name="no_scores_yet">Aún no hay resultados.</string>
     <string name="streak_help_setup_title">Elige tu nivel</string>
-    <string name="streak_help_setup">Elige All you can draw, pulsa Jugar y selecciona Fácil, Medio o Difícil. El nivel se mantiene durante toda la racha.</string>
+    <string name="streak_help_setup">Pulsa Partida rápida, elige All you can draw y selecciona Fácil, Medio o Difícil. El nivel se mantiene durante toda la racha.</string>
     <string name="streak_help_draw">Pulsa Empezar para ver el objeto y activar el reloj. Dibuja imágenes, sin palabras ni letras, y añade detalles mientras la IA adivina. Puedes ajustar el tiempo de todos los niveles en Opciones.</string>
     <string name="streak_help_streak_title">Mantén la racha</string>
     <string name="streak_help_streak">Cada dibujo reconocido suma un punto y enseguida llega el siguiente objeto. No hay límite de rondas: dibuja todos los que puedas.</string>
@@ -129,9 +138,6 @@ See LICENSE in the project root for the full license text.
     <string name="mode_difficult_description">Los 500 conceptos · %1$s</string>
     <string name="mode_increasing_description">150 → 300 → 500 conceptos · %1$s</string>
     <string name="mode_random_description">Los tres niveles en orden aleatorio en cada partida · %1$s</string>
-    <string name="first_guess_countdown">Primera respuesta en %1$.1f s</string>
-    <string name="next_guess_countdown">Siguiente respuesta en %1$.1f s</string>
-    <string name="waiting_new_ink">Listo para tu siguiente trazo</string>
     <string name="round_duration_setting">Tiempo para dibujar: %1$d %%</string>
     <string name="auto_advance_setting">Después de acertar un dibujo</string>
     <string name="off">Desactivado</string>

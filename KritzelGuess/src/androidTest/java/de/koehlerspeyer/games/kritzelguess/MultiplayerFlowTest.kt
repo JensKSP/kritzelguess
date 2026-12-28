@@ -32,6 +32,7 @@ import de.koehlerspeyer.games.kritzelguess.game.AppRoute
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
 import de.koehlerspeyer.games.kritzelguess.game.PlayerSetup
 import de.koehlerspeyer.games.kritzelguess.multiplayer.PlayerSymbol
+import de.koehlerspeyer.games.kritzelguess.ui.QuickGame
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -73,10 +74,11 @@ class MultiplayerFlowTest {
 
     @Test
     fun soloSetupUsesSavedName() {
-        compose.onNodeWithTag("play").performScrollTo().performClick()
-        compose.onNodeWithTag("player_count_1").assertIsSelected()
+        compose.openQuickGame(QuickGame.POINTS)
+        // A game for one asks only for the difficulty.
+        compose.onNodeWithTag("player_count_2").assertDoesNotExist()
         compose.onNodeWithTag("player_name_1").assertDoesNotExist()
-        compose.onNodeWithTag("confirm_players").performClick()
+        compose.onNodeWithTag("confirm_difficulty").performClick()
         compose.waitUntil(10_000) { viewModel().state.value.isRoundStartEnabled }
         compose.onNodeWithTag("start_round").performClick()
         val durations = listOf(60_000L, 45_000L, 30_000L)
@@ -107,7 +109,7 @@ class MultiplayerFlowTest {
         }
         compose.activityRule.scenario.recreate()
         compose.waitUntil(10_000) { !viewModel().state.value.isLoading }
-        compose.onNodeWithTag("play").performScrollTo().performClick()
+        compose.openQuickGame(QuickGame.TURNS)
         compose.onNodeWithTag("mode_easy").performScrollTo().performClick()
         compose.onNodeWithTag("player_count_4").performClick()
         val names = listOf("Ada", "Ben", "Cleo", "Dan")
@@ -157,11 +159,22 @@ class MultiplayerFlowTest {
         guests.forEachIndexed { index, name ->
             compose.onNodeWithTag("player_name_${index + 1}").performScrollTo().assertTextContains(name)
         }
-        compose.onNodeWithTag("player_count_1").performScrollTo().performClick()
+        replayWithTwoThenAlone(names)
+    }
+
+    private fun replayWithTwoThenAlone(names: List<String>) {
+        compose.onNodeWithTag("player_count_2").performScrollTo().performClick()
         compose.onNodeWithTag("confirm_players").performClick()
         compose.waitUntil(10_000) { viewModel().state.value.isRoundStartEnabled }
+        compose.runOnIdle {
+            assertEquals(names.take(2), viewModel().state.value.players)
+            viewModel().home()
+        }
+        // A game alone in between keeps the group for the next time.
+        compose.playAlone()
+        compose.waitUntil(10_000) { viewModel().state.value.isRoundStartEnabled }
         compose.runOnIdle { assertEquals(listOf("Ada"), viewModel().state.value.players) }
-        assertEquals(guests, PlayerRepository(compose.activity).load().guests)
+        assertEquals(PlayerSetup(count = 2, guests = names.drop(1)), PlayerRepository(compose.activity).load())
     }
 
     // Start needs the game route, the waiting phase and a running clock. A timeout names the turn and what was missing.
@@ -180,7 +193,7 @@ class MultiplayerFlowTest {
 
     @Test
     fun nameFocusSelectsAll() {
-        compose.onNodeWithTag("play").performScrollTo().performClick()
+        compose.openQuickGame(QuickGame.TURNS)
         compose.onNodeWithTag("player_count_3").performClick()
         val firstGuest = compose.onNodeWithTag("player_name_1")
         firstGuest.performScrollTo().performTouchInput { click(center) }
@@ -210,7 +223,7 @@ class MultiplayerFlowTest {
 
     @Test
     fun invalidSetupAndCancel() {
-        compose.onNodeWithTag("play").performScrollTo().performClick()
+        compose.openQuickGame(QuickGame.TURNS)
         compose.onNodeWithTag("player_count_2").performClick()
         compose.onNodeWithTag("player_name_1").performTextReplacement("   ")
         compose.onNodeWithTag("confirm_players").assertIsNotEnabled()

@@ -32,6 +32,7 @@ import de.koehlerspeyer.games.kritzelguess.game.AppRoute
 import de.koehlerspeyer.games.kritzelguess.game.GameFormat
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
 import de.koehlerspeyer.games.kritzelguess.multiplayer.PlayerSymbol
+import de.koehlerspeyer.games.kritzelguess.ui.QuickGame
 import de.koehlerspeyer.games.kritzelguess.ui.symbolLabel
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -129,7 +130,7 @@ class ProfileSetupTest {
     @Test
     fun firstStartAsksForNameAndSymbol() {
         compose.onNodeWithTag("profile_setup").assertExists()
-        compose.onNodeWithTag("play").assertDoesNotExist()
+        compose.onNodeWithTag("play_together").assertDoesNotExist()
         compose.onNodeWithTag("profile_name").performTextReplacement("   ")
         compose.onNodeWithTag("profile_confirm").performScrollTo().assertIsNotEnabled()
         compose.onNodeWithTag("profile_name").performTextReplacement("Mia")
@@ -139,20 +140,20 @@ class ProfileSetupTest {
         compose.onNodeWithTag("profile_name").assertTextContains("Mia")
         compose.onNodeWithTag("symbol_stag").performScrollTo().assertIsSelected()
         compose.onNodeWithTag("profile_confirm").performScrollTo().assertIsEnabled().performClick()
-        compose.onNodeWithTag("profile_button").performScrollTo().assertTextContains("Mia")
+        compose.onNodeWithTag("profile_button").assertTextContains("Mia")
         assertTrue(repository().isProfileConfirmed())
         assertEquals(PlayerProfile("Mia", PlayerSymbol.STAG), repository().profile())
         // The page never comes back once the profile is saved.
         compose.activityRule.scenario.recreate()
         compose.onNodeWithTag("profile_setup").assertDoesNotExist()
-        compose.onNodeWithTag("profile_button").performScrollTo().assertTextContains("Mia")
+        compose.onNodeWithTag("profile_button").assertTextContains("Mia")
     }
 
     @Test
     fun profilePageEditsTheProfile() {
         compose.runOnIdle { repository().saveProfile(PlayerProfile("Mia", PlayerSymbol.TREE)) }
         compose.activityRule.scenario.recreate()
-        compose.onNodeWithTag("profile_button").performScrollTo().performClick()
+        compose.onNodeWithTag("profile_button").performClick()
         compose.onNodeWithTag("profile_page_name").assertTextContains("Mia")
         compose.onNodeWithTag("profile_edit").performClick()
         compose.onNodeWithTag("profile_name").performTextReplacement("Ben")
@@ -165,7 +166,7 @@ class ProfileSetupTest {
         compose.onNodeWithTag("profile_page_name").assertTextContains("Ben")
         assertEquals(PlayerProfile("Ben", PlayerSymbol.HEART), repository().profile())
         compose.tapPageBack()
-        compose.onNodeWithTag("profile_button").performScrollTo().assertTextContains("Ben")
+        compose.onNodeWithTag("profile_button").assertTextContains("Ben")
     }
 
     @Test
@@ -174,7 +175,7 @@ class ProfileSetupTest {
         compose.activityRule.scenario.recreate()
         val tree = compose.activity.getString(symbolLabel(PlayerSymbol.TREE))
         // TalkBack hears the symbol beside the name.
-        compose.onNodeWithTag("profile_button").performScrollTo().assert(hasContentDescription(tree)).performClick()
+        compose.onNodeWithTag("profile_button").assert(hasContentDescription(tree)).performClick()
         compose.onNodeWithTag("profile_edit").performClick()
         compose.onNodeWithTag("symbol_heart").performScrollTo().performClick()
         // Another window renames the player while this one still edits the old profile.
@@ -194,8 +195,8 @@ class ProfileSetupTest {
         }
         compose.activityRule.scenario.recreate()
         compose.waitUntil(10_000) { !viewModel().state.value.isLoading }
-        // Points challenge shows Player 1 fixed and asks only for guests.
-        compose.onNodeWithTag("play").performScrollTo().performClick()
+        // Taking turns shows Player 1 fixed and asks only for guests.
+        compose.openQuickGame(QuickGame.TURNS)
         compose.onNodeWithTag("player_profile").assertTextContains("Mia", substring = true)
         compose.onNodeWithTag("player_name_0").assertDoesNotExist()
         compose.onNodeWithTag("player_count_2").performScrollTo().performClick()
@@ -206,9 +207,7 @@ class ProfileSetupTest {
         compose.runOnIdle { assertEquals(listOf("Mia", guest), viewModel().state.value.players) }
         compose.runOnIdle { viewModel().home() }
         // All you can draw asks only for the difficulty.
-        compose.runOnIdle { viewModel().setFormat(GameFormat.ALL_YOU_CAN_DRAW) }
-        compose.waitUntil(10_000) { !viewModel().state.value.isLoading }
-        compose.onNodeWithTag("play").performScrollTo().performClick()
+        compose.openQuickGame(QuickGame.STREAK)
         compose.onNodeWithTag("confirm_players").assertDoesNotExist()
         compose.onNodeWithTag("confirm_difficulty").performClick()
         compose.waitUntil(10_000) { viewModel().state.value.route == AppRoute.Game }

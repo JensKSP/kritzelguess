@@ -2,12 +2,6 @@
 <!-- Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
 SPDX-License-Identifier: MIT -->
 <resources>
-    <string name="campaign_night">It’s night! A drawing earns only one star now.</string>
-    <string name="campaign_new_day">New day</string>
-    <string name="campaign_sunset">It’s night! You can still earn one star.</string>
-    <string name="campaign_daylight">Daylight left</string>
     <string name="campaign_stars">Stars: %1$d of %2$d</string>
-    <string name="campaign_stars_in_reach">Stars you can still earn: %1$d</string>
-    <string name="campaign_stars_needed">Stars for the next stop: %1$d of %2$d</string>
-    <string name="campaign_way_open">Your stars open the next stop!</string>
+    <string name="campaign_pictures_needed">Pictures for the next stop: %1$d of %2$d</string>
 </resources>

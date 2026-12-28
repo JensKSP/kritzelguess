@@ -5,28 +5,26 @@
  */
 package de.koehlerspeyer.games.kritzelguess.ui.campaign
 
-import androidx.compose.ui.unit.IntSize
+import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignPlace
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignProgress
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignRoute
-import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignStage
 import de.koehlerspeyer.games.kritzelguess.game.campaign.PlacedDrawing
 import de.koehlerspeyer.games.kritzelguess.game.campaign.PlacementOutcome
 import de.koehlerspeyer.games.kritzelguess.game.campaign.UnfinishedDrawing
+import de.koehlerspeyer.games.kritzelguess.game.campaign.withUnfinished
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** The robot asks for the first stage with empty places and highlights one of them. */
+/** What the robot says about the picture, and which empty place it highlights. */
 class CampaignNextPlaceTest {
     private val farm = CampaignRoute.farm
 
     @Test
-    fun requestFollowsTheFirstGap() {
-        assertEquals(CampaignStage.Discover, CampaignProgress().currentStage(farm))
+    fun firstGapIsNext() {
         assertEquals(farm.places[0], CampaignProgress().nextPlace(farm))
         val second = progress(finished = 1)
         assertEquals(farm.places[1], second.nextPlace(farm))
-        assertEquals(CampaignStage.Explore, progress(finished = 3).currentStage(farm))
         assertEquals(farm.places[3], progress(finished = 3).nextPlace(farm))
     }
 
@@ -43,30 +41,31 @@ class CampaignNextPlaceTest {
 
     @Test
     fun finishedPictureAsksForNothing() {
-        val all = progress(finished = farm.places.size)
-        assertNull(all.currentStage(farm))
-        assertNull(all.nextPlace(farm))
+        for (stop in CampaignRoute.stops) {
+            val all = progress(stop.places)
+            assertEquals(StopLine.Finished, all.stopLine(stop))
+            assertNull(all.nextPlace(stop))
+        }
     }
 
     @Test
-    fun stopsStayApartOnTheMap() {
-        val tall = PathShape(count = 6, isWide = false)
-        // Two stops in the same column are one gap apart at the height the path asks for.
-        val height = tall.height(stopHeight = 200, gap = 10)
-        val corners =
-            tall.corners(
-                area = IntSize(width = 400, height = height),
-                stop = IntSize(width = 195, height = 200),
-            )
-        assertEquals(height - 200, corners.first().y)
-        assertEquals(0, corners.last().y)
-        corners.zip(corners.drop(2)).forEach { (lower, upper) -> assertEquals(lower.y - 210, upper.y) }
+    fun robotAsksForMoreInk() {
+        assertEquals(StopLine.Draw, CampaignProgress().stopLine(farm))
+        // The player left before the robot had an idea.
+        val owl = farm.places[2]
+        val sketch = UnfinishedDrawing(owl.promptId, strokes = emptyList())
+        val left = progress(finished = 1).withUnfinished(owl, sketch)
+        assertEquals(StopLine.NotGuessed, left.stopLine(farm))
+        assertEquals(StopLine.Draw, left.withUnfinished(owl, sketch.copy(guessedStrokes = 3)).stopLine(farm))
+        assertEquals(StopLine.Draw, left.withUnfinished(owl, null).stopLine(farm))
     }
 
-    private fun progress(finished: Int) =
+    private fun progress(finished: Int) = progress(farm.places.take(finished))
+
+    private fun progress(places: List<CampaignPlace>) =
         CampaignProgress(
             placed =
-                farm.places.take(finished).associate {
+                places.associate {
                     it.id to PlacedDrawing(it.promptId, strokes = emptyList(), outcome = PlacementOutcome.Guessed)
                 },
         )

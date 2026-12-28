@@ -67,22 +67,18 @@ internal class CampaignShapeMask(val side: Int, private val cells: BooleanArray 
         return CampaignShapeMask(side, area)
     }
 
-    /** The largest connected shape, or null when nothing is filled. */
-    fun largestShape(): CampaignShapeMask? {
+    /** The connected shapes, the largest first. */
+    fun shapes(): List<CampaignShapeMask> {
         val seen = BooleanArray(cells.size)
-        var largest: CampaignShapeMask? = null
-        var largestSize = 0
+        val shapes = mutableListOf<CampaignShapeMask>()
         forEachFilled { x, y ->
             if (!seen[y * side + x]) {
                 val shape = areaAt(startX = x, startY = y)
                 shape.forEachFilled { shapeX, shapeY -> seen[shapeY * side + shapeX] = true }
-                if (shape.filled > largestSize) {
-                    largest = shape
-                    largestSize = shape.filled
-                }
+                shapes += shape
             }
         }
-        return largest
+        return shapes.sortedByDescending { it.filled }
     }
 
     /** The corners passed when walking once around this connected shape, clockwise from its top edge. */
@@ -114,16 +110,16 @@ internal class CampaignShapeMask(val side: Int, private val cells: BooleanArray 
 }
 
 /**
- * The outline of what a line drawing shows: everything the outside cannot reach. Gaps in the lines are bridged first,
- * and whiskers or other loose lines are dropped at the end because they would only fray the shape. The picture needs an
- * empty margin, so that the outside reaches all sides.
+ * The shapes of what a line drawing shows, the largest first: everything the outside cannot reach. Gaps in the lines
+ * are bridged first, and whiskers or other loose lines are dropped at the end because they would only fray the shape.
+ * The picture needs an empty margin, so that the outside reaches all sides.
  */
-internal fun traceShape(ink: CampaignShapeMask): List<Offset> {
+internal fun traceShapes(ink: CampaignShapeMask): List<CampaignShapeMask> {
     val outside = ink.grown(GAP).areaAt(startX = 0, startY = 0)
     // The outside gets back what bridging the gaps took from it.
     val solid = outside.grown(GAP).inverted()
     val core = solid.inverted().grown(LOOSE_LINE).inverted()
-    return core.grown(LOOSE_LINE).largestShape()?.smoothBorder().orEmpty()
+    return core.grown(LOOSE_LINE).shapes()
 }
 
 /** The border without the steps of its cells, and with fewer corners. */
@@ -159,5 +155,6 @@ private val NEIGHBORS = listOf(-1 to 0, 1 to 0, 0 to -1, 0 to 1)
 // In pixels of the bundled examples, whose lines are 4 to 5 pixels wide. This keeps the space between two legs open.
 private const val GAP = 4
 private const val LOOSE_LINE = 4
+
 private const val CORNER_STEP = 3
 private const val SMOOTHING = 3

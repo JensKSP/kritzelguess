@@ -12,178 +12,125 @@ import org.junit.Test
 
 /** A second window of the app writes to the same journey. Here the store changes behind this window's back. */
 class CampaignWindowsTest {
-    private val otherDraft = UnfinishedDrawing("rabbit", listOf(line(), line(300f)))
+    private val otherDraft = UnfinishedDrawing("pumpkin", listOf(line(), line(300f)))
 
-    private fun CampaignHarness.preview(place: CampaignPlace) {
+    private fun CampaignHarness.sketch(place: CampaignPlace) {
         journey.draw(place.id)
         drawLine()
-        journey.useMyDrawing()
     }
 
     @Test
     fun untouchedPaperChangesNothing() = journeyTest {
         openFarm()
-        journey.draw(RABBIT.id)
-        val other = CampaignProgress().withUnfinished(RABBIT, otherDraft)
+        journey.draw(PUMPKIN.id)
+        val other = CampaignProgress().withUnfinished(PUMPKIN, otherDraft)
         store.saved = other
         journey.back()
         assertEquals(other.unfinished, checkNotNull(store.saved).unfinished)
         assertEquals(other.unfinished, state.progress.unfinished)
         // The same goes for a drawing that came back and was only looked at.
-        journey.draw(RABBIT.id)
+        journey.draw(PUMPKIN.id)
         val better = otherDraft.copy(strokes = listOf(line(500f)))
-        store.saved = CampaignProgress().withUnfinished(RABBIT, better)
+        store.saved = CampaignProgress().withUnfinished(PUMPKIN, better)
         journey.setResumed(false)
         journey.back()
-        assertEquals(mapOf(RABBIT.id to better), state.progress.unfinished)
+        assertEquals(mapOf(PUMPKIN.id to better), state.progress.unfinished)
     }
 
     @Test
     fun guessBelongsToItsLines() =
-        journeyTest(FakeStore(CampaignProgress().withUnfinished(RABBIT, otherDraft))) {
-            recognizer.guesses = listOf("rabbit")
+        journeyTest(FakeStore(CampaignProgress().withUnfinished(PUMPKIN, otherDraft))) {
+            recognizer.guesses = listOf("pumpkin")
             openFarm()
-            journey.draw(RABBIT.id)
+            journey.draw(PUMPKIN.id)
             pass(3_000)
             journey.setResumed(false)
-            val guessed = otherDraft.copy(guessedStrokes = 2, stars = MAX_STARS)
-            assertEquals(mapOf(RABBIT.id to guessed), checkNotNull(store.saved).unfinished)
+            val guessed = otherDraft.copy(guessedStrokes = 2)
+            assertEquals(mapOf(PUMPKIN.id to guessed), checkNotNull(store.saved).unfinished)
             journey.setResumed(true)
             journey.back()
             // This time the other window draws on before this one hears the guess.
-            val start = CampaignProgress().withUnfinished(RABBIT, otherDraft)
+            val start = CampaignProgress().withUnfinished(PUMPKIN, otherDraft)
             store.saved = start
             journey.setResumed(false)
             journey.setResumed(true)
-            journey.draw(RABBIT.id)
+            journey.draw(PUMPKIN.id)
             val better = otherDraft.copy(strokes = listOf(line(500f)))
-            store.saved = CampaignProgress().withUnfinished(RABBIT, better)
+            store.saved = CampaignProgress().withUnfinished(PUMPKIN, better)
             pass(3_000)
             journey.back()
-            assertEquals(mapOf(RABBIT.id to better), checkNotNull(store.saved).unfinished)
+            assertEquals(mapOf(PUMPKIN.id to better), checkNotNull(store.saved).unfinished)
         }
 
     @Test
-    fun closedPlaceTakesNoDraft() =
-        journeyTest(FakeStore(filled(RABBIT, PIG, CAT))) {
+    fun deletedJourneyStartsAnew() =
+        journeyTest(FakeStore(ALMOST_DONE)) {
             openFarm()
-            journey.draw(COW.id)
-            drawLine()
+            sketch(WHEELBARROW)
             store.saved = null
             journey.useMyDrawing()
-            assertTrue(store.saved?.unfinished.orEmpty().isEmpty())
-            journey.placeDrawing()
-            assertTrue(store.saved?.unfinished.orEmpty().isEmpty())
-            assertTrue(state.progress.unfinished.isEmpty())
-            assertEquals(FARM_SCENE, state.screen)
-        }
-
-    @Test
-    fun deletedJourneyStaysDeleted() =
-        journeyTest(FakeStore(filled(RABBIT, PIG, CAT))) {
-            openFarm()
-            preview(COW)
-            store.saved = null
-            journey.placeDrawing()
-            assertTrue(store.saved?.placed.orEmpty().isEmpty())
-            assertTrue(state.progress.placed.isEmpty())
+            // Only the new picture is there, so nothing is finished.
+            assertEquals(setOf(WHEELBARROW.id), checkNotNull(store.saved).placed.keys)
+            assertEquals(setOf(WHEELBARROW.id), state.progress.placed.keys)
             assertEquals(FARM_SCENE, state.screen)
             assertEquals(CampaignSave.Idle, state.save)
-            assertNull(state.preview)
+            assertEquals(WHEELBARROW.id, state.landedPlaceId)
             assertNull(state.celebration)
-            // What is open can be drawn again.
-            preview(RABBIT)
-            journey.placeDrawing()
-            assertEquals(setOf(RABBIT.id), state.progress.placed.keys)
         }
 
     @Test
-    fun stampIsCelebratedOnce() =
-        journeyTest(FakeStore(filled(RABBIT, PIG))) {
+    fun finishIsCelebratedOnce() =
+        journeyTest(FakeStore(ALMOST_DONE)) {
             openFarm()
-            preview(RABBIT)
-            store.saved = filled(RABBIT, PIG, CAT)
-            journey.placeDrawing()
-            assertEquals(setOf(RABBIT.id, PIG.id, CAT.id), state.progress.placed.keys)
+            sketch(PUMPKIN)
+            store.saved = ALMOST_DONE.withPlaced(WHEELBARROW, placed(WHEELBARROW))
+            journey.useMyDrawing()
+            assertTrue(state.progress.isComplete(CampaignRoute.farm))
             assertNull(state.celebration)
         }
 
     @Test
-    fun newerDraftSurvivesThePreview() {
-        val other = CampaignProgress().withUnfinished(RABBIT, otherDraft)
-        val answers = listOf<(CampaignHarness) -> Unit>({ it.journey.placeDrawing() }, { it.journey.drawAgain() })
-        answers.forEach { answer ->
-            journeyTest {
-                openFarm()
-                preview(RABBIT)
-                store.saved = other
-                answer(this)
-                assertEquals(other.unfinished, checkNotNull(store.saved).unfinished)
-                assertEquals(other.unfinished, state.progress.unfinished)
-            }
-        }
+    fun newerDraftSurvivesThePlacing() = journeyTest {
+        openFarm()
+        sketch(PUMPKIN)
+        journey.setResumed(false)
+        journey.setResumed(true)
+        // The other window has begun a better pumpkin since this one was saved.
+        val other = CampaignProgress().withUnfinished(PUMPKIN, otherDraft)
+        store.saved = other
+        journey.useMyDrawing()
+        assertEquals(setOf(PUMPKIN.id), checkNotNull(store.saved).placed.keys)
+        assertEquals(other.unfinished, checkNotNull(store.saved).unfinished)
+        assertEquals(other.unfinished, state.progress.unfinished)
     }
 
     @Test
-    fun closedPlaceShowsNoPaper() {
-        val returns = listOf<(CampaignHarness) -> Unit>({ it.journey.setResumed(true) }, { it.journey.drawAgain() })
-        returns.forEach { comeBack ->
-            journeyTest(FakeStore(filled(RABBIT, PIG, CAT))) {
-                openFarm()
-                preview(COW)
-                store.saved = null
-                comeBack(this)
-                assertEquals(FARM_SCENE, state.screen)
-                assertNull(state.attempt)
-                assertNull(state.preview)
-                assertTrue(journey.document.isEmpty)
-                // What is open can still be drawn.
-                journey.draw(RABBIT.id)
-                assertEquals(CampaignScreen.Drawing(RABBIT.id), state.screen)
-            }
-        }
-        journeyTest(FakeStore(filled(RABBIT, PIG, CAT))) {
+    fun deletionLeavesThePaperOpen() =
+        journeyTest(FakeStore(ALMOST_DONE)) {
             openFarm()
-            journey.draw(COW.id)
+            journey.draw(WHEELBARROW.id)
+            drawLine()
             store.saved = null
             journey.setResumed(true)
-            assertEquals(FARM_SCENE, state.screen)
+            assertEquals(CampaignScreen.Drawing(WHEELBARROW.id), state.screen)
+            assertEquals(1, journey.document.strokeCount)
+            assertTrue(state.progress.placed.isEmpty())
         }
-    }
 
     @Test
     fun clearingKeepsTheNewerDraft() =
-        journeyTest(FakeStore(CampaignProgress().withUnfinished(RABBIT, otherDraft))) {
+        journeyTest(FakeStore(CampaignProgress().withUnfinished(PUMPKIN, otherDraft))) {
             openFarm()
-            journey.draw(RABBIT.id)
+            journey.draw(PUMPKIN.id)
             journey.clear()
             val better = otherDraft.copy(strokes = otherDraft.strokes + line(500f))
-            store.saved = CampaignProgress().withUnfinished(RABBIT, better)
+            store.saved = CampaignProgress().withUnfinished(PUMPKIN, better)
             journey.back()
-            assertEquals(mapOf(RABBIT.id to better), checkNotNull(store.saved).unfinished)
+            assertEquals(mapOf(PUMPKIN.id to better), checkNotNull(store.saved).unfinished)
             // Without a newer drawing, clearing removes the old one.
-            journey.draw(RABBIT.id)
+            journey.draw(PUMPKIN.id)
             journey.clear()
             journey.back()
             assertTrue(checkNotNull(store.saved).unfinished.isEmpty())
         }
-
-    @Test
-    fun drawAgainStartsBlank() = journeyTest {
-        openFarm()
-        preview(RABBIT)
-        val other = CampaignProgress().withUnfinished(RABBIT, otherDraft.copy(guessedStrokes = 2))
-        store.saved = other
-        journey.setResumed(false)
-        journey.setResumed(true)
-        journey.drawAgain()
-        assertEquals(CampaignScreen.Drawing(RABBIT.id), state.screen)
-        assertTrue(journey.document.isEmpty)
-        assertEquals(false, state.attempt?.isGuessed)
-        assertEquals(other.unfinished, checkNotNull(store.saved).unfinished)
-        // Only something new takes its place.
-        drawLine()
-        journey.back()
-        assertEquals(1, checkNotNull(store.saved).unfinished.getValue(RABBIT.id).strokes.size)
-    }
 }
