@@ -34,12 +34,18 @@ Solo and shared-device games are for ages 4+. Nearby play is for ages 6+ with
 people you know in the same place. Opening a nearby lobby makes your nickname
 and symbol visible to other devices. [Connection and privacy details](docs/player-guide.md#play-together)
 
-![Landscape tablet showing a spoon recognized for 896 points with 53.8 seconds left.](docs/images/tablet-landscape.png)
+![The finished farm on a tablet: a cat on the barn, a pig in its sty, a chicken in the coop, and a pumpkin, a tractor and a horse in front, with 13 of 18 stars.](play-store/screenshots/tablet/01-journey-farm.png)
+
+<p align="center">
+  <img src="play-store/screenshots/phone/03-journey-map.png" width="30%" alt="The map of the picture journey. The farm is finished and the way to the village is open.">
+  <img src="play-store/screenshots/phone/04-journey-choice.png" width="30%" alt="A card offers three drawings for the barn roof: a cat for one star, an owl for two and an eagle for three.">
+  <img src="play-store/screenshots/phone/05-journey-recognized.png" width="30%" alt="The robot recognizes the drawing of a pig, which earns two stars.">
+</p>
 
 The screenshots show the English game running on Android emulators. The model
 recognized reference drawings traced into the game.
 
-[Phone screenshots](play-store/screenshots/phone/) ·
+[All phone screenshots](play-store/screenshots/phone/) ·
 [Capture details](play-store/screenshots/README.md) ·
 [Verify an APK](play-store/github-releases.md#verify-a-download) ·
 [All releases and nightlies](https://github.com/JensKSP/kritzelguess/releases)

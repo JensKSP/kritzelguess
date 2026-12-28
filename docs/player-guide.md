@@ -46,6 +46,11 @@ You choose how hard it gets:
 4. Is the time up? Your drawing stays. Keep drawing without a clock for one star, or draw
    again with the whole time for all the stars.
 
+<p align="center">
+  <img src="../play-store/screenshots/phone/04-journey-choice.png" width="38%" alt="A card offers three drawings for the barn roof: a cat for one star, an owl for two and an eagle for three. The two harder ones show a clock.">
+  <img src="../play-store/screenshots/phone/05-journey-recognized.png" width="38%" alt="The robot recognizes the pig for two stars. One button keeps drawing, the other puts the pig on the farm.">
+</p>
+
 The hardest drawing that the robot knew counts for the stars of a spot. Tap a drawing in
 the picture to draw another one there.
 
@@ -72,8 +77,8 @@ a surprise.
 2. Choose a difficulty and tap **Next**.
 3. Tap **Start** to reveal the word and start the clock. Draw a picture with
    your finger. Leave out letters and words.
-4. Keep sketching as the guesses appear. If the word is “apron,” start with
-   the outline, then add a neck loop and ties. Wrong guesses cost no extra points.
+4. Keep sketching as the guesses appear. If the word is “backpack,” start with
+   the outline, then add a pocket and a handle. Wrong guesses cost no extra points.
 5. After a correct guess, the next round starts in three seconds by default.
    Tap **Next Round** to continue sooner. After three rounds, choose **View Summary**
    to see your total. **Play Again** brings back your choices.
@@ -81,12 +86,12 @@ a surprise.
    **Example**. While you look at the example, the next round waits for you.
 
 <p align="center">
-  <img src="images/drawing-round.png" width="38%" alt="The first guess for an apron is Triangle instrument. The timer shows 56.7 seconds left.">
-  <img src="images/round-result.png" width="38%" alt="The completed apron earns 584 points. History and Next Round are available.">
+  <img src="images/drawing-round.png" width="38%" alt="The first guess for a backpack is Hockey stick. The timer shows 56.6 seconds left.">
+  <img src="images/round-result.png" width="38%" alt="The recognized backpack earns 794 points. Stay here and Next Round are available.">
 </p>
 
-*The first guess was a musical instrument. By the end of the round, the game
-recognized the apron.* [How these examples were captured](../play-store/screenshots/README.md)
+*The first guess was a hockey stick. Nine seconds later, the game recognized the
+backpack.* [How these examples were captured](../play-store/screenshots/README.md)
 
 ### Drawing controls
 

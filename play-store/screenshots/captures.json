@@ -1,917 +1,3011 @@
 {
-  "date": "2026-12-19",
+  "date": "2026-12-28",
   "captures": [
     {
-      "target": "cat",
       "language": "en",
-      "drawingSha256": "5eafd07e694ed32d7dee3ac88478b63598784e246a734ea15c731d2b142c9b9c",
-      "scene": {
-        "players": [
-          {
-            "name": "Hans",
-            "symbol": "HAT"
-          },
-          {
-            "name": "Maria",
-            "symbol": "EDELWEISS"
-          },
-          {
-            "name": "Alex",
-            "symbol": "PRETZEL"
-          },
-          {
-            "name": "Mia",
-            "symbol": "HEART"
-          }
-        ],
-        "artist": "Hans",
-        "playerCount": 4,
-        "roundSeconds": 60,
-        "drawAtMs": 1800
-      },
-      "difficulty": "EASY",
-      "activeNames": [
-        "Hans",
-        "Maria",
-        "Alex",
-        "Mia"
-      ],
-      "guesses": [
-        "arrow",
-        "cat"
-      ],
-      "model": "ViTamin-S",
       "versionName": "1.3.0-dev",
-      "versionCode": 376,
-      "points": 897,
-      "elapsedMs": 6202,
+      "versionCode": 425,
       "package": "de.koehlerspeyer.games.kritzelguess.media.qa",
-      "drawingPlacement": {
-        "canvas": [
-          0,
-          109,
-          1080,
-          1920
-        ],
-        "content": [
-          0,
-          456,
-          1080,
-          1620
-        ],
-        "safe": [
-          52.5,
-          508.5,
-          1027.5,
-          1567.5
-        ],
-        "ink": [
-          52.5,
-          680.2881,
-          1027.5,
-          1398.6562
-        ],
-        "marginPx": 52.5,
-        "world": [
-          0,
-          0,
-          1024,
-          1024
-        ],
-        "controls": [
-          [
-            26,
-            135,
-            1054,
-            456
+      "pictures": [
+        {
+          "canvas": [
+            0,
+            109,
+            1080,
+            1920
           ],
-          [
-            26,
-            1620,
-            1054,
-            1894
-          ]
-        ],
-        "target": "cat",
-        "plannedStrokes": 10,
-        "drawnStrokes": 10,
-        "maxDeviation": 0.010229637,
-        "plannedInk": [
-          52.50003,
-          677.0248,
-          1027.5,
-          1398.9752
-        ],
-        "playback": {
-          "input": "touchscreen",
-          "strokeByStroke": true,
-          "frameIntervalMs": 22,
-          "timing": "authored",
-          "startedStrokes": 10,
-          "completedStrokes": 10,
-          "deliveredFrames": 84,
-          "elapsedMs": 3185,
-          "stopPhase": "Drawing",
-          "strokes": [
-            {
-              "index": 0,
-              "downMs": 0,
-              "upMs": 1363,
-              "completed": true
-            },
-            {
-              "index": 1,
-              "downMs": 1460,
-              "upMs": 1611,
-              "completed": true
-            },
-            {
-              "index": 2,
-              "downMs": 1712,
-              "upMs": 1878,
-              "completed": true
-            },
-            {
-              "index": 3,
-              "downMs": 1907,
-              "upMs": 2092,
-              "completed": true
-            },
-            {
-              "index": 4,
-              "downMs": 2119,
-              "upMs": 2327,
-              "completed": true
-            },
-            {
-              "index": 5,
-              "downMs": 2327,
-              "upMs": 2476,
-              "completed": true
-            },
-            {
-              "index": 6,
-              "downMs": 2523,
-              "upMs": 2642,
-              "completed": true
-            },
-            {
-              "index": 7,
-              "downMs": 2677,
-              "upMs": 2809,
-              "completed": true
-            },
-            {
-              "index": 8,
-              "downMs": 2864,
-              "upMs": 3009,
-              "completed": true
-            },
-            {
-              "index": 9,
-              "downMs": 3009,
-              "upMs": 3110,
-              "completed": true
-            }
-          ]
+          "content": [
+            0,
+            455,
+            1080,
+            1582
+          ],
+          "safe": [
+            52.5,
+            507.5,
+            1027.5,
+            1529.5
+          ],
+          "ink": [
+            52.788086,
+            544.209,
+            1027.2109,
+            1495.3262
+          ],
+          "marginPx": 52.5,
+          "world": [
+            0,
+            0,
+            1024,
+            1024
+          ],
+          "controls": [
+            [
+              26,
+              135,
+              1054,
+              455
+            ],
+            [
+              26,
+              1582,
+              1054,
+              1894
+            ]
+          ],
+          "target": "pumpkin",
+          "plannedStrokes": 12,
+          "drawnStrokes": 7,
+          "plannedInk": [
+            52.5,
+            541.0223,
+            1027.5,
+            1495.9778
+          ],
+          "playback": {
+            "input": "touchscreen",
+            "strokeByStroke": true,
+            "frameIntervalMs": 16,
+            "timing": "distance",
+            "penLiftPauseMs": 180,
+            "speedDpPerSecond": 260,
+            "startedStrokes": 7,
+            "completedStrokes": 7,
+            "deliveredFrames": 247,
+            "elapsedMs": 9544,
+            "stopPhase": "Recognized",
+            "strokes": [
+              {
+                "index": 0,
+                "downMs": 0,
+                "upMs": 2098,
+                "completed": true
+              },
+              {
+                "index": 1,
+                "downMs": 2278,
+                "upMs": 2474,
+                "completed": true
+              },
+              {
+                "index": 2,
+                "downMs": 2654,
+                "upMs": 4126,
+                "completed": true
+              },
+              {
+                "index": 3,
+                "downMs": 4306,
+                "upMs": 4507,
+                "completed": true
+              },
+              {
+                "index": 4,
+                "downMs": 4687,
+                "upMs": 6775,
+                "completed": true
+              },
+              {
+                "index": 5,
+                "downMs": 6955,
+                "upMs": 8423,
+                "completed": true
+              },
+              {
+                "index": 6,
+                "downMs": 8604,
+                "upMs": 9541,
+                "completed": true
+              }
+            ]
+          },
+          "finishingPlayback": {
+            "input": "touchscreen",
+            "strokeByStroke": true,
+            "frameIntervalMs": 16,
+            "timing": "distance",
+            "penLiftPauseMs": 180,
+            "speedDpPerSecond": 260,
+            "startedStrokes": 5,
+            "completedStrokes": 5,
+            "deliveredFrames": 62,
+            "elapsedMs": 3099,
+            "stopPhase": "Recognized",
+            "strokes": [
+              {
+                "index": 0,
+                "downMs": 0,
+                "upMs": 167,
+                "completed": true
+              },
+              {
+                "index": 1,
+                "downMs": 347,
+                "upMs": 517,
+                "completed": true
+              },
+              {
+                "index": 2,
+                "downMs": 697,
+                "upMs": 1984,
+                "completed": true
+              },
+              {
+                "index": 3,
+                "downMs": 2164,
+                "upMs": 2451,
+                "completed": true
+              },
+              {
+                "index": 4,
+                "downMs": 2631,
+                "upMs": 2918,
+                "completed": true
+              }
+            ]
+          },
+          "place": "farm_vegetable_bed",
+          "stars": 2
+        },
+        {
+          "canvas": [
+            0,
+            109,
+            1080,
+            1920
+          ],
+          "content": [
+            0,
+            455,
+            1080,
+            1582
+          ],
+          "safe": [
+            52.5,
+            507.5,
+            1027.5,
+            1529.5
+          ],
+          "ink": [
+            52.51465,
+            556.36914,
+            1027.5,
+            1480.5195
+          ],
+          "marginPx": 52.5,
+          "world": [
+            0,
+            0,
+            1024,
+            1024
+          ],
+          "controls": [
+            [
+              26,
+              135,
+              1054,
+              455
+            ],
+            [
+              26,
+              1582,
+              1054,
+              1894
+            ]
+          ],
+          "target": "pig",
+          "plannedStrokes": 3,
+          "drawnStrokes": 2,
+          "plannedInk": [
+            52.5,
+            556.36926,
+            1027.5,
+            1480.6306
+          ],
+          "playback": {
+            "input": "touchscreen",
+            "strokeByStroke": true,
+            "frameIntervalMs": 16,
+            "timing": "distance",
+            "penLiftPauseMs": 180,
+            "speedDpPerSecond": 260,
+            "startedStrokes": 2,
+            "completedStrokes": 2,
+            "deliveredFrames": 124,
+            "elapsedMs": 4372,
+            "stopPhase": "Recognized",
+            "strokes": [
+              {
+                "index": 0,
+                "downMs": 0,
+                "upMs": 156,
+                "completed": true
+              },
+              {
+                "index": 1,
+                "downMs": 336,
+                "upMs": 4372,
+                "completed": true
+              }
+            ]
+          },
+          "finishingPlayback": {
+            "input": "touchscreen",
+            "strokeByStroke": true,
+            "frameIntervalMs": 16,
+            "timing": "distance",
+            "penLiftPauseMs": 180,
+            "speedDpPerSecond": 260,
+            "startedStrokes": 1,
+            "completedStrokes": 1,
+            "deliveredFrames": 4,
+            "elapsedMs": 344,
+            "stopPhase": "Recognized",
+            "strokes": [
+              {
+                "index": 0,
+                "downMs": 0,
+                "upMs": 163,
+                "completed": true
+              }
+            ]
+          },
+          "place": "farm_sty",
+          "stars": 2
+        },
+        {
+          "canvas": [
+            0,
+            109,
+            1080,
+            1920
+          ],
+          "content": [
+            0,
+            407,
+            1080,
+            1582
+          ],
+          "safe": [
+            52.5,
+            459.5,
+            1027.5,
+            1529.5
+          ],
+          "ink": [
+            145.97266,
+            562.8076,
+            938.83496,
+            1429.1611
+          ],
+          "marginPx": 52.5,
+          "world": [
+            0,
+            0,
+            1024,
+            1024
+          ],
+          "controls": [
+            [
+              26,
+              135,
+              1054,
+              407
+            ],
+            [
+              26,
+              1582,
+              1054,
+              1894
+            ]
+          ],
+          "target": "cat",
+          "plannedStrokes": 14,
+          "drawnStrokes": 1,
+          "plannedInk": [
+            52.5,
+            559.03766,
+            1027.5,
+            1429.9624
+          ],
+          "playback": {
+            "input": "touchscreen",
+            "strokeByStroke": true,
+            "frameIntervalMs": 16,
+            "timing": "distance",
+            "penLiftPauseMs": 180,
+            "speedDpPerSecond": 260,
+            "startedStrokes": 1,
+            "completedStrokes": 1,
+            "deliveredFrames": 121,
+            "elapsedMs": 4063,
+            "stopPhase": "Recognized",
+            "strokes": [
+              {
+                "index": 0,
+                "downMs": 0,
+                "upMs": 4062,
+                "completed": true
+              }
+            ]
+          },
+          "finishingPlayback": {
+            "input": "touchscreen",
+            "strokeByStroke": true,
+            "frameIntervalMs": 16,
+            "timing": "distance",
+            "penLiftPauseMs": 180,
+            "speedDpPerSecond": 260,
+            "startedStrokes": 13,
+            "completedStrokes": 13,
+            "deliveredFrames": 168,
+            "elapsedMs": 8240,
+            "stopPhase": "Recognized",
+            "strokes": [
+              {
+                "index": 0,
+                "downMs": 0,
+                "upMs": 726,
+                "completed": true
+              },
+              {
+                "index": 1,
+                "downMs": 906,
+                "upMs": 1660,
+                "completed": true
+              },
+              {
+                "index": 2,
+                "downMs": 1840,
+                "upMs": 2127,
+                "completed": true
+              },
+              {
+                "index": 3,
+                "downMs": 2307,
+                "upMs": 2576,
+                "completed": true
+              },
+              {
+                "index": 4,
+                "downMs": 2757,
+                "upMs": 3343,
+                "completed": true
+              },
+              {
+                "index": 5,
+                "downMs": 3524,
+                "upMs": 3943,
+                "completed": true
+              },
+              {
+                "index": 6,
+                "downMs": 4123,
+                "upMs": 4443,
+                "completed": true
+              },
+              {
+                "index": 7,
+                "downMs": 4624,
+                "upMs": 5043,
+                "completed": true
+              },
+              {
+                "index": 8,
+                "downMs": 5224,
+                "upMs": 5627,
+                "completed": true
+              },
+              {
+                "index": 9,
+                "downMs": 5807,
+                "upMs": 6227,
+                "completed": true
+              },
+              {
+                "index": 10,
+                "downMs": 6407,
+                "upMs": 6826,
+                "completed": true
+              },
+              {
+                "index": 11,
+                "downMs": 7006,
+                "upMs": 7426,
+                "completed": true
+              },
+              {
+                "index": 12,
+                "downMs": 7607,
+                "upMs": 8060,
+                "completed": true
+              }
+            ]
+          },
+          "place": "farm_barn_roof",
+          "stars": 1
+        },
+        {
+          "canvas": [
+            0,
+            109,
+            1080,
+            1920
+          ],
+          "content": [
+            0,
+            455,
+            1080,
+            1582
+          ],
+          "safe": [
+            52.5,
+            507.5,
+            1027.5,
+            1529.5
+          ],
+          "ink": [
+            162.42578,
+            534.37695,
+            1026.9346,
+            1502.623
+          ],
+          "marginPx": 52.5,
+          "world": [
+            0,
+            0,
+            1024,
+            1024
+          ],
+          "controls": [
+            [
+              26,
+              135,
+              1054,
+              455
+            ],
+            [
+              26,
+              1582,
+              1054,
+              1894
+            ]
+          ],
+          "target": "horse",
+          "plannedStrokes": 10,
+          "drawnStrokes": 5,
+          "plannedInk": [
+            52.5,
+            534.3771,
+            1027.5,
+            1502.6228
+          ],
+          "playback": {
+            "input": "touchscreen",
+            "strokeByStroke": true,
+            "frameIntervalMs": 16,
+            "timing": "distance",
+            "penLiftPauseMs": 180,
+            "speedDpPerSecond": 260,
+            "startedStrokes": 5,
+            "completedStrokes": 5,
+            "deliveredFrames": 174,
+            "elapsedMs": 6659,
+            "stopPhase": "Recognized",
+            "strokes": [
+              {
+                "index": 0,
+                "downMs": 0,
+                "upMs": 157,
+                "completed": true
+              },
+              {
+                "index": 1,
+                "downMs": 337,
+                "upMs": 590,
+                "completed": true
+              },
+              {
+                "index": 2,
+                "downMs": 770,
+                "upMs": 4807,
+                "completed": true
+              },
+              {
+                "index": 3,
+                "downMs": 4987,
+                "upMs": 5740,
+                "completed": true
+              },
+              {
+                "index": 4,
+                "downMs": 5921,
+                "upMs": 6657,
+                "completed": true
+              }
+            ]
+          },
+          "finishingPlayback": {
+            "input": "touchscreen",
+            "strokeByStroke": true,
+            "frameIntervalMs": 16,
+            "timing": "distance",
+            "penLiftPauseMs": 180,
+            "speedDpPerSecond": 260,
+            "startedStrokes": 5,
+            "completedStrokes": 5,
+            "deliveredFrames": 70,
+            "elapsedMs": 3363,
+            "stopPhase": "Recognized",
+            "strokes": [
+              {
+                "index": 0,
+                "downMs": 0,
+                "upMs": 165,
+                "completed": true
+              },
+              {
+                "index": 1,
+                "downMs": 345,
+                "upMs": 1014,
+                "completed": true
+              },
+              {
+                "index": 2,
+                "downMs": 1194,
+                "upMs": 2348,
+                "completed": true
+              },
+              {
+                "index": 3,
+                "downMs": 2528,
+                "upMs": 2814,
+                "completed": true
+              },
+              {
+                "index": 4,
+                "downMs": 2995,
+                "upMs": 3183,
+                "completed": true
+              }
+            ]
+          },
+          "place": "farm_pasture",
+          "stars": 3
+        },
+        {
+          "canvas": [
+            0,
+            109,
+            1080,
+            1920
+          ],
+          "content": [
+            0,
+            455,
+            1080,
+            1582
+          ],
+          "safe": [
+            52.5,
+            507.5,
+            1027.5,
+            1529.5
+          ],
+          "ink": [
+            55.04492,
+            522.8125,
+            1027.5,
+            1316.8945
+          ],
+          "marginPx": 52.5,
+          "world": [
+            0,
+            0,
+            1024,
+            1024
+          ],
+          "controls": [
+            [
+              26,
+              135,
+              1054,
+              455
+            ],
+            [
+              26,
+              1582,
+              1054,
+              1894
+            ]
+          ],
+          "target": "chicken",
+          "plannedStrokes": 34,
+          "drawnStrokes": 23,
+          "plannedInk": [
+            52.50003,
+            522.3305,
+            1027.5,
+            1514.6694
+          ],
+          "playback": {
+            "input": "touchscreen",
+            "strokeByStroke": true,
+            "frameIntervalMs": 16,
+            "timing": "distance",
+            "penLiftPauseMs": 180,
+            "speedDpPerSecond": 260,
+            "startedStrokes": 23,
+            "completedStrokes": 23,
+            "deliveredFrames": 250,
+            "elapsedMs": 12965,
+            "stopPhase": "Recognized",
+            "strokes": [
+              {
+                "index": 0,
+                "downMs": 0,
+                "upMs": 395,
+                "completed": true
+              },
+              {
+                "index": 1,
+                "downMs": 576,
+                "upMs": 965,
+                "completed": true
+              },
+              {
+                "index": 2,
+                "downMs": 1146,
+                "upMs": 1347,
+                "completed": true
+              },
+              {
+                "index": 3,
+                "downMs": 1527,
+                "upMs": 1929,
+                "completed": true
+              },
+              {
+                "index": 4,
+                "downMs": 2109,
+                "upMs": 2295,
+                "completed": true
+              },
+              {
+                "index": 5,
+                "downMs": 2476,
+                "upMs": 2696,
+                "completed": true
+              },
+              {
+                "index": 6,
+                "downMs": 2876,
+                "upMs": 3045,
+                "completed": true
+              },
+              {
+                "index": 7,
+                "downMs": 3225,
+                "upMs": 3412,
+                "completed": true
+              },
+              {
+                "index": 8,
+                "downMs": 3592,
+                "upMs": 5062,
+                "completed": true
+              },
+              {
+                "index": 9,
+                "downMs": 5242,
+                "upMs": 5428,
+                "completed": true
+              },
+              {
+                "index": 10,
+                "downMs": 5609,
+                "upMs": 5830,
+                "completed": true
+              },
+              {
+                "index": 11,
+                "downMs": 6010,
+                "upMs": 6184,
+                "completed": true
+              },
+              {
+                "index": 12,
+                "downMs": 6364,
+                "upMs": 6530,
+                "completed": true
+              },
+              {
+                "index": 13,
+                "downMs": 6710,
+                "upMs": 7379,
+                "completed": true
+              },
+              {
+                "index": 14,
+                "downMs": 7559,
+                "upMs": 7729,
+                "completed": true
+              },
+              {
+                "index": 15,
+                "downMs": 7910,
+                "upMs": 8078,
+                "completed": true
+              },
+              {
+                "index": 16,
+                "downMs": 8259,
+                "upMs": 8478,
+                "completed": true
+              },
+              {
+                "index": 17,
+                "downMs": 8659,
+                "upMs": 8845,
+                "completed": true
+              },
+              {
+                "index": 18,
+                "downMs": 9025,
+                "upMs": 9446,
+                "completed": true
+              },
+              {
+                "index": 19,
+                "downMs": 9626,
+                "upMs": 9896,
+                "completed": true
+              },
+              {
+                "index": 20,
+                "downMs": 10076,
+                "upMs": 11546,
+                "completed": true
+              },
+              {
+                "index": 21,
+                "downMs": 11726,
+                "upMs": 11895,
+                "completed": true
+              },
+              {
+                "index": 22,
+                "downMs": 12075,
+                "upMs": 12964,
+                "completed": true
+              }
+            ]
+          },
+          "finishingPlayback": {
+            "input": "touchscreen",
+            "strokeByStroke": true,
+            "frameIntervalMs": 16,
+            "timing": "distance",
+            "penLiftPauseMs": 180,
+            "speedDpPerSecond": 260,
+            "startedStrokes": 11,
+            "completedStrokes": 11,
+            "deliveredFrames": 101,
+            "elapsedMs": 5617,
+            "stopPhase": "Recognized",
+            "strokes": [
+              {
+                "index": 0,
+                "downMs": 0,
+                "upMs": 170,
+                "completed": true
+              },
+              {
+                "index": 1,
+                "downMs": 350,
+                "upMs": 1719,
+                "completed": true
+              },
+              {
+                "index": 2,
+                "downMs": 1899,
+                "upMs": 2252,
+                "completed": true
+              },
+              {
+                "index": 3,
+                "downMs": 2432,
+                "upMs": 2752,
+                "completed": true
+              },
+              {
+                "index": 4,
+                "downMs": 2932,
+                "upMs": 3252,
+                "completed": true
+              },
+              {
+                "index": 5,
+                "downMs": 3432,
+                "upMs": 3619,
+                "completed": true
+              },
+              {
+                "index": 6,
+                "downMs": 3799,
+                "upMs": 3969,
+                "completed": true
+              },
+              {
+                "index": 7,
+                "downMs": 4149,
+                "upMs": 4335,
+                "completed": true
+              },
+              {
+                "index": 8,
+                "downMs": 4516,
+                "upMs": 4702,
+                "completed": true
+              },
+              {
+                "index": 9,
+                "downMs": 4882,
+                "upMs": 5069,
+                "completed": true
+              },
+              {
+                "index": 10,
+                "downMs": 5249,
+                "upMs": 5437,
+                "completed": true
+              }
+            ]
+          },
+          "place": "farm_coop",
+          "stars": 2
+        },
+        {
+          "canvas": [
+            0,
+            109,
+            1080,
+            1920
+          ],
+          "content": [
+            0,
+            455,
+            1080,
+            1582
+          ],
+          "safe": [
+            52.5,
+            507.5,
+            1027.5,
+            1529.5
+          ],
+          "ink": [
+            52.5,
+            638.124,
+            1025.4795,
+            1398.876
+          ],
+          "marginPx": 52.5,
+          "world": [
+            0,
+            0,
+            1024,
+            1024
+          ],
+          "controls": [
+            [
+              26,
+              135,
+              1054,
+              455
+            ],
+            [
+              26,
+              1582,
+              1054,
+              1894
+            ]
+          ],
+          "target": "tractor",
+          "plannedStrokes": 6,
+          "drawnStrokes": 6,
+          "plannedInk": [
+            52.5,
+            638.124,
+            1027.5,
+            1398.876
+          ],
+          "playback": {
+            "input": "touchscreen",
+            "strokeByStroke": true,
+            "frameIntervalMs": 16,
+            "timing": "distance",
+            "penLiftPauseMs": 180,
+            "speedDpPerSecond": 260,
+            "startedStrokes": 6,
+            "completedStrokes": 6,
+            "deliveredFrames": 230,
+            "elapsedMs": 8913,
+            "stopPhase": "Drawing",
+            "strokes": [
+              {
+                "index": 0,
+                "downMs": 0,
+                "upMs": 2364,
+                "completed": true
+              },
+              {
+                "index": 1,
+                "downMs": 2544,
+                "upMs": 2712,
+                "completed": true
+              },
+              {
+                "index": 2,
+                "downMs": 2892,
+                "upMs": 4079,
+                "completed": true
+              },
+              {
+                "index": 3,
+                "downMs": 4259,
+                "upMs": 4912,
+                "completed": true
+              },
+              {
+                "index": 4,
+                "downMs": 5092,
+                "upMs": 7882,
+                "completed": true
+              },
+              {
+                "index": 5,
+                "downMs": 8062,
+                "upMs": 8732,
+                "completed": true
+              }
+            ]
+          },
+          "place": "farm_track",
+          "stars": 3
         }
-      },
-      "drawingCapture": {
-        "strokeIndex": 9,
-        "frameCount": 84,
-        "elapsedMs": 3185,
-        "hasActiveStroke": false,
-        "visibleStrokes": 10
-      },
-      "gitCommit": "de15ff3f5b10b6318a98ff37b2d4ce4e9015ddbc",
-      "workingTreeModified": true,
-      "appSha256": "11c5420893700d3c4434a672b246af543bf3ebc95333b7163e17040b22a79c2d",
-      "testSha256": "b18f1b00c267f53719bf9b7f85e3a39f5d6b4a5713090bb66e93f44283cee2a9",
+      ],
+      "appSha256": "73a28fcb0b3cb5a74218f72ecb59484420872931653fe5eeffcca6b40c7cfa39",
+      "testSha256": "48d1db1b75b9df45348478f52a447c59bed914e2fd2f9008c3b5e29682393ee8",
+      "gitCommit": "9e1396682f2ab7da1cbb464eabc2e94855b0e295",
+      "workingTreeModified": false,
       "fingerprint": "google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.F3/13894323:userdebug/dev-keys",
       "profile": "phone",
       "size": "1080x1920",
       "density": "350",
-      "capturedAt": "2026-12-19T06:01:05.866035+01:00",
+      "capturedAt": "2026-12-28T20:14:47.123550+01:00",
       "images": {
-        "01-home.png": "314cbbd2b3e1fc3dd02722c515f818e1e4fc0bc45a417ad9d6c99e5e066c1611",
-        "02-pass-and-play.png": "dbdd6daecc90fee8f62ff0024276c51f4662ae026da5b71a000cb69fcbb68b18",
-        "03-drawing.png": "8c5dca724d891e000c99a26f2371383b9467bfaa394ffe53a19dad07de32ddad",
-        "04-recognized.png": "a17f281b0adcd4e690a488a39a812f04b15e285b929719abce5ed8ac345cf948",
-        "05-all-you-can-draw.png": "cabb56090e5172aec28141e671e7973061d0d36be1b836d91c0391d6cac166be",
-        "06-nearby-lobby.png": "93138f00b49c82379c5aa52fe681c17b3a1fec1c5d8b86dbe06cbe0d8841f1ff",
-        "07-collection.png": "d9c010e3239ad36830da7a9975de69df952429e62958a2c3313c3be1bab15fe2"
+        "01-journey-farm.png": "3bd54d6a64dbeaed631e6c3bf8af64351dd9963de5f5ebdff66b9e0ee51cca60",
+        "02-journey-drawing.png": "a30d760c58e60a6d81dab6fccc31e998b245ed8a865ef102f8cb4ed1b31c9231",
+        "03-journey-map.png": "77ad659765c99eabc6a24484145ae18cd2e5564b3e12e7c4888696cf4983d4c6",
+        "04-journey-choice.png": "f444ab0316735a7738a02612afe93f4715c3491278ce480ce09bb03aec3994f0",
+        "05-journey-recognized.png": "31f7809f10b0558ce89f8ef5b7ac258a579564af5970bb9208476477060822a2",
+        "06-journey-badges.png": "ead6bd477c9aef8cbc15b7c9524294b648143e6e80b9a4b025d45f66b93349cb",
+        "07-journey-quick.png": "e2b5ab329cc882fa5bbda427b1a3b293797c2df3ac56ce90a86e9f2c900655e3",
+        "08-journey-turns.png": "f15124874f9a26de77fe4a90edb6ee5fdfd810e111d029c45d23dd6bba257c07"
       }
     },
     {
-      "target": "dog",
       "language": "en",
-      "drawingSha256": "52b467cb2b9e5be66e608f7a27aeaa9ce1618737675c3ee3984cc540d094473c",
-      "scene": {
-        "players": [
-          {
-            "name": "Hans",
-            "symbol": "HAT"
-          },
-          {
-            "name": "Maria",
-            "symbol": "EDELWEISS"
-          },
-          {
-            "name": "Alex",
-            "symbol": "PRETZEL"
-          },
-          {
-            "name": "Mia",
-            "symbol": "HEART"
-          }
-        ],
-        "artist": "Hans",
-        "playerCount": 4,
-        "roundSeconds": 60,
-        "drawAtMs": 2080
-      },
-      "difficulty": "EASY",
-      "activeNames": [
-        "Hans",
-        "Maria",
-        "Alex",
-        "Mia"
-      ],
-      "guesses": [
-        "fish_hook",
-        "dog"
-      ],
-      "model": "ViTamin-S",
       "versionName": "1.3.0-dev",
-      "versionCode": 376,
-      "points": 896,
-      "elapsedMs": 6268,
+      "versionCode": 425,
       "package": "de.koehlerspeyer.games.kritzelguess.media.qa",
-      "drawingPlacement": {
-        "canvas": [
-          0,
-          82,
-          1990,
-          1440
-        ],
-        "content": [
-          0,
-          82,
-          1990,
-          1440
-        ],
-        "safe": [
-          38.4,
-          120.4,
-          1951.6,
-          1401.6
-        ],
-        "ink": [
-          39.30078,
-          143.36035,
-          1948.8818,
-          1379.7148
-        ],
-        "marginPx": 38.4,
-        "world": [
-          0,
-          0,
-          1024,
-          1024
-        ],
-        "controls": [
-          [
-            2003,
-            95,
-            2547,
-            1427
-          ]
-        ],
-        "target": "dog",
-        "plannedStrokes": 9,
-        "drawnStrokes": 9,
-        "maxDeviation": 0.013863803,
-        "plannedInk": [
-          38.400024,
-          141.50769,
-          1951.6001,
-          1380.4923
-        ],
-        "playback": {
-          "input": "touchscreen",
-          "strokeByStroke": true,
-          "frameIntervalMs": 22,
-          "timing": "authored",
-          "startedStrokes": 9,
-          "completedStrokes": 9,
-          "deliveredFrames": 104,
-          "elapsedMs": 3592,
-          "stopPhase": "Drawing",
-          "strokes": [
-            {
-              "index": 0,
-              "downMs": 0,
-              "upMs": 1360,
-              "completed": true
-            },
-            {
-              "index": 1,
-              "downMs": 1360,
-              "upMs": 1826,
-              "completed": true
-            },
-            {
-              "index": 2,
-              "downMs": 1826,
-              "upMs": 2293,
-              "completed": true
-            },
-            {
-              "index": 3,
-              "downMs": 2293,
-              "upMs": 2444,
-              "completed": true
-            },
-            {
-              "index": 4,
-              "downMs": 2444,
-              "upMs": 2576,
-              "completed": true
-            },
-            {
-              "index": 5,
-              "downMs": 2617,
-              "upMs": 2961,
-              "completed": true
-            },
-            {
-              "index": 6,
-              "downMs": 2965,
-              "upMs": 3160,
-              "completed": true
-            },
-            {
-              "index": 7,
-              "downMs": 3160,
-              "upMs": 3326,
-              "completed": true
-            },
-            {
-              "index": 8,
-              "downMs": 3326,
-              "upMs": 3510,
-              "completed": true
-            }
-          ]
+      "pictures": [
+        {
+          "canvas": [
+            0,
+            82,
+            1990,
+            1440
+          ],
+          "content": [
+            0,
+            82,
+            1990,
+            1440
+          ],
+          "safe": [
+            38.4,
+            120.4,
+            1951.6,
+            1401.6
+          ],
+          "ink": [
+            341.26172,
+            120.615234,
+            1649,
+            1400.7393
+          ],
+          "marginPx": 38.4,
+          "world": [
+            0,
+            0,
+            1024,
+            1024
+          ],
+          "controls": [
+            [
+              2003,
+              95,
+              2547,
+              1427
+            ]
+          ],
+          "target": "pumpkin",
+          "plannedStrokes": 12,
+          "drawnStrokes": 10,
+          "plannedInk": [
+            340.93085,
+            120.400024,
+            1649.0691,
+            1401.6
+          ],
+          "playback": {
+            "input": "touchscreen",
+            "strokeByStroke": true,
+            "frameIntervalMs": 16,
+            "timing": "distance",
+            "penLiftPauseMs": 180,
+            "speedDpPerSecond": 260,
+            "startedStrokes": 10,
+            "completedStrokes": 10,
+            "deliveredFrames": 532,
+            "elapsedMs": 19671,
+            "stopPhase": "Recognized",
+            "strokes": [
+              {
+                "index": 0,
+                "downMs": 0,
+                "upMs": 3768,
+                "completed": true
+              },
+              {
+                "index": 1,
+                "downMs": 3948,
+                "upMs": 4269,
+                "completed": true
+              },
+              {
+                "index": 2,
+                "downMs": 4449,
+                "upMs": 7119,
+                "completed": true
+              },
+              {
+                "index": 3,
+                "downMs": 7299,
+                "upMs": 7601,
+                "completed": true
+              },
+              {
+                "index": 4,
+                "downMs": 7781,
+                "upMs": 11568,
+                "completed": true
+              },
+              {
+                "index": 5,
+                "downMs": 11748,
+                "upMs": 14418,
+                "completed": true
+              },
+              {
+                "index": 6,
+                "downMs": 14598,
+                "upMs": 16268,
+                "completed": true
+              },
+              {
+                "index": 7,
+                "downMs": 16448,
+                "upMs": 16735,
+                "completed": true
+              },
+              {
+                "index": 8,
+                "downMs": 16915,
+                "upMs": 17185,
+                "completed": true
+              },
+              {
+                "index": 9,
+                "downMs": 17365,
+                "upMs": 19668,
+                "completed": true
+              }
+            ]
+          },
+          "finishingPlayback": {
+            "input": "touchscreen",
+            "strokeByStroke": true,
+            "frameIntervalMs": 16,
+            "timing": "distance",
+            "penLiftPauseMs": 180,
+            "speedDpPerSecond": 260,
+            "startedStrokes": 2,
+            "completedStrokes": 2,
+            "deliveredFrames": 27,
+            "elapsedMs": 1311,
+            "stopPhase": "Recognized",
+            "strokes": [
+              {
+                "index": 0,
+                "downMs": 0,
+                "upMs": 463,
+                "completed": true
+              },
+              {
+                "index": 1,
+                "downMs": 643,
+                "upMs": 1129,
+                "completed": true
+              }
+            ]
+          },
+          "place": "farm_vegetable_bed",
+          "stars": 2
+        },
+        {
+          "canvas": [
+            0,
+            82,
+            1990,
+            1440
+          ],
+          "content": [
+            0,
+            82,
+            1990,
+            1440
+          ],
+          "safe": [
+            38.4,
+            120.4,
+            1951.6,
+            1401.6
+          ],
+          "ink": [
+            319.21582,
+            120.40137,
+            1670.8584,
+            1395.1191
+          ],
+          "marginPx": 38.4,
+          "world": [
+            0,
+            0,
+            1024,
+            1024
+          ],
+          "controls": [
+            [
+              2003,
+              95,
+              2547,
+              1427
+            ]
+          ],
+          "target": "pig",
+          "plannedStrokes": 3,
+          "drawnStrokes": 2,
+          "plannedInk": [
+            319.14142,
+            120.400024,
+            1670.8586,
+            1401.6
+          ],
+          "playback": {
+            "input": "touchscreen",
+            "strokeByStroke": true,
+            "frameIntervalMs": 16,
+            "timing": "distance",
+            "penLiftPauseMs": 180,
+            "speedDpPerSecond": 260,
+            "startedStrokes": 2,
+            "completedStrokes": 2,
+            "deliveredFrames": 125,
+            "elapsedMs": 4393,
+            "stopPhase": "Recognized",
+            "strokes": [
+              {
+                "index": 0,
+                "downMs": 0,
+                "upMs": 159,
+                "completed": true
+              },
+              {
+                "index": 1,
+                "downMs": 339,
+                "upMs": 4393,
+                "completed": true
+              }
+            ]
+          },
+          "finishingPlayback": {
+            "input": "touchscreen",
+            "strokeByStroke": true,
+            "frameIntervalMs": 16,
+            "timing": "distance",
+            "penLiftPauseMs": 180,
+            "speedDpPerSecond": 260,
+            "startedStrokes": 1,
+            "completedStrokes": 1,
+            "deliveredFrames": 4,
+            "elapsedMs": 345,
+            "stopPhase": "Recognized",
+            "strokes": [
+              {
+                "index": 0,
+                "downMs": 0,
+                "upMs": 165,
+                "completed": true
+              }
+            ]
+          },
+          "place": "farm_sty",
+          "stars": 2
+        },
+        {
+          "canvas": [
+            0,
+            82,
+            1990,
+            1440
+          ],
+          "content": [
+            0,
+            82,
+            1990,
+            1440
+          ],
+          "safe": [
+            38.4,
+            120.4,
+            1951.6,
+            1401.6
+          ],
+          "ink": [
+            415.50488,
+            125.25586,
+            1581.4814,
+            1400.582
+          ],
+          "marginPx": 38.4,
+          "world": [
+            0,
+            0,
+            1024,
+            1024
+          ],
+          "controls": [
+            [
+              2003,
+              95,
+              2547,
+              1427
+            ]
+          ],
+          "target": "cat",
+          "plannedStrokes": 14,
+          "drawnStrokes": 1,
+          "plannedInk": [
+            277.51562,
+            120.400024,
+            1712.4844,
+            1401.6
+          ],
+          "playback": {
+            "input": "touchscreen",
+            "strokeByStroke": true,
+            "frameIntervalMs": 16,
+            "timing": "distance",
+            "penLiftPauseMs": 180,
+            "speedDpPerSecond": 260,
+            "startedStrokes": 1,
+            "completedStrokes": 1,
+            "deliveredFrames": 121,
+            "elapsedMs": 4064,
+            "stopPhase": "Recognized",
+            "strokes": [
+              {
+                "index": 0,
+                "downMs": 0,
+                "upMs": 4063,
+                "completed": true
+              }
+            ]
+          },
+          "finishingPlayback": {
+            "input": "touchscreen",
+            "strokeByStroke": true,
+            "frameIntervalMs": 16,
+            "timing": "distance",
+            "penLiftPauseMs": 180,
+            "speedDpPerSecond": 260,
+            "startedStrokes": 13,
+            "completedStrokes": 13,
+            "deliveredFrames": 325,
+            "elapsedMs": 13573,
+            "stopPhase": "Recognized",
+            "strokes": [
+              {
+                "index": 0,
+                "downMs": 0,
+                "upMs": 1436,
+                "completed": true
+              },
+              {
+                "index": 1,
+                "downMs": 1616,
+                "upMs": 3050,
+                "completed": true
+              },
+              {
+                "index": 2,
+                "downMs": 3230,
+                "upMs": 3750,
+                "completed": true
+              },
+              {
+                "index": 3,
+                "downMs": 3930,
+                "upMs": 4450,
+                "completed": true
+              },
+              {
+                "index": 4,
+                "downMs": 4631,
+                "upMs": 5766,
+                "completed": true
+              },
+              {
+                "index": 5,
+                "downMs": 5947,
+                "upMs": 6767,
+                "completed": true
+              },
+              {
+                "index": 6,
+                "downMs": 6947,
+                "upMs": 7550,
+                "completed": true
+              },
+              {
+                "index": 7,
+                "downMs": 7731,
+                "upMs": 8517,
+                "completed": true
+              },
+              {
+                "index": 8,
+                "downMs": 8697,
+                "upMs": 9453,
+                "completed": true
+              },
+              {
+                "index": 9,
+                "downMs": 9633,
+                "upMs": 10438,
+                "completed": true
+              },
+              {
+                "index": 10,
+                "downMs": 10618,
+                "upMs": 11418,
+                "completed": true
+              },
+              {
+                "index": 11,
+                "downMs": 11599,
+                "upMs": 12379,
+                "completed": true
+              },
+              {
+                "index": 12,
+                "downMs": 12559,
+                "upMs": 13392,
+                "completed": true
+              }
+            ]
+          },
+          "place": "farm_barn_roof",
+          "stars": 1
+        },
+        {
+          "canvas": [
+            0,
+            82,
+            1990,
+            1440
+          ],
+          "content": [
+            0,
+            82,
+            1990,
+            1440
+          ],
+          "safe": [
+            38.4,
+            120.4,
+            1951.6,
+            1401.6
+          ],
+          "ink": [
+            495.57422,
+            120.40137,
+            1639.2402,
+            1401.6006
+          ],
+          "marginPx": 38.4,
+          "world": [
+            0,
+            0,
+            1024,
+            1024
+          ],
+          "controls": [
+            [
+              2003,
+              95,
+              2547,
+              1427
+            ]
+          ],
+          "target": "horse",
+          "plannedStrokes": 10,
+          "drawnStrokes": 4,
+          "plannedInk": [
+            349.9254,
+            120.400024,
+            1640.0746,
+            1401.6
+          ],
+          "playback": {
+            "input": "touchscreen",
+            "strokeByStroke": true,
+            "frameIntervalMs": 16,
+            "timing": "distance",
+            "penLiftPauseMs": 180,
+            "speedDpPerSecond": 260,
+            "startedStrokes": 4,
+            "completedStrokes": 4,
+            "deliveredFrames": 175,
+            "elapsedMs": 6509,
+            "stopPhase": "Recognized",
+            "strokes": [
+              {
+                "index": 0,
+                "downMs": 0,
+                "upMs": 177,
+                "completed": true
+              },
+              {
+                "index": 1,
+                "downMs": 357,
+                "upMs": 758,
+                "completed": true
+              },
+              {
+                "index": 2,
+                "downMs": 938,
+                "upMs": 4975,
+                "completed": true
+              },
+              {
+                "index": 3,
+                "downMs": 5155,
+                "upMs": 6508,
+                "completed": true
+              }
+            ]
+          },
+          "finishingPlayback": {
+            "input": "touchscreen",
+            "strokeByStroke": true,
+            "frameIntervalMs": 16,
+            "timing": "distance",
+            "penLiftPauseMs": 180,
+            "speedDpPerSecond": 260,
+            "startedStrokes": 6,
+            "completedStrokes": 6,
+            "deliveredFrames": 160,
+            "elapsedMs": 6565,
+            "stopPhase": "Recognized",
+            "strokes": [
+              {
+                "index": 0,
+                "downMs": 0,
+                "upMs": 1266,
+                "completed": true
+              },
+              {
+                "index": 1,
+                "downMs": 1446,
+                "upMs": 1633,
+                "completed": true
+              },
+              {
+                "index": 2,
+                "downMs": 1813,
+                "upMs": 2966,
+                "completed": true
+              },
+              {
+                "index": 3,
+                "downMs": 3147,
+                "upMs": 5200,
+                "completed": true
+              },
+              {
+                "index": 4,
+                "downMs": 5381,
+                "upMs": 5883,
+                "completed": true
+              },
+              {
+                "index": 5,
+                "downMs": 6063,
+                "upMs": 6384,
+                "completed": true
+              }
+            ]
+          },
+          "place": "farm_pasture",
+          "stars": 3
+        },
+        {
+          "canvas": [
+            0,
+            82,
+            1990,
+            1440
+          ],
+          "content": [
+            0,
+            82,
+            1990,
+            1440
+          ],
+          "safe": [
+            38.4,
+            120.4,
+            1951.6,
+            1401.6
+          ],
+          "ink": [
+            365.82422,
+            120.552734,
+            1624.4004,
+            1146.0801
+          ],
+          "marginPx": 38.4,
+          "world": [
+            0,
+            0,
+            1024,
+            1024
+          ],
+          "controls": [
+            [
+              2003,
+              95,
+              2547,
+              1427
+            ]
+          ],
+          "target": "chicken",
+          "plannedStrokes": 34,
+          "drawnStrokes": 24,
+          "plannedInk": [
+            365.60083,
+            120.400024,
+            1624.3992,
+            1401.6
+          ],
+          "playback": {
+            "input": "touchscreen",
+            "strokeByStroke": true,
+            "frameIntervalMs": 16,
+            "timing": "distance",
+            "penLiftPauseMs": 180,
+            "speedDpPerSecond": 260,
+            "startedStrokes": 24,
+            "completedStrokes": 24,
+            "deliveredFrames": 424,
+            "elapsedMs": 18845,
+            "stopPhase": "Recognized",
+            "strokes": [
+              {
+                "index": 0,
+                "downMs": 0,
+                "upMs": 628,
+                "completed": true
+              },
+              {
+                "index": 1,
+                "downMs": 808,
+                "upMs": 1461,
+                "completed": true
+              },
+              {
+                "index": 2,
+                "downMs": 1641,
+                "upMs": 1961,
+                "completed": true
+              },
+              {
+                "index": 3,
+                "downMs": 2142,
+                "upMs": 2811,
+                "completed": true
+              },
+              {
+                "index": 4,
+                "downMs": 2992,
+                "upMs": 3294,
+                "completed": true
+              },
+              {
+                "index": 5,
+                "downMs": 3474,
+                "upMs": 3828,
+                "completed": true
+              },
+              {
+                "index": 6,
+                "downMs": 4008,
+                "upMs": 4228,
+                "completed": true
+              },
+              {
+                "index": 7,
+                "downMs": 4408,
+                "upMs": 4695,
+                "completed": true
+              },
+              {
+                "index": 8,
+                "downMs": 4875,
+                "upMs": 7444,
+                "completed": true
+              },
+              {
+                "index": 9,
+                "downMs": 7625,
+                "upMs": 7911,
+                "completed": true
+              },
+              {
+                "index": 10,
+                "downMs": 8091,
+                "upMs": 8444,
+                "completed": true
+              },
+              {
+                "index": 11,
+                "downMs": 8625,
+                "upMs": 8911,
+                "completed": true
+              },
+              {
+                "index": 12,
+                "downMs": 9091,
+                "upMs": 9244,
+                "completed": true
+              },
+              {
+                "index": 13,
+                "downMs": 9425,
+                "upMs": 10578,
+                "completed": true
+              },
+              {
+                "index": 14,
+                "downMs": 10759,
+                "upMs": 10928,
+                "completed": true
+              },
+              {
+                "index": 15,
+                "downMs": 11108,
+                "upMs": 11294,
+                "completed": true
+              },
+              {
+                "index": 16,
+                "downMs": 11474,
+                "upMs": 11827,
+                "completed": true
+              },
+              {
+                "index": 17,
+                "downMs": 12008,
+                "upMs": 12194,
+                "completed": true
+              },
+              {
+                "index": 18,
+                "downMs": 12375,
+                "upMs": 13094,
+                "completed": true
+              },
+              {
+                "index": 19,
+                "downMs": 13274,
+                "upMs": 13730,
+                "completed": true
+              },
+              {
+                "index": 20,
+                "downMs": 13910,
+                "upMs": 16444,
+                "completed": true
+              },
+              {
+                "index": 21,
+                "downMs": 16624,
+                "upMs": 16811,
+                "completed": true
+              },
+              {
+                "index": 22,
+                "downMs": 16991,
+                "upMs": 18478,
+                "completed": true
+              },
+              {
+                "index": 23,
+                "downMs": 18658,
+                "upMs": 18844,
+                "completed": true
+              }
+            ]
+          },
+          "finishingPlayback": {
+            "input": "touchscreen",
+            "strokeByStroke": true,
+            "frameIntervalMs": 16,
+            "timing": "distance",
+            "penLiftPauseMs": 180,
+            "speedDpPerSecond": 260,
+            "startedStrokes": 10,
+            "completedStrokes": 10,
+            "deliveredFrames": 155,
+            "elapsedMs": 7346,
+            "stopPhase": "Recognized",
+            "strokes": [
+              {
+                "index": 0,
+                "downMs": 0,
+                "upMs": 2363,
+                "completed": true
+              },
+              {
+                "index": 1,
+                "downMs": 2549,
+                "upMs": 3150,
+                "completed": true
+              },
+              {
+                "index": 2,
+                "downMs": 3330,
+                "upMs": 3849,
+                "completed": true
+              },
+              {
+                "index": 3,
+                "downMs": 4029,
+                "upMs": 4535,
+                "completed": true
+              },
+              {
+                "index": 4,
+                "downMs": 4715,
+                "upMs": 5017,
+                "completed": true
+              },
+              {
+                "index": 5,
+                "downMs": 5197,
+                "upMs": 5464,
+                "completed": true
+              },
+              {
+                "index": 6,
+                "downMs": 5644,
+                "upMs": 5847,
+                "completed": true
+              },
+              {
+                "index": 7,
+                "downMs": 6027,
+                "upMs": 6301,
+                "completed": true
+              },
+              {
+                "index": 8,
+                "downMs": 6481,
+                "upMs": 6781,
+                "completed": true
+              },
+              {
+                "index": 9,
+                "downMs": 6962,
+                "upMs": 7164,
+                "completed": true
+              }
+            ]
+          },
+          "place": "farm_coop",
+          "stars": 2
+        },
+        {
+          "canvas": [
+            0,
+            82,
+            1990,
+            1440
+          ],
+          "content": [
+            0,
+            82,
+            1990,
+            1440
+          ],
+          "safe": [
+            38.4,
+            120.4,
+            1951.6,
+            1401.6
+          ],
+          "ink": [
+            172.41699,
+            120.40137,
+            1817.2617,
+            1401.6006
+          ],
+          "marginPx": 38.4,
+          "world": [
+            0,
+            0,
+            1024,
+            1024
+          ],
+          "controls": [
+            [
+              2003,
+              95,
+              2547,
+              1427
+            ]
+          ],
+          "target": "tractor",
+          "plannedStrokes": 6,
+          "drawnStrokes": 6,
+          "plannedInk": [
+            172.41669,
+            120.400024,
+            1817.5833,
+            1401.6
+          ],
+          "playback": {
+            "input": "touchscreen",
+            "strokeByStroke": true,
+            "frameIntervalMs": 16,
+            "timing": "distance",
+            "penLiftPauseMs": 180,
+            "speedDpPerSecond": 260,
+            "startedStrokes": 6,
+            "completedStrokes": 6,
+            "deliveredFrames": 413,
+            "elapsedMs": 15008,
+            "stopPhase": "Drawing",
+            "strokes": [
+              {
+                "index": 0,
+                "downMs": 0,
+                "upMs": 4061,
+                "completed": true
+              },
+              {
+                "index": 1,
+                "downMs": 4241,
+                "upMs": 4428,
+                "completed": true
+              },
+              {
+                "index": 2,
+                "downMs": 4608,
+                "upMs": 7311,
+                "completed": true
+              },
+              {
+                "index": 3,
+                "downMs": 7491,
+                "upMs": 8944,
+                "completed": true
+              },
+              {
+                "index": 4,
+                "downMs": 9124,
+                "upMs": 13178,
+                "completed": true
+              },
+              {
+                "index": 5,
+                "downMs": 13358,
+                "upMs": 14827,
+                "completed": true
+              }
+            ]
+          },
+          "place": "farm_track",
+          "stars": 3
         }
-      },
-      "drawingCapture": {
-        "strokeIndex": 8,
-        "frameCount": 104,
-        "elapsedMs": 3592,
-        "hasActiveStroke": false,
-        "visibleStrokes": 9
-      },
-      "gitCommit": "de15ff3f5b10b6318a98ff37b2d4ce4e9015ddbc",
-      "workingTreeModified": true,
-      "appSha256": "11c5420893700d3c4434a672b246af543bf3ebc95333b7163e17040b22a79c2d",
-      "testSha256": "b18f1b00c267f53719bf9b7f85e3a39f5d6b4a5713090bb66e93f44283cee2a9",
+      ],
+      "appSha256": "73a28fcb0b3cb5a74218f72ecb59484420872931653fe5eeffcca6b40c7cfa39",
+      "testSha256": "48d1db1b75b9df45348478f52a447c59bed914e2fd2f9008c3b5e29682393ee8",
+      "gitCommit": "9e1396682f2ab7da1cbb464eabc2e94855b0e295",
+      "workingTreeModified": false,
       "fingerprint": "google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.F3/13894323:userdebug/dev-keys",
       "profile": "tablet",
       "size": "2560x1440",
       "density": "256",
-      "capturedAt": "2026-12-19T06:01:28.453369+01:00",
+      "capturedAt": "2026-12-28T20:15:50.736664+01:00",
       "images": {
-        "01-home.png": "e6d00c5e91d4260bb69a206bac6471f1ca3c1912d42c95370d212ec2eaee3b2a",
-        "02-pass-and-play.png": "64764ab8e3b3cdf1f8cff1fe74ba9052b02412451b9ce6a81356c830e58e27af",
-        "03-drawing.png": "c1bc6148ddf36720b09917dbdf6bf273fe49aed324096f184ef5622322e458be",
-        "04-recognized.png": "5fd509b7e1732668f257e0141f07aaad2f15c6f372cc9ef38ea1de31bb8fc9c8",
-        "05-all-you-can-draw.png": "0892cd9e710df022b112f09e51113c5a55c294945d97cc11e0e9d2c6e86ff4c3",
-        "06-nearby-lobby.png": "7328999288e1dd6905bf76a3688c8895ba944c98cf545eb016736ac6c51e855c",
-        "07-collection.png": "a752c864e535d395dafa0d48fc4685c9b1199420ff2aada83d11055a7764a225"
+        "01-journey-farm.png": "664fb4cbbda61800038a28a49cace9cbacd27da284c32a2ed9540e31cf34d7a7",
+        "02-journey-drawing.png": "109ea6cc282626ee19a4e15a4c2d59e8932845f24e163a7df24a399aa93ea7f1",
+        "03-journey-map.png": "d79e9462a00f62ad02bd8927157fad442afcda801a23b275528bc7e4d11f27a5",
+        "04-journey-choice.png": "b6881a01bddde088543f386d776cc3060db2c735d513015e5f7f8a6e0d21f9cc",
+        "05-journey-recognized.png": "b40c150933c25a275549a5832998482a89c9385d68834334985d17f60eb21671",
+        "06-journey-badges.png": "683a2d6b791f3c7aee9eab2f7b46c7f0bd0a133b53bcf1710ca1fe86c3e6a86a",
+        "07-journey-quick.png": "74f6bb5118ebea47c7d330765b70647a5634d9ef3d3aa450b9a2b6e896299a66",
+        "08-journey-turns.png": "75e7d11d413374a165c2cea783982d5513f70c4efe4e87ab80b40b860ae26df1"
       }
     },
     {
-      "target": "cat",
       "language": "en",
-      "drawingSha256": "5eafd07e694ed32d7dee3ac88478b63598784e246a734ea15c731d2b142c9b9c",
-      "scene": {
-        "players": [
-          {
-            "name": "Hans",
-            "symbol": "HAT"
-          },
-          {
-            "name": "Maria",
-            "symbol": "EDELWEISS"
-          },
-          {
-            "name": "Alex",
-            "symbol": "PRETZEL"
-          },
-          {
-            "name": "Mia",
-            "symbol": "HEART"
-          }
-        ],
-        "artist": "Hans",
-        "playerCount": 4,
-        "roundSeconds": 60,
-        "drawAtMs": 1650
-      },
-      "difficulty": "EASY",
-      "activeNames": [
-        "Hans",
-        "Maria",
-        "Alex",
-        "Mia"
-      ],
-      "guesses": [
-        "coin",
-        "cat"
-      ],
-      "model": "ViTamin-S",
       "versionName": "1.3.0-dev",
-      "versionCode": 376,
-      "points": 873,
-      "elapsedMs": 7606,
+      "versionCode": 425,
       "package": "de.koehlerspeyer.games.kritzelguess.media.qa",
-      "drawingPlacement": {
-        "canvas": [
-          0,
-          145,
-          1440,
-          2560
-        ],
-        "content": [
-          0,
-          462,
-          1440,
-          2287
-        ],
-        "safe": [
-          48,
-          510,
-          1392,
-          2239
-        ],
-        "ink": [
-          48,
-          878.4375,
-          1392,
-          1868.002
-        ],
-        "marginPx": 48,
-        "world": [
-          0,
-          0,
-          1024,
-          1024
-        ],
-        "controls": [
-          [
-            120,
-            169,
-            1320,
-            462
+      "pictures": [
+        {
+          "canvas": [
+            0,
+            145,
+            1440,
+            2560
           ],
-          [
-            120,
-            2287,
-            1320,
-            2536
-          ]
-        ],
-        "target": "cat",
-        "plannedStrokes": 10,
-        "drawnStrokes": 10,
-        "maxDeviation": 0.014015181,
-        "plannedInk": [
-          48,
-          877.06165,
-          1392,
-          1871.9382
-        ],
-        "playback": {
-          "input": "touchscreen",
-          "strokeByStroke": true,
-          "frameIntervalMs": 22,
-          "timing": "authored",
-          "startedStrokes": 10,
-          "completedStrokes": 10,
-          "deliveredFrames": 83,
-          "elapsedMs": 3215,
-          "stopPhase": "Drawing",
-          "strokes": [
-            {
-              "index": 0,
-              "downMs": 0,
-              "upMs": 1423,
-              "completed": true
-            },
-            {
-              "index": 1,
-              "downMs": 1460,
-              "upMs": 1623,
-              "completed": true
-            },
-            {
-              "index": 2,
-              "downMs": 1713,
-              "upMs": 1839,
-              "completed": true
-            },
-            {
-              "index": 3,
-              "downMs": 1908,
-              "upMs": 2138,
-              "completed": true
-            },
-            {
-              "index": 4,
-              "downMs": 2138,
-              "upMs": 2290,
-              "completed": true
-            },
-            {
-              "index": 5,
-              "downMs": 2314,
-              "upMs": 2475,
-              "completed": true
-            },
-            {
-              "index": 6,
-              "downMs": 2523,
-              "upMs": 2655,
-              "completed": true
-            },
-            {
-              "index": 7,
-              "downMs": 2676,
-              "upMs": 2805,
-              "completed": true
-            },
-            {
-              "index": 8,
-              "downMs": 2864,
-              "upMs": 2971,
-              "completed": true
-            },
-            {
-              "index": 9,
-              "downMs": 3003,
-              "upMs": 3122,
-              "completed": true
-            }
-          ]
+          "content": [
+            0,
+            461,
+            1440,
+            2252
+          ],
+          "safe": [
+            48,
+            509,
+            1392,
+            2204
+          ],
+          "ink": [
+            48.26172,
+            699.63574,
+            1391.8467,
+            2013.7891
+          ],
+          "marginPx": 48,
+          "world": [
+            0,
+            0,
+            1024,
+            1024
+          ],
+          "controls": [
+            [
+              120,
+              169,
+              1320,
+              461
+            ],
+            [
+              120,
+              2252,
+              1320,
+              2536
+            ]
+          ],
+          "target": "pumpkin",
+          "plannedStrokes": 12,
+          "drawnStrokes": 10,
+          "plannedInk": [
+            48,
+            698.3274,
+            1392,
+            2014.6726
+          ],
+          "playback": {
+            "input": "touchscreen",
+            "strokeByStroke": true,
+            "frameIntervalMs": 16,
+            "timing": "distance",
+            "penLiftPauseMs": 180,
+            "speedDpPerSecond": 260,
+            "startedStrokes": 10,
+            "completedStrokes": 10,
+            "deliveredFrames": 436,
+            "elapsedMs": 16486,
+            "stopPhase": "Recognized",
+            "strokes": [
+              {
+                "index": 0,
+                "downMs": 0,
+                "upMs": 3103,
+                "completed": true
+              },
+              {
+                "index": 1,
+                "downMs": 3283,
+                "upMs": 3550,
+                "completed": true
+              },
+              {
+                "index": 2,
+                "downMs": 3730,
+                "upMs": 5933,
+                "completed": true
+              },
+              {
+                "index": 3,
+                "downMs": 6113,
+                "upMs": 6367,
+                "completed": true
+              },
+              {
+                "index": 4,
+                "downMs": 6547,
+                "upMs": 9650,
+                "completed": true
+              },
+              {
+                "index": 5,
+                "downMs": 9831,
+                "upMs": 12033,
+                "completed": true
+              },
+              {
+                "index": 6,
+                "downMs": 12214,
+                "upMs": 13583,
+                "completed": true
+              },
+              {
+                "index": 7,
+                "downMs": 13763,
+                "upMs": 13984,
+                "completed": true
+              },
+              {
+                "index": 8,
+                "downMs": 14164,
+                "upMs": 14400,
+                "completed": true
+              },
+              {
+                "index": 9,
+                "downMs": 14581,
+                "upMs": 16483,
+                "completed": true
+              }
+            ]
+          },
+          "finishingPlayback": {
+            "input": "touchscreen",
+            "strokeByStroke": true,
+            "frameIntervalMs": 16,
+            "timing": "distance",
+            "penLiftPauseMs": 180,
+            "speedDpPerSecond": 260,
+            "startedStrokes": 2,
+            "completedStrokes": 2,
+            "deliveredFrames": 23,
+            "elapsedMs": 1178,
+            "stopPhase": "Recognized",
+            "strokes": [
+              {
+                "index": 0,
+                "downMs": 0,
+                "upMs": 396,
+                "completed": true
+              },
+              {
+                "index": 1,
+                "downMs": 577,
+                "upMs": 997,
+                "completed": true
+              }
+            ]
+          },
+          "place": "farm_vegetable_bed",
+          "stars": 2
+        },
+        {
+          "canvas": [
+            0,
+            145,
+            1440,
+            2560
+          ],
+          "content": [
+            0,
+            461,
+            1440,
+            2252
+          ],
+          "safe": [
+            48,
+            509,
+            1392,
+            2204
+          ],
+          "ink": [
+            48.073242,
+            719.501,
+            1392,
+            1986.7793
+          ],
+          "marginPx": 48,
+          "world": [
+            0,
+            0,
+            1024,
+            1024
+          ],
+          "controls": [
+            [
+              120,
+              169,
+              1320,
+              461
+            ],
+            [
+              120,
+              2252,
+              1320,
+              2536
+            ]
+          ],
+          "target": "pig",
+          "plannedStrokes": 3,
+          "drawnStrokes": 2,
+          "plannedInk": [
+            48,
+            719.5011,
+            1392,
+            1993.4989
+          ],
+          "playback": {
+            "input": "touchscreen",
+            "strokeByStroke": true,
+            "frameIntervalMs": 16,
+            "timing": "distance",
+            "penLiftPauseMs": 180,
+            "speedDpPerSecond": 260,
+            "startedStrokes": 2,
+            "completedStrokes": 2,
+            "deliveredFrames": 125,
+            "elapsedMs": 4390,
+            "stopPhase": "Recognized",
+            "strokes": [
+              {
+                "index": 0,
+                "downMs": 0,
+                "upMs": 156,
+                "completed": true
+              },
+              {
+                "index": 1,
+                "downMs": 336,
+                "upMs": 4390,
+                "completed": true
+              }
+            ]
+          },
+          "finishingPlayback": {
+            "input": "touchscreen",
+            "strokeByStroke": true,
+            "frameIntervalMs": 16,
+            "timing": "distance",
+            "penLiftPauseMs": 180,
+            "speedDpPerSecond": 260,
+            "startedStrokes": 1,
+            "completedStrokes": 1,
+            "deliveredFrames": 4,
+            "elapsedMs": 340,
+            "stopPhase": "Recognized",
+            "strokes": [
+              {
+                "index": 0,
+                "downMs": 0,
+                "upMs": 160,
+                "completed": true
+              }
+            ]
+          },
+          "place": "farm_sty",
+          "stars": 2
+        },
+        {
+          "canvas": [
+            0,
+            145,
+            1440,
+            2560
+          ],
+          "content": [
+            0,
+            417,
+            1440,
+            2252
+          ],
+          "safe": [
+            48,
+            465,
+            1392,
+            2204
+          ],
+          "ink": [
+            176.96092,
+            739.4961,
+            1269.6729,
+            1933.5234
+          ],
+          "marginPx": 48,
+          "world": [
+            0,
+            0,
+            1024,
+            1024
+          ],
+          "controls": [
+            [
+              120,
+              169,
+              1320,
+              417
+            ],
+            [
+              120,
+              2252,
+              1320,
+              2536
+            ]
+          ],
+          "target": "cat",
+          "plannedStrokes": 14,
+          "drawnStrokes": 1,
+          "plannedInk": [
+            48,
+            734.2945,
+            1392,
+            1934.7056
+          ],
+          "playback": {
+            "input": "touchscreen",
+            "strokeByStroke": true,
+            "frameIntervalMs": 16,
+            "timing": "distance",
+            "penLiftPauseMs": 180,
+            "speedDpPerSecond": 260,
+            "startedStrokes": 1,
+            "completedStrokes": 1,
+            "deliveredFrames": 121,
+            "elapsedMs": 4061,
+            "stopPhase": "Recognized",
+            "strokes": [
+              {
+                "index": 0,
+                "downMs": 0,
+                "upMs": 4061,
+                "completed": true
+              }
+            ]
+          },
+          "finishingPlayback": {
+            "input": "touchscreen",
+            "strokeByStroke": true,
+            "frameIntervalMs": 16,
+            "timing": "distance",
+            "penLiftPauseMs": 180,
+            "speedDpPerSecond": 260,
+            "startedStrokes": 13,
+            "completedStrokes": 13,
+            "deliveredFrames": 244,
+            "elapsedMs": 10848,
+            "stopPhase": "Recognized",
+            "strokes": [
+              {
+                "index": 0,
+                "downMs": 0,
+                "upMs": 1098,
+                "completed": true
+              },
+              {
+                "index": 1,
+                "downMs": 1278,
+                "upMs": 2365,
+                "completed": true
+              },
+              {
+                "index": 2,
+                "downMs": 2545,
+                "upMs": 2931,
+                "completed": true
+              },
+              {
+                "index": 3,
+                "downMs": 3112,
+                "upMs": 3514,
+                "completed": true
+              },
+              {
+                "index": 4,
+                "downMs": 3695,
+                "upMs": 4549,
+                "completed": true
+              },
+              {
+                "index": 5,
+                "downMs": 4730,
+                "upMs": 5364,
+                "completed": true
+              },
+              {
+                "index": 6,
+                "downMs": 5545,
+                "upMs": 5998,
+                "completed": true
+              },
+              {
+                "index": 7,
+                "downMs": 6178,
+                "upMs": 6766,
+                "completed": true
+              },
+              {
+                "index": 8,
+                "downMs": 6946,
+                "upMs": 7516,
+                "completed": true
+              },
+              {
+                "index": 9,
+                "downMs": 7696,
+                "upMs": 8299,
+                "completed": true
+              },
+              {
+                "index": 10,
+                "downMs": 8479,
+                "upMs": 9082,
+                "completed": true
+              },
+              {
+                "index": 11,
+                "downMs": 9262,
+                "upMs": 9864,
+                "completed": true
+              },
+              {
+                "index": 12,
+                "downMs": 10045,
+                "upMs": 10668,
+                "completed": true
+              }
+            ]
+          },
+          "place": "farm_barn_roof",
+          "stars": 1
+        },
+        {
+          "canvas": [
+            0,
+            145,
+            1440,
+            2560
+          ],
+          "content": [
+            0,
+            461,
+            1440,
+            2252
+          ],
+          "safe": [
+            48,
+            509,
+            1392,
+            2204
+          ],
+          "ink": [
+            199.65918,
+            689.1592,
+            1391.4844,
+            2023.8418
+          ],
+          "marginPx": 48,
+          "world": [
+            0,
+            0,
+            1024,
+            1024
+          ],
+          "controls": [
+            [
+              120,
+              169,
+              1320,
+              461
+            ],
+            [
+              120,
+              2252,
+              1320,
+              2536
+            ]
+          ],
+          "target": "horse",
+          "plannedStrokes": 10,
+          "drawnStrokes": 4,
+          "plannedInk": [
+            48,
+            689.1593,
+            1392,
+            2023.8407
+          ],
+          "playback": {
+            "input": "touchscreen",
+            "strokeByStroke": true,
+            "frameIntervalMs": 16,
+            "timing": "distance",
+            "penLiftPauseMs": 180,
+            "speedDpPerSecond": 260,
+            "startedStrokes": 4,
+            "completedStrokes": 4,
+            "deliveredFrames": 167,
+            "elapsedMs": 6243,
+            "stopPhase": "Recognized",
+            "strokes": [
+              {
+                "index": 0,
+                "downMs": 0,
+                "upMs": 158,
+                "completed": true
+              },
+              {
+                "index": 1,
+                "downMs": 339,
+                "upMs": 678,
+                "completed": true
+              },
+              {
+                "index": 2,
+                "downMs": 858,
+                "upMs": 4927,
+                "completed": true
+              },
+              {
+                "index": 3,
+                "downMs": 5107,
+                "upMs": 6242,
+                "completed": true
+              }
+            ]
+          },
+          "finishingPlayback": {
+            "input": "touchscreen",
+            "strokeByStroke": true,
+            "frameIntervalMs": 16,
+            "timing": "distance",
+            "penLiftPauseMs": 180,
+            "speedDpPerSecond": 260,
+            "startedStrokes": 6,
+            "completedStrokes": 6,
+            "deliveredFrames": 134,
+            "elapsedMs": 5715,
+            "stopPhase": "Recognized",
+            "strokes": [
+              {
+                "index": 0,
+                "downMs": 0,
+                "upMs": 1067,
+                "completed": true
+              },
+              {
+                "index": 1,
+                "downMs": 1247,
+                "upMs": 1433,
+                "completed": true
+              },
+              {
+                "index": 2,
+                "downMs": 1613,
+                "upMs": 2567,
+                "completed": true
+              },
+              {
+                "index": 3,
+                "downMs": 2747,
+                "upMs": 4467,
+                "completed": true
+              },
+              {
+                "index": 4,
+                "downMs": 4647,
+                "upMs": 5084,
+                "completed": true
+              },
+              {
+                "index": 5,
+                "downMs": 5264,
+                "upMs": 5535,
+                "completed": true
+              }
+            ]
+          },
+          "place": "farm_pasture",
+          "stars": 3
+        },
+        {
+          "canvas": [
+            0,
+            145,
+            1440,
+            2560
+          ],
+          "content": [
+            0,
+            461,
+            1440,
+            2252
+          ],
+          "safe": [
+            48,
+            509,
+            1392,
+            2204
+          ],
+          "ink": [
+            49.387695,
+            672.626,
+            1392,
+            1767.5977
+          ],
+          "marginPx": 48,
+          "world": [
+            0,
+            0,
+            1024,
+            1024
+          ],
+          "controls": [
+            [
+              120,
+              169,
+              1320,
+              461
+            ],
+            [
+              120,
+              2252,
+              1320,
+              2536
+            ]
+          ],
+          "target": "chicken",
+          "plannedStrokes": 34,
+          "drawnStrokes": 23,
+          "plannedInk": [
+            48,
+            672.539,
+            1392,
+            2040.4609
+          ],
+          "playback": {
+            "input": "touchscreen",
+            "strokeByStroke": true,
+            "frameIntervalMs": 16,
+            "timing": "distance",
+            "penLiftPauseMs": 180,
+            "speedDpPerSecond": 260,
+            "startedStrokes": 23,
+            "completedStrokes": 23,
+            "deliveredFrames": 357,
+            "elapsedMs": 16578,
+            "stopPhase": "Recognized",
+            "strokes": [
+              {
+                "index": 0,
+                "downMs": 0,
+                "upMs": 563,
+                "completed": true
+              },
+              {
+                "index": 1,
+                "downMs": 743,
+                "upMs": 1316,
+                "completed": true
+              },
+              {
+                "index": 2,
+                "downMs": 1496,
+                "upMs": 1760,
+                "completed": true
+              },
+              {
+                "index": 3,
+                "downMs": 1940,
+                "upMs": 2511,
+                "completed": true
+              },
+              {
+                "index": 4,
+                "downMs": 2692,
+                "upMs": 2960,
+                "completed": true
+              },
+              {
+                "index": 5,
+                "downMs": 3141,
+                "upMs": 3445,
+                "completed": true
+              },
+              {
+                "index": 6,
+                "downMs": 3626,
+                "upMs": 3826,
+                "completed": true
+              },
+              {
+                "index": 7,
+                "downMs": 4007,
+                "upMs": 4244,
+                "completed": true
+              },
+              {
+                "index": 8,
+                "downMs": 4424,
+                "upMs": 6627,
+                "completed": true
+              },
+              {
+                "index": 9,
+                "downMs": 6807,
+                "upMs": 7045,
+                "completed": true
+              },
+              {
+                "index": 10,
+                "downMs": 7225,
+                "upMs": 7526,
+                "completed": true
+              },
+              {
+                "index": 11,
+                "downMs": 7706,
+                "upMs": 7965,
+                "completed": true
+              },
+              {
+                "index": 12,
+                "downMs": 8146,
+                "upMs": 8311,
+                "completed": true
+              },
+              {
+                "index": 13,
+                "downMs": 8491,
+                "upMs": 9497,
+                "completed": true
+              },
+              {
+                "index": 14,
+                "downMs": 9678,
+                "upMs": 9844,
+                "completed": true
+              },
+              {
+                "index": 15,
+                "downMs": 10024,
+                "upMs": 10193,
+                "completed": true
+              },
+              {
+                "index": 16,
+                "downMs": 10373,
+                "upMs": 10697,
+                "completed": true
+              },
+              {
+                "index": 17,
+                "downMs": 10877,
+                "upMs": 11042,
+                "completed": true
+              },
+              {
+                "index": 18,
+                "downMs": 11223,
+                "upMs": 11843,
+                "completed": true
+              },
+              {
+                "index": 19,
+                "downMs": 12023,
+                "upMs": 12409,
+                "completed": true
+              },
+              {
+                "index": 20,
+                "downMs": 12589,
+                "upMs": 14743,
+                "completed": true
+              },
+              {
+                "index": 21,
+                "downMs": 14923,
+                "upMs": 15109,
+                "completed": true
+              },
+              {
+                "index": 22,
+                "downMs": 15290,
+                "upMs": 16576,
+                "completed": true
+              }
+            ]
+          },
+          "finishingPlayback": {
+            "input": "touchscreen",
+            "strokeByStroke": true,
+            "frameIntervalMs": 16,
+            "timing": "distance",
+            "penLiftPauseMs": 180,
+            "speedDpPerSecond": 260,
+            "startedStrokes": 11,
+            "completedStrokes": 11,
+            "deliveredFrames": 141,
+            "elapsedMs": 6975,
+            "stopPhase": "Recognized",
+            "strokes": [
+              {
+                "index": 0,
+                "downMs": 0,
+                "upMs": 161,
+                "completed": true
+              },
+              {
+                "index": 1,
+                "downMs": 341,
+                "upMs": 2394,
+                "completed": true
+              },
+              {
+                "index": 2,
+                "downMs": 2575,
+                "upMs": 3094,
+                "completed": true
+              },
+              {
+                "index": 3,
+                "downMs": 3275,
+                "upMs": 3729,
+                "completed": true
+              },
+              {
+                "index": 4,
+                "downMs": 3909,
+                "upMs": 4345,
+                "completed": true
+              },
+              {
+                "index": 5,
+                "downMs": 4525,
+                "upMs": 4781,
+                "completed": true
+              },
+              {
+                "index": 6,
+                "downMs": 4961,
+                "upMs": 5194,
+                "completed": true
+              },
+              {
+                "index": 7,
+                "downMs": 5375,
+                "upMs": 5561,
+                "completed": true
+              },
+              {
+                "index": 8,
+                "downMs": 5742,
+                "upMs": 5978,
+                "completed": true
+              },
+              {
+                "index": 9,
+                "downMs": 6159,
+                "upMs": 6428,
+                "completed": true
+              },
+              {
+                "index": 10,
+                "downMs": 6608,
+                "upMs": 6794,
+                "completed": true
+              }
+            ]
+          },
+          "place": "farm_coop",
+          "stars": 2
+        },
+        {
+          "canvas": [
+            0,
+            145,
+            1440,
+            2560
+          ],
+          "content": [
+            0,
+            461,
+            1440,
+            2252
+          ],
+          "safe": [
+            48,
+            509,
+            1392,
+            2204
+          ],
+          "ink": [
+            48,
+            832.29395,
+            1389.75,
+            1880.7051
+          ],
+          "marginPx": 48,
+          "world": [
+            0,
+            0,
+            1024,
+            1024
+          ],
+          "controls": [
+            [
+              120,
+              169,
+              1320,
+              461
+            ],
+            [
+              120,
+              2252,
+              1320,
+              2536
+            ]
+          ],
+          "target": "tractor",
+          "plannedStrokes": 6,
+          "drawnStrokes": 6,
+          "plannedInk": [
+            48,
+            832.29517,
+            1392,
+            1880.7048
+          ],
+          "playback": {
+            "input": "touchscreen",
+            "strokeByStroke": true,
+            "frameIntervalMs": 16,
+            "timing": "distance",
+            "penLiftPauseMs": 180,
+            "speedDpPerSecond": 260,
+            "startedStrokes": 6,
+            "completedStrokes": 6,
+            "deliveredFrames": 341,
+            "elapsedMs": 12581,
+            "stopPhase": "Recognized",
+            "strokes": [
+              {
+                "index": 0,
+                "downMs": 0,
+                "upMs": 3565,
+                "completed": true
+              },
+              {
+                "index": 1,
+                "downMs": 3746,
+                "upMs": 3932,
+                "completed": true
+              },
+              {
+                "index": 2,
+                "downMs": 4112,
+                "upMs": 5898,
+                "completed": true
+              },
+              {
+                "index": 3,
+                "downMs": 6079,
+                "upMs": 7032,
+                "completed": true
+              },
+              {
+                "index": 4,
+                "downMs": 7212,
+                "upMs": 11265,
+                "completed": true
+              },
+              {
+                "index": 5,
+                "downMs": 11445,
+                "upMs": 12400,
+                "completed": true
+              }
+            ]
+          },
+          "place": "farm_track",
+          "stars": 3
         }
-      },
-      "drawingCapture": {
-        "strokeIndex": 9,
-        "frameCount": 83,
-        "elapsedMs": 3215,
-        "hasActiveStroke": false,
-        "visibleStrokes": 10
-      },
-      "gitCommit": "de15ff3f5b10b6318a98ff37b2d4ce4e9015ddbc",
-      "workingTreeModified": true,
-      "appSha256": "11c5420893700d3c4434a672b246af543bf3ebc95333b7163e17040b22a79c2d",
-      "testSha256": "b18f1b00c267f53719bf9b7f85e3a39f5d6b4a5713090bb66e93f44283cee2a9",
+      ],
+      "appSha256": "73a28fcb0b3cb5a74218f72ecb59484420872931653fe5eeffcca6b40c7cfa39",
+      "testSha256": "48d1db1b75b9df45348478f52a447c59bed914e2fd2f9008c3b5e29682393ee8",
+      "gitCommit": "9e1396682f2ab7da1cbb464eabc2e94855b0e295",
+      "workingTreeModified": false,
       "fingerprint": "google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.F3/13894323:userdebug/dev-keys",
       "profile": "tablet-portrait",
       "size": "1440x2560",
       "density": "320",
-      "capturedAt": "2026-12-19T06:02:34.421366+01:00",
+      "capturedAt": "2026-12-28T20:15:25.288768+01:00",
       "images": {
-        "01-home.png": "f6d42b6e225c2f573399b45cf9e8374f339586aac565d179ee8469f0522b7985",
-        "02-pass-and-play.png": "e3f89d9745e8b2434655b52f1d7f6f7ecac5dd0a04f3b60e09f599bdbb0961e4",
-        "03-drawing.png": "7f77a69e24b753da42528a624ffa635db43bf23952b7a597377570e6ac216ba8",
-        "04-recognized.png": "fc43e10cdf2dd331853c2ae3935becaad96bfd38f68fe23443cc7b720dec8647",
-        "05-all-you-can-draw.png": "d3e996929a11baaff0d363cd6c269f8a7fce6904c8c01406a8c9e23ab7fa21e9",
-        "06-nearby-lobby.png": "02f52e8eb6aa65e8b348c4c9fcbbb631e35a46c15fd6c7e98abb12f7cf242677",
-        "07-collection.png": "e81ab4ad8d901c743302ab085957e94f528f6a1a6dc87e1b08a714a53174fe98"
+        "01-journey-farm.png": "ffb943e1aebb4f97d20aa466e94975d0c2e6d0063da4ee5221917d30156ed8db",
+        "02-journey-drawing.png": "ba4e17d299050bacc90a4f5df950288bd1fb5b444fdf9b7224b33f7ca05cbeb5",
+        "03-journey-map.png": "83f98c7beeced3de5776d03725659c96fe373923dc457b8e4ec8d26755c47921",
+        "04-journey-choice.png": "f4d59096bc51269d508703d3df2adde2176b0c4ee9664975eabb763c31b69817",
+        "05-journey-recognized.png": "95ad024ccab1107371f256e0dd30ad0be553092815bd3c938000c99789d88138",
+        "06-journey-badges.png": "2dbc8c312949fd5f972e90a7c8e626d597d9d5bab6fb71280e190f398a21a6c2",
+        "07-journey-quick.png": "a32127e24c302089c555bcba53530c909c01cc5e8ebd2de0b52b857f92980cf5",
+        "08-journey-turns.png": "57d9fd173caff42386ce6a61d70e1870217a330ae4cfb0fdb3113d8e28103be4"
       }
     }
-  ],
-  "collection": {
-    "gitCommit": "de15ff3f5b10b6318a98ff37b2d4ce4e9015ddbc",
-    "workingTreeModified": true,
-    "appSha256": "11c5420893700d3c4434a672b246af543bf3ebc95333b7163e17040b22a79c2d",
-    "testSha256": "69c9f83cedff15af52f1a4c484716369e450421ed43f5b220fcba3acce5a9e12",
-    "package": "de.koehlerspeyer.games.kritzelguess.media.qa",
-    "language": "en",
-    "profiles": {
-      "phone": [
-        "1080x1920",
-        "350"
-      ],
-      "tablet": [
-        "2560x1440",
-        "256"
-      ],
-      "tablet-portrait": [
-        "1440x2560",
-        "320"
-      ]
-    },
-    "drawings": [
-      {
-        "target": "sun",
-        "sha256": "bdf10983fa2ae6551eb5f0e8626235bbb50c41a140f83f049d79642532bbe6f0"
-      },
-      {
-        "target": "apple",
-        "sha256": "9fb2f0f16438132247174bb3190448bd740c38676c88f1a0d5a10131f22aba9f"
-      },
-      {
-        "target": "cat",
-        "sha256": "5eafd07e694ed32d7dee3ac88478b63598784e246a734ea15c731d2b142c9b9c"
-      },
-      {
-        "target": "eye",
-        "sha256": "757add36279de5229ac280f99f42008789deadd84e4b0256656304c037a639c4"
-      },
-      {
-        "target": "hat",
-        "sha256": "456a0904a856134ec813779ad0c7e524edd6d7d52d40b163646e3c7fb15e07a8"
-      },
-      {
-        "target": "cup",
-        "sha256": "aaf8ea036aba0a9f809608c223883c4d660dfa8da4889150e2c9bf5d44106073"
-      },
-      {
-        "target": "key",
-        "sha256": "afe6283efd07d17be0db75048ae9cc67fc5e9498cbad610618bb50a5a8a518ea"
-      },
-      {
-        "target": "car",
-        "sha256": "5c8e3e0cb1f0c7ffd63a19eb58d186dc91c60b277ae7dc5c4e137dedd00798c7"
-      },
-      {
-        "target": "house",
-        "sha256": "a3ac7651abd226ea1bd7f64880f671e9afe30108639b89bb51ea79a8b9818ff7"
-      },
-      {
-        "target": "umbrella",
-        "sha256": "29964005ddb8fa249d5c6f7f935c57947354ca381b287c1c3fdd261156db5ccd"
-      },
-      {
-        "target": "fish",
-        "sha256": "3edef15a6c6b424ddafba8c3a393d996b12fd35d7f2cf1e20abd3a51b423f81c"
-      },
-      {
-        "target": "dog",
-        "sha256": "52b467cb2b9e5be66e608f7a27aeaa9ce1618737675c3ee3984cc540d094473c"
-      }
-    ],
-    "images": {
-      "en/phone": "d9c010e3239ad36830da7a9975de69df952429e62958a2c3313c3be1bab15fe2",
-      "en/tablet": "a752c864e535d395dafa0d48fc4685c9b1199420ff2aada83d11055a7764a225",
-      "en/tablet-portrait": "e81ab4ad8d901c743302ab085957e94f528f6a1a6dc87e1b08a714a53174fe98"
-    },
-    "fingerprint": "google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.F3/13894323:userdebug/dev-keys",
-    "capturedAt": "2026-12-19T06:06:03.289048+01:00",
-    "rounds": [
-      {
-        "game": 1,
-        "target": "key",
-        "recognized": true,
-        "elapsedMs": 7007,
-        "guesses": [
-          "chopsticks",
-          "key"
-        ]
-      },
-      {
-        "game": 1,
-        "target": "hat",
-        "recognized": true,
-        "elapsedMs": 6320,
-        "guesses": [
-          "hockey_stick",
-          "hat"
-        ]
-      },
-      {
-        "game": 1,
-        "target": "cat",
-        "recognized": true,
-        "elapsedMs": 6212,
-        "guesses": [
-          "sickle",
-          "cat"
-        ]
-      },
-      {
-        "game": 2,
-        "target": "key",
-        "recognized": true,
-        "elapsedMs": 6226,
-        "guesses": [
-          "scythe",
-          "key"
-        ]
-      },
-      {
-        "game": 2,
-        "target": "fish",
-        "recognized": true,
-        "elapsedMs": 6189,
-        "guesses": [
-          "arrow",
-          "fish"
-        ]
-      },
-      {
-        "game": 2,
-        "target": "cup",
-        "recognized": true,
-        "elapsedMs": 6168,
-        "guesses": [
-          "horizontal_bar",
-          "cup"
-        ]
-      },
-      {
-        "game": 3,
-        "target": "car",
-        "recognized": true,
-        "elapsedMs": 6193,
-        "guesses": [
-          "hockey_stick",
-          "car"
-        ]
-      },
-      {
-        "game": 3,
-        "target": "hat",
-        "recognized": true,
-        "elapsedMs": 6185,
-        "guesses": [
-          "arrow",
-          "hat"
-        ]
-      },
-      {
-        "game": 3,
-        "target": "sun",
-        "recognized": true,
-        "elapsedMs": 6160,
-        "guesses": [
-          "sickle",
-          "sun"
-        ]
-      },
-      {
-        "game": 4,
-        "target": "hat",
-        "recognized": true,
-        "elapsedMs": 6169,
-        "guesses": [
-          "arrow",
-          "hat"
-        ]
-      },
-      {
-        "game": 4,
-        "target": "cup",
-        "recognized": true,
-        "elapsedMs": 6175,
-        "guesses": [
-          "horizontal_bar",
-          "cup"
-        ]
-      },
-      {
-        "game": 4,
-        "target": "eye",
-        "recognized": true,
-        "elapsedMs": 6157,
-        "guesses": [
-          "arrow",
-          "eye"
-        ]
-      },
-      {
-        "game": 5,
-        "target": "key",
-        "recognized": true,
-        "elapsedMs": 6160,
-        "guesses": [
-          "scythe",
-          "key"
-        ]
-      },
-      {
-        "game": 5,
-        "target": "dog",
-        "recognized": true,
-        "elapsedMs": 6142,
-        "guesses": [
-          "stomach",
-          "dog"
-        ]
-      },
-      {
-        "game": 5,
-        "target": "house",
-        "recognized": true,
-        "elapsedMs": 6113,
-        "guesses": [
-          "vanilla_pod",
-          "house"
-        ]
-      },
-      {
-        "game": 6,
-        "target": "sun",
-        "recognized": true,
-        "elapsedMs": 6155,
-        "guesses": [
-          "sickle",
-          "sun"
-        ]
-      },
-      {
-        "game": 6,
-        "target": "house",
-        "recognized": true,
-        "elapsedMs": 6175,
-        "guesses": [
-          "vanilla_pod",
-          "house"
-        ]
-      },
-      {
-        "game": 6,
-        "target": "cat",
-        "recognized": true,
-        "elapsedMs": 6128,
-        "guesses": [
-          "hockey_stick",
-          "cat"
-        ]
-      },
-      {
-        "game": 7,
-        "target": "cup",
-        "recognized": true,
-        "elapsedMs": 6169,
-        "guesses": [
-          "horizontal_bar",
-          "cup"
-        ]
-      },
-      {
-        "game": 7,
-        "target": "umbrella",
-        "recognized": true,
-        "elapsedMs": 6157,
-        "guesses": [
-          "arrow",
-          "umbrella"
-        ]
-      },
-      {
-        "game": 7,
-        "target": "hat",
-        "recognized": true,
-        "elapsedMs": 6138,
-        "guesses": [
-          "arrow",
-          "hat"
-        ]
-      },
-      {
-        "game": 8,
-        "target": "cat",
-        "recognized": true,
-        "elapsedMs": 6154,
-        "guesses": [
-          "sickle",
-          "cat"
-        ]
-      },
-      {
-        "game": 8,
-        "target": "hat",
-        "recognized": true,
-        "elapsedMs": 6136,
-        "guesses": [
-          "arrow",
-          "hat"
-        ]
-      },
-      {
-        "game": 8,
-        "target": "apple",
-        "recognized": true,
-        "elapsedMs": 6164,
-        "guesses": [
-          "scythe",
-          "apple"
-        ]
-      }
-    ]
-  }
+  ]
 }

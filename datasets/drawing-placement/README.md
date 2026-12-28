@@ -35,14 +35,15 @@ the small ordering differences do not change any target's rank.
 
 The [December 10 capture record](https://github.com/JensKSP/kritzelguess/blob/9af2e3d3b34649613496e447a31149440406b519/play-store/screenshots/captures.json)
 contains the original test geometry. For a new comparison, follow
-[the screenshot instructions](../../play-store/screenshots/README.md), keeping
-the matching QA app and test APKs installed until this check finishes. The store
-captures use `.media.qa` and the standalone reference runner uses `.qa`.
-Use the package recorded in the manifest on the selected emulator.
+[the standalone reference captures](../../play-store/screenshots/README.md#standalone-reference-captures)
+and keep the QA app and test APKs installed until this check finishes. The runner
+leaves the measured areas of each profile in `build/store-screenshots`. The journey
+pictures in the store set have a different record that this test does not read.
 
 ```bash
-manifest=play-store/screenshots/captures.json
-package=de.koehlerspeyer.games.kritzelguess.media.qa
+manifest=build/store-screenshots/placement.json
+package=de.koehlerspeyer.games.kritzelguess.qa
+jq -s '{captures: .}' build/store-screenshots/{phone,tablet,tablet-portrait}/capture.json > "$manifest"
 adb -s emulator-5554 push "$manifest" /data/local/tmp/kg-drawing-placement.json
 adb -s emulator-5554 shell run-as "$package" cp /data/local/tmp/kg-drawing-placement.json files/drawing-placement-captures.json
 adb -s emulator-5554 shell am instrument -w -r \

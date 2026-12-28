@@ -1,20 +1,22 @@
 {
   "en-US": {
-    "01-home.png": "Points challenge is selected on Home. Hans’s profile shows a Bavarian hat.",
-    "02-pass-and-play.png": "Hans, Maria, Alex and Mia are ready to take turns on one device at Easy difficulty.",
-    "03-drawing.png": "Hans has drawn a smiling animal. The robot’s first guess is wrong and the clock is still ticking.",
-    "04-recognized.png": "The robot recognizes the sketch, awards points and jokes about its first guess. Next Player is available.",
-    "05-all-you-can-draw.png": "All you can draw is selected on Home. A red dot marks a new badge on Hans’s profile.",
-    "06-nearby-lobby.png": "Hans’s lobby is open. The game is searching for nearby lobbies.",
-    "07-collection.png": "The collection shows saved drawings, hints for untried prompts, a search field and filters for difficulty and wins."
+    "01-journey-farm.png": "The finished farm with a cat, a pig, a chicken, a pumpkin, a tractor and a horse. The drawings earned 13 of 18 stars.",
+    "02-journey-drawing.png": "The robot has recognized a hand-drawn cat with whiskers. A button puts it on the farm.",
+    "03-journey-map.png": "The journey map leads from the farm to a fairy-tale castle. The farm is finished and the way to the village is open.",
+    "04-journey-choice.png": "A card offers three drawings for the barn roof: a cat for one star, an owl for two and an eagle for three.",
+    "05-journey-recognized.png": "The robot recognizes the drawing of a pig, which earns two of three stars.",
+    "06-journey-badges.png": "Hans’s green hat wears six pins. Below it are all 33 badges, most of them still to be earned.",
+    "07-journey-quick.png": "The Quick game page offers Points challenge, Take turns, All you can draw and the high scores.",
+    "08-journey-turns.png": "Hans, Maria, Alex and Mia are ready to take turns on one device."
   },
   "de-DE": {
-    "01-home.png": "Auf der Startseite ist die Punktechallenge ausgewählt. Hans hat einen Trachtenhut als Profilsymbol.",
-    "02-pass-and-play.png": "Hans, Maria, Alex und Mia spielen abwechselnd an einem Gerät. Der Schwierigkeitsgrad ist Leicht.",
-    "03-drawing.png": "Hans hat ein lächelndes Tier gezeichnet. Der erste Tipp des Roboters ist falsch und die Uhr läuft weiter.",
-    "04-recognized.png": "Der Roboter erkennt das Bild, vergibt Punkte und scherzt über seinen ersten Tipp. Jetzt ist der nächste Spieler dran.",
-    "05-all-you-can-draw.png": "Auf der Startseite ist All you can draw ausgewählt. Ein roter Punkt an Hans’ Profil zeigt ein neues Abzeichen an.",
-    "06-nearby-lobby.png": "Hans’ Lobby ist geöffnet. Das Spiel sucht nach weiteren Lobbys in der Nähe.",
-    "07-collection.png": "Die Sammlung zeigt eigene Bilder und Tipps zu neuen Motiven. Man kann nach Namen suchen und nach Schwierigkeit und Siegen filtern."
+    "01-journey-farm.png": "Der fertige Bauernhof mit Katze, Schwein, Huhn, Kürbis, Traktor und Pferd. Die Zeichnungen brachten 13 von 18 Sternen.",
+    "02-journey-drawing.png": "Der Roboter hat eine gezeichnete Katze mit Schnurrhaaren erkannt. Eine Taste setzt sie auf den Bauernhof.",
+    "03-journey-map.png": "Die Karte der Bilderreise führt vom Bauernhof bis zum Märchenschloss. Der Bauernhof ist fertig, der Weg ins Dorf ist frei.",
+    "04-journey-choice.png": "Drei Motive für das Scheunendach: eine Katze für einen Stern, eine Eule für zwei und ein Adler für drei.",
+    "05-journey-recognized.png": "Der Roboter erkennt das gezeichnete Schwein. Dafür gibt es zwei von drei Sternen.",
+    "06-journey-badges.png": "An Hans’ grünem Hut stecken sechs Anstecker. Darunter stehen alle 33 Abzeichen, die meisten fehlen noch.",
+    "07-journey-quick.png": "Unter „Schnelles Spiel“ stehen Punktechallenge, Abwechselnd, All you can draw und die Bestenliste.",
+    "08-journey-turns.png": "Hans, Maria, Alex und Mia spielen abwechselnd an einem Gerät."
   }
 }
