@@ -38,7 +38,9 @@ For signed APKs, nightly schedules and checksums, see [GitHub Android releases](
 
 Run `python3 tools/check_translations.py` to check all supported Android locales, array lengths, model IDs and format arguments. It also rejects drawing names that mention Bavaria in any language. For spelling, run `python3 tools/check_spelling.py /path/to/LanguageTool-6.6/languagetool-commandline.jar`. This checks the app strings, all drawing names and both Play listings. Japanese and Chinese use LanguageTool’s common typo and word-confusion rules. LanguageTool 6.6 lacks Korean and Indonesian checkers. The spelling check skips Filipino because the Tagalog rules reject its English loanwords. Only reviewed names, vocabulary and contextual false positives belong in `config/spelling-allowlist.tsv`.
 
-Both CI workflows explicitly run Detekt. CodeQL scans Java/Kotlin, Python and GitHub Actions. High and critical findings block the PR and the nightly release.
+Both CI workflows explicitly run Detekt. CodeQL scans Java/Kotlin, Python and GitHub Actions. High and critical findings block pull requests and releases.
+
+Pull requests and releases use the same stable CodeQL bundle linked to the pinned `github/codeql-action` version in [the shared workflow](.github/workflows/quality.yml). If a Kotlin upgrade needs a newer scanner, update the action to a version that includes it before merging the compiler upgrade.
 
 ## Pull requests
 

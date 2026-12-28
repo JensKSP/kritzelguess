@@ -1,6 +1,7 @@
 # KritzelGuess
 
 [**Download the Android APK**](https://github.com/JensKSP/kritzelguess/releases/latest) ·
+[**Try the drawing demo on Hugging Face**](https://huggingface.co/spaces/JensKSP/KritzelGuess) ·
 [Player guide](docs/player-guide.md) ·
 [Nearby play](docs/multiplayer.md) ·
 [Build from source](#build-from-source) ·
