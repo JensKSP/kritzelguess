@@ -102,13 +102,14 @@ internal class DrawingDocument(private val brushWidth: Float = 24f) {
     }
 
     private fun rubTo(spot: PaperSpot, before: List<Stroke>): Boolean {
-        val rest = completed.rubbed(from = rub?.spot ?: spot, to = spot)
+        val from = rub?.spot ?: spot
+        val rest = completed.rubbed(from = from, to = spot)
         val isChanged = rest != completed
         rub = Rub(before, spot)
         if (isChanged) {
             completed.clear()
             completed.addAll(rest)
-            replayCapture.recorder?.run { erased.changed(rest) }
+            replayCapture.recorder?.run { erased.changed(before = before, from = from, to = spot) }
             invalidate()
         } else {
             // Only the eraser itself has moved.
@@ -155,8 +156,7 @@ internal class DrawingDocument(private val brushWidth: Float = 24f) {
         if (before != completed) {
             steps += before
             replayCapture.recorder?.run {
-                val rest = erased.lifted(before)
-                replace(old = before, new = rest.strokes, atMs = rest.changedAtMs)
+                replace(old = before, new = completed.toList(), atMs = erased.lifted())
             }
         }
         // Whoever has rubbed out everything wants to draw again.

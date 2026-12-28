@@ -78,13 +78,13 @@ internal fun BoxScope.ChoiceCard(model: PaperModel, isShown: Boolean) {
     }
 }
 
-/** The same choice for a window without room for the card. It scrolls, and only its buttons end it. */
+/** The same choice for a window without room for the card. It scrolls, and Back leaves it for the picture. */
 @Composable
 internal fun ChoiceDialog(model: PaperModel) {
     val start = model.actions::startDrawing
     DoodleDialog(
         title = doodleName(model.attempt.place.promptId),
-        onDismiss = start,
+        onDismiss = model.onBack,
         parts =
             DialogParts(
                 alignment = Alignment.CenterHorizontally,

@@ -5,35 +5,45 @@
  */
 package de.koehlerspeyer.games.kritzelguess.drawing
 
-/** What was left of the strokes at a moment. */
-internal data class ErasedInk(val strokes: List<Stroke>, val changedAtMs: Long)
+/** The ink from [before] a rub, and the [rest] that the eraser had left at a moment. */
+internal data class ErasedInk(val before: List<Stroke>, val rest: List<Stroke>, val changedAtMs: Long)
+
+private data class EraserMove(val from: PaperSpot, val to: PaperSpot, val atMs: Long)
 
 /**
- * The eraser's work between putting it down and lifting it. A replay shows all of it at the moment of the last change.
- * If the drawing ends earlier, it shows what the eraser had taken away by then.
+ * The way of the eraser between putting it down and lifting it. A replay shows all of its work at the moment when it
+ * last took ink away. If the drawing ends earlier, it shows what was left by then. That is worked out from the way, as
+ * the ink after each move would fill the memory during a long rub.
  */
 internal class ErasedInkHistory(private val clock: () -> Long) {
-    private val changes = mutableListOf<ErasedInk>()
+    private val moves = mutableListOf<EraserMove>()
     private var before = emptyList<Stroke>()
     private var isLifted = true
 
-    /** The eraser has left these [strokes]. */
-    fun changed(strokes: List<Stroke>) {
-        if (isLifted) changes.clear()
+    /** The eraser has taken ink away between two spots. [before] is the ink from before it came. */
+    fun changed(before: List<Stroke>, from: PaperSpot, to: PaperSpot) {
+        if (isLifted) forget()
         isLifted = false
-        changes += ErasedInk(strokes, clock())
-    }
-
-    /** The eraser has lifted after its work on the strokes from [before]. Returns what it has left. */
-    fun lifted(before: List<Stroke>): ErasedInk {
         this.before = before
-        isLifted = true
-        return changes.last()
+        moves += EraserMove(from = from, to = to, atMs = clock())
     }
 
-    /** The strokes from before the last rub and what was left at [endedAtMs], or null if nothing came later. */
-    fun cutAt(endedAtMs: Long): Pair<List<Stroke>, ErasedInk>? {
-        val isLate = changes.isNotEmpty() && changes.last().changedAtMs > endedAtMs
-        return changes.lastOrNull { it.changedAtMs <= endedAtMs }?.takeIf { isLate }?.let { before to it }
+    /** The eraser has lifted. Returns when it last took ink away. */
+    fun lifted(): Long {
+        isLifted = true
+        return moves.lastOrNull()?.atMs ?: clock()
+    }
+
+    /** What the last rub had left at [endedAtMs], or null unless it took ink away both by then and later. */
+    fun cutAt(endedAtMs: Long): ErasedInk? {
+        val inTime = moves.takeWhile { it.atMs <= endedAtMs }
+        if (inTime.isEmpty() || inTime.size == moves.size) return null
+        val rest = inTime.fold(before) { strokes, move -> strokes.rubbed(from = move.from, to = move.to) }
+        return ErasedInk(before = before, rest = rest, changedAtMs = inTime.last().atMs)
+    }
+
+    fun forget() {
+        moves.clear()
+        before = emptyList()
     }
 }

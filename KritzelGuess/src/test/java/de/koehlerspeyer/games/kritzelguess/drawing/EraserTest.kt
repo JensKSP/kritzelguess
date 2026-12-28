@@ -215,6 +215,47 @@ class EraserTest {
         assertSameInk(rubbed, player)
     }
 
+    // The longest round. What comes later has no time in the recording.
+    @Test
+    fun replayEndsWithTheLongestRound() {
+        val end = DrawingReplayLimits.MAX_DURATION_MS
+        document.startRecording(now) { now }
+        line(y = 100f)
+        line(y = 500f)
+        now = end - STEP_MS
+        document.selectEraser(true)
+        document.begin(x = 300f, y = 100f, time = now)
+        val inTime = document.snapshot().strokes
+        now = end + STEP_MS
+        document.append(x = 300f, y = 550f, time = now)
+        document.finish()
+        val replay = requireNotNull(document.finishRecording(end))
+        val player = DrawingReplayPlayer(DrawingReplayCodec.decode(DrawingReplayCodec.encode(replay)))
+        player.advanceTo(end)
+        assertSameInk(inTime, player)
+    }
+
+    // The part that was rubbed out too late takes no room from the part that counts.
+    @Test
+    fun lateRubLeavesRoomInTheReplay() {
+        document.startRecording(now) { now }
+        document.begin(x = 0f, y = 100f, time = now)
+        repeat(LONG_LINE) { document.append(x = it % 900f, y = 100f + it / 900, time = now) }
+        document.finish()
+        document.selectEraser(true)
+        document.begin(x = 0f, y = 100f, time = now)
+        val inTime = document.snapshot().strokes
+        val end = now
+        now += STEP_MS
+        document.append(x = 0f, y = 130f, time = now)
+        document.finish()
+        val replay = requireNotNull(document.finishRecording(end))
+        assertFalse(replay.isIncomplete)
+        val player = DrawingReplayPlayer(replay)
+        player.advanceTo(end)
+        assertSameInk(inTime, player)
+    }
+
     private fun assertSameInk(expected: List<Stroke>, player: DrawingReplayPlayer) {
         val shown = player.visibleStrokes.map { stroke -> stroke.points.map { it.x to it.y } }
         assertEquals(expected.size, shown.size)
@@ -249,6 +290,9 @@ class EraserTest {
     private companion object {
         const val STEP_MS = 10L
         const val REPLAY_ACCURACY = .1f
+
+        // A replay holds it twice, but not three times.
+        const val LONG_LINE = 40_000
 
         // The eraser moves on in small steps, so the edge it leaves is not perfectly straight.
         const val EDGE_ACCURACY = 2f

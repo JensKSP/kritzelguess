@@ -15,30 +15,43 @@ internal const val LINE_ACCURACY = 2f
 
 /**
  * Points whose straight connections follow the line as the player sees it. [traceStroke] rounds every corner, so after
- * a fast move the ink lies far beside the points of the finger. Close points stay as they are.
+ * a fast move the ink lies far beside the points of the finger. There the points of the curve take the place of the
+ * corner, so close to each other that [traceStroke] draws the same curve through them. All other points stay as they
+ * are, so a line keeps its shape however often the eraser cuts it.
  */
 internal fun List<StrokePoint>.asDrawn(): List<StrokePoint> {
     val corners = 1..<lastIndex
     if (corners.all { cornerCut(it) <= LINE_ACCURACY }) return this
     val line = mutableListOf(first())
-    corners.forEach { index ->
-        val start = between(start = this[index - 1], end = this[index], share = .5f)
-        val end = between(start = this[index], end = this[index + 1], share = .5f)
-        val steps = ceil(sqrt(cornerCut(index) / LINE_ACCURACY)).toInt().coerceAtLeast(1)
-        line += start
-        (1..<steps).mapTo(line) { step ->
-            val share = step.toFloat() / steps
-            between(
-                start = between(start = start, end = this[index], share = share),
-                end = between(start = this[index], end = end, share = share),
-                share = share,
-            )
-        }
-        line += end
-    }
+    corners.forEach { if (cornerCut(it) <= LINE_ACCURACY) line += this[it] else line += curveAround(it) }
     line += last()
     return line.filterIndexed { index, point -> point != line.getOrNull(index + 1) }
 }
+
+// The curve between the midpoints beside a corner.
+private fun List<StrokePoint>.curveAround(index: Int): List<StrokePoint> {
+    val before = this[index - 1]
+    val corner = this[index]
+    val after = this[index + 1]
+    val start = between(start = before, end = corner, share = .5f)
+    val end = between(start = corner, end = after, share = .5f)
+    val turn = hypot(x = before.x - 2 * corner.x + after.x, y = before.y - 2 * corner.y + after.y)
+    val steps = ceil(sqrt(turn / CUT_AT_A_TURN / CURVE_ACCURACY)).toInt().coerceAtLeast(1)
+    val inside =
+        (1..<steps).map { step ->
+            val share = step.toFloat() / steps
+            between(
+                start = between(start = start, end = corner, share = share),
+                end = between(start = corner, end = end, share = share),
+                share = share,
+            )
+        }
+    // The next curve starts at exactly the same end. A tiny step between them would look like a corner.
+    return listOf(start) + inside + end
+}
+
+// The points of a curve lie closer than they have to, so drawing through them rounds none of them any further.
+private const val CURVE_ACCURACY = LINE_ACCURACY / 2
 
 // A curve through the midpoints beside a corner passes it at a quarter of the corner's height, or at an eighth of the
 // change between both ways where the line turns back.

@@ -87,7 +87,8 @@ private fun TouchlessCard(look: CardLook, modifier: Modifier, content: @Composab
 /** Whether the robot's latest wrong guess shows over the paper. It comes with [sound]. */
 @Composable
 internal fun rememberWrongGuessFlash(state: GameState, sound: () -> Unit = LocalWrongGuessSound.current): Boolean {
-    var announcedAttempt by rememberSaveable(state.sessionId, state.roundId) { mutableIntStateOf(0) }
+    // Guesses from before this screen opened are no news.
+    var announcedAttempt by rememberSaveable(state.sessionId, state.roundId) { mutableIntStateOf(state.guessAttempts) }
     var isVisible by remember(key1 = state.sessionId, key2 = state.roundId) { mutableStateOf(false) }
     val wrongGuessSound by rememberUpdatedState(sound)
     LaunchedEffect(keys = arrayOf<Any>(state.sessionId, state.roundId, state.phase, state.guessAttempts)) {

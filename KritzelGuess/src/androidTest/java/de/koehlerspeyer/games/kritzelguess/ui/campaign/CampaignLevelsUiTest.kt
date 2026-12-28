@@ -25,6 +25,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.test.espresso.Espresso.pressBack
 import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignAttempt
 import de.koehlerspeyer.games.kritzelguess.game.campaign.MAX_STARS
@@ -77,6 +78,9 @@ class CampaignLevelsUiTest {
             compose.tapDialogButton(hasTestTag("journey_start"))
             val expected = DrawingDifficulty.entries.map { "chooseLevel $it" } + "startDrawing"
             assertEquals("$size", expected, journey.calls)
+            journey.calls.clear()
+            pressBack()
+            compose.runOnIdle { assertEquals("$size: Back starts nothing", listOf("back"), journey.calls) }
             journey.calls.clear()
         }
         change { it.copy(isChoosing = false) }
