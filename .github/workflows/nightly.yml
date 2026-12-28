@@ -118,10 +118,15 @@ jobs:
 
   device:
     needs: prepare
-    name: Android device tests
+    name: Android device tests (${{ matrix.part }} of 3)
     if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 75
+    # One emulator needs about an hour for the whole suite.
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -130,6 +135,8 @@ jobs:
       - uses: ./.github/actions/android
       - name: Run instrumentation on Android 16
         shell: bash
+        env:
+          PART: ${{ matrix.part }}
         run: |
           set -euo pipefail
           sdkmanager "platform-tools" "emulator" "system-images;android-36;google_apis;x86_64"
@@ -155,12 +162,14 @@ jobs:
           # A fresh device shows Android's "Viewing full screen" hint until someone taps Got it. The hint keeps the
           # window focus, and a badge ceremony waits for that focus. Mark it as seen on this disposable emulator only.
           adb shell settings put secure immersive_mode_confirmations confirmed
-          ./gradlew -PisolatedGameTest=true :KritzelGuess:connectedDebugAndroidTest
+          ./gradlew -PisolatedGameTest=true :KritzelGuess:connectedDebugAndroidTest \
+            -Pandroid.testInstrumentationRunnerArguments.numShards=3 \
+            -Pandroid.testInstrumentationRunnerArguments.shardIndex="$((PART - 1))"
       - name: Save device test reports on failure
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: android-device-test-reports-${{ github.run_attempt }}
+          name: android-device-test-reports-${{ matrix.part }}-${{ github.run_attempt }}
           path: |
             build/game-qa/KritzelGuess/outputs/androidTest-results/connected/debug/TEST-*.xml
             build/game-qa/KritzelGuess/reports/androidTests/connected/debug/
