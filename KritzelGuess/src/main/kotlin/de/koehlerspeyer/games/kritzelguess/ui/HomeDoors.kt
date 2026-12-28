@@ -52,6 +52,7 @@ import de.koehlerspeyer.games.kritzelguess.ui.theme.Paper
 
 private val DOORS_MAX_WIDTH = 560.dp
 private val DOOR_GAP = 14.dp
+private val SHORT_DOOR_GAP = 10.dp
 private val SMALLEST_TITLE = 15.sp
 private const val JOURNEY_PICTURE_RATIO = 2.15f
 private const val SHORT_JOURNEY_PICTURE_RATIO = 2.9f
@@ -59,8 +60,8 @@ private const val DISABLED_DOOR_ALPHA = .5f
 
 /**
  * The ways to play, from the biggest to the smallest door: the picture journey, the game across several devices and the
- * quick game on this one. On a [isShort] phone the picture on the first door is flatter, so all doors fit without
- * scrolling.
+ * quick game on this one. On a [isShort] phone the picture on the first door is flatter and the doors are closer
+ * together, so all doors fit without scrolling.
  */
 @Composable
 internal fun HomeDoors(state: GameState, actions: HomeActions, isShort: Boolean = false, onQuickGame: () -> Unit) {
@@ -68,7 +69,7 @@ internal fun HomeDoors(state: GameState, actions: HomeActions, isShort: Boolean 
         // The shadows of the doors stay inside.
         Modifier.widthIn(max = DOORS_MAX_WIDTH).fillMaxWidth().padding(end = 4.dp, bottom = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(DOOR_GAP),
+        verticalArrangement = Arrangement.spacedBy(if (isShort) SHORT_DOOR_GAP else DOOR_GAP),
     ) {
         // A started quick game may still wait for the model, and the journey must not open over that game.
         JourneyDoor(actions.journey, isLoading = state.isLoading, isShort = isShort)
