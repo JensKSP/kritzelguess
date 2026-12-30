@@ -62,6 +62,7 @@ class ReadAloudTest {
 
     @Test
     fun theSpeakerReadsTheWordAgain() {
+        compose.stopTheClock()
         startRound()
         val speaker = FakePromptSpeaker.latest
         compose.waitUntil(UI_TIMEOUT_MS) { speaker.readings.isNotEmpty() }

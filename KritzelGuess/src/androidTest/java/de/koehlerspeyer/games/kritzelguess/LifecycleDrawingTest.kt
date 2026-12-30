@@ -47,6 +47,7 @@ class LifecycleDrawingTest {
     @Test
     fun helpUndoAndResultLock() {
         val activity = compose.activity
+        compose.stopTheClock()
         compose.openOptions()
         compose.onNodeWithTag("about").performScrollTo().performClick()
         compose.onNodeWithTag("app_author").assertTextEquals(activity.getString(R.string.author))
