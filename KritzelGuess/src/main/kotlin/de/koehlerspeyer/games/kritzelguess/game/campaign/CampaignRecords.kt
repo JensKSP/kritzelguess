@@ -36,13 +36,16 @@ internal class JourneyRecords(
             )
         val missedIds = missed.map { it.promptId }
         recognized
-            .filter { it == news.place || it.promptId in missedIds }
+            .filter { it.showsSameAs(news.place) || it.promptId in missedIds }
             .forEach { place ->
                 val strokes = news.progress.placed.getValue(place.id).strokes
                 collect(place.promptId, DrawingSnapshot(strokes, revision = 0, editEpoch = 0))
             }
     }
 }
+
+// Compares no levels, because a drawing from an older version can have another one than its place asks for today.
+private fun CampaignPlace.showsSameAs(other: CampaignPlace?) = id == other?.id && promptId == other.promptId
 
 // The player may also put a drawing into the picture that the robot does not know.
 private fun CampaignProgress.recognizedPlaces(): List<CampaignPlace> =

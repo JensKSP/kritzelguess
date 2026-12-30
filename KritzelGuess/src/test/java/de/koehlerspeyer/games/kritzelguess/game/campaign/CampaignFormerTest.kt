@@ -5,6 +5,9 @@
  */
 package de.koehlerspeyer.games.kritzelguess.game.campaign
 
+import de.koehlerspeyer.games.kritzelguess.drawing.Stroke
+import de.koehlerspeyer.games.kritzelguess.game.MemoryPlayerStatsStore
+import de.koehlerspeyer.games.kritzelguess.game.PlayerStatsRecorder
 import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
 import java.io.ByteArrayOutputStream
 import java.io.DataOutputStream
@@ -24,16 +27,24 @@ class CampaignFormerTest {
             open(lake)
             journey.draw(water.id)
             assertEquals("sailboat" to 3, attempt.place.promptId to attempt.stars)
-            // The next version of the file knows the level by itself.
-            journey.back()
-            store.saved = CampaignCodec.decode(CampaignCodec.encode(checkNotNull(store.saved)))
+            // The journey closes before the boat is in the picture. The file knows its level by itself from now on.
             journey.leave()
+            val left = checkNotNull(CampaignCodec.decode(CampaignCodec.encode(checkNotNull(store.saved))))
+            assertEquals(DrawingDifficulty.HARD, left.unfinished.getValue(water.id).level)
+            store.saved = left
             open(lake)
             journey.draw(water.id)
+            assertEquals(3, attempt.stars)
             journey.placeDrawing()
-            val progress = checkNotNull(store.saved)
-            assertEquals("sailboat", progress.placed.getValue(water.id).promptId)
-            assertEquals(3, progress.stars(water))
+            val boat = news.last().progress.placed.getValue(water.id)
+            assertEquals("sailboat" to 3, boat.promptId to news.last().progress.stars(water))
+            // Its lines also reach the collection of drawings.
+            val collected = mutableMapOf<String, List<Stroke>>()
+            JourneyRecords(PlayerStatsRecorder(MemoryPlayerStatsStore())) { id, drawing ->
+                    collected[id] = drawing.strokes
+                }
+                .update(news.last())
+            assertEquals(mapOf("sailboat" to boat.strokes), collected)
         }
 
     @Test
