@@ -117,6 +117,7 @@ internal class CampaignPaper(
             guesses = if (current.isGuessed) emptyList() else current.round.guessHistory,
             usedMs = current.usedMs,
             penStrokes = drawing.penStrokes,
+            level = current.place.level,
         )
     }
 
@@ -150,10 +151,12 @@ internal class CampaignPaper(
         if (isUnguessed) document.selectEraser(!document.isEraser)
     }
 
-    /** Blank paper is a new start with the whole time and a new choice. */
+    /** Blank paper is a new start with the whole time and a new choice, also after a drawing from an older version. */
     fun clear() {
         val current = attempt?.takeIf { it.isPaperOpen && !it.isGuessed } ?: return
-        if (!document.isEmpty && !document.hasActiveStroke) open(current.place, unfinished = null)
+        if (!document.isEmpty && !document.hasActiveStroke) {
+            open(current.place.atLevel(current.place.level), unfinished = null)
+        }
     }
 
     private fun inkRemoved() = change { turn, now -> rules.inkRemoved(turn, document.strokeCount, now) }

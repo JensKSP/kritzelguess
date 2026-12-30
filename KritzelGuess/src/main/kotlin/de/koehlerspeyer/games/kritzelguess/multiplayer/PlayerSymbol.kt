@@ -9,7 +9,7 @@ package de.koehlerspeyer.games.kritzelguess.multiplayer
  * Every nearby player wears a Bavarian symbol with their initial, and no two players in a lobby share one. The order is
  * the order of hand-out: the first player gets the hat, the next free symbol goes to whoever would clash. The wire
  * carries the position in this list, so replacements keep their positions and new symbols go at the end. Older apps
- * drop a position they do not know, so new symbols also need a new game version on the wire.
+ * drop every message with a position they do not know, so they neither see nor join whoever wears a newer symbol.
  */
 internal enum class PlayerSymbol {
     HAT,

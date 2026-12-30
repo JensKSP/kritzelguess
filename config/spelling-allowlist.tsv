@@ -82,6 +82,7 @@ es	MORFOLOGIK_RULE_ES	Bretzel	*
 es	MORFOLOGIK_RULE_ES	Chieh	*
 es	MORFOLOGIK_RULE_ES	Compostador	*
 es	MORFOLOGIK_RULE_ES	Cuatrimoto	*
+es	MORFOLOGIK_RULE_ES	dirndl	mp_symbol_dirndl
 es	MORFOLOGIK_RULE_ES	Estupa	*
 es	MORFOLOGIK_RULE_ES	Haferl	*
 es	MORFOLOGIK_RULE_ES	Jens	*
@@ -116,6 +117,7 @@ es	MORFOLOGIK_RULE_ES	torii	*
 es	SE_CREO2	martillo	doodle_names[657]
 es	SUBJUNTIVO_PASADO	 torre	doodle_names[635]
 fr	FR_SPELLING_RULE	Chieh	*
+fr	FR_SPELLING_RULE	dirndl	mp_symbol_dirndl
 fr	FR_SPELLING_RULE	Haferl	*
 fr	FR_SPELLING_RULE	Jieneng	*
 fr	FR_SPELLING_RULE	Krampus	*
@@ -147,6 +149,7 @@ sv	HUNSPELL_RULE	Astrolabium	*
 sv	HUNSPELL_RULE	Bikaka	*
 sv	HUNSPELL_RULE	Demogissning	*
 sv	HUNSPELL_RULE	Demoläge	*
+sv	HUNSPELL_RULE	Dirndl	mp_symbol_dirndl
 sv	HUNSPELL_RULE	Haferlmugg	*
 sv	HUNSPELL_RULE	demoläge	*
 sv	HUNSPELL_RULE	Demoläget	*
@@ -270,6 +273,7 @@ pt-BR	MORFOLOGIK_RULE_PT_BR	Chieh	oss_models
 pt-BR	MORFOLOGIK_RULE_PT_BR	Codex	creation_tools_notice
 pt-BR	MORFOLOGIK_RULE_PT_BR	Codex	about_made_with
 pt-BR	MORFOLOGIK_RULE_PT_BR	Composteira	doodle_names[527]
+pt-BR	MORFOLOGIK_RULE_PT_BR	dirndl	mp_symbol_dirndl
 pt-BR	MORFOLOGIK_RULE_PT_BR	Font	font_license_notice
 pt-BR	MORFOLOGIK_RULE_PT_BR	Haferl	doodle_names[795]
 pt-BR	MORFOLOGIK_RULE_PT_BR	Jens	*

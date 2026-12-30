@@ -25,12 +25,28 @@ internal val DrawingDifficulty.timeLimitMs: Long?
     get() = if (this == DrawingDifficulty.EASY) null else LEVEL_TIME_MS
 
 /** The same place with its drawing for [level]. A hidden extra stays as it is. */
-internal fun CampaignPlace.atLevel(level: DrawingDifficulty) = if (isExtra) this else copy(level = level)
+internal fun CampaignPlace.atLevel(level: DrawingDifficulty) = if (isExtra) this else copy(level = level, kept = null)
 
-/** The same place with the drawing [promptId], or null if nobody can choose that here. */
-internal fun CampaignPlace.showing(promptId: String?): CampaignPlace? =
-    choices.find { it.promptId == promptId }?.let { atLevel(it.level) }
+/**
+ * The same place with the drawing [promptId], or null if nobody could ever choose that here. The [level] tells apart
+ * words that were harder or easier in a released version.
+ */
+internal fun CampaignPlace.showing(promptId: String?, level: DrawingDifficulty? = null): CampaignPlace? {
+    val known = (choices + former).filter { it.promptId == promptId }
+    val choice = known.find { it.level == level } ?: known.firstOrNull()
+    return when (choice) {
+        null -> null
+        in choices -> atLevel(choice.level)
+        else -> copy(level = choice.level, kept = choice)
+    }
+}
 
-/** The [place] with the drawing [promptId] that is there, or else with the one of the level that was chosen last. */
-internal fun CampaignProgress.chosen(place: CampaignPlace, promptId: String?): CampaignPlace =
-    place.showing(promptId) ?: place.atLevel(level)
+/**
+ * The [place] with the drawing [promptId] of [drawnLevel] that is there, or else with the one of the level that was
+ * chosen last.
+ */
+internal fun CampaignProgress.chosen(
+    place: CampaignPlace,
+    promptId: String?,
+    drawnLevel: DrawingDifficulty? = null,
+): CampaignPlace = place.showing(promptId, drawnLevel) ?: place.atLevel(level)

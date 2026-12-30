@@ -7,12 +7,13 @@ package de.koehlerspeyer.games.kritzelguess.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -44,8 +45,11 @@ internal fun PlayerSymbolArt(symbol: PlayerSymbol, initial: String, size: Dp, mo
         val unit = size / DOODLE_UNITS
         val box = unit * art.letterSize
         val fontSize = with(LocalDensity.current) { box.toSp() }
+        // The picture does not turn around where people read from right to left, so its letter must not either.
         Box(
-            Modifier.offset(x = unit * art.letterX - box / 2, y = unit * art.letterY - box / 2).size(box),
+            Modifier.align(AbsoluteAlignment.TopLeft)
+                .absoluteOffset(x = unit * art.letterX - box / 2, y = unit * art.letterY - box / 2)
+                .size(box),
             contentAlignment = Alignment.Center,
         ) {
             Text(
