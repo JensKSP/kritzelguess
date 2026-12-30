@@ -215,7 +215,7 @@ class LocalNetworkMultiplayerTest {
     }
 
     private fun traceRound(target: String, number: Int) {
-        compose.awaitDrawingPrompt()
+        compose.awaitOpenPaper(model())
         val strokes =
             LocalReferenceTrace.draw(model().game, target) { count ->
                 journal.publish("tracing", JSONObject().put("tracedStrokes", count))
@@ -323,6 +323,7 @@ class LocalNetworkMultiplayerTest {
             assertEquals(1, match.players.first { it.id != hostId }.eliminatedRound)
             assertEquals(hostId, match.standings.first().playerId)
         }
+        compose.awaitFinalResultsUi(config.isHost)
         journal.screenshot("results")
         journal.publish("results_checked")
         await("both devices checked results", LOBBY_TIMEOUT_MS) { journal.marker("results").exists() }

@@ -8,6 +8,7 @@ import unittest
 from unittest.mock import patch
 
 import run_local_multiplayer_e2e as paired
+import run_local_multiplayer_party_e2e as party
 
 
 def service(hardware, suffix):
@@ -117,9 +118,9 @@ class WifiDirectTest(unittest.TestCase):
         self.restrictions = {"free": "false", "forbidden": "true", "phone": "false"}
         self.broken = set()
         self.devices = {
-            "host": {"adbSerial": "free", "isEmulator": True},
-            "guest1": {"adbSerial": "forbidden", "isEmulator": True},
-            "guest2": {"adbSerial": "phone", "isEmulator": False},
+            "host": {"adbSerial": "free", "isEmulator": True, "apiLevel": 36},
+            "guest1": {"adbSerial": "forbidden", "isEmulator": True, "apiLevel": 35},
+            "guest2": {"adbSerial": "phone", "isEmulator": False, "apiLevel": 26},
         }
         self.enterContext(patch.object(paired, "adb", self.adb))
 
@@ -143,12 +144,32 @@ class WifiDirectTest(unittest.TestCase):
             raise KeyboardInterrupt
         self.assertEqual(before, self.restrictions)
 
+    def test_changes_nothing_when_one_emulator_is_too_old(self):
+        before = dict(self.restrictions)
+        self.devices["guest1"]["apiLevel"] = 34
+        with self.assertRaisesRegex(RuntimeError, "API 35 or newer.*: forbidden$"):
+            with paired.wifi_direct_forbidden(argparse.Namespace(), self.devices):
+                self.fail("must not start")
+        self.assertEqual(before, self.restrictions)
+
     def test_names_a_device_that_kept_it(self):
         self.restrictions["forbidden"] = "false"
         with self.assertRaisesRegex(RuntimeError, "still forbidden on free$"):
             with paired.wifi_direct_forbidden(argparse.Namespace(), self.devices):
                 self.broken.add("free")
         self.assertEqual("false", self.restrictions["forbidden"])
+
+
+class ParticipantsTest(unittest.TestCase):
+    def roles(self, players, *cases):
+        return list(party.participants(argparse.Namespace(players=players), dict.fromkeys(party.ROLES), cases))
+
+    def test_leaves_unused_devices_out(self):
+        self.assertEqual(["host", "guest1"], self.roles(2, "normal-points", "host-loss"))
+
+    def test_includes_the_fifth_device_for_capacity_only(self):
+        self.assertEqual(4, len(self.roles(4, "normal-points")))
+        self.assertEqual("overflow", self.roles(4, "normal-points", "capacity")[-1])
 
 
 if __name__ == "__main__":

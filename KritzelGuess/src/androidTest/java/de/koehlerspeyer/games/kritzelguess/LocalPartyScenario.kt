@@ -59,8 +59,6 @@ internal class LocalPartyScenario(
 
     fun trace() {
         awaitDrawingUi()
-        // Nearby can change its radio during a match. The short pause for everyone covers the paper.
-        await("running round before drawing") { controller.state.value.match?.pausedAtMs == null }
         val round = checkNotNull(checkNotNull(controller.state.value.match).round)
         assertFalse("Bundled ONNX is required", controller.game.state.value.isDemo)
         val strokes =

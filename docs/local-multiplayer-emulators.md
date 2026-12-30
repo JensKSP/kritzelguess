@@ -9,8 +9,9 @@ multiplayer runners accept emulators and tell them apart by their AVD name.
 Install the `emulator` package and a Google APIs system image, for example
 `system-images;android-36;google_apis;x86_64`. Nearby needs Google Play services,
 so a plain AOSP image does not work. A Google Play image does not work either: it
-has no `su`, which the runners use to control Wi-Fi Direct. If `netsimd` is missing
-next to the `emulator` binary, reinstall the package.
+has no `su`, which the party runner uses to control Wi-Fi Direct. The party runner
+needs API 35 or newer to read and restore that setting. If `netsimd` is missing next
+to the `emulator` binary, reinstall the package.
 
 Create one AVD per player and start each on its own port. Five emulators with 4 GB
 of memory each cover every case, including the rejected fifth player.
