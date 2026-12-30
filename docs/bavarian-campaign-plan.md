@@ -45,20 +45,20 @@ houses of its own around the one on its hill.
 |  | Clothes line | Sock | Sweater | Jacket |
 |  | Rack | T-shirt | Dress | Bathrobe |
 |  | Wardrobe | Shorts | Apron | Lederhosen |
-|  | Rug | Flip-flops | Boot | Roller skates |
+|  | Rug | Boot | Flip-flops | Roller skates |
 |  | Table | Bowtie | Iron | Sewing machine |
 | Forest | Moss | Mushroom | Ant | Hedgehog |
 |  | Trunk | Caterpillar | Snail | Ladybug |
 |  | Den | Bone | Fox | Badger |
 |  | Thicket | Leaf | Acorn | Deer |
-|  | Clearing | Bee | Butterfly | Dragonfly |
+|  | Clearing | Butterfly | Bee | Dragonfly |
 |  | Between the trees | Spider | Birdhouse | Spider web |
 | Lake | Ice cream stand | Popsicle | Ice cream cone | Pineapple |
 |  | Sky | Sun | Kite | Helicopter |
 |  | Reeds | Fish | Duck | Swan |
 |  | Beach | Starfish | Crab | Palm tree |
 |  | Water | Sailboat | Shark | Dolphin |
-|  | Rock | Snake | Turtle | Flamingo |
+|  | Rock | Turtle | Snake | Flamingo |
 | Fairy-tale castle | Cushion | Diamond | Crown | Hourglass |
 |  | Board | Key | Sword | Bow and arrow |
 |  | Keep | Flag | Bat | Witch |
@@ -153,8 +153,8 @@ Only the player's lines reach the model, and all 950 answers still compete.
    copy with a finger. Redraw weak examples first.
 2. Add the place to `CampaignRoute` and raise `REVISION`. Once a version is
    released, never reuse the ID of an old spot for another word. If a spot gets another
-   drawing or another order, list what it asked for before in `formerly`. A saved drawing then
-   keeps its word and its stars.
+   drawing or another order, list what it asked for before in `formerly`, with the last
+   `REVISION` that did. A saved drawing then keeps its word and its stars.
 3. Paint both arrangements. `CampaignSceneLayoutTest` checks at ten sizes that drawings,
    signs and the robot stay clear of each other. The shape of a missing drawing comes from
    its example picture. If it loses thin legs or a handle, add the word in

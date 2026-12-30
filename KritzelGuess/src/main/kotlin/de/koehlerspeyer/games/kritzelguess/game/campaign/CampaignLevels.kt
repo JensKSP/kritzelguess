@@ -41,6 +41,10 @@ internal fun CampaignPlace.showing(promptId: String?, level: DrawingDifficulty? 
     }
 }
 
+/** How hard [promptId] was here at [routeRevision], or null if that is still the same. */
+internal fun CampaignPlace.formerLevel(promptId: String, routeRevision: Int): DrawingDifficulty? =
+    former.takeIf { routeRevision <= formerUntil }?.find { it.promptId == promptId }?.level
+
 /**
  * The [place] with the drawing [promptId] of [drawnLevel] that is there, or else with the one of the level that was
  * chosen last.
