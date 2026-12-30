@@ -13,9 +13,7 @@ import java.io.ByteArrayOutputStream
 import java.io.DataOutputStream
 import java.util.zip.GZIPOutputStream
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -24,6 +22,22 @@ import org.junit.Test
 class CampaignFormerTest {
     private val lake = checkNotNull(CampaignRoute.stop("lake"))
     private val water = checkNotNull(CampaignRoute.place("lake_water"))
+
+    // From easy to difficult.
+    private val before =
+        mapOf(
+            "clothes_rug" to listOf("flip_flops", "boot", "roller_skates"),
+            "forest_clearing" to listOf("bee", "butterfly", "dragonfly"),
+            "lake_water" to listOf("canoe", "shark", "sailboat"),
+            "lake_rock" to listOf("snake", "turtle", "flamingo"),
+        )
+    private val now =
+        mapOf(
+            "clothes_rug" to listOf("boot", "flip_flops", "roller_skates"),
+            "forest_clearing" to listOf("butterfly", "bee", "dragonfly"),
+            "lake_water" to listOf("sailboat", "shark", "dolphin"),
+            "lake_rock" to listOf("turtle", "snake", "flamingo"),
+        )
 
     @Test
     fun guessedSailboatKeepsThreeStars() =
@@ -76,30 +90,30 @@ class CampaignFormerTest {
     }
 
     @Test
-    fun oldRouteTellsTheLevel() {
-        fun level(promptId: String, revision: Int = 9, placeId: String = water.id) =
-            saved(promptId, revision = revision, placeId = placeId).unfinished.getValue(placeId).level
-        assertEquals(DrawingDifficulty.HARD, level("sailboat"))
-        assertEquals(DrawingDifficulty.EASY, level("canoe"))
-        assertEquals(DrawingDifficulty.EASY, level("snake", placeId = "lake_rock"))
-        assertEquals(DrawingDifficulty.MEDIUM, level("turtle", placeId = "lake_rock"))
-        assertNull("Its place still says it", level("shark"))
-        assertNull("Easy by now", level("sailboat", revision = CampaignRoute.REVISION))
+    fun everyOldWordKeepsItsLevel() {
+        val changed = CampaignRoute.stops.flatMap { it.places }.filter { it.former.isNotEmpty() }
+        assertEquals(before.keys, changed.map { it.id }.toSet())
+        changed.forEach { place ->
+            DrawingDifficulty.entries.forEach { level ->
+                val word = before.getValue(place.id)[level.ordinal]
+                // As 1.4.0 saved it, and as a later test build kept it.
+                listOf(7, 8).forEach { version ->
+                    val journey = saved(word, placeId = place.id, version = version)
+                    val shown = journey.chosen(place, word, journey.unfinished.getValue(place.id).level)
+                    assertEquals(word to level, shown.promptId to shown.level)
+                    assertEquals(now.getValue(place.id)[level.ordinal], shown.atLevel(level).promptId)
+                }
+            }
+        }
     }
 
     @Test
-    fun everyFormerDrawingGoesOn() {
-        val changed = CampaignRoute.stops.flatMap { it.places }.filter { it.former.isNotEmpty() }
-        assertEquals(listOf("clothes_rug", "forest_clearing", "lake_water", "lake_rock"), changed.map { it.id })
-        changed.forEach { place ->
-            place.former.forEach { choice ->
-                val shown = checkNotNull(place.showing(choice.promptId, choice.level))
-                assertEquals(choice.promptId to choice.level, shown.promptId to shown.level)
-                assertEquals(choice.pool, shown.pool)
-                assertFalse("${place.id} asks for something else now", choice in place.choices)
-                assertTrue(shown.atLevel(choice.level).promptId in place.choices.map { it.promptId })
-            }
-        }
+    fun laterRoutesTellTheirOwnLevel() {
+        fun level(placeId: String, promptId: String, revision: Int) =
+            saved(promptId, placeId = placeId, revision = revision).unfinished.getValue(placeId).level
+        assertNull("Easy since revision 10", level(placeId = "lake_water", promptId = "sailboat", revision = 10))
+        assertEquals(DrawingDifficulty.EASY, level(placeId = "lake_rock", promptId = "snake", revision = 10))
+        assertNull("Medium since revision 11", level(placeId = "lake_rock", promptId = "snake", revision = 11))
     }
 
     private fun saved(
@@ -107,11 +121,12 @@ class CampaignFormerTest {
         guessedStrokes: Int = 0,
         revision: Int = 9,
         placeId: String = water.id,
+        version: Int = 7,
     ): CampaignProgress {
         // The file as version 1.4.0 wrote it, with one unfinished drawing.
         val bytes = ByteArrayOutputStream()
         DataOutputStream(GZIPOutputStream(bytes)).use { data ->
-            listOf(7, revision, CampaignRoute.stops.size).forEach(data::writeInt)
+            listOf(version, revision, CampaignRoute.stops.size).forEach(data::writeInt)
             CampaignRoute.stops.forEach { data.writeUTF(it.id) }
             repeat(2) { data.writeBoolean(false) }
             // Medium was chosen last, nothing is placed, and one drawing is not done.
@@ -125,6 +140,8 @@ class CampaignFormerTest {
             data.writeInt(1)
             listOf(100f, 200f).forEach(data::writeFloat)
             data.writeInt(1)
+            // The later format has a place for the level, which 1.4.0 did not know.
+            if (version == 8) data.writeInt(0)
         }
         return checkNotNull(CampaignCodec.decode(bytes.toByteArray()))
     }

@@ -157,14 +157,10 @@ internal object CampaignCodec {
     private fun DataInputStream.readLeft(version: Int, routeRevision: Int): Pair<String, UnfinishedDrawing> {
         val placeId = readId()
         val drawing = readUnfinished(version)
-        val level =
-            when {
-                version >= WITH_LEFT_LEVEL -> readOptionalLevel()
-                routeRevision < CampaignRoute.REVISION ->
-                    CampaignRoute.place(placeId)?.former?.find { it.promptId == drawing.promptId }?.level
-                else -> null
-            }
-        return placeId to drawing.copy(level = level)
+        val level = if (version >= WITH_LEFT_LEVEL) readOptionalLevel() else null
+        // An older version left it out, or this format kept a drawing of such a version as it was.
+        val formerLevel = CampaignRoute.place(placeId)?.formerLevel(drawing.promptId, routeRevision)
+        return placeId to drawing.copy(level = level ?: formerLevel)
     }
 
     private fun DataInputStream.readOptionalLevel(): DrawingDifficulty? {
