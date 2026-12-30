@@ -103,9 +103,19 @@
     <string name="mp_symbol_hat">Tradisyonal na sombrero</string>
     <string name="mp_symbol_tree">Puno</string>
     <string name="mp_symbol_pretzel">Pretzel</string>
-    <string name="mp_symbol_chocolate">Tsokolate</string>
+    <string name="mp_symbol_squirrel">Ardilya</string>
     <string name="mp_symbol_heart">Pusong gingerbread</string>
     <string name="mp_symbol_edelweiss">Edelweiss</string>
     <string name="mp_symbol_stag">Usa</string>
-    <string name="mp_symbol_maypole">Maypole</string>
+    <string name="mp_symbol_castle">Kastilyo</string>
+    <string name="mp_symbol_carousel_horse">Kabayo ng carousel</string>
+    <string name="mp_symbol_lion">Leon</string>
+    <string name="mp_symbol_cow">Baka na may bulaklak</string>
+    <string name="mp_symbol_dragon">Dragon</string>
+    <string name="mp_symbol_dirndl">Dirndl</string>
+    <string name="mp_symbol_lederhosen">Lederhosen</string>
+    <string name="mp_symbol_hedgehog">Hedgehog</string>
+    <string name="mp_symbol_swan">Swan na may korona</string>
+    <string name="mp_symbol_dachshund">Dachshund na may sombrero</string>
+    <string name="mp_symbol_fawn">Batang usa na may laso</string>
 </resources>

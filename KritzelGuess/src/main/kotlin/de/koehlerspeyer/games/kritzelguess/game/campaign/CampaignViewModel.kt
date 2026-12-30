@@ -236,7 +236,7 @@ internal class CampaignViewModel(
         isUnsaved = false
         journal.update { it.copy(lastStopId = CampaignRoute.stopOf(place).id, lastPlaceId = place.id) }
         show(CampaignScreen.Drawing(place.id))
-        paper.open(journal.progress.chosen(place, drawing?.promptId), drawing)
+        paper.open(journal.progress.chosen(place, drawing?.promptId, drawing?.level), drawing)
         keptDrawing = paper.unfinished()
     }
 

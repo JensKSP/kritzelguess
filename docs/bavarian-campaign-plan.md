@@ -57,7 +57,7 @@ houses of its own around the one on its hill.
 |  | Sky | Sun | Kite | Helicopter |
 |  | Reeds | Fish | Duck | Swan |
 |  | Beach | Starfish | Crab | Palm tree |
-|  | Water | Canoe | Shark | Sailboat |
+|  | Water | Sailboat | Shark | Dolphin |
 |  | Rock | Snake | Turtle | Flamingo |
 | Fairy-tale castle | Cushion | Diamond | Crown | Hourglass |
 |  | Board | Key | Sword | Bow and arrow |
@@ -152,7 +152,9 @@ Only the player's lines reach the model, and all 950 answers still compete.
    robot knows it, also when it is drawn a little crooked. An easy example must be easy to
    copy with a finger. Redraw weak examples first.
 2. Add the place to `CampaignRoute` and raise `REVISION`. Once a version is
-   released, never reuse the ID of an old spot for another word.
+   released, never reuse the ID of an old spot for another word. If a spot gets another
+   drawing or another order, list what it asked for before in `formerly`. A saved drawing then
+   keeps its word and its stars.
 3. Paint both arrangements. `CampaignSceneLayoutTest` checks at ten sizes that drawings,
    signs and the robot stay clear of each other. The shape of a missing drawing comes from
    its example picture. If it loses thin legs or a handle, add the word in

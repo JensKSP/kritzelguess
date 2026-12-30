@@ -7,12 +7,13 @@ package de.koehlerspeyer.games.kritzelguess.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -26,12 +27,11 @@ import androidx.compose.ui.unit.Dp
 import de.koehlerspeyer.games.kritzelguess.multiplayer.PlayerSymbol
 import de.koehlerspeyer.games.kritzelguess.ui.theme.Ink
 import de.koehlerspeyer.games.kritzelguess.ui.theme.Lebkuchen
-import de.koehlerspeyer.games.kritzelguess.ui.theme.Paper
 import de.koehlerspeyer.games.kritzelguess.ui.theme.Zuckerguss
 
 /**
  * A player's Bavarian symbol with their initial on it, drawn in a 48-unit box that fits inside the round avatar. Each
- * symbol leaves a light patch for the letter: the hat's crown, the tree's canopy, the chocolate wrapper and so on.
+ * symbol leaves a calm patch for the letter: the hat's crown, the tree's canopy, the squirrel's belly and so on.
  */
 @Composable
 internal fun PlayerSymbolArt(symbol: PlayerSymbol, initial: String, size: Dp, modifier: Modifier = Modifier) {
@@ -45,8 +45,11 @@ internal fun PlayerSymbolArt(symbol: PlayerSymbol, initial: String, size: Dp, mo
         val unit = size / DOODLE_UNITS
         val box = unit * art.letterSize
         val fontSize = with(LocalDensity.current) { box.toSp() }
+        // The picture does not turn around where people read from right to left, so its letter must not either.
         Box(
-            Modifier.offset(x = unit * art.letterX - box / 2, y = unit * art.letterY - box / 2).size(box),
+            Modifier.align(AbsoluteAlignment.TopLeft)
+                .absoluteOffset(x = unit * art.letterX - box / 2, y = unit * art.letterY - box / 2)
+                .size(box),
             contentAlignment = Alignment.Center,
         ) {
             Text(
@@ -73,7 +76,8 @@ internal fun PlayerSymbolArt(symbol: PlayerSymbol, initial: String, size: Dp, mo
     }
 }
 
-private data class SymbolArt(
+/** What makes up one symbol: its layers and where the initial goes, all in doodle units. */
+internal data class SymbolArt(
     val layers: List<DoodleLayer>,
     val letterX: Float,
     val letterY: Float,
@@ -86,11 +90,21 @@ private data class SymbolArt(
                 PlayerSymbol.HAT to hat(),
                 PlayerSymbol.TREE to tree(),
                 PlayerSymbol.PRETZEL to pretzel(),
-                PlayerSymbol.CHOCOLATE to chocolate(),
+                PlayerSymbol.SQUIRREL to squirrel(),
                 PlayerSymbol.HEART to heart(),
                 PlayerSymbol.EDELWEISS to edelweiss(),
                 PlayerSymbol.STAG to stag(),
-                PlayerSymbol.MAYPOLE to maypole(),
+                PlayerSymbol.CASTLE to castle(),
+                PlayerSymbol.CAROUSEL_HORSE to carouselHorse(),
+                PlayerSymbol.LION to lion(),
+                PlayerSymbol.COW to cow(),
+                PlayerSymbol.DRAGON to dragon(),
+                PlayerSymbol.DIRNDL to dirndl(),
+                PlayerSymbol.LEDERHOSEN to lederhosen(),
+                PlayerSymbol.HEDGEHOG to hedgehog(),
+                PlayerSymbol.SWAN to swan(),
+                PlayerSymbol.DACHSHUND to dachshund(),
+                PlayerSymbol.FAWN to fawn(),
             )
         }
 
@@ -160,20 +174,6 @@ private fun pretzel(): SymbolArt {
         letterSize = 9.5f,
     )
 }
-
-// A chocolate bar with a pale paper wrapper carrying the initial.
-private fun chocolate() =
-    SymbolArt(
-        layers =
-            listOf(
-                DoodleLayer("M14,6 L34,6 L34,41 L14,41 Z", fill = PretzelBrown),
-                DoodleLayer("M24,6 L24,23 M14,15 L34,15", pen = DoodlePen(THIN)),
-                DoodleLayer("M12,22 L24,25 L36,22 L36,42 L12,42 Z", fill = Paper),
-            ),
-        letterX = 24f,
-        letterY = 33f,
-        letterSize = 11f,
-    )
 
 // A fairground gingerbread heart with dotted icing and a red bow; the initial is piped in icing.
 private fun heart() =
@@ -259,36 +259,75 @@ private fun stag(): SymbolArt {
     )
 }
 
-// A white-blue maypole with a wreath, a little tree on top and a guild sign; the initial sits on the sign.
-private fun maypole(): SymbolArt {
-    val pole = "M22,8.6 L26,8.6 L26,42.4 L22,42.4 Z"
-    val wreath = "M15.4,14 A8.6,2.6 0 1,0 32.6,14 A8.6,2.6 0 1,0 15.4,14 Z"
-    return SymbolArt(
+// A dirndl with puffed sleeves and a bow; the initial sits on the apron.
+private fun dirndl() =
+    SymbolArt(
         layers =
             listOf(
-                DoodleLayer(pole, fill = Color.White, pen = null),
+                DoodleLayer("M18.2,8.4 C20,11 28,11 29.8,8.4 L30,16 L18,16 Z", fill = Color.White),
+                DoodleLayer("M10.6,13.4 A4.2,4.2 0 1,0 19,13.4 A4.2,4.2 0 1,0 10.6,13.4 Z", fill = Color.White),
+                DoodleLayer("M29,13.4 A4.2,4.2 0 1,0 37.4,13.4 A4.2,4.2 0 1,0 29,13.4 Z", fill = Color.White),
                 DoodleLayer(
-                    "M22,13 L26,10 L26,12 L22,15 Z M22,18 L26,15 L26,17 L22,20 Z M22,23 L26,20 L26,22 L22,25 Z " +
-                        "M22,28 L26,25 L26,27 L22,30 Z M22,33 L26,30 L26,32 L22,35 Z M22,38 L26,35 L26,37 L22,40 Z",
-                    fill = Himmelblau,
-                    pen = null,
+                    "M18.6,22.6 L29.4,22.6 C32,30 36,35 40,39.4 C30,43.8 18,43.8 8,39.4 C12,35 16,30 " + "18.6,22.6 Z",
+                    fill = SkirtPink,
                 ),
-                DoodleLayer(pole),
-                DoodleLayer("M24,4.6 L27.2,9.2 L20.8,9.2 Z", fill = PineGreen),
-                DoodleLayer(wreath, pen = DoodlePen(WREATH_OUTLINE)),
-                DoodleLayer(wreath, pen = DoodlePen(WREATH, PineGreen)),
-                DoodleLayer("M14.6,35.6 L33.4,35.6", pen = DoodlePen(THIN)),
                 DoodleLayer(
-                    "M14.4,35.6 L18.6,35.6 L18.6,39 L14.4,39 Z M29.4,35.6 L33.6,35.6 L33.6,39 L29.4,39 Z",
-                    fill = Color.White,
+                    "M19.8,23 L28.2,23 C29.8,30 31.4,36 33,41 C27,42.6 21,42.6 15,41 C16.6,36 18.2,30 19.8,23 " + "Z",
+                    fill = ApronPink,
                 ),
-                DoodleLayer("M13.8,20.6 L34.2,20.6 L34.2,31.4 L13.8,31.4 Z", fill = Paper),
+                DoodleLayer(
+                    "M17,9 L20.2,9 C20.4,13.4 22,15 24,15 C26,15 27.6,13.4 27.8,9 L31,9 L29.6,23 L18.4,23 Z",
+                    fill = BodiceRed,
+                ),
+                DoodleLayer("M22.2,17 L25.8,19 M25.8,17 L22.2,19", pen = DoodlePen(THIN, Color.White)),
+                DoodleLayer(
+                    "M29,24.2 L25.8,22.1 L25.8,26.3 Z M29,24.2 L32.2,22.1 L32.2,26.3 Z",
+                    fill = RibbonPink,
+                    pen = DoodlePen(THIN),
+                ),
+                DoodleLayer(
+                    "M28,24.2 A1,1 0 1,0 30,24.2 A1,1 0 1,0 28,24.2 Z",
+                    fill = RibbonPink,
+                    pen = DoodlePen(THIN),
+                ),
             ),
         letterX = 24f,
-        letterY = 26f,
-        letterSize = 10f,
+        letterY = 33.8f,
+        letterSize = 11.5f,
     )
-}
+
+// Short lederhosen with braces and a carved heart; the initial sits on the front flap.
+private fun lederhosen() =
+    SymbolArt(
+        layers =
+            limb("M17.4,6.6 L19,22 M30.6,6.6 L29,22", width = BRACE, color = AntlerBrown) +
+                limb("M18.6,14 L29.4,14", width = CHEST_STRAP, color = AntlerBrown) +
+                listOf(
+                    DoodleLayer(
+                        "M24,15.8 L22,13.8 C21.4,12.4 23.2,11.6 24,12.8 C24.8,11.6 26.6,12.4 26,13.8 Z",
+                        fill = HornWhite,
+                        pen = DoodlePen(HAIRLINE),
+                    ),
+                    DoodleLayer(
+                        "M12.6,20.6 L35.4,20.6 L39.4,39.6 L26.8,41 L24,33.6 L21.2,41 L8.6,39.6 Z",
+                        fill = Leather,
+                    ),
+                    DoodleLayer(
+                        "M15.8,20.6 L32.2,20.6 L30.8,32.6 C28,34 20,34 17.2,32.6 Z",
+                        fill = LeatherPale,
+                        pen = DoodlePen(FINE),
+                    ),
+                    DoodleLayer("M9.4,37.2 L21.4,38.4 M38.6,37.2 L26.6,38.4", pen = DoodlePen(TRIM, HatGreen)),
+                    DoodleLayer(
+                        "M17.4,22.8 A0.5,0.5 0 1,0 18.4,22.8 A0.5,0.5 0 1,0 17.4,22.8 Z M29.6,22.8 A0.5,0.5 0 1,0 " +
+                            "30.6,22.8 A0.5,0.5 0 1,0 29.6,22.8 Z",
+                        pen = DoodlePen(FINE, Zuckerguss),
+                    ),
+                ),
+        letterX = 24f,
+        letterY = 27.2f,
+        letterSize = 11f,
+    )
 
 private const val PETALS = 8
 private const val HALF_PETAL_TURN = FULL_TURN / PETALS / 2
@@ -300,14 +339,27 @@ private const val ROPE = 4.6f
 private const val ROPE_OUTLINE = 7f
 private const val ANTLER = 2.4f
 private const val ANTLER_OUTLINE = 4.4f
-private const val WREATH = 1.8f
-private const val WREATH_OUTLINE = 3.4f
+private const val HAIRLINE = 0.7f
+private const val FINE = 1.3f
+private const val TRIM = 1.8f
+private const val BRACE = 3f
+private const val CHEST_STRAP = 3.4f
 
-private val EarBrown = Color(0xFFB97B45)
-private val PineGreen = Color(0xFF4E8B3A)
-private val Felt = Color(0xFFCADBB2)
 private val PretzelBrown = Color(0xFFB8692F)
 private val CentreYellow = Color(0xFFF2E39B)
 private val AntlerBrown = Color(0xFF8B5A2B)
-private val Fawn = Color(0xFFE3B57F)
-private val Himmelblau = de.koehlerspeyer.games.kritzelguess.ui.theme.Himmelblau
+private val ApronPink = Color(0xFFFDE3EC)
+private val BodiceRed = Color(0xFFA82C5E)
+private val Leather = Color(0xFFB07A45)
+private val LeatherPale = Color(0xFFEBCB9C)
+private val HornWhite = Color(0xFFF3F3F3)
+
+// Shared with the other symbols.
+internal val EarBrown = Color(0xFFB97B45)
+internal val Felt = Color(0xFFCADBB2)
+internal val Fawn = Color(0xFFE3B57F)
+internal val SkirtPink = Color(0xFFD8487F)
+internal val RibbonPink = Color(0xFFF48FB1)
+internal val CrownGold = Color(0xFFF5CB4A)
+internal val HornCream = Color(0xFFF3E6C8)
+internal val LeafGreen = Color(0xFF5E9B4A)

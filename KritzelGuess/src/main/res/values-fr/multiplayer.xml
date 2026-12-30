@@ -103,9 +103,19 @@
     <string name="mp_symbol_hat">Chapeau traditionnel</string>
     <string name="mp_symbol_tree">Arbre</string>
     <string name="mp_symbol_pretzel">Bretzel</string>
-    <string name="mp_symbol_chocolate">Tablette de chocolat</string>
+    <string name="mp_symbol_squirrel">Écureuil</string>
     <string name="mp_symbol_heart">Cœur en pain d’épices</string>
     <string name="mp_symbol_edelweiss">Edelweiss</string>
     <string name="mp_symbol_stag">Cerf</string>
-    <string name="mp_symbol_maypole">Arbre de mai</string>
+    <string name="mp_symbol_castle">Château</string>
+    <string name="mp_symbol_carousel_horse">Cheval de manège</string>
+    <string name="mp_symbol_lion">Lion</string>
+    <string name="mp_symbol_cow">Vache fleurie</string>
+    <string name="mp_symbol_dragon">Dragon</string>
+    <string name="mp_symbol_dirndl">Robe dirndl</string>
+    <string name="mp_symbol_lederhosen">Short en cuir à bretelles</string>
+    <string name="mp_symbol_hedgehog">Hérisson</string>
+    <string name="mp_symbol_swan">Cygne couronné</string>
+    <string name="mp_symbol_dachshund">Teckel au chapeau</string>
+    <string name="mp_symbol_fawn">Faon au nœud</string>
 </resources>

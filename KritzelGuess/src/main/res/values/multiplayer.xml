@@ -103,9 +103,19 @@
     <string name="mp_symbol_hat">Traditional hat</string>
     <string name="mp_symbol_tree">Tree</string>
     <string name="mp_symbol_pretzel">Pretzel</string>
-    <string name="mp_symbol_chocolate">Chocolate bar</string>
+    <string name="mp_symbol_squirrel">Squirrel</string>
     <string name="mp_symbol_heart">Gingerbread heart</string>
     <string name="mp_symbol_edelweiss">Edelweiss</string>
     <string name="mp_symbol_stag">Stag</string>
-    <string name="mp_symbol_maypole">Maypole</string>
+    <string name="mp_symbol_castle">Castle</string>
+    <string name="mp_symbol_carousel_horse">Carousel horse</string>
+    <string name="mp_symbol_lion">Lion</string>
+    <string name="mp_symbol_cow">Cow with flowers</string>
+    <string name="mp_symbol_dragon">Dragon</string>
+    <string name="mp_symbol_dirndl">Dirndl</string>
+    <string name="mp_symbol_lederhosen">Lederhosen</string>
+    <string name="mp_symbol_hedgehog">Hedgehog</string>
+    <string name="mp_symbol_swan">Swan with crown</string>
+    <string name="mp_symbol_dachshund">Dachshund with hat</string>
+    <string name="mp_symbol_fawn">Fawn with bow</string>
 </resources>

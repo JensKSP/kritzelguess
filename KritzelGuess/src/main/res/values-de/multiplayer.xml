@@ -103,9 +103,19 @@
     <string name="mp_symbol_hat">Trachtenhut</string>
     <string name="mp_symbol_tree">Baum</string>
     <string name="mp_symbol_pretzel">Brezn</string>
-    <string name="mp_symbol_chocolate">Schokoladentafel</string>
+    <string name="mp_symbol_squirrel">Eichhörnchen</string>
     <string name="mp_symbol_heart">Lebkuchenherz</string>
     <string name="mp_symbol_edelweiss">Edelweiß</string>
     <string name="mp_symbol_stag">Hirsch</string>
-    <string name="mp_symbol_maypole">Maibaum</string>
+    <string name="mp_symbol_castle">Märchenschloss</string>
+    <string name="mp_symbol_carousel_horse">Karussellpferd</string>
+    <string name="mp_symbol_lion">Löwe</string>
+    <string name="mp_symbol_cow">Kuh mit Blumen</string>
+    <string name="mp_symbol_dragon">Drache</string>
+    <string name="mp_symbol_dirndl">Dirndl</string>
+    <string name="mp_symbol_lederhosen">Lederhose</string>
+    <string name="mp_symbol_hedgehog">Igel</string>
+    <string name="mp_symbol_swan">Schwan mit Krone</string>
+    <string name="mp_symbol_dachshund">Dackel mit Hut</string>
+    <string name="mp_symbol_fawn">Rehkitz mit Schleife</string>
 </resources>

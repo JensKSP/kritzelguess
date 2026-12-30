@@ -26,7 +26,7 @@ import java.util.zip.GZIPOutputStream
  */
 @Suppress("TooManyFunctions") // One disk format keeps paired readers, writers and bounds together.
 internal object CampaignCodec {
-    const val VERSION = 7
+    const val VERSION = 8
 
     // The first format, before a drawing could earn stars.
     private const val WITHOUT_STARS = 1
@@ -45,6 +45,9 @@ internal object CampaignCodec {
 
     // From here on, a drawing knows what undo can take back.
     private const val WITH_UNDO = 7
+
+    // From here on, an unfinished drawing knows its level. Before, only the route of its version did.
+    private const val WITH_LEFT_LEVEL = 8
     const val MAX_PLACES = 1000
     const val MAX_STOPS = 100
 
@@ -83,6 +86,7 @@ internal object CampaignCodec {
                 data.writeLong(drawing.usedMs)
                 data.writeStrokes(drawing.strokes)
                 data.writeCount(count = drawing.penStrokes, max = drawing.strokes.size)
+                data.writeInt(drawing.level?.stars ?: 0)
             }
         }
         return bytes.toByteArray()
@@ -102,15 +106,16 @@ internal object CampaignCodec {
 
     private fun DataInputStream.readJourney(): CampaignProgress {
         val version = readInt().also { require(it in WITHOUT_STARS..VERSION) }
+        val routeRevision = readInt().also { require(it > 0) }
         val progress =
             CampaignProgress(
-                routeRevision = readInt().also { require(it > 0) },
+                routeRevision = routeRevision,
                 openedStops = List(readCount(MAX_STOPS)) { readId() }.toSet(),
                 lastStopId = readOptionalId(),
                 lastPlaceId = readOptionalId(),
                 level = if (version < WITH_LEVELS) DrawingDifficulty.MEDIUM else readLevel(),
                 placed = List(readCount(MAX_PLACES)) { readPlace(version) }.toMap(),
-                unfinished = List(readCount(MAX_PLACES)) { readId() to readUnfinished(version) }.toMap(),
+                unfinished = List(readCount(MAX_PLACES)) { readLeft(version, routeRevision) }.toMap(),
             )
         if (version == WITH_DAYLIGHT) skipDaylight()
         // Reading up to the end also checks that the file is complete.
@@ -147,6 +152,24 @@ internal object CampaignCodec {
             outcome = if (isGuessed) PlacementOutcome.Guessed else PlacementOutcome.Chosen,
             stars = if (isKnown && stars == 0) levelStars else stars,
         )
+    }
+
+    private fun DataInputStream.readLeft(version: Int, routeRevision: Int): Pair<String, UnfinishedDrawing> {
+        val placeId = readId()
+        val drawing = readUnfinished(version)
+        val level =
+            when {
+                version >= WITH_LEFT_LEVEL -> readOptionalLevel()
+                routeRevision < CampaignRoute.REVISION ->
+                    CampaignRoute.place(placeId)?.former?.find { it.promptId == drawing.promptId }?.level
+                else -> null
+            }
+        return placeId to drawing.copy(level = level)
+    }
+
+    private fun DataInputStream.readOptionalLevel(): DrawingDifficulty? {
+        val stars = readStars()
+        return DrawingDifficulty.entries.find { it.stars == stars }
     }
 
     private fun DataInputStream.readUnfinished(version: Int): UnfinishedDrawing {

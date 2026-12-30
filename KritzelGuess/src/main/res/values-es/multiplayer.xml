@@ -103,9 +103,19 @@
     <string name="mp_symbol_hat">Sombrero tradicional</string>
     <string name="mp_symbol_tree">Árbol</string>
     <string name="mp_symbol_pretzel">Pretzel</string>
-    <string name="mp_symbol_chocolate">Tableta de chocolate</string>
+    <string name="mp_symbol_squirrel">Ardilla</string>
     <string name="mp_symbol_heart">Corazón de jengibre</string>
     <string name="mp_symbol_edelweiss">Edelweiss</string>
     <string name="mp_symbol_stag">Ciervo</string>
-    <string name="mp_symbol_maypole">Árbol de mayo</string>
+    <string name="mp_symbol_castle">Castillo</string>
+    <string name="mp_symbol_carousel_horse">Caballo de carrusel</string>
+    <string name="mp_symbol_lion">León</string>
+    <string name="mp_symbol_cow">Vaca con flores</string>
+    <string name="mp_symbol_dragon">Dragón</string>
+    <string name="mp_symbol_dirndl">Vestido dirndl</string>
+    <string name="mp_symbol_lederhosen">Pantalones de cuero con tirantes</string>
+    <string name="mp_symbol_hedgehog">Erizo</string>
+    <string name="mp_symbol_swan">Cisne con corona</string>
+    <string name="mp_symbol_dachshund">Perro salchicha con sombrero</string>
+    <string name="mp_symbol_fawn">Cervatillo con lazo</string>
 </resources>

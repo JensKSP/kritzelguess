@@ -51,7 +51,7 @@ private fun CampaignPicture.contentOf(place: CampaignPlace): CampaignSceneConten
     // A drawing that was left halfway shows as well. Back on the paper would otherwise seem to delete it.
     val unfinished = if (drawing == null) progress.unfinished[place.id] else null
     return CampaignSceneContent(
-        place = progress.chosen(place, promptId = drawing?.promptId ?: unfinished?.promptId),
+        place = progress.chosen(place, drawing?.promptId ?: unfinished?.promptId, unfinished?.level),
         strokes = drawing?.strokes ?: unfinished?.strokes,
         isHighlighted = place.id == highlightedPlaceId,
         isUnfinished = unfinished != null,

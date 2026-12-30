@@ -103,9 +103,19 @@
     <string name="mp_symbol_hat">Folkdräktshatt</string>
     <string name="mp_symbol_tree">Träd</string>
     <string name="mp_symbol_pretzel">Kringla</string>
-    <string name="mp_symbol_chocolate">Chokladkaka</string>
+    <string name="mp_symbol_squirrel">Ekorre</string>
     <string name="mp_symbol_heart">Pepparkakshjärta</string>
     <string name="mp_symbol_edelweiss">Edelweiss</string>
     <string name="mp_symbol_stag">Hjort</string>
-    <string name="mp_symbol_maypole">Majstång</string>
+    <string name="mp_symbol_castle">Slott</string>
+    <string name="mp_symbol_carousel_horse">Karusellhäst</string>
+    <string name="mp_symbol_lion">Lejon</string>
+    <string name="mp_symbol_cow">Ko med blommor</string>
+    <string name="mp_symbol_dragon">Drake</string>
+    <string name="mp_symbol_dirndl">Dirndl</string>
+    <string name="mp_symbol_lederhosen">Lederhosen</string>
+    <string name="mp_symbol_hedgehog">Igelkott</string>
+    <string name="mp_symbol_swan">Svan med krona</string>
+    <string name="mp_symbol_dachshund">Tax med hatt</string>
+    <string name="mp_symbol_fawn">Hjortkalv med rosett</string>
 </resources>

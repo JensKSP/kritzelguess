@@ -60,7 +60,6 @@ private val THIN =
         "ant",
         "birdhouse",
         "bow_and_arrow",
-        "canoe",
         "carriage",
         "cat",
         "caterpillar",

@@ -78,15 +78,22 @@ the whole session, and a name changed on Home applies the next time Play togethe
 opens. Live occupancy is authoritative at admission,
 not in cached discovery entries; a discovered lobby may already be full or playing.
 
-Every player wears a Bavarian symbol with their initial on it: traditional hat,
-tree, pretzel, chocolate bar, gingerbread heart, edelweiss, stag or maypole. No two
-players in a lobby share one. The symbol is part of the profile and is sent with
-the advertisement and the join request. The host keeps it when it is free and
-otherwise hands out the first free symbol for that lobby only, so a joining player
-never takes one from someone already in the lobby; the saved profile does not
-change. Like the name, the symbol cannot change in multiplayer. Hosts still accept
-a rename or symbol change from guests on older app versions and check the symbol
-again, so two players never end up with the same one.
+Every player wears one of 18 Bavarian symbols with their initial on it, from the
+traditional hat, pretzel and edelweiss to a dirndl, lederhosen, a lion, a cow with
+flowers or a dachshund in a hat. No two players in a lobby share one. The symbol is
+part of the profile and is sent with the advertisement and the join request. The host
+keeps it when it is free and otherwise hands out the first free symbol for that lobby
+only, so a joining player never takes one from someone already in the lobby; the saved
+profile does not change. Like the name, the symbol cannot change in multiplayer. Hosts
+still accept a rename or symbol change from guests on older app versions and check the
+symbol again, so two players never end up with the same one.
+
+Version 1.4.0 and earlier know only eight symbols and ignore every message with another
+one. They do not list a host who wears a newer symbol, and they decline a guest who wears
+one without saying why. When both devices know the symbols, the lobby asks to update the
+app. The lobby messages of 1.4.0 have no room for a hint, and a stand-in symbol would show
+the wrong picture in every list of nearby lobbies. The help therefore asks for the same app
+version on every device.
 
 Entering this screen intentionally makes the nickname discoverable as the lobby name.
 Discovery and advertising stop when leaving multiplayer. If permissions or radio

@@ -42,6 +42,8 @@ internal data class UnfinishedDrawing(
     val usedMs: Long = 0,
     /** How many of the last strokes undo can take back, as in [DrawingSnapshot]. */
     val penStrokes: Int = strokes.size,
+    /** How hard it was when it began, or null if only its place can tell. The path may change before it is done. */
+    val level: DrawingDifficulty? = null,
 )
 
 /**

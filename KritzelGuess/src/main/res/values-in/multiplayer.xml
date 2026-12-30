@@ -103,9 +103,19 @@
     <string name="mp_symbol_hat">Topi tradisional</string>
     <string name="mp_symbol_tree">Pohon</string>
     <string name="mp_symbol_pretzel">Pretzel</string>
-    <string name="mp_symbol_chocolate">Cokelat batangan</string>
+    <string name="mp_symbol_squirrel">Bajing</string>
     <string name="mp_symbol_heart">Kue jahe berbentuk hati</string>
     <string name="mp_symbol_edelweiss">Bunga edelweis</string>
     <string name="mp_symbol_stag">Rusa jantan</string>
-    <string name="mp_symbol_maypole">Tiang pesta Mei</string>
+    <string name="mp_symbol_castle">Kastel</string>
+    <string name="mp_symbol_carousel_horse">Kuda komidi putar</string>
+    <string name="mp_symbol_lion">Singa</string>
+    <string name="mp_symbol_cow">Sapi berhias bunga</string>
+    <string name="mp_symbol_dragon">Naga</string>
+    <string name="mp_symbol_dirndl">Gaun dirndl</string>
+    <string name="mp_symbol_lederhosen">Celana kulit bertali bahu</string>
+    <string name="mp_symbol_hedgehog">Landak susu</string>
+    <string name="mp_symbol_swan">Angsa bermahkota</string>
+    <string name="mp_symbol_dachshund">Anjing dachshund bertopi</string>
+    <string name="mp_symbol_fawn">Anak rusa berpita</string>
 </resources>

@@ -103,9 +103,19 @@
     <string name="mp_symbol_hat">传统帽子</string>
     <string name="mp_symbol_tree">树</string>
     <string name="mp_symbol_pretzel">椒盐卷饼</string>
-    <string name="mp_symbol_chocolate">巧克力块</string>
+    <string name="mp_symbol_squirrel">松鼠</string>
     <string name="mp_symbol_heart">姜饼心</string>
     <string name="mp_symbol_edelweiss">雪绒花</string>
     <string name="mp_symbol_stag">雄鹿</string>
-    <string name="mp_symbol_maypole">五月柱</string>
+    <string name="mp_symbol_castle">城堡</string>
+    <string name="mp_symbol_carousel_horse">旋转木马</string>
+    <string name="mp_symbol_lion">狮子</string>
+    <string name="mp_symbol_cow">戴花的奶牛</string>
+    <string name="mp_symbol_dragon">龙</string>
+    <string name="mp_symbol_dirndl">阿尔卑斯传统裙</string>
+    <string name="mp_symbol_lederhosen">背带皮短裤</string>
+    <string name="mp_symbol_hedgehog">刺猬</string>
+    <string name="mp_symbol_swan">戴王冠的天鹅</string>
+    <string name="mp_symbol_dachshund">戴帽子的腊肠犬</string>
+    <string name="mp_symbol_fawn">系蝴蝶结的小鹿</string>
 </resources>

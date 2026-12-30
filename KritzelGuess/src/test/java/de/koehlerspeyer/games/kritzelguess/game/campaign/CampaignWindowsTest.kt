@@ -45,7 +45,7 @@ class CampaignWindowsTest {
             journey.draw(PUMPKIN.id)
             pass(3_000)
             journey.setResumed(false)
-            val guessed = otherDraft.copy(guessedStrokes = 2)
+            val guessed = otherDraft.copy(guessedStrokes = 2, level = PUMPKIN.level)
             assertEquals(mapOf(PUMPKIN.id to guessed), checkNotNull(store.saved).unfinished)
             journey.setResumed(true)
             journey.back()

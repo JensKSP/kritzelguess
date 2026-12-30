@@ -18,9 +18,13 @@ internal data class CampaignPlace(
     val id: String,
     val choices: List<CampaignChoice>,
     val level: DrawingDifficulty = DrawingDifficulty.MEDIUM,
+    /** What released versions asked for here instead. A drawing saved there keeps its word and its level. */
+    val former: List<CampaignChoice> = emptyList(),
+    /** The [former] drawing that goes on here, or null for one of the [choices]. */
+    val kept: CampaignChoice? = null,
 ) {
     private val choice
-        get() = choices.first { it.level == level }
+        get() = kept ?: choices.first { it.level == level }
 
     val promptId
         get() = choice.promptId
@@ -52,7 +56,7 @@ internal data class CampaignStop(
  */
 internal object CampaignRoute {
     /** Increases whenever a stop or place changes, so older saved journeys can be recognized. */
-    const val REVISION = 9
+    const val REVISION = 10
 
     val farm =
         CampaignStop(
@@ -127,7 +131,8 @@ internal object CampaignRoute {
                     place(id = "lake_sky", easy("sun"), easy("kite"), medium("helicopter")),
                     place(id = "lake_reeds", easy("fish"), medium("duck"), hard("swan")),
                     place(id = "lake_beach", easy("starfish"), medium("crab"), hard("palm_tree")),
-                    place(id = "lake_water", medium("canoe"), medium("shark"), hard("sailboat")),
+                    place(id = "lake_water", hard("sailboat"), medium("shark"), medium("dolphin"))
+                        .formerly(easy = medium("canoe"), hard = hard("sailboat")),
                     place(id = "lake_rock", easy("snake"), hard("turtle"), medium("flamingo")),
                 ),
             hidden = hidden(id = "lake_buoy", hard("anchor")),
@@ -179,6 +184,14 @@ private fun place(id: String, vararg words: Prompt) =
         id = id,
         choices =
             DrawingDifficulty.entries.zip(words) { level, word ->
+                CampaignChoice(level = level, pool = word.pool, promptId = word.id)
+            },
+    )
+
+private fun CampaignPlace.formerly(easy: Prompt, hard: Prompt) =
+    copy(
+        former =
+            listOf(DrawingDifficulty.EASY to easy, DrawingDifficulty.HARD to hard).map { (level, word) ->
                 CampaignChoice(level = level, pool = word.pool, promptId = word.id)
             },
     )

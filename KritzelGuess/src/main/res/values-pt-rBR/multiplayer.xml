@@ -103,9 +103,19 @@
     <string name="mp_symbol_hat">Chapéu tradicional</string>
     <string name="mp_symbol_tree">Árvore</string>
     <string name="mp_symbol_pretzel">Pretzel</string>
-    <string name="mp_symbol_chocolate">Barra de chocolate</string>
+    <string name="mp_symbol_squirrel">Esquilo</string>
     <string name="mp_symbol_heart">Coração de gengibre</string>
     <string name="mp_symbol_edelweiss">Flor de edelweiss</string>
     <string name="mp_symbol_stag">Veado</string>
-    <string name="mp_symbol_maypole">Mastro de maio</string>
+    <string name="mp_symbol_castle">Castelo</string>
+    <string name="mp_symbol_carousel_horse">Cavalo de carrossel</string>
+    <string name="mp_symbol_lion">Leão</string>
+    <string name="mp_symbol_cow">Vaca com flores</string>
+    <string name="mp_symbol_dragon">Dragão</string>
+    <string name="mp_symbol_dirndl">Vestido dirndl</string>
+    <string name="mp_symbol_lederhosen">Bermuda de couro com suspensórios</string>
+    <string name="mp_symbol_hedgehog">Ouriço</string>
+    <string name="mp_symbol_swan">Cisne com coroa</string>
+    <string name="mp_symbol_dachshund">Dachshund de chapéu</string>
+    <string name="mp_symbol_fawn">Filhote de veado com laço</string>
 </resources>
