@@ -126,6 +126,22 @@ class LobbyWireTest {
     }
 
     @Test
+    fun everySymbolTravels() {
+        PlayerSymbol.entries.forEach { symbol ->
+            val identity =
+                EndpointIdentity(
+                    sessionId = session,
+                    name = "Anna",
+                    playerId = player,
+                    targetSessionId = target,
+                    symbol = symbol,
+                )
+            assertEquals(symbol, LobbyWire.endpoint(LobbyWire.advertisement(identity))?.symbol)
+            assertEquals(symbol, LobbyWire.endpoint(LobbyWire.request(identity))?.symbol)
+        }
+    }
+
+    @Test
     fun rosterKeepsSymbols() {
         val players =
             listOf(

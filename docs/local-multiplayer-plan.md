@@ -78,9 +78,9 @@ the whole session, and a name changed on Home applies the next time Play togethe
 opens. Live occupancy is authoritative at admission,
 not in cached discovery entries; a discovered lobby may already be full or playing.
 
-Every player wears a Bavarian symbol with their initial on it: traditional hat,
-tree, pretzel, chocolate bar, gingerbread heart, edelweiss, stag or maypole. No two
-players in a lobby share one. The symbol is part of the profile and is sent with
+Every player wears one of 18 Bavarian symbols with their initial on it, from the
+traditional hat, pretzel and edelweiss to a dirndl, lederhosen, a lion, a cow with
+flowers or a dachshund in a hat. No two players in a lobby share one. The symbol is part of the profile and is sent with
 the advertisement and the join request. The host keeps it when it is free and
 otherwise hands out the first free symbol for that lobby only, so a joining player
 never takes one from someone already in the lobby; the saved profile does not

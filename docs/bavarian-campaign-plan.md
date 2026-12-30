@@ -57,7 +57,7 @@ houses of its own around the one on its hill.
 |  | Sky | Sun | Kite | Helicopter |
 |  | Reeds | Fish | Duck | Swan |
 |  | Beach | Starfish | Crab | Palm tree |
-|  | Water | Canoe | Shark | Sailboat |
+|  | Water | Sailboat | Shark | Dolphin |
 |  | Rock | Snake | Turtle | Flamingo |
 | Fairy-tale castle | Cushion | Diamond | Crown | Hourglass |
 |  | Board | Key | Sword | Bow and arrow |

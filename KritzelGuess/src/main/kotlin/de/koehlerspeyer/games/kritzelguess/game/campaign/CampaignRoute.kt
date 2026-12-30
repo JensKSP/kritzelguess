@@ -52,7 +52,7 @@ internal data class CampaignStop(
  */
 internal object CampaignRoute {
     /** Increases whenever a stop or place changes, so older saved journeys can be recognized. */
-    const val REVISION = 9
+    const val REVISION = 10
 
     val farm =
         CampaignStop(
@@ -127,7 +127,7 @@ internal object CampaignRoute {
                     place(id = "lake_sky", easy("sun"), easy("kite"), medium("helicopter")),
                     place(id = "lake_reeds", easy("fish"), medium("duck"), hard("swan")),
                     place(id = "lake_beach", easy("starfish"), medium("crab"), hard("palm_tree")),
-                    place(id = "lake_water", medium("canoe"), medium("shark"), hard("sailboat")),
+                    place(id = "lake_water", hard("sailboat"), medium("shark"), medium("dolphin")),
                     place(id = "lake_rock", easy("snake"), hard("turtle"), medium("flamingo")),
                 ),
             hidden = hidden(id = "lake_buoy", hard("anchor")),

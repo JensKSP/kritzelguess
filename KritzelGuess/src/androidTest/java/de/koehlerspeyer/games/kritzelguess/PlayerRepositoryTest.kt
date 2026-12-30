@@ -79,7 +79,7 @@ class PlayerRepositoryTest {
         }
         val repository = PlayerRepository(context)
         assertFalse(repository.isProfileConfirmed())
-        assertEquals(PlayerProfile("Ada", PlayerSymbol.CHOCOLATE), repository.profile())
+        assertEquals(PlayerProfile("Ada", PlayerSymbol.SQUIRREL), repository.profile())
     }
 
     @Test

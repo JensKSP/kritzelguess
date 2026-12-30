@@ -19,8 +19,7 @@ import de.koehlerspeyer.games.kritzelguess.multiplayer.PlayerSymbol
 // Wide letters at the longest name a player can enter.
 private const val LONG_NAME = "Wwwwwwww Mmmmmmm"
 private val ROSTER =
-    listOf(PlayerSymbol.STAG, PlayerSymbol.TREE, PlayerSymbol.PRETZEL, PlayerSymbol.MAYPOLE).mapIndexed { seat, symbol
-        ->
+    listOf(PlayerSymbol.STAG, PlayerSymbol.TREE, PlayerSymbol.PRETZEL, PlayerSymbol.CASTLE).mapIndexed { seat, symbol ->
         LobbyPlayer(id = "player$seat", name = LONG_NAME, symbol = symbol)
     }
 // The widest rule pills: two-digit rounds and a fractional time.

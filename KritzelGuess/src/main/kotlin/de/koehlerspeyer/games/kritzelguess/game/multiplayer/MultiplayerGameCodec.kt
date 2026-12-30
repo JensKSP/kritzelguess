@@ -19,7 +19,7 @@ import java.io.IOException
 @Suppress("TooManyFunctions") // One versioned wire schema keeps paired readers and writers together.
 internal object MultiplayerGameCodec {
     private const val STATE_FRAME = 3
-    internal const val VERSION = 4
+    internal const val VERSION = 5
     private const val MAX_BYTES = 30 * 1024
     private const val MAX_STRING_BYTES = 512
 

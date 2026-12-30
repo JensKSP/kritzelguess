@@ -103,9 +103,19 @@
     <string name="mp_symbol_hat">民族衣装の帽子</string>
     <string name="mp_symbol_tree">木</string>
     <string name="mp_symbol_pretzel">プレッツェル</string>
-    <string name="mp_symbol_chocolate">板チョコ</string>
+    <string name="mp_symbol_squirrel">リス</string>
     <string name="mp_symbol_heart">ジンジャーブレッドハート</string>
     <string name="mp_symbol_edelweiss">エーデルワイス</string>
     <string name="mp_symbol_stag">雄鹿</string>
-    <string name="mp_symbol_maypole">メイポール</string>
+    <string name="mp_symbol_castle">お城</string>
+    <string name="mp_symbol_carousel_horse">メリーゴーラウンドの馬</string>
+    <string name="mp_symbol_lion">ライオン</string>
+    <string name="mp_symbol_cow">花かざりのウシ</string>
+    <string name="mp_symbol_dragon">ドラゴン</string>
+    <string name="mp_symbol_dirndl">ディアンドル</string>
+    <string name="mp_symbol_lederhosen">革のつりズボン</string>
+    <string name="mp_symbol_hedgehog">ハリネズミ</string>
+    <string name="mp_symbol_swan">王冠のハクチョウ</string>
+    <string name="mp_symbol_dachshund">帽子のダックスフント</string>
+    <string name="mp_symbol_fawn">リボンの子ジカ</string>
 </resources>

@@ -103,9 +103,19 @@
     <string name="mp_symbol_hat">전통 모자</string>
     <string name="mp_symbol_tree">나무</string>
     <string name="mp_symbol_pretzel">프레첼</string>
-    <string name="mp_symbol_chocolate">초콜릿 바</string>
+    <string name="mp_symbol_squirrel">다람쥐</string>
     <string name="mp_symbol_heart">진저브레드 하트</string>
     <string name="mp_symbol_edelweiss">에델바이스</string>
     <string name="mp_symbol_stag">수사슴</string>
-    <string name="mp_symbol_maypole">메이폴</string>
+    <string name="mp_symbol_castle">성</string>
+    <string name="mp_symbol_carousel_horse">회전목마 말</string>
+    <string name="mp_symbol_lion">사자</string>
+    <string name="mp_symbol_cow">꽃 장식을 한 소</string>
+    <string name="mp_symbol_dragon">용</string>
+    <string name="mp_symbol_dirndl">디른들</string>
+    <string name="mp_symbol_lederhosen">멜빵 달린 가죽바지</string>
+    <string name="mp_symbol_hedgehog">고슴도치</string>
+    <string name="mp_symbol_swan">왕관을 쓴 백조</string>
+    <string name="mp_symbol_dachshund">모자를 쓴 닥스훈트</string>
+    <string name="mp_symbol_fawn">리본을 단 아기 사슴</string>
 </resources>
