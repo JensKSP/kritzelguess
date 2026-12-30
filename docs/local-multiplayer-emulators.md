@@ -51,10 +51,11 @@ Nearby changes to a hotspot, the host's Wi-Fi goes off and can stay off after a
 dropped link. The game then asks the player to turn on Wi-Fi. For this reason, the
 runners restart Google Play services and the Wi-Fi of every emulator before each case.
 
-The party runner also forbids Wi-Fi Direct on emulators. Otherwise, changing between
-Wi-Fi Direct and a hotspot drops guests in the middle of a match. The two-device
-runner allows Wi-Fi Direct because its reconnect check depends on it. The radios of
-physical devices are never changed.
+While it runs, the party runner also forbids Wi-Fi Direct on emulators. Otherwise,
+changing between Wi-Fi Direct and a hotspot drops guests in the middle of a match.
+Afterwards it restores the previous setting. The two-device runner leaves Wi-Fi Direct
+as it is, because its reconnect check needs it. The radios of physical devices are never
+changed.
 
 ## Limits
 

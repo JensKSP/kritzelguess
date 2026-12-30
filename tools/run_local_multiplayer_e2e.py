@@ -3,6 +3,7 @@
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 import io
 import json
 from pathlib import Path
@@ -96,11 +97,32 @@ def verify_apk(args, path, expected):
         raise RuntimeError(f"Refusing to install {path}: expected isolated package {expected}")
 
 
-def reset_emulator_radio(args, info, is_wifi_direct_allowed):
+@contextmanager
+def wifi_direct_forbidden(args, devices):
+    """Keep Nearby on emulators away from Wi-Fi Direct. The setting outlives the test, so put it back."""
+    def forbid(serial, value):
+        adb(args, serial, "shell", "su", "0", "pm", "set-user-restriction", "no_wifi_direct", value)
+    changed = []
+    try:
+        for serial in (info["adbSerial"] for info in devices.values() if info["isEmulator"]):
+            if adb(args, serial, "shell", "pm", "get-user-restriction", "no_wifi_direct").strip() != "true":
+                changed.append(serial)
+                forbid(serial, "1")
+        yield
+    finally:
+        failed = []
+        for serial in changed:
+            try:
+                forbid(serial, "0")
+            except (RuntimeError, subprocess.TimeoutExpired):
+                failed.append(serial)
+        if failed:
+            raise RuntimeError(f"Wi-Fi Direct is still forbidden on {', '.join(failed)}")
+
+
+def reset_emulator_radio(args, info):
     """Give each case a working virtual Wi-Fi; a hotspot that Nearby left behind keeps it switched off."""
     serial = info["adbSerial"]
-    restriction = "0" if is_wifi_direct_allowed else "1"
-    adb(args, serial, "shell", "su", "0", "pm", "set-user-restriction", "no_wifi_direct", restriction)
     adb(args, serial, "shell", "am", "force-stop", "com.google.android.gms")
     for state in ("disable", "enable"):
         adb(args, serial, "shell", "svc", "wifi", state)
@@ -111,12 +133,12 @@ def reset_emulator_radio(args, info, is_wifi_direct_allowed):
         time.sleep(.5)
 
 
-def prepare_devices(args, devices, is_wifi_direct_allowed=True):
+def prepare_devices(args, devices):
     """Prepare all devices at the same time and report the first failure."""
     def prepare(info):
         prepare_device(args, info)
         if info["isEmulator"]:
-            reset_emulator_radio(args, info, is_wifi_direct_allowed)
+            reset_emulator_radio(args, info)
     with ThreadPoolExecutor(max_workers=len(devices)) as pool:
         list(pool.map(prepare, devices.values()))
 

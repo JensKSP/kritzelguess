@@ -89,30 +89,66 @@ class DeviceIdentityTest(unittest.TestCase):
 
 
 class PrepareDevicesTest(unittest.TestCase):
-    def prepare(self, adb, is_emulator, **options):
+    def prepare(self, adb, is_emulator):
         devices = {"host": {"adbSerial": "serial", "isEmulator": is_emulator}}
         with patch.object(paired, "adb", adb), patch.object(paired, "prepare_device"), patch.object(paired.time, "sleep"):
-            paired.prepare_devices(argparse.Namespace(), devices, **options)
+            paired.prepare_devices(argparse.Namespace(), devices)
         return adb.commands
 
     def test_leaves_the_radios_of_physical_devices_alone(self):
-        self.assertEqual([], self.prepare(FakeAdb({}), is_emulator=False, is_wifi_direct_allowed=False))
+        self.assertEqual([], self.prepare(FakeAdb({}), is_emulator=False))
 
     def test_restarts_the_emulator_wifi_and_waits_for_it(self):
         adb = FakeAdb({}, wifi_states=("Wifi is not connected", "Wifi is connected to \"AndroidWifi\""))
-        commands = self.prepare(adb, is_emulator=True, is_wifi_direct_allowed=False)
-        self.assertIn("shell su 0 pm set-user-restriction no_wifi_direct 1", commands)
+        commands = self.prepare(adb, is_emulator=True)
         self.assertLess(commands.index("shell svc wifi disable"), commands.index("shell svc wifi enable"))
         self.assertEqual(2, commands.count("shell cmd wifi status"))
-
-    def test_allows_wifi_direct_again(self):
-        commands = self.prepare(FakeAdb({}), is_emulator=True)
-        self.assertIn("shell su 0 pm set-user-restriction no_wifi_direct 0", commands)
 
     def test_reports_wifi_that_stays_off(self):
         adb = FakeAdb({}, wifi_states=("Wifi is not connected",))
         with patch.object(paired, "WIFI_SECONDS", 0), self.assertRaisesRegex(RuntimeError, "did not connect"):
             self.prepare(adb, is_emulator=True)
+
+
+class WifiDirectTest(unittest.TestCase):
+    """The restriction is a lasting setting of the device, so every way out has to put it back."""
+
+    def setUp(self):
+        self.restrictions = {"free": "false", "forbidden": "true", "phone": "false"}
+        self.broken = set()
+        self.devices = {
+            "host": {"adbSerial": "free", "isEmulator": True},
+            "guest1": {"adbSerial": "forbidden", "isEmulator": True},
+            "guest2": {"adbSerial": "phone", "isEmulator": False},
+        }
+        self.enterContext(patch.object(paired, "adb", self.adb))
+
+    def adb(self, _args, serial, *command):
+        if "get-user-restriction" in command:
+            return self.restrictions[serial] + "\n"
+        if serial in self.broken:
+            raise RuntimeError("device is gone")
+        self.restrictions[serial] = "true" if command[-1] == "1" else "false"
+        return ""
+
+    def test_forbids_it_on_emulators_only_while_running(self):
+        before = dict(self.restrictions)
+        with paired.wifi_direct_forbidden(argparse.Namespace(), self.devices):
+            self.assertEqual({"free": "true", "forbidden": "true", "phone": "false"}, self.restrictions)
+        self.assertEqual(before, self.restrictions)
+
+    def test_puts_it_back_after_a_failure(self):
+        before = dict(self.restrictions)
+        with self.assertRaises(KeyboardInterrupt), paired.wifi_direct_forbidden(argparse.Namespace(), self.devices):
+            raise KeyboardInterrupt
+        self.assertEqual(before, self.restrictions)
+
+    def test_names_a_device_that_kept_it(self):
+        self.restrictions["forbidden"] = "false"
+        with self.assertRaisesRegex(RuntimeError, "still forbidden on free$"):
+            with paired.wifi_direct_forbidden(argparse.Namespace(), self.devices):
+                self.broken.add("free")
+        self.assertEqual("false", self.restrictions["forbidden"])
 
 
 if __name__ == "__main__":

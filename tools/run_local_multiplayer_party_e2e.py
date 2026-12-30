@@ -129,8 +129,7 @@ def run_case(args, all_devices, case):
         processes[role] = subprocess.Popen(command, stdout=logs[role], stderr=subprocess.STDOUT)
 
     try:
-        # With several guests, the emulators' Wi-Fi drops links whenever Nearby changes to Wi-Fi Direct.
-        paired.prepare_devices(args, devices, is_wifi_direct_allowed=False)
+        paired.prepare_devices(args, devices)
         for role, info in devices.items():
             if case == "capacity" and role == "overflow":
                 continue
@@ -247,11 +246,13 @@ def main():
         if len(devices) == 5:
             cases.append("capacity")
     reports = []
-    for case in cases:
-        report = run_case(args, devices, case)
-        reports.append(report)
-        if not report["passed"]:
-            break
+    # With several guests, the emulators' Wi-Fi drops links whenever Nearby changes to Wi-Fi Direct.
+    with paired.wifi_direct_forbidden(args, devices):
+        for case in cases:
+            report = run_case(args, devices, case)
+            reports.append(report)
+            if not report["passed"]:
+                break
     (args.output / "summary.json").write_text(json.dumps(reports, indent=2))
     raise SystemExit(0 if all(report["passed"] for report in reports) else 1)
 
