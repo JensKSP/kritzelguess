@@ -139,7 +139,7 @@ class FullScreenHistoryTest {
 
     @Test
     fun homeTimingAffectsRounds() {
-        val vm = ViewModelProvider(compose.activity)[GameViewModel::class.java]
+        val vm = showGameWithUnlikePrompts(MonotonicClock { 0 })
         compose.waitUntil(10_000) { !vm.state.value.isLoading }
         compose.openOptions()
         compose.onNodeWithTag("first_guess_delay").assertDoesNotExist()
@@ -158,13 +158,13 @@ class FullScreenHistoryTest {
             assertEquals(1000, vm.state.value.roundMaximumScore)
             assertEquals(5000L, vm.state.value.firstGuessDelayMs)
             assertEquals(3000L, vm.state.value.guessIntervalMs)
-            assertTrue(vm.state.value.roundTimeLeftMs in 1L..60_000L)
+            assertEquals(60_000L, vm.state.value.roundTimeLeftMs)
         }
         compose.onNodeWithText(compose.activity.getString(R.string.skip)).performClick()
         compose.onNodeWithText(compose.activity.getString(R.string.next_round)).performClick()
         compose.runOnIdle {
             assertEquals(5000L, vm.state.value.nextGuessAtMs)
-            assertTrue(vm.state.value.roundTimeLeftMs in 1L..60_000L)
+            assertEquals(60_000L, vm.state.value.roundTimeLeftMs)
             assertEquals(GamePhase.Drawing, vm.state.value.phase)
         }
     }
