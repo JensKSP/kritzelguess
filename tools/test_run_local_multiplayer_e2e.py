@@ -1,9 +1,11 @@
 # Copyright (c) 2026 Jens Köhler <kritzelguess@koehler-speyer.de>
 # SPDX-License-Identifier: MIT
 # See LICENSE in the project root for the full license text.
-"""Device selection regressions for the paired runner: no ADB or devices needed."""
+"""Device selection and preparation regressions for the paired runner: no ADB or devices needed."""
 
+import argparse
 import unittest
+from unittest.mock import patch
 
 import run_local_multiplayer_e2e as paired
 
@@ -44,6 +46,73 @@ class SelectSerialTest(unittest.TestCase):
     def test_reports_a_missing_device(self):
         with self.assertRaisesRegex(RuntimeError, "not connected"):
             paired.select_serial("host", "ABC", ["DEF"])
+
+
+class FakeAdb:
+    """Answers the commands of the runner like a device with the given properties."""
+
+    def __init__(self, properties, wifi_states=("Wifi is connected to \"AndroidWifi\"",)):
+        self.properties = properties
+        self.wifi_states = list(wifi_states)
+        self.commands = []
+
+    def __call__(self, _args, _serial, *command, **_options):
+        self.commands.append(" ".join(command))
+        if command[1] == "getprop":
+            return self.properties.get(command[2], "") + "\n"
+        if command[1:] == ("cmd", "wifi", "status"):
+            return self.wifi_states.pop(0) if len(self.wifi_states) > 1 else self.wifi_states[0]
+        return ""
+
+
+def emulator(name):
+    return {"ro.serialno": "EMULATOR37X", "ro.boot.qemu": "1", "ro.boot.qemu.avd_name": name, "ro.build.version.sdk": "36"}
+
+
+class DeviceIdentityTest(unittest.TestCase):
+    def info(self, serial, properties):
+        with patch.object(paired, "adb", FakeAdb(properties)):
+            return paired.device_info(argparse.Namespace(), serial)
+
+    def test_tells_emulators_apart_by_their_avd(self):
+        first, second = self.info("emulator-5602", emulator("party1")), self.info("emulator-5604", emulator("party2"))
+        self.assertTrue(first["isEmulator"])
+        self.assertNotEqual(first["hardwareSerial"], second["hardwareSerial"])
+
+    def test_recognizes_one_emulator_behind_two_addresses(self):
+        first, second = self.info("emulator-5602", emulator("party1")), self.info("127.0.0.1:5603", emulator("party1"))
+        self.assertEqual(first["hardwareSerial"], second["hardwareSerial"])
+
+    def test_keeps_the_hardware_serial_of_a_physical_device(self):
+        info = self.info("ABC", {"ro.serialno": "ABC123", "ro.build.version.sdk": "36"})
+        self.assertEqual(("ABC123", False), (info["hardwareSerial"], info["isEmulator"]))
+
+
+class PrepareDevicesTest(unittest.TestCase):
+    def prepare(self, adb, is_emulator, **options):
+        devices = {"host": {"adbSerial": "serial", "isEmulator": is_emulator}}
+        with patch.object(paired, "adb", adb), patch.object(paired, "prepare_device"), patch.object(paired.time, "sleep"):
+            paired.prepare_devices(argparse.Namespace(), devices, **options)
+        return adb.commands
+
+    def test_leaves_the_radios_of_physical_devices_alone(self):
+        self.assertEqual([], self.prepare(FakeAdb({}), is_emulator=False, is_wifi_direct_allowed=False))
+
+    def test_restarts_the_emulator_wifi_and_waits_for_it(self):
+        adb = FakeAdb({}, wifi_states=("Wifi is not connected", "Wifi is connected to \"AndroidWifi\""))
+        commands = self.prepare(adb, is_emulator=True, is_wifi_direct_allowed=False)
+        self.assertIn("shell su 0 pm set-user-restriction no_wifi_direct 1", commands)
+        self.assertLess(commands.index("shell svc wifi disable"), commands.index("shell svc wifi enable"))
+        self.assertEqual(2, commands.count("shell cmd wifi status"))
+
+    def test_allows_wifi_direct_again(self):
+        commands = self.prepare(FakeAdb({}), is_emulator=True)
+        self.assertIn("shell su 0 pm set-user-restriction no_wifi_direct 0", commands)
+
+    def test_reports_wifi_that_stays_off(self):
+        adb = FakeAdb({}, wifi_states=("Wifi is not connected",))
+        with patch.object(paired, "WIFI_SECONDS", 0), self.assertRaisesRegex(RuntimeError, "did not connect"):
+            self.prepare(adb, is_emulator=True)
 
 
 if __name__ == "__main__":

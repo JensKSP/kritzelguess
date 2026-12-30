@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Run real Nearby/ONNX instrumentation on two distinct devices using only the QA app."""
+"""Run real Nearby/ONNX instrumentation on two distinct devices or emulators using only the QA app."""
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import io
 import json
 from pathlib import Path
@@ -18,6 +19,7 @@ TEST_PACKAGE = PACKAGE + ".test"
 RUNNER = TEST_PACKAGE + "/de.koehlerspeyer.games.kritzelguess.KritzelGuessTestRunner"
 TEST_CLASS = "de.koehlerspeyer.games.kritzelguess.LocalNetworkMultiplayerTest"
 DEFAULT_ADB = Path("/tmp/kritzelguess-android-sdk/platform-tools/adb")
+WIFI_SECONDS = 30
 WIRELESS_SERVICE = re.compile(r"adb-(?P<hardware>.+)-[^-.]+\._adb-tls-connect\._tcp\.?")
 
 
@@ -35,9 +37,12 @@ def adb(args, serial, *command, timeout=30, check=True, binary=False):
 def device_info(args, serial):
     def prop(name):
         return adb(args, serial, "shell", "getprop", name).strip()
+    is_emulator = prop("ro.boot.qemu") == "1"
     return {
         "adbSerial": serial,
-        "hardwareSerial": prop("ro.serialno") or prop("ro.boot.serialno"),
+        # All emulators share one serial number. Their AVD name also unmasks a second ADB address.
+        "hardwareSerial": prop("ro.boot.qemu.avd_name") if is_emulator else prop("ro.serialno") or prop("ro.boot.serialno"),
+        "isEmulator": is_emulator,
         "model": prop("ro.product.model"),
         "manufacturer": prop("ro.product.manufacturer"),
         "apiLevel": int(prop("ro.build.version.sdk")),
@@ -72,9 +77,9 @@ def resolve_devices(args):
         result[role] = device_info(args, select_serial(role, requested, serials))
     identities = [device["hardwareSerial"] for device in result.values()]
     if any(not value or value.lower() == "unknown" for value in identities):
-        raise RuntimeError("Cannot verify two physical devices without their hardware serials")
+        raise RuntimeError("Cannot verify two devices without their hardware serials or AVD names")
     if len(set(identities)) != 2:
-        raise RuntimeError("Both ADB endpoints refer to the SAME physical device")
+        raise RuntimeError("Both ADB endpoints refer to the SAME device")
     return result
 
 
@@ -89,6 +94,36 @@ def verify_apk(args, path, expected):
     match = re.search(r"package: name='([^']+)'", output)
     if not match or match.group(1) != expected:
         raise RuntimeError(f"Refusing to install {path}: expected isolated package {expected}")
+
+
+def reset_emulator_radio(args, info, is_wifi_direct_allowed):
+    """Give each case a working virtual Wi-Fi; a hotspot that Nearby left behind keeps it switched off."""
+    serial = info["adbSerial"]
+    restriction = "0" if is_wifi_direct_allowed else "1"
+    adb(args, serial, "shell", "su", "0", "pm", "set-user-restriction", "no_wifi_direct", restriction)
+    adb(args, serial, "shell", "am", "force-stop", "com.google.android.gms")
+    for state in ("disable", "enable"):
+        adb(args, serial, "shell", "svc", "wifi", state)
+    deadline = time.monotonic() + WIFI_SECONDS
+    while "Wifi is connected" not in adb(args, serial, "shell", "cmd", "wifi", "status", check=False):
+        if time.monotonic() >= deadline:
+            raise RuntimeError(f"The virtual Wi-Fi of {serial} did not connect within {WIFI_SECONDS} seconds")
+        time.sleep(.5)
+
+
+def prepare_devices(args, devices, is_wifi_direct_allowed=True):
+    """Prepare all devices at the same time and report the first failure."""
+    def prepare(info):
+        prepare_device(args, info)
+        if info["isEmulator"]:
+            reset_emulator_radio(args, info, is_wifi_direct_allowed)
+    with ThreadPoolExecutor(max_workers=len(devices)) as pool:
+        list(pool.map(prepare, devices.values()))
+
+
+def describe_devices(devices):
+    count = sum(info["isEmulator"] for info in devices.values())
+    return f"{len(devices) - count} physical devices and {count} emulators"
 
 
 def prepare_device(args, info):
@@ -232,8 +267,7 @@ def run_case(args, devices, scenario):
     failure = None
     is_setup_complete = False
     try:
-        for info in devices.values():
-            prepare_device(args, info)
+        prepare_devices(args, devices)
         # Installing the second APK can outlast the first device's short display timeout.
         for info in devices.values():
             adb(args, info["adbSerial"], "shell", "input", "keyevent", "KEYCODE_WAKEUP")
@@ -282,7 +316,7 @@ def run_case(args, devices, scenario):
               "setupCompleted": is_setup_complete, "artifactErrors": artifact_errors,
               "devices": devices, "barriersReleased": sorted(released), "states": states,
               "internetDisabledByRunner": False,
-              "scope": "Real Nearby, drawing input APIs, bundled ONNX, replay transfer and UI; external internet availability is unchanged."}
+              "scope": f"{describe_devices(devices)}: real Nearby, drawing input APIs, bundled ONNX, replay transfer and UI; external internet availability is unchanged."}
     (directory / "report.json").write_text(json.dumps(report, indent=2))
     print(f"{scenario}: {'PASS' if failure is None else 'FAIL'}; report: {directory / 'report.json'}", flush=True)
     return report
@@ -292,7 +326,7 @@ def parse_args():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--adb", type=Path, default=DEFAULT_ADB)
     parser.add_argument("--host", required=True, help="Host ADB serial or wireless service name")
-    parser.add_argument("--guest", required=True, help="Guest ADB serial on another physical device")
+    parser.add_argument("--guest", required=True, help="Guest ADB serial of another device or emulator")
     parser.add_argument("--case", choices=("all", "points", "survival", "isolation"), default="all")
     parser.add_argument("--skip-install", action="store_true", help="Use already installed QA APKs")
     parser.add_argument("--app-apk", type=Path, default=ROOT / "build/game-qa/KritzelGuess/outputs/apk/debug/KritzelGuess-debug.apk")
@@ -308,7 +342,7 @@ def main():
         verify_apk(args, args.app_apk, PACKAGE)
         verify_apk(args, args.test_apk, TEST_PACKAGE)
     devices = resolve_devices(args)
-    print(json.dumps({"physicalDevices": devices}, indent=2), flush=True)
+    print(json.dumps({"devices": devices}, indent=2), flush=True)
     args.output.mkdir(parents=True, exist_ok=True)
     cases = ("points", "survival", "isolation") if args.case == "all" else (args.case,)
     reports = [run_case(args, devices, scenario) for scenario in cases]

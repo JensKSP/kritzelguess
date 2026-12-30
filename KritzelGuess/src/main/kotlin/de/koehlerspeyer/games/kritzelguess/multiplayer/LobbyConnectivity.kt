@@ -5,8 +5,14 @@
  */
 package de.koehlerspeyer.games.kritzelguess.multiplayer
 
+import de.koehlerspeyer.games.kritzelguess.R
+
 /** Derive actual transport quorum together with each prospective roster, never in a later emission. */
 internal object LobbyConnectivity {
+    /** What a player reads when nobody returned in time. The host has no host to lose. */
+    fun lossNotice(isHost: Boolean): Int =
+        if (isHost) R.string.mp_connection_defeat_body else R.string.mp_connection_lost
+
     fun reconcile(
         previous: MultiplayerLobbyState,
         next: MultiplayerLobbyState,

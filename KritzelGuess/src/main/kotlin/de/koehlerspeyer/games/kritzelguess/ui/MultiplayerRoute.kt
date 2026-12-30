@@ -34,11 +34,8 @@ import de.koehlerspeyer.games.kritzelguess.data.MatchRoundsRepository
 import de.koehlerspeyer.games.kritzelguess.data.PlayerStatsRepository
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
 import de.koehlerspeyer.games.kritzelguess.game.PlayerStatsRecorder
-import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerUiState
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerViewModel
-import de.koehlerspeyer.games.kritzelguess.game.multiplayer.isFinalOutcomeCommitted
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.recordPlayerStats
-import de.koehlerspeyer.games.kritzelguess.multiplayer.MultiplayerLobbyState
 import de.koehlerspeyer.games.kritzelguess.multiplayer.NearbyPermissions
 
 @Composable
@@ -95,7 +92,7 @@ internal fun MultiplayerRoute(
         )
     }
     lobby.verification?.let { JoinRequestDialog(it, controller.session::confirmConnection) }
-    lobby.notice?.let { NoticeDialog(it, controller.session::dismissNotice) }
+    visibleMultiplayerNotice(lobby, state)?.let { NoticeDialog(it, controller.session::dismissNotice) }
 }
 
 @Composable
@@ -228,9 +225,6 @@ private fun Context.tryOpenSettings(action: String): Boolean =
     } catch (_: SecurityException) {
         false
     }
-
-private fun isMultiplayerDefeated(lobby: MultiplayerLobbyState, state: MultiplayerUiState): Boolean =
-    state.match?.isFinalOutcomeCommitted != true && (lobby.isDefeated || state.isConnectionDefeat)
 
 /** Announces each defeat once. The saved key keeps an Activity recreation from announcing it again. */
 @Composable

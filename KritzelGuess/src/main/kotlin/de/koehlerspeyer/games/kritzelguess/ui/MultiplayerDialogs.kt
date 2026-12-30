@@ -146,7 +146,8 @@ private fun noticeIcon(notice: Int): ImageVector =
     when (notice) {
         R.string.mp_connection_removed -> Icons.Rounded.PersonRemove
         R.string.mp_connection_closed -> Icons.AutoMirrored.Rounded.Logout
-        R.string.mp_connection_lost -> Icons.Rounded.LinkOff
+        R.string.mp_connection_lost,
+        R.string.mp_connection_defeat_body -> Icons.Rounded.LinkOff
         R.string.mp_connection_full,
         R.string.mp_connection_rejected,
         R.string.mp_connection_cancelled -> Icons.Rounded.Block
@@ -160,7 +161,8 @@ private fun noticeTitle(notice: Int): Int =
     when (notice) {
         R.string.mp_connection_removed,
         R.string.mp_connection_closed,
-        R.string.mp_connection_lost -> R.string.mp_notice_left_title
+        R.string.mp_connection_lost,
+        R.string.mp_connection_defeat_body -> R.string.mp_notice_left_title
         R.string.mp_connection_full,
         R.string.mp_connection_rejected,
         R.string.mp_connection_cancelled -> R.string.mp_notice_join_title

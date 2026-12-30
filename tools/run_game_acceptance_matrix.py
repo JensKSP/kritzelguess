@@ -170,6 +170,8 @@ class MatrixRun:
         identities = [info["hardwareSerial"] for info in infos]
         if any(not value or value.lower() == "unknown" for value in identities) or len(set(identities)) != len(identities):
             raise RuntimeError("Device hardware serials must prove distinct physical devices; ADB aliases do not count")
+        if len(infos) > 1 and any(info["isEmulator"] for info in infos):
+            raise RuntimeError("The multiplayer matrix records physical devices; use the party runner for emulators")
         self.report["devices"] = infos
         selected = {serial for jobs in self.lanes.values() for job in jobs for serial in job.serials}
         if not self.args.skip_install:

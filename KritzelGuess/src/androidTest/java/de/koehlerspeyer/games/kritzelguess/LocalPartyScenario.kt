@@ -21,6 +21,7 @@ internal class LocalPartyScenario(
     val journal: LocalPartyJournal,
     val controller: MultiplayerViewModel,
     val assertTag: (String) -> Unit,
+    val assertNoTag: (String) -> Unit,
     val click: (String) -> Unit,
     val awaitFinalResultsUi: () -> Unit,
     val awaitDrawingUi: () -> Unit,
@@ -58,6 +59,8 @@ internal class LocalPartyScenario(
 
     fun trace() {
         awaitDrawingUi()
+        // Nearby can change its radio during a match. The short pause for everyone covers the paper.
+        await("running round before drawing") { controller.state.value.match?.pausedAtMs == null }
         val round = checkNotNull(checkNotNull(controller.state.value.match).round)
         assertFalse("Bundled ONNX is required", controller.game.state.value.isDemo)
         val strokes =
@@ -81,6 +84,7 @@ internal class LocalPartyScenario(
         assertEquals(0L, controller.lobby.value.hostEpoch)
         assertFalse(controller.lobby.value.isMigrating)
         assertTag("multiplayer_defeat")
+        assertNoTag("multiplayer_notice")
         journal.screenshot("defeat")
     }
 

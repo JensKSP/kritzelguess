@@ -36,7 +36,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
 
-/** Dedicated four/five physical-device flow; never started by the existing paired runner. */
+/** Dedicated flow for up to five devices or emulators; never started by the existing paired runner. */
 @Suppress("TooManyFunctions") // Real UI setup and isolated scenario dispatch share one retained controller.
 class LocalPartyMultiplayerTest {
     private val compose = createAndroidComposeRule<MainActivity>()
@@ -110,6 +110,7 @@ class LocalPartyMultiplayerTest {
                 journal = journal,
                 controller = model(),
                 assertTag = ::assertTag,
+                assertNoTag = { compose.onNodeWithTag(it).assertDoesNotExist() },
                 awaitFinalResultsUi = ::awaitFinalResultsUi,
                 awaitDrawingUi = { compose.awaitDrawingPrompt() },
                 click = { click(it) },
