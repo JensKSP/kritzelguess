@@ -91,7 +91,7 @@ class SoloAutoAdvanceTest {
         assertFalse(preferences.contains(DELAY_KEY))
         startGame()
         val recognizedAt = recognizeCurrentObject()
-        awaitLabel(context.getString(R.string.auto_advance_countdown, THREE_SECONDS))
+        awaitCountdown(THREE_SECONDS)
         assertAutomaticAdvance(recognizedAtMs = recognizedAt, seconds = THREE_SECONDS, nextRound = 2)
     }
 
@@ -116,7 +116,7 @@ class SoloAutoAdvanceTest {
         assertEquals(FIVE_SECONDS, preferences.getInt(DELAY_KEY, 0))
         startGame()
         val firstRecognition = recognizeCurrentObject()
-        awaitLabel(context.getString(R.string.auto_advance_countdown, FIVE_SECONDS))
+        awaitCountdown(FIVE_SECONDS)
         clickLabel(context.getString(R.string.cancel_auto_advance))
         waitPastDelay(firstRecognition, FIVE_SECONDS)
         assertEquals(GamePhase.Recognized, game.state.value.phase)
@@ -124,7 +124,7 @@ class SoloAutoAdvanceTest {
         clickLabel(context.getString(R.string.next_round))
         await("second drawing round") { game.state.value.phase == GamePhase.Drawing }
         val secondRecognition = recognizeCurrentObject()
-        awaitLabel(context.getString(R.string.auto_advance_countdown, FIVE_SECONDS))
+        awaitCountdown(FIVE_SECONDS)
         assertAutomaticAdvance(recognizedAtMs = secondRecognition, seconds = FIVE_SECONDS, nextRound = 3)
     }
 
@@ -208,18 +208,27 @@ class SoloAutoAdvanceTest {
 
     private fun awaitLabel(label: String) = await("rendered $label") { findLabel(label) != null }
 
-    private fun findLabel(label: String): AccessibilityNodeInfo? {
-        val root = instrumentation.uiAutomation.rootInActiveWindow
-        return if (root?.packageName?.toString() == context.packageName) findNode(root, label) else null
+    // Each number shows for one second, but reading the screen once took 2.7 s on a loaded emulator. So any number of
+    // the countdown will do here; assertAutomaticAdvance checks its full length against the clock.
+    private fun awaitCountdown(seconds: Int) {
+        val labels = (1..seconds).map { context.getString(R.string.auto_advance_countdown, it) }.toSet()
+        await("rendered countdown from $seconds s") { findLabel(labels) != null }
     }
 
-    private fun findNode(node: AccessibilityNodeInfo, label: String): AccessibilityNodeInfo? {
-        val hasMatchingLabel = node.text?.toString() == label || node.contentDescription?.toString() == label
+    private fun findLabel(label: String): AccessibilityNodeInfo? = findLabel(setOf(label))
+
+    private fun findLabel(labels: Set<String>): AccessibilityNodeInfo? {
+        val root = instrumentation.uiAutomation.rootInActiveWindow
+        return if (root?.packageName?.toString() == context.packageName) findNode(root, labels) else null
+    }
+
+    private fun findNode(node: AccessibilityNodeInfo, labels: Set<String>): AccessibilityNodeInfo? {
+        val hasMatchingLabel = node.text?.toString() in labels || node.contentDescription?.toString() in labels
         return if (node.isVisibleToUser && hasMatchingLabel) {
             node
         } else {
             (0 until node.childCount).firstNotNullOfOrNull { index ->
-                node.getChild(index)?.let { findNode(it, label) }
+                node.getChild(index)?.let { findNode(it, labels) }
             }
         }
     }
