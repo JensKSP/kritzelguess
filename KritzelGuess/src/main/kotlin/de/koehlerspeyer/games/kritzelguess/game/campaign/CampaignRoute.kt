@@ -56,7 +56,7 @@ internal data class CampaignStop(
  */
 internal object CampaignRoute {
     /** Increases whenever a stop or place changes, so older saved journeys can be recognized. */
-    const val REVISION = 10
+    const val REVISION = 11
 
     val farm =
         CampaignStop(
@@ -99,7 +99,8 @@ internal object CampaignRoute {
                     place(id = "clothes_line", easy("sock"), medium("sweater"), medium("jacket")),
                     place(id = "clothes_stand", easy("t_shirt"), medium("dress"), hard("bathrobe")),
                     place(id = "clothes_wardrobe", easy("shorts"), easy("apron"), medium("lederhosen")),
-                    place(id = "clothes_rug", medium("flip_flops"), medium("boot"), medium("roller_skates")),
+                    place(id = "clothes_rug", medium("boot"), medium("flip_flops"), medium("roller_skates"))
+                        .formerly(easy = medium("flip_flops"), medium = medium("boot")),
                     place(id = "clothes_table", easy("bowtie"), medium("iron"), hard("sewing_machine")),
                 ),
             hidden = hidden(id = "clothes_drawer", easy("button")),
@@ -115,7 +116,8 @@ internal object CampaignRoute {
                     place(id = "forest_log", easy("caterpillar"), easy("snail"), hard("ladybug")),
                     place(id = "forest_den", easy("bone"), medium("fox"), hard("badger")),
                     place(id = "forest_thicket", easy("leaf"), medium("acorn"), medium("deer")),
-                    place(id = "forest_clearing", easy("bee"), hard("butterfly"), medium("dragonfly")),
+                    place(id = "forest_clearing", hard("butterfly"), easy("bee"), medium("dragonfly"))
+                        .formerly(easy = easy("bee"), medium = hard("butterfly")),
                     place(id = "forest_trees", easy("spider"), medium("birdhouse"), hard("spider_web")),
                 ),
             hidden = hidden(id = "forest_knot", easy("heart")),
@@ -133,7 +135,8 @@ internal object CampaignRoute {
                     place(id = "lake_beach", easy("starfish"), medium("crab"), hard("palm_tree")),
                     place(id = "lake_water", hard("sailboat"), medium("shark"), medium("dolphin"))
                         .formerly(easy = medium("canoe"), hard = hard("sailboat")),
-                    place(id = "lake_rock", easy("snake"), hard("turtle"), medium("flamingo")),
+                    place(id = "lake_rock", hard("turtle"), easy("snake"), medium("flamingo"))
+                        .formerly(easy = easy("snake"), medium = hard("turtle")),
                 ),
             hidden = hidden(id = "lake_buoy", hard("anchor")),
             surprise = CampaignSurprise(placeId = "lake_ice_stand", promptId = "ice_cream_cone"),
@@ -188,11 +191,11 @@ private fun place(id: String, vararg words: Prompt) =
             },
     )
 
-private fun CampaignPlace.formerly(easy: Prompt, hard: Prompt) =
+private fun CampaignPlace.formerly(easy: Prompt? = null, medium: Prompt? = null, hard: Prompt? = null) =
     copy(
         former =
-            listOf(DrawingDifficulty.EASY to easy, DrawingDifficulty.HARD to hard).map { (level, word) ->
-                CampaignChoice(level = level, pool = word.pool, promptId = word.id)
+            DrawingDifficulty.entries.zip(listOf(easy, medium, hard)).mapNotNull { (level, word) ->
+                word?.let { CampaignChoice(level = level, pool = it.pool, promptId = it.id) }
             },
     )
 

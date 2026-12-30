@@ -45,20 +45,20 @@ houses of its own around the one on its hill.
 |  | Clothes line | Sock | Sweater | Jacket |
 |  | Rack | T-shirt | Dress | Bathrobe |
 |  | Wardrobe | Shorts | Apron | Lederhosen |
-|  | Rug | Flip-flops | Boot | Roller skates |
+|  | Rug | Boot | Flip-flops | Roller skates |
 |  | Table | Bowtie | Iron | Sewing machine |
 | Forest | Moss | Mushroom | Ant | Hedgehog |
 |  | Trunk | Caterpillar | Snail | Ladybug |
 |  | Den | Bone | Fox | Badger |
 |  | Thicket | Leaf | Acorn | Deer |
-|  | Clearing | Bee | Butterfly | Dragonfly |
+|  | Clearing | Butterfly | Bee | Dragonfly |
 |  | Between the trees | Spider | Birdhouse | Spider web |
 | Lake | Ice cream stand | Popsicle | Ice cream cone | Pineapple |
 |  | Sky | Sun | Kite | Helicopter |
 |  | Reeds | Fish | Duck | Swan |
 |  | Beach | Starfish | Crab | Palm tree |
 |  | Water | Sailboat | Shark | Dolphin |
-|  | Rock | Snake | Turtle | Flamingo |
+|  | Rock | Turtle | Snake | Flamingo |
 | Fairy-tale castle | Cushion | Diamond | Crown | Hourglass |
 |  | Board | Key | Sword | Bow and arrow |
 |  | Keep | Flag | Bat | Witch |

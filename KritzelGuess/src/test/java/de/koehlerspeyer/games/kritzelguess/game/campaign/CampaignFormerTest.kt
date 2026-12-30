@@ -13,10 +13,14 @@ import java.io.ByteArrayOutputStream
 import java.io.DataOutputStream
 import java.util.zip.GZIPOutputStream
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Version 1.4.0 asked for a canoe, a shark and a sailboat on the water. What it saved keeps its word and its stars. */
+/**
+ * Version 1.4.0 asked for other drawings or another order at some places. What it saved keeps its word and its stars.
+ */
 class CampaignFormerTest {
     private val lake = checkNotNull(CampaignRoute.stop("lake"))
     private val water = checkNotNull(CampaignRoute.place("lake_water"))
@@ -73,16 +77,38 @@ class CampaignFormerTest {
 
     @Test
     fun oldRouteTellsTheLevel() {
-        fun level(promptId: String, revision: Int = 9) =
-            saved(promptId, revision = revision).unfinished.getValue(water.id).level
+        fun level(promptId: String, revision: Int = 9, placeId: String = water.id) =
+            saved(promptId, revision = revision, placeId = placeId).unfinished.getValue(placeId).level
         assertEquals(DrawingDifficulty.HARD, level("sailboat"))
         assertEquals(DrawingDifficulty.EASY, level("canoe"))
+        assertEquals(DrawingDifficulty.EASY, level("snake", placeId = "lake_rock"))
+        assertEquals(DrawingDifficulty.MEDIUM, level("turtle", placeId = "lake_rock"))
         assertNull("Its place still says it", level("shark"))
         assertNull("Easy by now", level("sailboat", revision = CampaignRoute.REVISION))
     }
 
-    private fun saved(promptId: String, guessedStrokes: Int = 0, revision: Int = 9): CampaignProgress {
-        // The file as version 1.4.0 wrote it, with an unfinished drawing on the water.
+    @Test
+    fun everyFormerDrawingGoesOn() {
+        val changed = CampaignRoute.stops.flatMap { it.places }.filter { it.former.isNotEmpty() }
+        assertEquals(listOf("clothes_rug", "forest_clearing", "lake_water", "lake_rock"), changed.map { it.id })
+        changed.forEach { place ->
+            place.former.forEach { choice ->
+                val shown = checkNotNull(place.showing(choice.promptId, choice.level))
+                assertEquals(choice.promptId to choice.level, shown.promptId to shown.level)
+                assertEquals(choice.pool, shown.pool)
+                assertFalse("${place.id} asks for something else now", choice in place.choices)
+                assertTrue(shown.atLevel(choice.level).promptId in place.choices.map { it.promptId })
+            }
+        }
+    }
+
+    private fun saved(
+        promptId: String,
+        guessedStrokes: Int = 0,
+        revision: Int = 9,
+        placeId: String = water.id,
+    ): CampaignProgress {
+        // The file as version 1.4.0 wrote it, with one unfinished drawing.
         val bytes = ByteArrayOutputStream()
         DataOutputStream(GZIPOutputStream(bytes)).use { data ->
             listOf(7, revision, CampaignRoute.stops.size).forEach(data::writeInt)
@@ -90,7 +116,7 @@ class CampaignFormerTest {
             repeat(2) { data.writeBoolean(false) }
             // Medium was chosen last, nothing is placed, and one drawing is not done.
             listOf(2, 0, 1).forEach(data::writeInt)
-            data.writeUTF(water.id)
+            data.writeUTF(placeId)
             data.writeUTF(promptId)
             listOf(guessedStrokes, 0).forEach(data::writeInt)
             data.writeLong(0)

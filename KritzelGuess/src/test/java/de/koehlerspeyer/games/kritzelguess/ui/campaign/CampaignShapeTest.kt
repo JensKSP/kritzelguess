@@ -16,7 +16,9 @@ import org.junit.Test
 
 class CampaignShapeTest {
     private val words =
-        CampaignRoute.stops.flatMap { stop -> stop.everyPlace.flatMap { it.choices } }.map { it.promptId }
+        CampaignRoute.stops
+            .flatMap { it.everyPlace }
+            .flatMapTo(linkedSetOf()) { place -> (place.choices + place.former).map { it.promptId } }
 
     @Test
     fun fillsWhatTheOutsideCannotReach() {
