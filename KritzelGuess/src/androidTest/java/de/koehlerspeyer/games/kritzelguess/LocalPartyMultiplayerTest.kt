@@ -36,7 +36,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
 
-/** Dedicated four/five physical-device flow; never started by the existing paired runner. */
+/** Dedicated flow for up to five devices or emulators; never started by the existing paired runner. */
 @Suppress("TooManyFunctions") // Real UI setup and isolated scenario dispatch share one retained controller.
 class LocalPartyMultiplayerTest {
     private val compose = createAndroidComposeRule<MainActivity>()
@@ -110,8 +110,9 @@ class LocalPartyMultiplayerTest {
                 journal = journal,
                 controller = model(),
                 assertTag = ::assertTag,
-                awaitFinalResultsUi = ::awaitFinalResultsUi,
-                awaitDrawingUi = { compose.awaitDrawingPrompt() },
+                assertNoTag = { compose.onNodeWithTag(it).assertDoesNotExist() },
+                awaitFinalResultsUi = { compose.awaitFinalResultsUi(config.isHost) },
+                awaitDrawingUi = { compose.awaitOpenPaper(model()) },
                 click = { click(it) },
             )
         scenario.await("automatic own lobby") { model().lobby.value.role == LobbyRole.ALONE }
@@ -269,16 +270,6 @@ class LocalPartyMultiplayerTest {
         val node = compose.onNodeWithTag(tag)
         if (scroll) node.performScrollTo()
         node.performClick()
-    }
-
-    private fun awaitFinalResultsUi() {
-        compose.waitUntil(timeoutMillis = ACTIVITY_WAIT_MS) {
-            val hasReveal = compose.onAllNodesWithTag("multiplayer_reveal").fetchSemanticsNodes().isNotEmpty()
-            val hasOldNext = compose.onAllNodesWithTag("multiplayer_next").fetchSemanticsNodes().isNotEmpty()
-            val hasReturn = compose.onAllNodesWithTag("multiplayer_return_lobby").fetchSemanticsNodes().isNotEmpty()
-            hasReveal && !hasOldNext && (!config.isHost || hasReturn)
-        }
-        assertTag("multiplayer_reveal")
     }
 
     private fun assertTag(tag: String) {

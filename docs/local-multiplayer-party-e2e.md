@@ -1,11 +1,12 @@
 # Multiplayer match and boundary E2E matrix
 
 This dedicated suite complements the tablet/S25 paired test. It supports complete
-matches with two, three or four admitted players, plus a fifth physical device for
+matches with two, three or four admitted players, plus a fifth device for
 full-lobby rejection. Solo game coverage uses the ordinary solo instrumentation;
 multiplayer deliberately requires at least two players.
 
-Build isolated QA APKs as described in `local-multiplayer-e2e.md`. Supply physically
+Build isolated QA APKs as described in `local-multiplayer-e2e.md`. The suite also runs
+on [emulators](local-multiplayer-emulators.md). For physical devices, supply physically
 distinct ADB serials, host first. Wireless and TCP addresses for the same phone do
 not count as separate devices: hardware serials must prove distinct identities.
 
@@ -71,7 +72,7 @@ Supported cases:
   guest remains blank and is eliminated. During the next round that spectator loses
   its link. A pre-drop observer asserts that remaining players never pause. Their
   clocks advance, real ONNX recognizes their ink and the spectator expires separately.
-- `capacity`: requires five physical devices. Four complete normal verification;
+- `capacity`: requires five devices. Four complete normal verification;
   the fifth attempts to join the still-advertised full lobby. It must see actual
   rejection within 15 seconds, get no verification dialog and retain its own lobby.
   The four established rosters remain unchanged.

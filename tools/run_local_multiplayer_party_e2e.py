@@ -129,8 +129,7 @@ def run_case(args, all_devices, case):
         processes[role] = subprocess.Popen(command, stdout=logs[role], stderr=subprocess.STDOUT)
 
     try:
-        for info in devices.values():
-            paired.prepare_device(args, info)
+        paired.prepare_devices(args, devices)
         for role, info in devices.items():
             if case == "capacity" and role == "overflow":
                 continue
@@ -167,7 +166,7 @@ def run_case(args, all_devices, case):
         for stream in logs.values():
             stream.flush()
         if set(processes) != set(devices):
-            raise AssertionError("Not every required physical role started instrumentation")
+            raise AssertionError("Not every required role started instrumentation")
         for role, process in processes.items():
             text = (directory / f"{role}-instrumentation.txt").read_text()
             if process.returncode or not re.search(r"OK \(1 test\)", text):
@@ -184,7 +183,7 @@ def run_case(args, all_devices, case):
               "setupCompleted": is_setup_complete, "artifactErrors": artifact_errors,
               "devices": devices, "barriersReleased": sorted(released), "states": states,
               "internetDisabledByRunner": False,
-              "scope": "Real physical Nearby games and connection boundaries; optional settings endpoints or fifth admission."}
+              "scope": f"{paired.describe_devices(devices)}: real Nearby games and connection boundaries; optional settings endpoints or fifth admission."}
     (directory / "report.json").write_text(json.dumps(report, indent=2))
     print(f"{case}: {'PASS' if failure is None else 'FAIL'}; report: {directory / 'report.json'}", flush=True)
     return report
@@ -209,16 +208,16 @@ def parse_args():
 def main():
     args = parse_args()
     if not 2 <= len(args.devices) <= 5:
-        raise SystemExit("Two to five physically distinct devices are required")
+        raise SystemExit("Two to five distinct devices are required")
     args.players = args.players or min(4, len(args.devices))
     if args.players > len(args.devices):
-        raise SystemExit("Not enough physical devices for the admitted player count")
+        raise SystemExit("Not enough devices for the admitted player count")
     if args.case == "settings" and args.players != 2:
         raise SystemExit("The settings endpoint case requires exactly two admitted players")
     if args.case == "settings" and args.mode != "easy":
         raise SystemExit("The 120-second settings case requires --mode easy")
     if args.case == "capacity" and len(args.devices) != 5:
-        raise SystemExit("The fifth-player capacity case requires five physical devices")
+        raise SystemExit("The fifth-player capacity case requires five devices")
     if args.case in ("active-loss", "spectator") and args.players < 3:
         raise SystemExit("A surviving host group/spectator case needs at least three admitted players")
     survival_cases = ("normal-survival", "host-elimination", "spectator")
@@ -230,8 +229,8 @@ def main():
     devices = {role: paired.device_info(args, serial) for role, serial in zip(ROLES, args.devices)}
     ids = [info["hardwareSerial"] for info in devices.values()]
     if any(not value or value.lower() == "unknown" for value in ids) or len(set(ids)) != len(ids):
-        raise SystemExit("Hardware serials must prove distinct physical devices; wireless/TCP aliases do not count")
-    print(json.dumps({"physicalDevices": devices}, indent=2), flush=True)
+        raise SystemExit("Hardware serials or AVD names must prove distinct devices; wireless/TCP aliases do not count")
+    print(json.dumps({"devices": devices}, indent=2), flush=True)
     args.output.mkdir(parents=True, exist_ok=True)
     cases = [args.case]
     if args.case == "all":

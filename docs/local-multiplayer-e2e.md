@@ -2,7 +2,8 @@
 
 The harness exercises real Nearby connections, real bundled ONNX recognition and
 real replay transfer. It is not a fake-transport or simulated-recognition test.
-Use two physically different devices. Current target devices are the ELN2_W29
+Use two different devices, or [emulators](local-multiplayer-emulators.md) when no
+devices are at hand. Current target devices are the ELN2_W29
 tablet and the Samsung S25 (SM_S931B). A phone with wireless ADB can appear twice
 in `adb devices`: as its `adb-<serial>-<suffix>._adb-tls-connect._tcp` service
 and as an `<ip>:<port>` TCP endpoint. The runner checks hardware serials and

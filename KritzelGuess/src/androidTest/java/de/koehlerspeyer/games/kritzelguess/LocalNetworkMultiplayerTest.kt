@@ -36,7 +36,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
 
-/** Run only with tools/run_local_multiplayer_e2e.py and two different physical devices. */
+/** Run only with tools/run_local_multiplayer_e2e.py and two different devices or emulators. */
 @Suppress("TooManyFunctions") // One real-device scenario keeps its explicit UI steps together.
 class LocalNetworkMultiplayerTest {
     val compose = createAndroidComposeRule<MainActivity>()
@@ -65,6 +65,7 @@ class LocalNetworkMultiplayerTest {
             if (config.isIsolation) {
                 checkPermanentIsolation(controller = model(), journal = journal, await = ::await) {
                     compose.onNodeWithTag("multiplayer_defeat").assertExists()
+                    compose.onNodeWithTag("multiplayer_notice").assertDoesNotExist()
                 }
             } else {
                 val rounds = if (config.isSurvival) 1 else POINTS_ROUNDS
@@ -214,7 +215,7 @@ class LocalNetworkMultiplayerTest {
     }
 
     private fun traceRound(target: String, number: Int) {
-        compose.awaitDrawingPrompt()
+        compose.awaitOpenPaper(model())
         val strokes =
             LocalReferenceTrace.draw(model().game, target) { count ->
                 journal.publish("tracing", JSONObject().put("tracedStrokes", count))
@@ -260,7 +261,8 @@ class LocalNetworkMultiplayerTest {
                 "auto_advanced",
                 JSONObject().put("autoAdvanceMs", SystemClock.elapsedRealtime() - waitedFrom),
             )
-        } else {
+        } else if (config.isHost || model().state.value.match?.isMatchFinished != true) {
+            // After the last round the host's tap opens the results on both devices.
             click("multiplayer_next")
         }
     }
@@ -321,6 +323,7 @@ class LocalNetworkMultiplayerTest {
             assertEquals(1, match.players.first { it.id != hostId }.eliminatedRound)
             assertEquals(hostId, match.standings.first().playerId)
         }
+        compose.awaitFinalResultsUi(config.isHost)
         journal.screenshot("results")
         journal.publish("results_checked")
         await("both devices checked results", LOBBY_TIMEOUT_MS) { journal.marker("results").exists() }

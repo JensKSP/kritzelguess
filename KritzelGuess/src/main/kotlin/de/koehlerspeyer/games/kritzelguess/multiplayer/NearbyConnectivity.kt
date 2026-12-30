@@ -5,8 +5,6 @@
  */
 package de.koehlerspeyer.games.kritzelguess.multiplayer
 
-import de.koehlerspeyer.games.kritzelguess.R
-
 /** Count actual authenticated links, including spectators, rather than a guest's stale roster. */
 internal fun NearbyMultiplayerSession.refreshSessionConnectivity() = publishState(state.value)
 
@@ -33,7 +31,7 @@ internal fun NearbyMultiplayerSession.markSessionDefeated() {
     publishState(
         current.copy(
             isDefeated = true,
-            notice = R.string.mp_connection_lost,
+            notice = LobbyConnectivity.lossNotice(current.isHost),
             isIsolated = true,
             isMigrating = false,
         ),
