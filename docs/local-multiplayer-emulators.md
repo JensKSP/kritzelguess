@@ -8,10 +8,9 @@ multiplayer runners accept emulators and tell them apart by their AVD name.
 
 Install the `emulator` package and a Google APIs system image, for example
 `system-images;android-36;google_apis;x86_64`. Nearby needs Google Play services,
-so a plain AOSP image does not work. A Google Play image does not work either: it
-has no `su`, which the party runner uses to control Wi-Fi Direct. The party runner
-needs API 35 or newer to read and restore that setting. If `netsimd` is missing next
-to the `emulator` binary, reinstall the package.
+so a plain AOSP image does not work. A Google Play image has no `su`, which the setup
+below needs. If `netsimd` is missing next to the `emulator` binary, reinstall the
+package.
 
 Create one AVD per player and start each on its own port. Five emulators with 4 GB
 of memory each cover every case, including the rejected fifth player.
@@ -36,6 +35,17 @@ for player in 1 2 3 4 5; do
 done
 ```
 
+For three or more players, also forbid Wi-Fi Direct once on every emulator. The
+[reason](#virtual-wi-fi) is below. The setting stays until you run the same command
+with `0`, which the two-device guide needs for its reconnect check:
+
+```sh
+for player in 1 2 3 4 5; do
+  adb -s "emulator-$((5600 + 2 * player))" shell \
+    su 0 pm set-user-restriction no_wifi_direct 1
+done
+```
+
 Then run the suites with these serials as described in the
 [two-device guide](local-multiplayer-e2e.md) and the
 [party guide](local-multiplayer-party-e2e.md):
@@ -52,11 +62,9 @@ Nearby changes to a hotspot, the host's Wi-Fi goes off and can stay off after a
 dropped link. The game then asks the player to turn on Wi-Fi. For this reason, the
 runners restart Google Play services and the Wi-Fi of every emulator before each case.
 
-While it runs, the party runner also forbids Wi-Fi Direct on emulators. Otherwise,
-changing between Wi-Fi Direct and a hotspot drops guests in the middle of a match.
-Afterwards it restores the previous setting. The two-device runner leaves Wi-Fi Direct
-as it is, because its reconnect check needs it. The radios of physical devices are never
-changed.
+Without the restriction above, Nearby can also change between Wi-Fi Direct and a
+hotspot, which drops guests in the middle of a match. The radios of physical devices are
+never changed.
 
 ## Limits
 

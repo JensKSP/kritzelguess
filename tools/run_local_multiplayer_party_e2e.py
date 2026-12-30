@@ -106,14 +106,9 @@ def should_start_overflow(case, devices, states, processes):
             and all("party_joined" in milestones(states, role) for role in members))
 
 
-def participants(args, devices, cases):
-    """The devices that these cases use. Only the capacity case needs a fifth one."""
-    count = 5 if "capacity" in cases else args.players
-    return dict(tuple(devices.items())[:count])
-
-
 def run_case(args, all_devices, case):
-    devices = participants(args, all_devices, [case])
+    participants = 5 if case == "capacity" else args.players
+    devices = dict(tuple(all_devices.items())[:participants])
     run_id = uuid.uuid4().hex[:8]
     prefix = f"{run_id}-party-{case}"
     directory = args.output / prefix
@@ -251,13 +246,11 @@ def main():
         if len(devices) == 5:
             cases.append("capacity")
     reports = []
-    # With several guests, the emulators' Wi-Fi drops links whenever Nearby changes to Wi-Fi Direct.
-    with paired.wifi_direct_forbidden(args, participants(args, devices, cases)):
-        for case in cases:
-            report = run_case(args, devices, case)
-            reports.append(report)
-            if not report["passed"]:
-                break
+    for case in cases:
+        report = run_case(args, devices, case)
+        reports.append(report)
+        if not report["passed"]:
+            break
     (args.output / "summary.json").write_text(json.dumps(reports, indent=2))
     raise SystemExit(0 if all(report["passed"] for report in reports) else 1)
 

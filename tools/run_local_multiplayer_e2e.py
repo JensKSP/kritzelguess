@@ -3,7 +3,6 @@
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import contextmanager
 import io
 import json
 from pathlib import Path
@@ -21,7 +20,6 @@ RUNNER = TEST_PACKAGE + "/de.koehlerspeyer.games.kritzelguess.KritzelGuessTestRu
 TEST_CLASS = "de.koehlerspeyer.games.kritzelguess.LocalNetworkMultiplayerTest"
 DEFAULT_ADB = Path("/tmp/kritzelguess-android-sdk/platform-tools/adb")
 WIFI_SECONDS = 30
-READABLE_RESTRICTION_API = 35
 WIRELESS_SERVICE = re.compile(r"adb-(?P<hardware>.+)-[^-.]+\._adb-tls-connect\._tcp\.?")
 
 
@@ -96,33 +94,6 @@ def verify_apk(args, path, expected):
     match = re.search(r"package: name='([^']+)'", output)
     if not match or match.group(1) != expected:
         raise RuntimeError(f"Refusing to install {path}: expected isolated package {expected}")
-
-
-@contextmanager
-def wifi_direct_forbidden(args, devices):
-    """Keep Nearby on emulators away from Wi-Fi Direct. The setting outlives the test, so put it back."""
-    def forbid(serial, value):
-        adb(args, serial, "shell", "su", "0", "pm", "set-user-restriction", "no_wifi_direct", value)
-    emulators = [info for info in devices.values() if info["isEmulator"]]
-    old = [info["adbSerial"] for info in emulators if info["apiLevel"] < READABLE_RESTRICTION_API]
-    if old:
-        raise RuntimeError(f"Emulators need API {READABLE_RESTRICTION_API} or newer to restore Wi-Fi Direct: {', '.join(old)}")
-    changed = []
-    try:
-        for serial in (info["adbSerial"] for info in emulators):
-            if adb(args, serial, "shell", "pm", "get-user-restriction", "no_wifi_direct").strip() != "true":
-                changed.append(serial)
-                forbid(serial, "1")
-        yield
-    finally:
-        failed = []
-        for serial in changed:
-            try:
-                forbid(serial, "0")
-            except (RuntimeError, subprocess.TimeoutExpired):
-                failed.append(serial)
-        if failed:
-            raise RuntimeError(f"Wi-Fi Direct is still forbidden on {', '.join(failed)}")
 
 
 def reset_emulator_radio(args, info):
