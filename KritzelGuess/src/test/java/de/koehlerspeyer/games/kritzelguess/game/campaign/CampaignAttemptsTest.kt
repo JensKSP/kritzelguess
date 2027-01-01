@@ -274,7 +274,9 @@ class CampaignAttemptsTest {
         val looking = rules.tick(drawn, 60_050)
         assertTrue(looking.attempt.isLastLook)
         assertEquals(2, looking.answered(drawn.question(59_000), right, now = 64_000).attempt.stars)
-        val timeUp = rules.tick(looking, 60_050 + LAST_LOOK_MS)
+        val end = 60_050 + LAST_LOOK_MS
+        assertEquals("The tick is late", looking, looking.answered(drawn.question(59_000), right, now = end))
+        val timeUp = rules.tick(looking, end)
         assertTrue(timeUp.attempt.isTimeUp && !timeUp.attempt.isLastLook)
         assertEquals(timeUp, timeUp.answered(drawn.question(59_000), right, now = 65_100))
     }

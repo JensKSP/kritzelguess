@@ -195,6 +195,11 @@ class CampaignLevelsUiTest {
         compose.runOnIdle { journey.document.draw(house) }
         change { it.copy(isTimeUp = true, isTimeUpShown = true) }
         compose.onNodeWithTag("journey_time_up").assertIsDisplayed()
+        // Whoever cannot see the stars hears what each way is worth.
+        mapOf("journey_time_keep" to 1, "journey_time_again" to 2).forEach { (tag, stars) ->
+            val worth = look.text(R.string.campaign_stars, stars, MAX_STARS)
+            compose.onNodeWithTag(tag).assert(hasContentDescription(worth))
+        }
         // The drawing stays as it is until the player has answered.
         compose.onNodeWithTag("journey_paper").performTouchInput { click(center) }
         compose.runOnIdle { assertEquals(house.size, journey.document.strokeCount) }

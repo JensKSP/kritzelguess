@@ -17,12 +17,19 @@ internal const val LAST_LINE_MS = 3_000L
 /** How long the last look takes at most, if the robot is slow or still has much to say. */
 internal const val LAST_LOOK_MS = 5_000L
 
-/** A drawing on which the player has already spent [usedMs] goes on with the rest of its time. */
+// What is left of the time of a drawing whose time is over but not up. It tells that in the saved journey.
+private const val MOMENT_MS = 1L
+
+/**
+ * A drawing on which the player has already spent [usedMs] goes on with the rest of its time. If the player left it
+ * before the robot had taken its last look, that look comes first.
+ */
 internal fun CampaignAttempt.withClock(usedMs: Long): CampaignAttempt {
     val limitMs = place.level.timeLimitMs ?: return this
     val leftMs = (limitMs - usedMs).coerceIn(minimumValue = 0, maximumValue = limitMs)
     return copy(
         round = round.copy(roundDurationMs = limitMs, roundTimeLeftMs = leftMs),
+        endsAtMs = round.accumulatedMs.takeIf { leftMs == MOMENT_MS && !isGuessed },
         isTimeUp = leftMs == 0L,
     )
 }
@@ -36,17 +43,14 @@ internal fun CampaignAttempt.withRunningClock(now: Long): CampaignAttempt =
     }
 
 /**
- * What the player has used of the time, as it is saved with an unfinished drawing. The whole time means that it is up,
- * so a drawing that the robot has recognized in its last look keeps a moment of it, and with that all its stars.
+ * What the player has used of the time, as it is saved with an unfinished drawing. The whole time means that it is up.
+ * Until then a moment of it stays, also during the last look and once that look was a success. So all the stars stay
+ * within reach.
  */
 internal val CampaignAttempt.usedMs: Long
     get() {
-        val isInTime = isGuessed && !isTimeUp
-        return when {
-            !hasClock -> 0
-            isInTime -> round.roundDurationMs - round.roundTimeLeftMs.coerceAtLeast(1)
-            else -> round.roundDurationMs - round.roundTimeLeftMs
-        }
+        val leftMs = round.roundTimeLeftMs.coerceAtLeast(if (isTimeUp) 0 else MOMENT_MS)
+        return if (hasClock) round.roundDurationMs - leftMs else 0
     }
 
 /** When the time ends on the clock that the round started by, or null while that clock stands still. */
@@ -57,9 +61,9 @@ internal val CampaignAttempt.deadlineMs: Long?
         return if (endsAtMs == null || startedAtMs == null) null else startedAtMs + endsAtMs - round.accumulatedMs
     }
 
-/** The clock has run down, [graceMs] ago or earlier, and the robot has neither recognized the drawing nor given up. */
+/** The clock has run down, [graceMs] ago or earlier, and the robot has neither announced a success nor given up. */
 internal fun CampaignTurn.isTimeOver(now: Long, graceMs: Long = 0): Boolean {
-    val endsAtMs = attempt.endsAtMs?.takeIf { attempt.isTimed && isGuessing }
+    val endsAtMs = attempt.endsAtMs?.takeIf { attempt.isTimed }
     return endsAtMs != null && RoundTransitions.elapsed(attempt.round, now) >= endsAtMs + graceMs
 }
 

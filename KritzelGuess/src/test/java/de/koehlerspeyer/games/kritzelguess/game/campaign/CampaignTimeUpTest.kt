@@ -72,6 +72,29 @@ class CampaignTimeUpTest {
     }
 
     @Test
+    fun lastLookWaitsForTheReturn() {
+        val store = FakeStore()
+        journeyTest(store) {
+            openUnknown()
+            drawAtTheEnd()
+            journey.setResumed(false)
+        }
+        for ((guess, stars) in listOf("rabbit" to 3, "dog" to 0)) {
+            journeyTest(FakeStore(store.saved)) {
+                openFarm()
+                recognizer.guesses = listOf(guess)
+                journey.draw(PUMPKIN.id)
+                // There is no time for another line.
+                journey.begin(x = 500f, y = 300f)
+                assertEquals(2, journey.document.strokeCount)
+                pass(4_000)
+                assertEquals(stars, attempt.stars)
+                assertEquals(stars == 0, attempt.isTimeUpShown)
+            }
+        }
+    }
+
+    @Test
     fun lastLookSaysWhatIsLeft() = journeyTest {
         openUnknown()
         drawAtTheEnd()
@@ -140,12 +163,10 @@ class CampaignTimeUpTest {
         assertEquals(2, journey.document.strokeCount)
         pass(200)
         val seen = recognizer.requests.last().drawing
-        assertEquals("The robot sees the whole line", 2, seen.strokes.last().points.size)
+        val line = seen.strokes.map { stroke -> stroke.points.map { it.x } }
+        assertEquals("The robot sees the whole line", listOf(listOf(100f, 150f), listOf(300f, 400f)), line)
         recognizer.guesses = listOf("rabbit")
-        while (!attempt.isGuessed) {
-            recognizer.answer()
-            pass(50)
-        }
+        recognizer.answer()
         assertEquals(3, attempt.stars)
     }
 
@@ -161,6 +182,33 @@ class CampaignTimeUpTest {
         assertFalse(journey.document.hasActiveStroke || attempt.isPenDown)
         assertEquals(2, journey.document.strokeCount)
         assertTrue(attempt.isTimeUpShown)
+    }
+
+    @Test
+    fun endlessKnownLineIsCut() = journeyTest {
+        openUnknown()
+        pass(50_000)
+        recognizer.guesses = listOf("rabbit")
+        journey.begin(300f, 300f)
+        journey.point(400f, 400f)
+        pass(10_000 + LAST_LINE_MS - 50)
+        assertFalse("The pen is still down", attempt.isGuessed)
+        pass(50)
+        assertEquals(3, attempt.stars)
+    }
+
+    // The finger moves between the end and the tick that closes the paper.
+    @Test
+    fun lateMovesLeaveNoInk() = journeyTest {
+        openUnknown()
+        pass(59_990)
+        journey.begin(300f, 300f)
+        pass(LAST_LINE_MS + 9)
+        journey.point(x = 400f, y = 300f)
+        pass(1)
+        val version = journey.document.version.value
+        journey.point(x = 500f, y = 300f)
+        assertEquals(version, journey.document.version.value)
     }
 
     @Test
@@ -182,7 +230,7 @@ class CampaignTimeUpTest {
         journey.setResumed(false)
         recognizer.answer()
         pass(60_000)
-        assertTrue(attempt.isLastLook)
+        assertFalse(attempt.isTimeUp)
         recognizer.guesses = listOf("rabbit")
         journey.setResumed(true)
         pass(1_000)
@@ -198,8 +246,10 @@ class CampaignTimeUpTest {
         recognizer.status.value = EngineStatus.Loading
         recognizer.answer()
         pass(60_000)
-        assertTrue(attempt.isLastLook)
-        assertFalse(attempt.isHelpShown || attempt.isTimeUp)
+        assertFalse(attempt.isPaperOpen || attempt.isTimeUp)
+        // Nobody has to wait for a robot that may never come back.
+        journey.finishDrawing()
+        assertTrue(attempt.isHelpShown)
         recognizer.guesses = listOf("rabbit")
         recognizer.isAnswering = true
         recognizer.status.value = engineReady()
@@ -226,6 +276,23 @@ class CampaignTimeUpTest {
         recognizer.guesses = listOf("rabbit")
         pass(4_000)
         assertEquals(1, attempt.stars)
+    }
+
+    // Android may close the app while the paper is blank. Whoever leaves the paper gives the drawing up.
+    @Test
+    fun breakKeepsTheOldDrawing() {
+        val store = FakeStore()
+        journeyTest(store) {
+            openUnknown()
+            pass(60_000)
+            journey.chooseLevel(DrawingDifficulty.HARD)
+            journey.setResumed(false)
+            assertEquals(1, saved.unfinished.getValue(PUMPKIN.id).strokes.size)
+            journey.setResumed(true)
+            assertTrue(journey.document.isEmpty && attempt.isUndoAvailable(journey.document))
+            journey.back()
+            assertTrue(saved.unfinished.isEmpty())
+        }
     }
 
     @Test

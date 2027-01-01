@@ -43,11 +43,11 @@ You choose how hard it gets:
    the end: once the robot knows your drawing or the time is up.
 3. Once the robot knows your drawing, the stars are yours. Put it in its place, or keep
    drawing and make it as beautiful as you like.
-4. Is the time over? You can finish the line you are drawing, and the robot takes one last
-   look. If it knows your drawing now, you still get all the stars. If not, draw again with
-   the whole time for all the stars, or keep drawing without a clock for one star. Did you
-   start again by mistake? **Undo** brings your drawing back until you draw the first new
-   line.
+4. Is the time over? You have three more seconds to finish the line you are drawing, and
+   the robot takes one last look. If it knows your drawing now, you still get all the
+   stars. If not, draw again with the whole time for all the stars, or keep drawing without
+   a clock for one star. Did you start again by mistake? **Undo** brings your drawing back
+   until you draw the first new line or leave the paper.
 
 <p align="center">
   <img src="../play-store/screenshots/phone/04-journey-choice.png" width="38%" alt="A card offers three drawings for the barn roof: a cat for one star, an owl for two and an eagle for three. The two harder ones show a clock.">

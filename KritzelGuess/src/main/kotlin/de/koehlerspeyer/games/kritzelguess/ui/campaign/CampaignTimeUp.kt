@@ -32,11 +32,13 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import de.koehlerspeyer.games.kritzelguess.R
+import de.koehlerspeyer.games.kritzelguess.game.campaign.MAX_STARS
 import de.koehlerspeyer.games.kritzelguess.game.campaign.stars
 import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
 import de.koehlerspeyer.games.kritzelguess.ui.comicShadow
@@ -98,7 +100,12 @@ private fun RowScope.DrawAgain(level: DrawingDifficulty, onClick: () -> Unit) {
 
 @Composable
 private fun WorthOf(icon: ImageVector, stars: Int) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    val worth = stringResource(R.string.campaign_stars, stars, MAX_STARS)
+    Row(
+        modifier = Modifier.semantics { contentDescription = worth },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
         Icon(icon, contentDescription = null, modifier = Modifier.size(28.dp))
         // As on the card with the choices, also on the coloured button.
         CompositionLocalProvider(LocalContentColor provides Ink) {

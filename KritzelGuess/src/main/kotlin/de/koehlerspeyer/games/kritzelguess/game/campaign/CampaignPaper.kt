@@ -41,6 +41,10 @@ internal class CampaignPaper(
     val attempt
         get() = turn?.attempt
 
+    // A line that was begun in time may be finished, but nobody rubs out after the time.
+    private val strokeGraceMs
+        get() = if (document.isEraser) 0 else LAST_LINE_MS
+
     // Only the robot needs the engine. A drawing it has guessed can be finished without it.
     private val isRunning
         get() = isShown && isResumed && (isEngineReady || attempt?.isGuessed == true)
@@ -108,11 +112,8 @@ internal class CampaignPaper(
         isEngineReady = ready
         if (ready) session.forgetSamples()
         syncRunning()
-        // Without the robot nobody takes another look, so its choices show at once. Only the last look waits for it,
-        // like
-        // the clock.
-        val isLookLost = !ready && attempt?.run { isChecking && !isLastLook } == true
-        if (isLookLost) change { turn, _ -> turn.withHelp(isShown = true) }
+        // Without the robot nobody takes another look, so its choices show at once. A last look waits like the clock.
+        if (!ready && attempt?.isChecking == true) change { turn, _ -> turn.withHelp(isShown = true) }
     }
 
     /** The drawing as the journey keeps it, or null for blank paper. */
@@ -134,15 +135,14 @@ internal class CampaignPaper(
 
     fun begin(x: Float, y: Float) {
         val isOpen = attempt?.isPaperOpen == true && document.strokeCount < MAX_STROKES
-        // The next tick closes the paper.
-        val isTooLate = turn?.isTimeOver(clock.nowMs()) == true
-        if (isOpen && !isTooLate && document.begin(x, y, clock.nowMs())) {
+        if (isOpen && !isTimeOver(graceMs = 0) && document.begin(x, y, clock.nowMs())) {
             if (document.isEraser) inkRemoved() else change(rules::penDown)
         }
     }
 
     fun point(x: Float, y: Float) {
-        if (attempt?.isPaperOpen == true && document.append(x, y, clock.nowMs())) {
+        val isOpen = attempt?.isPaperOpen == true && !isTimeOver(strokeGraceMs)
+        if (isOpen && document.append(x, y, clock.nowMs())) {
             if (document.isEraser) inkRemoved() else change(rules::inkAdded)
         }
     }
@@ -159,7 +159,8 @@ internal class CampaignPaper(
         val current = attempt?.takeIf { it.isUndoAvailable(document) } ?: return
         val replaced = current.replaced
         if (replaced != null) {
-            open(current.place.atLevel(replaced.level ?: current.place.level), unfinished = replaced)
+            // An older version may have asked for it here.
+            open(current.place.showing(replaced.promptId, replaced.level) ?: current.place, unfinished = replaced)
         } else if (document.undo()) {
             inkRemoved()
         }
@@ -200,6 +201,9 @@ internal class CampaignPaper(
         change { turn, _ -> turn.copy(attempt = turn.attempt.copy(isSuccessShown = false, isTimeUpShown = false)) }
     }
 
+    // The next tick says so as well, but the finger may be faster.
+    private fun isTimeOver(graceMs: Long) = turn?.isTimeOver(clock.nowMs(), graceMs) == true
+
     private fun change(step: (CampaignTurn, Long) -> CampaignTurn) {
         turn?.let { update(step(it, clock.nowMs())) }
     }
@@ -232,9 +236,8 @@ internal class CampaignPaper(
     }
 
     private fun tick() {
-        // A line that was begun in time may be finished, but nobody rubs out after the time.
-        val graceMs = if (document.isEraser) 0 else LAST_LINE_MS
-        if (turn?.isTimeOver(clock.nowMs(), graceMs) == true) finish()
+        // Lifting the pen can announce a held guess, which still counts.
+        if (isTimeOver(strokeGraceMs)) finish()
         change(rules::tick)
         val current = turn?.takeIf { it.isGuessing && !document.isEmpty } ?: return
         session.sample(current.attempt.round, clock.nowMs()) { request, result ->

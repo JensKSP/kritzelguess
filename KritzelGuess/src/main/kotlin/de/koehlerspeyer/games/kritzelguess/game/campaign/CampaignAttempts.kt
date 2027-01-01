@@ -109,12 +109,12 @@ internal class CampaignAttempts(config: GameConfig) {
     /**
      * Stops or continues the clock and the robot. The caller lifts the pen first and invalidates the drawing, so the
      * robot looks at it again after a pause. It still knows that it was stuck, and help that is open stays open. A last
-     * look starts over.
+     * look ends here, and the next [tick] after the pause starts a new one.
      */
     fun setRunning(turn: CampaignTurn, isRunning: Boolean, now: Long): CampaignTurn {
         val round = reducer.setClockRunning(turn.attempt.round, isRunning, now)
-        val lastLookAtMs = turn.attempt.lastLookAtMs?.let { RoundTransitions.elapsed(round, now) }
-        return turn.copy(attempt = turn.attempt.copy(round = round, lastLookAtMs = lastLookAtMs))
+        val isChecking = turn.attempt.isChecking && !turn.attempt.isLastLook
+        return turn.copy(attempt = turn.attempt.copy(round = round, lastLookAtMs = null, isChecking = isChecking))
     }
 
     fun penDown(turn: CampaignTurn, now: Long): CampaignTurn {
@@ -161,9 +161,12 @@ internal class CampaignAttempts(config: GameConfig) {
         }
     }
 
-    /** Writing on the paper ends a scored round. Here it is only a drawing the robot cannot guess. */
+    /**
+     * Writing on the paper ends a scored round. Here it is only a drawing the robot cannot guess. An answer after the
+     * last look comes too late, also when the next [tick] has yet to say so.
+     */
     fun analysis(turn: CampaignTurn, request: AnalysisRequest, result: AnalysisResult, now: Long): CampaignTurn {
-        if (!turn.isGuessing) return turn
+        if (!turn.isGuessing || turn.isLastLookOver(now)) return turn
         val drawingOnly = result.copy(writing = WritingDetection.Unavailable)
         val round =
             reducer.applyAnalysis(state = turn.attempt.round, request = request, result = drawingOnly, now = now)

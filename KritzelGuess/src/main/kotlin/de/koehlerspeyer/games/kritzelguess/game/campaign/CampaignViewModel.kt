@@ -121,7 +121,7 @@ internal class CampaignViewModel(
 
     fun setResumed(resumed: Boolean) {
         paper.setResumed(resumed)
-        if (!resumed) keepUnfinished()
+        if (!resumed) keepUnfinished(isLeaving = false)
         save()
     }
 
@@ -173,11 +173,14 @@ internal class CampaignViewModel(
         save()
     }
 
-    private fun keepUnfinished() {
+    // While the app is only away, undo still brings back the drawing that gave way to this blank paper. Android may
+    // close
+    // the app meanwhile, so that drawing is kept until the player leaves the paper.
+    private fun keepUnfinished(isLeaving: Boolean = true) {
         val place = drawnPlace ?: return
         paper.finish()
         val before = keptDrawing
-        val drawing = paper.unfinished()
+        val drawing = paper.unfinished() ?: paper.attempt?.replaced?.takeIf { !isLeaving }
         if (drawing == before) return
         keptDrawing = drawing
         journal.update { saved ->
