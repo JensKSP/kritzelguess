@@ -159,32 +159,39 @@ class MusicTest {
     }
 
     @Test
-    fun journeyCheerHoldsItsLoop() {
+    fun journeyResultHoldsItsLoop() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         compose.runOnIdle {
             GameMusicController(context).use { music ->
                 val journey = GameState(route = AppRoute.Journey, isPaused = false)
                 music.update(state = journey, enabled = true)
                 music.setJourneyLoop(R.raw.journey_farm)
-                music.cheerJourney(false)
+                music.announceJourneyResult(null)
                 assertEquals(R.raw.journey_farm, music.currentLoopResource)
-                music.cheerJourney(true)
+                music.announceJourneyResult(RoundOutcome.RECOGNIZED)
                 assertEquals(R.raw.round_success, music.currentCueResource)
                 assertNull(music.currentLoopResource)
                 // The finished stop starts the sound again.
-                music.cheerJourney(true)
+                music.announceJourneyResult(RoundOutcome.RECOGNIZED)
                 assertEquals(2L, music.cueStartCount)
                 assertNull(music.currentLoopResource)
                 // The robot's voice changes only the volume.
                 music.duckLoop(true)
                 music.duckLoop(false)
                 assertEquals(R.raw.round_success, music.currentCueResource)
-                music.cheerJourney(false)
+                music.announceJourneyResult(null)
+                assertNull(music.currentCueResource)
+                assertEquals(R.raw.journey_farm, music.currentLoopResource)
+                // The end of the time sounds as in the games.
+                music.announceJourneyResult(RoundOutcome.TIMED_OUT)
+                assertEquals(R.raw.round_failure, music.currentCueResource)
+                assertNull(music.currentLoopResource)
+                music.announceJourneyResult(null)
                 assertNull(music.currentCueResource)
                 assertEquals(R.raw.journey_farm, music.currentLoopResource)
                 // Without music, the success is still heard.
                 music.update(state = journey, enabled = false)
-                music.cheerJourney(true)
+                music.announceJourneyResult(RoundOutcome.RECOGNIZED)
                 assertEquals(R.raw.round_success, music.currentCueResource)
                 assertNull(music.currentLoopResource)
                 music.setForeground(false)

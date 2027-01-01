@@ -46,7 +46,9 @@ internal class CampaignPaper(
         get() = isShown && isResumed && (isEngineReady || attempt?.isGuessed == true)
 
     /** Puts down blank paper or the place's unfinished drawing. Late answers about an earlier one never match it. */
-    fun open(place: CampaignPlace, unfinished: UnfinishedDrawing?) {
+    fun open(place: CampaignPlace, unfinished: UnfinishedDrawing?) = open(place, unfinished, replaced = null)
+
+    private fun open(place: CampaignPlace, unfinished: UnfinishedDrawing?, replaced: UnfinishedDrawing?) {
         if (unfinished == null) {
             session.reset()
         } else {
@@ -59,15 +61,21 @@ internal class CampaignPaper(
                 ),
             )
         }
-        update(rules.start(place = place, roundId = ++attemptId, unfinished = unfinished))
+        update(rules.start(place = place, roundId = ++attemptId, unfinished = unfinished, replaced = replaced))
         isShown = true
         syncRunning()
     }
 
-    /** Blank paper for a drawing of another [level]. Only once its time is over, a drawing gives way to it. */
+    /**
+     * Blank paper for a drawing of another [level]. Only once its time is over, a drawing gives way to it. Undo can
+     * still bring that one back.
+     */
     fun choose(level: DrawingDifficulty) {
         val current = attempt?.takeIf { isShown } ?: return
-        if (document.isEmpty || current.isTimeUpShown) open(current.place.atLevel(level), unfinished = null)
+        val replaced = if (current.isTimeUpShown) unfinished() else current.replaced
+        if (document.isEmpty || current.isTimeUpShown) {
+            open(current.place.atLevel(level), unfinished = null, replaced = replaced)
+        }
     }
 
     fun start() = change { turn, _ -> turn.copy(attempt = turn.attempt.copy(isChoosing = false)) }
@@ -100,8 +108,11 @@ internal class CampaignPaper(
         isEngineReady = ready
         if (ready) session.forgetSamples()
         syncRunning()
-        // Without the robot nobody takes another look, so its choices show at once.
-        if (!ready && attempt?.isChecking == true) change { turn, _ -> turn.withHelp(isShown = true) }
+        // Without the robot nobody takes another look, so its choices show at once. Only the last look waits for it,
+        // like
+        // the clock.
+        val isLookLost = !ready && attempt?.run { isChecking && !isLastLook } == true
+        if (isLookLost) change { turn, _ -> turn.withHelp(isShown = true) }
     }
 
     /** The drawing as the journey keeps it, or null for blank paper. */
@@ -123,7 +134,9 @@ internal class CampaignPaper(
 
     fun begin(x: Float, y: Float) {
         val isOpen = attempt?.isPaperOpen == true && document.strokeCount < MAX_STROKES
-        if (isOpen && document.begin(x, y, clock.nowMs())) {
+        // The next tick closes the paper.
+        val isTooLate = turn?.isTimeOver(clock.nowMs()) == true
+        if (isOpen && !isTooLate && document.begin(x, y, clock.nowMs())) {
             if (document.isEraser) inkRemoved() else change(rules::penDown)
         }
     }
@@ -141,8 +154,15 @@ internal class CampaignPaper(
         if (!isRub) change { turn, now -> rules.penUp(turn, document.strokeCount, now) }
     }
 
+    /** On blank paper, the drawing that gave way to it comes back. It goes on without a clock. */
     fun undo() {
-        if (attempt?.isUndoAvailable(document) == true && document.undo()) inkRemoved()
+        val current = attempt?.takeIf { it.isUndoAvailable(document) } ?: return
+        val replaced = current.replaced
+        if (replaced != null) {
+            open(current.place.atLevel(replaced.level ?: current.place.level), unfinished = replaced)
+        } else if (document.undo()) {
+            inkRemoved()
+        }
     }
 
     /** The robot's success stands, so nobody rubs out a guessed drawing. */
@@ -212,8 +232,9 @@ internal class CampaignPaper(
     }
 
     private fun tick() {
-        // Lifting the pen can announce a held guess, which still counts.
-        if (turn?.isTimeOver(clock.nowMs()) == true) finish()
+        // A line that was begun in time may be finished, but nobody rubs out after the time.
+        val graceMs = if (document.isEraser) 0 else LAST_LINE_MS
+        if (turn?.isTimeOver(clock.nowMs(), graceMs) == true) finish()
         change(rules::tick)
         val current = turn?.takeIf { it.isGuessing && !document.isEmpty } ?: return
         session.sample(current.attempt.round, clock.nowMs()) { request, result ->

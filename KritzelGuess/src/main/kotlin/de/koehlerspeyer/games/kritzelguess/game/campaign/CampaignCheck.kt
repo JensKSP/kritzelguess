@@ -18,6 +18,7 @@ internal const val CHECK_INTERVAL_MS = 800L
 internal fun CampaignTurn.withCheck(now: Long): CampaignTurn =
     when {
         strokeCount == 0 || attempt.isGuessed || attempt.isPenDown -> this
+        attempt.isLastLook -> this
         !isGuessing || attempt.isStuck -> withHelp(isShown = true)
         else -> withQuickGuesses(now)
     }

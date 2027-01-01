@@ -64,7 +64,8 @@ import de.koehlerspeyer.games.kritzelguess.ui.phraseBreaks
 import de.koehlerspeyer.games.kritzelguess.ui.theme.LocalDoodlePalette
 
 private val ChoicePictureSize = 36.dp
-private const val MAIN_WEIGHT = 1.4f
+/** How much wider the main button is than one beside it. */
+internal const val MAIN_WEIGHT = 1.4f
 
 /** Everything the tools' place shows while the player draws, in the order in which [PaperTools] lists its panels. */
 private enum class PaperPanelKind {
@@ -237,9 +238,10 @@ internal fun rememberPaperInk(document: DrawingDocument, attempt: CampaignAttemp
         val drawnBeforeGuess = attempt.guessedStrokes ?: -1
         var strokes = 0
         document.forEachStroke { _, _ -> strokes++ }
+        val hasNewLines = document.hasSteps && strokes > drawnBeforeGuess
         PaperInk(
             isBlank = strokes == 0,
-            isUndoAvailable = attempt.isPaperOpen && document.hasSteps && strokes > drawnBeforeGuess,
+            isUndoAvailable = attempt.isPaperOpen && (hasNewLines || attempt.replaced != null),
             isClearAvailable = attempt.isPaperOpen && strokes > 0,
             isErasing = document.isEraser,
         )
