@@ -86,7 +86,8 @@ class CampaignTimeUpTest {
                 journey.draw(PUMPKIN.id)
                 // There is no time for another line.
                 journey.begin(x = 500f, y = 300f)
-                assertEquals(2, journey.document.strokeCount)
+                assertFalse(journey.document.hasActiveStroke)
+                assertTrue(attempt.isLastLook)
                 pass(4_000)
                 assertEquals(stars, attempt.stars)
                 assertEquals(stars == 0, attempt.isTimeUpShown)
@@ -197,18 +198,48 @@ class CampaignTimeUpTest {
         assertEquals(3, attempt.stars)
     }
 
-    // The finger moves between the end and the tick that closes the paper.
+    // The time ends between two ticks. Only the next one closes the paper.
     @Test
-    fun lateMovesLeaveNoInk() = journeyTest {
-        openUnknown()
-        pass(59_990)
-        journey.begin(300f, 300f)
-        pass(LAST_LINE_MS + 9)
-        journey.point(x = 400f, y = 300f)
-        pass(1)
+    fun lateFingerChangesNothing() = journeyTest {
+        openBetweenTicks()
+        pass(60_005)
+        journey.begin(x = 300f, y = 300f)
+        journey.undo()
+        journey.clear()
+        assertFalse(journey.document.hasActiveStroke)
+        assertEquals(1, journey.document.strokeCount)
+        assertFalse("The tick is still to come", attempt.isTimeUp)
+    }
+
+    @Test
+    fun lateMoveLeavesNoInk() = journeyTest {
+        openBetweenTicks()
+        pass(59_000)
+        journey.begin(x = 300f, y = 300f)
+        pass(1_000 + LAST_LINE_MS + 5)
+        assertTrue("The tick is still to come", journey.document.hasActiveStroke)
         val version = journey.document.version.value
         journey.point(x = 500f, y = 300f)
         assertEquals(version, journey.document.version.value)
+    }
+
+    @Test
+    fun breakBetweenTicksGrantsNoLine() = journeyTest {
+        openBetweenTicks()
+        pass(60_005)
+        journey.setResumed(false)
+        assertEquals(59_999L, saved.unfinished.getValue(PUMPKIN.id).usedMs)
+        journey.setResumed(true)
+        assertTrue(attempt.isLastLook)
+    }
+
+    private fun CampaignHarness.openBetweenTicks() {
+        openFarm()
+        journey.draw(PUMPKIN.id)
+        journey.chooseLevel(DrawingDifficulty.HARD)
+        journey.startDrawing()
+        pass(25)
+        drawLine()
     }
 
     @Test
@@ -247,7 +278,8 @@ class CampaignTimeUpTest {
         recognizer.answer()
         pass(60_000)
         assertFalse(attempt.isPaperOpen || attempt.isTimeUp)
-        // Nobody has to wait for a robot that may never come back.
+        // Nobody has to wait for a robot that does not come back.
+        recognizer.status.value = EngineStatus.Failed(IllegalStateException("lost"))
         journey.finishDrawing()
         assertTrue(attempt.isHelpShown)
         recognizer.guesses = listOf("rabbit")
@@ -293,6 +325,35 @@ class CampaignTimeUpTest {
             journey.back()
             assertTrue(saved.unfinished.isEmpty())
         }
+    }
+
+    @Test
+    fun closedScreenKeepsTheOldDrawing() {
+        val store = FakeStore()
+        journeyTest(store) {
+            openUnknown()
+            pass(60_000)
+            journey.chooseLevel(DrawingDifficulty.HARD)
+            journey.setResumed(false)
+            journey.leave()
+        }
+        journeyTest(store) {
+            journey.setResumed(true)
+            journey.open(CampaignScreen.Drawing(PUMPKIN.id))
+            assertEquals("rabbit" to 1, attempt.place.promptId to journey.document.strokeCount)
+            assertTrue(attempt.isPaperOpen && attempt.isTimeUp)
+        }
+    }
+
+    @Test
+    fun undoNeedsNoRobot() = journeyTest {
+        openUnknown()
+        pass(60_000)
+        journey.chooseLevel(DrawingDifficulty.HARD)
+        recognizer.status.value = EngineStatus.Failed(IllegalStateException("lost"))
+        assertTrue(attempt.isUndoAvailable(journey.document))
+        journey.undo()
+        assertEquals(1, journey.document.strokeCount)
     }
 
     @Test

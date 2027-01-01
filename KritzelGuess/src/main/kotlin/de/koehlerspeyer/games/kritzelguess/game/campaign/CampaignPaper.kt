@@ -118,7 +118,7 @@ internal class CampaignPaper(
 
     /** The drawing as the journey keeps it, or null for blank paper. */
     fun unfinished(): UnfinishedDrawing? {
-        val current = attempt
+        val current = turn?.run { withTimeLeft(clock.nowMs()).attempt }
         if (current == null || document.isEmpty) return null
         val drawing = document.snapshot()
         return UnfinishedDrawing(
@@ -156,7 +156,7 @@ internal class CampaignPaper(
 
     /** On blank paper, the drawing that gave way to it comes back. It goes on without a clock. */
     fun undo() {
-        val current = attempt?.takeIf { it.isUndoAvailable(document) } ?: return
+        val current = attempt?.takeIf { it.isUndoAvailable(document) && !isTimeOver(graceMs = 0) } ?: return
         val replaced = current.replaced
         if (replaced != null) {
             // An older version may have asked for it here.
@@ -175,7 +175,7 @@ internal class CampaignPaper(
     /** Blank paper is a new start with the whole time and a new choice, also after a drawing from an older version. */
     fun clear() {
         val current = attempt?.takeIf { it.isPaperOpen && !it.isGuessed } ?: return
-        if (!document.isEmpty && !document.hasActiveStroke) {
+        if (!document.isEmpty && !document.hasActiveStroke && !isTimeOver(graceMs = 0)) {
             open(current.place.atLevel(current.place.level), unfinished = null)
         }
     }

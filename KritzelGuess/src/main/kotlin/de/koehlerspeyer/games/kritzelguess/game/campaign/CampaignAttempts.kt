@@ -109,12 +109,14 @@ internal class CampaignAttempts(config: GameConfig) {
     /**
      * Stops or continues the clock and the robot. The caller lifts the pen first and invalidates the drawing, so the
      * robot looks at it again after a pause. It still knows that it was stuck, and help that is open stays open. A last
-     * look ends here, and the next [tick] after the pause starts a new one.
+     * look ends here, and a new one starts right after the pause.
      */
     fun setRunning(turn: CampaignTurn, isRunning: Boolean, now: Long): CampaignTurn {
         val round = reducer.setClockRunning(turn.attempt.round, isRunning, now)
         val isChecking = turn.attempt.isChecking && !turn.attempt.isLastLook
-        return turn.copy(attempt = turn.attempt.copy(round = round, lastLookAtMs = null, isChecking = isChecking))
+        val attempt = turn.attempt.copy(round = round, lastLookAtMs = null, isChecking = isChecking)
+        val changed = turn.copy(attempt = attempt)
+        return if (isRunning) changed.withLastLook(now) else changed
     }
 
     fun penDown(turn: CampaignTurn, now: Long): CampaignTurn {
@@ -258,10 +260,10 @@ internal fun CampaignTurn.withHelp(isShown: Boolean): CampaignTurn =
 
 /**
  * After the robot's correct guess, undo takes back only the lines added since. On blank paper, it brings back the
- * drawing that was there before.
+ * drawing that was there before, also while the robot is away.
  */
 internal fun CampaignAttempt.isUndoAvailable(document: DrawingDocument): Boolean {
     val finalStrokes = guessedStrokes ?: -1
     val hasNewLines = document.isUndoAvailable && document.strokeCount > finalStrokes
-    return isPaperOpen && (hasNewLines || replaced != null)
+    return replaced != null || isPaperOpen && hasNewLines
 }

@@ -241,7 +241,7 @@ internal fun rememberPaperInk(document: DrawingDocument, attempt: CampaignAttemp
         val hasNewLines = document.hasSteps && strokes > drawnBeforeGuess
         PaperInk(
             isBlank = strokes == 0,
-            isUndoAvailable = attempt.isPaperOpen && (hasNewLines || attempt.replaced != null),
+            isUndoAvailable = attempt.replaced != null || attempt.isPaperOpen && hasNewLines,
             isClearAvailable = attempt.isPaperOpen && strokes > 0,
             isErasing = document.isEraser,
         )

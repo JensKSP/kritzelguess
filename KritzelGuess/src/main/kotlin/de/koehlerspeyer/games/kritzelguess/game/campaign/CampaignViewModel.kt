@@ -116,12 +116,13 @@ internal class CampaignViewModel(
     /** Keeps an unfinished drawing and stops looking at it. A picture that is being saved is still saved. */
     fun leave() {
         isOpen = false
-        if (state.value.isLoaded) moveTo(CampaignScreen.Map)
+        // The whole journey closes over an open paper only when Android closes the screen. The player may come back.
+        if (state.value.isLoaded) moveTo(CampaignScreen.Map, isGivingUp = false)
     }
 
     fun setResumed(resumed: Boolean) {
         paper.setResumed(resumed)
-        if (!resumed) keepUnfinished(isLeaving = false)
+        if (!resumed) keepUnfinished(isGivingUp = false)
         save()
     }
 
@@ -165,22 +166,21 @@ internal class CampaignViewModel(
     }
 
     // Leaves the paper, if it is open, and keeps its drawing.
-    private fun moveTo(screen: CampaignScreen) {
-        keepUnfinished()
+    private fun moveTo(screen: CampaignScreen, isGivingUp: Boolean = true) {
+        keepUnfinished(isGivingUp)
         paper.close()
         if (screen is CampaignScreen.Scene) journal.update { it.copy(lastStopId = screen.stopId) }
         show(screen)
         save()
     }
 
-    // While the app is only away, undo still brings back the drawing that gave way to this blank paper. Android may
-    // close
-    // the app meanwhile, so that drawing is kept until the player leaves the paper.
-    private fun keepUnfinished(isLeaving: Boolean = true) {
+    // Undo brings back the drawing that gave way to this blank paper. Android may close the app meanwhile, so that
+    // drawing is kept until the player gives it up by leaving the paper.
+    private fun keepUnfinished(isGivingUp: Boolean = true) {
         val place = drawnPlace ?: return
         paper.finish()
         val before = keptDrawing
-        val drawing = paper.unfinished() ?: paper.attempt?.replaced?.takeIf { !isLeaving }
+        val drawing = paper.unfinished() ?: paper.attempt?.replaced?.takeIf { !isGivingUp }
         if (drawing == before) return
         keptDrawing = drawing
         journal.update { saved ->

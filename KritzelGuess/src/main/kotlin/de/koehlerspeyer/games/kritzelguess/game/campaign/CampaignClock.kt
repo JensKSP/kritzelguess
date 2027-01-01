@@ -67,8 +67,9 @@ internal fun CampaignTurn.isTimeOver(now: Long, graceMs: Long = 0): Boolean {
     return endsAtMs != null && RoundTransitions.elapsed(attempt.round, now) >= endsAtMs + graceMs
 }
 
+/** The time that is left [now], also between two ticks. A success keeps what was left then. */
 internal fun CampaignTurn.withTimeLeft(now: Long): CampaignTurn {
-    val endsAtMs = attempt.endsAtMs ?: return this
+    val endsAtMs = attempt.endsAtMs?.takeIf { attempt.isTimed } ?: return this
     val leftMs = (endsAtMs - RoundTransitions.elapsed(attempt.round, now)).coerceAtLeast(0)
     return copy(attempt = attempt.copy(round = attempt.round.copy(roundTimeLeftMs = leftMs)))
 }
