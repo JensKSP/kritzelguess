@@ -264,15 +264,21 @@ class CampaignAttemptsTest {
         assertTrue(drawn.answered(question, right, 4_000).attempt.isGuessed)
     }
 
-    // The answer comes between the end of the time and the next tick, which would show it.
+    // What the robot sees in its last look was drawn in time. Once the time is up, no answer counts.
     @Test
-    fun answersAfterTheTimeNeverCount() {
+    fun answersCountUntilTheTimeIsUp() {
         val drawn = running(PUMPKIN).drawn(0)
-        val late = drawn.answered(drawn.question(59_000), result(listOf("pumpkin")), now = 60_000)
-        assertEquals(drawn, late)
-        assertTrue(rules.tick(late, 60_050).attempt.isTimeUp)
-        val inTime = drawn.answered(drawn.question(59_000), result(listOf("pumpkin")), now = 59_999)
-        assertTrue(inTime.attempt.isGuessed)
+        val right = result(listOf("pumpkin"))
+        val late = drawn.answered(drawn.question(59_000), right, now = 60_010)
+        assertEquals(2, late.attempt.stars)
+        val looking = rules.tick(drawn, 60_050)
+        assertTrue(looking.attempt.isLastLook)
+        assertEquals(2, looking.answered(drawn.question(59_000), right, now = 64_000).attempt.stars)
+        val end = 60_050 + LAST_LOOK_MS
+        assertEquals("The tick is late", looking, looking.answered(drawn.question(59_000), right, now = end))
+        val timeUp = rules.tick(looking, end)
+        assertTrue(timeUp.attempt.isTimeUp && !timeUp.attempt.isLastLook)
+        assertEquals(timeUp, timeUp.answered(drawn.question(59_000), right, now = 65_100))
     }
 
     @Test

@@ -6,6 +6,7 @@
 package de.koehlerspeyer.games.kritzelguess.ui.campaign
 
 import de.koehlerspeyer.games.kritzelguess.game.GameState
+import de.koehlerspeyer.games.kritzelguess.game.RoundOutcome
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignAttempt
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignCelebration
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignRoute
@@ -35,16 +36,20 @@ class CampaignMusicTest {
     }
 
     @Test
-    fun everySuccessCheersOnce() {
+    fun everyEndIsAnnouncedOnce() {
         val round = GameState(roundId = 7)
         val drawing = CampaignUiState(attempt = CampaignAttempt(CampaignRoute.farm.places.first(), round))
-        assertNull(drawing.success)
+        assertNull(drawing.result)
+        val late = drawing.copy(attempt = drawing.attempt?.copy(isTimeUp = true, isTimeUpShown = true))
         val guessed = drawing.copy(attempt = drawing.attempt?.copy(guessedStrokes = 1, isSuccessShown = true))
         val next = guessed.copy(attempt = guessed.attempt?.copy(round = round.copy(roundId = 8)))
         // The finished stop comes right after the guess of its last picture and is a success of its own.
         val finished = guessed.copy(celebration = CampaignCelebration(CampaignRoute.farm))
-        assertEquals(3, setOfNotNull(guessed.success, next.success, finished.success).size)
+        val ends = listOf(late, guessed, next, finished).map { checkNotNull(it.result) }
+        assertEquals(listOf(RoundOutcome.TIMED_OUT) + List(3) { RoundOutcome.RECOGNIZED }, ends.map { it.outcome })
+        assertEquals(ends.size, ends.map { it.key }.toSet().size)
         // Whoever draws on has heard it.
-        assertNull(drawing.copy(attempt = drawing.attempt?.copy(guessedStrokes = 1)).success)
+        assertNull(drawing.copy(attempt = drawing.attempt?.copy(guessedStrokes = 1)).result)
+        assertNull(drawing.copy(attempt = drawing.attempt?.copy(isTimeUp = true)).result)
     }
 }

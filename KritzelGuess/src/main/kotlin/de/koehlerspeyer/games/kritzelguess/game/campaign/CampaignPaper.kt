@@ -41,12 +41,18 @@ internal class CampaignPaper(
     val attempt
         get() = turn?.attempt
 
+    // A line that was begun in time may be finished, but nobody rubs out after the time.
+    private val strokeGraceMs
+        get() = if (document.isEraser) 0 else LAST_LINE_MS
+
     // Only the robot needs the engine. A drawing it has guessed can be finished without it.
     private val isRunning
         get() = isShown && isResumed && (isEngineReady || attempt?.isGuessed == true)
 
     /** Puts down blank paper or the place's unfinished drawing. Late answers about an earlier one never match it. */
-    fun open(place: CampaignPlace, unfinished: UnfinishedDrawing?) {
+    fun open(place: CampaignPlace, unfinished: UnfinishedDrawing?) = open(place, unfinished, replaced = null)
+
+    private fun open(place: CampaignPlace, unfinished: UnfinishedDrawing?, replaced: UnfinishedDrawing?) {
         if (unfinished == null) {
             session.reset()
         } else {
@@ -59,15 +65,21 @@ internal class CampaignPaper(
                 ),
             )
         }
-        update(rules.start(place = place, roundId = ++attemptId, unfinished = unfinished))
+        update(rules.start(place = place, roundId = ++attemptId, unfinished = unfinished, replaced = replaced))
         isShown = true
         syncRunning()
     }
 
-    /** Blank paper for a drawing of another [level]. Only once its time is over, a drawing gives way to it. */
+    /**
+     * Blank paper for a drawing of another [level]. Only once its time is over, a drawing gives way to it. Undo can
+     * still bring that one back.
+     */
     fun choose(level: DrawingDifficulty) {
         val current = attempt?.takeIf { isShown } ?: return
-        if (document.isEmpty || current.isTimeUpShown) open(current.place.atLevel(level), unfinished = null)
+        val replaced = if (current.isTimeUpShown) unfinished() else current.replaced
+        if (document.isEmpty || current.isTimeUpShown) {
+            open(current.place.atLevel(level), unfinished = null, replaced = replaced)
+        }
     }
 
     fun start() = change { turn, _ -> turn.copy(attempt = turn.attempt.copy(isChoosing = false)) }
@@ -100,13 +112,13 @@ internal class CampaignPaper(
         isEngineReady = ready
         if (ready) session.forgetSamples()
         syncRunning()
-        // Without the robot nobody takes another look, so its choices show at once.
+        // Without the robot nobody takes another look, so its choices show at once. A last look waits like the clock.
         if (!ready && attempt?.isChecking == true) change { turn, _ -> turn.withHelp(isShown = true) }
     }
 
     /** The drawing as the journey keeps it, or null for blank paper. */
     fun unfinished(): UnfinishedDrawing? {
-        val current = attempt
+        val current = turn?.run { withTimeLeft(clock.nowMs()).attempt }
         if (current == null || document.isEmpty) return null
         val drawing = document.snapshot()
         return UnfinishedDrawing(
@@ -123,13 +135,14 @@ internal class CampaignPaper(
 
     fun begin(x: Float, y: Float) {
         val isOpen = attempt?.isPaperOpen == true && document.strokeCount < MAX_STROKES
-        if (isOpen && document.begin(x, y, clock.nowMs())) {
+        if (isOpen && !isTimeOver(graceMs = 0) && document.begin(x, y, clock.nowMs())) {
             if (document.isEraser) inkRemoved() else change(rules::penDown)
         }
     }
 
     fun point(x: Float, y: Float) {
-        if (attempt?.isPaperOpen == true && document.append(x, y, clock.nowMs())) {
+        val isOpen = attempt?.isPaperOpen == true && !isTimeOver(strokeGraceMs)
+        if (isOpen && document.append(x, y, clock.nowMs())) {
             if (document.isEraser) inkRemoved() else change(rules::inkAdded)
         }
     }
@@ -141,8 +154,16 @@ internal class CampaignPaper(
         if (!isRub) change { turn, now -> rules.penUp(turn, document.strokeCount, now) }
     }
 
+    /** On blank paper, the drawing that gave way to it comes back. It goes on without a clock. */
     fun undo() {
-        if (attempt?.isUndoAvailable(document) == true && document.undo()) inkRemoved()
+        val current = attempt?.takeIf { it.isUndoAvailable(document) && !isTimeOver(graceMs = 0) } ?: return
+        val replaced = current.replaced
+        if (replaced != null) {
+            // An older version may have asked for it here.
+            open(current.place.showing(replaced.promptId, replaced.level) ?: current.place, unfinished = replaced)
+        } else if (document.undo()) {
+            inkRemoved()
+        }
     }
 
     /** The robot's success stands, so nobody rubs out a guessed drawing. */
@@ -154,7 +175,7 @@ internal class CampaignPaper(
     /** Blank paper is a new start with the whole time and a new choice, also after a drawing from an older version. */
     fun clear() {
         val current = attempt?.takeIf { it.isPaperOpen && !it.isGuessed } ?: return
-        if (!document.isEmpty && !document.hasActiveStroke) {
+        if (!document.isEmpty && !document.hasActiveStroke && !isTimeOver(graceMs = 0)) {
             open(current.place.atLevel(current.place.level), unfinished = null)
         }
     }
@@ -179,6 +200,9 @@ internal class CampaignPaper(
         if (attempt?.isTimeUpShown == true) document.invalidate()
         change { turn, _ -> turn.copy(attempt = turn.attempt.copy(isSuccessShown = false, isTimeUpShown = false)) }
     }
+
+    // The next tick says so as well, but the finger may be faster.
+    private fun isTimeOver(graceMs: Long) = turn?.isTimeOver(clock.nowMs(), graceMs) == true
 
     private fun change(step: (CampaignTurn, Long) -> CampaignTurn) {
         turn?.let { update(step(it, clock.nowMs())) }
@@ -213,7 +237,7 @@ internal class CampaignPaper(
 
     private fun tick() {
         // Lifting the pen can announce a held guess, which still counts.
-        if (turn?.isTimeOver(clock.nowMs()) == true) finish()
+        if (isTimeOver(strokeGraceMs)) finish()
         change(rules::tick)
         val current = turn?.takeIf { it.isGuessing && !document.isEmpty } ?: return
         session.sample(current.attempt.round, clock.nowMs()) { request, result ->

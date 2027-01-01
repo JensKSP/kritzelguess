@@ -42,10 +42,16 @@ internal data class CampaignAttempt(
     val isChoosing: Boolean = false,
     /** When the time ends, on the clock of the [round]. Null until the first line and once the time is over. */
     val endsAtMs: Long? = null,
-    /** The time is over. The drawing can still earn one star. */
+    /** When the robot began its last look after the time, on the same clock. Null before and once it has answered. */
+    val lastLookAtMs: Long? = null,
+    /** The time is over and the robot did not know the drawing. It can still earn one star. */
     val isTimeUp: Boolean = false,
     /** The paper waits until the player has seen that. */
     val isTimeUpShown: Boolean = false,
+    /**
+     * The drawing that gave way to this blank paper when its time was up. Until the first line, undo brings it back.
+     */
+    val replaced: UnfinishedDrawing? = null,
 ) {
     val isGuessed
         get() = guessedStrokes != null
@@ -57,6 +63,10 @@ internal data class CampaignAttempt(
     val isTimed
         get() = hasClock && !isTimeUp && !isGuessed
 
+    /** The time is over, and the robot looks at the drawing once more before it says so. */
+    val isLastLook
+        get() = lastLookAtMs != null
+
     /**
      * An easy drawing may be copied. For any other the example waits until the end: it is known or its time is over.
      */
@@ -66,10 +76,13 @@ internal data class CampaignAttempt(
     /**
      * The player may draw, also after the robot's correct guess. Only while the robot celebrates it, or while it says
      * that the time is over, the paper waits for the player's answer. Whoever is still drawing would sweep the success
-     * away unseen with the next line.
+     * away unseen with the next line. Nothing more comes onto the paper during the robot's last look either.
      */
-    val isPaperOpen
-        get() = round.isDrawingEnabled && !isTimeUpShown || isGuessed && !isSuccessShown && !round.isPaused
+    val isPaperOpen: Boolean
+        get() {
+            val isForGuesses = round.isDrawingEnabled && !isLastLook && !isTimeUpShown
+            return isForGuesses || isGuessed && !isSuccessShown && !round.isPaused
+        }
 }
 
 internal enum class CampaignEngine {

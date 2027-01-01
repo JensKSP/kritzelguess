@@ -54,9 +54,14 @@ internal class CampaignAttempts(config: GameConfig) {
     /**
      * Opens the paper with the clock stopped. An [unfinished] drawing continues, also when the robot has guessed it
      * already. If the place asks for another object by now, the robot has to guess the drawing again. On blank paper,
-     * the player first chooses what to draw.
+     * the player first chooses what to draw, or brings the [replaced] drawing back.
      */
-    fun start(place: CampaignPlace, roundId: Long, unfinished: UnfinishedDrawing? = null): CampaignTurn {
+    fun start(
+        place: CampaignPlace,
+        roundId: Long,
+        unfinished: UnfinishedDrawing? = null,
+        replaced: UnfinishedDrawing? = null,
+    ): CampaignTurn {
         // Every drawing starts as gently as Easy, because these pictures are worth keeping.
         val pace = DrawingDifficulty.EASY
         val opening =
@@ -91,6 +96,7 @@ internal class CampaignAttempts(config: GameConfig) {
                         },
                     guessedStrokes = guessedStrokes,
                     isChoosing = unfinished == null,
+                    replaced = replaced,
                 )
                 .withClock(usedMs = known?.usedMs ?: 0)
         return CampaignTurn(
@@ -102,16 +108,20 @@ internal class CampaignAttempts(config: GameConfig) {
 
     /**
      * Stops or continues the clock and the robot. The caller lifts the pen first and invalidates the drawing, so the
-     * robot looks at it again after a pause. It still knows that it was stuck, and help that is open stays open.
+     * robot looks at it again after a pause. It still knows that it was stuck, and help that is open stays open. A last
+     * look ends here, and a new one starts right after the pause.
      */
     fun setRunning(turn: CampaignTurn, isRunning: Boolean, now: Long): CampaignTurn {
         val round = reducer.setClockRunning(turn.attempt.round, isRunning, now)
-        return turn.copy(attempt = turn.attempt.copy(round = round))
+        val isChecking = turn.attempt.isChecking && !turn.attempt.isLastLook
+        val attempt = turn.attempt.copy(round = round, lastLookAtMs = null, isChecking = isChecking)
+        val changed = turn.copy(attempt = attempt)
+        return if (isRunning) changed.withLastLook(now) else changed
     }
 
     fun penDown(turn: CampaignTurn, now: Long): CampaignTurn {
         val started = if (turn.strokeCount == 0) turn.withFirstLine(now) else turn
-        val drawing = started.attempt.withRunningClock(now).copy(isPenDown = true, isChoosing = false)
+        val drawing = started.attempt.withRunningClock(now).copy(isPenDown = true, isChoosing = false, replaced = null)
         return inkAdded(started.copy(attempt = drawing), now)
     }
 
@@ -142,11 +152,11 @@ internal class CampaignAttempts(config: GameConfig) {
             isHelpDeclined = false,
         )
 
-    /** As in the games, a guess that is not due before the time ends comes too late. */
+    /** The end of the time starts the robot's last look, and the end of that look closes the paper. */
     fun tick(turn: CampaignTurn, now: Long): CampaignTurn {
         if (!turn.isGuessing) return turn
-        val timed = turn.withTimeLeft(now)
-        return if (turn.isTimeOver(now)) {
+        val timed = turn.withTimeLeft(now).withLastLook(now)
+        return if (timed.isLastLookOver(now)) {
             timed.withTimeUp()
         } else {
             guessed(timed, reducer.tick(timed.attempt.round, now), now)
@@ -155,10 +165,10 @@ internal class CampaignAttempts(config: GameConfig) {
 
     /**
      * Writing on the paper ends a scored round. Here it is only a drawing the robot cannot guess. An answer after the
-     * time comes too late, also when the next [tick] has yet to say so.
+     * last look comes too late, also when the next [tick] has yet to say so.
      */
     fun analysis(turn: CampaignTurn, request: AnalysisRequest, result: AnalysisResult, now: Long): CampaignTurn {
-        if (!turn.isGuessing || turn.isTimeOver(now)) return turn
+        if (!turn.isGuessing || turn.isLastLookOver(now)) return turn
         val drawingOnly = result.copy(writing = WritingDetection.Unavailable)
         val round =
             reducer.applyAnalysis(state = turn.attempt.round, request = request, result = drawingOnly, now = now)
@@ -183,6 +193,7 @@ internal class CampaignAttempts(config: GameConfig) {
                     guessedStrokes = turn.strokeCount,
                     drawnMs = turn.firstLineAtMs?.let { guessed.guessHistory.last().elapsedMilliseconds - it },
                     isSuccessShown = true,
+                    lastLookAtMs = null,
                     isStuck = false,
                     isChecking = false,
                     isHelpShown = false,
@@ -212,12 +223,16 @@ private fun CampaignTurn.withoutGuesses(): CampaignTurn =
     )
 
 private fun CampaignTurn.withStuckRobot(now: Long): CampaignTurn =
-    if (attempt.isStuck || !isRobotStuck(now)) {
-        this
-    } else {
-        val isHelpShown = attempt.isHelpShown || !isHelpDeclined
-        copy(attempt = attempt.copy(isStuck = true, isHelpShown = isHelpShown, isChecking = false))
+    when {
+        attempt.isStuck || !isRobotStuck(now) -> this
+        attempt.isLastLook -> withTimeUp()
+        else -> withStuckHelp()
     }
+
+private fun CampaignTurn.withStuckHelp(): CampaignTurn {
+    val isHelpShown = attempt.isHelpShown || !isHelpDeclined
+    return copy(attempt = attempt.copy(isStuck = true, isHelpShown = isHelpShown, isChecking = false))
+}
 
 // Blank paper is never analyzed, so it never makes the robot stuck.
 private fun CampaignTurn.isRobotStuck(now: Long): Boolean {
@@ -243,8 +258,12 @@ internal fun CampaignTurn.withHelp(isShown: Boolean): CampaignTurn =
         isHelpDeclined = !isShown,
     )
 
-/** After the robot's correct guess, undo takes back only the lines added since. */
+/**
+ * After the robot's correct guess, undo takes back only the lines added since. On blank paper, it brings back the
+ * drawing that was there before, also while the robot is away.
+ */
 internal fun CampaignAttempt.isUndoAvailable(document: DrawingDocument): Boolean {
     val finalStrokes = guessedStrokes ?: -1
-    return isPaperOpen && document.isUndoAvailable && document.strokeCount > finalStrokes
+    val hasNewLines = document.isUndoAvailable && document.strokeCount > finalStrokes
+    return replaced != null || isPaperOpen && hasNewLines
 }

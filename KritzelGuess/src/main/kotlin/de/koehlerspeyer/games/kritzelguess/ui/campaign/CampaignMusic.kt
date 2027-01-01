@@ -13,6 +13,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import de.koehlerspeyer.games.kritzelguess.R
+import de.koehlerspeyer.games.kritzelguess.game.RoundOutcome
+import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignAttempt
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignRoute
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignScreen
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignUiState
@@ -30,33 +32,42 @@ internal val StopMusic =
     )
 
 /**
- * Plays a stop's music in its picture and on the paper for it. The map keeps the menu's music. A success plays its own
- * sound once, also when Android recreates the screen meanwhile.
+ * Plays a stop's music in its picture and on the paper for it. The map keeps the menu's music. A success and the end of
+ * the time play the games' own melodies once, also when Android recreates the screen meanwhile.
  */
 @Composable
 internal fun JourneyMusicEffect(state: CampaignUiState) {
     val sounds = LocalJourneySounds.current
     val loop = state.screen.musicStopId?.let(StopMusic::get)
     LaunchedEffect(sounds.setLoop, loop) { sounds.setLoop(loop) }
-    val success = state.success
-    var cheered by rememberSaveable { mutableStateOf<String?>(null) }
-    LaunchedEffect(sounds.cheer, success) {
-        if (success != cheered) sounds.cheer(success != null)
-        cheered = success
+    val result = state.result
+    var announced by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(sounds.announce, result) {
+        if (result?.key != announced) sounds.announce(result?.outcome)
+        announced = result?.key
     }
     DisposableEffect(sounds) {
         onDispose {
-            sounds.cheer(false)
+            sounds.announce(null)
             sounds.setLoop(null)
         }
     }
 }
 
-/** Tells one success from the next, or null while there is nothing to celebrate. */
-internal val CampaignUiState.success: String?
+/** How a drawing has ended. The [key] tells one end from the next. */
+internal data class JourneyResult(val outcome: RoundOutcome, val key: String)
+
+/** What the journey announces, or null while the player draws or looks around. */
+internal val CampaignUiState.result: JourneyResult?
+    get() = celebration?.let { JourneyResult(RoundOutcome.RECOGNIZED, key = "stop:${it.stop.id}") } ?: attempt?.result
+
+private val CampaignAttempt.result: JourneyResult?
     get() =
-        celebration?.let { "stop:${it.stop.id}" }
-            ?: attempt?.takeIf { it.isSuccessShown }?.let { "round:${it.round.roundId}" }
+        when {
+            isSuccessShown -> JourneyResult(RoundOutcome.RECOGNIZED, key = "round:${round.roundId}")
+            isTimeUpShown -> JourneyResult(RoundOutcome.TIMED_OUT, key = "time:${round.roundId}")
+            else -> null
+        }
 
 /** The stop that a screen belongs to, if it belongs to one. */
 internal val CampaignScreen.musicStopId: String?

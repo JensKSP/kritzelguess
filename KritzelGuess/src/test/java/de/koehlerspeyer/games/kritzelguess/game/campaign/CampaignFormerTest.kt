@@ -14,6 +14,7 @@ import java.io.DataOutputStream
 import java.util.zip.GZIPOutputStream
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -79,6 +80,23 @@ class CampaignFormerTest {
             journey.back()
             val fresh = checkNotNull(store.saved).unfinished.getValue(water.id)
             assertEquals("sailboat" to DrawingDifficulty.EASY, fresh.promptId to fresh.level)
+        }
+
+    // Three stars belong to another word by now.
+    @Test
+    fun undoKeepsTheOldWord() =
+        journeyTest(FakeStore(saved("sailboat"))) {
+            open(lake)
+            journey.draw(water.id)
+            drawLine()
+            pass(60_000)
+            assertTrue(attempt.isTimeUpShown)
+            journey.chooseLevel(DrawingDifficulty.HARD)
+            assertEquals("dolphin", attempt.place.promptId)
+            journey.undo()
+            assertEquals("sailboat" to DrawingDifficulty.HARD, attempt.place.promptId to attempt.place.level)
+            assertTrue(attempt.isTimeUp)
+            assertEquals(2, journey.document.strokeCount)
         }
 
     @Test

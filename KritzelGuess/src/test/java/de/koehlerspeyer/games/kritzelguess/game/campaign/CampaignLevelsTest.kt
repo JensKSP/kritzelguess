@@ -306,18 +306,6 @@ class CampaignLevelsTest {
     }
 
     @Test
-    fun timeEndsUnderThePen() = journeyTest {
-        open(PUMPKIN)
-        recognizer.guesses = emptyList()
-        journey.begin(300f, 300f)
-        journey.point(400f, 400f)
-        pass(60_000)
-        assertTrue(attempt.isTimeUpShown)
-        assertFalse(journey.document.hasActiveStroke || attempt.isPenDown)
-        assertEquals(1, journey.document.strokeCount)
-    }
-
-    @Test
     fun clockWaitsForTheEngine() = journeyTest {
         open(PUMPKIN)
         recognizer.guesses = emptyList()

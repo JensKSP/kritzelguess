@@ -18,6 +18,7 @@ import de.koehlerspeyer.games.kritzelguess.R
 import de.koehlerspeyer.games.kritzelguess.game.AppRoute
 import de.koehlerspeyer.games.kritzelguess.game.GamePhase
 import de.koehlerspeyer.games.kritzelguess.game.GameState
+import de.koehlerspeyer.games.kritzelguess.game.RoundOutcome
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerMatchPhase
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerMatchState
 
@@ -58,7 +59,7 @@ internal class GameMusicController(
     private var loopResource: Int? = null
     private val cue = CuePlayer(::create)
     private var isDefeatCue = false
-    private var isJourneyCheer = false
+    private var isJourneyCue = false
     private var isLoopHeld = false
     private var observedResult = ""
     private var watchedSession: Long? = null
@@ -172,7 +173,7 @@ internal class GameMusicController(
         apply(request = request, isReplay = false)
     }
 
-    /** The loop dips while the prompt is read aloud and rises again afterwards. So does the journey's cheer. */
+    /** The loop dips while the prompt is read aloud and rises again afterwards. So does the journey's cue. */
     fun duckLoop(ducked: Boolean) {
         loopVolume.duck(ducked)
         cue.duck(ducked)
@@ -194,17 +195,17 @@ internal class GameMusicController(
     }
 
     /**
-     * The journey celebrates with the cue of a recognized drawing. The place's loop waits until the cue has ended or
-     * the player goes on.
+     * The journey announces a recognized drawing or the end of the time with the same cue as the games. The place's
+     * loop waits until the cue has ended or the player goes on, which [outcome] null says.
      */
-    fun cheerJourney(isCheering: Boolean) {
+    fun announceJourneyResult(outcome: RoundOutcome?) {
         if (isClosed || !isActiveOwner()) return
-        if (!isCheering && !isJourneyCheer) return
+        if (outcome == null && !isJourneyCue) return
         stopCue()
-        if (isCheering) {
+        if (outcome != null) {
             holdCurrentLoop()
-            playCue(R.raw.round_success, isUnderVoice = true)
-            isJourneyCheer = cue.isPlaying
+            playCue(outcome.cueResource, isUnderVoice = true)
+            isJourneyCue = cue.isPlaying
         }
         lastRequest?.let { request -> apply(request = request, isReplay = true) }
     }
@@ -246,7 +247,7 @@ internal class GameMusicController(
         if (resource == null) {
             stopLoop()
             releaseIdleFocus()
-        } else if (isLoopHeld || isJourneyCheer) {
+        } else if (isLoopHeld || isJourneyCue) {
             holdCurrentLoop()
         } else {
             playLoop(resource)
@@ -415,8 +416,8 @@ internal class GameMusicController(
         stopCue()
         cue.play(resource, isUnderVoice) {
             releaseIdleFocus()
-            if (isJourneyCheer) {
-                isJourneyCheer = false
+            if (isJourneyCue) {
+                isJourneyCue = false
                 lastRequest?.let { request -> apply(request = request, isReplay = true) }
             }
         }
@@ -447,7 +448,7 @@ internal class GameMusicController(
     private fun stopCue() {
         cue.stop()
         isDefeatCue = false
-        isJourneyCheer = false
+        isJourneyCue = false
         cueRound = null
     }
 

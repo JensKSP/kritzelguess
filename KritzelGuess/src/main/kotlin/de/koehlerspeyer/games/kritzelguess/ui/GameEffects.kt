@@ -33,6 +33,7 @@ import de.koehlerspeyer.games.kritzelguess.data.PlayPreferences
 import de.koehlerspeyer.games.kritzelguess.game.AppRoute
 import de.koehlerspeyer.games.kritzelguess.game.GameState
 import de.koehlerspeyer.games.kritzelguess.game.GameViewModel
+import de.koehlerspeyer.games.kritzelguess.game.RoundOutcome
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerUiState
 import de.koehlerspeyer.games.kritzelguess.game.multiplayer.MultiplayerViewModel
 import de.koehlerspeyer.games.kritzelguess.multiplayer.MultiplayerLobbyState
@@ -200,7 +201,7 @@ internal data class GameAudioActions(
         journey =
             JourneySounds(
                 setLoop = music::setJourneyLoop,
-                cheer = music::cheerJourney,
+                announce = music::announceJourneyResult,
                 tick = music::countdownTick,
             ),
     )
@@ -209,13 +210,14 @@ internal data class GameAudioActions(
 internal val LocalWrongGuessSound = staticCompositionLocalOf<() -> Unit> { {} }
 
 /**
- * [setLoop] plays the loop of a place in the picture journey, or the menu's with null. [cheer] starts and ends the
- * sound of a success. [tick] sounds in the last seconds for a drawing, a little higher in the end.
+ * [setLoop] plays the loop of a place in the picture journey, or the menu's with null. [announce] plays the melody for
+ * how a drawing has ended, and null ends it. [tick] sounds in the last seconds for a drawing, a little higher in the
+ * end.
  */
 @Immutable
 internal data class JourneySounds(
     val setLoop: (Int?) -> Unit = {},
-    val cheer: (Boolean) -> Unit = {},
+    val announce: (RoundOutcome?) -> Unit = {},
     val tick: (Boolean) -> Unit = {},
 )
 

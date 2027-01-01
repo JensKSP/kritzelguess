@@ -6,12 +6,15 @@
 package de.koehlerspeyer.games.kritzelguess.ui.campaign
 
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
@@ -27,12 +30,16 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.test.espresso.Espresso.pressBack
 import de.koehlerspeyer.games.kritzelguess.R
+import de.koehlerspeyer.games.kritzelguess.game.RoundOutcome
 import de.koehlerspeyer.games.kritzelguess.game.campaign.CampaignAttempt
 import de.koehlerspeyer.games.kritzelguess.game.campaign.MAX_STARS
+import de.koehlerspeyer.games.kritzelguess.game.campaign.UnfinishedDrawing
 import de.koehlerspeyer.games.kritzelguess.game.campaign.atLevel
 import de.koehlerspeyer.games.kritzelguess.game.campaign.stars
 import de.koehlerspeyer.games.kritzelguess.ml.DrawingDifficulty
 import de.koehlerspeyer.games.kritzelguess.tapDialogButton
+import de.koehlerspeyer.games.kritzelguess.ui.JourneySounds
+import de.koehlerspeyer.games.kritzelguess.ui.LocalJourneySounds
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -46,11 +53,17 @@ class CampaignLevelsUiTest {
     private val journey = FakeJourney()
     private var look by mutableStateOf(StageLook())
     private val bed = farm.places.first()
+    private var onAnnounce by mutableStateOf<(RoundOutcome?) -> Unit>({})
 
     @Before
     fun show() {
         choose(DrawingDifficulty.MEDIUM)
-        compose.setContent { JourneyStage(journey, look) }
+        compose.setContent {
+            CompositionLocalProvider(LocalJourneySounds provides JourneySounds(announce = onAnnounce)) {
+                JourneyMusicEffect(journey.state)
+                JourneyStage(journey, look)
+            }
+        }
     }
 
     @Test
@@ -182,12 +195,54 @@ class CampaignLevelsUiTest {
         compose.runOnIdle { journey.document.draw(house) }
         change { it.copy(isTimeUp = true, isTimeUpShown = true) }
         compose.onNodeWithTag("journey_time_up").assertIsDisplayed()
+        // Whoever cannot see the stars hears what each way is worth.
+        mapOf("journey_time_keep" to 1, "journey_time_again" to 2).forEach { (tag, stars) ->
+            val worth = look.text(R.string.campaign_stars, stars, MAX_STARS)
+            compose.onNodeWithTag(tag).assert(hasContentDescription(worth))
+        }
         // The drawing stays as it is until the player has answered.
         compose.onNodeWithTag("journey_paper").performTouchInput { click(center) }
         compose.runOnIdle { assertEquals(house.size, journey.document.strokeCount) }
         compose.onNodeWithTag("journey_time_keep").performClick()
         compose.onNodeWithTag("journey_time_again").performClick()
         assertEquals(listOf("keepDrawing", "chooseLevel MEDIUM"), journey.calls)
+    }
+
+    @Test
+    fun undoStaysOpenForTheOldDrawing() {
+        compose.onNodeWithTag("journey_undo").assertIsNotEnabled()
+        // The card for the next try is open, and the paper is blank.
+        change { it.copy(isChoosing = true, replaced = UnfinishedDrawing("pumpkin", strokes = emptyList())) }
+        compose.onNodeWithTag("journey_start").assertIsDisplayed()
+        compose.onNodeWithTag("journey_undo").assertIsEnabled().performClick()
+        assertEquals(listOf("undo"), journey.calls)
+    }
+
+    @Test
+    fun lastLookClosesThePaper() {
+        compose.runOnIdle { journey.document.draw(house) }
+        change { it.copy(lastLookAtMs = 60_000, isChecking = true) }
+        compose.onNodeWithTag("journey_time_up").assertDoesNotExist()
+        listOf("journey_undo", "journey_clear", "journey_eraser", "journey_done").forEach {
+            compose.onNodeWithTag(it).assertIsNotEnabled()
+        }
+        compose.onNodeWithTag("journey_paper").performTouchInput { click(center) }
+        compose.runOnIdle { assertEquals(house.size, journey.document.strokeCount) }
+    }
+
+    @Test
+    fun everyEndSoundsOnce() {
+        val sounds = mutableListOf<RoundOutcome?>()
+        compose.runOnIdle { onAnnounce = { sounds += it } }
+        change { it.copy(isTimeUp = true, isTimeUpShown = true) }
+        compose.waitForIdle()
+        change { it.copy(isTimeUp = true, isTimeUpShown = true, isExampleShown = true) }
+        compose.waitForIdle()
+        change { it.copy(isTimeUp = true) }
+        compose.waitForIdle()
+        change { it.copy(isTimeUp = true, guessedStrokes = 3, isSuccessShown = true) }
+        compose.waitForIdle()
+        assertEquals(listOf(RoundOutcome.TIMED_OUT, null, RoundOutcome.RECOGNIZED), sounds)
     }
 
     private fun choose(level: DrawingDifficulty) = compose.runOnIdle {
